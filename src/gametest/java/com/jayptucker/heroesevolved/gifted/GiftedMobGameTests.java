@@ -86,7 +86,7 @@ public final class GiftedMobGameTests {
             helper.assertTrue(MobMoves.known(power, Rarity.EPIC, true).stream().anyMatch(MobMoves.Move::signature), "and uses it once unbound");
             helper.assertTrue(MobMoves.known(power, Rarity.MYTHIC, false).stream().anyMatch(MobMoves.Move::signature), "A Mythic mob always has it");
         }
-        helper.assertTrue(GiftedMobs.powers().size() >= 19, "Every power can be given to a mob: " + GiftedMobs.powers().size());
+        helper.assertTrue(GiftedMobs.powers().size() >= 18, "Every power can be given to a mob: " + GiftedMobs.powers().size());
         helper.succeed();
     }
 

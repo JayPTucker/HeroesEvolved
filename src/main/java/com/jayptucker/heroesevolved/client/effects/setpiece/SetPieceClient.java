@@ -390,7 +390,7 @@ public final class SetPieceClient {
                 && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !WaterArt.live() && !PitArt.live() && !StillArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live() && !ChargeArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
+                && !SlowTimeArt.live() && !SuperchargeArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live() && !PaneArt.live()
                 && !InheritanceArt.live()
@@ -627,7 +627,7 @@ public final class SetPieceClient {
             TemporalProjectileArt.draw(c);
             SlowTimeArt.drawLive(c);
             TimeArt.guests(c);
-            AmpArt.drawLive(c);
+            SuperchargeArt.drawLive(c);
             SonicArt.drawLive(c);
             NoteArt.drawLive(c);
             TowArt.drawLive(c);

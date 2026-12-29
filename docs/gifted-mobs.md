@@ -184,7 +184,7 @@ everything cools down it is a zombie or a skeleton again.
 | Cryokinesis, Geokinesis, Matter Assembly | A **wall** of ice, stone or plates stands up in front of it | Walk round it, or break it |
 | Invisibility, Hydrokinesis, Induced Radioactivity, Shapeshifting | A **shell** closes all round it: a force field, water, light, scales | Break it. It holds about a quarter of the mob's health |
 | Superspeed, Space-Time, Flight, Telepathy, Vibe | It **isn't there any more**: a step aside, a fold, a leap | Hit it again |
-| Electrokinesis, Pyrokinesis, Sonic Resonance, Power Amplification | It takes half the blow and winds up a **burst** that throws off everyone near | Step out of the ring, or break the windup |
+| Electrokinesis, Pyrokinesis, Sonic Resonance | It takes half the blow and winds up a **burst** that throws off everyone near | Step out of the ring, or break the windup |
 | Telekinesis | It **catches** the blow, and throws it back | Step aside, or break the windup |
 | Regeneration | Most of the wound **closes** again after two and a half seconds | Hit it once more before it does |
 

@@ -75,7 +75,7 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   powers, the blackout, raids, no sunburn) asks for `TOTALITY`, and so leaves a ring alone with no change. What happens at the height of either (powers handed out,
   Helixite, the armour) asks `phase.middle()`; what hurts to look at asks `phase.burns()`. Phases are saved by number, so `RING` stands last. Which one is a ring is counted, not worked out from the
   day (`EclipseSavedData.nextIsRing`, `counted`), so a calendar that moves loses none; only the calendar's own Eclipses count, never an admin's. The wall calendar says it from the
-  first day of the cycle. What it gives is `events/Ringlight`, a mob effect (`ModItems.RINGLIT`) that `amplify/Amplification` reads for costs. A game test's players aren't ticked, so their effects never run out: check
+  first day of the cycle. What it gives is `events/Ringlight`, a mob effect (`ModItems.RINGLIT`) that `combat/Supercharge` reads for costs. A game test's players aren't ticked, so their effects never run out: check
   how long is left instead. Tests: `RingEclipseGameTests`.
 - **Whether somebody looks at the sun is asked of the sun they see.** A shader pack may tilt the sun's path (Complementary: 40 degrees), which only the client knows
   (`IrisLink.sunPathRotation`), so `client/SunLeanClient` tells the server the tilt and `helix/EclipseGlasses.sun` turns the server's sun the same way. The server clamps it, and it only

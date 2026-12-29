@@ -37,14 +37,14 @@ import java.util.Map;
 
 /**
  * A supercharged body wears a field of red energy, the way a charged creeper wears its blue one: the model drawn again a
- * little larger with the creeper's swirling texture, scrolling. A Surge glows at a little over half strength; an Overcharge
- * glows full and swirls twice as fast. It eases in when the boost lands and out as it ends.
+ * little larger with the creeper's swirling texture, drifting. It's only a sheen: the lightning over it
+ * ({@code effects/setpiece/SuperchargeArt}) carries the look. It eases in when the supercharge lands and out as it ends.
  *
  * <p>Players wear it as an inflated copy of their own model (wide or slim arms), so it is a shell like the creeper's. Any
  * other creature that can be supercharged (a pet, a gifted mob) wears its own model drawn again a size larger.
  *
  * <p>The red texture is made on the client from the game's own charged-creeper texture (so a resource pack's swirl is
- * kept): every pixel keeps its brightness and becomes Ando's red. Nothing of Mojang's is shipped in the mod.
+ * kept): every pixel keeps its brightness and becomes a deep red. Nothing of Mojang's is shipped in the mod.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class SuperchargeField {
@@ -55,16 +55,14 @@ public final class SuperchargeField {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "dynamic/supercharge_field");
     /** How far the field stands off a player's skin, in model pixels (the creeper's stands off two). */
     private static final float INFLATE = 1.0F;
-    /** Brightness of a Surge's field; an Overcharge's is full. */
-    private static final float SURGE = .6F;
-    /** How bright the shell is at full strength: the arcs carry the look, the shell only tints the body. */
-    private static final float SHEEN = .4F;
+    /** How bright the shell is: the arcs carry the look, the shell only tints the body. */
+    private static final float SHEEN = .24F;
     /** Ticks the field takes to ease in, and to ease out before the boost ends. */
     private static final float EASE_IN = 8, EASE_OUT = 12;
 
     /** Red made from the creeper's swirl: 0 not tried, 1 made, -1 failed (the creeper's own texture is used, tinted). */
     private static int made;
-    /** How strongly each body's field is shown right now, eased toward the boost's level frame by frame. */
+    /** How strongly each body's field is shown right now, eased frame by frame. */
     private static final Map<Integer, double[]> SHOWN = new HashMap<>();
 
     private SuperchargeField() {}
@@ -102,23 +100,17 @@ public final class SuperchargeField {
 
     /** The vertex colour for a body's field this frame (its brightness, since the swirl adds light), or 0 for none. */
     private static int color(int id, float partial) {
-        int level = ClientAmp.level(id);
-        var level0 = Minecraft.getInstance().level;
-        if (level0 == null) return 0;
-        double now = level0.getGameTime() + (double) partial;
-        float target = 0;
-        ClientAmp.Charged charged = ClientAmp.charged().get(id);
-        // An Overcharge always hands back to a Surge, so only a Surge's end fades the field out; an Overcharge's end eases
-        // it down from full to a Surge's strength.
-        if (level >= 2 && charged != null) target = 1;
-        else if (level > 0 && charged != null) target = SURGE * Math.clamp((float) (charged.until() - now) / EASE_OUT, 0, 1);
+        var level = Minecraft.getInstance().level;
+        if (level == null) return 0;
+        double now = level.getGameTime() + (double) partial;
+        ClientSupercharge.Charged charged = ClientSupercharge.of(id);
+        float target = charged == null ? 0 : Math.clamp((float) (charged.until() - now) / EASE_OUT, 0, 1);
         if (target <= 0 && !SHOWN.containsKey(id)) return 0;
         double[] shown = SHOWN.computeIfAbsent(id, k -> new double[] {0, now});
         float step = Math.clamp((float) (now - shown[1]) / EASE_IN, 0, 1);
         shown[0] += (target - shown[0]) * (target < shown[0] ? Math.min(1, step * 2) : step);
         shown[1] = now;
         if (target <= 0 && shown[0] < .02F) { SHOWN.remove(id); return 0; }
-        // A sheen under AmpArt's red lightning now, not the whole show: well under full brightness.
         int v = Math.round(255 * SHEEN * (float) Math.clamp(shown[0], 0, 1));
         return 0xFF000000 | v << 16 | v << 8 | v;
     }
@@ -126,12 +118,11 @@ public final class SuperchargeField {
     /** Forgets every body's eased brightness (a new world: entity ids start over). */
     static void forget() { SHOWN.clear(); }
 
-    private static RenderType swirl(LivingEntity entity, int id, float partial) {
+    private static RenderType swirl(LivingEntity entity, float partial) {
         float f = entity.tickCount + partial;
-        float speed = ClientAmp.level(id) >= 2 ? 2 : 1;
         // A drift that keeps turning (two slow waves out of step), not the creeper's one diagonal scroll.
-        float u = .5F * Mth.sin(f * .021F * speed) + .25F * Mth.sin(f * .053F * speed);
-        float v = .5F * Mth.cos(f * .017F * speed) + .25F * Mth.sin(f * .041F * speed + 1);
+        float u = .5F * Mth.sin(f * .021F) + .25F * Mth.sin(f * .053F);
+        float v = .5F * Mth.cos(f * .017F) + .25F * Mth.sin(f * .041F + 1);
         return RenderType.energySwirl(texture(), u - Mth.floor(u), v - Mth.floor(v));
     }
 
@@ -140,7 +131,7 @@ public final class SuperchargeField {
         return made > 0 ? TEXTURE : SOURCE;
     }
 
-    /** Ando's red from the charged creeper's swirl: each pixel keeps its brightness and alpha. */
+    /** A deep red from the charged creeper's swirl: each pixel keeps its brightness and alpha. */
     private static boolean make() {
         var mc = Minecraft.getInstance();
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(SOURCE).open(); NativeImage source = NativeImage.read(in)) {
@@ -179,8 +170,7 @@ public final class SuperchargeField {
         public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing,
                            float amount, float partial, float age, float yaw, float pitch) {
             if (player.isInvisible()) return;
-            int id = owner(player);
-            int color = color(id, partial);
+            int color = color(owner(player), partial);
             if (color == 0) return;
             PlayerModel<AbstractClientPlayer> body = getParentModel();
             body.copyPropertiesTo(shell);
@@ -193,7 +183,7 @@ public final class SuperchargeField {
             // One shell, as the creeper has: the hat, jacket, sleeves and trousers would draw a second one inside it.
             shell.hat.visible = shell.jacket.visible = shell.leftSleeve.visible = shell.rightSleeve.visible
                     = shell.leftPants.visible = shell.rightPants.visible = false;
-            shell.renderToBuffer(pose, buffers.getBuffer(swirl(player, id, partial)), light, OverlayTexture.NO_OVERLAY, color);
+            shell.renderToBuffer(pose, buffers.getBuffer(swirl(player, partial)), light, OverlayTexture.NO_OVERLAY, color);
         }
     }
 
@@ -205,8 +195,7 @@ public final class SuperchargeField {
         public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float swing, float amount,
                            float partial, float age, float yaw, float pitch) {
             if (entity instanceof Player || entity.isInvisible()) return;
-            int id = owner(entity);
-            int color = color(id, partial);
+            int color = color(owner(entity), partial);
             if (color == 0) return;
             float width = entity.getBbWidth(), height = entity.getBbHeight();
             // About a pixel all round, whatever the size: thin things grow more, big ones less.
@@ -217,7 +206,7 @@ public final class SuperchargeField {
             pose.translate(0, middle, 0);
             pose.scale(grow, grow, grow);
             pose.translate(0, -middle, 0);
-            getParentModel().renderToBuffer(pose, buffers.getBuffer(swirl(entity, id, partial)), light, OverlayTexture.NO_OVERLAY, color);
+            getParentModel().renderToBuffer(pose, buffers.getBuffer(swirl(entity, partial)), light, OverlayTexture.NO_OVERLAY, color);
             pose.popPose();
         }
     }

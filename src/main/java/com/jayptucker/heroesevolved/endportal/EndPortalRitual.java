@@ -162,7 +162,6 @@ public final class EndPortalRitual {
                 && PlayerProgressionService.getPowerLevel(player) >= PortalGeometry.MINIMUM_LEVEL
                 && PlayerAbilityService.getData(player).assignedPower()
                     .filter(e -> e.getValue().isUnlocked() && e.getKey().equals(power)).isPresent()
-                && !com.jayptucker.heroesevolved.amplify.Amplification.locked(player, power)
                 && !PlayerEnergyService.hasUnlimitedEnergy(player);
     }
 

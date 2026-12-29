@@ -63,7 +63,6 @@ public final class FightRead {
         return switch (move.id()) {
             case "blood_mend" -> hurt(g.mob) || MobMoves.allies(g, g.mob.position(), 6).stream().anyMatch(FightRead::hurt);
             case "matter_shield" -> !g.mob.hasEffect(MobEffects.ABSORPTION);
-            case "supercharge_side" -> !MobMoves.side(g, 10).isEmpty();
             case "apex_form" -> g.grownUntil <= g.now();
             default -> true;
         };

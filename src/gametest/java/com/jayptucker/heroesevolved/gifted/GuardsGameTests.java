@@ -92,7 +92,7 @@ public final class GuardsGameTests {
     /** One for each old power: the first blow is answered as its kind says, and the next one, while it rests, lands. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.guards.each")
     public static void everyOldPowerAnswersABlow(GameTestHelper h) {
-        h.assertTrue(old().size() >= 18, "The old powers: " + old().size());
+        h.assertTrue(old().size() >= 17, "The old powers: " + old().size());
         for (ResourceLocation power : old()) {
             GuardGeometry.Kind kind = GuardGeometry.kind(power);
             h.assertTrue(kind != null, power + " has no answer to a blow");

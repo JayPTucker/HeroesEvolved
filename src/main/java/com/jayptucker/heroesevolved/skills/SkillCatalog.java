@@ -54,7 +54,6 @@ public final class SkillCatalog {
             if (power.equals("time_manipulation")) return com.jayptucker.heroesevolved.time.TimeNodes.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
-            if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
             if (power.equals("superspeed")) return com.jayptucker.heroesevolved.speed.SpeedSkills.action(this);
             if (power.equals("sonic_resonance")) return com.jayptucker.heroesevolved.sonic.SonicSkills.action(this);
@@ -66,7 +65,6 @@ public final class SkillCatalog {
             if (power.equals("phasing")) return com.jayptucker.heroesevolved.phasing.GeoSkills.action(this);
             if (power.equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.KineticSkills.action(this);
-            if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.AssemblySkills.action(this);
             return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> mechanic.isEmpty() ? SkillActionService.canUse(c, branch)

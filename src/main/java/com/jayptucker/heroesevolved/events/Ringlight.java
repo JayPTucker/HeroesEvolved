@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.amplify.Amplification;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -29,9 +29,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * What a ring of fire does for whoever stands in its light: a ring Eclipse ({@link EclipseTimeline.Phase#RING}) silences nobody, and
  * every player out under it is {@code ringlit} for as long as it is up, power or no power. Everything they hit is hit
  * {@link #DAMAGE} times as hard, they run a little faster, and their powers cost, wait and drain less ({@code
- * amplify/Amplification} asks {@link #lit}). It lasts {@link #LASTS} ticks past the last light, so a doorway doesn't put it out.
+ * combat/Supercharge} asks {@link #lit}). It lasts {@link #LASTS} ticks past the last light, so a doorway doesn't put it out.
  *
- * <p>It does not add to an amplifier's red lightning: whichever is stronger counts. Eclipse armour with a Ringfire Core in it carries
+ * <p>It does not add to a supercharge's red lightning: whichever is stronger counts. Eclipse armour with a Ringfire Core in it carries
  * a small one of its own ({@code helix/Totality}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -87,7 +87,7 @@ public final class Ringlight {
     /** Whatever a ringlit body hits, it hits harder. */
     @SubscribeEvent
     public static void hits(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof LivingEntity body && body != event.getEntity() && lit(body) && !Amplification.surged(body))
+        if (event.getSource().getEntity() instanceof LivingEntity body && body != event.getEntity() && lit(body) && !Supercharge.surged(body))
             event.setAmount(event.getAmount() * DAMAGE);
     }
 }

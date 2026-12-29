@@ -241,7 +241,7 @@ white-hot and Sonic Resonance's sets it ringing, as their blows do.
 | Wrecking Hand (Telekinesis) | Two great hands close on it and crush it |
 | Ten Past Ten (Space-Time) | A clock face closes round it, and a thousand years pass for it in a moment |
 
-Superspeed, Telepathy, Vibe, Regeneration, Empathic Mimicry and Power Amplification have no meteor version: their
+Superspeed, Telepathy, Vibe, Regeneration and Empathic Mimicry have no meteor version: their
 Supers are for the people under it.
 
 Where any meteor will land stays loaded until it has landed, so one you walk away from still leaves its crater and

@@ -285,7 +285,6 @@ What each power does to it (the fight, the glints, the Guide and the tests all r
 | Shapeshifting | A form's body tears hearts out (blows) | Breaks a feeding heart (blows); walks among the brood (good) | A tall or flying form reaches the star (blows) |
 | Matter Assembly | A Plate or a Shutter stops skulls; Skywalk to the hearts (good) | Throwers and a Ballista turn on the brood | Its shield holds the discharge; Skywalk to the star (good) |
 | Vibe | Desyncs hearts (aimed) | Desyncs a feeding heart (aimed) | Hops out of the discharge through a breach |
-| Power Amplification | Overloads hearts (aimed) | Overloads a feeding heart (aimed); lifts the Mark (aimed, good) | Overloads a feeding heart (aimed) |
 
 A supercharged ally's answers count for a quarter more. The boss itself cannot be frozen solid, lifted, embedded or
 grabbed, and neither can its hearts.

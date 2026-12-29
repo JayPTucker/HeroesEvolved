@@ -362,18 +362,17 @@ public final class AdminLayout {
             new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));
 
     private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
-    private static final Act TAKEN = act("Give back taken power", Action.ABSORPTION_RETURN, Needs.PLAYER, "Power Absorption: if this player holds someone's power, it goes back to them; if someone holds theirs, it comes back to them. The Player page shows who holds what, under Body.");
     private static List<Place> anywhere(String before) {
         return List.of(row(before + "ultimate", "ultimate"), row(before + "combo", "combo"), row(before + "timefields", "timefields"), row(before + "otherself", "otherself"),
-                own(before + "taken", "Taken powers").with(TAKEN), own(before + "relics", "Relics").with(RELICS));
+                own(before + "relics", "Relics").with(RELICS));
     }
     private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS",
-            java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("cores", "cores"), row("panes", "panes"), row("growths", "growths"), row("parts", "parts"), row("notes", "notes"), row("wakes", "wakes"), row("thoughts", "thoughts"), row("machines", "machines"), row("far_hands", "far_hands"), row("embers", "embers"), row("heights", "heights"), row("holes", "holes"), row("stills", "stills"), row("tides", "tides"), row("beats", "beats")), anywhere("").subList(2, 6).stream()).toList()));
+            java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("cores", "cores"), row("panes", "panes"), row("growths", "growths"), row("parts", "parts"), row("notes", "notes"), row("wakes", "wakes"), row("thoughts", "thoughts"), row("machines", "machines"), row("far_hands", "far_hands"), row("embers", "embers"), row("heights", "heights"), row("holes", "holes"), row("stills", "stills"), row("tides", "tides"), row("beats", "beats")), anywhere("").subList(2, 5).stream()).toList()));
     private static final List<Group> NEW_POWERS = List.of(
             new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
             new Group("FIGHTING", anywhere("new_").subList(0, 2)),
             new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"), row("selves", "selves"), row("mirage", "mirage"),
-                    anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4), anywhere("new_").get(5))));
+                    anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4))));
 
     private static List<Group> server(String before, String events) {
         return List.of(

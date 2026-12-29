@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.item;
 
 import com.jayptucker.heroesevolved.PowerOwnershipTestSupport;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.absorption.AbsorptionGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.dampener.Dampening;
@@ -40,8 +40,8 @@ public final class RelicGameTests {
 
     @GameTest(template = "rewind_empty", batch = "relics.necklace", timeoutTicks = 100)
     public static void wearingTheNecklaceQuietsYourPowerAndHidesYourMindAndYourFile(GameTestHelper h) {
-        ServerPlayer wearer = AbsorptionGameTests.hero(h, "necklace-wearer", ModAbilities.PYROKINESIS_ID, 6, 3);
-        ServerPlayer telepath = AbsorptionGameTests.player(h, "necklace-telepath");
+        ServerPlayer wearer = TestPlayers.hero(h, "necklace-wearer", ModAbilities.PYROKINESIS_ID, 6, 3);
+        ServerPlayer telepath = TestPlayers.player(h, "necklace-telepath");
         telepath.setYRot(-90);
         telepath.setYHeadRot(-90);
         telepath.setXRot(0);
@@ -84,9 +84,9 @@ public final class RelicGameTests {
     /** Trello #274: worn, the necklace quiets every power within sixteen blocks, friend, foe and creature alike. */
     @GameTest(template = "rewind_empty", batch = "relics.necklace.field", timeoutTicks = 60)
     public static void theNecklaceQuietsEveryPowerWithinSixteenBlocks(GameTestHelper h) {
-        ServerPlayer wearer = AbsorptionGameTests.hero(h, "field-wearer", ModAbilities.PYROKINESIS_ID, 6, 3);
-        ServerPlayer near = AbsorptionGameTests.hero(h, "field-near", ModAbilities.CRYOKINESIS_ID, 6, 3);
-        ServerPlayer far = AbsorptionGameTests.hero(h, "field-far", ModAbilities.HYDROKINESIS_ID, 6, 3);
+        ServerPlayer wearer = TestPlayers.hero(h, "field-wearer", ModAbilities.PYROKINESIS_ID, 6, 3);
+        ServerPlayer near = TestPlayers.hero(h, "field-near", ModAbilities.CRYOKINESIS_ID, 6, 3);
+        ServerPlayer far = TestPlayers.hero(h, "field-far", ModAbilities.HYDROKINESIS_ID, 6, 3);
         var pillager = net.minecraft.world.entity.EntityType.PILLAGER.create(h.getLevel());
         try {
             near.setPos(wearer.position().add(10, 0, 0));

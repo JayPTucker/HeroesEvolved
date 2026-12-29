@@ -1047,120 +1047,6 @@ def vibe():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
 
 
-def power_amplification():
-    """Ando's red lightning and the Supercharge: an amplifier's growl. Electrokinesis is a clean saw buzz; this is a
-    square-ish hum driven into soft clipping (warmer, lower, dirtier), with a rising "power-up" whine for anything it
-    winds up or hands to someone, and crackle that is bit-crushed so it sounds overloaded rather than crisp. Made from
-    scratch: the reference library has no amplifier sound, and nothing in it was used."""
-
-    def growl(t, freq, drive=2.2):
-        ph = phase(freq)
-        raw = np.sin(ph) + .45 * np.sin(2 * ph + .3) + .3 * np.sign(np.sin(ph)) * .5
-        return bp(np.tanh(raw * drive) / np.tanh(drive), 90, 5200)
-
-    def whine(t, freq):
-        ph = phase(freq)
-        return np.sin(ph) * .6 + np.sin(2 * ph) * .25 + np.sin(3 * ph) * .12
-
-    def grit(t, rate, lo=1800, hi=11000):
-        # Crushed at full scale, then put back: quiet crackle would otherwise round away to silence.
-        raw = crackle(t, rate, .0004, lo, hi)
-        scale = np.max(np.abs(raw)) + 1e-9
-        return crush(raw / scale, 4, 6) * scale
-
-    def cast(k):
-        t = T(.6)
-        surge = growl(t, path(t, [(0, 85 * k), (.12, 175 * k), (.55, 120 * k)])) * env(t, .006, .14)
-        lift = sweep(white(len(t)), path(t, [(0, 700 * k), (.18, 5200 * k)]), .5) * swell(t, .06, .3) * .45
-        spark = grit(t, 800 * np.exp(-t / .13)) * .45
-        return reverb(surge * 1.2 + lift + spark, .3, .22, 8500)
-
-    def heavy(k):
-        t = T(2.4)
-        crack = white(len(t)) * env(t, .0006, .02) * 1.8 + bp(white(len(t)), 700, 8000) * env(t, .002, .08)
-        hum = growl(t, np.full(len(t), 55 * k), 3) * env(t, .01, .9) * flutter(t, 7, .6) * 1.1
-        rise = whine(t, path(t, [(0, 220 * k), (.7, 520 * k), (2.3, 440 * k)])) * swell(t, .5, 2.2) * .35
-        sub = thump(t, 70 * k, 38 * k, .5, knock=.4)
-        spark = grit(t, 1300 * np.exp(-t / .3), 1400, 12000) * .7
-        return reverb(crack + hum + rise + sub + spark, 1.15, .4, 6500)
-
-    def charge(k):
-        t = T(1.4)
-        up = ramp(t, 0, 1.35, 1.5)
-        hum = growl(t, path(t, [(0, 48 * k), (1.4, 150 * k)]), 1.6 + 1.6 * up)
-        hum *= (1 + .55 * np.sin(phase(path(t, [(0, 4), (1.4, 26)])))) * (.35 + .65 * up)
-        pitch = whine(t, path(t, [(0, 170 * k), (1.4, 1150 * k)])) * up ** 1.3 * .4
-        return reverb(hum + pitch + grit(t, 30 + 900 * up) * .55 * up, .35, .25, 8500)
-
-    def impact(k):
-        t = T(.45)
-        snap = hp(white(len(t)), 2200) * env(t, .0005, .012) * .6
-        hit = growl(t, 160 * k * (1 + .35 * np.sin(2 * np.pi * 31 * t)), 3) * env(t, .002, .07)
-        return reverb(snap + hit * 1.25 + grit(t, 1500 * np.exp(-t / .06)) * .45, .25, .2, 9000)
-
-    def end(k):
-        t = T(.85)
-        gate = (np.sin(phase(path(t, [(0, 18), (.8, 6)]))) > -.3).astype(float)
-        down = growl(t, path(t, [(0, 190 * k), (.8, 36 * k)])) * env(t, .01, .3) * (.5 + .5 * gate)
-        return reverb(down + grit(t, 420 * np.exp(-t / .18)) * .45, .35, .25, 7500)
-
-    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
-
-
-def power_absorption():
-    """Power Absorption: something pulled out of a chest. Its material is suction: noise that swells toward you and
-    cuts off as if swallowed (a reverse swell), under a low hum of voices sliding down into the body; a grip closing is
-    a muffled thump with a short wet catch; letting go breathes out and rises. No chimes (Mimicry's echoes) and no
-    plain heartbeat (Regeneration's): the thumps here only land as something is taken. Made from scratch."""
-
-    def drawn(t, f_from, f_to, at, width=.65):
-        """Noise swept down from f_from to f_to over [0, at], swelling until it is swallowed at `at`."""
-        n = len(t)
-        return sweep(pink(n), path(t, [(0, f_from), (at, f_to), (t[-1] + 1e-3, f_to * .8)]), width)             * swell(t, at, at + .06, 2.4)
-
-    def voices(t, freq, cents=10):
-        return chorus(t, freq, voices=4, cents=cents, vibrato=(4.2, .003), partials=(1, .45, .2, .08))
-
-    def cast(k):
-        t = T(.75)
-        suck = drawn(t, 3400 * k, 380 * k, .46)
-        hum = voices(t, path(t, [(0, 150 * k), (.5, 72 * k), (.75, 66 * k)])) * swell(t, .42, .75) * .45
-        catch = thump(t, 120 * k, 52 * k, .11, start=.47, knock=.3) * .9
-        return reverb(suck * 1.1 + hum + catch, .45, .3, 6000)
-
-    def heavy(k):
-        t = T(2.6)
-        pull = drawn(t, 5200 * k, 240 * k, 1.58, .75) * 1.2
-        hum = voices(t, path(t, [(0, 210 * k), (1.6, 58 * k), (2.6, 52 * k)]), 14) * swell(t, 1.25, 2.6) * .55
-        beats = sum(g * thump(t, 95 * k, 44 * k, .1, start=s, knock=.2) for s, g in ((.3, .35), (.75, .5), (1.12, .65), (1.42, .8)))
-        tear = burst(t, .16, 260, 5200, start=1.6) * 1.2
-        boom = thump(t, 88 * k, 31 * k, .95, start=1.6, glide=.08, knock=.5) * 1.4
-        return reverb(pull + hum + beats + tear + boom, 1.2, .38, 5500)
-
-    def charge(k):
-        t = T(1.4)
-        up = ramp(t, 0, 1.35, 1.4)
-        pulse = .55 + .45 * np.cos(phase(path(t, [(0, 1.4), (1.4, 5.2)]))) ** 6
-        hum = voices(t, path(t, [(0, 64 * k), (1.4, 118 * k)])) * (.25 + .75 * up) * pulse
-        breath = sweep(pink(len(t)), path(t, [(0, 520 * k), (1.4, 2600 * k)]), .8) * up ** 1.5 * .7
-        return reverb(hum + breath, .4, .3, 6500)
-
-    def impact(k):
-        t = T(.5)
-        grip = thump(t, 150 * k, 58 * k, .085, knock=.5)
-        catch = bp(white(len(t)), 500 * k, 3600 * k) * env(t, .002, .035) * .55
-        sinew = ring(t, 240 * k, .09, .004) * .18 + ring(t, 361 * k, .05, .004) * .1
-        return reverb(grip * 1.2 + catch + sinew, .3, .25, 6500)
-
-    def end(k):
-        t = T(.9)
-        out = sweep(pink(len(t)), path(t, [(0, 360 * k), (.8, 3800 * k)]), .7) * env(t, .012, .26)
-        hum = voices(t, path(t, [(0, 70 * k), (.8, 175 * k)])) * env(t, .02, .22) * .45
-        return reverb(out + hum, .5, .35, 7000)
-
-    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
-
-
 def aurora():
     """Aurora: iron and the field that holds it. The field is a whistler (what the planet's own magnetism sounds like on
     a radio: a clear tone falling away through the air) over a slow magnetic hum; the iron is struck slivers that shimmer
@@ -1885,7 +1771,6 @@ def mirage():
 
 
 POWERS = dict(
-    power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
     invisibility=invisibility, matter_assembly=matter_assembly, empathic_mimicry=empathic_mimicry, phasing=phasing,
     pyrokinesis=pyrokinesis, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
@@ -1903,8 +1788,6 @@ VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge
 PITCH = (1.0, 0.94, 1.065)
 
 SUBTITLES = {
-    "power_amplification": ("Power surges", "Red lightning booms", "Power builds", "Red spark snaps", "Power drains away", None, None),
-    "power_absorption": ("Power is drawn in", "Everything is torn out", "A pull builds", "A grip closes", "Taken power breathes out", None, None),
     "cryokinesis": ("Frost hisses", "Ice groans and shatters", "Frost gathers", "Ice cracks", "Ice melts away", "Ice swishes", "Skates carve"),
     "electrokinesis": ("Electricity zaps", "Thunder cracks", "Charge builds", "Shock lands", "Current fades", "Spark snaps", "Lightning flashes"),
     "flight": ("Wind gusts", "Air booms", "Wind gathers", "Air slams", "Wind settles", None, None),

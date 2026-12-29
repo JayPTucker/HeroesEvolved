@@ -83,7 +83,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Area | `py -3 tools/test.py ...` |
 | --- | --- |
 | Admin protection, permissions, dormant assignments, offline edits | `admin` |
-| Power Amplification, skill trees, classes, balance, combos | `amplify skills PowerComboGameTests` |
+| Skill trees, classes, balance, combos | `skills PowerComboGameTests` |
 | The Super meter, Ultimates | `SuperMeterGameTests UltimateGameTests` |
 | Who powers may target | `CombatTargetGameTests` |
 | Fighting styles | `FightingStylesGameTests` |
@@ -456,14 +456,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **PvP is off on the game-test server**, so player-on-player damage never lands. Test the rule itself, as the shield
   test calls `NuclearShields.brace` and Vibe's tests call `desync`. `setPvpAllowed(true)` does flip what
   `isPvpAllowed` answers, though, and **must be put back** (read it first, restore it in every clean-up path): with
-  PvP off every other player is a friend (`StyleOps.isFriend`), so `AbsorptionGameTests` leaving it on once failed 21
-  ally tests (Amplification, Vibe visions, rescues, perils) that only ran after it in the full suite.
-  `AbsorptionSkillGameTests` then did the same again (15 failures, each passing alone): switch it on through one helper
-  that remembers the old value (its `pvpOn`) and put it back in the shared clean-up (its `tidy`).
+  PvP off every other player is a friend (`StyleOps.isFriend`), so one test class leaving it on once failed 21
+  ally tests (Vibe visions, rescues, perils) that only ran after it in the full suite, and another did the same again:
+  switch it on through one helper that remembers the old value and puts it back in the shared clean-up (`NewHero.pvp`).
 - **Tests that check a charged cost** must work it out with `AbilityRanks.energy`, not read the balance table
   ([kit-design.md](kit-design.md), "Stamina: how it is built"). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
   the unlock check uses `getPowerLevel`, and tests set it with `setPowerLevel`.
-<!-- from Between Heartbeats and the Amplification passives, November 2026 -->
+<!-- from Between Heartbeats and the passives of a power since taken out, November 2026 -->
 - **A mob's blow on a player scales with difficulty.** `mobAttack` is changed by `Player.hurt` before any of our hooks
   see it, so an exact number from it depends on the test world. Use `generic()` (no attacker) for an exact check, or
   compare two equal blows (Grounded's test: a powered foe's 10 lands at four fifths of a plain foe's 10).
@@ -674,7 +673,6 @@ takes about a minute and a half, and runs in the full suite.
 | Gifted mobs, raids and moves | `GiftedMobGameTests` (`GiftedMob.land`, `Renegades.hurry`) |
 | Power combos | `PowerComboGameTests` |
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
-| One generated test per power from a table | `AmplificationGameTests.BOOSTED` (a `@GameTestGenerator`; see [powers/amplification.md](powers/amplification.md)) |
-| A real player that area searches can find | `AmplificationGameTests.findable` (`addNewPlayer`, then `removePlayerImmediately`) |
+| A real player that area searches can find | `new NewHero(h, power, level, true)` (`addNewPlayer`, then `removePlayerImmediately`) |
 | A scene of the new world's story, start to end | `ShipGameTests.Aboard`, `NoonGameTests.Story`: a list of steps, each tried every tick until it says yes, and one `close` that puts the world back |
 | Something that needs a custom dimension | the game-test server loads only the vanilla dimensions, so anything that has to open one of ours refuses there. Plant the state it would leave (a map entry, a saved-data record) and test what reads it |

@@ -25,13 +25,12 @@ public final class Grey extends Reserve {
     /** Whose surge ended by being given away, so no price is owed. */
     private final Map<UUID, Boolean> given = new HashMap<>();
     /** Tired arms (a supercharge's price): nothing creeps back until then. */
-    private final Map<UUID, Long> tired = new HashMap<>();
 
     private Grey() { super(NewPowers.ENTROPY); }
 
     @Override protected boolean refills() { return true; }
     @Override public double capacity(ServerPlayer p) { return streaks(EntropyService.level(p)); }
-    @Override protected double income(ServerPlayer p, Pool pool) { return Places.worn(p) || now(p) < tired.getOrDefault(p.getUUID(), 0L) ? 0 : 1 / 100.0; }
+    @Override protected double income(ServerPlayer p, Pool pool) { return Places.worn(p) ? 0 : 1 / 100.0; }
     @Override protected int safeTicks(ServerPlayer p) { return GREY_SAFE; }
     @Override protected int spentTicks(ServerPlayer p, int held) { return 0; }
     @Override public double strength(ServerPlayer p) { return 1; }
@@ -90,8 +89,6 @@ public final class Grey extends Reserve {
         EntropyService.after(p, 14, () -> give(p, streaks, false));
     }
 
-    public void tire(ServerPlayer p, int ticks) { tired.put(p.getUUID(), now(p) + ticks); }
-
-    @Override public void forget(ServerPlayer p) { super.forget(p); given.remove(p.getUUID()); tired.remove(p.getUUID()); }
-    @Override public void clear() { super.clear(); given.clear(); tired.clear(); }
+    @Override public void forget(ServerPlayer p) { super.forget(p); given.remove(p.getUUID()); }
+    @Override public void clear() { super.clear(); given.clear(); }
 }

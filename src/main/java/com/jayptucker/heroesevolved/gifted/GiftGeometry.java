@@ -34,8 +34,6 @@ public final class GiftGeometry {
     public static final double RIFT = 3;
     /** How long the two warnings take to fill ({@code GIFT_STRIKE_WARN}, {@code GIFT_RIFT_ZONE}): their moves' own windups. They stay a moment full. */
     public static final int STRIKE_FILLS = 30, RIFT_FILLS = 26;
-    /** Power Amplification's red storm. */
-    public static final double RED_STORM = 6;
     /**
      * Moves that fix a spot ({@code GiftedMob.mark}) and how far round it their hit lands, as their landing reads it:
      * what {@code combat/Telegraphs} warns of.
@@ -58,7 +56,7 @@ public final class GiftGeometry {
 
     private static final Map<String, Double> AROUND = Map.of(
             "tk_storm", TK_STORM, "cold_snap", COLD_SNAP, "blizzard", BLIZZARD, "meltdown_pulse", MELTDOWN,
-            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM, Guards.BURSTS, GuardGeometry.BURST,
+            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, Guards.BURSTS, GuardGeometry.BURST,
             "storm_surge", DEAD_SHORT);
 
     /**
@@ -95,7 +93,6 @@ public final class GiftGeometry {
             Map.entry("matter_shield", "assembled_crossfire"),
             Map.entry("blood_mend", "reckless_lunge"),
             Map.entry("water_whip", "drench"),
-            Map.entry("red_bolt", "supercharge_side"),
             Map.entry("breach_step", "vibe_blast"),
             Map.entry("terrify", "beast_lunge"));
 

@@ -1,11 +1,9 @@
 package com.jayptucker.heroesevolved.cryo;
 
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
-import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -20,7 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +44,7 @@ public final class CryoTechniqueService {
         Cocoon(ServerPlayer p,LivingEntity t,int tier) {
             owner=p;target=t;level=p.serverLevel();position=t.position();health=t.getHealth();until=level.getGameTime()+(t instanceof ServerPlayer?60:120);
             capacity=12+Math.clamp(tier,1,5)*2;
-            borrowed=com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(p)&&CryoMoves.authorized(p);
+            borrowed=com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(p)&&CryoMoves.authorized(p);
         }
     }
     private static final Map<UUID,Loom> LOOMS=new HashMap<>();

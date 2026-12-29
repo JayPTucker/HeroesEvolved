@@ -239,11 +239,9 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.Earthfall.COMBO,
             com.jayptucker.heroesevolved.combo.EchoChamber.COMBO,
             com.jayptucker.heroesevolved.combo.Containment.COMBO,
-            com.jayptucker.heroesevolved.combo.WarHorn.COMBO,
             com.jayptucker.heroesevolved.combo.GroundZero.COMBO,
             com.jayptucker.heroesevolved.combo.BottledSun.COMBO,
-            com.jayptucker.heroesevolved.combo.WorstFear.COMBO,
-            com.jayptucker.heroesevolved.combo.Overclock.COMBO);
+            com.jayptucker.heroesevolved.combo.WorstFear.COMBO);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();
@@ -264,13 +262,13 @@ public final class PowerCombos {
         return null;
     }
 
-    /** Whether this player wields {@code power} now: their own, or one an empath channels or an absorber holds. */
+    /** Whether this player wields {@code power} now: their own, or one an empath channels. */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
         return PlayerProgressionService.getPowerLevel(player) >= UNLOCK_LEVEL && holds(player, power);
     }
     /** {@link #wields}, whatever their Power Level: for what the story teaches two people sooner ({@code reborn/ColdRoom.teaches}). */
     public static boolean holds(ServerPlayer player, ResourceLocation power) {
-        if (com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player) && !PowerRules.canAct(player)) return false;
+        if (com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player) && !PowerRules.canAct(player)) return false;
         return FightingStyles.wields(player, power);
     }
 

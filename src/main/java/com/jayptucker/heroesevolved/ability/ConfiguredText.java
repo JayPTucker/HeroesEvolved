@@ -106,8 +106,6 @@ public final class ConfiguredText {
     public static final Value MAELSTROM_DRAIN = value("balance.hydro_maelstrom.drain", () -> stamina(PowerBalance.drain("hydro_maelstrom", 12)));
     public static final Value SPEED_CYCLONE_DRAIN = value("balance.speed_cyclone.drain", () -> stamina(PowerBalance.drain("speed_cyclone",
             com.jayptucker.heroesevolved.speed.SpeedKit.TORNADO_ENERGY)));
-    public static final Value ABSORB_DRAIN = value("balance.power_absorption_absorb.drain", () -> stamina(PowerBalance.drain("power_absorption_absorb",
-            com.jayptucker.heroesevolved.absorption.AbsorptionService.DRAW_DRAIN)));
     /** The card header's own scale: PowerBalance.describe reads it so a remote client shows the server's drains. */
     public static final Value COST_SCALE = value("energy.staminaCostScale", () -> plain(config().staminaCostScale.get()));
     public static final Value STRAIN_WEAKNESS = value("overexertion.weaknessIISeconds", () -> duration(config().overexertionWeaknessDurationSeconds.get()));
@@ -127,7 +125,6 @@ public final class ConfiguredText {
         fill("action.heroesevolved.flight_cyclone.desc", TEMPEST_DRAIN);
         fill("action.heroesevolved.hydro_maelstrom.desc", MAELSTROM_DRAIN);
         fill("action.heroesevolved.speed_cyclone.desc", SPEED_CYCLONE_DRAIN);
-        fill("action.heroesevolved.power_absorption_absorb.desc", ABSORB_DRAIN);
         fill("guide.heroesevolved.trouble.5", FIELD_EXTENT);
         fill("guide.heroesevolved.controls.5", SECOND_SELF_TIME);
         fill("item.heroesevolved.shanti_cure.tooltip", SHANTI_IMMUNITY);

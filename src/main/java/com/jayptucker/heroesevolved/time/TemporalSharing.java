@@ -266,8 +266,7 @@ public final class TemporalSharing {
             return copied != null && TIME_KEYS.contains(copied.id().getPath())
                     && com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action) == 0 ? copied.id().getPath() : null;
         }
-        return TIME_KEYS.contains(definition.id().getPath()) && definition.isUnlockedAt(PlayerProgressionService.getLevel(player)
-                + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player)) ? definition.id().getPath() : null;
+        return TIME_KEYS.contains(definition.id().getPath()) && definition.isUnlockedAt(PlayerProgressionService.getLevel(player)) ? definition.id().getPath() : null;
     }
 
     /**

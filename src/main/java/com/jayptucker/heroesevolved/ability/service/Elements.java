@@ -1,17 +1,10 @@
 package com.jayptucker.heroesevolved.ability.service;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
-import com.jayptucker.heroesevolved.pyro.PyroGeometry;
-import com.jayptucker.heroesevolved.pyro.PyroService;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,15 +16,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * The elements' own limits. In the Nether ({@link #dried}) Hydrokinesis's water is never more than a little and boils if it is left lying
@@ -121,11 +107,11 @@ public final class Elements {
     /** Rain falling on this point (a phoenix, a falling sun). */
     public static boolean raining(Level level, Vec3 at) { return level.isRainingAt(BlockPos.containing(at)); }
 
-    /** The power this player is working: their own awakened one, or the one an empath channels or an absorber holds. */
+    /** The power this player is working: their own awakened one, or the one an empath channels. */
     public static ResourceLocation power(ServerPlayer player) {
         var own = PlayerAbilityService.getData(player).assignedPower();
         if (own.isEmpty() || !own.get().getValue().isUnlocked()) return null;
-        if (MimicryService.borrower(player)) return MimicryService.channel(player);
+        if (MimicryService.isMimic(player)) return MimicryService.channel(player);
         return own.get().getKey();
     }
 

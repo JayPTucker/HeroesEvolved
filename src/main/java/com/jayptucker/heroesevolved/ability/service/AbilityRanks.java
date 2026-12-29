@@ -55,19 +55,16 @@ public final class AbilityRanks {
     /** An action's stamina after its level discount and Rank III's 10%, rounded up (never below 1). */
     public static int energy(ServerPlayer player, ResourceLocation power, AbilityAction action, int cost) {
         if (cost <= 0) return cost;
-        // A supercharge (Power Amplification) takes a quarter off.
-        double amplified = com.jayptucker.heroesevolved.amplify.Amplification.cost(player, power, action.definition().id());
-        if (amplified <= 0) return 0;
-        double discounted = cost * (1 - levelDiscount(player, action)) * (rank(player, power, action) >= 3 ? 0.9 : 1) * amplified;
+        double charged = com.jayptucker.heroesevolved.combat.Supercharge.cost(player);
+        double discounted = cost * (1 - levelDiscount(player, action)) * (rank(player, power, action) >= 3 ? 0.9 : 1) * charged;
         return Math.max(1, (int) Math.ceil(discounted - 1e-9));
     }
 
     public static int cooldown(ServerPlayer player, ResourceLocation power, AbilityAction action, int ticks) {
         int rank = rank(player, power, action);
-        double amplified = com.jayptucker.heroesevolved.amplify.Amplification.cooldown(player, power, action.definition().id());
-        if (ticks <= 0 || rank == 1 && amplified == 1) return ticks;
-        double scaled = ticks * (rank == 3 ? 0.8 : rank == 2 ? 0.9 : 1) * amplified;
-        if (scaled <= 0) return 0;
+        double charged = com.jayptucker.heroesevolved.combat.Supercharge.cooldown(player);
+        if (ticks <= 0 || rank == 1 && charged == 1) return ticks;
+        double scaled = ticks * (rank == 3 ? 0.8 : rank == 2 ? 0.9 : 1) * charged;
         return Math.max(1, (int) Math.ceil(scaled));
     }
 

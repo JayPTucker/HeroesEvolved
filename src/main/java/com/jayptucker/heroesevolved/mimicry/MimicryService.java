@@ -11,12 +11,9 @@ import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightDynamicsService;
 import com.jayptucker.heroesevolved.flight.DiveBombService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
-import com.jayptucker.heroesevolved.effects.PrivateGlow;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
@@ -28,8 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -203,17 +198,10 @@ public final class MimicryService {
 
     /**
      * The one question every borrowed move asks: which power does this player perform through borrowed keys now? An
-     * empath's channeled set, or the power an absorber holds ({@link com.jayptucker.heroesevolved.absorption.AbsorptionService});
-     * null for anyone else, or with nothing channeled or held. Ask this, never {@code isMimic} plus {@code memory}.
+     * empath's channeled set; null for anyone else, or with nothing channeled. Ask this, never {@code isMimic} plus {@code memory}.
      */
     public static ResourceLocation channel(ServerPlayer player) {
-        if (isMimic(player)) return memory(player).current();
-        return com.jayptucker.heroesevolved.absorption.AbsorptionService.held(player);
-    }
-
-    /** Whether this player performs other powers' moves through borrowed keys at all: an empath or an absorber. */
-    public static boolean borrower(ServerPlayer player) {
-        return isMimic(player) || com.jayptucker.heroesevolved.absorption.AbsorptionService.isAbsorber(player);
+        return isMimic(player) ? memory(player).current() : null;
     }
 
     private static void store(ServerPlayer player, Memory next) {
@@ -261,7 +249,7 @@ public final class MimicryService {
     }
 
     private static boolean copyable(ResourceLocation power) {
-        return power != null && !power.equals(ModAbilities.MIMICRY_ID) && !power.equals(ModAbilities.ABSORPTION_ID)
+        return power != null && !power.equals(ModAbilities.MIMICRY_ID)
                 && AbilityRegistry.ABILITIES.containsKey(power);
     }
 
@@ -276,9 +264,8 @@ public final class MimicryService {
     /** What {@code mimic} could borrow from {@code source}, or null if they have nothing to give. */
     public static Imprint imprintOf(ServerPlayer mimic, LivingEntity source) {
         if (source == mimic || !source.isAlive() || source.isSpectator()) return null;
-        // A dampened power has nothing to copy (but an absorber can still draw out one they quieted themself).
-        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(source,
-                com.jayptucker.heroesevolved.absorption.AbsorptionService.isAbsorber(mimic) ? mimic : null)) return null;
+        // A dampened power has nothing to copy.
+        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(source)) return null;
         if (source instanceof ServerPlayer other) {
             ResourceLocation power = power(other);
             return copyable(power) ? new Imprint(power, other.getGameProfile().getName(), Optional.of(other.getUUID()), "player") : null;
@@ -365,7 +352,7 @@ public final class MimicryService {
         Attune attune = ATTUNES.computeIfAbsent(player.getUUID(), id -> new Attune());
         if (!nearest.getUUID().equals(attune.source)) { attune.source = nearest.getUUID(); attune.ticks = 0; }
         // Open Mind feels a power in one second instead of two.
-        attune.ticks += com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? ATTUNE_TICKS
+        attune.ticks += com.jayptucker.heroesevolved.combat.Supercharge.surged(player) ? ATTUNE_TICKS
                 : SkillTreeService.has(player, MimicSkills.OPEN_MIND) ? 10 : 5;
         float progress = Math.min(1, attune.ticks / (float) ATTUNE_TICKS);
         if (attune.ticks % 10 == 5) MimicVisuals.attuning(player, nearest, found.power(), progress);
@@ -759,8 +746,7 @@ public final class MimicryService {
      * record (Charge, Rewind's history) is kept for, so it is there when the set is channeled.
      */
     public static boolean carries(ServerPlayer player, ResourceLocation power) {
-        if (isMimic(player)) return memory(player).powers().contains(power);
-        return power != null && power.equals(com.jayptucker.heroesevolved.absorption.AbsorptionService.held(player));
+        return isMimic(player) && memory(player).powers().contains(power);
     }
 
     /** Only a real Echo invocation or its still-selected session authorizes these constructs. */
@@ -814,7 +800,7 @@ public final class MimicryService {
      */
     public static int echoLock(ServerPlayer player, ResourceLocation power, AbilityAction copied) {
         int needs = copied.definition().unlockLevel();
-        int reach = borrowTier(player, power) + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player);
+        int reach = borrowTier(player, power);
         return needs <= reach ? 0 : PowerLevels.levelForTier(needs);
     }
 
@@ -828,11 +814,10 @@ public final class MimicryService {
     }
 
     /**
-     * The tier a borrowed power's moves are measured against: an empath's Set Level for that set, or an absorber's own
-     * tier (they hold the whole power, not a copy of it).
+     * The tier a borrowed power's moves are measured against: the empath's Set Level for that set.
      */
     public static int borrowTier(ServerPlayer player, ResourceLocation power) {
-        return isMimic(player) ? MimicSets.tier(player, power) : PlayerProgressionService.getLevel(player);
+        return MimicSets.tier(player, power);
     }
 
     /** Whether {@code power} is {@code player}'s own, awakened. */
@@ -864,7 +849,7 @@ public final class MimicryService {
      * allows. Services that once read {@code PlayerProgressionService.getLevel} for a move an Echo can start ask this.
      */
     public static int workingTier(ServerPlayer player, ResourceLocation power) {
-        if (ownsPower(player, power) || !borrower(player)) return PlayerProgressionService.getLevel(player);
+        if (ownsPower(player, power) || !isMimic(player)) return PlayerProgressionService.getLevel(player);
         UUID id = player.getUUID();
         AbilityUseContext now = CASTING.get(id);
         if (now != null && power.equals(now.abilityId())) return now.abilityLevel();
@@ -877,7 +862,7 @@ public final class MimicryService {
 
     /** {@link #workingTier} as a Power Level (an owner's own; a borrower's, the first Level of their working tier). */
     public static int workingLevel(ServerPlayer player, ResourceLocation power) {
-        if (ownsPower(player, power) || !borrower(player)) return PlayerProgressionService.getPowerLevel(player);
+        if (ownsPower(player, power) || !isMimic(player)) return PlayerProgressionService.getPowerLevel(player);
         return com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(workingTier(player, power));
     }
 
@@ -886,7 +871,7 @@ public final class MimicryService {
      * amplifier's Overcharge (its "thousand times" for an empath) while it lasts.
      */
     public static boolean fullStrength(ServerPlayer player) {
-        return OVERCHARGED.contains(player.getUUID()) || com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player);
+        return OVERCHARGED.contains(player.getUUID());
     }
 
     /**
@@ -895,8 +880,6 @@ public final class MimicryService {
      * than its owner's move.
      */
     public static double copyTax(ServerPlayer player, ResourceLocation echo) {
-        // An absorber pays what the power's owner pays: it is not a copy (less with Mastered Theft).
-        if (!isMimic(player)) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.theftShare(player);
         if (SkillTreeService.has(player, "empathic_mimicry_peters_burden") || kindred(player)) return 1;
         double tax = com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
         return SkillTreeService.has(player, MimicSkills.LIGHT_HEART) ? 1 + (tax - 1) * LIGHT_HEART_SHARE : tax;
@@ -924,7 +907,7 @@ public final class MimicryService {
 
     /**
      * A borrowed key named {@code path}: it performs the {@code copied} slot of whatever power {@link #channel} names
-     * (an empath's Echo, an absorber's Taken move), at that power's balanced cost and cooldown.
+     * (an empath's Echo), at that power's balanced cost and cooldown.
      */
     public static AbilityAction echo(String path, AbilitySlot copied, int unlock, EchoRefusal refusal) {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path);
@@ -954,7 +937,7 @@ public final class MimicryService {
 
     /**
      * Whether {@code id} is a skill every holder of the power this player borrows has for free (Flight's Barrel Roll):
-     * an empath's once the channeled set's Level opens it, an absorber's while they hold the power.
+     * once the channeled set's Level opens it.
      */
     public static boolean hasInnate(ServerPlayer player, String id) {
         ResourceLocation power = channel(player);
@@ -1056,8 +1039,7 @@ public final class MimicryService {
                 if (cast == null) return 20;
                 // The copied move's balanced cooldown, times the table's copy_cooldown; an Echo the empath overcharged
                 // themself, with Twin Echo, waits only as long as its owner's move.
-                double scale = !isMimic(c.player()) ? com.jayptucker.heroesevolved.absorption.AbsorptionSkills.theftShare(c.player())
-                        : cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
+                double scale = cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
                         ? 1 : com.jayptucker.heroesevolved.ability.PowerBalance.copyCooldown(ECHO_TAX);
                 AbilityAction priced = cast.action.priced(cast.context);
                 int ticks = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(priced.definition().id(),
@@ -1128,7 +1110,7 @@ public final class MimicryService {
         Borrowing state = BORROWING.get(player.getUUID());
         if (state == null) return;
         if (state.player != player || player.isRemoved() || state.level != player.serverLevel()
-                || !borrower(player) || !PowerRules.canAct(player)) {
+                || !isMimic(player) || !PowerRules.canAct(player)) {
             forget(state.player);
             return;
         }

@@ -273,7 +273,7 @@ public final class ClientKeyEvents {
     private static boolean hasAwakenedFlight() {
         if (hasNativeFlight()) return true;
         var player = Minecraft.getInstance().player;
-        // The server grants this flag only after a borrowed Flight (an empath's Echo, an absorber's Taken key) begins.
+        // The server grants this flag only after a borrowed Flight (an empath's Echo) begins.
         return player != null && ClientFlightVisualState.isFlightEnabled(player.getId())
                 && ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT);
     }

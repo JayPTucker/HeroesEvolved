@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.client.SonicDazeClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.combo.EchoChamber;
 import com.jayptucker.heroesevolved.combo.GlassChoir;
-import com.jayptucker.heroesevolved.combo.WarHorn;
 import com.jayptucker.heroesevolved.sonic.SonicGeometry;
 import com.jayptucker.heroesevolved.sonic.SonicUltimates;
 import com.jayptucker.heroesevolved.sonic.StandingWave;
@@ -608,34 +607,5 @@ final class SonicArt {
             hoop(c, ground.add(0, h * .45, 0), UP, round + k * .5F, .1F, lap % 2 == 0 ? ROSE : BELL, (1 - k) * f);
         }
         burst(c, ground.add(0, h * .45, 0), t - land, 2.2F + r, seed);
-    }
-    /**
-     * War Horn, the singer's half: the Cry down it, a hoop as wide as each ring it comes to and louder every time, and out of the last as wide as
-     * the foe is. Origin the foe's feet, target the singer's, scale how tall the foe is; the line and the beats are {@link WarHorn}'s.
-     */
-    static void hornCry(Canvas c, Active a, float t) {
-        Player p = a.bound(c) instanceof Player pl ? pl : null;
-        float tall = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 1, 8);
-        int cryAt = WarHorn.CRY, land = WarHorn.LAND, rings = WarHorn.RINGS, seed = a.seed() * 29 + 5;
-        Vec3 base = WarHorn.from(a.target()), to = WarHorn.to(a.origin(), tall), from = p != null ? mouth(c, p) : base, dir = to.subtract(base).normalize();
-        if (p != null) humming(c, p, t, f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t)));
-        if (t < cryAt) return;
-        Vec3[] at = new Vec3[rings + 2];
-        float[] when = new float[rings + 2], wide = new float[rings + 2];
-        at[0] = from; when[0] = cryAt; wide[0] = .15F;
-        for (int i = 0; i < rings; i++) { at[i + 1] = WarHorn.ring(base, to, i); when[i + 1] = WarHorn.passes(i); wide[i + 1] = WarHorn.radius(i) * 1.15F; }
-        at[rings + 1] = to; when[rings + 1] = land; wide[rings + 1] = Math.max(1.4F, Math.min(tall * .5F, 2.6F) + .6F);
-        int leg = 0;
-        while (leg < rings && t >= when[leg + 1]) leg++;
-        float u = clamp((t - when[leg]) / Math.max(1, when[leg + 1] - when[leg]), 0, 1), radius = wide[leg] + (wide[leg + 1] - wide[leg]) * u;
-        if (t < land) {
-            mouthful(c, from, dir, t - cryAt, .8F);
-            for (int j = 0; j < (leg >= rings ? 4 : 2); j++) wave(c, at[leg].lerp(at[leg + 1], u).subtract(dir.scale(j * .6)), dir, radius * (1 - j * .1F), .1F, j % 2 == 0 ? BELL : ROSE, f * (.95F - j * .2F), f * .6F);
-        }
-        for (int i = 0; i < rings; i++) {
-            float since = t - WarHorn.passes(i), flare = (float) Math.exp(-since * .3F);
-            if (since >= 0) hoop(c, at[i + 1], dir, wide[i + 1] * (1 + .4F * (1 - flare)), .09F, tone(i / (float) rings * .5F), f * flare);
-        }
-        if (t >= land) { lands(c, to, dir, t - land, 1.3F + wide[rings + 1] * .5F, seed, f); burst(c, to, t - land, 2.2F + wide[rings + 1] * .5F, seed); }
     }
 }

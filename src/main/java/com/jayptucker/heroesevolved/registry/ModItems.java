@@ -83,9 +83,9 @@ public final class ModItems {
     public static final DeferredHolder<MobEffect, MobEffect> SOAKED = EFFECTS.register("soaked",
             com.jayptucker.heroesevolved.hydro.Soaked::new);
 
-    /** Amplified by red lightning (amplify/Amplification): stronger, cheaper, quicker powers. Level 0 a Surge, 1 an Overcharge. */
+    /** Supercharged by red lightning (combat/Supercharge): stronger, cheaper, quicker powers. */
     public static final DeferredHolder<MobEffect, MobEffect> SUPERCHARGED = EFFECTS.register("supercharged",
-            com.jayptucker.heroesevolved.amplify.Amplification.Effect::new);
+            com.jayptucker.heroesevolved.combat.Supercharge.Effect::new);
 
     /** In the light of a ring of fire: hits harder, runs faster, cheaper and quicker powers. See events/Ringlight. */
     public static final DeferredHolder<MobEffect, MobEffect> RINGLIT = EFFECTS.register("ringlit",

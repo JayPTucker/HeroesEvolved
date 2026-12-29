@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.mimicry.MimicSkills;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.regeneration.RegenSkills;
-import com.jayptucker.heroesevolved.sonic.SonicService;
 import com.jayptucker.heroesevolved.telepathy.TelepathySkills;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.time.SpaceTimeSkills;
@@ -28,9 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -50,8 +46,7 @@ import java.util.*;
 public final class UnlockOrderGameTests {
     private static final List<String> POWERS = List.of("flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
-            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption");
+            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis");
 
     private static ServerPlayer hero(GameTestHelper h, ResourceLocation power, int powerLevel, String name, String... nodes) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {

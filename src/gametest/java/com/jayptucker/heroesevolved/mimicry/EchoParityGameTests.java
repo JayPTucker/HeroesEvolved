@@ -143,7 +143,7 @@ public final class EchoParityGameTests {
         List<Press> presses = new ArrayList<>();
         for (var entry : AbilityRegistry.ABILITIES.entrySet()) {
             ResourceLocation power = entry.getKey().location();
-            if (power.equals(ModAbilities.MIMICRY_ID) || power.equals(ModAbilities.ABSORPTION_ID)) continue;
+            if (power.equals(ModAbilities.MIMICRY_ID)) continue;
             for (AbilitySlot slot : AbilitySlot.values()) {
                 if (entry.getValue().actions().get(slot) == null) continue;
                 presses.add(new Press(power, slot, false));

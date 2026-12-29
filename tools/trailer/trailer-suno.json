@@ -33,7 +33,7 @@
     {"shot": "21-chorus", "from": 68, "to": 94, "cues": {"impact": {"kind": "hit", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/empathic_mimicry/heavy_1"}]},
     {"shot": "27-vital-burst", "from": 98, "to": 124, "look": {"exposure": 1.1}, "sfx": [{"at": 105, "sound": "power/regeneration/heavy_1"}]},
     {"shot": "17-microburst", "from": 32, "to": 58, "cues": {"impact": {"kind": "hit", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/flight/heavy_1"}]},
-    {"shot": "22-overdrive", "from": 54, "to": 78, "look": {"exposure": 1.1}, "cues": {"impact": {"kind": "hit", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/power_amplification/heavy_1"}]},
+    {"shot": "22-ballista", "from": 54, "to": 78, "look": {"exposure": 1.1}, "cues": {"impact": {"kind": "hit", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/matter_assembly/heavy_1"}]},
     {"shot": "29-crosswave", "from": 40, "to": 64, "look": {"exposure": 1.2}, "sfx": [{"at": 45, "sound": "ability/vibe_breach"}]},
     {"shot": "18-standing-wave", "from": 98, "to": 122, "cues": {"impact": {"kind": "hit", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/sonic_resonance/heavy_1"}]},
     {"shot": "16-fission-star", "from": 56, "to": 92, "look": {"exposure": 1.15}, "cues": {"impact": {"kind": "braam", "shift": 3}}, "sfx": [{"at": "impact", "shift": 3, "sound": "power/radiation/heavy_1"}]},

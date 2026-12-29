@@ -226,7 +226,6 @@ From Power Level 3 you and a friend whose power fits yours can strike as one ([p
 | --- | --- | --- |
 | **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice. You hum four notes that crack the glaze, then cry the high one and it shatters |
 | **Echo Chamber** | Invisibility | The force-field maker raises a dome over the foe with one doorway toward you. You cry into it, the door shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts |
-| **War Horn** | Power Amplification | The amplifier throws five rings of red lightning out in front of you, a horn flaring toward the foe. Your cry flares wider and a note higher at every ring and comes out of the last as a wall of sound |
 
 Two more just happen, with no key:
 

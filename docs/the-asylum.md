@@ -34,7 +34,7 @@ ground shake.
 
 - **It hits the boss** (if it is within 48 blocks) for 15% of its health, through any ward. It never finishes the
   fight alone.
-- **Every ally within 48 blocks is supercharged for 30 seconds**: the same surge as Power Amplification's.
+- **Every ally within 48 blocks is supercharged for 30 seconds**: red lightning crawls over them, their blows hit 25% harder, their powers cost and wait a quarter less, and what they hold drains half as fast.
 - Everyone fighting sees it in chat. Then you are gone from the field, and you wake in the Asylum.
 
 ## The Asylum

@@ -193,8 +193,6 @@ across to an ally ward (`intro/WardRelease`):
 | Vibe | A breach opens flat in the ground under them, and they drop through it and out of another overhead, beside the owner. Whatever was hunting them loses them. |
 | Shapeshifting | Doesn't wake for an ally. |
 | Worldwalking | Doesn't wake for an ally. |
-| Power Amplification | A hand on their shoulder: their own power overcharges with no backlash, and the owner's charge fills. |
-| Power Absorption | A thread is torn from each of their attackers into the owner's heart (4, weakened and slowed for four seconds); the owner heals 2 for each (8 at most). |
 | Telekinesis | A palm goes into each of their attackers and doesn't stop. Another goes in underneath the ward, and brings them over to you. |
 | Regeneration | The ward is healed in full and cleansed. |
 | Matter Assembly | Attackers are shoved back, then plates go up round the ward, a course at a time, for eight seconds. |
@@ -244,9 +242,7 @@ All of them answer a lost fight and a blast only: none can do anything about a f
 | Hydrokinesis | A second and a half of a whirlpool opening at the feet (only with water within 48 blocks). | Three columns of water spiral up round them and break outward as one wave to ten blocks: everything it reaches is thrown back and soaked, and anything under the kill line drowns. |
 | Vibe | A little over a second of two breaches tearing open either side of them. | A breach opens flat in the ground under them; they drop through it and out of another overhead, at the first safe spot 16 to 28 blocks away from the threats, which lose them. |
 | Shapeshifting | A little over a second of the skin refusing to sit still (alone only). | They ripple into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |
-| Power Absorption | A second and a half bent over the heart while every power near pulls at it (a heartbeat). | The owner pulls back: a thread is torn from every threat within ten blocks into their heart, 4 damage, weakened and slowed for four seconds, and the owner heals 2 for each (8 at most). |
 | Worldwalking | Their heart stops, and everything within 24 blocks stops with it, without a sound. For three seconds the nine pieces of Hiro's blade come out of their chest and hang where the blade would be. They pull together, and can't join. | Still apart, they go once round them and opens a seam onto the last bed they slept in, in the old world. They go to it with a hand out, and it slams shut before they get there. The shards holding it split, and the splinters go through every monster within 24 blocks (people, pets, golems and quiet animals are let be). Then the heart goes on: all of those die at once (a boss takes 18 instead). |
-| Power Amplification | A little over a second of red sparks building in both hands. | Red sparks burst out of both hands: every threat within ten blocks is shoved, stunned for two seconds and takes 4; the owner's charge is filled. |
 
 Each new composition has its own charge and release particle kinds. Primary
 cues remain visible on Minimal particles; richer filaments, motes and layered

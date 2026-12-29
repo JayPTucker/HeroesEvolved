@@ -250,7 +250,6 @@ public final class PeterMoves {
             Map.entry("assembled_crossfire", ArmPose.MATTER_CALL), Map.entry("matter_shield", ArmPose.MATTER_FORM), Map.entry("shard_storm", ArmPose.MATTER_RAISE),
             Map.entry("reckless_lunge", ArmPose.REGEN_TACKLE), Map.entry("blood_mend", ArmPose.REGEN_MEND), Map.entry("sever", ArmPose.REGEN_DRAW),
             Map.entry("water_whip", ArmPose.WATER_WHIP), Map.entry("drench", ArmPose.WATER_RAISE), Map.entry("geyser", ArmPose.WATER_HEAVE),
-            Map.entry("red_bolt", ArmPose.AMP_ZAP), Map.entry("supercharge_side", ArmPose.AMP_PALM), Map.entry("red_storm", ArmPose.AMP_RAISE),
             Map.entry("vibe_blast", ArmPose.VIBE_BLAST), Map.entry("breach_step", ArmPose.VIBE_STRIDE), Map.entry("frequency_lock", ArmPose.VIBE_RIFT),
             Map.entry("beast_lunge", ArmPose.SHIFT_LUNGE), Map.entry("terrify", ArmPose.SHIFT_NIGHTMARE), Map.entry("apex_form", ArmPose.SHIFT_SLAM));
 

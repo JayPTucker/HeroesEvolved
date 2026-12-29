@@ -134,7 +134,7 @@ public final class FlightDynamicsService {
             return;
         }
         Vec3 burstStart = player.position();
-        double charge = com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? 1 : dynamics.heldTicks < SKYBURST_TAP_TICKS ? 0
+        double charge = com.jayptucker.heroesevolved.combat.Supercharge.surged(player) ? 1 : dynamics.heldTicks < SKYBURST_TAP_TICKS ? 0
                 : Math.min(1, dynamics.heldTicks / (double) skyburstChargeTicks(player));
         // What they've fallen comes out of it too, and stays theirs.
         double reserve = Height.swift(player);
@@ -143,7 +143,7 @@ public final class FlightDynamicsService {
         if (player.onGround() && direction.y < .2) direction = Vec3.directionFromRotation(-12, player.getYRot());
         double peak = Math.min(SKYBURST_MAX_SPEED,
                 HeroesEvolvedConfig.COMMON.flightForwardSpeed.get() * 2.5 + charge * 2.25 + reserve * 1.25);
-        int ticks = (20 + (int) Math.round(charge * 6 + reserve * 3)) * (com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player) ? 3 : 1);
+        int ticks = (20 + (int) Math.round(charge * 6 + reserve * 3));
         dynamics.skyburst = new Skyburst(direction, peak, ticks, new java.util.HashSet<>());
         dynamics.burstTicks = ticks;
         holdWait(player, dynamics, ticks);

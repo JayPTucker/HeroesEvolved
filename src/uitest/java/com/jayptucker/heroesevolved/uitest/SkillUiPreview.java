@@ -248,7 +248,6 @@ public final class SkillUiPreview {
     /** {power, page} for the theme shots; an empty power is a player without one. */
     private static final String[][] THEMED = {
             {"cryokinesis", "loadout"}, {"cryokinesis", "build"}, {"cryokinesis", "settings"},
-            {"power_amplification", "loadout"}, {"power_amplification", "build"},
             {"time_manipulation", "loadout"}, {"time_manipulation", "class"}, {"time_manipulation", "radius32"},
             {"electrokinesis", "loadout"}, {"electrokinesis", "signature"}, {"cryokinesis", "capstone"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
             {"flight", "loadout"}, {"flight", "build"}, {"flight", "build3"},

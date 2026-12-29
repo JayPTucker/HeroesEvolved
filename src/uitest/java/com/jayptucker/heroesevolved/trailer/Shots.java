@@ -10,13 +10,11 @@ import com.jayptucker.heroesevolved.phasing.Epicenter;
 import com.jayptucker.heroesevolved.radiation.FissionStar;
 import com.jayptucker.heroesevolved.sonic.StandingWave;
 import com.jayptucker.heroesevolved.speed.LightningRound;
-import com.jayptucker.heroesevolved.amplify.Overdrive;
 import com.jayptucker.heroesevolved.invisibility.Bastion;
 import com.jayptucker.heroesevolved.mimicry.Chorus;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.telepathy.Puppeteer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
 
@@ -137,13 +135,14 @@ final class Shots {
                     Stage.puppet(p, EntityType.VINDICATOR, 3, 9);
                     Stage.puppet(p, EntityType.HUSK, -3, 8);
                 }, p -> Chorus.activate(p, 5), v(4, 2.4, -3), v(0, 1.4, 2), 52, 49, 56, .4, 50, "chorus"),
-                // 22. Power Amplification: Overdrive, the web over a friend and the amplifier, then the forks.
-                new SignatureShot("22-overdrive", ModAbilities.AMPLIFICATION_ID, "power_amplification_overdrive", DUSK, 56, p -> {
+                // 22. Matter Assembly: Ballista, the pieces folding together, turning on a foe and firing.
+                new SignatureShot("22-ballista", ModAbilities.MATTER_ASSEMBLY_ID, "matter_assembly_ballista", DUSK, 56, p -> {
                     Stage.place(p, 0, 0);
-                    if (Stage.puppet(p, EntityType.WOLF, 2, 0) instanceof Wolf wolf) wolf.tame(p);
-                    Stage.puppet(p, EntityType.PILLAGER, 0, 7);
-                    Stage.puppet(p, EntityType.VINDICATOR, 4, 8);
-                }, p -> Overdrive.activate(p, 5), v(5, 2.5, -4), v(1, 1, 2), 42, 40, 46, .45, 40, "overdrive"),
+                    Matter.fill(p);
+                    Stage.aim(p, Stage.at(1, -.5, 5));
+                    Stage.puppet(p, EntityType.PILLAGER, 2, 13);
+                    Stage.puppet(p, EntityType.VINDICATOR, -3, 14);
+                }, p -> Ballista.activate(p, 5), v(6, 2.6, 1.5), v(1, 1, 6), 42, 40, 46, .45, -1, null),
                 // 23 to 29. The powers without a signature, by their Offense Ultimate, each through its own camera.
                 new UltimateShot("23-hailstorm", ModAbilities.CRYOKINESIS_ID, "hailstorm", SUNSET),
                 new UltimateShot("24-tesla-spire", ModAbilities.ELECTROKINESIS_ID, "tesla_spire", DUSK),

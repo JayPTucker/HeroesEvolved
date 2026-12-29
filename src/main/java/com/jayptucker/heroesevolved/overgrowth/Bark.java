@@ -42,10 +42,6 @@ public final class Bark extends Reserve {
         if (!was && ready(p)) OvergrowthService.say(p, "overgrowth.heroesevolved.three_buds");
     }
 
-    /** Another power's help puts a ring back (Power Amplification); its harm strips them. */
-    public void mended(ServerPlayer p) { give(p, 1, false); sync(p, true); }
-    public void strain(ServerPlayer p, int n) { Pool pool = pool(p); pool.amount = Math.max(0, pool.amount - n); sync(p, true); }
-
     // ---- Gone Wild
 
     @Override protected int safeTicks(ServerPlayer p) { return WILD + (OvergrowthService.has(p, "heartwood") ? HEARTWOOD : 0); }

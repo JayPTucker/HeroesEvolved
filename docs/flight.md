@@ -122,7 +122,7 @@ Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no 
 - **On the HUD:** while you're in the air, a **ROLL** ring sits beside your Flight ring. **OK** means a tap will
   roll. **LOW** means you're short on stamina, and **-** means another maneuver is under way.
 - **When it won't fire:** on the ground, out of flight, with a menu or chat open, or in the middle of another maneuver.
-- **With a borrowed Flight:** an empath channeling a copy of Flight and an absorber holding it roll and backflip the same
+- **With a borrowed Flight:** an empath channeling a copy of Flight rolls and backflips the same
   way, on the same keys, with the same ring. An empath pays the usual [copy tax](empathic-mimicry.md) on it.
 
 If you bought Barrel Roll before it became free, its 2 skill points are back in your pool. A key that held it returns to

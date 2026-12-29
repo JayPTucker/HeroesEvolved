@@ -110,11 +110,6 @@ public final class Shards extends Reserve {
     }
     void mendAll(ServerPlayer p) { java.util.Arrays.fill(set(p).cracked, false); refresh(p); }
 
-    /** Another power's help closes a crack (Power Amplification). */
-    public void mended(ServerPlayer p) { mend(p); }
-    /** Too much at once: {@code n} more of them crack. */
-    public void strain(ServerPlayer p, int n) { for (int i = 0; i < n; i++) crack(p, i); }
-
     /** A shard is back in the body. */
     void home(ServerPlayer p, int shard) {
         if (shard < 0 || shard >= MOST) return;

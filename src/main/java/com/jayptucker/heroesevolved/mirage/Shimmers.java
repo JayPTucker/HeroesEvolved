@@ -62,7 +62,7 @@ public final class Shimmers extends Reserve {
         MirageService.sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_CHIME, .5F, 1.8F);
         return true;
     }
-    /** {@code n} of them gone for as long as if they had been found out (too much of somebody else's Charge). */
+    /** {@code n} of them gone for as long as if they had been found out. */
     public void burn(ServerPlayer p, int n) { while (n-- > 0 && home(p) > 0) { Away one = new Away(); one.left = LOST; out(p).add(one); } refresh(p); }
     @Override public void fill(ServerPlayer p) { allHome(p); }
     void allHome(ServerPlayer p) { out(p).removeIf(one -> one.left >= 0); refresh(p); }

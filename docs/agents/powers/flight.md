@@ -133,7 +133,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   order so OK means Movement + a direction would roll. Any later innate node gets the payload entry for free.
 - **A borrower rolls too** (the user's report, December 2026: an empath's roll did nothing). Three places each asked only
   the owner: the client's `airborne` (owns Flight), `FlightSkillService.eligible`, and `activateInnate`, which looked for
-  the node under the *assigned* power. Now `MimicryService.hasInnate` answers for an empath's or absorber's channeled
+  the node under the *assigned* power. Now `MimicryService.hasInnate` answers for an empath's channeled
   power, `MimicryService.innate` wraps the action like an Echo, and `PlayerPowerSyncService.innate` sends it. **The client
   gate is simply "was I sent the entry",** so the server alone decides. `activateInnate` also releases the action at
   once: no key is held, and a borrowed press left down refuses the next one. `eligible` had refused every learned Flight

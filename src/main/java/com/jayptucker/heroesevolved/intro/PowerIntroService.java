@@ -97,8 +97,6 @@ public final class PowerIntroService {
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED, 25, 0x8FCFC6, ArmPose.SHIFT_AWAKEN, null, null)),
             Map.entry("hydrokinesis", new Spec(com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED, 30, 0x3CC2D6, ArmPose.WATER_AWAKEN, null, null)),
-            Map.entry("power_amplification", new Spec(com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED, 25, 0xE0263A, ArmPose.AMP_AWAKEN, null, null)),
-            Map.entry("power_absorption", new Spec(com.jayptucker.heroesevolved.absorption.AbsorbMotion.AWAKENED, 30, 0x9E1B32, ArmPose.ABSORB_AWAKEN, null, null)),
             Map.entry("aurora", new Spec(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED, 30, 0x4CFFA0, ArmPose.AURORA_AWAKEN, null, null)),
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
             Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED,
@@ -414,8 +412,6 @@ public final class PowerIntroService {
             case "empathic_mimicry" -> SoundEvents.ENCHANTMENT_TABLE_USE;
             case "vibe" -> SoundEvents.AMETHYST_BLOCK_RESONATE;
             case "hydrokinesis" -> SoundEvents.CONDUIT_ACTIVATE;
-            case "power_amplification" -> SoundEvents.BEACON_ACTIVATE;
-            case "power_absorption" -> SoundEvents.WARDEN_HEARTBEAT;
             case "shapeshifting" -> SoundEvents.ILLUSIONER_MIRROR_MOVE;
             case "matter_assembly" -> SoundEvents.DEEPSLATE_PLACE;
             case "aurora" -> SoundEvents.CONDUIT_ACTIVATE;
@@ -641,14 +637,6 @@ public final class PowerIntroService {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.hydro.HydroService.awaken(player, saved, Danger.threats(player, saved, 10));
             }
-            case "power_amplification" -> {
-                LivingEntity saved = ward ? session.ward : player;
-                com.jayptucker.heroesevolved.amplify.AmpService.awaken(player, saved, Danger.threats(player, saved, 10));
-            }
-            case "power_absorption" -> {
-                LivingEntity saved = ward ? session.ward : player;
-                com.jayptucker.heroesevolved.absorption.AbsorptionSkills.awaken(player, saved, Danger.threats(player, saved, 10));
-            }
             default -> {
                 if (session.scene() != null) {
                     // The same held gesture: it carries on into its release instead of starting again.
@@ -669,7 +657,7 @@ public final class PowerIntroService {
     static double reach(String power) {
         return switch (power) {
             case "telepathy" -> 12;
-            case "electrokinesis", "hydrokinesis", "power_amplification" -> 10;
+            case "electrokinesis", "hydrokinesis" -> 10;
             case "telekinesis" -> 16;
             // Out past the awakening's cold dome, or the view stands in its whiteout.
             case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.ColdDomeService.AWAKENING_RADIUS;

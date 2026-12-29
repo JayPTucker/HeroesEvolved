@@ -550,7 +550,6 @@ public final class AwakeningPreview {
             case "regeneration" -> com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED;
             case "matter_assembly" -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED;
             case "shapeshifting" -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED;
-            case "power_amplification" -> com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED;
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED;
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED;
             default -> 40;

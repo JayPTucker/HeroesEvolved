@@ -199,7 +199,7 @@ public final class SkillTreeService {
                 || power.equals(ModAbilities.REGENERATION_ID) || power.equals(ModAbilities.VIBE_ID)
                 || power.equals(ModAbilities.TELEPATHY_ID) || power.equals(ModAbilities.TIME_MANIPULATION_ID)
                 || power.equals(ModAbilities.PHASING_ID) || power.equals(ModAbilities.SHAPESHIFTING_ID)
-                || power.equals(ModAbilities.HYDROKINESIS_ID) || power.equals(ModAbilities.AMPLIFICATION_ID)
+                || power.equals(ModAbilities.HYDROKINESIS_ID)
                 // Mimicry's too (December 2026): its Echoes paid them as well, so a built empath outdid the powers it copied.
                 || power.equals(ModAbilities.MIMICRY_ID)) return 0;
         var build = build(player, power); String prefix = power.getPath() + "_" + branch + "_";
@@ -222,7 +222,6 @@ public final class SkillTreeService {
                 .map(e -> SkillCatalog.innate(e.getKey().getPath(), id)
                         || player.getData(ModDataAttachments.SKILL_TREES).build(e.getKey().toString()).learned().contains(id))
                 .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicSets.has(player, id)
-                // An absorber's held power brings what every holder of it has for free (its learned tree stays its owner's).
                 || com.jayptucker.heroesevolved.mimicry.MimicryService.hasInnate(player, id);
     }
 
@@ -327,7 +326,6 @@ public final class SkillTreeService {
         com.jayptucker.heroesevolved.expansion.ExpansionSkills.forget(player);
         if (power.equals(ModAbilities.VIBE_ID)) com.jayptucker.heroesevolved.vibe.VibeService.forget(player);
         if (power.equals(ModAbilities.HYDROKINESIS_ID)) com.jayptucker.heroesevolved.hydro.HydroService.forget(player);
-        if (power.equals(ModAbilities.AMPLIFICATION_ID)) com.jayptucker.heroesevolved.amplify.AmpService.forget(player);
         if (power.equals(ModAbilities.SHAPESHIFTING_ID)) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.forget(player);
         if (power.equals(ModAbilities.MATTER_ASSEMBLY_ID)) com.jayptucker.heroesevolved.assembly.MatterAssemblyService.forget(player);
         if (com.jayptucker.heroesevolved.newpower.Remade.kit(power.getPath())) com.jayptucker.heroesevolved.newpower.Casts.forget(player);

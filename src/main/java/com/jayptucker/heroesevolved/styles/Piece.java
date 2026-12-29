@@ -318,18 +318,8 @@ public enum Piece {
     GIFT_AWAKEN(30), GIFT_TURN(44), GIFT_UNBOUND(36),
     // Shared speedster Perception: gold lightning flowing round the guest's waist, re-sent every eight ticks.
     SPEED_SHARED_TIME(12),
-    // Power Amplification, drawn by AmpArt (red lightning: crimson bodies in the soft pass, hot rims and pale cores in
-    // glow). A zap from the hand to an ally (bound to the amplifier; seed the ally's id); the crackle climbing an ally as a
-    // Surge takes hold (bound to the ally); an Overcharge's ring of sparks tightening round the ally (bound to the ally,
-    // its whole length); a bolt and a beam (origin the hand, target the end; bound to the caster; scale the strength);
-    // Van Full's burst (scale the radius); Shock Therapy's jolt (bound to whoever is jolted); Jumpstart into a block or a
-    // machine (origin the hand, target the block); A Thousand Times' gathering (bound) and its wave (scale the radius);
-    // the Partner thread (bound to the amplifier, seed the partner's id); Burnout and a misfire (bound to the victim);
-    // Doorbuster's blast; the Invisibility overcharge's dome (scale the radius); a storm bolt from the sky; the
-    // awakening; a backlash (bound).
-    AMP_ZAP(10), AMP_SURGE(24), AMP_OVERCHARGE(120), AMP_BOLT(8), AMP_BEAM(10), AMP_BURST(16), AMP_SHOCK(14),
-    AMP_JUMP(16), AMP_GATHER(40), AMP_WAVE(18), AMP_THREAD(12), AMP_BURNOUT(24), AMP_WILD(14), AMP_DOOR(14),
-    AMP_DOME(12), AMP_STORM(10), AMP_AWAKEN(30), AMP_BACKLASH(16),
+    // Red lightning taking hold of a body (combat/Supercharge, SuperchargeArt): a ring at its feet, bound to it.
+    SUPERCHARGE(24),
     // Geokinesis's earthbending (phasing/, art in EarthArt). Earth pieces made of a block carry its id in the seed.
     EARTH_STAMP(16), EARTH_LIFT(14), EARTH_THROW(8), EARTH_SHATTER(16), EARTH_SHACKLE(20), EARTH_CRUSH(14), EARTH_TUNNEL(16),
     EARTH_PILLAR(14), EARTH_WALL(14), EARTH_SHOVE(10), EARTH_MOUNTAIN_MARK(15), EARTH_MOUNTAIN(12), EARTH_MOUNTAIN_SLAM(30),
@@ -490,13 +480,12 @@ public enum Piece {
     // (bound; the scale is the ticks until it closes) and its plates blasting off. MIMIC_CHORUS / VOICE: the ring of voices (bound; voices packed in
     // the seed) and one voice's bolt (the power's index in the scale). MATTER_BALLISTA / TURRET: the ballista folding
     // together and one beat of it (seed 1 fires). HYDRO_LEVIATHAN_RISE / STRIKE / DIVE: the water serpent (origin the
-    // pool; a strike's target is the spot, its index the seed). AMP_OVERDRIVE / DISCHARGE: a linked body held open (bound,
-    // the amplifier's id in the seed) and one fork of the overflow.
+    // pool; a strike's target is the spot, its index the seed).
     EARTH_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
     RAD_STAR_CHARGE(32), RAD_STAR(3), RAD_STAR_BLAST(34), SONIC_STANDING(22), SONIC_STANDING_BREAK(26),
     SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(28), DENSITY_ARMOR_BURST(26),
     MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(26), MATTER_TURRET(26),
-    HYDRO_LEVIATHAN_RISE(12), HYDRO_LEVIATHAN_STRIKE(18), HYDRO_LEVIATHAN_DIVE(12), AMP_OVERDRIVE(22), AMP_DISCHARGE(12),
+    HYDRO_LEVIATHAN_RISE(12), HYDRO_LEVIATHAN_STRIKE(18), HYDRO_LEVIATHAN_DIVE(12),
     // The class Ultimates (combat/Ultimates). ULT_HIDE: the body it is bound to is not drawn (re-sent every 8 ticks while
     // hidden); ULT_SHOW ends that at once. ULT_CUT: an Ultimate cut short; every Ultimate piece bound to the same body
     // stops drawing at once.
@@ -574,10 +563,6 @@ public enum Piece {
     // as a blue ghost (bound; re-sent each second; BodyCopies). VIBE_ULT_PASS: a breach pair (origin in, target out).
     // VIBE_ULT_HARBOR: Safe Harbor's breach overhead (re-sent each second; scale its radius).
     VIBE_ULT_DROP(120), VIBE_ULT_GHOST(24), VIBE_ULT_PASS(16), VIBE_ULT_HARBOR(24),
-    // Power Amplification. AMP_ULT_FEEDBACK: Feedback Loop (bound to him, the foe's id in the seed, scale its height).
-    // AMP_ULT_ARMOR: Red Armor (bound; re-sent each second; scale his height). AMP_ULT_LINK: Everyone, Now on a friend
-    // (bound to them, his id in the seed; re-sent every three seconds).
-    AMP_ULT_FEEDBACK(110), AMP_ULT_ARMOR(24), AMP_ULT_LINK(64),
     // Shapeshifting. SHIFT_ULT_APEX: Apex Predator (bound to the shifter, the foe's id in the seed, scale its height).
     // SHIFT_ULT_FORTRESS: Living Fortress's plates (bound; re-sent each second; -1 the plates bursting off).
     SHIFT_ULT_APEX(110), SHIFT_ULT_FORTRESS(24),
@@ -658,35 +643,6 @@ public enum Piece {
     // (bound to you; origin your feet, target its feet). TIME_OTHER: the small clock over the other self's head, seen only
     // by you, its gold running out (bound to it; scale the share of its minute left), re-sent every second.
     TIME_SPLIT(30), TIME_OTHER(24),
-    // Power Absorption (absorption/; AbsorbArt, on AbsorbGeometry's ticks). Colours: the seed's low 24 bits are the
-    // taken power's colour (MimicColors.color), or -1 for none (the absorber's own crimson). ABSORB_THREAD: the draw, a
-    // hand of light closed round something in their chest and a braided thread to your heart (origin their chest,
-    // target your heart, bound to you; scale how far the draw has gone, 0 to 1; re-sent each second). ABSORB_TAKEN: the
-    // power arriving in your heart, rings closing, a bloom and veins (bound to you; origin your heart). ABSORB_RETURN: a
-    // held power leaving your heart for home (bound to you; origin the heart, target where it flies). ABSORB_SENSE: the
-    // tap's heartbeat going out (bound to you; origin the heart, target the feet, scale the reach, seed 0) and, sent
-    // only to you, a person found (bound to them; origin your feet, target their chest, FOUND | their colour).
-    // ABSORB_GRIP: Heart Grip, a hand shaped round the foe's heart that closes on GRIP_LAND (bound to the foe; origin its
-    // chest, target your hand). ABSORB_SIPHON: one bead from a foe to your heart over BEAD_TRAVEL (bound to you; origin
-    // its chest). ABSORB_HURL: Unleash, the held power thrown (origin the hand, target the foe's chest, bound to the foe;
-    // scale the ticks it flies). ABSORB_SHED: Cast Off's ring filling, then the burst (bound to you; origin the feet;
-    // scale the reach). ABSORB_BREATH: Stolen Breath round you (bound to you; origin the feet; scale the reach).
-    // ABSORB_WISP: a breath leaving a foe for your mouth over BREATH_ARRIVE (bound to you; origin its chest).
-    // ABSORB_PRESS: Nullify's palm on the foe's chest and the ring closing on its power (bound to the foe; origin its
-    // chest, target your hand). ABSORB_AWAKEN: a thread torn from a threat into the heart as the power wakes (bound to you;
-    // origin its chest). ABSORB_STRINGS: Heartstrings, one string from your heart into a foe (bound to you, the foe's id
-    // in the seed; origin its chest, target your heart; re-sent every Heartstrings.RESEND ticks; scale 2 the first time,
-    // when it shoots out, 1 when a bead comes home along it, .5 otherwise). ABSORB_TEAR: that string torn out (scale 1)
-    // or snapped (scale .5), bound and seeded the same.
-    ABSORB_THREAD(30), ABSORB_TAKEN(24), ABSORB_RETURN(28), ABSORB_SENSE(44), ABSORB_GRIP(18), ABSORB_SIPHON(14),
-    ABSORB_HURL(40), ABSORB_SHED(24), ABSORB_BREATH(26), ABSORB_WISP(16), ABSORB_PRESS(24), ABSORB_AWAKEN(32),
-    ABSORB_STRINGS(12), ABSORB_TEAR(20),
-    // Power Absorption's Ultimates (absorption/AbsorptionUltimates).
-    // ABSORB_ULT_HOLLOW: Hollow Out (bound to you, the foe's id in the seed, scale its height). ABSORB_ULT_DRINK: Take
-    // Everything's dark corona (bound to you; re-sent each second; scale how full it is, 0 to 1). ABSORB_ULT_BURST: what
-    // it drank let out (bound to you; origin the feet; scale the reach). ABSORB_ULT_TRANSFUSION: a friend's ills drawn out
-    // and warmth sent back (bound to the friend; origin your heart, target their chest).
-    ABSORB_ULT_HOLLOW(120), ABSORB_ULT_DRINK(24), ABSORB_ULT_BURST(22), ABSORB_ULT_TRANSFUSION(40),
     // "Too fast" (story/sylar/SylarDrain): the gear rings round the held player coming apart, tooth by tooth, and flying
     // to his hand on SylarGrip's schedule (bound to the held player; origin their chest, target his hand; seed the
     // power's colour). Its life is SylarGrip.DRAIN, so the drop lands as the last tooth seats.
@@ -817,11 +773,6 @@ public enum Piece {
     // and the column of the blast.
     COMBO_CONTAIN_SPHERE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
     COMBO_CONTAIN_CORE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
-    // War Horn: origin the foe's feet, target the sonic's, seed the foe's id, scale its height. HORN_RINGS (AmpArt, bound
-    // to the amplifier) the rings thrown out into a horn; HORN_CRY (SonicArt, bound to the sonic) the hum, the cry
-    // growing through them and the wall of sound.
-    COMBO_HORN_RINGS(com.jayptucker.heroesevolved.combo.WarHorn.TICKS),
-    COMBO_HORN_CRY(com.jayptucker.heroesevolved.combo.WarHorn.TICKS),
     // Ground Zero: origin the ground under the foe, target the regenerator's start, seed the foe's id, scale its height.
     // ZERO_CORE (RadiationArt, bound to the radioactive player) the reach on the ground, the core grown, thrown, gone
     // critical and the blast; ZERO_BODY (RegenArt, bound to the regenerator) the hold, the burn and the heartbeat.
@@ -837,11 +788,6 @@ public enum Piece {
     // FEAR_POUNCE (ShapeArt, bound to the shapeshifter) the change and the pounce.
     COMBO_FEAR_MIND(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
     COMBO_FEAR_POUNCE(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
-    // Overclock: origin the foe's feet, target the speedster's, seed the foe's id, scale its height. CLOCK_CHARGE (AmpArt,
-    // bound to the amplifier) the charge and the lightning in the path; CLOCK_RUN (SpeedArt, and BodyCopies for the
-    // speedster at each blow, bound to the speedster) the path and the blows.
-    COMBO_CLOCK_CHARGE(com.jayptucker.heroesevolved.combo.Overclock.TICKS),
-    COMBO_CLOCK_RUN(com.jayptucker.heroesevolved.combo.Overclock.TICKS),
     // Electrokinesis's lightning language (ElectroArt.bolt, December 2026). BOLT: a bolt from the hand, origin the hand
     // (bound to the caster), target what it hits, scale its weight: the stepped leader, the return stroke on
     // ElectroGeometry.LEADER_TICKS, the re-strikes, the afterglow. CONTACT: where current met a body or a face, origin

@@ -30,14 +30,6 @@ public final class LateImages extends Reserve {
     @Override protected void surgeEnded(ServerPlayer p, Pool pool, int held) { PastRed.over(p, spentTicks(p, held)); }
     /** Nothing to pour in: they are given their feet instead, at top speed from the first step. */
     @Override public void fill(ServerPlayer p) { Run.quicken(p, 1); }
-    /** Behind their own light for {@code ticks}, whatever they did to deserve it (a backlash). */
-    public void leftBehind(ServerPlayer p, int ticks) {
-        if (surging(p)) endSurge(p);
-        Pool pool = pool(p);
-        pool.spentUntil = Math.max(pool.spentUntil, now(p) + ticks);
-        PastRed.over(p, ticks);
-        sync(p, true);
-    }
     /** Past red the light is no stronger, only further behind: there is more of it. */
     @Override public double strength(ServerPlayer p) { return 1; }
 }

@@ -1,8 +1,5 @@
 package com.jayptucker.heroesevolved.cryo;
 
-import com.jayptucker.heroesevolved.ability.ProjectileRanges;
-import com.jayptucker.heroesevolved.ability.Targeting;
-import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
@@ -15,9 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
-import com.jayptucker.heroesevolved.progression.MasteryService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,24 +20,16 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.joml.Vector3f;
@@ -258,7 +245,7 @@ public final class CryoService {
      * holds the Wither or the Ender Dragon for long.
      */
     public static boolean freezeSolid(LivingEntity target, int durationTicks, ServerPlayer caster) {
-        if (caster != null && com.jayptucker.heroesevolved.amplify.Amplification.surged(caster)) durationTicks = durationTicks * 3 / 2;
+        if (caster != null && com.jayptucker.heroesevolved.combat.Supercharge.surged(caster)) durationTicks = durationTicks * 3 / 2;
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || durationTicks <= 0 || immune(target)) return false;
         if (target.getType().is(Tags.EntityTypes.BOSSES) || !target.isAlive()) {
             chill(target, 100, caster);

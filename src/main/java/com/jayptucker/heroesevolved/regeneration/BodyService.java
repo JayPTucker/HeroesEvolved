@@ -305,7 +305,7 @@ public final class BodyService {
         }
     }
 
-    /** Shock Therapy (Power Amplification) jolts a downed body back up at once. Returns whether it was down. */
+    /** Jolts a downed body back up at once ({@code electro/ElectroNodes}, {@code Lives}). Returns whether it was down. */
     public static boolean revive(ServerPlayer player) {
         if (!isDowned(player)) return false;
         standUp(player, false);

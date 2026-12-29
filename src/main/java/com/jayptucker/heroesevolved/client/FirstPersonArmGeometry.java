@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.time.TimeMotion;
-import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.pyro.PyroMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -110,10 +109,6 @@ public final class FirstPersonArmGeometry {
         }
         if (ConjurePoses.owns(pose)) {
             ConjurePoses.first(stack, arm, side, pose, time, poseAge);
-            return;
-        }
-        if (AmpPoses.owns(pose)) {
-            AmpPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
         if (AuroraPoses.owns(pose)) {
@@ -230,10 +225,6 @@ public final class FirstPersonArmGeometry {
         }
         if (RadiationPoses.owns(pose)) {
             RadiationPoses.first(stack, arm, side, pose, time, poseAge);
-            return;
-        }
-        if (AbsorbPoses.owns(pose)) {
-            AbsorbPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
         // (Its film shows everyone from outside: UndonePoses.)

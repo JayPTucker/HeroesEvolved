@@ -22,7 +22,7 @@ import java.util.Map;
  * one (more at higher ranks), past every cap, or breaks a falling star.
  *
  * <p>Fourteen powers have one. Superspeed, Telepathy, Vibe and Regeneration don't (the user: they get everyone out
- * instead), nor do Empathic Mimicry and Power Amplification, whose answers are other people's powers.
+ * instead), nor does Empathic Mimicry, whose answers are other people's powers.
  */
 public final class MeteorStrikes {
     /** How the Super reaches the rock: the body goes up to it, something leaves the hand for it, or the power closes on it. */

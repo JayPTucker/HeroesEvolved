@@ -53,7 +53,7 @@ public final class BossLocks {
 
     /** How much a hit from a power with this key counts against a lock's target; plain weapons count for half. */
     public static final float STRONG_HITS = 2.5F, GOOD_HITS = 1.75F, POWER_HITS = 1, PLAIN = .5F;
-    /** A supercharged ally's answers count for a quarter more (Power Amplification makes an ally's answer bigger). */
+    /** A supercharged ally's answers count for a quarter more ({@link Supercharge}). */
     public static final float SURGED = 1.25F;
     /** An aimed answer takes this share of its target: a strong key, a good one. */
     public static final float STRONG_AIMED = .4F, GOOD_AIMED = .25F;
@@ -122,8 +122,6 @@ public final class BossLocks {
         put(ModAbilities.VIBE_ID, k(Lock.SHIELD, Role.SWITCH_OFF, S, AIMED), k(Lock.ROOM_WEAPON, Role.SWITCH_OFF, S, AIMED),
                 k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
                 k(Lock.OUT_OF_REACH, Role.REACH, G, HITS));
-        put(ModAbilities.AMPLIFICATION_ID, k(Lock.SHIELD, Role.OVERLOAD, S, AIMED), k(Lock.CURSE, Role.CLEANSE, G, AIMED),
-                k(Lock.ROOM_WEAPON, Role.OVERLOAD, S, AIMED));
         put(ModAbilities.AURORA_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, S, KIT),
                 k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.ROOM_WEAPON, Role.SWITCH_OFF, S, HITS), k(Lock.UNBLOCKABLE, Role.BRACE, S, KIT),
                 k(Lock.WEAK_POINT, Role.HIT_THERE, G, HITS),
@@ -192,7 +190,7 @@ public final class BossLocks {
         var own = PlayerAbilityService.getData(player).assignedPower();
         if (own.isEmpty() || !own.get().getValue().isUnlocked()) return List.of();
         ResourceLocation power = own.get().getKey();
-        if (MimicryService.borrower(player)) {
+        if (MimicryService.isMimic(player)) {
             ResourceLocation channel = MimicryService.channel(player);
             if (channel != null && !channel.equals(power)) return List.of(power, channel);
         }
@@ -244,7 +242,7 @@ public final class BossLocks {
         if (plain(source) || !gifted(player)) return PLAIN;
         Key key = key(player, lock);
         float factor = key == null || key.channel() != Channel.HITS ? POWER_HITS : key.strong() ? STRONG_HITS : GOOD_HITS;
-        return factor * (com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? SURGED : 1);
+        return factor * (com.jayptucker.heroesevolved.combat.Supercharge.surged(player) ? SURGED : 1);
     }
 
     /** How much Peter's or Claire's blow counts against {@code lock}: the key of the power they cast now, or fully. */

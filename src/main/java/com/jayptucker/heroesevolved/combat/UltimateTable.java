@@ -74,10 +74,6 @@ final class UltimateTable {
         m.put("vibe_crosswave", com.jayptucker.heroesevolved.vibe.VibeUltimates.OFFENSE);
         m.put("vibe_mirror", com.jayptucker.heroesevolved.vibe.VibeUltimates.DEFENSE);
         m.put("vibe_sanctuary", com.jayptucker.heroesevolved.vibe.VibeUltimates.SUPPORT);
-        // Power Amplification
-        m.put("amp_lightning_cannon", com.jayptucker.heroesevolved.amplify.AmpUltimates.OFFENSE);
-        m.put("amp_lights_back_on", com.jayptucker.heroesevolved.amplify.AmpUltimates.DEFENSE);
-        m.put("amp_got_your_back", com.jayptucker.heroesevolved.amplify.AmpUltimates.SUPPORT);
         // Shapeshifting
         m.put("shapeshifting_many_hands", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.OFFENSE);
         m.put("shapeshifting_plate_mail", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.DEFENSE);
@@ -86,10 +82,6 @@ final class UltimateTable {
         m.put("phase_eruption", com.jayptucker.heroesevolved.phasing.DensityUltimates.OFFENSE);
         m.put("dense_bulwark", com.jayptucker.heroesevolved.phasing.DensityUltimates.DEFENSE);
         m.put("phase_field", com.jayptucker.heroesevolved.phasing.DensityUltimates.SUPPORT);
-        // Power Absorption
-        m.put("absorb_hollow", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.OFFENSE);
-        m.put("absorb_drink", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.DEFENSE);
-        m.put("absorb_transfusion", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.SUPPORT);
         // Induced Radioactivity
         m.put("ground_zero", com.jayptucker.heroesevolved.radiation.RadiationUltimates.OFFENSE);
         m.put("containment_dome", com.jayptucker.heroesevolved.radiation.RadiationUltimates.DEFENSE);

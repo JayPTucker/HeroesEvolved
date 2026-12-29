@@ -192,15 +192,6 @@ public enum ArmPose {
     /** A runner letting go at speed (speed/SpeedService.skidStop): a hockey stop, the body turned side-on to the run,
      *  crouched and leaning back from it, the rear hand on the ground braking and the lead arm out for balance. */
     SPEED_SKID_STOP,
-    /** Power Amplification (amplify/): a hand thrust out at an ally, sparks jumping from the fingertips (zap); palms
-     *  cupped together at the chest round a growing ball of red energy (cup, held); the ball thrown from one palm (throw);
-     *  both hands driven forward together, heels touching, for the beam (beam); fingertips pressed to the temples
-     *  (temples, Shock Therapy); a palm laid flat on a block or machine (palm, Jumpstart); both arms raised over the head
-     *  (raise, A Thousand Times, held); hands held up and open while sparks dance between the fingers (show, held). */
-    AMP_ZAP, AMP_CUP, AMP_THROW, AMP_BEAM, AMP_TEMPLES, AMP_PALM, AMP_RAISE, AMP_SHOW,
-    /** Power Amplification (amplify/AmpMotion): its awakening, hunched round sparks it can't stop until they are thrown
-     *  up and away and pull the body after them (it was AMP_CUP, then AMP_RAISE on the release). */
-    AMP_AWAKEN,
     /** Vibe channelling a breach (vibe/VibeBreaches): the casting arm held straight out at the tear, palm open and
      *  trembling with the blast, the other drawn back to brace. Re-sent while it opens, so it holds. */
     VIBE_CHANNEL,
@@ -313,15 +304,6 @@ public enum ArmPose {
     /** Space-Time's The Other You (time/TimeMotion, time/SecondSelf): the hand pressed flat to the chest while the body
      *  shudders, two in one; then torn open sideways, the arm flung out after the other self as it slides away. */
     TIME_SPLIT,
-    /** Power Absorption (absorption/AbsorbMotion, client/AbsorbPoses). Sense: a hand flat on the heart, head bowed,
-     *  listening. Draw: the lead hand out, fingers hooked round something in the other's chest, leaning back against it,
-     *  the other hand on the heart (held). Take: that hand torn back to the chest and the body rocked back by what comes
-     *  in. Grip: a hand thrust at a far foe, its fingers closing into a fist and twisting (Heart Grip). Hurl: the held
-     *  power gathered at the heart and thrown palm first (Unleash). Shed: arms crossed tight over the chest, then flung
-     *  wide (Cast Off). Breath: arms open and low, palms up, chest lifted, drawing in (Stolen Breath). Press: a palm driven
-     *  flat onto a foe's chest and held there (Nullify). Awaken: doubled over a hand clutching the heart while every power
-     *  near pulls at it, then both arms thrown open, drawing it all in. */
-    ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS, ABSORB_AWAKEN,
     /** Vibe's casts on the note's four beats (vibe/VibeMotion: feeling, tuned, broke, rung). Blast: the lead hand out
      *  finding the note with the body wound behind it, the hips thrown open as it breaks, knocked back and ringing.
      *  Reverb: both hands out, crossed at the wrists, then pulled wide apart. Stream: the arm locked out at what the

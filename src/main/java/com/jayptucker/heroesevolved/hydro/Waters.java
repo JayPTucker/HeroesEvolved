@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.hydro;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.Elements;
-import com.jayptucker.heroesevolved.amplify.Amplification;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.network.WaterPayload;
@@ -287,7 +287,7 @@ public final class Waters {
         if (now - own.sizedAt >= 20 || now < own.sizedAt) { own.sizedAt = now; own.size = world(p); }
         int size = own.size;
         if (Fishing.together(p)) size = HydroGeometry.WHALE;
-        if (Amplification.surged(p) || Tides.TIDES.surging(p) || HydroNodes.raining(p)) size = HydroGeometry.WHALE;
+        if (Supercharge.surged(p) || Tides.TIDES.surging(p) || HydroNodes.raining(p)) size = HydroGeometry.WHALE;
         if (size == HydroGeometry.DOG && now < own.bottled && !Elements.dried(p)) size = HydroGeometry.COW;
         if (now < own.dried) size -= now < own.ebbs ? 2 : 1;
         return Math.clamp(size, HydroGeometry.DOG, HydroGeometry.WHALE);

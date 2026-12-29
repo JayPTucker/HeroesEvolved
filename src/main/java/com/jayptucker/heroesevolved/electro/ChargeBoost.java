@@ -27,7 +27,7 @@ import java.util.UUID;
  * The rungs as a modifier for every other ability (Trello #282, when they were a Charge of 0 to 100). With half of them or
  * more at home, the next ability that is not one of Electrokinesis's own (another power, an Echo, a skill or class move)
  * drinks them all and lands harder: +25% for half, rising to +50% for every one, on its damage for {@link #WINDOW} ticks and
- * on the reach of anything that asks {@code Amplification.reach}. Electrokinesis's own moves lay them on the line instead.
+ * on the reach of anything that asks {@code Supercharge.reach}. Electrokinesis's own moves lay them on the line instead.
  * <p>
  * {@code AbilityUseService} {@link #arm arms} the boost before the press is priced and cast, so the reach it pays for,
  * the reach it travels and the hits it lands while casting all count; it {@link #spend spends} the rungs only once the

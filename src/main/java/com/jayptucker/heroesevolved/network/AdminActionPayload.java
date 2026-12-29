@@ -97,8 +97,6 @@ public record AdminActionPayload(
         SHANTI_CURE,
         /** Moves a body's Shanti strain on to its next stage (silence, then loss). */
         SHANTI_WORSEN,
-        /** Gives back a stolen power (absorption/AbsorptionService): what this player holds, or theirs from whoever holds it. */
-        ABSORPTION_RETURN,
         /** Lets the one-of-a-kind relics (item/Relics: Hiro's sword, the Haitian's necklace) be found again. */
         RESET_RELICS,
         // Today's everyday Mastery counts in full again (progression/MasteryService.freshDay).

@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.gifted;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.amplify.AmpService;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
@@ -285,12 +284,9 @@ final class Guards {
             SetPiecePayload.send(l, Piece.PYRO_BACKDRAFT, at, at.add(0, 1, 0), (float) r, null);
             for (LivingEntity e : MobMoves.foes(g, at, r)) MobEmber.open(g, e);
             sound = SoundEvents.BLAZE_SHOOT;
-        } else if (ModAbilities.SONIC_RESONANCE_ID.equals(power)) {
+        } else {
             AbilityEffects.send(l, Kind.SONIC_BURST, at, at.add(0, 1, 0), r);
             sound = ModSounds.SONIC_CRY.get();
-        } else {
-            SetPiecePayload.send(l, Piece.AMP_BURST, at, at.add(0, 1, 0), (float) r, g.mob);
-            sound = SoundEvents.LIGHTNING_BOLT_THUNDER;
         }
         MobMoves.sound(l, at, sound, .8F, 1.3F);
         for (LivingEntity e : MobMoves.foes(g, at, r)) {
@@ -298,7 +294,6 @@ final class Guards {
             MobMoves.push(e, MobMoves.flat(e.position().subtract(at)).scale(1.15).add(0, .4, 0));
             if (ModAbilities.PYROKINESIS_ID.equals(power)) e.igniteForSeconds(4);
             else if (ModAbilities.SONIC_RESONANCE_ID.equals(power)) e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0));
-            else if (ModAbilities.AMPLIFICATION_ID.equals(power)) AmpService.stun(e, 10);
             else if (ModAbilities.ELECTROKINESIS_ID.equals(power)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2));
         }
     }
@@ -315,7 +310,7 @@ final class Guards {
     }
 
     private static SoundEvent gathers(ResourceLocation power) {
-        return ModAbilities.ELECTROKINESIS_ID.equals(power) || ModAbilities.AMPLIFICATION_ID.equals(power) ? SoundEvents.BEACON_ACTIVATE
+        return ModAbilities.ELECTROKINESIS_ID.equals(power) ? SoundEvents.BEACON_ACTIVATE
                 : ModAbilities.PYROKINESIS_ID.equals(power) ? SoundEvents.FIRECHARGE_USE : SoundEvents.WARDEN_SONIC_CHARGE;
     }
     private static SoundEvent rises(ResourceLocation power) {

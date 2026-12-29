@@ -305,7 +305,6 @@ pointed at the floor) before the frames were read out of vanilla. They are fixed
   drawn state stays. Hydrokinesis's water ring stayed round the waist in every later shot until
   the old finisher preview called `HydroService.powerChanged` (`ComboPreview.stage` does the same).
 
-<!-- from Power Amplification's branch -->
 ## Previews that pass or fail honestly
 
 A preview closes the game with `Runtime.halt`, which on Windows leaves a failing exit code, so every finished preview used
@@ -317,7 +316,7 @@ preview whose init script applies it (`apply from: rootProject.file('tools/previ
   the halt), and the Gradle check ignores the exit code and reads that file instead. No file means the game stopped
   early (a crash, or the window closed by hand); a line with FAIL in it, written with `PreviewQuiet.report`, fails the
   run and is printed.
-- Report, don't throw: wrap each server step in a guard that reports the throw (`AmpPreview.guarded`), so one broken
+- Report, don't throw: wrap each server step in a guard that reports the throw, so one broken
   scene is named and the rest still run, and end with one result line (`AMP_PREVIEW_RESULT PASS: 34 scenes, 76/76
   photos`).
 - The configuration cache is on (`gradle.properties`), so a run task can't be given a custom output stream to read the
@@ -567,7 +566,6 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `shaders.init.gradle` | given after any preview's script: the same preview under Iris, Sodium and a shader pack, into `build/<preview>-shaders` for before-and-after pairs, ticking 4 times a second so slow frames still land on their ticks ([shaders.md](shaders.md)) | `-PshaderPack=<zip or folder>` (never committed), `-PshadersOff`, `-PshaderTickRate=<n>` |
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
-| `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner. Heavyweight, Shade, Overgrowth, Entropy and Mirage are strips, a frame every four ticks: a fight, an archer, a creeper, a pet in danger, a ravager (Heavyweight) and the dawn with nobody there | `-Ponly=cryokinesis,quake`, `-Pdanger=fight,dawn`, `-Pevery=2`, `-Ptag=<name>`, `-Psound`, `-Pphotos` |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `lightning-preview.init.gradle` | Electrokinesis's lightning style. Its moves are in `new-powers-preview.init.gradle -Ppower=electrokinesis` (below "Running one") | |
@@ -599,8 +597,7 @@ in the road and his talk. Checks each step and fails a step that waits over 40 s
 | `vibe-preview.init.gradle`, `vibe-vision-preview.init.gradle` | every Vibe move and the view through a breach; visions and holograms; the Breach marker and the way back (Where You Fell) | `-Pbreaches`; `-Pkit[=blast,blastfp,breach,guard,prism,rift]` (a frame a tick of each named cast, from the side, `kit-<name>-NN.png`); `-Pwayback` (vision preview: only the marker and the way back); `-Pangles` (vision preview: only breaches straight up, slanted, under a ceiling and in a one-wide corridor); `-Pcramped` (vision preview: only a vision from a walled-in nook, its last line, a refused hold and the breach turning to the open side into a cave beside the friend); `-Pvillage` (vision preview: only a vision of a gift about to wake, in a real generated village; it waits out the bunker's wake-up, about two minutes) |
 | `construct-preview.init.gradle`, `signature-preview.init.gradle` | particle constructs; signature abilities at night | `-PconstructWeaveOnly` |
 | **Combat** | | |
-| `absorption-preview.init.gradle` | Power Absorption from the side with real foes (`uitest/AbsorptionPreview`): the draw and the power arriving, Heart Grip, Unleash and Cast Off (each holding a power taken from a gifted pillager), Siphon, Stolen Breath, Nullify on a gifted foe, the Signature Heartstrings (strings out, a bead home, the second-press tear) and the Offense Ultimate Hollow Out, each shot at the ticks `AbsorbGeometry`, `AbsorbMotion` and `Heartstrings` name | `-Ponly=heartstrings,draw`; prints `ABSORB_PREVIEW PASS/FAIL` |
-| `sigset-preview.init.gradle` | The twelve signatures run by `expansion/Signatures`, each staged with foes and shot from the side at its own class's ticks: Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain Armor, Chorus, Ballista, Leviathan, Overdrive (and their second presses) | prints `SIG_SET PASS/FAIL` |
+| `sigset-preview.init.gradle` | The twelve signatures run by `expansion/Signatures`, each staged with foes and shot from the side at its own class's ticks: Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain Armor, Chorus, Ballista, Leviathan (and their second presses) | prints `SIG_SET PASS/FAIL` |
 | `fighting-preview.init.gradle` | every shared fighting style | `-Ponly=telekinesis,cryokinesis`, `-Pinput` (presses the real keys and prints `INPUT_RESULT`), `-Pheld=minecraft:torch` with `-Pinput` (fights the first `-Ponly` power with that item in hand: hidden while the fists are up, back after; third and first person) |
 | `flight-water-preview.init.gradle` | Flight low over water: the slowest and top cruise (side, behind, ahead, above), the barrier's front on the water, too high for any, a hard turn, a hover, a dive in, a Skyburst, first person, dusk, then lava and sand; last an empath's copied Flight rolling on the real keys | `FLIGHT_WATER_PREVIEW ... PASS/FAIL`: faster is bigger, a Skyburst biggest, none from 13 blocks up, every wake unbroken, a crown on every dive, the empath's ring ready and all three rolls |
 | `flight-roll-preview.init.gradle` | Flight's Barrel Roll on the real strafe keys: both directions, near misses, chat, the ground, a rebound key, its card in the tree, and its HUD ring ready, recharging and low | Prints `ROLL_INPUT` lines and fails on any wrong case |

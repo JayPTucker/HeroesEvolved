@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.sword;
 import com.jayptucker.heroesevolved.PowerOwnershipTestSupport;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.absorption.AbsorptionGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.item.HiroSwordItem;
 import com.jayptucker.heroesevolved.motion.BodyPose;
@@ -36,8 +36,8 @@ public final class KatanaGameTests {
 
     @GameTest(template = "rewind_empty", batch = "relics.katana", timeoutTicks = 60)
     public static void hirosSwordLendsASpaceTimeHolderAHundredStamina(GameTestHelper h) {
-        ServerPlayer hiro = AbsorptionGameTests.hero(h, "katana-hiro", ModAbilities.TIME_MANIPULATION_ID, 5, 0);
-        ServerPlayer other = AbsorptionGameTests.hero(h, "katana-other", ModAbilities.PYROKINESIS_ID, 5, 2);
+        ServerPlayer hiro = TestPlayers.hero(h, "katana-hiro", ModAbilities.TIME_MANIPULATION_ID, 5, 0);
+        ServerPlayer other = TestPlayers.hero(h, "katana-other", ModAbilities.PYROKINESIS_ID, 5, 2);
         try {
             int own = PlayerEnergyService.getMaximumEnergy(hiro), others = PlayerEnergyService.getMaximumEnergy(other);
             hiro.getInventory().setItem(5, sword());
@@ -65,7 +65,7 @@ public final class KatanaGameTests {
 
     @GameTest(template = "rewind_empty", batch = "relics.katana", timeoutTicks = 60)
     public static void theSheathIsWornByWhoeverHasTheSword(GameTestHelper h) {
-        ServerPlayer p = AbsorptionGameTests.player(h, "katana-worn");
+        ServerPlayer p = TestPlayers.player(h, "katana-worn");
         Katana.look(p);
         h.assertFalse(Katana.worn(p), "Without it, no sheath");
         p.getInventory().setItem(20, sword());

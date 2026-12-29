@@ -190,15 +190,6 @@ act("hydro_wave_rider", "hydrokinesis", 1, "skill", "Call the Tide: 5.5 to every
 act("hydro_crashing_wave", "hydrokinesis", 2, "skill", "6 to what it carries, 16 blocks; held, up to 10.2; sneaking, a wall that eats shots", dmg=6, n=3)
 act("hydro_octopus_form", "hydrokinesis", 3, "heavy", "5 s of eight arms wherever it lies, or 10 s worn: shots eaten, a third off blows", util=30)
 act("hydro_maelstrom", "hydrokinesis", 4, "ultimate", "a whirl that pulls in and ends (9), or a waterspout that drags and drowns; 12/s while the spout runs", dmg=10, n=4, ctrl=3, ult=True, drain=12)
-# --- Power Amplification
-act("amp_supercharge", "power_amplification", 1, "skill", "15 s Surge on an ally (+25% harm, -25% cost and cooldowns); held, an Overcharge (50 Charge)",
-    util=14)
-act("amp_red_lightning", "power_amplification", 1, "basic", "a bolt of 4 + tier (more with Charge), or a beam through a line",
-    dmg=5.5)
-act("amp_shock_therapy", "power_amplification", 2, "quick", "clears mind control, stuns and slows; stands a downed friend up", util=12)
-act("amp_jumpstart", "power_amplification", 3, "quick", "doors, levers, furnaces x4 for 30 s, batteries, a mount x2", util=14)
-act("amp_thousand_times", "power_amplification", 5, "ultimate", "every ally within 10 blocks overcharged, no backlash",
-    util=45, ult=True)
 # --- Shapeshifting
 # Made again on the new powers' kit in December 2026 (docs/shapeshifting.md): one part of them, or all of them. A blow with a part is
 # 5 + 1.1/tier, half as much again for the first second after it's grown.
@@ -241,15 +232,6 @@ ECHO_NOTE = (f"the copied move's own cost x{COPY_ENERGY:g} (x1 with Peter's Burd
              f"from with Kindred Echo), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged with Twin Echo)")
 for i in range(1, 6):
     act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", ECHO_NOTE, passthrough=True)
-# --- Power Absorption (December 2026). Absorb: a tap with nobody in reach senses every power near (the
-# press's cost); held on someone, a 3 s draw paid by the second takes their power; Shift lets it go (free). A taken move
-# is the whole power, not a copy: it pays exactly what its owner pays and waits as long.
-act("power_absorption_absorb", "power_absorption", 1, "skill",
-    "a tap senses every power within 48 blocks; held on someone with a power, a 3 s draw (6 a second) takes it; "
-    "Shift lets it go (free); 30 s before another can be taken", fixed=10, cd=2, drain=6)
-for i in range(1, 5):
-    act(f"power_absorption_taken_{i}", "power_absorption", 1, "basic",
-        "the held power's own move: its owner's cost and cooldown, at your own level", passthrough=True, copy=(1, 1))
 # --- Induced Radioactivity
 # Made again on the new powers' kit in December 2026 (docs/induced-radioactivity.md): the Core builds by itself, and every move lets some of it out
 # in a different shape. What one is worth is 3, and one more for every 15 Core in them (4 + Level/2 more at most). They cost Core, never stamina.
@@ -409,11 +391,9 @@ COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_wa
           "earthfall": ("flight", "phasing"),
           "echo_chamber": ("invisibility", "sonic_resonance"),
           "containment": ("invisibility", "radiation"),
-          "war_horn": ("power_amplification", "sonic_resonance"),
           "ground_zero": ("regeneration", "radiation"),
           "bottled_sun": ("superspeed", "radiation"),
-          "worst_fear": ("telepathy", "shapeshifting"),
-          "overclock": ("power_amplification", "superspeed")}
+          "worst_fear": ("telepathy", "shapeshifting")}
 COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 # True Blue (combo/TrueBlue): Aurora and Sunborn's, three seconds of a beam that breaks blocks.
 TRUE_BLUE = (40, 3600)
@@ -509,10 +489,6 @@ reviewed("empathic_mimicry_chorus", "mimicry/Chorus#sing", "five bolts of 2+tier
 reviewed("matter_assembly_ballista", "assembly/Ballista#tick", "six bolts of 2+tier/2, one a second, at the nearest foe within 18", 0, 24, n=1,
          note="Also spends 6 Matter, all returned when it folds.")
 reviewed("hydrokinesis_leviathan", "hydro/Leviathan#bite", "three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was", 0, 18, n=2, ctrl=1, factor=.9)
-reviewed("power_amplification_overdrive", "amplify/Overdrive#discharge", "4+tier per fork, one fork per linked body (3 alone)", 0, 8, n=3, util=20,
-         note="Eight seconds of Surge and 4 stamina a second for every linked friend is the utility.")
-reviewed("power_absorption_heartstrings", "absorption/Heartstrings#beads,tearAll", "five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes", 0, 18,
-         n=3, factor=.75, ctrl=1.5, util=6, note="Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility.")
 reviewed("cryokinesis_absolute_zero", "cryo/AbsoluteZero#release", "4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it", 0, 8,
          n=4, ctrl=3, note="Returns 4 stamina per foe drained (capped 24); what each finishes when it is broken is the foe's own strength.")
 reviewed("electrokinesis_blackout", "electro/BlackoutService#release", "5+tier; one release after windup", 9, n=3, factor=.75, util=20,
@@ -671,21 +647,6 @@ reviewed("shapeshifting_pecking_order", "shapeshift/PeckingOrder#land", "0: one 
 reviewed("hydro_0_1", "hydro/HydroNodes#geyser", "6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up", 0, 6, n=2, factor=.75, ctrl=.75)
 reviewed("hydro_water_spout", "hydro/HydroNodes.Spout", "8 on the landing; no damage from the rising pillar", 0, 8, n=2, factor=.75, blocks=8, util=2)
 utility_reviews("hydro/HydroNodes", [("hydro_change_places", "Change Places: to where the water lies, and the next blow hits what is left"), ("hydro_2_1", "Healing Water heals/cleanses, then guards"), ("hydro_rain_call", "Rain Call makes the water a whale and wets the area")])
-reviewed("amp_1_1", "amplify/AmpSkills#vanFull", "6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each", 8, 0, n=2, ctrl=5,
-         note="The five-second area stun already uses the 20-stamina budget. Extra damage now needs spent Charge; nonlethal health-1 cap remains.")
-reviewed("amp_doorbuster", "amplify/AmpSkills#doorbuster", "3 -> 1.5 around the broken door; three-second stun", 3, 1.5, n=1, ctrl=3, util=6)
-utility_reviews("amplify/AmpSkills", [("amp_0_1", "Partner bonds an ally"), ("amp_hold_hands", "shares a separately paid Surge"),
-    ("amp_overcharge_enemy", "makes the next enemy power misfire; damage depends on that power"), ("amp_2_1", "Burnout disables a power or projector")])
-reviewed("power_absorption_0_1", "absorption/AbsorptionSkills#grip", "6+tier as the hand closes (AbsorbGeometry.GRIP_LAND); slowed hard for 2 s", 8, ctrl=1)
-reviewed("power_absorption_siphon", "absorption/AbsorptionSkills#tickSiphon", "six bites of 1.5 over 3 s to the nearest foe in sight, each healed back", 9,
-         factor=.8, util=8, note="The heal returns what is bitten; a foe out of sight or reach skips a bite.")
-reviewed("power_absorption_1_1", "absorption/AbsorptionSkills#unleash", "7+tier where the thrown power lands, with its own touch (fire, frost, a shove...)", 9,
-         ctrl=.5, note="Needs a held power, which it keeps.")
-reviewed("power_absorption_cast_off", "absorption/AbsorptionSkills#castOff", "6+tier within 5 after the ring fills (AbsorbGeometry.CAST_OFF_LAND); thrown back", 10,
-         n=3, factor=.75, ctrl=.5, note="Telegraphed by its ring; it spends the held power, which goes home.")
-reviewed("power_absorption_nullify", "absorption/AbsorptionSkills#nullify", "4+tier as the palm lands; a powered foe quieted for 6 s", 8,
-         ctrl=2, util=3)
-utility_reviews("absorption/AbsorptionSkills", [("power_absorption_2_1", "Stolen Breath weakens and slows foes within 8 for 4 s and heals 2 each (8 at most)")])
 
 # Aurora (2.0). Base damage, before NewPowers.grown, as said beside its core moves.
 reviewed("aurora_rail_line", "aurora/AuroraNodes.Rail", "3 to each foe on the line, once, and dragged along", 0, 3, n=2, blocks=22, note="Travel is what it is for: up to 40 blocks to iron, 24 to anything else.")
@@ -810,7 +771,6 @@ reviewed("mirage_fata_morgana", "mirage/FataMorgana#falls", "8.5 a step of belie
 # the usual 40%. Offense's compulsory 10% is included. Defense and Support Ultimates are shields, heals and buffs: their
 # retaliation and end bursts only land on foes who strike or stay close, so they are recorded as conditional riders.
 for action, held, splash, ctrl, formula in [
-    ("amp_lightning_cannon", 21.5, 5, 5, "five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near (AmpUltimates.FeedbackLoop)"),
     ("matter_assembly_forge_cannon", 20, 6, 5.5, "2 as the cage shuts, 18 from the hammer; shards 6 within 6 (AssemblyUltimates.GrandDesign)"),
     ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it, and up to 10 for the last blow it threw at them (conditional); 6 within the impact (CryoUltimates.GlacierFall)"),
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
@@ -829,7 +789,6 @@ for action, held, splash, ctrl, formula in [
     ("telepathy_psychic_storm", 22, 4, 5.5, "three of the thoughts they took, 2 each, 16 from the spike, then a stun; 4 to minds near, which turn on one another (TelepathyUltimates.Mindbreak)"),
     ("time_manipulation_hour_hand", 22, 6, 5, "eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle (TimeUltimates.TenPastTen)"),
     ("vibe_crosswave", 24.5, 5, 5.5, "five blasts of 2.5 between breaches, 12 from the fall; 5 within 4 (VibeUltimates.DimensionDrop)"),
-    ("absorb_hollow", 24, 4, 5.5, "five pulls of 2, 14 from the last tear; 4 within 4 (AbsorptionUltimates.HollowOut)"),
 ]:
     reviewed(action, "combat/Ultimates; " + formula[formula.rindex("(") + 1:-1], formula[:formula.rindex(" (")], 0, held,
              factor=1.1, extra=splash * .8, old_extra=0, ctrl=ctrl,
@@ -875,10 +834,6 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("duplication_plus_one", "Plus One: 12 s of friends within 24 missed by one blow in two, their own worth half again, and 6+tier mended, 2 of it as the other steps out and the rest as it folds in (conditional)"),
     ("mirage_safe_as_houses", "Safe as Houses: 10 s in a house blows and shots stop at; 5+tier/2 to whoever stood where it went up, and friends inside mend .5+.2*tier a second"),
     ("mirage_youre_fine", "You're Fine: 10 s of friends' blows sliding off within 16, up to 40 each; half of it is true at the end and can't kill"),
-    ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
-    ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
-    ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
-    ("amp_got_your_back", "Everyone, Now: 12 s Surge for every friend within 14"),
     ("matter_assembly_bulwark_lattice", "Shell of Twelve: each panel stops shots from its side; halves blows once whole"),
     ("matter_assembly_mending_lattice", "Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots"),
     ("cryokinesis_crystal_bastion", "Winter Citadel: walls keep shots, chill and repel; blows a third lighter; what they kept goes out as it ends (conditional)"),
@@ -1250,11 +1205,9 @@ SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
-    "amp_1_1": [("everyone within five blocks takes 6 + level (more with Charge), double where you're closed in", "everyone within five blocks is stunned for five seconds. It spends up to 30 Charge for damage equal to Charge spent / 30, doubled where you're closed in"), ("foes left at half a heart are stunned for five seconds", "damage leaves at least half a heart")],
 }
 DESCRIPTION_DETAILS = {
     "time_manipulation_singularity": "Core tears deal 0.6 + 0.1 per tier each half-second; collapse deals 3 + 0.5 per tier before falloff.",
-    "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
     "speed_cyclone": "It costs %s stamina a second for as long as it goes. Past an empty bar it over-exerts you until your body gives out.",
@@ -1389,7 +1342,6 @@ SUPER_LEVEL = 15  # SuperMeter.UNLOCK
 # doc lists them.
 OPENS_LATE = {
     "empathic_mimicry_2_0": (3, "Calm (3)"),
-    "amp_2_0": (3, "Shock Therapy (3)"),
 }
 
 
@@ -1554,7 +1506,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("- **Held powers keep going.** Anything you switch on and keep up (Flight and Tempest, Flame Flight, Between Seconds,")
     w("  Freeze, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the")
     w("  Meltdown Beam, the lightning stream, the palm flame, the sonic channel, the cold stream, the ice ride,")
-    w("  Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)")
+    w("  Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, and a large or boss form)")
     w("  keeps running when the bar is empty. Your body pays instead.")
     w("- **A heart and a half at a time, faster and faster.** The first goes a second and a half after the bar empties,")
     w("  then the gaps shrink each time (1.3 s, 1.1 s, 0.9 s and so on, never under 0.4 s). A power that pays once a second,")

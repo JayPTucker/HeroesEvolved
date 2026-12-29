@@ -96,7 +96,7 @@ public final class PyroService {
 
     /** Blue is air getting in: everything they burn is, in Runaway. */
     public static boolean isBlue(ServerPlayer player) {
-        return Breaths.BREATHS.surging(player) || com.jayptucker.heroesevolved.amplify.Amplification.surged(player);
+        return Breaths.BREATHS.surging(player) || com.jayptucker.heroesevolved.combat.Supercharge.surged(player);
     }
 
     /** Frost puts out every flame they have, and every fire they were holding dark; returns how many those were. */
@@ -112,7 +112,7 @@ public final class PyroService {
     }
 
     static float scaled(ServerPlayer player, float damage) {
-        return (float) (damage * Breaths.BREATHS.strength(player)) * (com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player) ? 1.5F : 1);
+        return (float) (damage * Breaths.BREATHS.strength(player));
     }
 
     public static boolean friendly(ServerPlayer player, LivingEntity target) {
@@ -233,11 +233,10 @@ public final class PyroService {
     }
 
     /**
-     * A hydrokinetic's soaking boils off as steam: the burn is blunted and it can't catch, this time (an Overcharge burns
-     * through). Returns whether it steamed. The one place every pyrokinetic burn asks.
+     * A hydrokinetic's soaking boils off as steam: the burn is blunted and it can't catch, this time. Returns whether it steamed. The one place every pyrokinetic burn asks.
      */
     private static boolean steamed(ServerPlayer player, LivingEntity target) {
-        if (!com.jayptucker.heroesevolved.hydro.HydroService.soaked(target) || com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player))
+        if (!com.jayptucker.heroesevolved.hydro.HydroService.soaked(target))
             return false;
         target.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.SOAKED);
         if (target.level() instanceof ServerLevel level) {

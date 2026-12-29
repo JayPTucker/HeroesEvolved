@@ -30,7 +30,6 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth;
 
 /**
@@ -370,29 +369,6 @@ public final class BodyCopies {
                     float yaw = way.horizontalDistanceSqr() < 1e-6 ? Float.NaN : (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
                     float tint = 1 - k * .12F;
                     out.add(new Copy(pos.subtract(here), yaw, tint, tint, 1, false, k > 0));
-                }
-                return new Plan(true, out);
-            }
-            case COMBO_CLOCK_RUN -> {
-                // Overclock: the speedster gone from where they stood, and themselves for an instant at each blow round
-                // the foe (combo/Overclock.strike), facing it, the newest blows brightest and the red of the charge on them.
-                int vanish = com.jayptucker.heroesevolved.combo.Overclock.VANISH, back = com.jayptucker.heroesevolved.combo.Overclock.BACK;
-                if (t < vanish || t >= back) return Plan.NONE;
-                float partial = t - (float) Math.floor(t);
-                Vec3 here = entity.getPosition(partial), feet = a.origin();
-                var foeBody = entity.level().getEntity(a.seed());
-                float width = foeBody != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(foeBody) : .6F;
-                float height = Math.max(.6F, a.scale());
-                List<Copy> out = new ArrayList<>();
-                for (int i = 0; i < com.jayptucker.heroesevolved.combo.Overclock.STRIKES; i++) {
-                    float since = t - com.jayptucker.heroesevolved.combo.Overclock.time(i);
-                    if (since < 0) break;
-                    if (since >= com.jayptucker.heroesevolved.combo.Overclock.SHOWN && i < com.jayptucker.heroesevolved.combo.Overclock.STRIKES - 1) continue;
-                    Vec3 pos = com.jayptucker.heroesevolved.combo.Overclock.strike(feet, width, height, i);
-                    float yaw = com.jayptucker.heroesevolved.combo.Overclock.yaw(feet, pos), k = since / com.jayptucker.heroesevolved.combo.Overclock.SHOWN;
-                    boolean last = i == com.jayptucker.heroesevolved.combo.Overclock.STRIKES - 1;
-                    if (last && t < back) k = 0; // the last blow holds until they are back
-                    out.add(new Copy(pos.subtract(here), yaw, 1, .9F - .2F * k, .88F - .2F * k, false, since > .5F && !last));
                 }
                 return new Plan(true, out);
             }

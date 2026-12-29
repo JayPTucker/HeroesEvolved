@@ -83,7 +83,7 @@ next one:
   `Run extends Signatures.Run` with `tick()` (false when done), `press()` (the free second press) and `cancel()` (death,
   logout, a dampened power: undo attribute modifiers, give back spent Matter). Add one line to `Signatures.ROUTES`.
 - **`SkillCatalog` sends any signature node whose mechanic is routed there,** before the power's own skill class, so
-  Flight, Hydrokinesis, Power Amplification and Matter Assembly need no special case. Its `followUp` is `Signatures.press`.
+  Flight, Hydrokinesis and Matter Assembly need no special case. Its `followUp` is `Signatures.press`.
 - **Runs keep their `ServerPlayer` and tick on the server tick,** so game-test players run too (`SignatureSetGameTests`
   casts every one through its key and checks it at the ticks its class names). `Signatures.foes`, `hit` (resets
   `invulnerableTime` so each beat lands) and `fling` (never throws a boss) are the shared helpers.
@@ -95,9 +95,9 @@ next one:
   `Microburst`), and "Critical Mass" and "Blitz" were already Radiation and Superspeed actions (now Fission Star and
   Lightning Round). `ls` the package and search `en_us.json` for the name first.
 - **Your own pets are not foes.** `ExpansionSkills.hostile` (used by every tree skill and `Signatures.foes`) once hit a
-  player's own tamed wolf, found when Overdrive's forks struck the wolf it had just linked; it now spares the caster's
+  player's own tamed wolf, found when a chain of lightning struck the wolf it had just linked; it now spares the caster's
   `OwnableEntity` pets and armor stands, as `StyleOps.isFoe` always did.
-- **Signature node ids follow the tree's own ids.** Matter Assembly, Hydrokinesis and Power Amplification name their nodes
+- **Signature node ids follow the tree's own ids.** Matter Assembly and Hydrokinesis name their nodes
   (`matter_assembly_round_trip`, `hydro_0_2`, `amp_1_2`); a `requires` of `power_1_2` that doesn't exist makes the
   whole tree invalid and every skill test fail.
 
@@ -140,8 +140,8 @@ next one:
 | A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `SecondSelf` |
 | A tick loop over a static map whose body hurts, kills or moves creatures | walk `List.copyOf(MAP.entrySet())`, skip an entry that is gone (`MAP.get(k) != v`) and remove with `MAP.remove(k, v)`. A blow that kills runs the death, leave-level and power-loss handlers before `hurt` returns, and they change the map mid-walk (`ConcurrentModificationException`, a server crash: Apex Form's end, December 2026) | `ShapeshiftSkills.serverTick`, `ShapeshiftInstinct.tick`, `SecondSelf.tick`, `ElectroService.tick` (lights put out after the walk) |
 | A two-player combo | `PowerCombos.Combo` | [power-combos.md](power-combos.md) |
-| One power to change every other power's numbers | each power asks `Amplification.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | [powers/amplification.md](powers/amplification.md) |
-| A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | [powers/amplification.md](powers/amplification.md) (`SuperchargedPayload`) |
+| One power to change every other power's numbers | each power asks `Supercharge.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | `combat/Supercharge` (a fallen fighter's last light gives it) |
+| A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | `combat/Supercharge` and `network/SuperchargedPayload` |
 | A status the struck body feels (ringing ears, swimming sight) that grows with exposure | the server counts a 0-1 level per body and sends it only when a hit raises it; every client drains it on the same rule; sound, sight and a body sway on the client | [powers/sonic.md](powers/sonic.md) (`SonicDaze`, `SonicDazeClient`) |
 
 ## Moving bodies

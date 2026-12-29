@@ -190,7 +190,7 @@ public final class MeteorEntity extends Mob implements BossLocks.Lockable {
         if (key.role() == BossLocks.Role.BRING_DOWN && FightingStyles.hasPower(player, ModAbilities.TELEPATHY_ID)
                 && !FightingStyles.hasPower(player, ModAbilities.MIMICRY_ID)) return;
         float took = MeteorGeometry.aimed(meteor.maxHealth, key.strong());
-        if (com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) took *= BossLocks.SURGED;
+        if (com.jayptucker.heroesevolved.combat.Supercharge.surged(player)) took *= BossLocks.SURGED;
         Vec3 from = player.getEyePosition().add(player.getLookAngle().scale(.6)).add(0, -.25, 0);
         Meteors.struck(meteor, took, player, from, false, true);
     }

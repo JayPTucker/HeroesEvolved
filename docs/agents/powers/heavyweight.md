@@ -124,8 +124,7 @@ Built as the design page suggested, where it asked:
 Chosen here: all damage, costs and cooldowns; blocks somebody placed only come up while sneaking, or if they hold things;
 slower turning by mouse sensitivity, never by moving the view; Go With It by jumping as you throw; Handholds like a ladder
 once you jump into a wall; Chalk Cloud needs sneaking, so a plain Hurl still shoves; Many Hands' friends right-click to
-lift (sneak for a block) and swing to throw; Power Amplification's Overcharge gives two more places and its backlash
-buckles; a dent raises a rim of real-looking ground and digs nothing; every line of text and all the sounds.
+lift (sneak for a block) and swing to throw; a dent raises a rim of real-looking ground and digs nothing; every line of text and all the sounds.
 
 ## Not done
 

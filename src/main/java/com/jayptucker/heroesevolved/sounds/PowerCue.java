@@ -39,8 +39,8 @@ public enum PowerCue {
     public static final List<String> POWERS = List.of(
             "cryokinesis", "electrokinesis", "flight", "hydrokinesis", "invisibility", "matter_assembly",
             "empathic_mimicry", "phasing", "pyrokinesis", "radiation", "regeneration", "shapeshifting",
-            "sonic_resonance", "superspeed", "telekinesis", "telepathy", "time_manipulation", "vibe", "power_amplification",
-            "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
+            "sonic_resonance", "superspeed", "telekinesis", "telepathy", "time_manipulation", "vibe",
+            "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
             "overgrowth",

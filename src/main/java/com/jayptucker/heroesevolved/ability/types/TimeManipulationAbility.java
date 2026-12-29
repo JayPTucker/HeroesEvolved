@@ -211,7 +211,7 @@ public final class TimeManipulationAbility implements Ability {
         boolean own = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower()
                 .map(e -> e.getKey().equals(context.abilityId())).orElse(false);
         if (own) return Math.max(floor, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player));
-        return com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)
+        return com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)
                 ? Math.max(floor, com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, context.abilityId())) : floor;
     }
 

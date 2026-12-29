@@ -183,9 +183,6 @@ public final class AbilityUseService {
                             : com.jayptucker.heroesevolved.helix.Totality.covers(player)
                             ? com.jayptucker.heroesevolved.helix.Totality.by(player).getName().getString()
                                 + "'s Eclipse armor has every power near it switched off. Get sixteen blocks away, or ask them to stop."
-                            : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
-                            ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
-                                + " holds your power. It comes back if they let it go, or if you kill them for it."
                             : com.jayptucker.heroesevolved.dampener.Dampening.struck(player)
                             ? "A dampener round has smothered your power. It will come back."
                             : com.jayptucker.heroesevolved.dampener.Dampening.field(player) != null
@@ -232,11 +229,6 @@ public final class AbilityUseService {
             return AbilityUseResult.UNKNOWN_ABILITY;
         }
 
-        // A supercharge's backlash can switch a power off for a moment (a telepath deafened by a thousand minds).
-        if (com.jayptucker.heroesevolved.amplify.Amplification.locked(player, powerId)) {
-            return AbilityUseResult.CANNOT_USE;
-        }
-
         Optional<AbilityAction> action = Optional.ofNullable(chooser.apply(powerId));
 
         if (action.isEmpty()) {
@@ -250,8 +242,7 @@ public final class AbilityUseService {
 
         Component actionName = Component.translatable(abilityAction.definition().displayNameKey());
 
-        // Breakthrough (Power Amplification): a partner on a Surge reaches one tier above what they've unlocked.
-        if (!abilityAction.definition().isUnlockedAt(powerLevel + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))) {
+        if (!abilityAction.definition().isUnlockedAt(powerLevel)) {
             // Never its name: a locked move is a mystery until its Level (the hero menu shows "???" too).
             PowerFeedback.explain(player, Component.literal(
                     "This move unlocks at Level " + PowerLevels.levelForTier(abilityAction.definition().unlockLevel())
@@ -308,9 +299,9 @@ public final class AbilityUseService {
         // press is priced and cast, so the reach this press pays for and travels and the hits it lands while casting
         // all carry it; the Charge is spent only if the cast goes off (ChargeBoost.spend, below), and every refusal
         // from here on disarms it.
-        // An empath's Echo (or an absorber's taken move) counts as the borrowed power.
+        // An empath's Echo counts as the borrowed power.
         String actionPath = abilityAction.definition().id().getPath();
-        ResourceLocation element = actionPath.startsWith("mimicry_echo_") || actionPath.startsWith("power_absorption_taken_")
+        ResourceLocation element = actionPath.startsWith("mimicry_echo_")
                 ? Elements.power(player) : powerId;
         com.jayptucker.heroesevolved.electro.ChargeBoost.arm(player, element);
 
@@ -333,12 +324,6 @@ public final class AbilityUseService {
             return AbilityUseResult.INSUFFICIENT_ENERGY;
         }
 
-        // Overcharge the Enemy (Power Amplification): an overloaded body's move goes wild instead.
-        if (com.jayptucker.heroesevolved.amplify.Amplification.misfire(player)) {
-            com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
-            return AbilityUseResult.CANNOT_USE;
-        }
-
         mark = PowerSounds.mark();
         if (abilityAction.activate(context)
                 != AbilityActivationResult.SUCCESS) {
@@ -346,7 +331,6 @@ public final class AbilityUseService {
             return AbilityUseResult.ACTIVATION_REJECTED;
         }
         PowerSounds.used(player, powerId, abilityAction, PowerSounds.Phase.PRESS, mark);
-        com.jayptucker.heroesevolved.amplify.Amplification.powerUsed(player, abilityAction.definition().unlockLevel() >= 5);
         // The cast went off: it drinks the Charge it was armed with above.
         com.jayptucker.heroesevolved.electro.ChargeBoost.spend(player);
 

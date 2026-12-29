@@ -119,14 +119,14 @@ public final class FightingStyles {
     }
 
     /**
-     * {@link #hasPower}, or the power an empath is channeling (or an absorber holds) right now: for answers that belong
+     * {@link #hasPower}, or the power an empath is channeling right now: for answers that belong
      * to a power whoever wields it (Telekinesis gripping a meteor, Trello #251).
      */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
         return hasPower(player, power) || power.equals(borrowed(player));
     }
 
-    /** The power an empath is channeling (or an absorber holds) right now, if they may use it. */
+    /** The power an empath is channeling right now, if they may use it. */
     private static ResourceLocation borrowed(ServerPlayer player) {
         if (!PowerRules.canAct(player)) return null;
         return MimicryService.channel(player);

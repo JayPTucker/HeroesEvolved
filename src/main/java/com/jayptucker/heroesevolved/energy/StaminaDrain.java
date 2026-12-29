@@ -70,7 +70,7 @@ public final class StaminaDrain {
         Map<String, Drain> drains = DRAINS.get(player.getUUID());
         return drains == null || PlayerEnergyService.hasUnlimitedEnergy(player) ? 0
                 : drains.values().stream().mapToDouble(Drain::perSecond).sum()
-                        * com.jayptucker.heroesevolved.amplify.Amplification.drain(player);
+                        * com.jayptucker.heroesevolved.combat.Supercharge.drain(player);
     }
 
     public static boolean holdsRecovery(ServerPlayer player) {
@@ -99,7 +99,7 @@ public final class StaminaDrain {
                     continue;
                 }
                 double before = PlayerEnergyService.getStamina(player);
-                double owedNow = drain.perSecond() / 20.0D * com.jayptucker.heroesevolved.amplify.Amplification.drain(player);
+                double owedNow = drain.perSecond() / 20.0D * com.jayptucker.heroesevolved.combat.Supercharge.drain(player);
                 if (!(drain.overexerts() ? OverexertionService.drain(player, owedNow) : PlayerEnergyService.drain(player, owedNow))) {
                     stop(player, drain.id());
                     empty.add(drain);

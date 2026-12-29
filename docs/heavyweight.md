@@ -102,7 +102,6 @@ together again to end it when you like.
   past 8. Everyone within 4 blocks is brought down with you, foes too.
 - **Friends can take a share.** Each one who crouches beside you takes half of what's left on their own back. With two of
   them you're up in a second.
-- **Power Amplification's Overcharge** gives you two more places while it lasts. Its backlash buckles you.
 
 The best part of the overcharge and the price for it are the same thing: weight, and when you feel it.
 

@@ -490,7 +490,7 @@ public final class WitherGameTests {
         var all=List.of(ModAbilities.PYROKINESIS_ID,ModAbilities.CRYOKINESIS_ID,ModAbilities.ELECTROKINESIS_ID,ModAbilities.HYDROKINESIS_ID,ModAbilities.SUPERSPEED_ID,
                 ModAbilities.FLIGHT_ID,ModAbilities.PHASING_ID,ModAbilities.SONIC_RESONANCE_ID,ModAbilities.TELEPATHY_ID,ModAbilities.TELEKINESIS_ID,ModAbilities.TIME_MANIPULATION_ID,
                 ModAbilities.RADIATION_ID,ModAbilities.REGENERATION_ID,ModAbilities.PHASING_ID,ModAbilities.INVISIBILITY_ID,ModAbilities.MIMICRY_ID,ModAbilities.SHAPESHIFTING_ID,
-                ModAbilities.MATTER_ASSEMBLY_ID,ModAbilities.VIBE_ID,ModAbilities.AMPLIFICATION_ID);
+                ModAbilities.MATTER_ASSEMBLY_ID,ModAbilities.VIBE_ID);
         h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.powers().containsAll(all)&&all.size()==20,"The lock table knows all twenty powers");
         for(var power:all)for(int phase=1;phase<=3;phase++){
             boolean strong=false;

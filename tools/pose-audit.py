@@ -37,8 +37,8 @@ GESTURES = JAVA / "motion/Gestures.java"
 BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
-          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "ConjurePoses.java",
-           "AbsorbPoses.java", "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
+          ("PowerArmPoses.java", "KineticPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "ConjurePoses.java",
+           "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
            "ShadePoses.java",
@@ -234,7 +234,7 @@ POWERS = {
     "regeneration": ("Regeneration", ["regeneration"]), "telekinesis": ("Telekinesis", ["telekinesis"]),
     "vibe": ("Vibe", ["vibe"]), "telepathy": ("Telepathy", ["telepathy"]),
     "space_time_manipulation": ("Space-Time", ["time"]), "shapeshifting": ("Shapeshifting", ["shapeshift"]),
-    "power_amplification": ("Power Amplification", ["amplify"]), "empathic_mimicry": ("Empathic Mimicry", ["mimicry"]),
+    "empathic_mimicry": ("Empathic Mimicry", ["mimicry"]),
     "radiation": ("Induced Radioactivity", ["radiation"]), "matter_assembly": ("Matter Assembly", ["assembly"]),
     "invisibility": ("Invisibility", ["invisibility"]), "phasing": ("Geokinesis", ["phasing"]),
     "cryokinesis": ("Cryokinesis", ["cryo"]), "electrokinesis": ("Electrokinesis", ["electro"]),

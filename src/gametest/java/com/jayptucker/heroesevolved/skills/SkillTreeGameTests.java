@@ -28,8 +28,7 @@ import java.util.*;
 public final class SkillTreeGameTests {
     private static final List<String> POWERS = List.of("flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
-            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption");
+            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis");
     private static ResourceLocation id(String power) { return ResourceLocation.fromNamespaceAndPath("heroesevolved", power); }
     private static ServerPlayer player(GameTestHelper h, String power, int level) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "skill-test"));
@@ -191,7 +190,7 @@ public final class SkillTreeGameTests {
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
             // Sonic Resonance's are in SonicTreeGameTests and SonicActivesGameTests, and Superspeed's in SpeedReworkGameTests and SpeedActivesGameTests.
-            if (Set.of("superspeed", "sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
+            if (Set.of("superspeed", "sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "phasing", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {

@@ -49,7 +49,7 @@ import java.util.function.Consumer;
 /**
  * The twelve signatures run by {@code expansion/Signatures}, each staged with real foes in the Overworld at noon and
  * photographed from the side at the moments its own class names: Epicenter, Microburst, Puppeteer, Fission Star,
- * Standing Wave, Lightning Round, Bastion, Mountain Armor, Chorus, Ballista, Leviathan and Overdrive (with their second
+ * Standing Wave, Lightning Round, Bastion, Mountain Armor, Chorus, Ballista and Leviathan (with their second
  * presses). Flag {@code heroes.preview.sigset}; shots in {@code build/sigset-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -220,16 +220,6 @@ public final class SignaturesPreview {
             puppet(p, EntityType.PILLAGER, d10 + 3, 10); puppet(p, EntityType.VINDICATOR, d10 - 3, 11);
             check("leviathan", com.jayptucker.heroesevolved.hydro.Leviathan.activate(p, 5));
         }, at(d10 + 11, 4, 3), at(d10, 2.2, 8), new int[] {8, 19, 26, 60, 72}, -1, null));
-        // Overdrive: the web over a friend and himself, then the forks.
-        d = 30 * i++;
-        final double d11 = d;
-        s.add(new Scene("overdrive", ModAbilities.AMPLIFICATION_ID, "power_amplification_overdrive", p -> {
-            place(p, d11, 0, 0, 0);
-            Mob wolf = puppet(p, EntityType.WOLF, d11 + 2, 0);
-            if (wolf instanceof net.minecraft.world.entity.animal.Wolf w) w.tame(p);
-            puppet(p, EntityType.PILLAGER, d11, 7); puppet(p, EntityType.VINDICATOR, d11 + 4, 8);
-            check("overdrive", com.jayptucker.heroesevolved.amplify.Overdrive.activate(p, 5));
-        }, at(d11 + 5, 2.5, -4), at(d11 + 1, 1, 2), new int[] {10, 30, 42}, 40, "overdrive"));
         return s;
     }
 

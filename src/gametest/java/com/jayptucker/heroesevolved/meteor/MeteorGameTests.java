@@ -802,12 +802,11 @@ public final class MeteorGameTests {
                 if (approach == 0) helper.assertTrue(d / (t.arrive() - t.wind()) <= 3.9, "A rising caster climbs at a speed the client follows: " + d + " " + t);
             }
         // Fourteen Offense Supers have a meteor version; the powers that get everyone out instead have none.
-        java.util.Set<String> without = java.util.Set.of("superspeed", "telepathy", "vibe", "regeneration", "empathic_mimicry", "power_amplification",
-                "power_absorption");
+        java.util.Set<String> without = java.util.Set.of("superspeed", "telepathy", "vibe", "regeneration", "empathic_mimicry");
         int versions = 0;
         for (String path : java.util.List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis", "flight",
                 "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility", "empathic_mimicry",
-                "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption"))
+                "matter_assembly", "vibe", "shapeshifting", "phasing", "radiation"))
             for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.styles(path)) {
                 if (!"offense".equals(node.role())) continue;
                 MeteorStrikes.Style style = MeteorStrikes.of(node.mechanic());

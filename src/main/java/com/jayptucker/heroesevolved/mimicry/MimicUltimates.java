@@ -58,7 +58,7 @@ public final class MimicUltimates {
             case "hydrokinesis" -> MobEffects.DOLPHINS_GRACE;
             case "regeneration" -> MobEffects.REGENERATION;
             case "electrokinesis", "time_manipulation" -> MobEffects.DIG_SPEED;
-            case "phasing", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
+            case "phasing", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
             case "telepathy", "vibe", "sunborn" -> MobEffects.NIGHT_VISION;
             case "matter_assembly", "invisibility" -> MobEffects.ABSORPTION;
             // The new world's: what they lift, they weigh.

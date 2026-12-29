@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -370,7 +369,7 @@ public final class SpaceTimeService {
         history.addLast(new Moment(tick, Anchor.capture(p), p.getHealth(), p.getRemainingFireTicks()));
         while (history.size() > 25 || !history.isEmpty() && history.getFirst().tick < tick - 120) history.removeFirst();
     }
-    /** Where a player stood {@code ticksAgo} ago in this world, and the health they had then (Power Amplification's Daphne's run). */
+    /** Where a player stood {@code ticksAgo} ago in this world, and the health they had then. */
     public record Past(Vec3 position, float health) {}
 
     public static Past past(ServerPlayer p, int ticksAgo) {

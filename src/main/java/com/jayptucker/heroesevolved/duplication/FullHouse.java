@@ -140,18 +140,6 @@ public final class FullHouse extends Reserve {
         });
     }
 
-    /** Overcharged by an Amplifier: the crowd is there for the asking. */
-    public static void boost(ServerPlayer p) { HOUSE.glow(p, 1); HOUSE.sync(p, true); }
-    /** Beside Themselves for {@code ticks}, whatever did it. */
-    public void beside(ServerPlayer p, int ticks) {
-        Pool pool = pool(p);
-        pool.spentAt = now(p);
-        pool.spentUntil = Math.max(pool.spentUntil, now(p) + ticks);
-        flag(p, BESIDE_YOURSELF, true);
-        mine(p, ArmPose.DUP_BESIDE, ticks);
-        say(p, "duplication.heroesevolved.beside_now");
-        sync(p, true);
-    }
 
     @Override public void forget(ServerPlayer p) { super.forget(p); struck.remove(p.getUUID()); }
     @Override public void clear() { super.clear(); struck.clear(); }

@@ -771,7 +771,7 @@ light marks what yours can answer. In plain words:
 | Something that moves you (flight, speed, a jet, a fold) | Reach it in the air; slip The Unmaking | Slip his last blows, All the Endings and his grip; cut him out of the air |
 | Something that moves other things (telekinesis, Wind Arms, a force field, metal) | Send Starfall back; drag it out of the sky | Send his stones, his rocks and your own bullets back; drag him down |
 | Something that walls or holds (ice, stone, plants, a construct) | Wall off Starfall and Wing Gale; hold the brood | Take a blow on it; get cover between you and All the Endings |
-| Something in the mind or the body (telepathy, regeneration, amplification, mimicry) | Switch a knot off; lift Riftbrand | Wear his guard from a distance; break his grip; keep friends standing |
+| Something in the mind or the body (telepathy, regeneration, mimicry) | Switch a knot off; lift Riftbrand | Wear his guard from a distance; break his grip; keep friends standing |
 | Time | It stops all of it, and it all goes on after | The same; what he does with his own second is his |
 | Nothing at all | Blades and arrows on knots; updrafts; towers to hide behind | A shield, a jump, the altars, fallen stone |
 

@@ -78,7 +78,7 @@ Moves grow in strength in a fixed order: **core abilities**, then **skills**, th
 as hard as the Super.
 
 The whole menu wears your power's colours, the same colour as your stamina bar: a Cryokinetic's
-book is ice blue, an Amplifier's red, a Space-Time Manipulator's violet, a flyer's silver. The
+book is ice blue, a Space-Time Manipulator's violet, a flyer's silver. The
 backdrop, headings, tabs, buttons, learned hexes and the lines between them, the Journal's chapters
 and the Settings panel all take it on, dormant or awake. Colours that mean the same thing everywhere
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
@@ -111,11 +111,9 @@ Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every
 [Bastion](invisibility.md#signature-bastion) (Invisibility, Aegis),
 [Mountain Armor](geokinesis.md#signature-mountain-armor) (Geokinesis, Mountain),
 [Chorus](empathic-mimicry.md#signature-chorus) (Empathic Mimicry, Resonance),
-[Ballista](matter-assembly.md#signature-ballista) (Matter Assembly, Ballistics),
-[Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides),
-[Overdrive](power-amplification.md#signature-overdrive) (Power Amplification, Red Lightning) and
-[Heartstrings](power-absorption.md#signature-heartstrings) (Power Absorption, The Heart).
-Most have a free second press that ends them early on your terms. The last thirteen are photographed together by
+[Ballista](matter-assembly.md#signature-ballista) (Matter Assembly, Ballistics) and
+[Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides).
+Most have a free second press that ends them early on your terms. The last eleven are photographed together by
 `./gradlew runClient --init-script tools/sigset-preview.init.gradle` (into `build/sigset-preview/screenshots/`) and
 checked by `SignatureSetGameTests`. To see the first three's effects (and the machine
 short-out, charge and siphon effects) at night from a fixed camera, run

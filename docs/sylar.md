@@ -31,7 +31,7 @@ yours in a fight you are told: *He stops every bullet. Use your power, or a blad
 | The duel, the frozen city | Never by an opening: not even with his guard broken |
 | The Collection | While he reels, or lies beaten before Claire's gift draws him back up |
 | The End | While he reels, is on his knees with his guard broken, is falling out of the air, or is laughing over a suit he drained |
-| Any of them | Inside an Ability Dampener's **field** or the quiet round the Haitian's necklace, or while a **power** has silenced him (Power Absorption, Power Amplification's Burnout) |
+| Any of them | Inside an Ability Dampener's **field** or the quiet round the Haitian's necklace, or while a **power** has silenced him |
 
 A dampener round that lands in one of those openings still switches his gifts off for its 8 seconds, but never this: he
 stops the next one, so rounds can't be chained. Losing his grip (a stagger, a field) lets go of the rounds he is holding,
@@ -450,7 +450,6 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Cryokinesis | Chills and slows, never freezes him solid |
 | Geokinesis | Can't embed him |
 | Carrying, Singularity, Rift Fall | He can't be lifted; he feels 15% of a pull; Rift Fall slams him where he stands |
-| Power Amplification | Overcharge the Enemy stalls him for two seconds instead of sending his move wild |
 | Power combos | A big hit through his caps; he isn't held still for it |
 | Any area or block-breaking power | Breaks an open case as well as a fist does |
 | Everything else | Works at full strength, under the caps below |

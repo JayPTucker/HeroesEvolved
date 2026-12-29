@@ -160,8 +160,7 @@ final class PieceArt {
                     EARTH_TENT, EARTH_SURF, EARTH_STOMP, EARTH_LISTEN, EARTH_CLAW, EARTH_SLAB, EARTH_SPIKES,
                     EARTH_SLIDE, EARTH_AWAKEN, EARTH_AWAKEN_SHELL, EARTH_ROCKFALL_MARK, EARTH_ROCKFALL, EARTH_SLIP_MARK, EARTH_SLIP,
                     EARTH_SLIP_HEAVE, EARTH_FANG_RUN, EARTH_FANG -> EarthArt.draw(c, a, t);
-            case AMP_ZAP, AMP_SURGE, AMP_OVERCHARGE, AMP_BOLT, AMP_BEAM, AMP_BURST, AMP_SHOCK, AMP_JUMP, AMP_GATHER, AMP_WAVE,
-                    AMP_THREAD, AMP_BURNOUT, AMP_WILD, AMP_DOOR, AMP_DOME, AMP_STORM, AMP_AWAKEN, AMP_BACKLASH -> AmpArt.draw(c, a, t);
+            case SUPERCHARGE -> SuperchargeArt.surge(c, a, t);
             case EXPLODING_MAN -> MiniBlast.draw(c, a.origin(), a.scale() / 80F, a.scale() * 1.15F, t, a.piece().ticks);
             case SPEED_GUST -> SpeedArt.gust(c, a, t);
             case SPEED_SHARED_TIME -> SpeedArt.sharedTime(c, a, t);
@@ -215,8 +214,6 @@ final class PieceArt {
             case MATTER_BALLISTA -> AssemblyBuilds.ballista(c, a, t);
             case MATTER_TURRET -> AssemblyBuilds.turret(c, a, t);
             case HYDRO_LEVIATHAN_RISE, HYDRO_LEVIATHAN_STRIKE, HYDRO_LEVIATHAN_DIVE -> HydroArt.leviathan(c, a, t);
-            case AMP_OVERDRIVE -> AmpArt.overdrive(c, a, t);
-            case AMP_DISCHARGE -> AmpArt.discharge(c, a, t);
             case CRYO_CALM -> StillArt.calm(c, a, t);
             case CRYO_BREATH -> StillArt.breath(c, a, t);
             case CRYO_KNOCK -> StillArt.knock(c, a, t);
@@ -311,9 +308,6 @@ final class PieceArt {
             case VIBE_ULT_GHOST -> VibeArt.between(c, a, t);
             case VIBE_ULT_PASS -> VibeArt.pass(c, a, t);
             case VIBE_ULT_HARBOR -> VibeArt.harbor(c, a, t);
-            case AMP_ULT_FEEDBACK -> AmpArt.feedback(c, a, t);
-            case AMP_ULT_ARMOR -> AmpArt.redArmor(c, a, t);
-            case AMP_ULT_LINK -> AmpArt.ampLink(c, a, t);
             case REGEN_ULT_BRAWL -> RegenArt.brawl(c, a, t);
             case REGEN_ULT_UNDYING -> RegenArt.undying(c, a, t);
             case REGEN_ULT_BLOOD -> RegenArt.lifeblood(c, a, t);
@@ -325,9 +319,6 @@ final class PieceArt {
             case MIMIC_ULT_VOICES -> { }
             case MIMIC_ULT_GIFT -> MimicArt.gift(c, a, t);
             case MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OVERCHARGE -> MimicArt.skill(c, a, t);
-            case ABSORB_THREAD, ABSORB_TAKEN, ABSORB_RETURN, ABSORB_SENSE, ABSORB_GRIP, ABSORB_SIPHON, ABSORB_HURL,
-                    ABSORB_SHED, ABSORB_BREATH, ABSORB_WISP, ABSORB_PRESS, ABSORB_AWAKEN, ABSORB_STRINGS, ABSORB_TEAR, ABSORB_ULT_HOLLOW,
-                    ABSORB_ULT_DRINK, ABSORB_ULT_BURST, ABSORB_ULT_TRANSFUSION -> AbsorbArt.draw(c, a, t);
             case TELE_ULT_MIND -> TelepathyArt.mind(c, a, t);
             case TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);
@@ -423,16 +414,12 @@ final class PieceArt {
             case COMBO_ECHO_CRY -> SonicArt.echoCry(c, a, t);
             case COMBO_CONTAIN_SPHERE -> ForceArt.containSphere(c, a, t);
             case COMBO_CONTAIN_CORE -> RadiationArt.containCore(c, a, t);
-            case COMBO_HORN_RINGS -> AmpArt.hornRings(c, a, t);
-            case COMBO_HORN_CRY -> SonicArt.hornCry(c, a, t);
             case COMBO_ZERO_CORE -> RadiationArt.zeroCore(c, a, t);
             case COMBO_ZERO_BODY -> RegenArt.zeroBody(c, a, t);
             case COMBO_SUN_WIND -> SpeedArt.whirlWind(c, a, t);
             case COMBO_SUN_CORE -> RadiationArt.sunCore(c, a, t);
             case COMBO_FEAR_MIND -> TelepathyArt.fearMind(c, a, t);
             case COMBO_FEAR_POUNCE -> ShapeArt.fearPounce(c, a, t);
-            case COMBO_CLOCK_CHARGE -> AmpArt.clockCharge(c, a, t);
-            case COMBO_CLOCK_RUN -> SpeedArt.clockRun(c, a, t);
         }
     }
 }

@@ -1,17 +1,12 @@
 package com.jayptucker.heroesevolved.phasing;
 
-import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.ability.Targeting;
-import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -19,16 +14,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -149,7 +140,7 @@ public final class DensitySkills {
      */
     static boolean harden(ServerPlayer p) {
         if (DensityService.sinking(p)) return false;
-        int hardenTicks = HARDEN_TICKS * (com.jayptucker.heroesevolved.amplify.Amplification.surged(p) ? 2 : 1);
+        int hardenTicks = HARDEN_TICKS * (com.jayptucker.heroesevolved.combat.Supercharge.surged(p) ? 2 : 1);
         DensityService.brace(p, hardenTicks);
         HARDENS.put(p.getUUID(), new Hardened(p, now(p) + hardenTicks, 1 + Pits.count(p)));
         ArmPosePayload.show(p, ArmPose.DENSITY_BRACE, 12);

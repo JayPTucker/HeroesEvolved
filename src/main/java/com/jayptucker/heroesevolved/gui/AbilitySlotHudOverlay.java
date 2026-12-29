@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
 import com.jayptucker.heroesevolved.network.ClientDensity;
 import com.jayptucker.heroesevolved.network.ClientLoadout;
-import com.jayptucker.heroesevolved.network.ClientMomentum;
 import com.jayptucker.heroesevolved.network.ClientPowerState;
 import com.jayptucker.heroesevolved.network.ClientStamina;
 import com.jayptucker.heroesevolved.network.LoadoutPayload;
@@ -112,7 +111,6 @@ public final class AbilitySlotHudOverlay {
         com.jayptucker.heroesevolved.client.SoarClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.OpticalClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.TelepathyClient.gauges(gauges);
-        com.jayptucker.heroesevolved.client.ClientAmp.gauges(gauges);
         com.jayptucker.heroesevolved.client.ClientOverloads.gauges(gauges);
         HudGauges.burn(gauges);
         HudGauges.flare(gauges);

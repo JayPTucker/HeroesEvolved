@@ -12,7 +12,7 @@ sounds = json.loads((assets / "sounds.json").read_text(encoding="utf-8"))
 expected = {"flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
             "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
+            "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
             "overgrowth",

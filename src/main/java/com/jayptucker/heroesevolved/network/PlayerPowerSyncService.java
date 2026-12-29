@@ -6,12 +6,10 @@ import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.AbilityProgress;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.ProgressionCalculator;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
-import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -211,7 +209,7 @@ public final class PlayerPowerSyncService {
         ResourceLocation actionId = action.definition().id();
         int level = PlayerProgressionService.getLevel(player);
         int unlockLevel = action.definition().unlockLevel();
-        boolean unlocked = action.definition().isUnlockedAt(level + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))
+        boolean unlocked = action.definition().isUnlockedAt(level)
                 && com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action) == 0;
 
         AbilityUseContext preview = previewContext(player, false);

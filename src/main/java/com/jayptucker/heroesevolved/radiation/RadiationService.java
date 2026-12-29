@@ -1,10 +1,8 @@
 package com.jayptucker.heroesevolved.radiation;
 
-import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.events.EclipseService;
@@ -19,7 +17,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -33,18 +30,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.BlockEvent;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
@@ -98,7 +85,7 @@ public final class RadiationService {
 
     /** Puts some in. At the top they start to go ({@link #full}). */
     public static void addMass(ServerPlayer player, int amount) {
-        if (amount > 0 && com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) amount = amount * 3 / 2;
+        if (amount > 0 && com.jayptucker.heroesevolved.combat.Supercharge.surged(player)) amount = amount * 3 / 2;
         setMass(player, mass(player) + amount);
         syncVisuals(player);
         if (mass(player) >= MAXIMUM_MASS && !Core.CORE.surging(player) && !Core.falling(player)) full(player);
@@ -486,7 +473,7 @@ public final class RadiationService {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (com.jayptucker.heroesevolved.ability.PowerResources.borrowed(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CORE)) {
                 if (!EclipseService.arePowersSuppressed(player)) tickPlayer(player, gameTime);
-            } else if (mass(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)
+            } else if (mass(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)
                     && !com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CORE)) {
                 setMass(player, 0);
                 syncVisuals(player);
