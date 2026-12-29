@@ -649,7 +649,8 @@ public final class FirstPersonArmGeometry {
                 float slam = Beats.move(age, QuakeMotion.RAISED, QuakeMotion.SLAM, Ease.DRIVE), jar = Beats.jolt(age, QuakeMotion.SLAM, 4);
                 if (main) { spread = .32F - .04F * slam; height = -.16F - .24F * slam + .05F * jar; depth = -.42F - .1F * slam;
                     pitch = -42 - 68 * slam + 7 * jar; yaw = 6 * slam; }
-                else { spread = .52F + .06F * slam; height = -.56F - .1F * slam; depth = -.36F; pitch = -76 - 20 * slam; yaw = 4; }
+                // The other one is thrown up behind them, so it leaves the view altogether.
+                else { spread = .52F + .1F * slam; height = -.56F - .6F * slam; depth = -.36F; pitch = -76; yaw = 4; }
             }
             case QUAKE_UPHEAVAL -> {
                 // Both palms swept up from below, the off hand a beat behind, then lowered as the line answers.
@@ -701,13 +702,13 @@ public final class FirstPersonArmGeometry {
             }
             case FLIGHT_UPPERCUT -> {
                 float rise = Beats.move(age, -.4F, FlightMotion.STRUCK, Ease.DRIVE);
-                if (main) { spread = .28F; height = Mth.lerp(rise, -.8F, -.1F); pitch = Mth.lerp(rise, -50, -150); yaw = 8; roll = 0; }
+                if (main) { spread = .3F; height = Mth.lerp(rise, -.8F, -.24F); pitch = Mth.lerp(rise, -50, -118); yaw = 8; roll = 0; }
                 else { spread = .55F; height = -.6F; pitch = -60; yaw = -10; roll = 0; }
             }
             case FLIGHT_AWAKEN -> {
                 // Out of sight in the crouch (one hand is on the ground), braced forward as she launches.
                 float go = Beats.move(age, FlightMotion.AWAKENED, FlightMotion.AWAKENED + 4, Ease.SMOOTH);
-                height = Mth.lerp(go, -1.05F, -.42F); pitch = Mth.lerp(go, -60, -91);
+                height = Mth.lerp(go, -1.3F, -.42F); pitch = Mth.lerp(go, -60, -91);
             }
             case FLIGHT_COIL -> {
                 float draw = Beats.move(age, 0, FlightMotion.COILED, Ease.SMOOTH);

@@ -46,7 +46,7 @@ public final class FlightPoses {
     static {
         score(FLIGHT_STALL, 0).arms(0, both(-.6, -.2, .4), null).arms(3, both(-1.9, -.7, .5), Ease.SNAP).arms(12, both(-1.2, -.6, .9), Ease.SMOOTH).arms(20, both(-.3, 0, .4), Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(3, WING.by(0, .2, 0), WING.by(0, .16, 0), Ease.SNAP).hands(12, WIDE.by(0, .1, 0), WIDE.by(0, .06, 0), Ease.SMOOTH).hands(20, LOW, LOW, Ease.SMOOTH);
-        score(FLIGHT_OUT, 0).arms(0, both(-.3, 0, .4), null).arms(6, arms(-1.1, -.3, 1.1, -.8, -.2, 1.3), Ease.SMOOTH).hands(0, LOW, LOW, null).hands(6, WIDE.by(0, .05, 0), GONE, Ease.SMOOTH);
+        score(FLIGHT_OUT, 0).arms(0, both(-.3, 0, .4), null).arms(6, arms(-1.1, -.3, 1.1, -.8, -.2, 1.3), Ease.SMOOTH).hands(0, LOW, LOW, null).hands(6, WIDE.by(0, .05, 0), GONE.by(.05, -.25, 0), Ease.SMOOTH);
         score(FLIGHT_CLIMB, 0).arms(0, arms(-1.0, 0, .1, .1, 0, .1), null).arms(4, arms(-3.05, 0, .04, .22, 0, .12), Ease.SNAP).arms(14, arms(-3.0, 0, .06, .26, 0, .1), Ease.SMOOTH)
                 .hands(0, LOW, GONE, null).hands(4, RAISED.by(-.04, .1, 0), GONE, Ease.SNAP);
         score(FLIGHT_FOLD, 0).arms(0, both(-.4, 0, .5), null).arms(4, both(.12, .06, -.02), Ease.SNAP).hands(0, WING, WING, null).hands(4, LOW.by(-.02, -.12, .04), LOW.by(-.02, -.12, .04), Ease.SNAP);
@@ -54,15 +54,15 @@ public final class FlightPoses {
         score(FLIGHT_LAUNCH, .3).arms(0, arms(.7, 0, .1, -.9, 0, .1), null).arms(3, arms(-2.5, 0, .08, .5, 0, .16), Ease.SNAP).arms(12, SWEPT, Ease.SMOOTH)
                 .hands(0, GONE, CHEST, null).hands(3, AHEAD.by(.02, .12, -.1), GONE, Ease.SNAP).hands(12, LOW, GONE, Ease.SMOOTH);
         // Up, and down once, hard.
-        score(FLIGHT_BEAT, 0).arms(0, both(-2.7, 0, .7), null).arms(3, both(-.3, .1, .24), Ease.DRIVE).arms(7, both(.1, 0, .6), Ease.SMOOTH).arms(12, EASY, Ease.SMOOTH)
+        score(FLIGHT_BEAT, 0).arms(0, both(-2.6, 0, -.5), null).arms(3, both(-.3, .1, .24), Ease.DRIVE).arms(7, both(.1, 0, .6), Ease.SMOOTH).arms(12, EASY, Ease.SMOOTH)
                 .hands(0, RAISED.by(.14, .1, 0), RAISED.by(.14, .1, 0), null).hands(3, DOWN.by(.16, 0, 0), DOWN.by(.16, 0, 0), Ease.DRIVE).hands(7, LOW, LOW, Ease.SMOOTH);
         score(FLIGHT_PULL, .4).arms(0, both(.1, 0, 0), null).arms(3, arms(-1.4, .9, 0, -1.2, .95, 0), Ease.SNAP).arms(8, both(-1.0, .8, .2), Ease.SMOOTH).arms(14, SWEPT, Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(3, WING, WING.by(0, -.04, 0), Ease.SNAP).hands(8, WING.by(.03, -.06, 0), WING.by(.03, -.08, 0), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
         // Both palms, one a bit behind the other.
         score(FLIGHT_BRAKE, .6).arms(0, both(.3, 0, .1), null).arms(2.5, arms(-1.62, .06, 0, -1.4, .3, 0), Ease.SNAP).arms(9, arms(-1.55, .06, 0, -1.3, .3, 0), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(2.5, PALM, PALM.by(.04, -.06, .08), Ease.SNAP).hands(9, PALM.by(0, -.01, .04), PALM.by(.04, -.07, .1), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);
-        // A fist into the floor, the other arm thrown up behind.
-        score(FLIGHT_SPEND, 0).arms(0, arms(-2.6, .1, 0, .4, 0, .4), null).arms(1.5, arms(-.7, .25, 0, 1.0, 0, .7), Ease.DRIVE).arms(7, arms(-.72, .22, 0, .8, 0, .6), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
+        // A fist into the floor, the other arm out to the side to stay up on.
+        score(FLIGHT_SPEND, 0).arms(0, arms(-2.6, .1, 0, -.2, 0, .7), null).arms(1.5, arms(-.7, .25, 0, -.35, 0, 1.15), Ease.DRIVE).arms(7, arms(-.72, .22, 0, -.4, 0, .95), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
                 .hands(0, RAISED, GONE, null).hands(1.5, DOWN.by(-.14, .02, -.06), GONE, Ease.DRIVE).hands(7, DOWN.by(-.14, .03, -.05), GONE, Ease.SMOOTH).hands(14, LOW, GONE, Ease.SMOOTH);
         score(FLIGHT_SKIM, 0).arms(0, both(-.6, 0, .3), null).arms(2, arms(-2.5, -.2, .1, -.35, .2, .5), Ease.SNAP).arms(8, arms(-2.45, -.2, .1, -.3, .2, .5), Ease.SMOOTH).arms(14, EASY, Ease.SMOOTH)
                 .hands(0, LOW, LOW, null).hands(2, AHEAD.by(-.02, .04, -.14), DOWN.by(.16, -.02, .02), Ease.SNAP).hands(8, AHEAD.by(-.02, .02, -.12), DOWN.by(.16, -.03, .03), Ease.SMOOTH).hands(14, LOW, LOW, Ease.SMOOTH);

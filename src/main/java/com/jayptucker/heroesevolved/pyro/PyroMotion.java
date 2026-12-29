@@ -242,10 +242,10 @@ public final class PyroMotion {
             .hold(CAUGHT + 1)
             .to(HOME, BodyPose.torso(-6, -30, -3).hips(0, -.8).head(-2, .7).stand(1.5, -4, 1.5, 4), Ease.DRIVE)
             .to(14, BodyPose.torso(5, -8, 0).head(-2, .3).stand(1.5, -3, 1.5, 3), Ease.SMOOTH);
-    /** The low run: chest nearly on the knees, the chin up out of it. */
+    /** The low run: a skier going straight down, low over a long stride with the chin up. (Folded much further, it reads as somebody sneaking.) */
     private static final Beats LOW = Beats
             .from(BodyPose.torso(12, 0, 0))
-            .to(3, BodyPose.torso(44, 0, 0).hips(0, -.5).head(-36, 0).lift(-2.5), Ease.SNAP);
+            .to(3, BodyPose.torso(30, 0, 0).hips(0, .4).head(-24, 0).lift(-2.5), Ease.SNAP);
     /** Thrown: curled tight, then opened at the top to look for the ground. */
     private static final Beats THROW = Beats
             .from(BodyPose.torso(10, 0, 0))

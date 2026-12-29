@@ -14,3 +14,5 @@ MIRAGE_AWAKEN      face    both forearms crossed over shut eyes, waiting for the
 SONIC_AHEAD        sliver  both hands sweep off the sides and back, and pass the edge for a tick or two on the way (Sonic Resonance, photographed)
 SONIC_AWAKEN       sliver  the arms come down from wide open and pass the edge on the way (Sonic Resonance, photographed)
 MIMIC_JINX         face    both hands go to their mouth: they've said the same thing at once (Empathic Mimicry, photographed)
+CRYO_SCULPT        sliver  the other hand comes up to help shape it and passes the edge on the way in (Cryokinesis, photographed)
+RAD_GIVE_HERE      sliver  the other hand comes in to cradle what the first one is given, and passes the edge on the way (Induced Radioactivity, photographed)

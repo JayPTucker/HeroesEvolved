@@ -281,7 +281,11 @@ final class Machines {
         BlockPos ahead = BlockPos.containing(w.at.add(w.way.scale(.7)).add(0, .4, 0));
         if (w.level.getBlockState(ahead).is(BlockTags.LOGS)) { fells(w, ahead); speed = 0; }
         else if (!Rolls.go(w, w.way, speed) || w.at.subtract(w.home).multiply(1, 0, 1).dot(w.way) > AssemblyGeometry.SAW_FAR) { w.way = w.way.scale(-1); w.face(w.way); w.tell = true; }
-        if (w.now() % 10 == 0 || w.twice() && w.now() % 10 == 5) for (LivingEntity t : foes(w, new AABB(w.at, w.at).inflate(.75, .1, .75).expandTowards(0, 1, 0))) {
+        // The moment it touches them, and again while it's on them. On a beat of the clock instead, one run over in six ticks fell between two of them,
+        // and as it's as long there as back, it fell between them every time.
+        for (LivingEntity t : foes(w, new AABB(w.at, w.at).inflate(.75, .1, .75).expandTowards(0, 1, 0))) {
+            if (w.now() - w.had.getOrDefault(t, -1000L) < (w.twice() ? 5 : 10)) continue;
+            w.had.put(t, w.now());
             hit(w, t, AssemblyGeometry.saw(tier(w)));
             Casts.move(t, t.getDeltaMovement().multiply(.4, 1, .4));
             went(w);

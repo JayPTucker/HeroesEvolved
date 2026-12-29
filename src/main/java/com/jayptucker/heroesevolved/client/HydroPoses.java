@@ -142,8 +142,8 @@ public final class HydroPoses {
             case WATER_FLUNG -> {
                 // It has them round the middle: arms and legs come along afterwards.
                 float off1 = move(age, -.5F, 2.5F, Ease.SNAP), land = move(age, 11, 18, Ease.SMOOTH), flail = Mth.sin(age * .8F) * .18F * off1 * (1 - land);
-                arm(main, in, l(land, 1.05F * off1 + flail, -.4F), 0, (.45F + .2F * land) * off1);
-                arm(off, -in, l(land, .75F * off1 - flail, -.4F), 0, (.7F - .1F * land) * off1);
+                arm(main, in, l(land, .72F * off1 + flail, -.4F), 0, (.45F + .2F * land) * off1);
+                arm(off, -in, l(land, .5F * off1 - flail, -.4F), 0, (.7F - .1F * land) * off1);
                 legs(leg, stand, 1, l(land, .85F * off1 + flail, -.3F), l(land, .5F * off1 - flail, .25F), in, .08F);
             }
             case WATER_TOWED -> {

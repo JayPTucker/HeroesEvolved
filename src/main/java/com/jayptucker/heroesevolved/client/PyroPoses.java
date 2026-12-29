@@ -74,8 +74,8 @@ public final class PyroPoses {
             case PYRO_LOWRUN -> {
                 // Skimming: palms down and back, the jets under them; the legs only touch now and then.
                 float low = move(age, 0, 3, Ease.SNAP), skim = Mth.sin(time * .9F);
-                set(main, 1.05F * low, 0, -in * .42F * low + skim * .03F);
-                set(off, 1.05F * low, 0, in * .42F * low + skim * .03F);
+                set(main, .5F * low, 0, -in * .6F * low + skim * .03F);
+                set(off, .42F * low, 0, in * .66F * low + skim * .03F);
                 leg.xRot = Mth.lerp(low, leg.xRot, -.55F + .22F * skim);
                 stand.xRot = Mth.lerp(low, stand.xRot, .85F + .16F * skim);
             }
