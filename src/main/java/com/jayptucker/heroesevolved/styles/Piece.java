@@ -1304,7 +1304,9 @@ public enum Piece {
     // TURNS: one's been turned round (the target's above it: its rings run in) or up (scale 2). HOLDS: one holding somebody (bound), scale wide.
     // MEETS: where Crescendo's rings are going to be, in scale ticks. BAR: a crossing that stays (Standing Wave's cage), for twice scale ticks.
     // CLAP: the fighting's hands and feet, and which way.
-    NOTE_TURNS(16), NOTE_HOLDS(22), NOTE_MEETS(44), NOTE_BAR(120), NOTE_CLAP(12);
+    NOTE_TURNS(16), NOTE_HOLDS(22), NOTE_MEETS(44), NOTE_BAR(120), NOTE_CLAP(12),
+    // LAMP: on red round them, scale how far; its light itself is client/effects/RedshiftView's, with a runner's.
+    RELIC_LAMP(com.jayptucker.heroesevolved.relic.RelicGeometry.RED_TICKS);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

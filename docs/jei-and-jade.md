@@ -20,7 +20,7 @@ of the screen that names what you are looking at). Neither is needed: install ei
   Station to open its pages. There JEI's **+** button moves the materials in from your inventory, and at the Suit Fabricator it
   picks the piece too. If you are short of something, the **+** is orange and still picks the piece.
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
-  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword, the Haitian's necklace, the Ship's Compass and the Lighthouse Lens (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
+  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword, the Haitian's necklace, the Ship's Compass, the Lighthouse Lens and the Red Signal Lamp (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
   its comparator signal means, what a Range Upgrade does in each machine that takes one, how the Ability Dampener's screen and the healing pod work, where each of the new world's ores is and what it is for, and where the EMP grenade is made. Aerolite has
   three: its ore, the lift block and its gear ([aerolite.md](aerolite.md)).
 - **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the

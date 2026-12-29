@@ -46,6 +46,7 @@
     "PlayerListSaveAccess",
     "ChunkMapAccess",
     "FilmChunkFocusMixin",
+    "StoppingServerMixin",
     "CreeperSwellAccess",
     "HandholdsMixin",
     "JumpingAccess",

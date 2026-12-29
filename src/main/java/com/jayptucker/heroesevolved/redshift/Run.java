@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.energy.StaminaDrain;
+import com.jayptucker.heroesevolved.item.RedSignalLampItem;
 import com.jayptucker.heroesevolved.network.RoadPayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Reserve;
@@ -64,6 +65,10 @@ public final class Run {
         long laid;
         /** How many ticks they have been going along beside a wall, off the ground (Banking). */
         int banked;
+        /** With the Red Signal Lamp on them (item/RedSignalLampItem): what they had when they last ran, and what of it waits for them until when. */
+        boolean lamp;
+        double had = 1, kept = 1;
+        long keptTill;
         /** Until when a pass's own speed holds without sprinting. */
         long carried;
     }
@@ -208,8 +213,10 @@ public final class Run {
         if (sprint && flat > .02) {
             r.quiet = 0;
             Vec3 dir = new Vec3(moved.x / flat, 0, moved.z / flat);
+            if (r.keptTill > 0) again(p, r, dir, now);
             if (!jumped) turned(p, r, dir);
             r.pace = Math.min(top, r.pace + flat / GATHER * (top - 1) * ground(p));
+            r.had = r.pace;
             r.straight += flat;
             r.phase += RedshiftGeometry.stride(flat);
         } else if (++r.quiet > COASTS) { r.pace = 1; r.straight = 0; }
@@ -221,7 +228,8 @@ public final class Run {
         lay(p, r, at, moved, flat, sprint, jumped);
         r.last = at;
         boolean running = running(p);
-        if (r.wasRunning && !running) stopped(p, r);
+        if (p.tickCount % 5 == 0) r.lamp = RedSignalLampItem.answers(p);
+        if (r.wasRunning && !running) { stopped(p, r); keep(p, r, now); }
         r.wasRunning = running;
         carry(p, r);
     }
@@ -308,6 +316,27 @@ public final class Run {
         if (level(p) < 3 && !r.road.images.isEmpty() && !IMAGES.surging(p)) Arrival.start(p, Arrival.Kind.STOP, .5, BEHIND, null);
     }
 
+    /** On red nothing arrives, and nothing leaves: they stand still, and what they had stands behind them. */
+    private static void keep(ServerPlayer p, Runner r, long now) {
+        if (!r.lamp || r.had <= 1.12 || !able(p)) return;
+        r.kept = r.had;
+        r.keptTill = now + RedSignalLampItem.KEEPS;
+        RedSignalLampItem.burns(RedSignalLampItem.on(p), p.level(), RedSignalLampItem.KEEPS);
+        sound(p, p.position(), RedshiftSounds.HOME, .7F, .6F);
+    }
+    /** They are off again, whichever way: as fast as they came, if it is still there. */
+    private static void again(ServerPlayer p, Runner r, Vec3 dir, long now) {
+        boolean there = r.lamp && now <= r.keptTill;
+        r.keptTill = 0;
+        RedSignalLampItem.burns(RedSignalLampItem.on(p), p.level(), 0);
+        if (!there || r.kept <= r.pace) return;
+        r.pace = Math.min(top(level(p)), r.kept);
+        r.way = r.line = dir;
+        r.corner = 0;
+        sound(p, p.position(), RedshiftSounds.READY, .8F, 1.3F);
+    }
+    private static boolean able(ServerPlayer p) { return p.isAlive() && PowerRules.canAct(p) && !p.isPassenger() && !IMAGES.spent(p); }
+
     /** What running does to a body: its speed, its step, what holds it up, what it costs, and the Starbow closing. */
     private static void carry(ServerPlayer p, Runner r) {
         boolean running = running(p), flat = flatOut(p), free = IMAGES.surging(p) || Casts.running(p, SlowLight.class) != null || Casts.running(p, Pass.class) != null;
@@ -336,6 +365,7 @@ public final class Run {
 
     private static void stride(ServerPlayer p, Runner r) {
         double more = running(p) ? Math.round((r.pace - 1) * 4) / 4.0 : 0;
+        if (more > 0 && r.lamp) more = (1 + more) * RedSignalLampItem.FASTER - 1;
         set(p, Attributes.MOVEMENT_SPEED, STRIDE, more, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         set(p, Attributes.STEP_HEIGHT, STEP, more > .2 ? 1 : 0, AttributeModifier.Operation.ADD_VALUE);
         SpeedService.syncMarker(p, RUNNER, more > .4);
@@ -355,6 +385,7 @@ public final class Run {
         Runner r = of(p);
         bank(p, r, null, Vec3.ZERO);
         // Stopped as of now: their light starts waiting from here. It isn't light that has been left alone.
+        r.keptTill = 0;
         r.pace = 1; r.quiet = 21; r.straight = 0; r.ran = 0; r.wasRunning = false; r.carried = 0;
         p.setSprinting(false);
         com.jayptucker.heroesevolved.combat.PowerCombos.still(p);

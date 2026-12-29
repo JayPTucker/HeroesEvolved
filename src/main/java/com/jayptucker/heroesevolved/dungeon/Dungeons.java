@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.LandingSpots;
 import com.jayptucker.heroesevolved.newworld.Starts;
 import com.jayptucker.heroesevolved.reborn.Morning;
+import com.jayptucker.heroesevolved.reborn.NineFifteen;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.PlayerHomes;
@@ -54,7 +55,7 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dungeons {
-    public static final List<Dungeon> ALL = List.of(new Freighter(), new Lighthouse());
+    public static final List<Dungeon> ALL = List.of(new Freighter(), new Lighthouse(), new Tunnel());
 
     /** How far from the first person in the world a dungeon goes, and how many places are looked at (one a tick). */
     static final int NEAREST = 450, FURTHEST = 850, TRIES = 40;
@@ -155,6 +156,7 @@ public final class Dungeons {
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
         for (Run run : RUNS.values()) run.end();
         Morning.stop();
+        NineFifteen.stop();
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
         RUNS.clear(); SEARCHES.clear(); GOOD.clear(); WRONG.clear(); WELCOMED.clear(); FOUND.clear();

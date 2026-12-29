@@ -16,8 +16,8 @@ These notes are split across files because one was too big to read (Codex reads 
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
 **Before you start a task, find its rows in the table below and read those files:** code that ignores
-their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
-anything new.
+their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's classes before writing
+anew.
 
 **When you review, reorganise or add to these notes, read every file in `docs/agents/` and `.claude/skills/` first**,
 so nothing is duplicated or lost, and keep the index complete.
@@ -41,7 +41,7 @@ so nothing is duplicated or lost, and keep the index complete.
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story (both chapters): beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
 | A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
-| Relics (worn, on a key), sealed dungeons (freighter and its map, lighthouse), the Endborn, unbreakable ground | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
+| Relics, sealed dungeons (freighter, lighthouse, the 9:14's tunnel), the Endborn, unbreakable ground | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
 | Scattered Overworld ruins and their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins": edit the generators it names, never their output |
@@ -56,7 +56,7 @@ so nothing is duplicated or lost, and keep the index complete.
 | TaCZ guns, machines and their screens (RF, Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
 | Force fields: a player's generator, the walls round the ship and Noonday that only True Blue tears, sealing a quest until its people are there | [force-field.md](docs/agents/force-field.md); players: [force-field.md](docs/force-field.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
-| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
+| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own tracks score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
 | The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
@@ -108,7 +108,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [peter.md](docs/peter.md) (Peter on the way back, always saved, and Peter at home),
-[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [jei-and-jade.md](docs/jei-and-jade.md),
+[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
 [a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
@@ -163,7 +163,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 - **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (3x faster); pictures land in
   `build/<name>-preview/screenshots/`. Rules, list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
 - **A running game:** `py -3 tools/live.py` starts a server and games, swaps code in, runs Java inside, finds hangs
-  (previews.md, "Looking into a running game"). Try it before a log line.
+  (previews.md, "Looking into a running game"). Try it before logging.
 - **In the cloud** plain `./gradlew` compiles and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
   has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a

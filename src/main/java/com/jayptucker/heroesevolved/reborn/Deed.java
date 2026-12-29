@@ -34,6 +34,8 @@ public enum Deed {
     KEEPER("reborn_keeper", Beat.TAKEN, 440, null),
     /** Whoever stood outside Peter's and counted them in. */
     COUNTED("reborn_counted", Beat.MORNING, 300, Beat.COUNTED),
+    /** Whoever got everybody off the 9:14 ({@link RedLamp}; its fight pays 170 more each time). */
+    LAMP("reborn_lamp", Beat.COUNTED, 430, null),
     /** Whoever was at the third mast when he let go of its light. */
     KITE("reborn_kite", Beat.MASTS, 440, Beat.FOLLOWS),
     /** Whoever was at Noonday when the shield went all the way round. */

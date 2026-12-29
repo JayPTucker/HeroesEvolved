@@ -208,9 +208,13 @@ public final class HudGauges {
         var player = Minecraft.getInstance().player;
         if (player == null) return;
         var stack = com.jayptucker.heroesevolved.network.ClientRelicsWorn.forKey(player);
+        // The Red Signal Lamp, while it is holding something: a runner's own speed, or everybody near.
+        var lamp = com.jayptucker.heroesevolved.item.RedSignalLampItem.on(player);
+        float holds = com.jayptucker.heroesevolved.item.RedSignalLampItem.holds(lamp, player.level());
+        if (holds > 0) { gauges.add(Gauge.ring(holds, 0xFFFF5A3C).middle(Integer.toString(com.jayptucker.heroesevolved.item.RedSignalLampItem.seconds(lamp, player.level()))).label("HELD", 0xFFFF5A3C)); return; }
         var move = com.jayptucker.heroesevolved.relic.RelicMoves.Move.of(stack);
         if (move == null) return;
-        int color = switch (move) { case HILT -> VIOLET; case COMPASS -> 0xFFD8A552; case LENS -> 0xFFFFE7A8; };
+        int color = switch (move) { case HILT -> VIOLET; case COMPASS -> 0xFFD8A552; case LENS -> 0xFFFFE7A8; case LAMP -> 0xFFFF5A3C; };
         String name = move.id.toUpperCase(java.util.Locale.ROOT);
         var apart = com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.RELIC_APART, player.getId());
         var through = com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.RELIC_THROUGH, player.getId());

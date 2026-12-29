@@ -557,6 +557,10 @@ takes about a minute and a half, and runs in the full suite.
     again, so a later test waits for it until it times out. Wait for the fight's own hold (`EndPartyGameTests.ground`). Where no fight
     runs, force it and then wait with `LoadedGround.ticking`: forcing alone wakes nothing yet, and 70 ticks were over in a tenth
     of a second, so now and then the End's black hole passed a pig by (`HoleEatGameTests`).
+  - *Waiting in ticks for land that other threads make in their own time.* A run goes past 3,000 ticks in well under a minute, and
+    Peter's barn waits for all of its field and the way to it before it goes up: `theConsoleEndsSupperAndClearsTheBarn` gave up on it
+    once on GitHub and never here, at the same spot, where the wait is 45 ticks. Hold the land first, so it is made there and then
+    (`FirstTownTestSupport.barnLand`, `Told.barn`). Its failure says now which chunks were still missing (`FirstTownTestSupport.barn`).
   - *Measuring a foe long after the move.* Its own mind walks it off: a pulled Pillager landed 3.7 blocks out at tick 19 and
     had strolled past 5.8 by tick 40. Note where it is on the tick it lands (`AuroraGameTests.pullTearsAnArmouredFoeLooseOnItsBeat`).
   - *A move that waits for far ground itself.* A breach finishes opening only once its far mouth's chunk is ticking, some 60

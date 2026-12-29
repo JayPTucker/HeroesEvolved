@@ -611,7 +611,7 @@ public enum ArmPose {
     END_TALLY, END_HOPES, END_THINKS, END_BREAKS, END_OFFERS,
     /** The relics' key (relic/RelicMotion, client/RelicPoses): the hilt turned in the belt behind them; the compass read, and then followed, the arm
      *  with it out ahead of the rest of them (held); and the lens held up over the head while its light goes round. */
-    RELIC_HILT, RELIC_NEEDLE, RELIC_LENS,
+    RELIC_HILT, RELIC_NEEDLE, RELIC_LENS, RELIC_LAMP,
     /** Pyrokinesis remade (pyro/PyroMotion, client/PyroPoses): the long breath in (held), a puff, the hold (held), an ember put out into
      *  the ground, the lid shut, the arms flung wide, a fire snatched, a low run on the jets (held), thrown by their own burst, Runaway
      *  starting, and out of puff with their hands on their knees (held). */

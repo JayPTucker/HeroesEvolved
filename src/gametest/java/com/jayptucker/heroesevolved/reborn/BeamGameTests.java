@@ -309,6 +309,7 @@ public final class BeamGameTests {
             h.assertTrue(!com.jayptucker.heroesevolved.nights.Nights.sheltered(s.world, barn.door()) && com.jayptucker.heroesevolved.nights.Nights.sheltered(s.world, Reborn.place(s.world, Beat.Spot.SHOP)),
                     "The town's lamps keep the Endborn off, and the barn is past the last of them");
             s.hold(barn.door(), 3);
+            s.barn();
             Vec3 in = BarnNight.middle(barn);
             // (The day first: what is put in them counts its mornings from it.)
             s.server.overworld().setDayTime(30 * Days.DAY + 12_600);
@@ -678,11 +679,15 @@ public final class BeamGameTests {
             });
         }
 
+        /** All the land his barn waits for before it goes up, made now ({@link FirstTownTestSupport#barnLand}). */
+        void barn() { town.barnLand().forEach(at -> hold(at, 0)); }
+
         private String why() {
             var home = TurningData.get(server).home;
             BlockPos day = home == null ? null : home.cell(13, 1, 7);
             return "Guynorman " + Neighbour.guynorman() + " of " + day + (day != null && world.isPositionEntityTicking(day) ? ", ticking" : ", asleep") + ", " + world.players().size() + " in the world, frames "
-                    + world.getEntitiesOfClass(ItemFrame.class, left.getBoundingBox().inflate(24)).size();
+                    + world.getEntitiesOfClass(ItemFrame.class, left.getBoundingBox().inflate(24)).size()
+                    + ", " + town.barn() + " and in it " + Bedside.him();
         }
 
         /** Each of {@code steps} until it says yes, answering whatever is asked on the way; then all of it is put back. */

@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.guynorman.GuyEntity;
 import com.jayptucker.heroesevolved.guynorman.GuyScore;
 import com.jayptucker.heroesevolved.keeper.KeeperEntity;
 import com.jayptucker.heroesevolved.keeper.KeeperScore;
+import com.jayptucker.heroesevolved.signal.SignalScore;
+import com.jayptucker.heroesevolved.signal.SignalmanEntity;
 import com.jayptucker.heroesevolved.sounds.FightScore;
 import com.jayptucker.heroesevolved.turning.DirectorEntity;
 import com.jayptucker.heroesevolved.turning.DirectorScore;
@@ -21,14 +23,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 /**
- * The music of Volume Two's three bosses (docs/agents/audio.md, "A piece for a fight"): one recording each, with a stretch for every part of the fight that goes round until the next one begins
+ * The music of Volume Two's bosses (docs/agents/audio.md, "A piece for a fight"): one recording each, with a stretch for every part of the fight that goes round until the next one begins
  * ({@link FightScore}). It follows the boss this screen can see: the next part comes in on a blow, on the next bar; he goes down on one; and it is gone while a film has the screen, which has a
  * piece of its own ({@link SceneMusic}), and when he is.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class BossMusic {
     private static final List<Fight> FIGHTS = List.of(new Fight("everything_twice", GuyScore.SCORE, BossMusic::guynorman), new Fight("one_slice_at_a_time", KeeperScore.SCORE, BossMusic::keeper),
-            new Fight("two_hundred_and_eleven", DirectorScore.SCORE, BossMusic::director));
+            new Fight("two_hundred_and_eleven", DirectorScore.SCORE, BossMusic::director), new Fight("and_a_second", SignalScore.SCORE, BossMusic::signalman));
     /** Ticks: how fast it makes way for a film. */
     private static final int FOR_A_FILM = 12;
 
@@ -48,6 +50,11 @@ public final class BossMusic {
     private static int director(Level here) {
         DirectorEntity him = DirectorEntity.fought(here);
         return him == null ? FightScore.NONE : DirectorScore.part(him.state(), him.phase());
+    }
+
+    private static int signalman(Level here) {
+        SignalmanEntity him = SignalmanEntity.fought(here);
+        return him == null ? FightScore.NONE : SignalScore.part(him.act(), him.part());
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {

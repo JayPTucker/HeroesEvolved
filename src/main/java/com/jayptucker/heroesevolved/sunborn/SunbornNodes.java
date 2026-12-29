@@ -24,6 +24,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -131,7 +132,12 @@ public final class SunbornNodes {
         if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos)) return;
         Lit key = new Lit(level, pos.immutable());
         long until = level.getGameTime() + ticks;
-        if (LIGHTS.containsKey(key)) { LIGHTS.merge(key, until, Math::max); return; }
+        if (LIGHTS.containsKey(key)) {
+            LIGHTS.merge(key, until, Math::max);
+            BlockState lit = level.getBlockState(pos);
+            if (lit.is(Blocks.LIGHT) && lit.getValue(LightBlock.LEVEL) < bright) level.setBlock(pos, lit.setValue(LightBlock.LEVEL, bright), 3);
+            return;
+        }
         if (LIGHTS.size() > 200 || !level.getBlockState(pos).isAir()) return;
         level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), 3);
         LIGHTS.put(key, until);

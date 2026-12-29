@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.dungeon.FreighterGeometry;
 import com.jayptucker.heroesevolved.dungeon.Lighthouse;
 import com.jayptucker.heroesevolved.dungeon.LighthouseGeometry;
+import com.jayptucker.heroesevolved.dungeon.Tunnel;
 import com.jayptucker.heroesevolved.dungeon.Run;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
@@ -421,6 +422,14 @@ public final class Stages {
     public static @Nullable String counted(MinecraftServer server) {
         if (Reborn.at(server, Beat.MORNING)) CountedIn.skip(server);
         return Reborn.from(server, Beat.COUNTED) ? null : "They aren't home yet";
+    }
+    /** Hugh has said where it is, and they are at the mouth of it with him. */
+    public static @Nullable String tunnel(ServerLevel world, List<ServerPlayer> who) {
+        String no = DungeonAdmin.land(who.getFirst(), Dungeons.byName(Tunnel.NAME));
+        if (no != null) return no;
+        if (!RedLamp.told(world.getServer())) RedLamp.tells(world.getServer());
+        for (ServerPlayer p : who) DungeonAdmin.goNow(p, Dungeons.byName(Tunnel.NAME));
+        return null;
     }
     /** At the foot of the third mast, turned; with {@code seen}, he has come for it already. */
     public static @Nullable String mast(MinecraftServer server, List<ServerPlayer> who, boolean seen) {

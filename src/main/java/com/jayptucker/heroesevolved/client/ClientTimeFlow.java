@@ -141,6 +141,23 @@ public final class ClientTimeFlow {
         return rate;
     }
 
+    /**
+     * The same for {@code entity} itself, where it stands: held light never slows whoever holds it, nor their friends
+     * ({@code redshift/SlowLight.spares}, which the server asks), so nothing they do is drawn slowly for it either.
+     */
+    public static float fieldRate(Entity entity) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || fields.isEmpty()) return 1;
+        float rate = 1;
+        for (TimeFlowPayload.Field field : fields)
+            if (over(level, field, entity.getX(), entity.getZ()) && !(field.kind() == TimeFlow.LIGHT && spares(level, field, entity)))
+                rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
+        return rate;
+    }
+    private static boolean spares(ClientLevel level, TimeFlowPayload.Field light, Entity entity) {
+        return light.owner() == entity.getId() || level.getEntity(light.owner()) instanceof Entity owner && com.jayptucker.heroesevolved.team.Allies.allied(owner, entity);
+    }
+
     /** Whether someone moving faster than bent time stands within {@code reach} of a point (their own sounds keep pace). */
     public static boolean moverNear(double x, double y, double z, double reach) {
         ClientLevel level = Minecraft.getInstance().level;

@@ -207,14 +207,20 @@ public final class Barn {
         double far = Math.hypot(door.getX() - lamp.getX(), door.getZ() - lamp.getZ()), near = Math.min(1, 56 / far);
         VillageTickets.hold(world, door.relative(d.barn.facing(), 16), KEY, 7);
         VillageTickets.hold(world, new BlockPos((int) Mth.lerp(near, lamp.getX(), door.getX()), lamp.getY(), (int) Mth.lerp(near, lamp.getZ(), door.getZ())), KEY + ":way", 5);
-        BoundingBox land = land(d.barn);
-        for (int x = land.minX() >> 4; x <= land.maxX() >> 4; x++) for (int z = land.minZ() >> 4; z <= land.maxZ() >> 4; z++) if (!VillageTickets.there(world, x, z)) return;
-        for (long c : round(d.barn)) if (!VillageTickets.there(world, ChunkPos.getX(c), ChunkPos.getZ(c))) return;
+        for (long c : needs(d.barn)) if (!VillageTickets.there(world, ChunkPos.getX(c), ChunkPos.getZ(c))) return;
         raise(world, d.barn);
         d.barnUp = true;
         d.setDirty();
         VillageTickets.release(KEY);
         VillageTickets.release(KEY + ":way");
+    }
+
+    /** The chunks that must be there before it goes up: its own and its wheat's, and those the way to it goes through. */
+    static java.util.Set<Long> needs(Spot s) {
+        java.util.Set<Long> out = round(s);
+        BoundingBox land = land(s);
+        for (int x = land.minX() >> 4; x <= land.maxX() >> 4; x++) for (int z = land.minZ() >> 4; z <= land.maxZ() >> 4; z++) out.add(ChunkPos.asLong(x, z));
+        return out;
     }
 
     /** The ground it and its wheat take up. */

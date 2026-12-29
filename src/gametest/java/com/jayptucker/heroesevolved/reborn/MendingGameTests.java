@@ -204,6 +204,7 @@ public final class MendingGameTests {
             Site barn = Mending.barn(s.world), shop = Mending.shop(s.world);
             h.assertTrue(barn != null && shop != null, "There is a barn, and a shop");
             hold(s, barn.cell(7, 1, 10));
+            s.barn();
             hold(s, shop.cell(6, 1, 6));
             // Another test may have had him in this barn: its story was put back when it ended, and his hay wasn't.
             s.data.flag(Bedside.LAID, true);

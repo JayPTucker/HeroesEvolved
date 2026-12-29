@@ -10,12 +10,14 @@ import static com.jayptucker.heroesevolved.relic.RelicGeometry.*;
 /**
  * How a body moves with something in its hands that is stronger than it is, and not its own: carefully, and then carried along by it. The hilt is
  * felt for behind the back without looking; the compass is bent over, read, and goes, and the arm goes before the rest does; the lens is heavy, and
- * goes up in both hands. Arms: {@code client/RelicPoses}.
+ * goes up in both hands; the lamp is rapped where it hangs, and they are a signal at red. Arms: {@code client/RelicPoses}.
  */
 public final class RelicMotion {
     /** The hilt: the hand is on it by here, and leaves it here. */
     public static final float FOUND = 3, LEFT = 9;
     public static final int HILT_TICKS = 16;
+    /** The lamp: the other arm is out straight by here. */
+    public static final float RED_OUT = RED_TAPPED + 4;
     /** The needle: the arm is out straight by here. */
     public static final float GONE = NEEDLE_SETTLES + 2;
 
@@ -43,6 +45,15 @@ public final class RelicMotion {
             .to(LAMP_RAISED + LAMP_ROUND, BodyPose.torso(-10, 30, 3).hips(0, .3).stand(3, -2.6, 3, 2.6).head(-14, .2), Ease.SMOOTH)
             .to(LAMP_TICKS, BodyPose.torso(6, 4, 0).stand(1.4, -1.6, 1.4, 1.6).head(6, .4), Ease.SMOOTH);
 
+    /** Down and round to the lamp at their hip, eyes on it, and a rap; then up square behind an arm that is straight out, and braced, as a signal is. */
+    private static final Beats LAMP = Beats
+            .from(BodyPose.torso(4, 4, 0).stand(1, -1.5, 1, 1.5).head(6, .3))
+            .to(RED_TAPPED - 1.5F, BodyPose.torso(13, -24, 7).hips(.4, -.3).stand(1.4, -2, 2, 2.6).head(24, .1), Ease.SMOOTH)
+            .to(RED_TAPPED, BodyPose.torso(17, -28, 8).hips(.4, -.3).stand(1.4, -2, 2, 2.6).head(26, .1), Ease.SNAP)
+            .to(RED_OUT, BodyPose.torso(-7, 30, -3).hips(-.2, .5).stand(2.4, -3.2, 2.2, 3).head(-3, .9), Ease.SNAP)
+            .hold(RED_OUT + 11)
+            .to(RED_POSE, BodyPose.torso(0, 4, 0).stand(1, -1.5, 1, 1.5), Ease.SMOOTH);
+
     private RelicMotion() {}
 
     public static BodyPose body(ArmPose pose, float age) {
@@ -50,6 +61,7 @@ public final class RelicMotion {
             case RELIC_HILT -> HILT.at(age);
             case RELIC_NEEDLE -> age < GONE ? NEEDLE.at(age) : NEEDLE.at(age).sway(Beats.wave(age, 17, 2.5), Beats.wave(age, 23, 5), Beats.wave(age, 13, 4), 0, 0);
             case RELIC_LENS -> LENS.at(age);
+            case RELIC_LAMP -> LAMP.at(age);
             default -> BodyPose.NONE;
         };
     }

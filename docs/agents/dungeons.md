@@ -1,7 +1,7 @@
 # Dungeons, their relics and the Endborn: notes for agents
 
-What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter and the lighthouse are
-built), [the-lighthouse.md](../the-lighthouse.md) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
+What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter, the lighthouse and the tunnel are
+built), [the-lighthouse.md](../the-lighthouse.md), [the-nine-fourteen.md](../the-nine-fourteen.md) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
 `client/DungeonClient`, `client/OverturnedView`, `client/NavigatorBossBar`, `client/effects/setpiece/FreighterArt`,
 `entity/client/EndbornModel` and `EndbornRenderer`; the chart room is `landfalls/` and `client/landfalls/`.
 
@@ -103,6 +103,19 @@ its top), `MirrorEntity`, `reborn/Undercroft` (Sunborn's half and the story), `L
   while somebody is near the tower.
 - **It isn't there until its night** (`Dungeon.stands`), and by the end of that night it has to be, whoever is near it (`wanted`). Its place is kept clear of the crater and the town (`free`).
 - **The beam is drawn from the same numbers the cellar is lit by** (`Undercroft.strength`): each mirror is a step brighter and one plate further.
+
+## The 9:14
+
+`dungeon/Tunnel` (its three rooms), `TunnelGeometry` (every cell and tick), `tools/draft-nine-fourteen.py` (its blueprint; the marks are listed at its top), `TunnelBooks`; what it is full of is in `signal/`: the train's light going round
+(`Passing`), the levers (`SignalLever`), and the Signalman (the bosses skill's `built-bosses.md`, "The Signalman"). The train is a mesh (`tools/generate-nine-fourteen.py`, `entity/client/TrainMesh`) hung by `TrainPayload`; its seven people are drawn on it
+(`TrainRiders`). Art: `TunnelArt`, `SignalmanArt`, `TunnelRed`. The story is `reborn/RedLamp` and `reborn/NineFifteen` ([reborn.md](reborn.md#chapter-two-hughs-lamp)).
+
+- **A moving thing bigger than a mob is a mesh told where to be, not blocks and not an entity.** One payload says how far on the train is and how long that takes; a held crash is that, with bricks round it, and costs the server nothing.
+- **"Is it red here?" is asked in one place** (`Passing.red` on the line, `SignalFight.redAt` in the hall), and shots stop because `ProjectileTimeService` asks `SignalFight.holds` beside its other questions. Nothing copies a projectile.
+- **A lever somebody has to hold is a creature** (`SignalLever`, as `MirrorEntity` is): a hand, a blow and every power reach it, it goes back by itself, and two people on it count twice.
+- **A dungeon in a hill, where there may be no hill:** `Tunnel.judge` wants level ground for the cutting and likes the rest of it under as much land as there is; `ground` banks earth up to its walls and over its roof for what is missing.
+- **Who may go in is the story's to say:** `Tunnel.bars`, `stands` and `wanted` only ask `RedLamp`; with no story they say nothing, and `Tunnel.beaten` leaves the lamp on the line.
+- **Photographs:** `python3 tools/preview.py tunnel --stay -Pscenes='outside|line|train|hall|light|him|fight|parts|rescue|film|after'`; `hugh` by itself makes a world with the town in it.
 
 ## The throne room
 

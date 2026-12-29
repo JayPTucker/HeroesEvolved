@@ -27,6 +27,14 @@ public final class RelicGeometry {
     public static final double LAMP_REACH = 12, LAMP_HIGH = 2.35;
     public static final int LAMP_BLIND = 100, LAMP_BURNS = 5;
 
+    // The Red Signal Lamp, On Red: a rap on it at their hip, the other arm straight out, and what is near them all but stops.
+    /** Ticks: rapped by (and the light goes out from it), how long it is red, how long the closing of it takes at the end of that, and what the body does for it. */
+    public static final int RED_TAPPED = 6, RED_LASTS = 100, RED_TICKS = RED_TAPPED + RED_LASTS, RED_CLOSES = 12, RED_POSE = 30;
+    public static final int RED_EVERY = 1800;
+    /** How far it reaches (blocks), and what it leaves of anybody's time: one tick in so many (a boss is never under half: {@code redshift/SlowLight}). */
+    public static final double RED_REACH = 10;
+    public static final int RED_SLOWS = 6;
+
     /** How far round the beam has come at {@code age}, in radians from the way its bearer faced: none until it is up, once round and then still. */
     public static double turned(double age) {
         double k = Math.clamp((age - LAMP_RAISED) / LAMP_ROUND, 0, 1);
