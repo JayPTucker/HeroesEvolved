@@ -182,7 +182,7 @@ public final class SteelFilm {
     private static double[] mix(double[] a, double[] b, double k) { double[] out = new double[7]; for (int i = 0; i < 7; i++) out[i] = Mth.lerp(k, a[i], b[i]); return out; }
 
     /** Where it is, what it looks at (in the lab's drawing), and how high the picture is in degrees. */
-    private static double[] sees(float t) {
+    static double[] sees(float t) {
         // Along his table, past the jam: she reaches for it, and behind it is whoever it is all for.
         if (t < LAID) return mix(shot(8.95, 2.5, 24.36, 6.2, 2.46, 24.66, 40), shot(8.5, 2.4, 24.34, 6.2, 2.46, 24.66, 40), k(t, 0, LAID));
         // From the ceiling.
@@ -211,7 +211,7 @@ public final class SteelFilm {
         if (t < WHERE.at() - 6) return mix(shot(7.3, 2.9, 24.2, 6.8, 2.5, 25.08, 40), shot(7.2, 2.8, 24.3, 6.8, 2.46, 25.08, 36), k(t, PALM, WHERE.at()));
         if (t < THEM) return mix(shot(7.02, 3.06, 24.3, 6.52, 2.74, 25.55, 38), shot(6.98, 3.04, 24.38, 6.52, 2.74, 25.55, 35), k(t, WHERE.at(), THEM));
         // Along all of them.
-        if (t < UP - 4) return mix(shot(6.75, 2.95, 25.4, 7.9, 2.5, 23.3, 50), shot(6.45, 2.95, 25.4, 4.7, 2.52, 24.3, 50), k(t, THEM, UP));
+        if (t < UP) return mix(shot(6.75, 2.95, 25.4, 7.9, 2.5, 23.3, 50), shot(6.45, 2.95, 25.4, 4.7, 2.52, 24.3, 50), k(t, THEM, UP));
         // From behind his elbow.
         return mix(shot(9.05, 2.58, 27.12, 7.1, 2.56, 24.9, 55), shot(8.85, 2.52, 27.0, 7.1, 2.54, 24.95, 53), k(t, UP, GONE));
     }
@@ -233,7 +233,7 @@ public final class SteelFilm {
     private static float pulse(float m, float from, float up, float down) { return k(m, from, from + up) * (1 - k(m, from + up, from + up + down)); }
 
     /** Whoever it is in, worked out and not drawn yet. */
-    private static Figure them(float t) {
+    static Figure them(float t) {
         float m = moves(t);
         if (t < LAID) {
             float in = k(m, 0, 20);
@@ -244,15 +244,13 @@ public final class SteelFilm {
         WHO.lie(bearer, NECK, new Vec3(-1, 0, 0), new Vec3(0, 1, 0)).noJacket();
         WHO.bent(BodyPose.torso(1 + .8 * breath + 11 * jerk + 66 * sits, 0, 0)).legs(2 + 9 * jerk, 3, 4 + 16 * jerk, 1, 3, 3 + 8 * jerk);
         // Up at the ceiling, at him, at what he does; and when nothing else moves, over to what hangs in the air, and then into the steel.
-        Vec3 eyes = new Vec3(6.6, 5, 24.9);
-        if (t >= CHEST) eyes = new Vec3(6.6, 5, 24.9).lerp(new Vec3(6.9, 3.4, 25.7), k(t, CHEST, CHEST + 20));
-        if (stopped(t)) {
-            Vec3 jam = jar(OUT).add(0, .12, 0), steel = new Vec3(6.7, 2.8, 24.86);
-            // (Not in the moment itself: the first anybody sees of it is from across the room.)
-            if (t >= ROOM) eyes = new Vec3(6.6, 6, 24.7).lerp(jam, k(t, ROOM + 16, ROOM + 34)).lerp(steel, k(t, LOOKS, LOOKS + 14));
-        } else if (t >= RUNS) eyes = new Vec3(6.55, 3.0, 26.0);
-        if (sits > 0) eyes = eyes.lerp(new Vec3(8.4, 2.5, 23.6), sits);
-        WHO.looks(eyes).head(-14 * jerk, 0);
+        WHO.looks(new Vec3(6.6, 5, 24.9)).turns(new Vec3(6.9, 3.4, 25.7), k(t, CHEST, CHEST + 20));
+        // (Not in the moment itself: the first anybody sees of it is from across the room.)
+        if (t >= ROOM) WHO.looks(new Vec3(6.6, 6, 24.7)).turns(jar(OUT).add(0, .12, 0), k(t, ROOM + 16, ROOM + 34)).turns(new Vec3(6.7, 2.8, 24.86), k(t, LOOKS, LOOKS + 14))
+                .turns(new Vec3(6.55, 3.0, 26.0), k(t, RUNS, RUNS + 14));
+        // Up, chin first, to see what he has left in them; and then to Lily, which is what he waits for.
+        if (t >= UP) WHO.ahead().turns(new Vec3(8.0, 2.55, 25.0), k(t, UP - 4, UP + 22)).turns(new Vec3(7.95, 2.7, 23.26), k(t, SLIDES - 12, SLIDES + 16));
+        WHO.head(-14 * jerk, 0);
         // Their left hand is on the edge of the table from the moment it hurts, and the jar was beside it.
         float grabs = snap(m, GRABS - 5, GRABS);
         Vec3 lies = lying(6.6, 10.5, -.2), holds = new Vec3(6.86, TOP + .07, 24.18);
@@ -279,7 +277,7 @@ public final class SteelFilm {
             float to = touched(i), away = i + 1 < touches() ? touched(i + 1) : LAST;
             // On to it, a little after it as it goes in, and up off them.
             Vec3 on = WHO.chest(p.left(), p.down(), 2.35 + p.out()), after = WHO.chest(p.left(), p.down(), 3.1), up = WHO.chest(p.left() - .5, p.down(), 6.4);
-            now = now.lerp(on, k(m, to - 13, to)).lerp(after, .8 * k(m, to, to + 7)).lerp(up, k(m, to + 9, Math.max(to + 10, Math.min(to + 20, away - 8))));
+            now = now.lerp(on, k(m, to - 13, to)).lerp(after, .8 * k(m, to, to + 7)).lerp(up, k(m, to + 9, Math.max(to + 17, Math.min(to + 20, away - 8))));
         }
         Piece last = PIECES.getLast();
         Vec3 on = WHO.chest(last.left(), last.down(), 2.3 + last.out() * .8);
@@ -308,12 +306,12 @@ public final class SteelFilm {
     }
 
     /** Guynorman. */
-    private static Figure guy(float t) {
+    static Figure guy(float t) {
         float m = moves(t);
         if (t < LAID) {
             // His own tablecloth, folded, down the table; and "no", without looking up.
-            float throwsIt = k(m, 6, 26), no = k(m, NO - 6, NO) * (1 - k(m, LEAVES + 6, LAID));
-            WHO.stand(GUYNORMAN, GUYS, GUYS.add(.25, 0, -1)).bent(BodyPose.torso(24 + 12 * throwsIt, 12 - 20 * throwsIt, 0).stand(1, 0, 1, 2)).looks(new Vec3(4.5, 2.5, 25).lerp(new Vec3(7.0, 2.2, 24.1), no));
+            float throwsIt = k(m, 6, 26), no = k(m, NO - 9, NO + 1) * (1 - k(m, LEAVES + 6, LAID));
+            WHO.stand(GUYNORMAN, GUYS, GUYS.add(.25, 0, -1)).bent(BodyPose.torso(24 + 12 * throwsIt, 12 - 20 * throwsIt, 0).stand(1, 0, 1, 2)).looks(new Vec3(4.5, 2.5, 25)).turns(new Vec3(7.0, 2.2, 24.1), no);
             Vec3 hand = new Vec3(6.35, 2.32, 25.6).lerp(new Vec3(7.12, 2.2, 25.45), throwsIt);
             return WHO.right(hand.lerp(new Vec3(7.2, 2.24, 25.05), no)).left(new Vec3(6.12, 2.16, 25.55));
         }
@@ -329,25 +327,26 @@ public final class SteelFilm {
             return WHO.stand(GUYNORMAN, GUYS, GUYS.add(0, 0, -1)).bent(BodyPose.torso(26 + 8 * down, 0, 0).stand(1, 0, 1, 2)).looks(new Vec3(6.62, 2.72, 25.3).lerp(new Vec3(6.35, 2.4, 25.0), k(m, EYES + 40, EYES + 48) * (1 - down)))
                     .right(tool).left(new Vec3(6.42, 2.42, 25.42).lerp(new Vec3(6.2, 2.2, 25.52), k(m, EYES + 30, EYES + 42)));
         }
-        if (t < PALM - 14) {
-            Vec3 tip = tip(t);
+        if (t < PALM - 4) {
+            Vec3 tip = tip(t), rest = NECK.add(-.2, .35, -.2);
             float back = k(t, RUNS, RUNS + 16), jumps = 0;
             for (int i = 0; i < touches(); i++) jumps += pulse(m, touched(i) + 2, 4, 12) * (i == 0 ? 1 : .5F);
-            WHO.stand(GUYNORMAN, GUYS, GUYS.add(0, 0, -1)).bent(BodyPose.torso(46 - 9 * jumps - 14 * back, 16 - 6 * back, 4).stand(1, 0, 2, 3));
-            Vec3 look = t < RUNS ? tip : tip.lerp(NECK.add(-.2, .35, -.2), k(t, RINGS + 14, RINGS + 24));
-            return WHO.looks(look).head(0, 4).right(hand(tip, t)).left(new Vec3(6.28, 2.13, 25.52));
+            // (And from there down to them again, with nothing in his hand.)
+            float down = k(t, PALM - 16, PALM - 4);
+            WHO.stand(GUYNORMAN, GUYS, GUYS.add(0, 0, -1)).bent(BodyPose.torso(46 - 9 * jumps - 14 * back + 8 * down, 16 - 6 * back + 4 * down, 4 - 2 * down).stand(1, 0, 2, 3));
+            return WHO.looks(tip).turns(rest, k(t, RINGS + 8, RINGS + 26)).head(0, 4 - 4 * down).right(hand(tip, t).lerp(new Vec3(7.05, 2.75, 25.5), down)).left(new Vec3(6.28, 2.13, 25.52));
         }
         if (t < UP) {
             // Flat on where the rest of it is.
-            float on = k(t, PALM - 14, PALM), presses = .008F * Mth.sin(t * .12F);
+            float on = k(t, PALM - 6, PALM + 4), presses = .008F * Mth.sin(t * .12F);
             Vec3 flat = chest(t, -.6, 6.2, 3.1).add(0, presses, .02);
-            return WHO.stand(GUYNORMAN, GUYS, GUYS.add(0, 0, -1)).bent(BodyPose.torso(40, 14, 2).stand(1, 0, 2, 3)).looks(flat.lerp(NECK.add(-.25, .35, 0), k(t, WHERE.at() - 4, WHERE.at() + 8))).head(0, 5 * k(t, REST.at(), REST.at() + 20))
+            return WHO.stand(GUYNORMAN, GUYS, GUYS.add(0, 0, -1)).bent(BodyPose.torso(40, 14, 2).stand(1, 0, 2, 3)).looks(flat).turns(NECK.add(-.25, .35, 0), k(t, WHERE.at() - 6, WHERE.at() + 12)).head(0, 5 * k(t, REST.at(), REST.at() + 20))
                     .right(new Vec3(7.05, 2.75, 25.5).lerp(flat, on)).left(new Vec3(6.28, 2.13, 25.52));
         }
         // He helps them up like anybody would; and he hasn't looked at the dish.
         float up = k(t, UP, UP + 26), hand = k(t, SLIDES - 12, SLIDES);
         Vec3 behind = new Vec3(6.62, 2.72, 25.38), dish = dish(t).add(-.14, .09, .0);
-        return WHO.stand(GUYNORMAN, GUYS, GUYS.add(.15, 0, -1)).bent(BodyPose.torso(36 - 22 * up, 6 - 14 * hand, 0).stand(1, 0, 1, 2)).looks(new Vec3(6.9, 3.2, 24.95))
+        return WHO.stand(GUYNORMAN, GUYS, GUYS.add(.15, 0, -1)).bent(BodyPose.torso(36 - 22 * up, 6 - 14 * hand, 0).stand(1, 0, 1, 2)).looks(NECK.add(-.25, .35, 0)).turns(new Vec3(6.9, 3.2, 24.95), up)
                 .left(new Vec3(6.28, 2.13, 25.52).lerp(behind, up)).right(new Vec3(7.02, 2.5, 25.4).lerp(dish, hand));
     }
     /** Where the end of his hand is for the points of the tweezers to be at {@code tip}. */
@@ -366,12 +365,12 @@ public final class SteelFilm {
     }
 
     /** Lily. */
-    private static Figure lily(float t) {
+    static Figure lily(float t) {
         float m = moves(t);
         if (t < LAID) {
-            float takes = k(m, POT - 8, POT_UP), wants = k(m, JAM - 8, NO + 1) * (1 - k(m, NO + 3, LEAVES)), told = k(m, NO, NO + 5);
+            float takes = k(m, POT - 8, POT_UP), wants = k(m, JAM - 8, NO + 1) * (1 - k(m, NO + 3, LEAVES)), told = k(m, NO, NO + 9);
             Vec3 pot = pot(m);
-            return WHO.stand(LILY, CLEARS, CLEARS.add(-.12, 0, 1)).bent(BodyPose.torso(24 - 12 * takes + 12 * wants, 8 * wants, 0)).looks(pot.lerp(JAR_STOOD.add(0, .15, 0), k(m, POT_UP, JAM)).lerp(new Vec3(6.5, 2.7, 26.1), told))
+            return WHO.stand(LILY, CLEARS, CLEARS.add(-.12, 0, 1)).bent(BodyPose.torso(24 - 12 * takes + 12 * wants, 8 * wants, 0)).looks(pot).turns(JAR_STOOD.add(0, .15, 0), k(m, POT_UP - 6, JAM + 3)).turns(new Vec3(6.5, 2.7, 26.1), told)
                     .left(pot.add(0, .06, -.1)).right(new Vec3(7.0, 2.1, 23.7).lerp(JAR_STOOD.add(.02, .24, -.1), wants));
         }
         // By the end of the table; and then nowhere near far enough.
@@ -381,7 +380,7 @@ public final class SteelFilm {
         Vec3 jam = jam(t).add(feet.subtract(jar(OUT)).multiply(1, 0, 1).normalize().scale(.26 * (1 - k(m, OUT, moves(CATCHES)))));
         float bends = goes * (1 - has);
         WHO.stand(LILY, feet, feet.add(-.75, 0, .7)).bent(BodyPose.torso(8 + 34 * bends, 0, 0).stand(1 + 3 * bends, 3 * bends, 1 + 3 * bends, 4 * bends));
-        WHO.looks(t < KNOCKS ? NECK.add(.3, 0, 0) : jam.lerp(new Vec3(6.6, 2.7, 25.4), k(t, DISH, DISH + 10) * 1F));
+        WHO.looks(NECK.add(.3, 0, 0)).turns(t < RUNS ? jam : jam.lerp(jam(CATCHES + 6), k(t, RUNS, CATCHES)), k(m, KNOCKS, KNOCKS + 7)).turns(new Vec3(6.6, 2.7, 25.4), k(t, DISH, DISH + 14)).turns(new Vec3(6.95, 3.1, 25.05), k(t, UP, UP + 26));
         if (sees <= 0) return WHO.hang(18, 4, 18, 4).right(feet.add(-.3, 1.0, .2)).left(feet.add(-.2, 1.02, .3));
         return WHO.right(feet.add(-.3, 1.0, .2).lerp(jam.add(-.02, .1, -.1), sees)).left(feet.add(-.2, 1.02, .3).lerp(jam.add(.1, .06, .0), sees));
     }
@@ -395,7 +394,7 @@ public final class SteelFilm {
     }
 
     /** One of the others. */
-    private static Figure friend(int i, float t) {
+    static Figure friend(int i, float t) {
         float m = moves(t), sway = Mth.sin(m * .07F + i * 2);
         Vec3 feet = stands(i + 1), table = NECK.add(.2, .1, 0);
         if (t < LAID) {
@@ -408,13 +407,11 @@ public final class SteelFilm {
         }
         float start = pulse(m, touched(0) + 2 + i, 4, 26), hurts = pulse(m, GRIPS + 9 + i, 6, 60), leans = k(m, CHEST + 10 + 6 * i, CHEST + 34 + 6 * i);
         WHO.stand(FRIENDS.get(i), feet, table).bent(BodyPose.torso(8 + 10 * leans - 12 * start - 9 * hurts + sway, 0, 0)).hang(3 + 5 * leans, 4, 3 + 5 * leans, 5).head(0, (i % 2 == 0 ? 6 : -6) * leans);
-        Vec3 sees = table;
-        if (m >= touched(1) + 20 && m < touched(2) && i % 2 == 0) sees = stands(i + 2 <= FRIENDS.size() ? i + 2 : i).add(0, 1.6, 0);
-        if (t >= THEM) sees = NECK.add(-.2, .1, 0);
-        if (t >= UP) sees = NECK.add(0, .75, 0);
-        WHO.looks(sees);
+        WHO.looks(table);
+        if (i % 2 == 0) WHO.turns(stands(i + 2 <= FRIENDS.size() ? i + 2 : i).add(0, 1.6, 0), pulse(m, touched(1) + 16, 11, 11));
+        if (t >= THEM) WHO.looks(NECK.add(-.2, .1, 0)).turns(NECK.add(.4, .75, 0), k(t, UP, UP + 26));
         // One of them has a hand to their mouth, and one has hold of the table.
-        if (i % 4 == 1 && m > touched(0) && t < UP) WHO.right(feet.add(table.subtract(feet).multiply(1, 0, 1).normalize().scale(.3)).add(0, 1.3, 0));
+        if (i % 4 == 1 && t < UP) WHO.right(feet.add(table.subtract(feet).multiply(1, 0, 1).normalize().scale(.3)).add(0, 1.3, 0), k(m, touched(0) + 1, touched(0) + 8));
         if (i % 4 == 0 && t >= CHEST) WHO.left(feet.add(.1, .98, .55)).right(feet.add(-.12, .98, .55));
         return WHO;
     }
