@@ -1,0 +1,12 @@
+# Heroes Evolved 2.0, the new world. Put this file in the pack's config folder before 2.0 starts for the first time.
+# The game adds the settings that are missing here with their usual values, and keeps this list.
+
+[exclusions]
+	# Mods the new world, its Nether and its End are made without, so they can be deleted later and leave no holes there.
+	# This has to be set before anyone crosses.
+	excludedMods = ["allthemodium", "allthewizardgear", "alltheores", "geore", "oreberriesreplanted", "xycraft_core", "xycraft_world", "xycraft_machines", "hostilenetworks", "potionsmaster", "cataclysm", "cataclysm_delicacies", "souls_like_bosses", "block_factorys_bosses", "bosseschaos", "regions_unexplored", "handson_fishing", "lootr", "dysoncubeproject", "bhc", "allthecompressed", "occultism"]
+
+[oldWorld]
+	# Terralith changes the new world only. The old world goes on making the land it always made.
+	# This has to be set before the first start with Terralith: ground made in between keeps what it got.
+	keepOldLand = true
