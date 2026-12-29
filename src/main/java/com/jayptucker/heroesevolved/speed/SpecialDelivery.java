@@ -104,8 +104,8 @@ public final class SpecialDelivery {
         t.invulnerableTime = 0;
         SpeedService.hit(p, t, drop(tier) + (walled ? wall(tier) : 0));
         if (t.isAlive()) {
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZE, 3), p);
-            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DAZE, 1), p);
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZE, 3, false, false, true), p);
+            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DAZE, 1, false, false, true), p);
             if (t instanceof Mob mob) mob.getNavigation().stop();
             // Let go at a run, it skids on a step; against a wall it simply drops.
             if (!walled) Signatures.fling(t, heading.scale(.35).add(0, .15, 0));

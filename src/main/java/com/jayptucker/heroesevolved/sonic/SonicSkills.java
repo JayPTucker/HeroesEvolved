@@ -127,8 +127,8 @@ public final class SonicSkills {
         for (LivingEntity t : foes(p, p.position().add(0, 1, 0), DISSONANCE_RADIUS)) {
             if (!p.hasLineOfSight(t) || ++n > 32) continue;
             SonicService.hit(p, t, 3);
-            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, LOST_TICKS, 1));
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
+            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, LOST_TICKS, 1, false, false, true));
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true));
             if (!(t instanceof Mob m) || Casts.boss(t)) continue;
             HUSHED.put(m.getUUID(), Notes.now(p) + LOST_TICKS);
             m.setTarget(null);

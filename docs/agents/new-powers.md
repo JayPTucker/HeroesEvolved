@@ -84,6 +84,7 @@ pick them up from `DRAWN`.
 | `Casts` | Everything running is a `Casts.Cast`, told its age each tick, so the server acts on the tick the drawing shows. It ends with the power, the caster or the level |
 | `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`, `Shards`, `Bark`). Drawn by `client/ClientReserves`, whose rings sit at the top left. **Its own service must tick it** (`X.X.tick(server)`): Superspeed's and Telepathy's weren't, and their overcharge never ended (`ReservesTickGameTests` now checks every one) |
 | `Captives` | Bodies tied, hung, held or dazzled. Never `setNoAi`: they are told to stay each tick, and a blow they try to land is refused. A boss is only slowed. **Every hold is its owner's own,** because two players hold one foe all the time: a move that ends calls `free(t, p)`, and only being thrown, carried off or rescued calls `free(t)`, which looses everybody's. Ask `bound` or `is(t, how)`, not `of(t).how == …`: `of` is only the firmest. Being dazzled is no hold, and freeing never cures it |
+| `Lent` | What a move takes off something while it has it: `WEIGHT`, `VOICE`, `WILL`. `take` and `back`, never `setNoGravity`, `setSilent` or `setNoAi`: Minecraft saves all three, so a mob held when its chunk unloaded came back floating or mindless. To note how something was, ask `without`, or what is only borrowed is written down as its own |
 | `Shots` | Shots meeting a field: found, and turned along its face |
 | `Soaring` | Getting around on a double tap of Jump: Field Surf and Sunflight are two `Kind`s of one ride |
 | `Techniques` | Hidden techniques, found by doing and kept with the power's move counts |
@@ -129,7 +130,7 @@ a player only saw their shot come out of the wrong seam. So every new one goes i
 `NewHero.bothTold`.
 
 **Two powers on one foe, one block or one tick** is where the bugs are, never in either power alone.
-`PairSweepGameTests` plays all 45 pairs, friends and enemies: [testing.md](testing.md), "Two powers at once". What it found:
+`PairSweepGameTests` plays all 45 pairs of the new ten, and the remade ones, friends and enemies: [testing.md](testing.md), "Two powers at once". What it found:
 
 - **Walk a copy of any list a hit can add to.** A hit can set off the other power's move, which throws something:
   `Casts.Hurled.tickAll` walked the list itself, and the server stopped.
@@ -139,6 +140,10 @@ a player only saw their shot come out of the wrong seam. So every new one goes i
   changed shape, or earth that greened, is still its block (`still`); and grass that died under it comes back (`TURF`).
 - **A block that nobody took up is a copy.** `Load.set` builds for good only when the load has a `hole` to keep.
 - **A friend's penalty is a bug.** Shade's dusk dimmed every Sunborn's beam; `Dusk.dims(by, body)` asks whose it is.
+- **A question must not do anything.** "Is this a foe" is asked inside `getEntities`, while the world walks its own list, and inside
+  vanilla's goals. Three of ours did something then and stopped the server, or could have: a twister that counted who it had spared,
+  whoever carries somebody letting go of them, and a pack told to forget who hit it in the middle of asking who hit it. Collect
+  first and act after, or leave it for the tick (`TornadoWind.storm`, `EntityCarryService.holding`, `InvisibilityService.search`).
 - **Losing a power ends everything of it,** Supers and Signatures too (`ExpansionSkills.forget` calls `Signatures.forget`).
 
 Another power joins by adding its class beside these and its ids to `Together.ALL`.

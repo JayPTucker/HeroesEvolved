@@ -283,15 +283,15 @@ public enum Seen {
                 MimicMoves.sound(p, at, SoundEvents.WIND_CHARGE_BURST.value(), 1, 1);
             }
             case POTION -> {
-                for (LivingEntity near : StyleHits.foes(p, at, 3)) near.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0), p);
+                for (LivingEntity near : StyleHits.foes(p, at, 3)) near.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0, false, false, true), p);
                 p.serverLevel().levelEvent(2002, BlockPos.containing(at), Potions.POISON.value().getEffects().getFirst().getEffect().value().getColor());
             }
             default -> {
                 if (t == null) break;
                 StyleHits.hurt(p, t, (float) hard);
                 if (what == THREE_FIREBALLS) t.igniteForSeconds(4);
-                if (what == SNOWBALL) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0), p);
-                if (what == BULLET && !Casts.boss(t)) t.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 80, 0), p);
+                if (what == SNOWBALL) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true), p);
+                if (what == BULLET && !Casts.boss(t)) t.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 80, 0, false, false, true), p);
                 if (what == ARROW || what == TRIDENT) { Casts.move(t, shot.getDeltaMovement().multiply(1, 0, 1).normalize().scale(.35).add(0, .15, 0)); MimicMoves.sound(p, at, SoundEvents.ARROW_HIT_PLAYER, .5F, 1); }
             }
         }

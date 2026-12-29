@@ -156,11 +156,9 @@ public final class PlayerPowerSyncService {
         ResourceLocation id = action.definition().id();
         int unlockTier = entry.node() != null ? entry.node().level() : action.definition().unlockLevel();
         int energy = com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, power, action,
-                com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, power,
-                        com.jayptucker.heroesevolved.ability.PowerBalance.energy(id, action.energyCost(preview))));
+                com.jayptucker.heroesevolved.ability.PowerBalance.energy(id, action.energyCost(preview)));
         int cooldown = com.jayptucker.heroesevolved.ability.service.AbilityRanks.cooldown(player, power, action,
-                com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, power,
-                        com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(id, action.cooldownTicks(preview))));
+                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(id, action.cooldownTicks(preview)));
         int uses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(player, power, action);
         var recovery = action.recovery(preview, cooldown);
         // An Echo shows the copied ability it would perform (its name and its icon).
@@ -220,8 +218,8 @@ public final class PlayerPowerSyncService {
                 unlocked,
                 action.recovery(preview, 0).until(),
                 unlockLevel,
-                com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, preview.abilityId(), action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, preview.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(preview)))),
-                com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, preview.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(preview)))
+                com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, preview.abilityId(), action, com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(preview))),
+                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(preview))
         ));
     }
 

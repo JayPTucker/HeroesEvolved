@@ -89,7 +89,7 @@ public final class CruiseStrikes {
             Signatures.fling(target, throwVelocity);
             if (target instanceof ServerPlayer other && !Signatures.boss(target))
                 other.connection.send(new ClientboundSetEntityMotionPacket(other));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_STAGGER, 2), player);
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SHOCK_STAGGER, 2, false, false, true), player);
             // The struck side answers: a small front of pressed air on the face the boom reached.
             SetPiecePayload.send(level, Piece.FLIGHT_IMPACT, body, body.subtract(away.normalize()),
                     (float) (.7 + .4 * near), null);

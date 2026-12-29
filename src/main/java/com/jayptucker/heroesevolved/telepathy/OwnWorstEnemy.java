@@ -128,7 +128,7 @@ public final class OwnWorstEnemy {
         level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .9F, .8F + .1F * l.index);
         if (!l.last || !t.isAlive() || TelepathySkills.boss(t)) return;
         Minds.empty(p, t, Minds.EMPTY, 0);
-        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SEIZE_REEL, 3), p);
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SEIZE_REEL, 3, false, false, true), p);
         if (t instanceof Mob mob) mob.getNavigation().stop();
     }
 

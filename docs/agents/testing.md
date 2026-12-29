@@ -484,10 +484,21 @@ What found faults that reading three times had not (the sweep of December 28, 20
   one move, never more capstones than the level holds, and every node bought at least once.
 - **Every block with every tool:** a block a player can hold has to come back with some tool.
 
+Three of these stay in the suite (December 29, 2026), and cost a minute:
+
+- **`newpower/AnyOldHowGameTests`:** for every power on the kit, 400 ticks of any key, any way, at anything, Supers and all, with
+  foes and a friend about. Then the power is taken away, and nothing of it may be left: no cast, no hold, no attribute, no weight,
+  mind or voice missing, no saved flag. Twice each, by seed; the second time there is somebody else to fight. It found a server
+  crash the first day (a pack hit by somebody unseen).
+- **`newpower/Wire`:** a `NewHero` made as a real player sends every packet through its codec: written, read back, written again,
+  and the two compared. Single-player never does any of that, so a payload that can't be read only fails on a server.
+- **`uitest/AnyOldHowPreview`:** the same keys in a real client (`tools/anyhow-preview.init.gradle -Ppowers=a,b -Pseed=2`), for
+  what only drawing can break: the run fails if a piece failed to draw.
+
 ## Two powers at once
 
-`newpower/PairSweepGameTests` makes a test for every two of the ten powers, as friends (`newpower.pair.shade.with.entropy`) and
-as enemies (`.against.`). Both know their whole tree; every core move on every press, every active skill and all three Supers
+`newpower/PairSweepGameTests` makes a test for every two of the ten new powers, as friends (`newpower.pair.shade.with.entropy`)
+and as enemies (`.against.`), and for each of the sixteen remade ones with the next of them and with one of the new ten. Both know their whole tree; every core move on every press, every active skill and all three Supers
 of both are dealt out in turn, one on top of another, at six armoured foes and at each other, with a shot in the air now and
 then. Then both lose their powers. Nothing about any one move is checked, only that nothing broke: no crash, no friend hurt by
 a friend, and every body as free as it was found (no hold, no missing weight, mind or voice, no attribute left behind). It
@@ -495,6 +506,9 @@ takes about a minute and a half, and runs in the full suite.
 
 - **Some pairs, or many deals.** `HEROES_PAIRS='.*shade.*' HEROES_PAIRS_TIMES=5 py -3 tools/test.py PairSweepGameTests` plays
   only the pairs whose name matches, five times, each dealt another way. `tools/test.py` can't pick a made test by its name.
+  `HEROES_PAIRS_EVERY=1` makes every two of all twenty-six (650, about 15 minutes), for after a change to something they all share.
+- **A test's players are not ticked by the world,** so an effect on one never runs down: `free` leaves out what an active effect
+  does. And the arena's edge isn't ticking unless it is asked for (`LoadedGround.hold`): a mob thrown there kept its cold for ever.
 - **Each pair logs one line,** `PAIR <name>: cast …, refused …, harm …, left …, blocks …`. Read it as well as the verdict:
   `blocks {air>stone at …}` and `left {…}` are what the two of them left lying about. ` for now` is a hole or a block that is
   still going to be put back.

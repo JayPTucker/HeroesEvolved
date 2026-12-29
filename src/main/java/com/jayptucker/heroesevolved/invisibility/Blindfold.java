@@ -70,7 +70,7 @@ public final class Blindfold {
         BLINDS.put(p.getUUID(), blind);
         lose(blind);
         if (t instanceof ServerPlayer other && !boss)
-            other.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ForceGeometry.BLIND_TICKS, 0));
+            other.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ForceGeometry.BLIND_TICKS, 0, false, false, true));
         // Two fingers drawn across the eyes: the light bent round them flies from the hand and wraps them.
         ArmPosePayload.show(p, ArmPose.OPTICAL_SPLIT, 14);
         SetPiecePayload.send(level, Piece.FORCE_BLINDFOLD, ForceFieldService.hand(p), t.getEyePosition(), 1, t);

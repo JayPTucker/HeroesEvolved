@@ -105,7 +105,7 @@ public final class RegenSkills {
         int n = Growths.GROWTHS.shed(p);
         if (n == 0) return false;
         p.heal(2 * n);
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 3, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 3, false, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 1, false, false));
         RegenMoves.pose(p, ArmPose.REGEN_PUMP, 14);
         RegenMoves.show(p, Piece.REGEN_BURST, p.position(), p.position().add(0, 1, 0), 1.6, null, Mends.seed(of));
@@ -248,7 +248,7 @@ public final class RegenSkills {
         if (t == null) return false;
         if (Lives.down(t)) Lives.up(p, t);
         t.setHealth(Math.max(t.getHealth(), t.getMaxHealth() * .65F));
-        t.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1));
+        t.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
         RegenerationService.share(p, t);
         MasteryService.awardRescue(p, 8);
         RegenMoves.pose(p, ArmPose.REGEN_COMPRESS, RegenGeometry.PUSHES);

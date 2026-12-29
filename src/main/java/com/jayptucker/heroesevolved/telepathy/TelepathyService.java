@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.telepathy;
 
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -131,8 +130,8 @@ public final class TelepathyService {
                 ServerPlayer member=player.server.getPlayerList().getPlayer(id);
                 if(member==null||member.level()!=player.level())continue;
                 if(viewed!=null)PrivateGlow.glow(member,viewed,100);
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(member,new com.jayptucker.heroesevolved.network.AbilityEffectPayload(Kind.MIND_LINK,member.getEyePosition(),point,.8f));
-                member.displayClientMessage(Component.literal(player.getName().getString()+" shares a destination with your mind."),true);
+                TelepathyGeometry.showTo(member,com.jayptucker.heroesevolved.styles.Piece.MIND_TIP,point,member.getEyePosition(),1,null,0);
+                member.displayClientMessage(Component.translatable("telepathy.heroesevolved.over_there",player.getName()),true);
             }
             return true;
         }
@@ -254,8 +253,8 @@ public final class TelepathyService {
 
     /** Overexertion: every voice at once, all of them too loud. */
     public static void overload(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, true));
         for (int voice = 0; voice < 4; voice++) {
             whisper(player, 0.6F + voice * 0.2F);
         }

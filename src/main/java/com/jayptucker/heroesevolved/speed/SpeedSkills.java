@@ -204,8 +204,8 @@ public final class SpeedSkills {
     }
     /** Fair Wind: half as fast again, and twice as high. */
     static void fair(ServerPlayer p, LivingEntity friend) {
-        friend.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, WIND, 2), p);
-        friend.addEffect(new MobEffectInstance(MobEffects.JUMP, WIND, 1), p);
+        friend.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, WIND, 2, false, false, true), p);
+        friend.addEffect(new MobEffectInstance(MobEffects.JUMP, WIND, 1, false, false, true), p);
     }
 
     // ---- When they stop

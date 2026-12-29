@@ -6,7 +6,6 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.MinecraftServer;
@@ -388,7 +387,7 @@ public final class PossessionService {
         PlayerPowerSyncService.forget(owner); PlayerPowerSyncService.sync(owner);
         PacketDistributor.sendToPlayer(owner,new MindStatePayload(0,-1,0,0,0,0,0,0));
         owner.displayClientMessage(Component.literal(reason),true);
-        AbilityEffects.send(owner.serverLevel(),AbilityEffectPayload.Kind.MIND_PULSE,s.body.getEyePosition(),owner.getEyePosition(),1.5);
+        TelepathyMoves.show(owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.MIND_WAKE,Minds.head(s.body),s.body.getEyePosition(),s.body.getBbWidth(),s.body);
     }
     public static void action(ServerPlayer sender, ActionInputPayload p) {
         ServerPlayer actor=actionActor(sender); if(actor==null)return;

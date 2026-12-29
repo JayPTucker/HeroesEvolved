@@ -43,7 +43,7 @@ public final class Undertows {
             b.trap = false;
             HydroService.hit(p, t, HydroMoves.damage(p, 4));
             Casts.move(t, Swells.flat(t.getDeltaMovement(), t.getLookAngle().multiply(1, 0, 1)).scale(-.35).add(0, .5, 0));
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4), p);
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 4, false, false, true), p);
             HydroMoves.show(p, Piece.HYDRO_RING, b.at, b.at, HydroMoves.look(p, 1.8), null);
             HydroMoves.sound(p, b.at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 1.2F);
         }
@@ -65,7 +65,7 @@ public final class Undertows {
             if (!t.isAlive() || !Waters.onWet(t, w)) continue;
             if (t == w.owner() || com.jayptucker.heroesevolved.team.Allies.allied(w.owner(), t)) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 15, 1, true, false));
             else if (HydroService.hostile(w.owner(), t)) {
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 2), w.owner());
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 2, false, false, true), w.owner());
                 HydroService.soak(t, 60);
                 if (t.onGround() && t.getDeltaMovement().horizontalDistanceSqr() > .002) Casts.move(t, t.getDeltaMovement().multiply(1.8, 0, 1.8).add(0, .05, 0));
             }

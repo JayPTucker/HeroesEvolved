@@ -230,7 +230,7 @@ public final class Windbreak {
         Vec3 away = new Vec3(d.x, 0, d.z);
         away = away.lengthSqr() < 1e-4 ? g.facing : away.normalize();
         Signatures.fling(striker, away.scale(1.1).add(0, .4, 0));
-        striker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), p);
+        striker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, false, false, true), p);
         Vec3 at = axis(p.position()).add(away.scale(RADIUS)).add(0, Mth.clamp(striker.getBoundingBox().getCenter().y - p.getY() - FlightVisualGeometry.PIVOT_HEIGHT, LOW, HIGH - 1), 0);
         answer(g, at, away);
     }

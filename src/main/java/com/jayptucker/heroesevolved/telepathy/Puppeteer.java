@@ -122,7 +122,7 @@ public final class Puppeteer {
                 if (!m.isAlive()) { SetPiecePayload.sendSeeded(level, Piece.TELEPATHY_SNIP, m.position(), player.position(), m.getBbHeight(), m, 0, player.getId()); continue; }
                 Thought th = Minds.take(player, m, Takes.blank(player, Minds.EMPTY), 0);
                 if (Thoughts.add(player, th, true)) TelepathyMoves.show(player, Piece.MIND_PLUCK, Minds.head(m), player.getEyePosition(), 1 + th.kind().ordinal(), player);
-                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0), player);
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, false, false, true), player);
                 SetPiecePayload.sendSeeded(level, Piece.TELEPATHY_SNIP, m.position(), player.position(), m.getBbHeight(), m, 0, player.getId());
             }
             level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.2F, 1.4F);

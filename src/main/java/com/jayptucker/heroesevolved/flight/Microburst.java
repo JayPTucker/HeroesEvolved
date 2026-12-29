@@ -87,7 +87,7 @@ public final class Microburst {
                 if (!under(foe, RADIUS)) continue;
                 Signatures.hit(foe, player.damageSources().explosion(player, player), damage);
                 Signatures.fling(foe, new Vec3(foe.getDeltaMovement().x * .2, foe.onGround() ? -.4 : -2.2, foe.getDeltaMovement().z * .2));
-                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3), player);
+                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false, true), player);
                 foe.resetFallDistance();
                 pinned.add(foe.getUUID());
             }

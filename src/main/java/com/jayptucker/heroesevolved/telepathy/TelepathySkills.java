@@ -351,14 +351,14 @@ public final class TelepathySkills {
         long now = now(p);
         ServerLevel level = p.serverLevel();
         if (t instanceof Villager villager) {
-            p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 1200, 0));
+            p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 1200, 0, false, false, true));
             sound(level, villager.getEyePosition(), SoundEvents.VILLAGER_CELEBRATE, 1, 1.1F);
         } else if (t instanceof Mob mob) {
             persuade(p, mob, PERSUADED_TICKS);
         } else if (t instanceof ServerPlayer other) {
             int ticks = has(p, EDENS_VOICE) ? 200 : 120;
             COMPELLED.put(other.getUUID(), new Compulsion(p.getUUID(), now + ticks, false));
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 0));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 0, false, false, true));
             other.displayClientMessage(Component.translatable("technique.heroesevolved.persuasion.compelled", p.getName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
@@ -464,7 +464,7 @@ public final class TelepathySkills {
             mob.setTarget(null);
             LOST.put(mob.getUUID(), new Lost(mob, back, now(p) + LOST_MOB_TICKS));
         } else if (t instanceof ServerPlayer other) {
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LOST_PLAYER_TICKS, 1));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LOST_PLAYER_TICKS, 1, false, false, true));
             ScreenTintPayload.send(other, 0x60A080E0, LOST_PLAYER_TICKS, ScreenTintPayload.Style.VIGNETTE);
             other.displayClientMessage(Component.translatable("technique.heroesevolved.lost_in_thought").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         } else return;
@@ -567,7 +567,7 @@ public final class TelepathySkills {
         if (body instanceof Mob mob && !boss(mob)) persuade(owner, mob, STRINGS_TICKS);
         else if (body instanceof ServerPlayer other) {
             COMPELLED.put(other.getUUID(), new Compulsion(owner.getUUID(), now(owner) + 60, false));
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
         } else return;
         show(owner.serverLevel(), Piece.TELE_WON, body.getEyePosition(), body.getEyePosition(), 1, body);
     }

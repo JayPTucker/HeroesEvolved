@@ -354,7 +354,7 @@ public final class Pits {
             if (now(t) - STUMBLED.getOrDefault(t.getUUID(), -1000L) < GeoGeometry.STUMBLES) return false;
             STUMBLED.put(t.getUUID(), now(t));
             StyleHits.hurt(p, t, GeoGeometry.STUMBLE * (float) GeoMoves.strength(p));
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2, false, false, true));
             return false;
         }
         if (isSafe(t) || DensityService.embedded(t)) return false;

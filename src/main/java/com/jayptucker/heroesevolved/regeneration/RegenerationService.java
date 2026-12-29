@@ -166,7 +166,7 @@ public final class RegenerationService {
         entity.setHealth(4);
         entity.clearFire();
         entity.invulnerableTime = 40;
-        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 2));
+        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 2, false, false, true));
         if (entity.level() instanceof ServerLevel level) {
             AbilityEffects.send(level, Kind.REGEN_REVIVE, entity.position(), entity.position().add(0, 1, 0), entity.getBbHeight());
             level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.5F, 1);

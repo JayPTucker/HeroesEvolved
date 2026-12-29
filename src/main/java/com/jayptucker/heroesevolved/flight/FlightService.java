@@ -757,7 +757,7 @@ public final class FlightService {
                             .flightSafeLandingSeconds
                             .get() * 20,
                     0
-            ));
+            , false, false, true));
         }
     }
 

@@ -99,7 +99,7 @@ final class Arms {
         if (age % 10 != 0 || !HydroMoves.has(p, "hydro_ink")) return;
         HydroMoves.show(p, Piece.HYDRO_INK, at, at, reach, null);
         for (LivingEntity t : StyleHits.foes(p, at.add(0, .8, 0), reach)) {
-            t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, true), p);
+            t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, true), p);
             if (t instanceof Mob mob && !Casts.boss(t) && t.distanceToSqr(p) > 9) { mob.setTarget(null); mob.getNavigation().stop(); }
         }
     }

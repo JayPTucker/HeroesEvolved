@@ -130,7 +130,7 @@ public final class Leviathan {
                 HydroService.soak(foe, 100);
                 Vec3 in = pool.subtract(foe.position()).multiply(1, 0, 1);
                 if (in.lengthSqr() > 1) Signatures.fling(foe, in.normalize().scale(.6).add(0, .35, 0));
-                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
+                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true), player);
                 bitten++;
             }
             level.playSound(null, BlockPos.containing(spot), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2, .7F);

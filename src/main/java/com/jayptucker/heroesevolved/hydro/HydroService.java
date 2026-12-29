@@ -103,7 +103,7 @@ public final class HydroService {
         soak(target, 120);
     }
     public static void soak(LivingEntity target, int ticks) {
-        target.addEffect(new MobEffectInstance(ModItems.SOAKED, ticks, 0, false, true, true));
+        target.addEffect(new MobEffectInstance(ModItems.SOAKED, ticks, 0, false, false, true));
         if (target.isOnFire()) target.clearFire();
     }
     public static boolean soaked(LivingEntity target) { return target.hasEffect(ModItems.SOAKED); }

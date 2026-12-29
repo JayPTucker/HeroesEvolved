@@ -198,7 +198,7 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   - **Routing:** a line in `SkillCatalog.Node.action` routes the tree to the power's own class. The classes are
     Ultimates: three rows in `combat/UltimateTable` and a `<Power>Ultimates` class ([ultimates.md](../ultimates.md)).
   - **Bookkeeping:**
-    - an entry in `SkillTreeService.bonus`'s no-stat-bonus list, and a `forget` call where that class handles a respec;
+    - a `forget` call where `SkillTreeService` handles a respec;
     - an entry in `EvolutionTrials`;
     - a `case` in `PowerIntroService`'s release for the awakening.
   - **Names:** must match `en_us.json`; check with `python tools/verify-skill-content.py`.

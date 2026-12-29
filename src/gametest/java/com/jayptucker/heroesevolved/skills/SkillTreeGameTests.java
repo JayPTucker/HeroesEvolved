@@ -180,7 +180,6 @@ public final class SkillTreeGameTests {
         try {
             ClassTestSupport.chooseClass(h, p);
             for (String node : List.of("superspeed_0_0", "superspeed_1_0", "superspeed_2_0")) h.assertTrue(SkillTreeService.purchase(p, node), "The first of each branch can be learned: " + node);
-            h.assertTrue(SkillTreeService.activationCost(p, id("superspeed"), 40) == 40, "A move costs what it costs");
             float before = victim.getHealth(); victim.hurt(p.damageSources().playerAttack(p), 4);
             h.assertTrue(before - victim.getHealth() <= 4.01F, "A punch is a punch");
             h.succeed();

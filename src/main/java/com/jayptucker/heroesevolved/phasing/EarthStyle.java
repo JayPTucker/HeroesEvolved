@@ -116,7 +116,7 @@ public final class EarthStyle extends ComboStyle {
             if (Math.abs(target.getY() - feet.y) > 1.5
                     || target.position().subtract(feet).horizontalDistance() > STOMP_RADIUS + target.getBbWidth() * .5) continue;
             StyleHits.hurt(p, target, (.6F + .2F * level) * DensityService.rooted(p));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false, true));
             StyleHits.shove(target, new Vec3(0, .35, 0));
         }
         EarthGeometry.show(world(p), Piece.EARTH_SPIKES, feet, feet, (float) STOMP_RADIUS, null, rock(p));

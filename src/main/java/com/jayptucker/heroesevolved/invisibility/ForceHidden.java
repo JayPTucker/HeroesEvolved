@@ -145,8 +145,8 @@ public final class ForceHidden {
                 || t.level().isRaining() && t.level().getBiome(at).value().coldEnoughToSnow(at);
         if (!snow || !find(p, "snow_globe")) return;
         int ticks = Casts.boss(t) ? 20 : t instanceof ServerPlayer ? 60 : 120;
-        t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0));
-        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2));
+        t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks, 0, false, false, true));
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 2, false, false, true));
         t.setTicksFrozen(Math.max(t.getTicksFrozen(), t.getTicksRequiredToFreeze() - 1));
         if (t instanceof Mob m && !Casts.boss(m)) { m.setTarget(null); m.getNavigation().stop(); }
         ForceMoves.show(p, Piece.FORCE_MITT, t.position(), t.position(), ticks / 20.0, t, 2);

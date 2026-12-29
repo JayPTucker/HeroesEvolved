@@ -167,7 +167,7 @@ public final class HydroCombat {
 
     /** What the third blow does as it goes through: they are cold, and with Brine Edge a soaked one stops dead. */
     static void ice(ServerPlayer p, LivingEntity t) {
-        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), p);
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, false, false, true), p);
         HydroMoves.show(p, Piece.HYDRO_ICED, Casts.centre(t), Casts.centre(t), t.getBbHeight(), t);
         if (HydroMoves.has(p, "hydro_brine_edge") && !Casts.boss(t)) CryoService.freezeSolid(t, 20, p);
     }

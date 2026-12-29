@@ -563,6 +563,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner. Heavyweight, Shade, Overgrowth, Entropy and Mirage are strips, a frame every four ticks: a fight, an archer, a creeper, a pet in danger, a ravager (Heavyweight) and the dawn with nobody there | `-Ponly=cryokinesis,quake`, `-Pdanger=fight,dawn`, `-Pevery=2`, `-Ptag=<name>`, `-Psound`, `-Pphotos` |
+| `anyhow-preview.init.gradle` | Any key of any power in any order in a real client, to find what breaks when it is drawn (not to judge a look) | `-Ppowers=pyrokinesis,flight`, `-Pseed=2`, `-Pticks=240` |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `lightning-preview.init.gradle` | Electrokinesis's lightning style. Its moves are in `new-powers-preview.init.gradle -Ppower=electrokinesis` (below "Running one") | |
 | `rework-preview.init.gradle` | Tempest, a standing tornado | |

@@ -144,7 +144,7 @@ public final class Chorus {
         if (power == null || !foe.isAlive()) return;
         switch (power) {
             case "pyrokinesis" -> foe.igniteForSeconds(3);
-            case "cryokinesis" -> foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
+            case "cryokinesis" -> foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true), player);
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadiationService.irradiate(foe, player, 1, 80);
             case "telekinesis", "phasing", "flight" -> {
                 Vec3 out = foe.position().subtract(player.position()).multiply(1, 0, 1);

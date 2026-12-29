@@ -400,13 +400,11 @@ public final class AbilityUseService {
 
     /** {@link #chargedEnergy} for an action that already prices the press (never asked to price it again). */
     private static int energyOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
-        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
-                com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
+        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context));
     }
 
     /** {@link #chargedCooldown} for an action that already prices the press (never asked to price it again). */
     private static int cooldownOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
-        return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId,
-                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context))));
+        return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context)));
     }
 }

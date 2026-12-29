@@ -47,7 +47,7 @@ public final class FlightSkillPassives {
             CooldownService.startCooldown(guardian, LAST_SECOND_SAVE, 20 * 45);
             event.setDamageMultiplier(0);
             faller.resetFallDistance();
-            faller.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0));
+            faller.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, false, false, true));
             SetPiecePayload.send(guardian.serverLevel(), Piece.FLIGHT_RESCUE,
                     guardian.getEyePosition(), faller.getBoundingBox().getCenter(), 1.4F, null);
             guardian.serverLevel().playSound(null, faller.blockPosition(), SoundEvents.BREEZE_WHIRL,

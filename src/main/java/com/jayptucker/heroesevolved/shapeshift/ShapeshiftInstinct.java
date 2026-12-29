@@ -395,7 +395,7 @@ public final class ShapeshiftInstinct {
                 e -> hostile(player, e))) {
             Vec3 away = flat(victim.position().subtract(player.position()));
             knock(victim, away.scale(1.2).add(0, .3, 0));
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
         }
         Vec3 dir = flat(player.getLookAngle());
         long now = player.serverLevel().getGameTime();
@@ -485,7 +485,7 @@ public final class ShapeshiftInstinct {
         later(player, ShapeshiftGeometry.GAZE_WINDUP, () -> {
             if (!target.isAlive() || target.distanceTo(player) > ShapeshiftGeometry.GAZE_RANGE + 4 || !player.hasLineOfSight(target)) return;
             target.hurt(PowerDamage.of(player), 6 + tier(player));
-            if (elder) target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 600, 2));
+            if (elder) target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 600, 2, false, false, true));
         });
         return true;
     }

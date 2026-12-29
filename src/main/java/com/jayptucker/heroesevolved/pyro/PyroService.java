@@ -353,8 +353,8 @@ public final class PyroService {
 
     /** Overexertion: the heat turns inward. */
     public static void overheat(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120));
-        player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 1));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, false, false, true));
+        player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 200, 1, false, false, true));
         player.causeFoodExhaustion(6);
         Embers.forget(player);
         Breaths.BREATHS.sync(player, true);

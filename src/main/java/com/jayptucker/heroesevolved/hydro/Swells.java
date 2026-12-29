@@ -236,7 +236,7 @@ final class Swells {
             }
             if (age % 5 == 0) for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, box, e -> HydroService.hostile(p, e) && in(e.position().add(0, .5, 0), e.getBbWidth() * .5))) {
                 HydroService.soak(t, 120);
-                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3), p);
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, false, true), p);
                 if (t.isAlive() && age % 10 == 0) StyleHits.away(t, at.add(dir.scale(t.position().subtract(at).dot(dir) > 0 ? -2 : 2)), dir, Casts.boss(t) ? 0 : .25, 0);
             }
             return true;

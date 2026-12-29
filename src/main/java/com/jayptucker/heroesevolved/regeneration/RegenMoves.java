@@ -153,7 +153,7 @@ public final class RegenMoves {
             case BONE -> { Casts.hurl(p, t, way.scale(1.15 * k).add(0, .38, 0), (1.5 + .4 * tier) * k); sound(p, t.position(), SoundEvents.BONE_BLOCK_BREAK, 1, .7F); }
             case BARBS -> Bleeding.on(p, t, (int) Math.ceil(tier * k));
             case BITTER -> {
-                t.addEffect(new MobEffectInstance(t.isInvertedHealAndHarm() ? MobEffects.WITHER : MobEffects.POISON, (int) (80 * k), tier >= 4 ? 1 : 0), p);
+                t.addEffect(new MobEffectInstance(t.isInvertedHealAndHarm() ? MobEffects.WITHER : MobEffects.POISON, (int) (80 * k), tier >= 4 ? 1 : 0, false, false, true), p);
                 sound(p, t.position(), SoundEvents.HONEY_BLOCK_BREAK, .8F, .6F);
             }
         }

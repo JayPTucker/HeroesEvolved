@@ -331,7 +331,7 @@ public final class MimicSkills {
             if (friend == p) continue;
             if (friend instanceof ServerPlayer q) { friends.add(q); Threads.tie(p, q); MimicMoves.tell(q, "mimicry.heroesevolved.surged", p.getDisplayName()); }
             // Whoever hasn't got moves of their own hits harder instead.
-            else friend.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, SURGE_WAITS, 0), p);
+            else friend.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, SURGE_WAITS, 0, false, false, true), p);
             if (linked < MAX_LINKS) MimicMoves.show(p, Piece.MIMIC_SURGE, heart, chest(friend, 1), 1 + linked, friend, LINK | linked++);
         }
         if (friends.isEmpty()) InStep.bigger(p, .5, 100, null, 8); else InStep.surge(p, friends, SURGE_WAITS);

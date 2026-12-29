@@ -142,7 +142,7 @@ public final class CryoNodes {
                     if (now.distanceTo(was) < step * .45 || on.horizontalCollision && age > 2) {
                         CryoMoves.hurt(p, on, CryoMoves.damage(p, 4));
                         // Pinned there.
-                        if (!(on instanceof ServerPlayer)) CryoService.freezeSolid(on, 40, p); else on.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+                        if (!(on instanceof ServerPlayer)) CryoService.freezeSolid(on, 40, p); else on.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6, false, false, true));
                         shatter(on.getBoundingBox().getCenter());
                         return false;
                     }
@@ -224,7 +224,7 @@ public final class CryoNodes {
             CryoMoves.show(p, Piece.CRYO_KNOCK, mid, mid, 1.5, null);
             for (LivingEntity t : StyleHits.foes(p, mid, 3)) if (t != s.held && Stills.holding(t) == null) CryoMoves.hurt(p, t, CryoMoves.damage(p, 2));
         }
-        if (CryoMoves.has(p, ECHO)) for (LivingEntity t : StyleHits.foes(p, mid, 4)) if (t != s.held) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3));
+        if (CryoMoves.has(p, ECHO)) for (LivingEntity t : StyleHits.foes(p, mid, 4)) if (t != s.held) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, false, true));
         cracked(p, mid);
         if (!chaining && s.foe() != null && !s.clear()) {
             List<LivingEntity> four = SHARING.get(p.getUUID());

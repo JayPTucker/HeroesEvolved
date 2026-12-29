@@ -222,7 +222,7 @@ public final class MimicHidden {
         long now = level.getGameTime();
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(HEARS), LivingEntity::isAlive)) {
             if (t instanceof Villager v) v.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, now);
-            else if (t instanceof net.minecraft.world.entity.monster.Enemy && Casts.foe(p, t)) t.addEffect(new MobEffectInstance(MobEffects.GLOWING, SHOWN));
+            else if (t instanceof net.minecraft.world.entity.monster.Enemy && Casts.foe(p, t)) t.addEffect(new MobEffectInstance(MobEffects.GLOWING, SHOWN, 0, false, false, true));
         }
         Casts.start(new Copies.Later(p, 6, () -> MimicMoves.sound(p, p.position(), SoundEvents.BELL_RESONATE, 1, 1)));
         return true;

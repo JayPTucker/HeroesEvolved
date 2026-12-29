@@ -134,7 +134,7 @@ public final class SkyhookLift {
                 t.resetFallDistance();
                 // Somebody who grows back would sooner land on it (Drop Me).
                 if (!(t instanceof ServerPlayer mends) || !com.jayptucker.heroesevolved.regeneration.Partners.dropped(mends)) {
-                    t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
+                    t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false, true));
                     FlightNodes.lendWings(p, t);
                 }
                 if (FlightMoves.has(p, FlightNodes.TRAPEZE)) Casts.start(new Trapeze(p, t, blow));
@@ -154,7 +154,7 @@ public final class SkyhookLift {
         if (released == null) return false;
         if (released instanceof LivingEntity t) {
             t.resetFallDistance();
-            t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0));
+            t.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0, false, false, true));
             if (!FlightMoves.foe(p, t)) FlightNodes.lendWings(p, t);
         }
         com.jayptucker.heroesevolved.network.ArmPosePayload.clear(p);
@@ -163,7 +163,7 @@ public final class SkyhookLift {
     }
     private static void drop(ServerPlayer p) {
         Entity t = EntityCarryService.hurl(p, Vec3.ZERO);
-        if (t instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0));
+        if (t instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false, true));
         done(p);
         FlightMoves.say(p, "flight.heroesevolved.shaken_off");
     }

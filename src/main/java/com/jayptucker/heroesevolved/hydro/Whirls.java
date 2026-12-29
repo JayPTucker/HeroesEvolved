@@ -123,7 +123,7 @@ final class Whirls {
                 // In, and round: the nearer the middle, the more round.
                 double round = Math.clamp(1.4 - far / reach, .3, 1.2) * .26, draw = far < 1.1 ? 0 : .16 + .1 * far / reach;
                 if (age % 2 == 0) Casts.move(t, dir.scale(draw).add(StyleHits.right(dir).scale(round)).add(0, deep ? -.1 : t.onGround() ? .02 : -.08, 0));
-                if (deep) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3), p);
+                if (deep) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3, false, false, true), p);
                 if (age % 15 == 0 && far < 3) HydroService.hit(p, t, HydroMoves.damage(p, 1.6));
             }
         }

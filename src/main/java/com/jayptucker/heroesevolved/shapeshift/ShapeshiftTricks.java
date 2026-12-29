@@ -199,7 +199,7 @@ public final class ShapeshiftTricks {
         // Face to face with itself, it can't think for two seconds. A person only for a moment.
         int dazed = attacker instanceof Player || com.jayptucker.heroesevolved.newpower.Casts.boss(attacker) ? STAGGER_TICKS / 2 : STAGGER_TICKS * 2;
         confuse(attacker, dazed);
-        attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dazed, 3, false, true));
+        attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dazed, 3, false, false, true));
         LAST_HIT.remove(player.getUUID());
         SetPiecePayload.send(player.serverLevel(), Piece.SHIFT_REFLECT, from, chest(attacker), attacker.getBbHeight(), player);
         ArmPosePayload.show(player, ArmPose.SHIFT_REFLECT, 16);

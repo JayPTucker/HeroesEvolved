@@ -189,7 +189,7 @@ public final class SonicHidden {
                         if (!under.add(t.getUUID())) continue;
                         SonicService.graze(p, t, 8);
                         t.setTicksFrozen(t.getTicksRequiredToFreeze() + 60);
-                        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 3));
+                        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 3, false, false, true));
                         Casts.move(t, way.scale(.7).add(0, .2, 0));
                     }
                 }

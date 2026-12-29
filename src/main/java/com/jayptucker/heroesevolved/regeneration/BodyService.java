@@ -332,7 +332,7 @@ public final class BodyService {
         } else {
             moveToSafety(player);
             player.setHealth(Math.max(player.getHealth(), 6.0F));
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 1, false, false, true));
             player.sendSystemMessage(Component.literal("You gasp back to life.").withStyle(ChatFormatting.DARK_RED));
             com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.REGENERATION_ID);
             Recovery.stoodUp(player);

@@ -173,7 +173,7 @@ final class Gifts {
                 been.add(f);
                 RegenMoves.heal(p, f, 4);
                 RegenerationService.share(p, f);
-                for (LivingEntity t : new LivingEntity[]{p, f}) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, RegenGeometry.FAST, 1, false, true));
+                for (LivingEntity t : new LivingEntity[]{p, f}) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, RegenGeometry.FAST, 1, false, false, true));
                 Vec3 at = RegenMoves.middle(p).lerp(RegenMoves.middle(f), .5).add(0, .3, 0);
                 RegenMoves.show(p, Piece.REGEN_TORN, at, at.add(RegenMoves.forward(p)), .6, null);
                 RegenMoves.sound(p, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 1.7F);

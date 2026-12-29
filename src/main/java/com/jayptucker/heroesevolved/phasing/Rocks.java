@@ -195,8 +195,8 @@ final class Rocks {
             double push = r.big() ? 1 : r.kind == Kind.KICKED ? .25 : .5;
             StyleHits.shove(t, GeoMoves.level(r.vel, p.getYRot()).scale(push).add(0, r.big() ? .38 : .2, 0));
         }
-        if (HydroService.soaked(t) || know && made == EarthGeometry.Material.MUD) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-        if (know && made == EarthGeometry.Material.SAND) t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
+        if (HydroService.soaked(t) || know && made == EarthGeometry.Material.MUD) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
+        if (know && made == EarthGeometry.Material.SAND) t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, true));
         if (know && made == EarthGeometry.Material.GRAVEL) for (LivingEntity near : StyleHits.foes(p, Casts.centre(t), 2.5)) if (r.hit.add(near.getUUID())) StyleHits.hurt(p, near, GeoMoves.damage(p, r.damage * .4));
         if (r.level.dimensionType().ultraWarm() || r.slab.block.is(Blocks.MAGMA_BLOCK) || r.slab.block.is(BlockTags.INFINIBURN_NETHER)) t.igniteForSeconds(4);
         GeoMoves.sound(p, t.position(), SoundEvents.DEEPSLATE_BREAK, 1, r.big() ? .5F : .8F);

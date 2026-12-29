@@ -441,7 +441,7 @@ public final class RadiationService {
     /** Overexertion: the radiation burns from the inside. */
     public static void radiationBurn(ServerPlayer player) {
         addMass(player, 25);
-        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, false, false, true));
         player.sendSystemMessage(Component.literal(
                 "Something inside you flares hotter. Your stress surges.")
                 .withStyle(ChatFormatting.YELLOW));

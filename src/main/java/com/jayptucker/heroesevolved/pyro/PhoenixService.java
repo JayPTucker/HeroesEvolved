@@ -268,7 +268,7 @@ public final class PhoenixService {
         if (all) PyroGeometry.show(bird.level, Piece.PYRO_BURST, owner.position(), owner.position(), 2.6, true, null);
         float healed = (2.0F + 2.0F * bird.hits) * (all ? 2 : 1);
         owner.heal(healed);
-        owner.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+        owner.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, false, false, true));
         owner.clearFire();
         bird.level.playSound(null, owner.blockPosition(), SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 0.8F, 1.6F);
         owner.displayClientMessage(Component.literal(bird.hits == 0 ? "The Phoenix finds nothing to hunt and comes home."

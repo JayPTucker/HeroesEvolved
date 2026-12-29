@@ -308,8 +308,8 @@ public final class FlightSkillService {
         push(player, Vec3.ZERO);
         player.resetFallDistance();
         friend.resetFallDistance();
-        friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
-        friend.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, 0));
+        friend.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0, false, false, true));
+        friend.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 160, 0, false, false, true));
         // Caught out cold: that brings them round.
         if (friend instanceof ServerPlayer q) Height.wake(q);
         if (SkillTreeService.has(player, "flight_0_2")) {
@@ -466,7 +466,7 @@ public final class FlightSkillService {
             if (!visibleFrom(player, inlet, target)) continue;
             if (isFriend(player, target)) {
                 target.resetFallDistance();
-                target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0));
+                target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false, true));
             } else if (hostile(player, target)) {
                 com.jayptucker.heroesevolved.newpower.Casts.hurt(player, target, FlightMoves.damage(player, 5));
                 push(target, target.getDeltaMovement().multiply(.2, 0, .2).add(0, 1.05, 0));

@@ -1323,7 +1323,7 @@ public final class MimicryService {
     public static void overload(ServerPlayer player) {
         List<Imprint> slots = memory(player).slots();
         if (!slots.isEmpty()) recall(player, 1 + player.getRandom().nextInt(slots.size()));
-        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120));
+        player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, false, false, true));
     }
 
     /** How far a dormant empath feels powers, and how far their awakening reaches for one to copy. */

@@ -111,7 +111,7 @@ public final class Epicenter {
                 if (foe.getY() - centre.y > 6) continue;
                 Vec3 in = centre.subtract(foe.position()).multiply(1, 0, 1);
                 if (in.lengthSqr() > 1) Signatures.fling(foe, foe.getDeltaMovement().add(in.normalize().scale(.55)).add(0, -.3, 0));
-                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1), player);
+                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true), player);
             }
             List<BlockPos> star = new ArrayList<>();
             for (int i = 0; i < SEAMS; i++) {

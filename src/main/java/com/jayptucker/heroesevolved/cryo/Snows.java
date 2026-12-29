@@ -124,7 +124,7 @@ final class Snows {
         for (LivingEntity t : foes.stream().sorted(Comparator.comparingDouble(t -> t.distanceToSqr(p))).toList()) {
             if (t instanceof ServerPlayer other) { Stills.numb(other); continue; }
             if (stuck < room && Stills.holding(t) == null && Stills.foe(p, t) != null) stuck++;
-            else t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+            else t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
         }
         return stuck;
     }

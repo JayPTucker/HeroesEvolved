@@ -59,28 +59,6 @@ final class DetailedAbilityEffects {
                     burst(level, target, axis.reverse(), 0xFFDC8D, 10, .13F);
                 }
             }
-            case MIND_LINK -> {
-                // Interleaved waveforms converge on a small halo at the target's head.
-                int segments = detail ? 12 : 6;
-                Vec3 right = basis(axis);
-                Vec3 previous = origin;
-                for (int i = 1; i <= segments; i++) {
-                    double t = i / (double) segments;
-                    Vec3 next = origin.lerp(target, t).add(right.scale(Math.sin(t * Math.PI * 4 + phase)
-                            * Math.sin(t * Math.PI) * .14));
-                    streak(level, previous, next, .018F, 16, 0xC2ABEA);
-                    previous = next;
-                }
-                orbit(level, target, UP, .32F, 20, 0xEBDAFF, -.08F, Vec3.ZERO);
-                if (detail) orbit(level, target, axis, .42F, 18, VIOLET, .09F, Vec3.ZERO);
-            }
-            case MIND_PULSE -> {
-                Vec3 head = origin.add(0, 1.65, 0);
-                for (int i = 0; i < (detail ? 3 : 1); i++)
-                    add(new PowerParticle(level, ARC, head, new Vec3(.15 * i, 1, .1),
-                            .2F, size * (.5F + i * .2F), 22, i * 3, 0xCDB6EB, .38F)
-                            .arc(i * 2.1F, -.045F, 4.2F, .018F));
-            }
             case QUAKE_CHANNEL -> {
                 int fronts = detail ? 6 : 3;
                 double length = Math.min(128, delta.length());
