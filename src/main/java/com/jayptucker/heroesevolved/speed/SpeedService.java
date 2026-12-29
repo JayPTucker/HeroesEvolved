@@ -239,6 +239,7 @@ public final class SpeedService {
     }
     public static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        Sparks.SPARKS.tick(server);
         for (Runner r : List.copyOf(RUNNERS.values())) tickRunner(r.player);
         applyImpacts(now);
         Wake.tickAll(now);
