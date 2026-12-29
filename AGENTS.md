@@ -15,7 +15,7 @@ These notes are split across files because one was too big to read (Codex reads 
   other agents read the `SKILL.md` named in the table below.
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
-**Before you start a task, find its rows in the table below and read those files:** code that ignores
+**Before a task, find its rows in the table below and read those files:** code that ignores
 their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's classes before writing
 anew.
 
