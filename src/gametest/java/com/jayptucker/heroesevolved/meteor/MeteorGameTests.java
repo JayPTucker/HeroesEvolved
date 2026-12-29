@@ -920,15 +920,17 @@ public final class MeteorGameTests {
         withBody(helper, m, all, body -> {
             try {
                 Vec3 middle = body.getBoundingBox().getCenter();
-                face(mover, middle, new Vec3(-140, 0, 0));
+                // From up out of the way: 90 blocks along the ground goes through the barrier box round some other test's plot.
+                Vec3 up = new Vec3(-1, 3, 0).normalize();
+                face(mover, middle, up.scale(140));
                 helper.assertTrue(MeteorGrips.target(mover) == null, "140 blocks off is out of the far hand's reach");
-                face(mover, middle, new Vec3(-90, 0, 0));
+                face(mover, middle, up.scale(90));
                 float whole = m.health();
                 com.jayptucker.heroesevolved.combat.BossLocks.used(mover, ModAbilities.TELEKINESIS_ID, "test", 20);
                 helper.assertTrue(m.health() < whole, "An aimed move 90 blocks off breaks a piece off: " + whole + " -> " + m.health());
                 helper.assertTrue(MeteorGrips.target(mover) == m && MeteorGrips.take(mover), "and the far hand closes on it from 90 blocks off");
                 helper.assertTrue(MeteorGrips.release(mover), "Let go");
-                face(empath, middle, new Vec3(-90, 0, 3));
+                face(empath, middle, up.scale(90).add(0, 0, 3));
                 helper.assertTrue(MeteorGrips.target(empath) == null, "An empath with nothing channeled has no far hand");
                 com.jayptucker.heroesevolved.mimicry.MimicryService.remember(empath, ModAbilities.TELEKINESIS_ID, 5);
                 helper.assertTrue(MeteorGrips.target(empath) == m && MeteorGrips.take(empath), "Channeling Telekinesis, an empath grips it too");
