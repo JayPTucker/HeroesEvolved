@@ -30,11 +30,20 @@ public enum Press {
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
 
     public static Press of(ServerPlayer p) {
+        Press as = AS.get(p.getUUID());
+        if (as != null) return as;
         if (dodged(p)) return DODGE;
         if (p.isShiftKeyDown() || Soaring.descending(p)) return SNEAK;
         if (airborne(p)) return AIR;
         return p.isSprinting() ? SPRINT : TAP;
     }
+
+    /** While {@code doing} runs, whatever's asked was pressed {@code how}: a mimic does a move the way they saw it done (mimicry/Copies). */
+    public static <T> T as(ServerPlayer p, Press how, java.util.function.Supplier<T> doing) {
+        Press before = AS.put(p.getUUID(), how);
+        try { return doing.get(); } finally { if (before == null) AS.remove(p.getUUID()); else AS.put(p.getUUID(), before); }
+    }
+    private static final Map<UUID, Press> AS = new HashMap<>();
 
     /** Off the ground by more than a step, and not in water, on a ladder or riding. */
     public static boolean airborne(ServerPlayer p) {

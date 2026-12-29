@@ -77,7 +77,6 @@ wrong.
   `apoth.boss` and `apoth.boss.rarity` (`apotheosis:common` to `apotheosis:mythic`, read from its jar) in persistent
   data, and only the top rarity counts, as does a Mythic gifted mob. Credit goes to everyone who hurt the boss (UUIDs
   kept on the boss in persistent data, so a chunk unload keeps them) plus the killer; spawn eggs and commands never pay.
-  Mimicry sets are still half their owner's points (`MimicSets.points`), so they reach their cap of 7 at Set Level 12.
 - **Unlocks past Level 15 without moving the tiers (1.2, December 2026).** Every tree opened by tier, and tier 5 is
   Level 15, so all 20 trees stopped there and the climb to 20 earned nothing; the user wanted things locked to 18 and
   20. Tiers stay what damage formulas and an action's own unlock read (`node.level()`); a node that opens later says
@@ -105,8 +104,7 @@ wrong.
   everything under it follows. Every such node must be listed in `OPENS_LATE` with its reason, so a description that
   starts naming a later move fails the check instead of quietly moving a branch; the generated
   `docs/stamina-balance.md` lists them. Raising a node never changes its tier (damage, its action) or its id.
-  `SkillCatalog` also refuses a tree where a node opens before its parent. A copied set's tree uses the same
-  `opensAt` against its Set Level (`MimicSets`), so the order holds there too. Supers open at 15 and are checked
+  `SkillCatalog` also refuses a tree where a node opens before its parent. Supers open at 15 and are checked
   the same way. The first pass left eight branches opening late (Electro's Storm Geometry at 10), so the user had
   their openers redesigned to hook onto an early move as well (ids kept, only text and code): Counterweight answers
   Shift + Chain Lightning, Still Point comes with Between Seconds (refilled at most once every 10 s, or a 10-stamina
@@ -132,9 +130,6 @@ wrong.
     same level and share on whatever the server's curve is now. A plain multiplier would be wrong on a server with its
     own curve. `CURVE` is 5 now (curve 3 was two and a half times, 4 three times).
   - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
-  - **Move an empath's copied sets too.** `MimicSets` keeps each set's Mastery on a half curve and was not moved the
-    first times, so every set dropped levels. Its saved data now carries `curve` (absent = 3) and `MimicSets.fromCurve`
-    moves each set the same way, through the half curve.
   Test: `MasteryBalanceGameTests.levelsClimbSteeplyAndOldSavesKeepTheirPlace` and `aDaysEverydayMasteryCountsInFullThenHalf`.
 - **Even three times was too fast (December 2026): a back-loaded curve and a daily limit.** The user asked for "even
   harder" and for more factors. Tripling everything had kept the early levels slow too, so the curve now grows its

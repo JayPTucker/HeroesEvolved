@@ -212,9 +212,8 @@ public final class TemporalSharing {
     /** A speedster, a time traveller, or an empath channeling either: who may join someone else's time. */
     public static boolean timeUser(ServerPlayer player) {
         if (TimeFlow.speedster(player) || SpaceTimeService.awakened(player)) return true;
-        return com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)
-                && com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID.equals(
-                        com.jayptucker.heroesevolved.mimicry.MimicryService.memory(player).current());
+        return com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID.equals(
+                        com.jayptucker.heroesevolved.mimicry.MimicryService.channel(player));
     }
 
     /**

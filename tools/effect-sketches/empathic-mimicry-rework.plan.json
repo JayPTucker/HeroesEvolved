@@ -1,0 +1,98 @@
+{
+  "name": "Empathic Mimicry",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Whatever you see done, you can do.",
+  "search": "The design plan for a rework of Empathic Mimicry, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, what you can copy, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "A friend plants their feet and throws fire. A gold outline of them stays behind, and somebody steps into it and throws fire too. Then the two of them do it together, and it's a good deal bigger.",
+  "play": {
+    "id": "home",
+    "from": 112,
+    "still": 133
+  },
+  "colours": {
+    "main": "#f2c14e",
+    "mark": "#fff6e2",
+    "edge": "#5a4320",
+    "deep": "#171006"
+  },
+  "sketch": {
+    "The idea: whatever you see done, you can do": "home",
+    "Gold, ivory, and theirs": "seen",
+    "Everyone I've Met (the overcharge)": "over",
+    "A body that grows": "body",
+    "Movement and fighting: Same as You": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Copy That": "copy",
+    "Feel": "feel",
+    "In Step": "step",
+    "Likewise": "like",
+    "All Together": "all"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-whatever-you-see-done-you-can-do"
+    ],
+    [
+      "Gold, ivory, theirs",
+      "gold-ivory-and-theirs"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-be-somebody-or-be-you"
+    ],
+    [
+      "Everyone I've Met",
+      "everyone-i-ve-met-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-same-as-you"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

@@ -68,7 +68,7 @@ public final class PowerCompatibilityGameTests {
     }
     /** {@code move} used to Rank III, so the passive that is now its rank reward is earned (RankPerks). */
     private static AbilityUseContext context(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.MIMICRY_ID, 5, false); }
-    private static AbilityAction echo(AbilitySlot slot) { return AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(slot); }
+    private static AbilityAction echo(AbilitySlot slot) { return com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(slot); }
     private static void cast(GameTestHelper h, ServerPlayer p, AbilityAction action) {
         h.assertTrue(action.canUse(context(p)) && action.activate(context(p)) == AbilityActivationResult.SUCCESS, "A remembered Echo must actually activate");
     }
@@ -106,8 +106,8 @@ public final class PowerCompatibilityGameTests {
             MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 5);
             AbilityAction action = echo(AbilitySlot.PRIMARY);
             int baselineCost = action.energyCost(context(p)), baselineCooldown = action.cooldownTicks(context(p));
-            learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_sylars_mirror", "empathic_mimicry_peters_burden", "empathic_mimicry_twin_echo");
-            h.assertTrue(MimicryService.slots(p, 20) == MimicryService.MOST_SETS, "Even with Sylar's Mirror, four sets in all at most");
+            learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_peters_burden");
+            h.assertTrue(MimicryService.slots(p, 20) == MimicryService.MOST_SETS, "Four of them in all, at most");
             // The copy tax: an Echo costs a fifth more than its owner's move; Peter's Burden lifts it, to the owner's price.
             AbilityAction owner = AbilityRegistry.ABILITIES.get(ModAbilities.PYROKINESIS_ID).actions().get(AbilitySlot.PRIMARY);
             var echoed = new AbilityUseContext(p, ModAbilities.PYROKINESIS_ID, 4, false);
@@ -115,11 +115,11 @@ public final class PowerCompatibilityGameTests {
             h.assertTrue(baselineCost == (int) Math.ceil(owned * PowerBalance.copyEnergy(action.definition().id()) - 1e-9)
                     && baselineCost > owned, "Without Peter's Burden an Echo pays the copy tax: " + baselineCost + " for " + owned);
             h.assertTrue(action.energyCost(context(p)) == owned, "Peter's Burden lifts the copy tax: the owner's own price, " + action.energyCost(context(p)));
-            MimicryService.technique(context(p), "overcharge"); cast(h, p, action);
+            MimicryService.overcharge(p); cast(h, p, action);
             var full = new AbilityUseContext(p, ModAbilities.PYROKINESIS_ID, 5, false);
             int ownerCooldown = PowerBalance.cooldown(owner.definition().id(), owner.cooldownTicks(full));
             h.assertTrue(action.cooldownTicks(context(p)) == ownerCooldown && ownerCooldown < baselineCooldown,
-                    "Twin Echo: an overcharged Echo waits its owner's cooldown, never less, got " + action.cooldownTicks(context(p)));
+                    "An overcharged Echo waits its owner's cooldown, never less, got " + action.cooldownTicks(context(p)));
             action.release(context(p));
             h.assertTrue(action.cooldownTicks(context(p)) == baselineCooldown, "Empowerment is spent once rather than persisting into later Echoes");
             h.succeed();
@@ -127,43 +127,23 @@ public final class PowerCompatibilityGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "compat.quick_study")
-    public static void quickStudyReachesAPoweredPersonBehindCover(GameTestHelper h) {
+    public static void openMindReachesAPoweredPersonBehindCover(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.MIMICRY_ID), donor = player(h, ModAbilities.PYROKINESIS_ID);
         donor.setPos(p.position().add(0, 0, 12)); h.getLevel().addNewPlayer(donor);
         BlockPos wall = p.blockPosition().offset(0, 0, 6);
         try {
             for (int y = 0; y < 3; y++) h.getLevel().setBlock(wall.above(y), Blocks.STONE.defaultBlockState(), 3);
             for (int i = 0; i < 10; i++) MimicryService.attune(p);
-            h.assertTrue(MimicryService.memory(p).current() == null, "Ten blocks and line of sight: a person behind a wall twelve away isn't felt");
-            learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_quick_study");
+            h.assertTrue(MimicryService.memory(p).slots().isEmpty(), "Ten blocks and line of sight: a person behind a wall twelve away isn't felt");
+            learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_0_0");
             for (int i = 0; i < 10; i++) MimicryService.attune(p);
-            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(p).current()),
-                    "The learned Quick Study node feels powers from twenty blocks, through cover");
+            h.assertTrue(MimicryService.carries(p, ModAbilities.PYROKINESIS_ID),
+                    "With Open Mind they feel powers from twenty blocks, through cover");
             h.succeed();
         } finally {
             for (int y = 0; y < 3; y++) h.getLevel().setBlock(wall.above(y), Blocks.AIR.defaultBlockState(), 3);
             h.getLevel().removePlayerImmediately(donor, Entity.RemovalReason.DISCARDED); cleanup(p);
         }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "compat.empathy_healing", timeoutTicks = 50)
-    public static void sharedHealingAndEmpathsCalmApplyTheLearnedUpgrades(GameTestHelper h) {
-        ServerPlayer p = player(h, ModAbilities.MIMICRY_ID);
-        LivingEntity friend = target(h, p.position().add(0, 0, 4), true); friend.setHealth(10);
-        friend.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
-        learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_shared_healing", "empathic_mimicry_empaths_calm");
-        register(p);
-        try {
-            h.assertTrue(MimicryService.technique(context(p), "absorb_pain") && friend.getHealth() == 18,
-                    "The learned Shared Healing node makes Absorb Pain heal eight health");
-            h.assertTrue(p.hasEffect(MobEffects.POISON) && !friend.hasEffect(MobEffects.POISON), "Pain is actually transferred to the empath");
-        } catch (RuntimeException | Error failure) { unregister(p); cleanup(p, friend); throw failure; }
-        h.runAfterDelay(21, () -> {
-            try {
-                h.assertTrue(!p.hasEffect(MobEffects.POISON), "The learned Empath's Calm clears borrowed poison on its real passive tick");
-                h.succeed();
-            } finally { unregister(p); cleanup(p, friend); }
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "compat.borrowed_flight")

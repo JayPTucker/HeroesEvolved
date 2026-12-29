@@ -201,8 +201,8 @@ public final class TimeManipulationAbility implements Ability {
 
     /**
      * The Power Level that opens Space-Time's "from Level N" features (Group Teleport, the speeds, Freeze): the
-     * traveller's own; for an empath, the copy's Set Level ({@code MimicryService.unlockLevel}), as the Echo keys open,
-     * never the borrowed tier the move runs at. Scenes and tests that start a move at a tier get that tier's first Level.
+     * traveller's own, and a mimic's own too ({@code MimicryService.unlockLevel}), never the borrowed tier the move
+     * runs at. Scenes and tests that start a move at a tier get that tier's first Level.
      * (December 2026: a borrowed Between Seconds read the borrowed tier, so its speeds and Freeze opened a tier late.)
      */
     static int openedLevel(AbilityUseContext context) {
@@ -222,7 +222,7 @@ public final class TimeManipulationAbility implements Ability {
 
     /**
      * H (Trello #271): one key for slowed and stopped time. A press slows time at the slowest speed the traveller has
-     * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5, an empath's by Set Level; the mouse wheel moves between them while it holds,
+     * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5; the mouse wheel moves between them while it holds,
      * {@link TimeSlowService#shift}); Shift + H from Level 6 is Freeze, always taking one companion touching
      * you, at Freeze's own price and recovery ({@link #balanceId}). Shift + H while slowed stops time outright;
      * H again lets time run on, whichever it is. The id stays {@code time_slow} so loadouts, ranks and configs match.
@@ -245,7 +245,7 @@ public final class TimeManipulationAbility implements Ability {
             return DEFINITION;
         }
 
-        /** Freeze is open from its own tier (Level 6; an empath's Set Level 6). */
+        /** Freeze is open from its own tier (Level 6). */
         private static boolean freezeOpen(AbilityUseContext context) {
             return TIME_STOP.definition().isUnlockedAt(openedTier(context));
         }

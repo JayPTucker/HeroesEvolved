@@ -104,6 +104,18 @@ final class ShadeOutline {
         TAKEN.put(key, cast);
         return cast;
     }
+    /** The outline {@code body} would have {@code age} ticks into {@code pose} (none: just standing there). Kept by whoever asks: {@link MimicFigures}. */
+    static Cast as(LivingEntity body, float partial, com.jayptucker.heroesevolved.ability.ArmPose pose, float age) {
+        Cast cast = new Cast();
+        if (!BROKEN.contains(body.getType())) try {
+            taking = true;
+            ClientArmPoseState.as(body.getId(), pose, age, () -> ClientShade.shown(() -> draw(body, partial, cast)));
+        } catch (RuntimeException broken) {
+            BROKEN.add(body.getType());
+            HeroesEvolved.LOGGER.warn("No outline can be taken of {}", body.getType(), broken);
+        } finally { taking = false; }
+        return cast;
+    }
     /** What was taken this frame. */
     static Cast taken(int body, boolean ahead) { return TAKEN.get((long) body << 1 | (ahead ? 1 : 0)); }
 

@@ -793,8 +793,6 @@ public final class ShapeshiftService {
     }
 
     private static void tell(ServerPlayer player, String key, Object... args) {
-        // What a copy can become follows its Set Level, so that is the Level to name.
-        if (key.equals("too_big") && !owns(player) && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)) key = "too_big_copy";
         player.displayClientMessage(Component.translatable("shapeshift.heroesevolved." + key, args), true);
     }
 

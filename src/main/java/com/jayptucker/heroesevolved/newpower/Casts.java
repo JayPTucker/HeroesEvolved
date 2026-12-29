@@ -90,6 +90,12 @@ public final class Casts {
         return out;
     }
 
+    /** Whether anything of {@code power}'s is still going on for them. */
+    public static boolean busy(ServerPlayer p, ResourceLocation power) {
+        for (Cast c : CASTS) if (c.p == p && !c.over && c.power.equals(power)) return true;
+        return false;
+    }
+
     /** Ends this player's cast of {@code type}; false if there was none. */
     public static boolean stop(ServerPlayer p, Class<? extends Cast> type) {
         Cast c = running(p, type);

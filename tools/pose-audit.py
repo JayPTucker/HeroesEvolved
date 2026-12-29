@@ -37,7 +37,7 @@ GESTURES = JAVA / "motion/Gestures.java"
 BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
-          ("PowerArmPoses.java", "KineticPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "ConjurePoses.java",
+          ("PowerArmPoses.java", "KineticPoses.java", "MimicPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "ConjurePoses.java",
            "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
@@ -139,8 +139,8 @@ def audit():
             info[name].update(arms=True, legs=True, first=True)
 
     # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's, Shapeshifting's, Sonic Resonance's, Superspeed's, Telepathy's, Matter Assembly's and Telekinesis's are scores: poses on a timeline, each begun with score(GESTURE, ...) or act(GESTURE, ...).
-    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "KineticPoses.java"):
-        for name in re.findall(r"(?:\bscore\(|\bact\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED|TELE|MIND|MATTER|FAR)_[A-Z_]+)", code(JAVA / "client" / poser)):
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "KineticPoses.java", "MimicPoses.java"):
+        for name in re.findall(r"(?:\bscore\(|\bact\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED|TELE|MIND|MATTER|FAR|MIMIC)_[A-Z_]+)", code(JAVA / "client" / poser)):
             info[name].update(arms=True, legs=True)
     # Telepathy's leans are one score, three times over.
     for name in names:

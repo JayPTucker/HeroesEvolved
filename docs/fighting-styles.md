@@ -38,7 +38,7 @@ hits and burning.
 - **Cost:** 2 stamina a strike, 5 for a finisher or low move, 8 a dodge or lunge (11 for the back dodge), 18 ticks
   between dodges, and the lunge's own cooldown above. The numbers are under `fightingStyles` in the common config; the client config's `fightingStyleStrikes` and
   `fightingStyleDodges` turn the controls off.
-- **Mimicry:** Peter fights in the style of whatever power he is channelling, near or kept.
+- **Mimicry:** when you're being somebody, you fight in their style. When you're yourself, you've one of your own: [Same as You](#same-as-you-empathic-mimicry).
 - **Slowed time:** caught in someone else's Between Seconds or Perception, you fight at the field's rate: your arm
   swings, the wait before your next strike, the combo window, a dodge's dash and its cooldown and evasion all take n
   times as long (seven at Level 1). The field's holder, their guests and anyone who joined it fight at full pace
@@ -368,6 +368,19 @@ them does the slapping.
 | **Mind the Step** (low) | A hand goes along the ground (1.1 + 0.2 per level) and has its feet away. You step over it. |
 | **Scruff of the Neck** (dodge) | One of your own picks you up by the collar and puts you down a step to the side. |
 | **Arm's Length** (counter) | A palm on its forehead. It swings, and it swings, and it can't reach. Then the flick. |
+
+## Same as You (Empathic Mimicry)
+
+Yours, when you're being yourself ([empathic-mimicry.md](empathic-mimicry.md)). It's whoever's in front of you.
+
+| Move | What happens |
+| --- | --- |
+| **Theirs** (lead) | The last punch they threw, with the same hand (0.8 + 0.13 per level). If they haven't thrown one, it's a plain one. |
+| **Theirs, the Other Way Round** (rear) | The same one, in a mirror. |
+| **Yours** (finisher) | An open palm, flat on their chest: 1.5 + 0.22 per level, and it's gold. |
+| **When They Step** (low) | You step when they step, and put your foot where theirs was going (1.1 + 0.18 per level). It stops them for a moment. |
+| **Mirror Step** (dodge) | They go left, so you go left, and you've gone straight past each other. |
+| **After You** (counter) | They swing. You swing the same swing, half a beat behind, and inside it. The harder theirs was, the harder yours is. |
 
 ## For developers
 

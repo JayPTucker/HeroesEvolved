@@ -21,7 +21,15 @@ public final class ClientArmPoseState {
     private ClientArmPoseState() {
     }
 
-    public static void set(int entityId, ArmPose pose, int durationTicks) {
+    /** Whose gesture is somebody else's, done with the other hand (a mimic's second punch). */
+    private static final java.util.Set<Integer> MIRRORED = new java.util.HashSet<>();
+    public static boolean mirrored(int entityId) { return standIn != entityId && MIRRORED.contains(entityId) && get(entityId) != null; }
+    public static void set(int entityId, ArmPose pose, int durationTicks, boolean mirrored) {
+        if (mirrored && durationTicks > 0) MIRRORED.add(entityId); else if (durationTicks >= 0) MIRRORED.remove(entityId);
+        show(entityId, pose, durationTicks);
+    }
+    public static void set(int entityId, ArmPose pose, int durationTicks) { set(entityId, pose, durationTicks, false); }
+    private static void show(int entityId, ArmPose pose, int durationTicks) {
         if (durationTicks < 0) {
             POSES.computeIfPresent(entityId, (id, entry) -> entry.pose == pose ? null : entry);
             return;
@@ -47,8 +55,21 @@ public final class ClientArmPoseState {
         POSES.put(entityId, new Entry(pose, now - (long) (ageTicks * 50), now + 1000));
     }
 
+    /** Whose body is being drawn doing something they aren't, and what: an outline of whoever a mimic remembers. */
+    private static int standIn = Integer.MIN_VALUE;
+    private static Entry stands;
+
+    /** Runs {@code draw} with {@code entityId} {@code ageTicks} into {@code pose} (or in none), and nothing remembers that it was. */
+    public static void as(int entityId, ArmPose pose, float ageTicks, Runnable draw) {
+        long now = time(entityId);
+        standIn = entityId; stands = pose == null ? null : new Entry(pose, now - (long) (ageTicks * 50), now + 1000);
+        try { draw.run(); } finally { standIn = Integer.MIN_VALUE; stands = null; }
+    }
+    public static boolean standsIn(int entityId) { return standIn == entityId; }
+
     /** What {@code entityId} is doing: what a film that has them in hand says, before anything the server showed. */
     private static Entry entry(int entityId) {
+        if (standIn == entityId) return stands;
         UndoneFilm.Cue cue = UndoneFilm.cue(entityId);
         if (cue == null) return POSES.get(entityId);
         if (cue.pose() == null) return null;
@@ -71,6 +92,7 @@ public final class ClientArmPoseState {
 
     public static void clear() {
         POSES.clear();
+        MIRRORED.clear();
     }
 
     /** For preview drivers: their own clock, or null for real time again. */
@@ -90,6 +112,7 @@ public final class ClientArmPoseState {
 
     /** Gesture phase survives hold refreshes, so hands do not snap back every server heartbeat. */
     public static float ageTicks(int entityId) {
+        if (standIn == entityId) return stands == null ? 0 : Math.max(0, (time(entityId) - stands.startMillis) / 50F);
         UndoneFilm.Cue cue = UndoneFilm.cue(entityId);
         if (cue != null) return cue.age();
         Entry entry = POSES.get(entityId);
@@ -107,6 +130,7 @@ public final class ClientArmPoseState {
 
     /** Which gesture this is, unlike every other one shown before or since, or 0 for none. */
     public static long key(int entityId) {
+        if (standIn == entityId) return stands == null ? 0 : stands.pose.ordinal() + 1;
         // (In a film, whose clock slows and runs backwards, when it began moves about: it is which of the things they do that counts.)
         UndoneFilm.Cue cue = UndoneFilm.cue(entityId);
         if (cue != null) return cue.pose() == null ? 0 : -(cue.part() * 1024L + cue.pose().ordinal() + 1);

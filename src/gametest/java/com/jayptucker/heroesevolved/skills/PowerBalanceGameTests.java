@@ -65,6 +65,8 @@ public final class PowerBalanceGameTests {
             // Redshift running flat out (redshift/Run), and one foe kept still (time/Holds): drains with no key of their own (HELD in
             // tools/balance.py).
             if (name.equals("redshift_run") || name.equals("time_grip")) continue;
+            // What an empath's keys turn into while they're somebody else: priced once for all of them, and never on the keys list itself.
+            if (com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().values().stream().anyMatch(a -> a.definition().id().getPath().equals(name))) continue;
             // A combo's entry must belong to a combo that is built.
             if (name.startsWith("combo_") && !name.equals(com.jayptucker.heroesevolved.combo.TrueBlue.ACTION)) {
                 h.assertTrue(com.jayptucker.heroesevolved.combat.PowerCombos.all().stream()

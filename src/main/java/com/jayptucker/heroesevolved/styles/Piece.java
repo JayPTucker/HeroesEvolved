@@ -1311,7 +1311,32 @@ public enum Piece {
     KINETIC_EIGHT(26), KINETIC_LIMP(40),
     // WAKE: the first time. Bound to whoever it's happening to: two hands push themselves up out of the ground beside them. Bound to anything else: one of
     // those round it, holding it up (scale tens of ticks).
-    KINETIC_WAKE(96);
+    KINETIC_WAKE(96),
+
+    // Empathic Mimicry made again (mimicry/MimicMoves; MimicFigures, MimicThread, MimicArt). GLIMPSE: somebody doing something, as a gold outline that stays (sent only to
+    // whoever saw it; origin their feet, target their aim, bound to them, scale seconds, seed which: the outline's taken from their body as it goes past its height).
+    // GONE: that one's gone. KEPT: put away over the heart (bound to the mimic). STEPS_IN: it has stepped into them (bound, seed which; everybody else sees it
+    // close in from round their own body). ONE: somebody they remember steps out of them, goes to the target and does it (bound to whoever they come out of, scale 1 +
+    // the power's index, seed which of them | whoever it's for << 4).
+    MIMIC_GLIMPSE(200), MIMIC_GONE(6), MIMIC_KEPT(26), MIMIC_STEPS_IN(14), MIMIC_ONE(18),
+    // In step. TOGETHER: two of them, ivory, and a thread pulled tight (bound to the later one, the other's id in the seed). LANDS: a blow with two people in it (bound,
+    // scale how tall it is). LANDED: come down together (scale how far it reaches; target the other's feet). ROUND: from here to there, round the back of somebody.
+    // KEEPS_UP: a thread to whoever they're running behind (scale 2: flying with).
+    MIMIC_TOGETHER(26), MIMIC_LANDS(16), MIMIC_LANDED(26), MIMIC_ROUND(14), MIMIC_KEEPS_UP(30),
+    // Their own hand. PALM: a gold one (scale 0 a miss, 1 a push, 2 the finisher). RETURNS: a blow going back as whatever it was.
+    MIMIC_PALM(16), MIMIC_RETURNS(14),
+    // Feel. THREAD: from somebody to their chest (bound to the mimic, the other's id in the seed; re-sent every 40). LENT: a power going down one (scale its index, the other's
+    // id in the seed). KNOWS: they know what's coming (bound, scale seconds). ABOUT: what somebody's just about to do (sent only to whoever feels it; bound to that one).
+    MIMIC_THREAD(48), MIMIC_LENT(34), MIMIC_KNOWS(60), MIMIC_ABOUT(8),
+    // Likewise. GUARD: bound to whoever it's round (scale 1 + the power's index, .2 for bare arms; seed where | what kind << 4; re-sent each second). GUARDED: it has stopped
+    // something. GUARD_OVER: down (scale 1: broken).
+    MIMIC_GUARD(26), MIMIC_GUARDED(12), MIMIC_GUARD_OVER(16),
+    // EVERYONE: Everyone I've Met (bound). QUIET: and then nobody (bound, scale seconds). SIMON: whoever has to copy them (bound to it, scale seconds, the mimic's id in
+    // the seed). REMEMBERS: all of them, for a moment, round one who's thinking (bound). FEET: a creature's prints under them (scale which way). SLAP: a hand hit in passing
+    // (scale the leg). RINGS: like a bell (scale how far).
+    MIMIC_EVERYONE(34), MIMIC_QUIET(60), MIMIC_SIMON(64), MIMIC_REMEMBERS(40), MIMIC_FEET(30), MIMIC_SLAP(16), MIMIC_RINGS(30),
+    // Everybody at once in the awakening: outlines of whoever was near, one after another, stepping in (bound to whoever's waking).
+    MIMIC_WAKE(96);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

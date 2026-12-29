@@ -150,6 +150,14 @@ public final class BodyMotion {
         // Vanilla's own first-person hand calls setupAnim with an age of exactly 0 and resets only the arm's pitch
         // afterwards: anything else we moved would move the hand on screen.
         boolean hand = ageInTicks == 0;
+        if (ClientArmPoseState.standsIn(id)) {
+            // Somebody else, in this body's place for one drawing: straight into the gesture, and the real one never hears of it.
+            PowerArmPoses.apply(model, body, ageInTicks);
+            if (gesture == null) return;
+            outer(model);
+            lean(model, gestured(body, gesture, ClientArmPoseState.ageTicks(id)), main(body));
+            return;
+        }
         State state = STATES.get(id);
         if (source == 0 && state == null || hand) {
             PowerArmPoses.apply(model, body, ageInTicks);
@@ -235,7 +243,7 @@ public final class BodyMotion {
         return source == 0 ? REST : AMBIENT;
     }
 
-    private static float main(LivingEntity body) { return body.getMainArm() == HumanoidArm.RIGHT ? 1 : -1; }
+    private static float main(LivingEntity body) { return com.jayptucker.heroesevolved.motion.BodyAnchors.rightHanded(body) ? 1 : -1; }
 
     // ------------------------------------------------------------------
     // Bending the model
@@ -361,6 +369,7 @@ public final class BodyMotion {
      */
     public static float[] whole(LivingEntity body, boolean posed, float[] target) {
         int id = body.getId();
+        if (ClientArmPoseState.standsIn(id)) return posed ? target : null;
         Whole whole = WHOLE.get(id);
         if (whole == null) {
             if (!posed) return null;

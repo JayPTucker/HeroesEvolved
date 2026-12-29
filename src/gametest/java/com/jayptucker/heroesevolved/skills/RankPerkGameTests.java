@@ -57,7 +57,7 @@ public final class RankPerkGameTests {
         h.assertTrue(reward != null && reward.move().equals(MOVE) && reward.rank() == 3 && reward.power().equals(POWER),
                 "Pinned Together is Pin's Rank III reward: " + reward);
         h.assertTrue(SkillCatalog.find(POWER, REWARD).isEmpty(), "It is no longer a tree node");
-        h.assertTrue(!SkillTreeService.purchase(p, POWER, REWARD), "It can't be bought with points");
+        h.assertTrue(!SkillTreeService.purchase(p, REWARD), "It can't be bought with points");
         h.assertTrue(!SkillTreeService.has(p, REWARD), "A fresh Pin hasn't earned it");
         uses(p, AbilityRanks.RANK_THREE - 1);
         h.assertTrue(!SkillTreeService.has(p, REWARD), "Nor one a use short of Rank III");

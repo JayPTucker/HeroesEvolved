@@ -95,6 +95,7 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.flight.TalonStyle.STYLE,
             com.jayptucker.heroesevolved.radiation.HotHandsStyle.STYLE,
             com.jayptucker.heroesevolved.telekinesis.PocketStyle.STYLE,
+            com.jayptucker.heroesevolved.mimicry.SameAsYou.STYLE,
             com.jayptucker.heroesevolved.vibe.VibeStyle.STYLE,
             com.jayptucker.heroesevolved.time.TimeCombat.STYLE,
             com.jayptucker.heroesevolved.aurora.LodestoneStyle.STYLE,
@@ -123,7 +124,7 @@ public final class FightingStyles {
      * to a power whoever wields it (Telekinesis gripping a meteor, Trello #251).
      */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
-        return hasPower(player, power) || power.equals(borrowed(player));
+        return hasPower(player, power) || power.equals(borrowed(player)) || MimicryService.loan(player, power) != null && PowerRules.canAct(player);
     }
 
     /** The power an empath is channeling right now, if they may use it. */
@@ -137,9 +138,10 @@ public final class FightingStyles {
      * channeling (an Echo of firebending fights like a firebender).
      */
     public static Style of(ServerPlayer player) {
-        for (Style style : STYLES) if (style.owns(player)) return style;
+        // Whoever they're being comes first: a mimic has a style of their own as well, for when they're themselves.
         ResourceLocation channel = borrowed(player);
         if (channel != null) for (Style style : STYLES) if (style.power().equals(channel)) return style;
+        for (Style style : STYLES) if (style.owns(player)) return style;
         return null;
     }
 
@@ -176,7 +178,7 @@ public final class FightingStyles {
                 || style != null && !style.canStrike(player, living));
         int thrown = style == null || punch ? -1 : style.strike(player);
         if (thrown == 1) com.jayptucker.heroesevolved.sounds.PowerSounds.strike(player, style.power());
-        if (thrown == 1) Fists.raise(player);
+        if (thrown == 1) { Fists.raise(player); com.jayptucker.heroesevolved.mimicry.SameAsYou.threw(player); }
         if (thrown >= 0) return;
         if (target != null && target != player && target.isAlive() && target.isAttackable()
                 && player.canInteractWithEntity(target, 1)) {

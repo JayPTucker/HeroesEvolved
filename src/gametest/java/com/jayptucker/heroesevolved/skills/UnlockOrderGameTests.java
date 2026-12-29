@@ -97,7 +97,7 @@ public final class UnlockOrderGameTests {
         openers.put("electrokinesis/" + ElectroMachines.REMOTE_HAND, 1);
         openers.put("time_manipulation/" + SpaceTimeSkills.STILL_POINT, 1);
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
-        openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
+        openers.put("empathic_mimicry/" + MimicSkills.OPEN_MIND, 1);
         openers.put("cryokinesis/cryokinesis_1_0", 1);
         openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 1);
         openers.put("sonic_resonance/" + "sonic_resonance_2_0", 1);
@@ -131,11 +131,11 @@ public final class UnlockOrderGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void lightHeartHalvesTheCopyTaxFromLevelOne(GameTestHelper h) {
-        ServerPlayer light = hero(h, ModAbilities.MIMICRY_ID, 1, "light-mimic", MimicSkills.LIGHT_HEART),
-                plain = hero(h, ModAbilities.MIMICRY_ID, 1, "plain-mimic");
+    public static void lightHeartHalvesTheCopyTax(GameTestHelper h) {
+        ServerPlayer light = hero(h, ModAbilities.MIMICRY_ID, 3, "light-mimic", MimicSkills.LIGHT_HEART),
+                plain = hero(h, ModAbilities.MIMICRY_ID, 3, "plain-mimic");
         try {
-            ResourceLocation echo = ModAbilities.MIMICRY.get().actions().get(AbilitySlot.PRIMARY).definition().id();
+            ResourceLocation echo = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(AbilitySlot.PRIMARY).definition().id();
             double tax = PowerBalance.copyEnergy(echo);
             h.assertTrue(tax > 1, "(the fixture: Echoes are taxed)");
             h.assertTrue(Math.abs(MimicryService.copyTax(plain, echo) - tax) < 1e-9, "Without it, the whole tax");

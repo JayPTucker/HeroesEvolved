@@ -1,238 +1,262 @@
-# Empathic Mimicry (Peter Petrelli)
+# Empathic Mimicry
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](empathic-mimicry-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-An empath feels the powers of the people around them and borrows them. Copying never takes anything from
-anyone, never claims a player's power, and a mimic can't copy Mimicry itself.
+## The idea: whatever you see done, you can do
 
-## Three phases
+Stand near somebody with a power, and you've got it as well. That's how it's always been. What's new is you. **You can copy something you've only
+just seen. And if you do it when they do it, it's one move, and it's bigger than either of them.**
 
-| Power Level | Phase | What you carry |
-| --- | --- | --- |
-| 1 to 5 | **Near** | One power at a time: the power of whoever you were last near. |
-| 6 to 9 | **Kept** | The near power, plus **one** you keep. |
-| 10 to 14 | **Kept** | The near power, plus **two** kept. |
-| 15 to 20 | **Remembered** | The near power, plus **three** kept, and every copied kit is complete. |
+It never takes anything. Whoever you copy keeps all of it.
 
-**Four powers at most**, the one you are near included. Nothing raises it: not Evolved, not Sylar's Mirror.
+**When anybody near you does something, a gold outline of them doing it stays there for 3 seconds.** That's a glimpse. Press your key, and it steps
+into you, and you do it. It needn't be somebody with a power.
 
-- **Being near someone.** Stay within 10 blocks of anyone with a power, in sight, for two seconds and gold
-  threads draw tight between you; then their power is yours. It becomes your **near** set, replacing the last
-  one. This works at every level. You don't attune to someone whose set you already keep.
-- **Touching someone.** Hit them, or right-click them with an empty hand (not sneaking: sneak + use is a carry).
-  Below Level 6 a touch attunes at once. From Level 6 it **keeps** their set and channels it. A kept set remembers
-  who it came from.
-- **When your memory is full** nothing you keep is pushed out. A touch puts the new power in your near place,
-  channeled so you can try it, and tells you so. To keep it, open the memory wheel and right-click the kept power
-  you want it to replace. If you don't, it stays only until you are near someone else.
-- **Who has a power:** players, **gifted villagers** (below), the radioactive villager of a meltdown, and Sylar (you
-  get one of the powers in his collection).
-
-## Echoes: your five keys
-
-Your five ability keys are **Echo I to V**: the channeled set's five abilities, on the same keys its owner uses.
-Each opens at your own Power Levels **1, 3, 6, 10 and 15** and, since December 2026, when the **set's own Set Level**
-(below) reaches the Level its owner learns that move at. A power you have just copied gives you only its first move;
-a set you have channeled for a long time gives you all of it. A locked Echo shows a padlock and the Set Level that
-opens it, and pressing it says so.
-
-- **What opens follows the Set Level; strength runs a tier below.** Anything a copied move gains at a later Level
-  opens at that **Set Level**, as the Echo keys do: Between Seconds' Slower speed at Set Level 3, Slowest at 5 and
-  Freeze (Shift) at 6, Group Teleport at 3, a shapeshifter's bigger forms, a viber's quick punch. But every borrowed
-  move **runs one tier below the set's own**: its damage, reach, top speed, flight and ride speeds, shells and fields
-  (the Overcharge skill makes the next one full strength). Your own Power Level never makes a copy stronger.
-- **Your remembered shapes are yours.** With Shapeshifting copied, how many shapes you can remember follows **your own
-  Power Level**, as it does for a shapeshifter (5 at Level 1, up to 15 when Evolved), not the Set Level. They stay when
-  you switch to another set, let the copy go or die, so the form wheel has them all when you channel Shapeshifting
-  again. Which creatures you can learn still follows the Set Level.
-- **Borrowed Water fills as its owner's does.** Carrying Hydrokinesis, your Water fills in water, in rain and beside
-  open water, so its Echoes aren't drawn thin. Healing in water and breathing under it stay the hydrokinetic's own.
-- **Barrel Roll comes with a copy of Flight.** While you fly on Echo I, hold **Movement** (Left Alt) and press Strafe Left,
-  Strafe Right or Back, as a flyer does. The **ROLL** ring shows when it is ready.
-- **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
-  cooldown. Light Heart halves the extra (×1.1), Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
-  set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less
-  than its owner pays, or comes back sooner.
-- **A copy comes with its five keys; the rest you earn.** Its owner's skill tree, class and Super are not copied:
-  each set grows its own (Set Levels, below).
-- The key list and the HUD show the copied abilities' real names and icons.
-- **Borrowed moves last as their owner's do.** A borrowed run keeps running, Freeze and Between Seconds hold
-  until you press the key again, a borrowed Note hums and a Wall of sound stands, Backdraft's jets fly and land on a
-  second press, and a form wheel you opened with an Echo lets you pick. While you carry Space-Time your last thirty
-  seconds are remembered, so a borrowed Rewind has something to fold back. A borrowed Between Seconds or Freeze
-  lasts while another traveller's stopped time freezes you, as its owner's would, and you can invite players into it
-  with a right-click as its owner does.
-- **Joining someone else's time.** Channeling Space-Time (or a speedster's set with Perception), press your Echo of
-  Between Seconds (which holds Freeze on Shift) or Perception without Shift while someone else's slowed or stopped time holds you, even
-  frozen: you move in it with its clock under your feet, at no cost, until you press the same Echo again or the last
-  field ends. Speedsters and travellers can join a field you hold through a borrowed set the same way. See
-  [Joining someone else's time](space-time-manipulation.md#joining-someone-elses-time).
-- A held or sustained copy (a borrowed flight, a Fade, a fire channel) ends cleanly when you switch sets, change
-  dimension, log out or lose the power.
-
-## Set Levels: every copy grows on its own
-
-Every power you copy has its own **Set Level**, kept for good: let a set go and copy it again and it is where you
-left it.
-
-- **It earns while you channel it.** Whatever Mastery you earn, the set you are channeling earns the same (it is
-  not split), on a road **half as long** as its owner's. It **never passes your own Power Level**: held there, its bar
-  fills to just short of the next and waits for you.
-- **A new copy starts at Set Level 1.** Sets you carried before December 2026 start at your own Power Level, with no
-  points spent and no class.
-
-| Set Level | Mastery (default curve) | Skill points | What opens |
-| --- | --- | --- | --- |
-| 1 | 0 | 1 | Echo I; choose the set's class |
-| 3 | 1,000 | 2 | Echo II |
-| 6 | 3,000 | 4 | Echo III; can be recalled at Level 15 |
-| 10 | 6,000 | 6 | Echo IV |
-| 12 | 7,600 | 7 (the most) | |
-| 15 | 10,000 | 7 | Echo V; the set's Super |
-
-**Its own tree.** In **Build**, arrows at the top step from your own tree through each set you carry. A set's page
-shows its Set Level and a bar of its Mastery, and its tree is that power's own: its own **class** (free; switch only
-after ten seconds out of combat), and skills bought with its own points, **half its owner's** and never more than
-**7** (no training or story points), so a set never takes a capstone. Respec on a set's page refunds that set only.
-
-- **A set's class perk** (Offense hits harder, Defense takes less, Support's regeneration) works while you channel
-  it, beside your own class's. Two of the same role don't stack.
-- **A set's skills** go on your first empty ability key and answer while that set is channeled (pay the copy tax and
-  run one tier below the set, as Echoes do). Copied passives that only ask whether you have the skill work while it is
-  channeled.
-- **A set's Super:** from Set Level 15, with a class chosen, the Super key casts that set's Super while you channel it
-  (one meter, filled by that class's role). Otherwise it casts your own.
-
-**Choosing whom to copy.**
-
-| Your Power Level | How you take a set |
+| You've just seen | So you can |
 | --- | --- |
-| 1 to 5 | The closest person with a power within 10 blocks, in sight, after 2 seconds (1 with Open Mind), or a touch |
-| 6 to 9 | As above, and a touch keeps their set |
-| 10 to 14 | The memory wheel also lists **everyone with a power within 20 blocks**: let go on one to keep theirs by choice |
-| 15 to 20 | The wheel also lists every set you have raised to **Set Level 6** or more that you no longer carry: let go on one to **recall** it without its owner, **once per in-game day** |
+| **A friend's move, or a foe's** | Do the same one, the same way they pressed it, even if you don't carry that power |
+| **A skeleton shoot** | Shoot. There's no bow. There's an arrow, though |
+| **A drowned throw a trident** | Throw one |
+| **A blaze** | Throw three small fireballs. You get no say in how many |
+| **A ghast, a snow golem, a llama, a witch, a shulker, a breeze** | Throw what they threw |
+| **An evoker** | Have a row of teeth come up out of the floor |
+| **A creeper go up** | Go up as well. Same bang, and nothing broken. You're all right |
+| **A warden** | Shout like it, 15 blocks |
+| **An enderman step away** | Be somewhere else too, up to 16 blocks off |
+| **A spider on a wall** | Go up it, on your hands and feet |
+| **A goat, or a ravager** | Put your head down and run at somebody |
+| **Something swing at you, and miss** | Swing it back |
+| **A villager at work, a bell, somebody getting into bed** | Try it and see |
 
-## Fighting styles
+- **The last thing you saw is the one you'll do.** There's only one glimpse with your name on it. It's the bright one.
+- **You can't copy what you can't see.** You have to be within 24 blocks, and it can't be round a corner, or hidden.
+- **A boss's move comes out small.** A third as strong.
+- **None of it breaks a block,** and none of it hurts a friend.
 
-With no weapon or tool in hand, Peter fights in the style of the power he is channelling (near or kept): firebending, the lightning style, waterbending or any of the seven in [fighting-styles.md](fighting-styles.md).
+## In step
 
-## The memory wheel
+**Do any move within half a second of a friend doing one, before or after, and you're in step.** Your two moves become one, and it hits half as big
+again (up to 14 more). It works whoever you're being, and whatever the two moves are. Once every 6 seconds for each pair of you, and you need to be within 24 blocks.
 
-**Hold B** (rebind under Heroes Evolved in Controls) to open the memory wheel. Your near set sits at the top,
-your kept sets follow, then the empty places still to fill, then the Level that opens the next one.
+You both light up ivory when it lands. That's how you know.
 
-- Each set shows its power, the face of whoever it came from (or a mark: an emerald for a villager, a clock for
-  Sylar) and a rim in that power's colour. The channeled set's rim breathes.
-- **Flick and let go** to channel a set.
-- **Right-click a kept set** to keep the power you are near in its place, or **right-click an empty place** to keep
-  it there. This is free, and whatever you were channeling stays channeled (the new power, if you were channeling it
-  or the one it replaced).
-- **Shift + right-click** a kept set to let it go (plain right-click when you are near no one new).
-- **Tap B** to step to the next set without opening the wheel.
-- Each set's hover shows its **Set Level**. From Level 10, people near you with a power sit on the wheel as
-  **Pick**; from Level 15, levelled sets you no longer carry sit there as **Recall** (once a day).
-- **Switching costs 5 stamina** (2.5 with Light Heart). It never pauses your recovery; with less than that, the
-  switch is refused and you keep the set you have. Keeping or letting a set go is free.
-- **On the HUD**, a small tile after your ability keys shows the memory wheel's key, the emblem of the power you are
-  channeling and a dot for each power you carry.
-- **Borrowed resources show too.** Every power you carry that keeps a resource shows its ring under your keys, as
-  it does for its owner: Electrokinesis's Charge, Pyrokinesis's held breaths, Induced Radioactivity's Core, Sonic Resonance's
-  notes, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's saved height
-  and Superspeed's sparks.
-  What your Echoes build stays with you while you carry the power, fades as it would for its owner (Critical Mass
-  bleeds away), and goes when you let the power go, ring and all. Regeneration's
-  Regrowth and an amplifier's Charge belong to their owners alone, and so does a speedster's Overrun.
+## How it plays: be somebody, or be you
 
-## Gifted villagers
+1. **Be somebody.** Your five keys are theirs. This is the power as it always was.
+2. **Be you.** Your five keys are your own, and they're all about whoever's in front of you.
+3. **Either way, do it when they do.**
 
-A few villagers (4%, config `giftedVillagerChance`) are born with a quiet power of their own. They never use it,
-and it claims nothing. Anyone may notice a stray mote drift off one now and then; a mimic within 24 blocks sees
-them glow. Admins can gift the nearest villager with `/heroesevolved mimic gift <power>`.
+What beats you: being alone in a field. Foes who only walk up and hit things. And anybody who hides what they're doing.
 
-## Look and sound
+## Being somebody
 
-The empath's look is a heartbeat made visible, in gold, with each
-borrowed power shown in its own colour:
+**Stand within 10 blocks of anybody with a power, in sight, for 2 seconds, and you've got it.** Players, gifted villagers, and others you'll meet. It's yours until
+you're near somebody else.
 
-- **Attuning:** three gold threads sag between you and them, drawing tighter as it builds, with a bead of light
-  running down them in a heartbeat's rhythm and a small ring of their power's colour at their chest. Heartbeats
-  quicken.
-- **Taking a set (quiet):** a faint thread runs to you, then a soft gold glow settles round you, with a thin gold
-  ring rising from your waist to your shoulders and a small ring of their power's colour at your heart. A soft
-  chime and a faint heartbeat go with it. Being near someone takes their set again and again, so this is
-  how every take looks while you're near someone, and how a touch looks below Power Level 10.
-- **Keeping a set from Power Level 10:** a touch, a pick or a recall is a choice, so it still blooms. The thread
-  snaps straight, a pulse rushes into your chest, their colour blooms out of it in rings, and the chime sounds
-  louder (still about half as loud as it used to). A touch also leaves a handprint of light where your palm met them, and your arm lays an
-  open palm forward while the other hand rests at your heart.
-- **Switching:** a hand drawn to the heart, then opened outward; the gold ring is drawn in, and the new power's
-  colour opens out.
-- **How your body moves:** you feel first, then echo. Every move starts at your heart, the body drawn in over it, and
-  opens toward the other person a moment later, leaning in to them. Touching and Absorb Pain lean you in; Borrowed
-  Strike draws the hand to your heart and cracks it out like a whip; Calm sinks you a little as you breathe; Sense
-  Powers leaves you still and listening; a Chorus or an Ultimate opens your arms wide to everyone, and its last verse
-  drives both hands out at once. Your awakening hunches you over your heart as everyone's feelings pour in, then throws
-  you open. At that peak it takes the shape of the nearest power (or the last one you felt while dormant) and plays
-  that power's whole awakening, alone or for a friend, as described in [power-intros.md](power-intros.md#empathic-mimicry-takes-another-powers-shape).
-- Threads fade where they pass close to the camera, so a front view or your own first-person view isn't flooded.
-- **Your own skills** (Borrowed Strike, Empathic Surge, Calm, Sense Powers, Overcharge, Absorb Pain) speak the same
-  language: a thread from your hand or heart, a heartbeat, and a bloom in the colour of the power or sickness involved
-  (see "Your own skills" below).
+| Power Level | What you carry |
+| --- | --- |
+| 1 to 5 | One: whoever you were near last |
+| 6 to 9 | Two: them, and one you keep |
+| 10 to 14 | Three: them, and two you keep |
+| 15 to 20 | Four: them, and three you keep |
+
+- **From Level 6 a touch keeps one for good.** Hit them, or right-click with an empty hand. If you've no room, it asks; it never pushes anybody out by itself.
+- **From Level 10** the wheel has everybody with a power within 20 blocks on it. Let go on one, and you've kept theirs.
+- **Each of their moves opens at the Level it opens for them,** by your own Level. It runs **one step weaker,** costs **a fifth more stamina,** and takes **half as
+  long again** to come back. It never costs you less than it costs them.
+- **A copy comes with its five keys.** Their skill tree, their class and their Super are theirs.
+- **You fight in their style as well,** and what they keep, you keep: Water, Charge, Matter and the rest show under your keys and fill as theirs do.
+- **What you hold ends cleanly** when you turn into somebody else, change dimension, log out or die.
+- Near anybody with a power (8 blocks), your stamina comes back 1 a second faster.
+
+### The memory wheel
+
+**Hold B.** The people you remember are round the outside, and **you're in the middle.** Flick to one and let go.
+
+- **Tap B** to go between you and whoever you were last.
+- **Turning into somebody costs 5 stamina.** Being yourself again is free.
+- **Right-click** somebody you've kept, and whoever you're near takes their place. **Shift and right-click** lets them go.
+- New mimics start as themselves.
+
+## The five core moves
+
+These are your keys when you're you. Each does six things, depending on how you press it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Copy That** | You do the last move you saw | You do it for as long as they do | The same move, from above | The same move, at a run | Keep it. It's yours for a minute, to do once | You do to them what they've just done to you |
+| 1 | **Feel** | A thread to whoever you look at, up to 20 blocks off. If they've a power, now you've got it | You feel what everybody within 16 blocks is about to do. It's drawn in gold, before they do it | Everyone below you, up to 12 blocks down, all at once | You brush past somebody, and you have it | Lend a friend one of your four, for 10 seconds | You knew that was coming. So does everybody you're threaded to, and the next blow does less |
+| 3 | **In Step** | Pick somebody within 24 blocks. Whatever they do next, you do with them | Stay with them, and every one's a tenth stronger, up to five in a row | They jump, you jump. You land together, and it shakes the ground | You keep up, however they're travelling | You do it the other way round, from the far side of the foe | They dodge, you dodge, and neither of you is there |
+| 6 | **Likewise** | You put up the last guard you saw | You keep it up, 15 seconds at most | It's under your feet | It's out in front as you run | It goes round whoever you learned it from | You give the blow back, as whatever it was |
+| 10 | **All Together** | One move from everybody you remember, one after another | All of them at once | All of them, straight down | All of them, straight ahead | Everybody you're threaded to does the same move as you | All of them, at whoever hurt your friend |
+
+- **You're never without a move.** If there's nothing to copy, Copy That is a plain push with your palm, and Likewise is both your arms.
+- **Copy That waits for that one move, not for the key.** You can copy a skeleton and then a blaze straight after. You can't copy the same skeleton twice.
+- **Lending costs you.** While a friend's got one of your four, you haven't.
+- **What Likewise does depends on whose guard it was.** A wall stops things. Some catch what's fired and send it back, some throw everybody off, some mend you, and some
+  knock it aside.
+- **A thread lasts 30 seconds,** stretches 48 blocks, and you can have eight.
+
+## Everyone I've Met (the overcharge)
+
+Doing what others do fills the ring round your keys. When it's full, as yourself, press **Copy That and Feel together.**
+
+- **For 8 seconds you don't have to press anything.** Every move anybody does within 16 blocks of you, you do as well, a heartbeat after them, at
+  whoever's nearest. One a second at most, and your keys still work.
+- **Then it starts to cost.** Press the pair again to stop, or it stops by itself at 20 seconds.
+- **The price:** then it all goes quiet. You can't be anybody, and you can't copy anything. It takes 4 seconds, and one more for each second you stayed past 8.
+  You're only you.
+
+## A body that grows
+
+Everybody you remember is a thread at your chest, in their colour. The one you're being now is bright, and it beats.
+
+| Level | How Empathic Mimicry looks |
+| --- | --- |
+| 1 | One thread, loose, hanging from over your heart |
+| 10 | Three, and they've wound themselves down your arm to the wrist |
+| 20 | Four, plaited right across your chest and down both arms. When somebody near you moves, the threads get there first |
+
+**You stand like whoever you are.** As yourself, you stand like whoever's nearest, and you don't know you're doing it.
+
+## Getting around
+
+Outside the tree, for everyone with Empathic Mimicry. However they do it, you can do it, if they're near.
+
+- **Keep Up (Level 3).** Run behind anybody within 10 blocks, and you're as fast as they are. A friend, a horse, a wolf. You run how they run, as well.
+- **Come Along (Level 6).** Stay within 10 blocks of somebody who's flying, and you're flying. If they leave, you've 5 seconds to get down.
+- **Same Feet (Level 10).** Watch any creature for 2 seconds, and for 30 you get about the way it does.
+
+| Watch | And you |
+| --- | --- |
+| A goat, a rabbit, a frog, a slime | Jump like it |
+| A dolphin, a fish, a turtle, a drowned | Swim like it, and breathe down there |
+| A spider | Go up walls |
+| A chicken, a bee, a parrot, a bat, a phantom | Come down slowly |
+| A horse, a wolf, a cat, a fox | Run like it |
+| A blaze, a strider, a magma cube | Don't mind the heat |
+| An iron golem, a hoglin, a ravager | Can't be knocked about |
+
+## Fighting style: Same as You
+
+When you're being somebody, you fight in their style. When you're you, **your style's whoever's in front of you** ([fighting-styles.md](fighting-styles.md)).
+
+- **Three strikes:** the first is **theirs,** the last punch they threw, with the same hand. The second's **theirs the other way round.** The third's **yours.** An
+  open palm, flat on their chest, and it's gold.
+- **Low,** you **step when they step,** and put your foot where theirs was going.
+- **The dodge is Mirror Step.** They go left, so you go left, and you've gone straight past each other.
+- **The counter is After You.** They swing. You swing the same swing, half a beat behind, and inside it.
 
 ## Skill tree
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Steady Heart opens at Level 3 with Calm. Light Heart opens at Level 1: it halves the copy tax on your Echoes from the start, and switching sets once you keep a second one at Level 6. A copied set's tree keeps the same order by its Set Level.
+Three branches, all open from Level 1. Any earlier skill in a branch opens the next one. Capstones open at 18. You hold one, and a second
+at Level 20.
 
-| Branch | Row 1 | Active skill | Row 3 | Technique, then upgrade, then capstone |
-| --- | --- | --- | --- | --- |
-| Echo Hunter | **Open Mind:** you feel a power in one second instead of two | Borrowed Strike | **Long Thread:** Borrowed Strike's thread counts as a touch, so a foe with a power gives you its set from as far as the thread reaches | **Sense Powers** (everyone with a power within 48 blocks glows), then Quick Study (feel powers from 20 blocks, through walls), then **Sylar's Mirror** (touching Sylar keeps everything he has stolen that you have room for at once, not one power a touch) |
-| Resonance | **Light Heart:** Echoes pay half the copy tax, and switching sets costs half (2.5) | Empathic Surge | **Kindred Echo:** within 8 blocks of whoever you copied a set from, its Echoes pay no copy tax | **Overcharge** (next Echo at full level), then Twin Echo (it recovers as fast as its owner's move), then **Peter's Burden** (no copy tax on any Echo) |
-| Empathy | **Steady Heart:** Calm reaches 9 blocks instead of 6 | Calm | **Shared Breath:** friends your Calm reaches regain 6 stamina | **Absorb Pain** (take a friend's harmful effects at half duration and heal them), then Shared Healing, then **Empath's Calm** (immune to poison and wither) |
+**An evolution is a choice:** you pick one of two versions of a core move, and it's for good until a respec.
 
-Until December 2026 rows 1 and 3 took up to 25% off stamina and cooldowns and added 25% to every hit. With them, a
-built empath's Echoes cost about 60% of what the powers' owners paid and hit harder, so they became the empath's own
-skills above, as every other tree's had.
+| Level | Mirror (what you've only just seen) | Memory (the four you carry) | Heart (you, and your friends) |
+| --- | --- | --- | --- |
+| 1 | **Borrowed Strike** (active): a gold thread cracks out like a whip, up to 40 blocks, for 6 + tier, with a touch of the last power you saw or the one you're being. Fire burns, cold slows, lightning jumps, a far hand shoves. If they've a power, that counts as meeting them | **Open Mind:** you learn somebody's power in one second, not two, from 20 blocks off and through walls | **Calm** (active): whatever's wrong with you, and with friends within 9 blocks, comes off |
+| 3 | **While It's Fresh:** copy something within a second of seeing it, and it costs half | **Light Heart:** turning into somebody costs half, and so does the extra on their moves | **Kindred Echo:** within 8 blocks of whoever you learned it from, their moves cost you nothing extra |
+| 6 | **Fool Me Once:** the same move can't catch you twice. For 10 seconds the second one does half | **Overcharge** (active): your next borrowed move is as strong as theirs would be, and comes back as fast | **Empathic Surge** (active): two heartbeats, and every friend within 8 blocks is in step with you for the next move, whenever they do it in the next 10 seconds. Pets hit harder instead |
+| 10 | **Photographic** or **Double Take** (Copy That): a glimpse lasts 10 seconds, and you can have three waiting; or you do it twice, and the second's half as strong | **Open Book** or **Give and Take** (Feel): you see what they're about to do a whole second early, and your friends see it too; or when you lend a friend a power, you get theirs for as long, and it doesn't use up a place | **Shared Breath:** every time you're in step with somebody, you both get 6 stamina back |
+| 10 | **Dance Partner** or **Shadow** (In Step): being in step mends you both, 2 health each time; or pick a foe instead. You're always just behind them, and they can't work out where you've gone | **Sense Powers** (active): everybody with a power within 48 blocks shows, for 8 seconds, in their own colour. Only you can see it | **Absorb Pain** (active): you take what's wrong with a friend up to 12 blocks away, for half as long, and they get 8 health back |
+| 10 | **Chorus** (Signature, below) | | |
+| 14 | **Medley** or **Encore** (All Together): each move starts where the last one landed, and the last thing you saw goes on the end; or two seconds later everybody you're threaded to does it all again, half as hard | **Two at Once:** be one person, and get about like another. Somebody's fire, and somebody else's wings | **Room for Two** or **Right Back** (Likewise): any guard you copy covers a friend beside you as well; or you give back everything you stopped, not just the last of it |
+| 14 | **Simon Says** (active): it's the other way round. For 3 seconds one foe up to 16 blocks away has to copy you. You take a step back, and there's a cliff behind them. A player only has to for a second, and won't go over an edge | **I Remember You** (active): once a day, be anybody you've ever learned from, for 30 seconds. They needn't be here. The wheel opens by itself for you to choose | **Pass It Along** (active): one friend's power goes through you, and into another friend, for 15 seconds. The first one keeps it |
+| 18 | **Better Than You:** do a move back at whoever just did it, and it's half as strong again as theirs was | **Peter's Burden:** a borrowed move never costs more than it costs them | **All of Us:** if you're in step with one of them, you're in step with everybody within 8 blocks who's in time |
 
-**Passive:** while anyone with a power is within 8 blocks, your stamina recovers 1 a second faster. It stops with
-the rest of your recovery in the pause after a move, and while a held power holds it. Overexertion scrambles which set
-answers.
-
-### Your own skills
-
-These are the empath's own, not borrowed: each is a gold thread from your hand or your heart, and the colour of whatever
-power is involved where it lands. Each has its own gesture, in third and first person.
-
-| Skill | What it does | What you see |
-| --- | --- | --- |
-| **Borrowed Strike** (active) | Strikes an enemy you aim at, up to 40 blocks away, for 6 + level, with a **touch of the power you are channelling**: fire burns (3 s), cold slows (2 s), lightning jumps to one more foe within 4 blocks for half, radiation sickens, and a far hand, Geokinesis or Flight shoves it away. Other powers (or none) add nothing. | Your rear hand goes to your heart and the lead hand is thrown open at the foe like the crack of a whip. A gold thread whips out of the palm with a wave rolling along it and pulls straight as it lands; the foe blooms in the channelled power's colour (your gold with none), a ring on the plane of the blow, chips thrown back. |
-| **Empathic Surge** (active) | You and every friend within 8 blocks (allied players and your pets) get Strength for eight seconds. | Both arms flung wide. Two heartbeats, lub and dub, ring out from your chest and across the ground; a gold thread snaps tight to each friend, a bead of light runs down it on each beat, and their chest blooms when it arrives. |
-| **Calm** (active) | Every harmful effect on you and on friends within 6 blocks is lifted. What helps is left. | A hand flat on your heart, the other palm pressed slowly down. A soft gold ring settles outward across the ground; each lifted effect rises off its body as motes in its own colour that arc into your heart, turning gold as they near. |
-| **Sense Powers** (technique) | Everyone with a power within 48 blocks (players, gifted villagers, Sylar) glows for you for eight seconds. | A hand on your heart, listening. Two heartbeats race out along the ground; as the ring passes each person it found, a ring in their power's colour flares round their chest and a thin thread of light rises off them. Only you see whom you found. |
-| **Overcharge** (technique) | Your next Echo runs at your full level. | The switching gesture held a beat longer: rings in the channelled power's colour close onto both hands and flare. |
-| **Absorb Pain** (technique) | Takes a friend's harmful effects onto you at half the time, and heals them for 4 (8 with Shared Healing). | Both hands reach out and draw in. Three gold threads tighten between you; each sickness runs down them into your heart as a bead of its own colour, while gold rises round their chest as they mend. |
+Your skills work whoever you're being.
 
 ### Signature: Chorus
 
-Under Resonance, after Kindred Echo. Let every power you remember speak at once. A **ring of
-voices** circles you, one in each remembered power's colour (at least three: the echoes that come easiest fill any gaps),
-for six seconds. **Every second the next voice leaps** at the nearest foe within 16 blocks for **2 + tier/2**, with a touch
-of its own power: fire burns, cold slows, lightning jumps to a second foe, radiation sickens, a far hand (or Geokinesis, or
-Flight) shoves. When it ends, or when you **press again**, they **all speak together**, one bolt each for **2 + tier/4**.
+Everybody you remember stands round you for 6 seconds, three of them at least. They stand the way that person stands. Every second the next one goes to the
+nearest foe within 16 blocks, for **2 + half a point a tier,** and a touch of their own power. When it's over, or if you press again, **they all go
+together,** for 2 + a quarter a tier each.
+
+**If a friend makes a move while they're there, the whole ring does it.** That's their last word, so the ring's finished.
+
+## Hidden techniques
+
+Found by experimenting, not bought. Found once, they're yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Copycat** | Sit in front of a cat, and look at it for 5 seconds | It copies you. For a minute it comes with you, and creepers won't |
+| **Jinx** | Two of you with this power copy each other at the same moment | Neither of you can use your keys until one of you hits the other. It needn't be hard. It wears off after 10 seconds anyway |
+| **Monkey See** | Watch a villager at work for 10 seconds, and do it too | They're rather touched. Your next trade's a fifth cheaper |
+| **Conga** | Three or more of you, each keeping up with the one in front | You're all a fifth faster, and nobody in the line gets hungry |
+| **Staring Contest** | Look an enderman in the eye, and don't move for 5 seconds | It blinks first. You get its step, three times |
+| **Town Crier** | Hear a bell, and copy it | You go off like one. The whole village goes indoors, and anything after it shows for 10 seconds |
+| **Yawn** | Somebody gets into bed. Copy that, standing up | It's catching. Tonight only half of you have to go to bed |
+
+## Classes and Supers
+
+See [classes.md](classes.md).
+
+| Class | Super | What it does |
+| --- | --- | --- |
+| Offense | **Everything at Once** | Gold threads lift a foe, and everybody you remember hits it once, each in their own colour (2.5 each, three at least). Then it's all plaited into one rope of light and driven through, for 14. Anybody else within 4 blocks takes 4. While it's up there, half of whatever a friend hits it for goes into the rope, up to 16 |
+| Defense | **Mirror Soul** | For 12 seconds you only feel half of every blow, and the other half, up to 8, goes back at whoever struck it, as the same blow. They hit you with an axe, and they're hit with an axe |
+| Support | **Shared Gift** | A thread to every friend within 14 blocks. They mend, more for each power you remember. Whatever's wrong with them comes off, and for 15 seconds each of them wears a little of one of your powers. If they'd rather have another one, they crouch |
+
+Your Super's always yours, whoever you're being.
+
+## With other powers
+
+- **Anybody at all: in step.** Every power goes with this one.
+- **With Superspeed: Relay.** They run at you and slap your hand, and you've got their run, for 5 seconds. You run back, and slap theirs. It's a bit faster
+  every time, up to four, and whoever's in the way of the last one gets all of it.
+- **With Shapeshifting: Spot the Difference.** They turn into you, and you both stand still. For 10 seconds foes have to guess. They guess wrong, and whichever
+  of you they swung at was ready. Again after 30 seconds.
+- **The combos** ([power-combos.md](power-combos.md)): you count as whoever you're being.
+
+| Stronger | Weaker |
+| --- | --- |
+| In company, the more the better | On your own |
+| Against anything that shoots, throws, or does something odd | Against a lot of zombies |
+| Beside somebody you've played with before | Beside somebody who won't stop |
+| Anything that's just used its best move | Anybody who only fights when you're not looking |
+
+## Gifted villagers
+
+A few villagers (4%, config `giftedVillagerChance`) are born with a quiet power of their own. They never use it, and it claims nothing. Anyone may notice a
+stray mote drift off one now and then. A mimic within 24 blocks sees them glow.
+
+## Awakening
+
+You hunch over, because it's everybody at once, and you can feel all of it. Threads come in from everybody near you. Then they pull straight, and you're thrown
+open, and **for a moment you're standing exactly how the nearest of them is.** It takes the shape of their power, and that power's whole awakening plays, with
+you in it ([power-intros.md](power-intros.md#empathic-mimicry-takes-another-powers-shape)).
+
+## Looks
+
+Two colours of your own, and everything else is theirs. **Gold** is you, watching. **Ivory** is the two of you, in step. **The copied move is always in its own
+colours,** never tinted. Its shapes are one gold thread, and the glimpse.
+
+You start with your head tipped to one side. Your weight shifts just before theirs does. Then you do what they did, exactly, a shade late, or exactly,
+the wrong way round. And when it's the two of you, it's the same foot and the same breath, and you both look a bit surprised.
+
+A take you didn't ask for is quiet: a faint thread, and a soft chime. From Level 10 one you chose blooms in their colour.
+
+## What it leaves behind
+
+What a borrowed move leaves is whatever that power leaves, by that power's rules: what's allowed for whoever owns it is allowed for you, and nothing else is.
+What you copy from a creature (a bang, a fireball, a wall climbed) never breaks a block or lights a fire.
 
 ## Older saves
 
-A mimic's old memory (a plain list of powers) loads as kept sets, still channeling the same power. The old
-Empathize and Recall keys are gone: being near someone, touching them and the memory wheel replace them.
+Whoever you'd kept, you still have, and you start as whoever you were being. Points spent on skills that are gone are yours to spend again. The separate levels
+and trees each copied power used to have are gone: your own Level opens their moves now.
 
-## Previewing
+## Verification
 
-```bash
-./gradlew runClient --init-script tools/mimicry-preview.init.gradle
-```
+`MimicKeysGameTests` covers every key and how it's pressed, `CopyThatSweepGameTests` copies every power's every move, `MimicAroundGameTests` the travel, the
+style, the hidden techniques and the partners, `MimicTreeGameTests` the evolutions, Chorus and the Supers, and `MimicSkillGameTests` the older skills.
+`MimicryGameTests` and `MimicBalanceGameTests` cover the wheel, what you carry and what it costs. It hasn't been playtested against other people yet.
 
-stages gifted villagers, lets an attunement run, touches, switches and opens both wheels, photographs each of your own
-skills from the side and in first person, and saves screenshots in `build/mimicry-preview/screenshots/`. The gameplay
-checks are in `src/gametest/java/com/jayptucker/heroesevolved/mimicry/` (`MimicryGameTests`, `MimicSkillGameTests`,
-`PowerCompatibilityGameTests`).
-
+Admins: `/heroesevolved mimic status|release [targets]` reports who somebody's being and what they've just seen, or makes them only themselves again, and
+`/heroesevolved mimic gift <power>` gives the nearest villager a power. The admin console's **Events** page has a row for it, and the
+**Players** page has whoever they've met.

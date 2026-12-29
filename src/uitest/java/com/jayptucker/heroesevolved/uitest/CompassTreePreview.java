@@ -72,6 +72,8 @@ public final class CompassTreePreview {
             {"matter_assembly", 20, 2, 28, "felled_span", 38, 49}, {"matter_assembly", 20, 4, 28, "cradle", 0, 0},
             {"telekinesis", 1, 3, 0, "flick", 0, 0}, {"telekinesis", 10, 3, 9, "0_1", 45, 60}, {"telekinesis", 14, 3, 14, "round_of_applause", 30, 35}, {"telekinesis", 20, 3, 28, "skyfall", 0, 0},
             {"telekinesis", 20, 2, 28, "hands_up", 38, 49}, {"telekinesis", 20, 4, 28, "weightless", 0, 0},
+            {"empathic_mimicry", 1, 3, 0, "0_1", 0, 0}, {"empathic_mimicry", 10, 3, 9, "chorus", 45, 60}, {"empathic_mimicry", 14, 3, 14, "simon_says", 30, 35}, {"empathic_mimicry", 20, 3, 28, "dance_partner", 0, 0},
+            {"empathic_mimicry", 20, 2, 28, "i_remember_you", 38, 49}, {"empathic_mimicry", 20, 4, 28, "all_of_us", 0, 0},
             {"sonic_resonance", 1, 3, 0, "0_0", 0, 0}, {"sonic_resonance", 10, 3, 9, "echo_map", 45, 60}, {"sonic_resonance", 14, 3, 14, "sing_along", 30, 35}, {"sonic_resonance", 20, 3, 28, "standing_wave", 0, 0},
             {"sonic_resonance", 20, 2, 28, "bell_jar", 38, 49}, {"sonic_resonance", 20, 4, 28, "cartographer", 0, 0},
             {"invisibility", 1, 3, 0, "0_0", 0, 0}, {"invisibility", 10, 3, 9, "blindfold", 45, 60}, {"invisibility", 14, 3, 14, "squeeze", 30, 35}, {"invisibility", 20, 3, 28, "on_edge", 0, 0},
@@ -111,7 +113,7 @@ public final class CompassTreePreview {
         if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
         // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken, Geokinesis's stones are down, Cryokinesis's ice is broken, Superspeed is off round the lanes and Telepathy has everybody's thoughts.
-        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing") || s[0].equals("cryokinesis") || s[0].equals("superspeed") || s[0].equals("telepathy") || s[0].equals("matter_assembly") || s[0].equals("telekinesis")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
+        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing") || s[0].equals("cryokinesis") || s[0].equals("superspeed") || s[0].equals("telepathy") || s[0].equals("matter_assembly") || s[0].equals("telekinesis") || s[0].equals("empathic_mimicry")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
         if (step == FRAMES - 2)
             Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
     }

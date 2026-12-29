@@ -222,16 +222,24 @@ act("cryo_blizzard", "cryokinesis", 4, "ultimate", "Whiteout: snow 10 across tha
 # --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through,
 # times the copy tax. December 2026: with the tree's old blanket nodes a full Echo build paid about 0.6 of what the
 # power's owner pays, hit harder and, overcharged, recovered in about half the time. Now an Echo costs COPY_ENERGY times
-# the owner's price (Peter's Burden, or Kindred Echo near whoever it came from, lifts the tax, so never less than the
-# owner pays) and waits COPY_COOLDOWN times the owner's cooldown (an overcharged Echo with Twin Echo waits the owner's).
+# the owner's price (Peter's Burden, Kindred Echo near whoever it came from, or being in step, lifts the tax, so never less than the
+# owner pays) and waits COPY_COOLDOWN times the owner's cooldown (an overcharged one waits the owner's).
 COPY_ENERGY, COPY_COOLDOWN = 1.2, 1.5
 # Switching sets on the memory wheel (or a tap of B): a little stamina, half with Light Heart. Not a move, so it never
 # pauses recovery (MimicryService.choose drains it).
 MIMIC_SWITCH = 5
 ECHO_NOTE = (f"the copied move's own cost x{COPY_ENERGY:g} (x1 with Peter's Burden, or within reach of whoever it came "
-             f"from with Kindred Echo), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged with Twin Echo)")
+             f"from with Kindred Echo, or in step with whoever's doing it), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged)")
 for i in range(1, 6):
     act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", ECHO_NOTE, passthrough=True)
+# As themselves (docs/empathic-mimicry.md): five of their own, new in December 2026. Copy That is a passthrough as well: whatever it was somebody else
+# did, at the same tax, and the copied move waits by itself (mimicry/Copies). A creature's trick has its own small price (mimicry/Seen).
+act("mimicry_copy_that", "empathic_mimicry", 1, "basic", "Copy That: the last move they saw, at a copied move's own cost and wait; half that within a second with While It's Fresh; a push for 8 with nothing to copy",
+    passthrough=True)
+act("mimicry_feel", "empathic_mimicry", 1, "quick", "Feel: a thread, and their power with it; held, half a second's warning of everybody within 16 (3 a second)", util=8, cd=2, drain=3)
+act("mimicry_in_step", "empathic_mimicry", 2, "quick", "In Step: the next thing a friend does, they do too, at no extra (held, 2 a second, up to five); or a landing for two, 4+1.2*tier and half as much again together", dmg=6, util=2, cd=5, drain=2)
+act("mimicry_likewise", "empathic_mimicry", 3, "skill", "Likewise: the last guard they saw, for 2.5 s; held, it stays up (4 a second); or the last blow back, 10 at most", util=22, cd=8, drain=4)
+act("mimicry_all_together", "empathic_mimicry", 4, "heavy", "All Together: one from everybody they carry, 8+3*tier in all with three of them or more, one after another or all at once", dmg=20, util=2, cd=15)
 # --- Induced Radioactivity
 # Made again on the new powers' kit in December 2026 (docs/induced-radioactivity.md): the Core builds by itself, and every move lets some of it out
 # in a different shape. What one is worth is 3, and one more for every 15 Core in them (4 + Level/2 more at most). They cost Core, never stamina.
@@ -361,7 +369,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy", "matter_assembly", "telekinesis"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy", "matter_assembly", "telekinesis", "empathic_mimicry"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -484,8 +492,8 @@ reviewed("invisibility_bastion", "invisibility/Bastion#burst", "(3+tier) times 1
          note="Six seconds of reflected shots and halved damage for friends under it is the utility; foes are shoved out, which finds a little of it. Representative burst: about half found.")
 reviewed("phasing_mountain_armor", "phasing/MountainArmor#blast", "5+tier within 5 when the plates blast off", 0, 9, n=3, util=16,
          note="Eight seconds of +10 armor, +4 toughness and no knockback is the utility; the punch bonus is conditional on landing blows.")
-reviewed("empathic_mimicry_chorus", "mimicry/Chorus#sing", "five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least)", 0, 29, n=2, factor=.7,
-         note="Each bolt picks the nearest foe in sight at that moment, so the total spreads; voices add small riders.")
+reviewed("empathic_mimicry_chorus", "mimicry/Chorus#sing", "five of them at 2+tier/2 on the nearest foe, then 2+tier/4 from each (3 at least)", 0, 29, n=2, factor=.7,
+         note="Each picks the nearest foe in sight at that moment, so the total spreads; each adds a small rider. A friend's move ends it early, and is done by the whole ring as one copied move.")
 reviewed("matter_assembly_ballista", "assembly/Ballista#tick", "six bolts of 2+tier/2, one a second, at the nearest foe within 18", 0, 24, n=1,
          note="Also spends 6 Matter, all returned when it folds.")
 reviewed("hydrokinesis_leviathan", "hydro/Leviathan#bite", "three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was", 0, 18, n=2, ctrl=1, factor=.9)
@@ -608,9 +616,11 @@ reviewed("phasing_epicenter", "phasing/Epicenter#heave", "6+tier to everyone sta
 reviewed("phasing_earthquake", "phasing/GeoNodes#earthquake", "six waves of 2.5 within 16, one a second; every hole a block wider each time, then all shut", 0, 7.5, n=4, ctrl=1,
          note="A foe is off the ground for half of each second, so most take three of the six.")
 utility_reviews("phasing/GeoNodes", [("phasing_swallow", "Swallow takes the next shot and gives it back out of a hole"), ("phasing_foxhole", "Foxhole hides a friend for 4 s and mends 6")])
-reviewed("empathic_mimicry_0_1", "mimicry/MimicSkills#borrowedStrike", "6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider", 8, util=2)
-utility_reviews("mimicry/MimicSkills", [("empathic_mimicry_sense_powers", "detects powers"), ("empathic_mimicry_1_1", "Empathic Surge: Strength for friends within 8"),
-    ("empathic_mimicry_overcharge", "strengthens a copied move, which still pays its own stamina"), ("empathic_mimicry_2_1", "Calm lifts harmful effects within 6"), ("empathic_mimicry_absorb_pain", "takes an ally's pain")])
+reviewed("empathic_mimicry_0_1", "mimicry/MimicSkills#strike", "6+tier to one foe up to 40 blocks off, plus the touch of the last power they saw (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider", 8, util=2)
+utility_reviews("mimicry/MimicSkills", [("empathic_mimicry_sense_powers", "everybody with a power within 48 shows for 8 s, to them alone"), ("empathic_mimicry_1_1", "Empathic Surge: friends within 8 are in step with them for the next move; pets hit harder"),
+    ("empathic_mimicry_overcharge", "the next borrowed move at its owner's strength and wait, and it still pays its own stamina"), ("empathic_mimicry_2_1", "Calm lifts harmful effects within 9"), ("empathic_mimicry_absorb_pain", "takes a friend's pain, and mends 8"),
+    ("empathic_mimicry_simon_says", "Simon Says: one foe has to copy them for 3 s; a player 1 s and never over an edge; no boss"), ("empathic_mimicry_i_remember_you", "I Remember You: once a day, somebody they learned from once, for 30 s"),
+    ("empathic_mimicry_pass_it_along", "Pass It Along: one friend's power into another friend for 15 s")])
 reviewed("matter_assembly_scattershot", "assembly/AssemblySkills#scatter; Shards", "five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability", 6, n=3, factor=.75,
          note="A shard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup.")
 utility_reviews("assembly/MatterAssemblyService", [("matter_assembly_faultline", "Kaleidoscope: a mirror ring that holds a foe; its damage is the blades thrown in, each paid separately (a caught one rattles three bounces)"),
@@ -777,7 +787,7 @@ for action, held, splash, ctrl, formula in [
     ("flight_tempest_drill", 21, 6, 6.5, "2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
     ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; 6 within 5 (ForceUltimates.CrushBox)"),
-    ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),
+    ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the rope; 4 within 4; and half of what friends hit it for meanwhile, 16 at most, which was theirs (MimicUltimates.EverythingAtOnce)"),
     ("phasing_phase_eruption", 28, 6, 5.5, "8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4 (DensityUltimates.EarthsEmbrace)"),
     ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5 (PyroUltimates.RisingSun)"),
     ("radiation_ground_zero", 21, 8, 5.5, "five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8 (RadiationUltimates.PointOfNoReturn)"),
@@ -846,8 +856,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("hydro_healing_spring", "Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes"),
     ("invisibility_refraction_cloak", "Mirror Skin: shots turned back at the shooter, blows under half, strikers thrown back; broken once three panes' worth of it has been found; hidden for 5 s after"),
     ("invisibility_prism_haze", "Vanishing Act: friends hidden, unhurt until their bubble is found and then 10 points of it, foes dazzled"),
-    ("empathic_mimicry_empathic_ward", "Mirror Soul: blows halved, the other half (up to 8) sent back at the striker (conditional)"),
-    ("empathic_mimicry_kindred_light", "Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s"),
+    ("empathic_mimicry_empathic_ward", "Mirror Soul: blows halved, the other half (up to 8) sent back at the striker as the same blow (conditional)"),
+    ("empathic_mimicry_kindred_light", "Shared Gift: heals and cleanses friends, and each wears a little of a remembered power for 15 s, whichever they like"),
     ("phasing_dense_bulwark", "Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional)"),
     ("phasing_phase_field", "Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm"),
     ("pyrokinesis_ember_shroud", "Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers put out and thrown; all of them opened as it ends (conditional)"),
@@ -884,7 +894,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "shade":"shade/ShadowboxingStyle",
                "overgrowth":"overgrowth/WillowStyle",
                "entropy":"entropy/OpenHandStyle",
-               "duplication":"duplication/TagStyle",
+               "duplication":"duplication/TagStyle", "empathic_mimicry":"mimicry/SameAsYou",
                "mirage":"mirage/MisdirectionStyle",
                "time_manipulation":"time/TimeCombat", "flight":"flight/TalonStyle", "radiation":"radiation/HotHandsStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
@@ -1031,6 +1041,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Telekinesis's, new with its rework. A slap turns it round; what's in a full hand does the slapping, for up to 2 more. The counter waits 1.5 s first.
     ("telekinesis", .82, 1.5, 1, 1.3, 2, 1.5, ("a slap from the left, or from the right, .7+.12*tier", "one finger on the forehead 1.3+.2*tier; it's on its back",
         "a hand along the ground 1.1+.2*tier, and there go their feet", "Arm's Length: it swings for a second and a half, and it can't reach, and then the flick")),
+    # Empathic Mimicry's own, new with its rework, for when they're themselves. The first two are drawn as whatever punch was thrown at them last.
+    ("empathic_mimicry", .93, 1.72, 1, 1.28, 1, 2.2, ("their last punch, or a plain one, .8+.13*tier; then the same one the other way round", "their own: a palm flat on the chest 1.5+.22*tier, shoved",
+        "a foot where its own was going 1.1+.18*tier; it stops for .8 s", "After You: the swing that was coming, back, .9+.35 of what it hits for+.25*tier, and 3+tier at most")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1043,6 +1056,7 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     reviewed(f"style_{power}_dodge", source, "0: moves only", cost=8)
     reviewed(f"style_{power}_back_dodge", source, "0: moves only", cost=11)
     reviewed(f"style_{power}_counter", source, words[3], 0, counter, blocks=5, cost=8, note="Earned by a blow slipped; its price is the dodge's.")
+DAMAGE_AUDIT["style_empathic_mimicry_low"].update(util=0, ctrl=.8)  # what it buys is the stop
 DAMAGE_AUDIT["style_telepathy_counter"]["ctrl"] = .3  # its reward is the second it stands there, and the thought
 
 
@@ -1157,7 +1171,7 @@ def core_table(dump):
     rows.append(dict(power="aurora", action="combo_true_blue", energy=TRUE_BLUE[0], base_energy=20, cooldown=TRUE_BLUE[1],
                      base_cooldown=1200, role="combo", note="with sunborn"))
     rows.append(dict(power="empathic_mimicry", action="mimicry_switch", energy=MIMIC_SWITCH, base_energy=MIMIC_SWITCH,
-                     role="switch", note="switching sets on the memory wheel; half with Light Heart; never pauses recovery"))
+                     role="switch", note="being somebody else, on the memory wheel; being themselves is free; half with Light Heart; never pauses recovery"))
     return rows
 
 
@@ -1183,7 +1197,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly", "telekinesis")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly", "telekinesis", "empathic_mimicry")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1312,7 +1326,6 @@ USES = {
     "flight_0_2": ["~flight_0_1"],
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telepathy_1_2": ["~telepathy_1_1"],
-    "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
     "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
@@ -1327,21 +1340,18 @@ USES = {
 # Words that name a move without its name, by power. Gates are things a kit has from a Power Level without a key.
 ALIASES = {
     "telepathy": {"possessed": "telepathy_puppet"},
-    "empathic_mimicry": {"Switching sets": "gate:second_set"},
     "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
 }
 # (Power Level, where the code says so). The fighting-style finisher, low strike and back-dodge special open at tier 2
-# (ComboStyle.FINISHER_LEVEL and each style's KICK/CLAP/DAGGER_LEVEL); an empath keeps a second set at Level 6.
+# (ComboStyle.FINISHER_LEVEL and each style's KICK/CLAP/DAGGER_LEVEL).
 GATES = {"gate:style_finisher": (3, "ComboStyle.FINISHER_LEVEL (tier 2)"),
-         "gate:style_dodge": (1, "FightingStyles: dodges from the start"),
-         "gate:second_set": (6, "MimicryService.KEEP_LEVEL")}
+         "gate:style_dodge": (1, "FightingStyles: dodges from the start")}
 SUPER_LEVEL = 15  # SuperMeter.UNLOCK
 # Every node that opens later than its row because of what it needs, and the Level it opens at. unlock_order() works
 # this out and fails if it differs, so a description that starts naming a later move can't move a node unnoticed:
 # change the node, or add it here, with the move it waits for (nodes under a raised one follow it). The generated
 # doc lists them.
 OPENS_LATE = {
-    "empathic_mimicry_2_0": (3, "Calm (3)"),
 }
 
 
@@ -1655,7 +1665,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
             w(f"| {key} | `{r['action']}` | {level} | {stamina} | {cd} | {was} | {r['note']} |")
         w("")
         if power == "empathic_mimicry":
-            w(f"Switching sets on the memory wheel (or a tap of B) costs {MIMIC_SWITCH} stamina ({MIMIC_SWITCH / 2:g} with "
+            w(f"Being somebody else (on the memory wheel, or a tap of B) costs {MIMIC_SWITCH} stamina ({MIMIC_SWITCH / 2:g} with "
               "Light Heart), `mimicry_switch`; it never pauses recovery.")
             w("")
     w("## Fighting styles")

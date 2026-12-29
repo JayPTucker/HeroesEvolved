@@ -136,7 +136,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Skill | Power | Opens at | Waits for |
 | --- | --- | --- | --- |
-| Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 
 ## Damage that changed
 
@@ -156,7 +155,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **superspeed_lightning_round**: 4+tier to each of up to 6 foes, one every 3 ticks. Weighted damage at unlock: 0 -> 8; budget 10.5 from 52 stamina. Code: `speed/LightningRound#strike`.
 - **invisibility_bastion**: (3+tier) times 1 to 2.2, by how much of it nobody found, to every foe within 9 when the dome bursts. Weighted damage at unlock: 0 -> 10.5; budget 9.06 from 52 stamina. Code: `invisibility/Bastion#burst`.
 - **phasing_mountain_armor**: 5+tier within 5 when the plates blast off. Weighted damage at unlock: 0 -> 9; budget 10 from 52 stamina. Code: `phasing/MountainArmor#blast`.
-- **empathic_mimicry_chorus**: five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least). Weighted damage at unlock: 0 -> 20.3; budget 18.6 from 52 stamina. Code: `mimicry/Chorus#sing`.
+- **empathic_mimicry_chorus**: five of them at 2+tier/2 on the nearest foe, then 2+tier/4 from each (3 at least). Weighted damage at unlock: 0 -> 20.3; budget 18.6 from 52 stamina. Code: `mimicry/Chorus#sing`.
 - **matter_assembly_ballista**: six bolts of 2+tier/2, one a second, at the nearest foe within 18. Weighted damage at unlock: 0 -> 24; budget 26 from 52 stamina. Code: `assembly/Ballista#tick`.
 - **hydrokinesis_leviathan**: three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was. Weighted damage at unlock: 0 -> 16.2; budget 17.1 from 52 stamina. Code: `hydro/Leviathan#bite`.
 - **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
@@ -247,7 +246,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **flight_tempest_drill**: 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. Weighted damage at unlock: 0 -> 27.9; budget 34.2 from 88 stamina. Code: `combat/Ultimates; FlightUltimates.Stratosphere`.
 - **hydro_tsunami**: six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. Weighted damage at unlock: 0 -> 34.7; budget 35.8 from 88 stamina. Code: `combat/Ultimates; HydroUltimates.RiptideBarrel`.
 - **invisibility_shadow_strike**: four slams of 2.5, 12 as the box bursts; 6 within 5. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ForceUltimates.CrushBox`.
-- **empathic_mimicry_prismatic_overflow**: one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. Weighted damage at unlock: 0 -> 26.9; budget 35.8 from 88 stamina. Code: `combat/Ultimates; MimicUltimates.EverythingAtOnce`.
+- **empathic_mimicry_prismatic_overflow**: one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the rope; 4 within 4; and half of what friends hit it for meanwhile, 16 at most, which was theirs. Weighted damage at unlock: 0 -> 26.9; budget 35.8 from 88 stamina. Code: `combat/Ultimates; MimicUltimates.EverythingAtOnce`.
 - **phasing_phase_eruption**: 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. Weighted damage at unlock: 0 -> 35.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; DensityUltimates.EarthsEmbrace`.
 - **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
 - **radiation_ground_zero**: five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. Weighted damage at unlock: 0 -> 29.5; budget 35.8 from 88 stamina. Code: `combat/Ultimates; RadiationUltimates.PointOfNoReturn`.
@@ -401,6 +400,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_telekinesis_flourish**: one finger on the forehead 1.3+.2*tier; it's on its back. Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `telekinesis/PocketStyle`.
 - **style_telekinesis_low**: a hand along the ground 1.1+.2*tier, and there go their feet. Weighted damage at unlock: 0 -> 1.3; budget 1.79 from 5 stamina. Code: `telekinesis/PocketStyle`.
 - **style_telekinesis_counter**: Arm's Length: it swings for a second and a half, and it can't reach, and then the flick. Weighted damage at unlock: 0 -> 1.5; budget 2.12 from 8 stamina. Code: `telekinesis/PocketStyle`.
+- **style_empathic_mimicry_lead**: their last punch, or a plain one, .8+.13*tier; then the same one the other way round. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `mimicry/SameAsYou`.
+- **style_empathic_mimicry_rear**: their last punch, or a plain one, .8+.13*tier; then the same one the other way round. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `mimicry/SameAsYou`.
+- **style_empathic_mimicry_flourish**: their own: a palm flat on the chest 1.5+.22*tier, shoved. Weighted damage at unlock: 0 -> 1.72; budget 2 from 5 stamina. Code: `mimicry/SameAsYou`.
+- **style_empathic_mimicry_low**: a foot where its own was going 1.1+.18*tier; it stops for .8 s. Weighted damage at unlock: 0 -> 1.28; budget 1.3 from 5 stamina. Code: `mimicry/SameAsYou`.
+- **style_empathic_mimicry_counter**: After You: the swing that was coming, back, .9+.35 of what it hits for+.25*tier, and 3+tier at most. Weighted damage at unlock: 0 -> 2.2; budget 2.12 from 8 stamina. Code: `mimicry/SameAsYou`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -543,13 +547,18 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `mimicry_echo_1` | 1 | copied x1.2 | copied x1.5 | 0 / 1s, Level 1 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
-| 2 | `mimicry_echo_2` | 3 | copied x1.2 | copied x1.5 | 0 / 1s, Level 3 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
-| 3 | `mimicry_echo_3` | 6 | copied x1.2 | copied x1.5 | 0 / 1s, Level 6 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
-| 4 | `mimicry_echo_4` | 10 | copied x1.2 | copied x1.5 | 0 / 1s, Level 10 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
-| 5 | `mimicry_echo_5` | 15 | copied x1.2 | copied x1.5 | 0 / 1s, Level 15 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+| 1 | `mimicry_echo_1` | 1 | copied x1.2 | copied x1.5 | 0 / 1s, Level 1 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged) |
+| 2 | `mimicry_echo_2` | 3 | copied x1.2 | copied x1.5 | 0 / 1s, Level 3 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged) |
+| 3 | `mimicry_echo_3` | 6 | copied x1.2 | copied x1.5 | 0 / 1s, Level 6 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged) |
+| 4 | `mimicry_echo_4` | 10 | copied x1.2 | copied x1.5 | 0 / 1s, Level 10 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged) |
+| 5 | `mimicry_echo_5` | 15 | copied x1.2 | copied x1.5 | 0 / 1s, Level 15 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged) |
+| 1 | `mimicry_copy_that` | 1 | copied x1.2 | copied x1.5 |  | Copy That: the last move they saw, at a copied move's own cost and wait; half that within a second with While It's Fresh; a push for 8 with nothing to copy |
+| 2 | `mimicry_feel` | 1 | 10 + 3/s | 2s |  | Feel: a thread, and their power with it; held, half a second's warning of everybody within 16 (3 a second) |
+| 3 | `mimicry_in_step` | 3 | 14 + 2/s | 5s |  | In Step: the next thing a friend does, they do too, at no extra (held, 2 a second, up to five); or a landing for two, 4+1.2*tier and half as much again together |
+| 4 | `mimicry_likewise` | 6 | 22 + 4/s | 8s |  | Likewise: the last guard they saw, for 2.5 s; held, it stays up (4 a second); or the last blow back, 10 at most |
+| 5 | `mimicry_all_together` | 10 | 55 | 15s |  | All Together: one from everybody they carry, 8+3*tier in all with three of them or more, one after another or all at once |
 
-Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Light Heart), `mimicry_switch`; it never pauses recovery.
+Being somebody else (on the memory wheel, or a tap of B) costs 5 stamina (2.5 with Light Heart), `mimicry_switch`; it never pauses recovery.
 
 ### Radiation
 
@@ -894,12 +903,15 @@ power's Offense Super deals less than its Signature or any of its skills.
 | phasing | Stone Fortress | super:defense | free | a full Super meter |
 | phasing | Mountain Hall | super:support | free | a full Super meter |
 | empathic_mimicry | Borrowed Strike | skill | 21 (was 22) | 5s |
-| empathic_mimicry | Sense Powers | skill | 18 (was 16) | 14.5s (was 20s) |
-| empathic_mimicry | Empathic Surge | skill | 24 (was 26) | 15s |
-| empathic_mimicry | Overcharge | skill | 17 (was 14) | 10s |
 | empathic_mimicry | Chorus | skill | 52 | 35s |
+| empathic_mimicry | Simon Says | skill | 28 (was 30) | 22.5s (was 25s) |
+| empathic_mimicry | Overcharge | skill | 17 (was 14) | 10s |
+| empathic_mimicry | Sense Powers | skill | 18 (was 16) | 14.5s (was 20s) |
+| empathic_mimicry | I Remember You | skill | 24 | 19.25s (was 30s) |
 | empathic_mimicry | Calm | skill | 19 (was 18) | 12s |
+| empathic_mimicry | Empathic Surge | skill | 25 (was 26) | 15s |
 | empathic_mimicry | Absorb Pain | skill | 21 (was 20) | 12s |
+| empathic_mimicry | Pass It Along | skill | 30 (was 32) | 24s (was 25s) |
 | empathic_mimicry | Everything at Once | super:offense | free | a full Super meter |
 | empathic_mimicry | Mirror Soul | super:defense | free | a full Super meter |
 | empathic_mimicry | Shared Gift | super:support | free | a full Super meter |
@@ -1060,7 +1072,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 317 tree actives, signatures and Ultimates, and 189 fighting-style moves across all 20 powers.
+Checked 320 tree actives, signatures and Ultimates, and 196 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1099,7 +1111,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_lightning_round` | 4 | 52 | 4 | 0 | 6 / 0 blocks | 8 / 10.5 | changed | 4+tier to each of up to 6 foes, one every 3 ticks. Untouchable for the second it lasts, and back where it began. (`speed/LightningRound#strike`) |
 | `invisibility_bastion` | 4 | 52 | 3 | 1 | 14 / 0 blocks | 10.5 / 9.06 | changed | (3+tier) times 1 to 2.2, by how much of it nobody found, to every foe within 9 when the dome bursts. Six seconds of reflected shots and halved damage for friends under it is the utility; foes are shoved out, which finds a little of it. Representative burst: about half found. (`invisibility/Bastion#burst`) |
 | `phasing_mountain_armor` | 4 | 52 | 3 | 0 | 16 / 0 blocks | 9 / 10 | changed | 5+tier within 5 when the plates blast off. Eight seconds of +10 armor, +4 toughness and no knockback is the utility; the punch bonus is conditional on landing blows. (`phasing/MountainArmor#blast`) |
-| `empathic_mimicry_chorus` | 4 | 52 | 2 | 0 | 0 / 0 blocks | 20.3 / 18.6 | changed | five bolts of 2+tier/2 at the nearest foe, then one 2+tier/4 bolt per voice (3 at least). Each bolt picks the nearest foe in sight at that moment, so the total spreads; voices add small riders. (`mimicry/Chorus#sing`) |
+| `empathic_mimicry_chorus` | 4 | 52 | 2 | 0 | 0 / 0 blocks | 20.3 / 18.6 | changed | five of them at 2+tier/2 on the nearest foe, then 2+tier/4 from each (3 at least). Each picks the nearest foe in sight at that moment, so the total spreads; each adds a small rider. A friend's move ends it early, and is done by the whole ring as one copied move. (`mimicry/Chorus#sing`) |
 | `matter_assembly_ballista` | 4 | 52 | 1 | 0 | 0 / 0 blocks | 24 / 26 | changed | six bolts of 2+tier/2, one a second, at the nearest foe within 18. Also spends 6 Matter, all returned when it folds. (`assembly/Ballista#tick`) |
 | `hydrokinesis_leviathan` | 4 | 52 | 2 | 1 | 0 / 0 blocks | 16.2 / 17.1 | changed | three telegraphed bites of 5 at the nearest foe within 10 of wherever the water was (`hydro/Leviathan#bite`) |
 | `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; each stops 3 s with its motion in it. Returns 4 stamina per foe drained (capped 24); what each finishes when it is broken is the foe's own strength. (`cryo/AbsoluteZero#release`) |
@@ -1190,12 +1202,15 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `phasing_earthquake` | 5 | 32 | 4 | 1 | 0 / 0 blocks | 7.5 / 5.77 | changed | six waves of 2.5 within 16, one a second; every hole a block wider each time, then all shut. A foe is off the ground for half of each second, so most take three of the six. (`phasing/GeoNodes#earthquake`) |
 | `phasing_swallow` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Swallow takes the next shot and gives it back out of a hole (`phasing/GeoNodes`) |
 | `phasing_foxhole` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Foxhole hides a friend for 4 s and mends 6 (`phasing/GeoNodes`) |
-| `empathic_mimicry_0_1` | 2 | 21 | 1 | 0 | 2 / 0 blocks | 8 / 9.5 | within 30% | 6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider (`mimicry/MimicSkills#borrowedStrike`) |
-| `empathic_mimicry_sense_powers` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: detects powers (`mimicry/MimicSkills`) |
-| `empathic_mimicry_1_1` | 2 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empathic Surge: Strength for friends within 8 (`mimicry/MimicSkills`) |
-| `empathic_mimicry_overcharge` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: strengthens a copied move, which still pays its own stamina (`mimicry/MimicSkills`) |
-| `empathic_mimicry_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Calm lifts harmful effects within 6 (`mimicry/MimicSkills`) |
-| `empathic_mimicry_absorb_pain` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: takes an ally's pain (`mimicry/MimicSkills`) |
+| `empathic_mimicry_0_1` | 1 | 21 | 1 | 0 | 2 / 0 blocks | 8 / 9.5 | within 30% | 6+tier to one foe up to 40 blocks off, plus the touch of the last power they saw (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider (`mimicry/MimicSkills#strike`) |
+| `empathic_mimicry_sense_powers` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: everybody with a power within 48 shows for 8 s, to them alone (`mimicry/MimicSkills`) |
+| `empathic_mimicry_1_1` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empathic Surge: friends within 8 are in step with them for the next move; pets hit harder (`mimicry/MimicSkills`) |
+| `empathic_mimicry_overcharge` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: the next borrowed move at its owner's strength and wait, and it still pays its own stamina (`mimicry/MimicSkills`) |
+| `empathic_mimicry_2_1` | 1 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Calm lifts harmful effects within 9 (`mimicry/MimicSkills`) |
+| `empathic_mimicry_absorb_pain` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: takes a friend's pain, and mends 8 (`mimicry/MimicSkills`) |
+| `empathic_mimicry_simon_says` | 4 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Simon Says: one foe has to copy them for 3 s; a player 1 s and never over an edge; no boss (`mimicry/MimicSkills`) |
+| `empathic_mimicry_i_remember_you` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: I Remember You: once a day, somebody they learned from once, for 30 s (`mimicry/MimicSkills`) |
+| `empathic_mimicry_pass_it_along` | 4 | 30 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pass It Along: one friend's power into another friend for 15 s (`mimicry/MimicSkills`) |
 | `matter_assembly_scattershot` | 1 | 21 | 3 | 0 | 0 / 0 blocks | 4.5 / 5.83 | within 30% | five projectiles of 5+.5*tier; simultaneous equal hits respect invulnerability. A shard does NOT reset invulnerability: ordinary close overlap deals 6, not 30, to one body. Five rays can hit different bodies. Ricochet and airborne bonuses are conditional rewards for setup. (`assembly/AssemblySkills#scatter; Shards`) |
 | `matter_assembly_faultline` | 4 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Kaleidoscope: a mirror ring that holds a foe; its damage is the blades thrown in, each paid separately (a caught one rattles three bounces) (`assembly/MatterAssemblyService`) |
 | `matter_assembly_threshold` | 4 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: a door only their own side can use (`assembly/MatterAssemblyService`) |
@@ -1312,7 +1327,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `flight_tempest_drill` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
 | `hydro_tsunami` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
 | `invisibility_shadow_strike` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
-| `empathic_mimicry_prismatic_overflow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
+| `empathic_mimicry_prismatic_overflow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the rope; 4 within 4; and half of what friends hit it for meanwhile, 16 at most, which was theirs. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
 | `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 35.6 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 7 from the boulder, then a hole that shuts on it (4 + Level/2, 11.5 at 15); 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
 | `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
 | `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
@@ -1366,8 +1381,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `hydro_healing_spring` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes (`combat/Ultimates (Defense and Support)`) |
 | `invisibility_refraction_cloak` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Skin: shots turned back at the shooter, blows under half, strikers thrown back; broken once three panes' worth of it has been found; hidden for 5 s after (`combat/Ultimates (Defense and Support)`) |
 | `invisibility_prism_haze` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vanishing Act: friends hidden, unhurt until their bubble is found and then 10 points of it, foes dazzled (`combat/Ultimates (Defense and Support)`) |
-| `empathic_mimicry_empathic_ward` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Soul: blows halved, the other half (up to 8) sent back at the striker (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `empathic_mimicry_kindred_light` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s (`combat/Ultimates (Defense and Support)`) |
+| `empathic_mimicry_empathic_ward` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Soul: blows halved, the other half (up to 8) sent back at the striker as the same blow (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `empathic_mimicry_kindred_light` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends, and each wears a little of a remembered power for 15 s, whichever they like (`combat/Ultimates (Defense and Support)`) |
 | `phasing_dense_bulwark` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `phasing_phase_field` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm (`combat/Ultimates (Defense and Support)`) |
 | `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers put out and thrown; all of them opened as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1574,6 +1589,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_telekinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telekinesis/PocketStyle`) |
 | `style_telekinesis_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telekinesis/PocketStyle`) |
 | `style_telekinesis_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.5 / 2.12 | changed | Arm's Length: it swings for a second and a half, and it can't reach, and then the flick. Earned by a blow slipped; its price is the dodge's. (`telekinesis/PocketStyle`) |
+| `style_empathic_mimicry_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | their last punch, or a plain one, .8+.13*tier; then the same one the other way round (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | their last punch, or a plain one, .8+.13*tier; then the same one the other way round (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.72 / 2 | changed | their own: a palm flat on the chest 1.5+.22*tier, shoved (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_low` | 2 | 5 | 1 | 0.8 | 0 / 0 blocks | 1.28 / 1.3 | changed | a foot where its own was going 1.1+.18*tier; it stops for .8 s (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`mimicry/SameAsYou`) |
+| `style_empathic_mimicry_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.2 / 2.12 | changed | After You: the swing that was coming, back, .9+.35 of what it hits for+.25*tier, and 3+tier at most. Earned by a blow slipped; its price is the dodge's. (`mimicry/SameAsYou`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

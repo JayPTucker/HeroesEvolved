@@ -267,8 +267,8 @@ public final class SignatureSetGameTests {
         Mob target = foe(h, foes, p.position().add(0, 0, 6));
         h.assertTrue(Chorus.voicesOf(p).size() >= 3, "At least three voices sing");
         h.assertTrue(cast(p), "It casts");
-        at(h, Chorus.FIRE + 1, p, foes, false, () -> h.assertTrue(Chorus.fired(p) == 1 && target.getHealth() < 100, "A voice leaps at the foe"));
-        at(h, Chorus.FIRE + 3, p, foes, true, () -> {
+        at(h, Chorus.FIRE + 1 + com.jayptucker.heroesevolved.mimicry.MimicGeometry.ALL_GETS_THERE, p, foes, false, () -> h.assertTrue(Chorus.fired(p) == 1 && target.getHealth() < 100, "A voice leaps at the foe, and gets there"));
+        at(h, Chorus.FIRE + 3 + com.jayptucker.heroesevolved.mimicry.MimicGeometry.ALL_GETS_THERE, p, foes, true, () -> {
             int before = Chorus.fired(p);
             h.assertTrue(cast(p), "A second press makes them all speak");
             h.assertTrue(Chorus.fired(p) == -1 && before == 1, "And ends it");

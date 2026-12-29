@@ -121,8 +121,8 @@ someone else's combo.
 
 ## Borrowed powers
 
-An empath counts as the power they are channelling now: an empath channelling
-fire can play Comet with a telekinetic.
+An empath counts as whoever they're being now: one who's being somebody with fire can play Comet
+with a telekinetic. Being yourself, you've two of your own ([empathic-mimicry.md](empathic-mimicry.md#with-other-powers)).
 
 ## Settings
 

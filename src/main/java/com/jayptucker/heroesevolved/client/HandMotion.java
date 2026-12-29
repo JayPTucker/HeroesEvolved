@@ -109,10 +109,13 @@ public final class HandMotion {
             if (arm == HumanoidArm.RIGHT) right = hand; else left = hand;
         }
         PoseStack own = new PoseStack();
-        FirstPersonArmGeometry.pose(own, arm, frame.pose(), clock, frame.age());
+        // The other way round: this hand does what the other one would, seen in a mirror.
+        boolean mirrored = ClientArmPoseState.mirrored(player.getId());
+        FirstPersonArmGeometry.pose(own, mirrored ? arm.getOpposite() : arm, frame.pose(), clock, frame.age());
         Matrix4f pose = own.last().pose();
         Vector3f at = pose.getTranslation(new Vector3f());
         Quaternionf turn = pose.getNormalizedRotation(new Quaternionf());
+        if (mirrored) { at.x = -at.x; turn.set(turn.x, -turn.y, -turn.z, turn.w); }
         long began = Math.min(now, ClientArmPoseState.began(player.getId()));
         if (hand.blend.changes(shownKey, now, began, raised ? RAISE : CHANGE, false)) {
             if (raised) {

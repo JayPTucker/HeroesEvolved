@@ -107,8 +107,9 @@ companions to Odessa at 6:14 to watch Peter Petrelli try to stop Ted Sprague, wi
 run backwards, and land together beside the traveller.
 
 See [Invisibility](docs/invisibility.md): nothing you make can break until it's been seen, and that goes for you too. Veil, Aegis and
-Pressure branches, and a fighting style they never see coming. See [Geokinesis](docs/geokinesis.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
-of the added powers, and [the skill guide](docs/skill-trees.md) for the techniques added to the original trees.
+Pressure branches, and a fighting style they never see coming. See [Empathic Mimicry](docs/empathic-mimicry.md):
+whatever you see done, you can do. Be somebody you've met, or be yourself and copy what you've only just seen, and if you do it when they do it, it's one
+move and it's bigger than either. See [Geokinesis](docs/geokinesis.md) too, and [the skill guide](docs/skill-trees.md) for how the trees work.
 
 See [The Formula](docs/formula.md) for awakening unclaimed powers without waiting for an
 Eclipse: draw Regeneration blood (donated or forced), spin it in a Centrifuge, synthesize

@@ -81,6 +81,8 @@ public final class CompassTree {
         MATTER(0xFFFFF1DA, 0xFFFFC46A, 0xFFC9AE8C, 0xF8120B06, -HALF_PI),
         /** Telekinesis: a rug on a dark floor, and a hand for every skill. */
         KINETIC(0xFFF8F0FA, 0xFFF3D6FA, 0xFFC4B0CC, 0xF80D0910, -HALF_PI),
+        /** Empathic Mimicry: a dark floor, and somebody standing on it for every skill. */
+        MIMIC(0xFFFBF4E6, 0xFFFFE6A0, 0xFFCDBC9A, 0xF80E0B07, -HALF_PI),
         INVISIBILITY(0xFFF1F6FB, 0xFFA9C8F3, 0xFFC4D0DC, 0xF8080A0E, -HALF_PI),
         RADIATION(0xFFFDF6EA, 0xFFFFBE73, 0xFFBEAC9C, 0xF80B0806, -HALF_PI),
         FLIGHT(0xFFFBF8F1, 0xFFFFD68A, 0xFFA0ACBE, 0xF8080B11, -HALF_PI),
@@ -114,6 +116,7 @@ public final class CompassTree {
                 case "telepathy" -> TELEPATHY;
                 case "matter_assembly" -> MATTER;
                 case "telekinesis" -> KINETIC;
+                case "empathic_mimicry" -> MIMIC;
                 case "radiation" -> RADIATION;
                 case "vibe" -> VIBE;
                 case "time_manipulation" -> TIME;
@@ -238,7 +241,7 @@ public final class CompassTree {
             case MIRAGE -> new float[] {1.85F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
-            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
+            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC, MIMIC -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case HYDRO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
             case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
@@ -257,7 +260,7 @@ public final class CompassTree {
             case DUPLICATION -> side(branch) ? .055F : .145F;
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO, PYRO -> .035F;
-            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC -> .055F;
+            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC, MIMIC -> .055F;
             case VIBE -> .04F;
             case TIME -> .03F;
         };
@@ -311,6 +314,7 @@ public final class CompassTree {
         if (look == Look.TELEPATHY && TelepathyCompass.onYou(this, mouseX, mouseY)) return TelepathyCompass::take;
         if (look == Look.MATTER && AssemblyCompass.onYou(this, mouseX, mouseY)) return AssemblyCompass::turn;
         if (look == Look.KINETIC && KineticCompass.onYou(this, mouseX, mouseY)) return KineticCompass::toss;
+        if (look == Look.MIMIC && MimicCompass.onYou(this, mouseX, mouseY)) return MimicCompass::pose;
         if (look == Look.INVISIBILITY && InvisibilityCompass.onYou(this, mouseX, mouseY)) return InvisibilityCompass::find;
         if (look == Look.RADIATION && RadiationCompass.onYou(this, mouseX, mouseY)) return RadiationCompass::vent;
         if (look == Look.HYDRO && HydroCompass.onYou(this, mouseX, mouseY)) return HydroCompass::send;
@@ -382,6 +386,7 @@ public final class CompassTree {
         else if (look == Look.TELEPATHY) TelepathyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.MATTER) AssemblyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.KINETIC) KineticCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.MIMIC) MimicCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.REGEN) RegenCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.INVISIBILITY) InvisibilityCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.RADIATION) RadiationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);

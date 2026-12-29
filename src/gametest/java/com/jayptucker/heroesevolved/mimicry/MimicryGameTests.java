@@ -69,7 +69,8 @@ public final class MimicryGameTests {
             MimicryService.attune(mimic);
             h.assertTrue(MimicryService.memory(mimic).current() == null, "Attuning takes a moment");
             attune(mimic);
-            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()), "Two seconds near a pyrokinetic gives you fire");
+            h.assertTrue(MimicryService.carries(mimic, ModAbilities.PYROKINESIS_ID) && MimicryService.themselves(mimic), "Two seconds near a pyrokinetic gives you fire, and you're still you");
+            h.assertTrue(MimicryService.swap(mimic) && ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()), "Till you choose to be them");
             pyro.setPos(pyro.position().add(0, 0, 40));
             attune(mimic);
             h.assertTrue(ModAbilities.FLIGHT_ID.equals(MimicryService.memory(mimic).current())
@@ -89,8 +90,9 @@ public final class MimicryGameTests {
             h.assertTrue(MimicryService.keepCapacity(mimic) == 1 && MimicryService.slots(mimic, 8) == 2,
                     "Levels 6 to 9 keep one set besides the near one: two in all");
             MimicryService.touch(mimic, pyro);
-            h.assertTrue(MimicryService.memory(mimic).kept().size() == 1
-                    && ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()), "A touch keeps the set and channels it");
+            h.assertTrue(MimicryService.memory(mimic).kept().size() == 1 && MimicryService.themselves(mimic), "A touch keeps the set, and leaves them who they were");
+            MimicryService.recall(mimic, 0);
+            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()), "And they can be them");
             MimicryService.touch(mimic, flyer);
             var memory = MimicryService.memory(mimic);
             h.assertTrue(memory.kept().size() == 1 && memory.kept().getFirst().power().equals(ModAbilities.PYROKINESIS_ID)
@@ -132,8 +134,8 @@ public final class MimicryGameTests {
             h.assertTrue(MimicryService.keepCapacity(mimic) == 3 && MimicryService.slots(mimic, 20) == MimicryService.MOST_SETS,
                     "Evolved keeps no more: four in all, the near one included");
             MimicryService.touch(mimic, pyro);
-            var mimicry = AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID);
-            var echoFive = mimicry.actions().get(AbilitySlot.QUINARY);
+            MimicryService.recall(mimic, 0);
+            var echoFive = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(AbilitySlot.QUINARY);
             var pyroFive = AbilityRegistry.ABILITIES.get(ModAbilities.PYROKINESIS_ID).actions().get(AbilitySlot.QUINARY);
             h.assertTrue(echoFive.definition().isUnlockedAt(5), "Echo V opens at the fifth tier: the whole set");
             h.assertTrue(pyroFive.definition().id().equals(MimicryService.shown(mimic, echoFive).id()), "Menus show the copied ability, not 'Echo V'");
@@ -155,7 +157,7 @@ public final class MimicryGameTests {
             var imprint = MimicryService.imprintOf(mimic, villager);
             h.assertTrue(imprint != null && imprint.power().equals(ModAbilities.CRYOKINESIS_ID) && imprint.kind().equals("villager"),
                     "A gifted villager carries a power a mimic can feel");
-            h.assertTrue(MimicryService.touch(mimic, villager) && ModAbilities.CRYOKINESIS_ID.equals(MimicryService.memory(mimic).current()),
+            h.assertTrue(MimicryService.touch(mimic, villager) && MimicryService.carries(mimic, ModAbilities.CRYOKINESIS_ID),
                     "And a touch keeps it");
             h.succeed();
         } finally { villager.discard(); remove(mimic); }

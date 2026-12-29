@@ -40,8 +40,7 @@ import java.util.UUID;
 /**
  * Empathic Mimicry's balance (December 2026): an Echo pays a copy tax that Peter's Burden, or Kindred Echo near whoever
  * the set came from, lifts, so it never costs less than its owner's move; switching sets costs a little stamina without
- * pausing recovery; the empathy passive waits out a move's pause; and the tree's row-1 and row-3 nodes are empath skills,
- * not blanket stamina, damage and cooldown bonuses.
+ * pausing recovery; and the empathy passive waits out a move's pause.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -91,8 +90,8 @@ public final class MimicBalanceGameTests {
         ServerPlayer p = mimic(h, 10, 3, "kindred-mimic", MimicSkills.KINDRED_ECHO);
         ServerPlayer donor = player(h, ModAbilities.PYROKINESIS_ID, 5, 2, "kindred-donor");
         try {
-            h.assertTrue(MimicryService.touch(p, donor) && ModAbilities.PYROKINESIS_ID.equals(current(p)), "Touching a pyrokinetic keeps fire");
-            AbilityAction echo = AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(AbilitySlot.PRIMARY);
+            h.assertTrue(MimicryService.touch(p, donor) && MimicryService.recall(p, 0) && ModAbilities.PYROKINESIS_ID.equals(current(p)), "Touching a pyrokinetic keeps fire");
+            AbilityAction echo = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(AbilitySlot.PRIMARY);
             AbilityAction owner = AbilityRegistry.ABILITIES.get(ModAbilities.PYROKINESIS_ID).actions().get(AbilitySlot.PRIMARY);
             // Level 10 is tier 4, and an Echo runs a level below it.
             var echoed = new AbilityUseContext(p, ModAbilities.PYROKINESIS_ID, 3, false);
@@ -162,25 +161,6 @@ public final class MimicBalanceGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.balance")
-    public static void theTreesPassivesAreEmpathSkillsNotBlanketBonuses(GameTestHelper h) {
-        ServerPlayer p = mimic(h, 15, 3, "open-mimic", MimicSkills.OPEN_MIND, MimicSkills.LONG_THREAD, MimicSkills.LIGHT_HEART,
-                MimicSkills.KINDRED_ECHO, MimicSkills.STEADY_HEART, MimicSkills.SHARED_BREATH);
-        ServerPlayer donor = player(h, ModAbilities.PYROKINESIS_ID, 3, 8, "open-donor");
-        try {
-            for (int branch = 0; branch < 3; branch++)
-                h.assertTrue(SkillTreeService.bonus(p, ModAbilities.MIMICRY_ID, branch) == 0,
-                        "No blanket stamina, damage or cooldown bonus from branch " + branch);
-            h.assertTrue(MimicSkills.calmRange(p) == MimicSkills.STEADY_CALM_RANGE, "Steady Heart widens Calm");
-            // Open Mind feels a power in a second (four five-tick steps) instead of two.
-            for (int i = 0; i < 3; i++) MimicryService.attune(p);
-            h.assertTrue(current(p) == null, "Three quarters of a second is not yet enough");
-            MimicryService.attune(p);
-            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(current(p)), "One second near a pyrokinetic gives an open mind fire");
-            h.succeed();
-        } finally { done(p, donor); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "mimicry.balance")
     public static void anOlderBiggerMemoryFitsTheLimitAndKeepsWhatIsChanneled(GameTestHelper h) {
         ServerPlayer p = mimic(h, 20, 3, "older-mimic");
         try {
@@ -200,41 +180,4 @@ public final class MimicBalanceGameTests {
         } finally { done(p); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "mimicry.balance")
-    public static void longThreadKeepsAFoesPowerAndSharedBreathGivesFriendsStamina(GameTestHelper h) {
-        ServerPlayer p = mimic(h, 10, 3, "thread-mimic", MimicSkills.LONG_THREAD, MimicSkills.SHARED_BREATH);
-        ServerPlayer friend = player(h, ModAbilities.FLIGHT_ID, 5, 2, "breath-friend");
-        Pillager foe = EntityType.PILLAGER.create(h.getLevel());
-        var board = p.getScoreboard();
-        var team = board.addPlayerTeam("breath-" + UUID.randomUUID().toString().substring(0, 8));
-        try {
-            board.addPlayerToTeam(p.getScoreboardName(), team);
-            board.addPlayerToTeam(friend.getScoreboardName(), team);
-            foe.setNoAi(true);
-            foe.setPersistenceRequired();
-            // Eight blocks off, well past a hand's reach, and still inside the 12-block test room.
-            foe.moveTo(p.getX(), p.getY(), p.getZ() + 8, 180, 0);
-            h.getLevel().addFreshEntity(foe);
-            h.assertTrue(com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(foe, ModAbilities.CRYOKINESIS_ID,
-                    com.jayptucker.heroesevolved.gifted.Rarity.RARE, true, com.jayptucker.heroesevolved.gifted.Gift.Origin.ADMIN, null, null) != null,
-                    "The pillager carries cold");
-            foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
-            foe.setHealth(100);
-            p.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
-            h.assertTrue(MimicryService.memory(p).kept().isEmpty(), "Nothing kept before the strike");
-            h.assertTrue(MimicSkills.skill(context(p, 4), 0), "Borrowed Strike reaches the foe 8 blocks off");
-            h.assertTrue(MimicryService.memory(p).kept().stream().anyMatch(i -> i.power().equals(ModAbilities.CRYOKINESIS_ID)),
-                    "Long Thread: the thread is a touch, so the foe's cold is kept from afar");
-
-            PlayerEnergyService.drain(friend, PlayerEnergyService.getStamina(friend) - 50);
-            h.assertTrue(MimicSkills.skill(context(p, 4), 2), "Calm goes out");
-            h.assertTrue(Math.abs(PlayerEnergyService.getStamina(friend) - 50 - MimicSkills.SHARED_BREATH_STAMINA) < 1e-6,
-                    "Shared Breath: a friend Calm reaches regains " + MimicSkills.SHARED_BREATH_STAMINA + ", has " + PlayerEnergyService.getStamina(friend));
-            h.succeed();
-        } finally {
-            board.removePlayerTeam(team);
-            foe.discard();
-            done(p, friend);
-        }
-    }
 }

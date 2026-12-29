@@ -9,6 +9,19 @@
     ['Space-Time', 'space-time-rework.html', 'space-time-rework-tree.html', 'space-time-rework-plan.html'],
     ['Hydrokinesis', 'hydrokinesis-rework.html', 'hydrokinesis-rework-tree.html', 'hydrokinesis-rework-plan.html'],
     ['Pyrokinesis', 'pyrokinesis-rework.html', 'pyrokinesis-rework-tree.html', 'pyrokinesis-rework-plan.html'],
+    ['Geokinesis', 'geokinesis-rework.html', 'geokinesis-rework-tree.html', 'geokinesis-rework-plan.html'],
+    ['Cryokinesis', 'cryokinesis-rework.html', 'cryokinesis-rework-tree.html', 'cryokinesis-rework-plan.html'],
+    ['Flight', 'flight-rework.html', 'flight-rework-tree.html', 'flight-rework-plan.html'],
+    ['Induced Radioactivity', 'radioactivity-rework.html', 'radioactivity-rework-tree.html', 'radioactivity-rework-plan.html'],
+    ['Invisibility', 'invisibility-rework.html', 'invisibility-rework-tree.html', 'invisibility-rework-plan.html'],
+    ['Regeneration', 'regeneration-rework.html', 'regeneration-rework-tree.html', 'regeneration-rework-plan.html'],
+    ['Shapeshifting', 'shapeshifting-rework.html', 'shapeshifting-rework-tree.html', 'shapeshifting-rework-plan.html'],
+    ['Sonic Resonance', 'sonic-resonance-rework.html', 'sonic-resonance-rework-tree.html', 'sonic-resonance-rework-plan.html'],
+    ['Superspeed', 'superspeed-rework.html', 'superspeed-rework-tree.html', 'superspeed-rework-plan.html'],
+    ['Telepathy', 'telepathy-rework.html', 'telepathy-rework-tree.html', 'telepathy-rework-plan.html'],
+    ['Matter Assembly', 'matter-assembly-rework.html', 'matter-assembly-rework-tree.html', 'matter-assembly-rework-plan.html'],
+    ['Telekinesis', 'telekinesis-rework.html', 'telekinesis-rework-tree.html', 'telekinesis-rework-plan.html'],
+    ['Empathic Mimicry', 'empathic-mimicry-rework.html', 'empathic-mimicry-rework-tree.html', 'empathic-mimicry-rework-plan.html'],
   ];
   const own = [...document.querySelectorAll('header a, .lead a')].map(a => a.getAttribute('href').split('#')[0]);
   for (const span of document.querySelectorAll('[data-powers]')) {

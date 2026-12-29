@@ -552,6 +552,8 @@ public final class GiftedMob {
 
     /** Runs {@code move} at {@code target} from telegraph to landing in one go (tests, previews). */
     public void land(MobMoves.Move move, LivingEntity target) {
+        // Whoever's watching could do that.
+        com.jayptucker.heroesevolved.mimicry.Glimpses.did(mob, move);
         float p = strength();
         move.telegraph().run(this, level(), target, p);
         move.pulse().run(this, level(), target, p);
@@ -577,6 +579,7 @@ public final class GiftedMob {
         if (fight != null) fight.used(move, MobMoves.known(movePower(), gift.rarity(), unbound));
         if ((!move.needsSight() || mob.hasLineOfSight(target))) {
             try {
+                com.jayptucker.heroesevolved.mimicry.Glimpses.did(mob, move);
                 move.execute().run(this, level(), target, strength());
             } catch (RuntimeException e) {
                 com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Gifted move {} failed", move.id(), e);

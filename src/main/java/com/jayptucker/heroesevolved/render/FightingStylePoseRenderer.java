@@ -76,7 +76,7 @@ public final class FightingStylePoseRenderer {
         boolean posed = pose != null;
         float age = ClientArmPoseState.ageTicks(player.getId());
         float body = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
+        float handed = com.jayptucker.heroesevolved.motion.BodyAnchors.rightHanded(player) ? 1 : -1;
         float twist = 0, pitch = 0, roll = 0, drop = 0, back = 0, axis = body;
         // A speedster leans, lies over and turns side on from the feet (speed/SpeedMotion).
         float[] speed = posed ? SpeedMotion.whole(pose, age, handed) : null;

@@ -130,7 +130,10 @@ final class PieceArt {
                     ELECTRO_LOADED, ELECTRO_BOLT, ELECTRO_CONTACT, ELECTRO_RETURN, ELECTRO_HOP, GIFT_STRIKE_WARN -> ElectroArt.draw(c, a, t);
             case ELECTRO_ARC_FLASH, ELECTRO_FUSE, ELECTRO_JUMP, ELECTRO_ROD, ELECTRO_SPEAR, ELECTRO_TRIP_LINE, ELECTRO_WIRE,
                     ELECTRO_BECOME, ELECTRO_REFORM -> CircuitArt.draw(c, a, t);
-            case MIMIC_ATTUNE, MIMIC_IMPRINT, MIMIC_SHIFT -> MimicArt.draw(c, a, t);
+            case MIMIC_ATTUNE, MIMIC_IMPRINT, MIMIC_SHIFT, MIMIC_CHORUS, MIMIC_VOICE, MIMIC_ULT_ALL, MIMIC_ULT_GIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB,
+                    MIMIC_SENSE, MIMIC_OVERCHARGE, MIMIC_GLIMPSE, MIMIC_GONE, MIMIC_KEPT, MIMIC_STEPS_IN, MIMIC_ONE, MIMIC_TOGETHER, MIMIC_LANDS, MIMIC_LANDED,
+                    MIMIC_ROUND, MIMIC_KEEPS_UP, MIMIC_PALM, MIMIC_RETURNS, MIMIC_THREAD, MIMIC_LENT, MIMIC_KNOWS, MIMIC_ABOUT, MIMIC_GUARD, MIMIC_GUARDED,
+                    MIMIC_GUARD_OVER, MIMIC_EVERYONE, MIMIC_QUIET, MIMIC_SIMON, MIMIC_REMEMBERS, MIMIC_FEET, MIMIC_SLAP, MIMIC_RINGS, MIMIC_WAKE -> MimicArt.draw(c, a, t);
             case SONIC_CRY, SONIC_SCREAM, SONIC_VAULT, SONIC_DIVE, SONIC_LANDING, SONIC_GATHER, SONIC_SHRIEK, SONIC_DISSONANCE, SONIC_GUARD,
                     SONIC_QUIET, SONIC_SLAPBACK, SONIC_COUNTERPOINT, SONIC_COUNTER_ANSWER -> SonicArt.draw(c, a, t);
             case REGEN_STREAM, REGEN_FAN, REGEN_CPR, REGEN_BLOW, REGEN_STUCK, REGEN_THUMP, REGEN_KNIT, REGEN_THROWN, REGEN_SLAM, REGEN_TORN, REGEN_OUT,
@@ -209,8 +212,6 @@ final class PieceArt {
             case FORCE_BASTION_BURST -> PaneArt.bastionBurst(c, a, t);
             case DENSITY_ARMOR -> DensityArt.mountain(c, a, t);
             case DENSITY_ARMOR_BURST -> DensityArt.mountainBurst(c, a, t);
-            case MIMIC_CHORUS -> MimicArt.chorus(c, a, t);
-            case MIMIC_VOICE -> MimicArt.voice(c, a, t);
             case MATTER_BALLISTA -> AssemblyBuilds.ballista(c, a, t);
             case MATTER_TURRET -> AssemblyBuilds.turret(c, a, t);
             case HYDRO_LEVIATHAN_RISE, HYDRO_LEVIATHAN_STRIKE, HYDRO_LEVIATHAN_DIVE -> HydroArt.leviathan(c, a, t);
@@ -315,10 +316,7 @@ final class PieceArt {
             case FORCE_ULT_BOX -> ForceArt.crushBox(c, a, t);
             case FORCE_ULT_AEGIS -> ForceArt.aegis(c, a, t);
             case FORCE_ULT_BUBBLE -> ForceArt.vanishBubble(c, a, t);
-            case MIMIC_ULT_ALL -> MimicArt.everything(c, a, t);
             case MIMIC_ULT_VOICES -> { }
-            case MIMIC_ULT_GIFT -> MimicArt.gift(c, a, t);
-            case MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OVERCHARGE -> MimicArt.skill(c, a, t);
             case TELE_ULT_MIND -> TelepathyArt.mind(c, a, t);
             case TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);

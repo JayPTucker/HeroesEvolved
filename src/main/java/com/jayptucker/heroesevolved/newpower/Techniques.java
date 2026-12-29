@@ -35,6 +35,7 @@ public final class Techniques {
             Map.entry(ModAbilities.CRYOKINESIS_ID, List.of("return_to_sender", "newtons_cradle", "encore", "snow_angel", "face_off", "skipping_stone", "cold_start")),
             Map.entry(ModAbilities.FLIGHT_ID, List.of("peregrine", "close_shave", "ride_the_blast", "air_mail", "rainmaker", "kingfisher", "dust_off")),
             Map.entry(ModAbilities.INVISIBILITY_ID, List.of("knock_knock", "mind_the_gap", "goldfish", "umbrella", "magnifying_glass", "snow_globe", "right_behind_you")),
+            Map.entry(ModAbilities.MIMICRY_ID, List.of("copycat", "jinx", "monkey_see", "conga", "staring_contest", "town_crier", "yawn")),
             Map.entry(ModAbilities.TELEKINESIS_ID, List.of("chicken_wing", "shadow_puppets", "slingshot", "cats_cradle", "high_five", "good_dog", "tug_of_war")),
             Map.entry(ModAbilities.MATTER_ASSEMBLY_ID, List.of("newtons_cradle", "dominoes", "toaster", "lighthouse", "music_box", "scarecrow", "unicycle")),
             Map.entry(ModAbilities.TELEPATHY_ID, List.of("talking_to_yourself", "earworm", "counting_sheep", "train_of_thought", "your_idea", "blank_look", "do_i_know_you")),

@@ -90,7 +90,7 @@ its camera and its captions. A copied Radiation burns its whole thirty seconds a
 48-block crater; a copied Space-Time stops time and opens the Odessa vision. The copy follows
 the same limits as the real thing: no Radiation or Shapeshifting for an ally, no Flight under a
 roof, no Hydrokinesis away from water (it takes the next power that fits). The empath is left
-attuned to the power they copied. A copy has no surge, and with nothing to copy the empath's
+being whoever they copied. A copy has no surge, and with nothing to copy the empath's
 own release plays (their attackers' strength drains into them).
 
 ## After the burst: the surge

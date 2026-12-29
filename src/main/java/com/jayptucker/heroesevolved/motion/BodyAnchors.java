@@ -38,7 +38,7 @@ public final class BodyAnchors {
         Vec3 upright = feet.add(-Math.cos(yaw) * side, body.isCrouching() ? CROUCHED : UP, -Math.sin(yaw) * side);
         BodyPose pose = pose(body);
         if (pose.none()) return upright;
-        Vector3f moved = moved(pose, body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
+        Vector3f moved = moved(pose, rightHanded(body) ? 1 : -1,
                 body.isCrouching(), new Vector3f(right ? -5 : 5, body.isCrouching() ? 5.2F : 2, 0));
         return upright.add(world(yaw, moved));
     }
@@ -52,7 +52,7 @@ public final class BodyAnchors {
         BodyPose pose = pose(body);
         if (pose.none()) return Vec3.ZERO;
         double yaw = Math.toRadians(Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot));
-        return world(yaw, moved(pose, body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
+        return world(yaw, moved(pose, rightHanded(body) ? 1 : -1,
                 body.isCrouching(), new Vector3f(0, body.isCrouching() ? 4.2F : 0, 0)));
     }
 
@@ -65,7 +65,7 @@ public final class BodyAnchors {
 
     /** The main arm's shoulder, or the other one. */
     public static Vec3 mainShoulder(LivingEntity body, float partial, boolean main) {
-        return shoulder(body, partial, (body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) == main);
+        return shoulder(body, partial, (rightHanded(body)) == main);
     }
 
     /** How far a shoulder moves from where it is on an upright body, in model pixels. */
@@ -77,6 +77,13 @@ public final class BodyAnchors {
     private static Vector3f moved(BodyPose pose, float main, boolean crouching, Vector3f rest) {
         Vector3f hips = BodyRig.hips(0, crouching ? 3.2F : 0, 0, crouching ? .5F : 0, 0, 0);
         return BodyRig.carry(BodyRig.torso(pose, main), hips, new Vector3f(rest)).add(BodyRig.moved(pose, main)).sub(rest);
+    }
+
+    /** Whether the hand a gesture leads with is their right one: their main hand, or the other for a mimic doing somebody's punch the other way round. */
+    public static boolean rightHanded(LivingEntity body) {
+        boolean mirrored = body.level().isClientSide() ? com.jayptucker.heroesevolved.network.ClientArmPoseState.mirrored(body.getId())
+                : body instanceof ServerPlayer p && ArmPosePayload.mirrored(p);
+        return (body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) != mirrored;
     }
 
     private static BodyPose pose(LivingEntity body) {

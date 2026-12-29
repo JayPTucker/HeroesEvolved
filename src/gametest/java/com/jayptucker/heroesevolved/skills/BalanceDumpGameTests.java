@@ -46,6 +46,9 @@ public final class BalanceDumpGameTests {
                 AbilityAction mode = power.modes().get(slot);
                 if (mode != null) out.add(describe(p, powerId.getPath(), "core:" + slot.name(), mode, mode.definition().unlockLevel()));
             }
+            // What a mimic's five keys turn into while they're being somebody.
+            if (powerId.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID)) for (var echo : com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().entrySet())
+                out.add(describe(p, powerId.getPath(), "core:" + echo.getKey().name(), echo.getValue(), echo.getValue().definition().unlockLevel()));
             // Gifts (a coat, conjured armour): on a key like a skill, priced by the balance table's KIT.
             for (AbilityAction action : com.jayptucker.heroesevolved.conjure.ConjureActions.of(powerId)) {
                 out.add(describe(p, powerId.getPath(), "kit", action, action.definition().unlockLevel()));

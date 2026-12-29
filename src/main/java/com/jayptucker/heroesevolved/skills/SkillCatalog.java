@@ -65,6 +65,7 @@ public final class SkillCatalog {
             if (power.equals("phasing")) return com.jayptucker.heroesevolved.phasing.GeoSkills.action(this);
             if (power.equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.KineticSkills.action(this);
+            if (power.equals("empathic_mimicry")) return com.jayptucker.heroesevolved.mimicry.MimicSkills.action(this);
             if (power.equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.AssemblySkills.action(this);
             return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> mechanic.isEmpty() ? SkillActionService.canUse(c, branch)

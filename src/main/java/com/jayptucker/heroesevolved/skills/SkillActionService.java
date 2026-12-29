@@ -24,7 +24,6 @@ public final class SkillActionService {
         ServerPlayer p = c.player(); String power = c.abilityId().getPath();
         switch (power) {
             case "flight" -> { return com.jayptucker.heroesevolved.flight.FlightSkillService.activate(p, "flight_" + branch + "_1"); }
-            case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
             default -> { return false; }
         }
     }

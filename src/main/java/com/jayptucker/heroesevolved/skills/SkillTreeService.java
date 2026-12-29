@@ -24,16 +24,6 @@ public final class SkillTreeService {
         if (build != saved) player.setData(ModDataAttachments.SKILL_TREES, data.with(power.toString(), build));
         return build;
     }
-    /**
-     * The Build page's Learn: {@code power} "" (or the player's own) buys in their own tree; an empath naming a set they
-     * carry buys in that set's tree ({@code MimicSets.purchase}).
-     */
-    public static boolean purchase(ServerPlayer player, String power, String nodeId) {
-        ResourceLocation set = power == null || power.isEmpty() ? null : ResourceLocation.fromNamespaceAndPath("heroesevolved", power);
-        if (set != null && com.jayptucker.heroesevolved.mimicry.MimicSets.editable(player, set))
-            return com.jayptucker.heroesevolved.mimicry.MimicSets.purchase(player, set, nodeId);
-        return purchase(player, nodeId);
-    }
     public static boolean purchase(ServerPlayer player, String nodeId) {
         var assignment = PlayerAbilityService.getData(player).assignedPower();
         if (assignment.isEmpty() || !assignment.get().getValue().isUnlocked() || !PowerRules.canAct(player)) return false;
@@ -206,10 +196,9 @@ public final class SkillTreeService {
         return (build.learned().contains(prefix + "0") ? .10 : 0) + (build.learned().contains(prefix + "2") ? .15 : 0);
     }
     /**
-     * Whether the player has skill {@code id}: in their own power's tree, or (an empath) in the tree of the set they
-     * channel ({@code MimicSets.has}), so a copied skill that asks only this works while its set is channeled.
-     */
-    /**
+     * Whether the player has skill {@code id}: in their own power's tree, or with whatever they're borrowing ({@code MimicryService.has}),
+     * so a copied move that asks only this is done the way whoever they learned it from does it.
+     *
      * Asked from about 150 places, many every tick per player, so it reads the saved build as it is: tidying a build
      * ({@link #build}) only takes innate skills off it, and those answer before it is read. It once built and copied the
      * whole tree on every call (December 2026 performance audit).
@@ -221,30 +210,9 @@ public final class SkillTreeService {
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
                 .map(e -> SkillCatalog.innate(e.getKey().getPath(), id)
                         || player.getData(ModDataAttachments.SKILL_TREES).build(e.getKey().toString()).learned().contains(id))
-                .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicSets.has(player, id)
-                || com.jayptucker.heroesevolved.mimicry.MimicryService.hasInnate(player, id);
+                .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicryService.has(player, id);
     }
 
-    /**
-     * Puts {@code actionKey} on the first empty key (1 to 8) of {@code power}'s own build, with no checks: for an
-     * empath's set skill, which is on Mimicry's keys and works while its set is channeled. Returns the key, or 0.
-     */
-    public static int placeOnFreeKey(ServerPlayer player, ResourceLocation power, String actionKey) {
-        var build = build(player, power);
-        if (Loadout.keyOf(build, actionKey) > 0) return Loadout.keyOf(build, actionKey);
-        for (int k = 1; k <= Loadout.KEYS; k++) if (Loadout.binding(build, k).isEmpty()) {
-            save(player, power, new SkillTreeData.Build(build.highestLevel(), build.learned(), Loadout.rebind(build, k, actionKey), build.training()));
-            return k;
-        }
-        return 0;
-    }
-
-    /** Takes these action keys off every key of {@code power}'s own build (a set's skills refunded). */
-    public static void unplace(ServerPlayer player, ResourceLocation power, Set<String> actionKeys) {
-        var build = build(player, power);
-        var slots = Loadout.without(build.slots(), actionKeys);
-        if (!slots.equals(build.slots())) save(player, power, new SkillTreeData.Build(build.highestLevel(), build.learned(), slots, build.training()));
-    }
     public static void awardTraining(ServerPlayer player) {
         PlayerAbilityService.getData(player).assignedPower().ifPresent(e -> {
             var b = build(player, e.getKey());
@@ -253,15 +221,6 @@ public final class SkillTreeService {
         });
     }
     /** The Build page's RESPEC: every point back, the class kept; refused while hurt in the last ten seconds. */
-    /** RESPEC on the Build page: the player's own tree, or (an empath, {@code power} a set they carry) that set's. */
-    public static boolean respecialize(ServerPlayer player, String power) {
-        ResourceLocation set = power == null || power.isEmpty() ? null : ResourceLocation.fromNamespaceAndPath("heroesevolved", power);
-        if (set != null && com.jayptucker.heroesevolved.mimicry.MimicSets.editable(player, set)) {
-            if (!PowerRules.canAct(player) || player.getData(ModDataAttachments.PLAYER_COMBAT).wasDamagedWithin(player.level().getGameTime(), 200)) return false;
-            return com.jayptucker.heroesevolved.mimicry.MimicSets.respec(player, set, true);
-        }
-        return respecialize(player);
-    }
     public static boolean respecialize(ServerPlayer player) {
         var assignment = PlayerAbilityService.getData(player).assignedPower();
         if (assignment.isEmpty() || !assignment.get().getValue().isUnlocked() || !PowerRules.canAct(player)

@@ -52,10 +52,8 @@ public final class FightingStyleClient {
         if (ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked() && STYLED.contains(a.abilityId())))
             return true;
         // An empath fights with the style of whatever power they are channeling.
-        var memory = com.jayptucker.heroesevolved.network.ClientMimicMemory.get();
-        if (memory.selected() < 0 || memory.selected() >= memory.slots().size()) return false;
         // The memory sends a power's path alone (its namespace is always the mod's).
-        String path = memory.slots().get(memory.selected()).power();
+        String path = com.jayptucker.heroesevolved.network.ClientMimicMemory.get().being();
         return STYLED.stream().anyMatch(id -> id.getPath().equals(path));
     }
 

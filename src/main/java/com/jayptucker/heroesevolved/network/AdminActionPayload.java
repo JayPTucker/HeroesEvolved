@@ -83,12 +83,10 @@ public record AdminActionPayload(
          * {@code value} 1 clears the class too (0 keeps it). Points earned stay to be spent again.
          */
         RESET_SKILL_TREE,
-        /** An empath's copied set: {@code argument} is its power id, {@code value} the Set Level to put it at. */
-        MIMIC_SET_LEVEL,
-        /** An empath's copied set back to Set Level 1, with an empty tree and no class ({@code argument}: its power id). */
-        MIMIC_SET_RESET,
-        /** An empath's copied set's skills and class refunded, its Set Level kept ({@code argument}: its power id). */
-        MIMIC_SET_RESET_TREE,
+        /** Puts a power in an empath's memory as if they'd met somebody with it ({@code argument}: its power id). */
+        MIMIC_MEET,
+        /** Takes a power out of an empath's memory, and out of everybody they ever met ({@code argument}: its power id). */
+        MIMIC_FORGET,
         /** Clears a body's Formula history: blood order back to its start, no tolerance, no wait between doses. */
         RESET_FORMULA,
         /** Gives a body the Shanti strain (formula/ShantiService), as a thrown vial would. */

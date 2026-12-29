@@ -399,7 +399,7 @@ public final class SetPieceClient {
                 && !EntropyBody.live()
                 && !DupBody.live()
                 && !MirageBody.live()
-                && !AssemblyWorks.live() && !FarHandsArt.live()
+                && !AssemblyWorks.live() && !FarHandsArt.live() && !MimicBody.live()
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
@@ -420,6 +420,7 @@ public final class SetPieceClient {
             if (solid) {
                 // Whose outlines Shade's shadows need, and the world from beneath: before the passes, each with a mesh of its own.
                 ShadeBody.prepare(c);
+                MimicFigures.prepare(c);
                 ShadeBeneath.draw(c);
                 RenderSystem.enableDepthTest();
                 RenderSystem.disableCull();
@@ -581,6 +582,7 @@ public final class SetPieceClient {
             StillArt.drawLive(c);
             AssemblyWorks.drawLive(c);
             FarHandsArt.draw(c);
+            MimicBody.draw(c);
             ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);

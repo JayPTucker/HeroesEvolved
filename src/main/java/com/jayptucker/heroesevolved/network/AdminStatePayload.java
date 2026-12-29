@@ -161,8 +161,8 @@ public record AdminStatePayload(
             List<String> applied,
             /** Each skill tree they have, the power they hold first: its points and the nodes learned. */
             List<Tree> trees,
-            /** An empath's copied sets: each one's Set Level, Mastery, points and class. */
-            List<MimicSet> sets,
+            /** Every power an empath ever learned from somebody, the ones in their memory now first. */
+            List<Met> met,
             /** Today's everyday Mastery: how much still counts in full ({@code MasteryService.todayStatus}); empty offline. */
             String today,
             /** The Journal objectives they have done (ids, in the Journal's order), for the console's Complete controls. */
@@ -178,25 +178,25 @@ public record AdminStatePayload(
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
-                           List<MimicSet> sets, String today, List<String> objectives) {
+                           List<Met> met, String today, List<String> objectives) {
             this(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy, unlimitedEnergy, godMode,
-                    whereabouts, story, team, online, build, pending, applied, trees, sets, today, objectives, NewPower.NONE);
+                    whereabouts, story, team, online, build, pending, applied, trees, met, today, objectives, NewPower.NONE);
         }
 
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
-                           List<MimicSet> sets, String today) {
+                           List<Met> met, String today) {
             this(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy, unlimitedEnergy, godMode,
-                    whereabouts, story, team, online, build, pending, applied, trees, sets, today, List.of());
+                    whereabouts, story, team, online, build, pending, applied, trees, met, today, List.of());
         }
 
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
-                           List<MimicSet> sets) {
+                           List<Met> met) {
             this(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy, unlimitedEnergy, godMode,
-                    whereabouts, story, team, online, build, pending, applied, trees, sets, "");
+                    whereabouts, story, team, online, build, pending, applied, trees, met, "");
         }
 
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
@@ -209,12 +209,12 @@ public record AdminStatePayload(
         /** The same figures, read from a saved file, as an offline entry with its waiting edits. */
         public PlayerEntry offline(String name, String whereabouts, List<String> pending) {
             return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
-                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, sets, "", objectives, newPower);
+                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, met, "", objectives, newPower);
         }
 
         public PlayerEntry with(NewPower its) {
             return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
-                    unlimitedEnergy, godMode, whereabouts, story, team, online, build, pending, applied, trees, sets, today, objectives, its);
+                    unlimitedEnergy, godMode, whereabouts, story, team, online, build, pending, applied, trees, met, today, objectives, its);
         }
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES = Fits.lines(256, 64);
@@ -241,7 +241,7 @@ public record AdminStatePayload(
                             LINES.encode(buffer, entry.pending());
                             LINES.encode(buffer, entry.applied());
                             Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.trees());
-                            MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.sets());
+                            Met.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.met());
                             Fits.write(buffer, entry.today(), 128);
                             LINES.encode(buffer, entry.objectives());
                             NewPower.STREAM_CODEC.encode(buffer, entry.newPower());
@@ -266,7 +266,7 @@ public record AdminStatePayload(
                                 LINES.decode(buffer),
                                 LINES.decode(buffer),
                                 Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
-                                MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
+                                Met.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
                                 buffer.readUtf(128),
                                 LINES.decode(buffer),
                                 NewPower.STREAM_CODEC.decode(buffer)
@@ -318,20 +318,11 @@ public record AdminStatePayload(
                         buffer.readVarInt(), NAMES.decode(buffer)));
     }
 
-    /**
-     * One copied set of an empath's ({@code mimicry/MimicSets}): the power, whether they carry it now, its Set Level
-     * (capped at their own Power Level), its Mastery and what the next Set Level needs, its points spent of the total, and
-     * its class's role ("" with none).
-     */
-    public record MimicSet(String power, boolean carried, int setLevel, long mastery, long next, int spent, int points, String role) {
-        public static final StreamCodec<RegistryFriendlyByteBuf, MimicSet> STREAM_CODEC = StreamCodec.of(
-                (buffer, set) -> {
-                    buffer.writeUtf(set.power(), 256); buffer.writeBoolean(set.carried()); buffer.writeVarInt(set.setLevel());
-                    buffer.writeVarLong(set.mastery()); buffer.writeVarLong(set.next()); buffer.writeVarInt(set.spent());
-                    buffer.writeVarInt(set.points()); buffer.writeUtf(set.role(), 64);
-                },
-                buffer -> new MimicSet(buffer.readUtf(256), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarLong(),
-                        buffer.readVarLong(), buffer.readVarInt(), buffer.readVarInt(), buffer.readUtf(64)));
+    /** Somebody an empath learned a power from ({@code mimicry/Met}): the power, and whether it's in their memory now. */
+    public record Met(String power, boolean carried) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Met> STREAM_CODEC = StreamCodec.of(
+                (buffer, met) -> { buffer.writeUtf(met.power(), 256); buffer.writeBoolean(met.carried()); },
+                buffer -> new Met(buffer.readUtf(256), buffer.readBoolean()));
     }
 
     public static final Type<AdminStatePayload> TYPE =

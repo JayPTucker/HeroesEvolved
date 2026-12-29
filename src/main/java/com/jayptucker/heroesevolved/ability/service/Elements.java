@@ -111,8 +111,8 @@ public final class Elements {
     public static ResourceLocation power(ServerPlayer player) {
         var own = PlayerAbilityService.getData(player).assignedPower();
         if (own.isEmpty() || !own.get().getValue().isUnlocked()) return null;
-        if (MimicryService.isMimic(player)) return MimicryService.channel(player);
-        return own.get().getKey();
+        ResourceLocation being = MimicryService.channel(player);
+        return being != null ? being : own.get().getKey();
     }
 
     @SubscribeEvent

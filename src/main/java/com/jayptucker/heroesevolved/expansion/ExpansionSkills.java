@@ -71,7 +71,6 @@ public final class ExpansionSkills {
 
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
-            case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }
             case "persuasion", "memory_walk", "hive_link", "own_worst_enemy", "saw_it_coming", "daydream" -> {
                 return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic);
             }

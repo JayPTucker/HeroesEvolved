@@ -92,7 +92,7 @@ public final class PowerIntroService {
             Map.entry("pyrokinesis", new Spec(com.jayptucker.heroesevolved.pyro.PyroMotion.AWAKENED, 40, 0xFF8A2A, ArmPose.FIRE_AWAKEN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
             Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
             Map.entry("phasing", new Spec(com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED, 40, 0x5FA36A, ArmPose.EARTH_AWAKEN, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
-            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, null, null)),
             Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, null)),
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED, 25, 0x8FCFC6, ArmPose.SHIFT_AWAKEN, null, null)),
@@ -291,6 +291,9 @@ public final class PowerIntroService {
                         com.jayptucker.heroesevolved.styles.Piece.VIBE_AWAKEN, player.position(), ward.position(), 1, player);
             }
             if (age == 1 && acts.equals("telekinesis")) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, player, 1);
+            if (age == 1 && acts.equals("empathic_mimicry"))
+                com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
+                        com.jayptucker.heroesevolved.styles.Piece.MIMIC_WAKE, player.position(), player.getEyePosition(), 1, player);
             if (age == 1 && acts.equals("matter_assembly"))
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.MATTER_WAKE, player.position(), player.getEyePosition(), 1, player);
@@ -304,7 +307,6 @@ public final class PowerIntroService {
             if (acts.equals("telepathy")) chargeTelepathy(session, age);
             if (acts.equals("cryokinesis")) chargeCryokinesis(session, age);
             if (acts.equals("radiation")) chargeRadiation(session, age);
-            if (acts.equals("empathic_mimicry") && age % 10 == 0) chargeMimicry(session);
             if (session.scene() != null) session.scene().charge(session.who, age);
             if (spec.charge != null && session.ally() && session.wardHere()) WardRelease.charge(acts, player, session.ward,
                     age, spec.charge);
@@ -455,7 +457,7 @@ public final class PowerIntroService {
                 MimicryService.name(imprint.power()), imprint.name().isEmpty()
                         ? Component.translatable("mimicry.heroesevolved.someone") : Component.literal(imprint.name()))
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-        AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD, player.getEyePosition(), player.getEyePosition().add(0, 2, 0), 1.5);
+        com.jayptucker.heroesevolved.mimicry.MimicVisuals.shift(player, imprint.power());
         sound(player, SoundEvents.EVOKER_CAST_SPELL, 1.4F, 1.1F);
         if (path.equals("time_manipulation")) {
             // Time stops round the one in danger, and the Odessa vision follows when it starts again.
@@ -995,18 +997,9 @@ public final class PowerIntroService {
     }
 
     // ------------------------------------------------------------------
-    // Empathic Mimicry: a thread to every heartbeat nearby, then (with
-    // nothing to copy) the fight's own strength turned around.
+    // Empathic Mimicry: whoever's near, one after another, and then
+    // (with nothing to copy) the fight's own strength turned around.
     // ------------------------------------------------------------------
-
-    private static void chargeMimicry(Session session) {
-        ServerPlayer player = session.player;
-        player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(12),
-                        other -> other != player && other.isAlive() && other.distanceToSqr(player) <= 144)
-                .stream().limit(8)
-                .forEach(other -> AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD,
-                        player.getEyePosition(), other.getEyePosition(), 1));
-    }
 
     /** No power near and none felt before: the first thing it learns is the fight itself. */
     private static void releaseMimicry(Session session) {
@@ -1014,10 +1007,10 @@ public final class PowerIntroService {
         ArmPosePayload.show(player, ArmPose.MIMIC_AWAKEN, 30);
         MimicryService.awaken(player);
         // Their strength drains into you.
+        int order = 0;
         for (LivingEntity threat : threats(player, 8)) {
             threat.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1));
-            AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD, threat.getEyePosition(),
-                    player.getEyePosition(), 1);
+            com.jayptucker.heroesevolved.mimicry.MimicVisuals.drains(player, threat, Math.min(4, ++order));
             Vec3 away = threat.position().subtract(player.position()).multiply(1, 0, 1).normalize();
             velocity(threat, away.scale(0.8).add(0, 0.3, 0));
         }

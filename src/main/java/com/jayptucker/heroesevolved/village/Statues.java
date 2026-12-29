@@ -136,7 +136,7 @@ public final class Statues {
             Map.entry("radiation", ArmPose.RAD_CUP), Map.entry("sonic_resonance", ArmPose.SONIC_SING),
             Map.entry("superspeed", ArmPose.SPEED_LUNGE), Map.entry("pyrokinesis", ArmPose.FIRE_RISE),
             Map.entry("invisibility", ArmPose.FORCE_NOVA), Map.entry("phasing", ArmPose.EARTH_RAISE),
-            Map.entry("empathic_mimicry", ArmPose.MIMIC_ALL), Map.entry("matter_assembly", ArmPose.MATTER_FORM),
+            Map.entry("empathic_mimicry", ArmPose.MIMIC_THREAD), Map.entry("matter_assembly", ArmPose.MATTER_FORM),
             Map.entry("vibe", ArmPose.VIBE_OPEN), Map.entry("shapeshifting", ArmPose.SHIFT_SLAM),
             Map.entry("hydrokinesis", ArmPose.WATER_RAISE),
             Map.entry("aurora", ArmPose.AURORA_CALL), Map.entry("sunborn", ArmPose.SUN_CALL),

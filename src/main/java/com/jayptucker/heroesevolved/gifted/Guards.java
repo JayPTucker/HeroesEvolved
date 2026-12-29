@@ -99,6 +99,7 @@ final class Guards {
             case HEAL -> { closing = amount * GuardGeometry.CLOSED; closesAt = g.now() + GuardGeometry.CLOSES; yield true; }
         };
         if (!done) return amount;
+        com.jayptucker.heroesevolved.mimicry.Likewise.guarded(g.mob, g.movePower());
         readyAt = g.now() + Math.round(RESTS * g.gift.rarity().cooldown);
         return switch (kind) { case WALL, SHIELD -> behind(by, amount); case HEAL -> amount; case BURST -> amount * .5F; default -> 0; };
     }

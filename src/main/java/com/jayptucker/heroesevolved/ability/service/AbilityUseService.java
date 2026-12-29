@@ -60,6 +60,7 @@ public final class AbilityUseService {
                 .ifPresent(entry -> Optional.ofNullable(chooser.apply(entry.getKey())).ifPresent(action -> {
                     int mark = PowerSounds.mark();
                     action.release(new AbilityUseContext(player, entry.getKey(), PlayerProgressionService.getLevel(player), false));
+                    com.jayptucker.heroesevolved.mimicry.Glimpses.let(player, action);
                     PowerSounds.used(player, entry.getKey(), action, PowerSounds.Phase.RELEASE, mark);
                 }));
     }
@@ -325,6 +326,7 @@ public final class AbilityUseService {
         }
 
         mark = PowerSounds.mark();
+        com.jayptucker.heroesevolved.newpower.Press how = com.jayptucker.heroesevolved.newpower.Press.of(player);
         if (abilityAction.activate(context)
                 != AbilityActivationResult.SUCCESS) {
             com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
@@ -336,6 +338,9 @@ public final class AbilityUseService {
 
         AbilityEffects.onAction(
                 player, powerId, abilityAction.definition().id().getPath());
+
+        // Any mimic who saw that can do it too (mimicry/Glimpses).
+        com.jayptucker.heroesevolved.mimicry.Glimpses.did(player, powerId, abilityAction, how);
 
         int energySpent;
         if (requiresOverexertion) {

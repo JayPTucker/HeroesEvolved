@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.phasing.QuakeMotion;
 import com.jayptucker.heroesevolved.regeneration.RegenMotion;
+import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
@@ -37,6 +38,7 @@ public final class Gestures {
             ArmPose.FAR_HAUL, ArmPose.FAR_HANG, ArmPose.FAR_SIT, ArmPose.FAR_PIN, ArmPose.FAR_ROUND_UP, ArmPose.FAR_HANDS_UP, ArmPose.FAR_THROWN,
             ArmPose.FAR_WEIGHTLESS, ArmPose.FAR_STRETCH, ArmPose.FAR_SKYFALL, ArmPose.FAR_CLAP_OPEN, ArmPose.FAR_ARMS_LENGTH, ArmPose.FAR_LIMP, ArmPose.FAR_STOP,
             ArmPose.FAR_CRADLE,
+            ArmPose.MIMIC_LISTEN, ArmPose.MIMIC_WITH, ArmPose.MIMIC_GUARD, ArmPose.MIMIC_BOTH_ARMS, ArmPose.MIMIC_QUIET, ArmPose.MIMIC_FOLDED, ArmPose.MIMIC_WORK, ArmPose.MIMIC_SPOT, ArmPose.MIMIC_SOUL,
             ArmPose.TIME_KNELT,
             ArmPose.TIME_GRIP, ArmPose.TIME_HANG, ArmPose.TIME_FAINT, ArmPose.TIME_REACH, ArmPose.TIME_FEED, ArmPose.TIME_RIDE, ArmPose.TIME_FACE_OFF,
             ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT, ArmPose.END_RUSH, ArmPose.END_TEND, ArmPose.END_STEADY, ArmPose.END_STAND_BY,
@@ -133,8 +135,12 @@ public final class Gestures {
                     FORCE_STAMP, FORCE_SHOVE, FORCE_HANDBACK, FORCE_FOLD, FORCE_CURL, FORCE_GATHER, FORCE_CLOSE, FORCE_FIST, FORCE_CLEAR,
                     FORCE_QUIET, FORCE_STEPS, FORCE_RIDE, FORCE_WEAVE, FORCE_ROUND, FORCE_GOES, FORCE_FAN, FORCE_DOOR, FORCE_SHIN ->
                     com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);
-            case MIMIC_TOUCH, MIMIC_ABSORB, MIMIC_LASH, MIMIC_ALL, MIMIC_SHIFT, MIMIC_CALM, MIMIC_SENSE, MIMIC_SURGE,
-                    MIMIC_OPEN, MIMIC_AWAKEN -> com.jayptucker.heroesevolved.mimicry.MimicMotion.body(pose, age);
+            case MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OPEN, MIMIC_AWAKEN, MIMIC_NOTHING, MIMIC_KEEP,
+                    MIMIC_PUSH, MIMIC_BOW, MIMIC_LOB, MIMIC_THREE, MIMIC_SPIT, MIMIC_FANGS, MIMIC_BURST, MIMIC_ELSEWHERE, MIMIC_CLIMB, MIMIC_ROAR, MIMIC_RAM,
+                    MIMIC_THREAD, MIMIC_LISTEN, MIMIC_BELOW, MIMIC_BRUSH, MIMIC_LEND, MIMIC_KNEW, MIMIC_PICK, MIMIC_WITH, MIMIC_COMES_DOWN, MIMIC_LANDED,
+                    MIMIC_KEEPS_UP, MIMIC_ROUND, MIMIC_GUARD, MIMIC_BOTH_ARMS, MIMIC_RETURN, MIMIC_EACH, MIMIC_AT_ONCE, MIMIC_DOWN, MIMIC_AHEAD, MIMIC_EVERYONE,
+                    MIMIC_QUIET, MIMIC_SIMON, MIMIC_PASS, MIMIC_REMEMBER, MIMIC_THEIRS, MIMIC_OWN, MIMIC_STEPS, MIMIC_MIRROR_STEP, MIMIC_AWAY, MIMIC_AFTER_YOU,
+                    MIMIC_FOLDED, MIMIC_JINX, MIMIC_BELL, MIMIC_WORK, MIMIC_YAWN, MIMIC_SLAP, MIMIC_SPOT, MIMIC_PLAIT, MIMIC_DRIVE, MIMIC_SOUL -> MimicMotion.body(pose, age);
             case VIBE_PALM, VIBE_CROSS, VIBE_KICK, VIBE_GROUND, VIBE_SIDESTEP, VIBE_HOP, VIBE_STEP, VIBE_READ, VIBE_GUARD,
                     VIBE_CHANNEL, VIBE_OPEN, VIBE_LOCK, VIBE_RIFT, VIBE_AWAKEN, VIBE_BLAST, VIBE_REVERB,
                     VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN,

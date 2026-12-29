@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empathic Mimicry plan</title>
+<meta name="claude:search" content="The design plan for a rework of Empathic Mimicry, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, what you can copy, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#f2c14e;--mark:#fff6e2;--edge:#5a4320;--deep:#171006}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="A friend plants their feet and throws fire. A gold outline of them stays behind, and somebody steps into it and throws fire too. Then the two of them do it together, and it&#x27;s a good deal bigger."></canvas>
+<div>
+<h1>Empathic Mimicry</h1>
+<p>Whatever you see done, you can do.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="empathic-mimicry-rework.html">Watch the effect sketches</a> · <a href="empathic-mimicry-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-whatever-you-see-done-you-can-do">The idea</a><a href="#gold-ivory-and-theirs">Gold, ivory, theirs</a><a href="#how-it-plays-be-somebody-or-be-you">How it plays</a><a href="#everyone-i-ve-met-the-overcharge">Everyone I've Met</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-same-as-you">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-whatever-you-see-done-you-can-do">
+<h2>The idea: whatever you see done, you can do <a class="watch" href="empathic-mimicry-rework.html#home">Watch it</a></h2>
+<p>This power is really just mimicking other powers, so that's what it still is. You stand near somebody, you've got theirs, and your five keys turn into their five keys. That part works, and it stays.</p>
+<p>What's missing is you. All the copying's done on a wheel, before anything's happened. Then you're somebody else, one step weaker, and nobody watching could tell you're a mimic at all.</p>
+<p>So here's what's new. <b>You can copy something you've only just seen. And if you do it when they do it, it's one move, and it's bigger than both of them.</b> A friend plants their feet and throws fire. You plant yours the same way. The next one, you throw together.</p>
+<ul><li><b>What it is for:</b> company. The more there is to see, the more you can do.</li><li><b>Palette:</b> two colours of your own, and everything else is theirs. <b>Gold</b> is you, watching. <b>Ivory</b> is the two of you, in step. The copied move is always in <b>its own colours,</b> never tinted.</li><li><b>Its shapes</b> are one gold thread, and the glimpse: a gold outline of somebody, standing just how they stood when they did it.</li><li><b>Element:</b> whoever's.</li><li><b>Never</b> takes anything. Whoever you copy keeps all of it.</li></ul>
+</section>
+<section class="part" id="gold-ivory-and-theirs">
+<h2>Gold, ivory, and theirs <a class="watch" href="empathic-mimicry-rework.html#seen">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>When anybody near you does something, a gold outline of them doing it stays there for 3 seconds.</b> That's a glimpse. Press your key, and it steps into you, and you do it.</p>
+<p>It doesn't have to be somebody with a power.</p>
+<table class="stack"><thead><tr><th>You've just seen</th><th>So you can</th></tr></thead><tbody>
+<tr><td><b>A friend's move</b></td><td>Do the same one, the same way. Whatever it is, even if you don't carry that power</td></tr>
+<tr><td><b>A foe's move</b></td><td>Do it back to them</td></tr>
+<tr><td><b>A skeleton shoot</b></td><td>Shoot. There's no bow. There's an arrow, though</td></tr>
+<tr><td><b>A blaze</b></td><td>Throw three small fireballs. You get no say in how many</td></tr>
+<tr><td><b>A creeper go up</b></td><td>Go up as well. Same bang. You're all right, and nobody's more surprised than you</td></tr>
+<tr><td><b>An enderman step away</b></td><td>Be somewhere else too, up to 16 blocks off</td></tr>
+<tr><td><b>A spider on a wall</b></td><td>Go up it, on your hands and feet</td></tr>
+<tr><td><b>A boss</b></td><td>Do a small one of it. A third as strong</td></tr>
+</tbody></table>
+<ol><li><b>The last thing you saw is the one you'll do.</b> There's only ever one glimpse with your name on it. It's the bright one.</li><li><b>In step is within half a second of them,</b> before or after. The two become one move, half as big again as both together.</li><li><b>Your body does it too.</b> You stand how they stand, and throw how they throw. Anybody can see who you got it from.</li><li><b>You can't copy what you can't see.</b> Not in the dark, not round a corner, and not from somebody who's hidden.</li></ol>
+</section>
+<section class="part" id="how-it-plays-be-somebody-or-be-you">
+<h2>How it plays: be somebody, or be you</h2>
+<p>Hold B for the wheel, as now. There are up to four people round the outside, and now there's <b>you, in the middle</b>. Tap B to go between you and whoever you were last.</p>
+<ol><li><b>Be somebody.</b> Your five keys are theirs. All five moves, all six ways to press them. This is the power as it is now.</li><li><b>Be you.</b> Your five keys are your own, and they're all about whoever's in front of you.</li><li><b>Either way, do it when they do.</b> In step works whoever you're being.</li></ol>
+<p>What beats you: being alone in a field. Foes who only walk up and hit things. And anybody who hides what they're doing.</p>
+</section>
+<section class="part" id="everyone-i-ve-met-the-overcharge">
+<h2>Everyone I've Met (the overcharge) <a class="watch" href="empathic-mimicry-rework.html#over">Watch it</a></h2>
+<p>As yourself, press Copy That and Feel together.</p>
+<ul><li><b>For 8 seconds you don't have to press anything.</b> Every move anybody does within 16 blocks of you, you do as well, a heartbeat after them, at whoever's nearest. One a second at most, and your keys still work.</li><li><b>The price:</b> then it all goes quiet. You can't be anybody, and you can't copy anything. It takes 4 seconds, and one more for each second you stayed past 8. You're only you.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="empathic-mimicry-rework.html#body">Watch it</a></h2>
+<p>Everybody you remember is a thread at your chest, in their colour. The one you're being now is bright, and it beats.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Empathic Mimicry looks</th></tr></thead><tbody>
+<tr><td>1</td><td>One thread, loose, hanging from over your heart</td></tr>
+<tr><td>10</td><td>Three, and they've wound themselves down your arm to the wrist</td></tr>
+<tr><td>20</td><td>Four, plaited right across your chest and down both arms. When somebody near you moves, the threads get there first</td></tr>
+</tbody></table>
+<p><b>You stand like whoever you are.</b> As yourself, you stand like whoever's nearest, and you don't know you're doing it.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>These are your keys when you're being you. When you're being somebody, you have theirs.</p>
+<section class="move"><h3>Copy That <small>Level 1</small> <a class="watch" href="empathic-mimicry-rework.html#copy">Watch it</a></h3><dl><div><dt>Tap</dt><dd>You do the last move you saw</dd></div><div><dt>Hold</dt><dd>You do it for as long as they do</dd></div><div><dt>In the air</dt><dd>The same move, from above</dd></div><div><dt>Sprinting</dt><dd>The same move, at a run</dd></div><div><dt>Sneaking</dt><dd>Keep it. It's yours for a minute, to do once</dd></div><div><dt>Right after a dodge</dt><dd>You do to them what they've just done to you</dd></div></dl></section>
+<section class="move"><h3>Feel <small>Level 1</small> <a class="watch" href="empathic-mimicry-rework.html#feel">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A thread to whoever you look at, up to 20 blocks off. If they've a power, now you've got it</dd></div><div><dt>Hold</dt><dd>You feel what they're all about to do. It's drawn in gold, half a second early</dd></div><div><dt>In the air</dt><dd>Everyone below you, all at once</dd></div><div><dt>Sprinting</dt><dd>You brush past somebody, and you have it</dd></div><div><dt>Sneaking</dt><dd>Lend a friend one of your four, for 10 seconds</dd></div><div><dt>Right after a dodge</dt><dd>You knew that was coming. So does everybody you're threaded to</dd></div></dl></section>
+<section class="move"><h3>In Step <small>Level 3</small> <a class="watch" href="empathic-mimicry-rework.html#step">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Pick somebody. Whatever they do next, you do with them</dd></div><div><dt>Hold</dt><dd>Stay with them, and every one's a bit stronger, up to five in a row</dd></div><div><dt>In the air</dt><dd>They jump, you jump. You land together, and it shakes the ground</dd></div><div><dt>Sprinting</dt><dd>You keep up, however they're travelling</dd></div><div><dt>Sneaking</dt><dd>You do it the other way round, from the far side of the foe</dd></div><div><dt>Right after a dodge</dt><dd>They dodge, you dodge, and neither of you is there</dd></div></dl></section>
+<section class="move"><h3>Likewise <small>Level 6</small> <a class="watch" href="empathic-mimicry-rework.html#like">Watch it</a></h3><dl><div><dt>Tap</dt><dd>You put up the last guard you saw</dd></div><div><dt>Hold</dt><dd>You keep it up</dd></div><div><dt>In the air</dt><dd>It's under your feet</dd></div><div><dt>Sprinting</dt><dd>It's out in front as you run</dd></div><div><dt>Sneaking</dt><dd>It goes round whoever you learned it from</dd></div><div><dt>Right after a dodge</dt><dd>You give the blow back, as whatever it was</dd></div></dl></section>
+<section class="move"><h3>All Together <small>Level 10</small> <a class="watch" href="empathic-mimicry-rework.html#all">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One move from everybody you remember, one after another</dd></div><div><dt>Hold</dt><dd>All of them at once</dd></div><div><dt>In the air</dt><dd>All of them, straight down</dd></div><div><dt>Sprinting</dt><dd>All of them, straight ahead</dd></div><div><dt>Sneaking</dt><dd>Everybody you're threaded to does the same move as you</dd></div><div><dt>Right after a dodge</dt><dd>All of them, at whoever hurt your friend</dd></div></dl></section>
+<ul><li><b>You're never without a move.</b> If there's nothing to copy, Copy That is a plain push with your palm, and Likewise is both your arms.</li><li><b>Copy That does what you saw, and how they pressed it.</b> If they held it, you've the held one.</li><li><b>Lending costs you.</b> While a friend's got one of your four, you haven't.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-same-as-you">
+<h2>Movement and fighting: Same as You <a class="watch" href="empathic-mimicry-rework.html#style">Watch it</a></h2>
+<p>When you're being somebody, you fight in their style, as now. What's new is that <b>you've one of your own, and it's whoever's in front of you</b>.</p>
+<ul><li><b>Three strikes:</b> the first is <b>theirs,</b> the last punch they threw, with the same hand. The second's <b>theirs the other way round.</b> The third's <b>yours.</b> An open palm, flat on their chest, and it's gold.</li><li><b>Low,</b> you <b>step when they step,</b> and put your foot where theirs was going.</li><li><b>The dodge is Mirror Step.</b> They go left, so you go left, and you've gone straight past each other.</li><li><b>The counter is After You.</b> They swing. You swing the same swing, half a beat behind, and inside it.</li><li><b>At rest</b> you pick up whatever the nearest person's doing. They fold their arms, you fold yours. If they notice, you both stop.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The watching</b></td><td>Your head tips to one side. Your weight shifts just before theirs does</td></tr>
+<tr><td><b>The copy</b></td><td>Theirs, exactly, a shade late</td></tr>
+<tr><td><b>The mirror</b></td><td>Theirs, exactly, the wrong way round</td></tr>
+<tr><td><b>The two of you</b></td><td>One move with two people in it. Same foot, same breath, and you both look a bit surprised</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="empathic-mimicry-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Empathic Mimicry. However they do it, you can do it, if they're near.</p>
+<ul><li><b>Keep Up (Level 3).</b> Run behind anybody, and you're as fast as they are. A friend, a horse, a wolf. You run how they run, as well.</li><li><b>Come Along (Level 6).</b> Stay within 10 blocks of somebody who's flying, and you're flying. If they leave, you've 5 seconds to get down.</li><li><b>Same Feet (Level 10).</b> Watch any creature for 2 seconds, and for 30 you get about the way it does. A goat's jump, a dolphin's swim, a spider's walls.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="empathic-mimicry-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Copy That</td><td><b>Photographic:</b> a glimpse lasts 10 seconds, and you can have three of them waiting</td><td><b>Double Take:</b> you do it twice. The second one's half as strong</td></tr>
+<tr><td>10</td><td>Feel</td><td><b>Open Book:</b> you see what they're about to do a whole second early, and your friends see it too</td><td><b>Give and Take:</b> when you lend a friend a power, you get theirs for as long, and it doesn't use up a place</td></tr>
+<tr><td>10</td><td>In Step</td><td><b>Dance Partner:</b> being in step mends you both, 2 health each time</td><td><b>Shadow:</b> pick a foe instead. You're always just behind them, and they can't work out where you've gone</td></tr>
+<tr><td>14</td><td>Likewise</td><td><b>Room for Two:</b> any guard you copy covers a friend beside you as well</td><td><b>Right Back:</b> you give back everything you stopped, not just the last of it</td></tr>
+<tr><td>14</td><td>All Together</td><td><b>Medley:</b> each move starts where the last one landed, and the last thing you saw goes on the end</td><td><b>Encore:</b> two seconds later, everybody you're threaded to does it all again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="empathic-mimicry-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Empathic Mimicry has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Mirror (what you've only just seen)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Borrowed Strike</b></td><td>Active</td><td>Now: a thread cracks out like a whip, up to 40 blocks, with a touch of the last power you saw. If they've a power, that counts as meeting them</td></tr>
+<tr><td>3</td><td><b>While It's Fresh</b></td><td>Passive</td><td>Copy something within a second of seeing it, and it costs half</td></tr>
+<tr><td>6</td><td><b>Fool Me Once</b></td><td>Passive</td><td>The same move can't catch you twice. For 10 seconds the second one does half</td></tr>
+<tr><td>10</td><td><b>Photographic / Double Take</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Dance Partner / Shadow</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Chorus</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Medley / Encore</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Simon Says</b></td><td>Active</td><td>It's the other way round. For 3 seconds one foe has to copy you. You turn round, they turn round. You take a step back, and there's a cliff behind them</td></tr>
+<tr><td>18</td><td><b>Better Than You</b></td><td>Capstone</td><td>Do a move back at whoever just did it, and it's half as strong again as theirs was</td></tr>
+</tbody></table>
+<h3>Memory (the four you carry)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Open Mind</b></td><td>Passive</td><td>Now: you learn somebody's power in one second, not two, from 20 blocks off and through walls</td></tr>
+<tr><td>3</td><td><b>Light Heart</b></td><td>Passive</td><td>Now: turning into somebody else costs half, and so does the extra on their moves</td></tr>
+<tr><td>6</td><td><b>Overcharge</b></td><td>Active</td><td>Now: your next borrowed move is as strong as theirs would be, and comes back as fast</td></tr>
+<tr><td>10</td><td><b>Open Book / Give and Take</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Sense Powers</b></td><td>Active</td><td>Now: everybody with a power within 48 blocks shows, for 8 seconds, in their own colour</td></tr>
+<tr><td>14</td><td><b>Two at Once</b></td><td>Passive</td><td>Be one person, and get about like another. Somebody's fire, and somebody else's wings</td></tr>
+<tr><td>14</td><td><b>I Remember You</b></td><td>Active</td><td>Once a day, be anybody you've ever learned from, for 30 seconds. They needn't be here</td></tr>
+<tr><td>18</td><td><b>Peter's Burden</b></td><td>Capstone</td><td>Now: a borrowed move never costs more than it costs them</td></tr>
+</tbody></table>
+<h3>Heart (you and your friends)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Calm</b></td><td>Active</td><td>Now: whatever's wrong with you, and with friends within 9 blocks, comes off</td></tr>
+<tr><td>3</td><td><b>Kindred Echo</b></td><td>Passive</td><td>Now: within 8 blocks of whoever you learned it from, their moves cost you nothing extra</td></tr>
+<tr><td>6</td><td><b>Empathic Surge</b></td><td>Active</td><td>Now, on the rule: two heartbeats, and every friend within 8 blocks is in step with you for the next move, whenever they do it</td></tr>
+<tr><td>10</td><td><b>Shared Breath</b></td><td>Passive</td><td>Now, on the rule: every time you're in step with somebody, you both get 6 stamina back</td></tr>
+<tr><td>10</td><td><b>Absorb Pain</b></td><td>Active</td><td>Now: you take what's wrong with a friend, for half as long, and they get 8 health back</td></tr>
+<tr><td>14</td><td><b>Room for Two / Right Back</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Pass It Along</b></td><td>Active</td><td>One friend's power goes through you, and into another friend, for 15 seconds. The first one keeps it</td></tr>
+<tr><td>18</td><td><b>All of Us</b></td><td>Capstone</td><td>If you're in step with one of them, you're in step with everybody within 8 blocks who's in time</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="empathic-mimicry-rework.html#signature">Watch it</a></h2>
+<p><b>Chorus (Level 10, Mirror).</b> You have this one now, and it stays: a ring of voices round you for 6 seconds, one for everybody you remember, and every second the next one leaps at a foe. At the end they all speak together.</p>
+<p><b>What's new:</b> they're people now. Each voice is a glimpse, standing the way that person stands and doing it the way they do it. <b>And if a friend does a move while they're there, the whole ring does it too.</b> That counts as their last word, so the ring's finished.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="empathic-mimicry-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Everything at Once</b></td><td>As now: a foe's lifted, and struck once by everybody you remember, and then it's all plaited into one rope of light and driven through. What's new is that any friend who hits it goes into the rope</td></tr>
+<tr><td>Defense</td><td><b>Mirror Soul</b></td><td>As now: for 12 seconds you only feel half of every blow, and the other half goes back. What's new is that it goes back as the same blow. They hit you with an axe, and they're hit with an axe</td></tr>
+<tr><td>Support</td><td><b>Shared Gift</b></td><td>As now: a thread to every friend within 14 blocks, and they mend, and wear a little of one of your powers for 15 seconds. What's new is that they pick which</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="empathic-mimicry-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Copycat</b></td><td>Sit in front of a cat, and look at it for 5 seconds</td><td>It copies you. For a minute it comes with you, and creepers won't</td></tr>
+<tr><td><b>Jinx</b></td><td>Two of you with this power copy each other at the same moment</td><td>Neither of you can use your keys, until one of you hits the other. It needn't be hard</td></tr>
+<tr><td><b>Monkey See</b></td><td>Watch a villager at work for 10 seconds, and do it too</td><td>They're rather touched. Your next trade's a fifth cheaper</td></tr>
+<tr><td><b>Conga</b></td><td>Three or more of you, each keeping up with the one in front</td><td>You're all a fifth faster, and nobody in the line gets hungry</td></tr>
+<tr><td><b>Staring Contest</b></td><td>Look an enderman in the eye, and don't move for 5 seconds</td><td>It blinks first. You get its step, three times</td></tr>
+<tr><td><b>Town Crier</b></td><td>Hear a bell, and copy it</td><td>You go off like one. The whole village goes indoors, and anything after it shows for 10 seconds</td></tr>
+<tr><td><b>Yawn</b></td><td>Somebody gets into bed. Copy that, standing up</td><td>It's catching. Tonight only half of you have to go to bed</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="empathic-mimicry-rework.html#friends">Watch it</a></h2>
+<p>When you're being somebody, their combos are yours, as now. Two are new, and they're only for you:</p>
+<ul><li><b>With Superspeed: Relay.</b> They run at you and slap your hand, and you've got their run. You run back, and slap theirs. It's a bit faster every time, up to four, and whoever's in the way of the last one gets all of it.</li><li><b>With Shapeshifting: Spot the Difference.</b> They turn into you, and you stand exactly how they stand. For 10 seconds foes have to guess. They guess wrong, and whichever of you they swung at was ready.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Four friends, all different</td><td>Nobody about</td></tr>
+<tr><td>Foes who show off</td><td>Foes who walk up and hit you</td></tr>
+<tr><td>Big, noisy fights</td><td>The dark. Fog. Anybody you can't see</td></tr>
+<tr><td>Everybody keeping time</td><td>Everybody getting in each other's way</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Empathic Mimicry there is now</b></td><td>There, you copy somebody before the fight. Here, you do it during</td></tr>
+<tr><td><b>Shapeshifting's rework</b></td><td>That's a creature's body: its arm, its hide. This is what somebody did, and your body stays yours</td></tr>
+<tr><td><b>Telepathy's rework</b></td><td>That moves a thought from one of them to another. This never touches what they're thinking, only what they're about to do</td></tr>
+<tr><td><b>Power Absorption</b></td><td>That took it off them, which is one of the reasons it's going. This never does</td></tr>
+<tr><td><b>Whoever you're copying</b></td><td>They've evolved it and they're stronger at it. But they can't do it in step with themselves</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Learning by being near, or by a touch. One power at first, and four at most. Your keys turning into theirs. The wheel. Who can be copied. Never taking anything. The extra it costs. Gifted villagers. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>You're on the wheel, with five moves of your own. Copying what you've just seen. In step. Chorus is people. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Comes into other skills</b></td><td>Quick Study is in Open Mind. Twin Echo is in Overcharge. Steady Heart is in Calm. Shared Healing is in Absorb Pain. Long Thread is in Borrowed Strike</td></tr>
+<tr><td><b>Goes</b></td><td>A separate Set Level, skill tree and class for every power you copy. Sylar's Mirror and Empath's Calm</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level, who they remember and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>It's still mostly being other people.</b> You said that's what this power really is. So nothing you can do now is gone. The five moves of your own are for when you're you.</li><li><b>The price of copying stays as it is.</b> A borrowed move costs a fifth more, waits half as long again, and runs one step weaker. Those numbers were worked out with real players, so I haven't touched them. In step, you pay what the owner pays.</li><li><b>No more levelling every copy by itself.</b> It was five trees to keep up with. A borrowed power goes by your own Level now. And if whoever you learned it from had evolved a move, you've got it their way.</li><li><b>In step counts once every 6 seconds for each pair of you.</b> You both still pay for your own half. Otherwise two people would never do anything else.</li><li><b>Some things can't be copied off a glimpse.</b> Nobody's Super, and nothing that stops time. For that you have to have learned Space-Time from somebody, as now.</li><li><b>It's gentler on players.</b> Simon Says lasts 1 second on a player, and can't walk them off an edge or into lava. A glimpse of a player's move does what a borrowed move would, and no more.</li><li><b>Ordinary creatures count.</b> Without them, somebody playing alone would have five keys that did nothing.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="empathic-mimicry-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 112, "still": 133}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

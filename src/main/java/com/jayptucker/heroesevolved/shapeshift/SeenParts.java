@@ -66,6 +66,10 @@ public final class SeenParts {
     /** A spider's legs go up a wall as if it were a ladder. */
     public static boolean climbs(LivingEntity body) {
         if (!(body instanceof Player p) || p.isSpectator() || p.onGround() && !p.horizontalCollision || !legs(p)) return false;
+        return wall(p);
+    }
+    /** Whether there's a wall right up against them. */
+    public static boolean wall(Player p) {
         for (int y = 0; y < 2; y++) {
             BlockPos in = BlockPos.containing(p.getX(), p.getY() + y * .9 + .05, p.getZ());
             for (Direction d : Direction.Plane.HORIZONTAL) {

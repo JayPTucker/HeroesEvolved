@@ -13,7 +13,7 @@ import java.util.Set;
  * climb to Level 20 with three branches, and nobody draws one in the new world.
  */
 public final class Remade {
-    private static final Set<ResourceLocation> ALL = Set.of(ModAbilities.TELEKINESIS_ID, ModAbilities.MATTER_ASSEMBLY_ID, ModAbilities.TELEPATHY_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.SONIC_RESONANCE_ID, ModAbilities.SHAPESHIFTING_ID, ModAbilities.REGENERATION_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.HYDROKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.FLIGHT_ID, ModAbilities.RADIATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.VIBE_ID, ModAbilities.TIME_MANIPULATION_ID);
+    private static final Set<ResourceLocation> ALL = Set.of(ModAbilities.MIMICRY_ID, ModAbilities.TELEKINESIS_ID, ModAbilities.MATTER_ASSEMBLY_ID, ModAbilities.TELEPATHY_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.SONIC_RESONANCE_ID, ModAbilities.SHAPESHIFTING_ID, ModAbilities.REGENERATION_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.HYDROKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.FLIGHT_ID, ModAbilities.RADIATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.VIBE_ID, ModAbilities.TIME_MANIPULATION_ID);
 
     private Remade() {}
 

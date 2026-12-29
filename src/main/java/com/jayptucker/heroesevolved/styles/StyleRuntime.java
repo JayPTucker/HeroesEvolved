@@ -37,13 +37,9 @@ public final class StyleRuntime {
                 .map(SkillCatalog.Node::role).orElse("");
     }
 
-    /**
-     * Whether this player has a class of {@code role} working now: their own power's, or (an empath) the class of the
-     * set they channel, whose perk works while it is channeled. Two of the same role never stack.
-     */
+    /** Whether this player has a class of {@code role}. */
     public static boolean hasClass(ServerPlayer player, String role) {
-        return role.equals(role(player)) || com.jayptucker.heroesevolved.mimicry.MimicSets.channeledClass(player)
-                .map(SkillCatalog.Node::role).filter(role::equals).isPresent();
+        return role.equals(role(player));
     }
 
     /** Support: friends near you regenerate, and so do you while one is near. */

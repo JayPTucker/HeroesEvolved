@@ -266,10 +266,9 @@ public enum ArmPose {
      *  palm to the floor on one knee, the Bounce (the firebender's backflip arms with their own tuck), and the
      *  awakening: sheltered behind crossed forearms, then thrown open. */
     FORCE_CROSS, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN,
-    /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus,
-     *  the Ultimates). All: both hands clasped at the heart, then driven out at the foes together (a Chorus's last
-     *  verse). Awaken: hunched over the heart as everyone's feelings pour in, then thrown open half a beat late. */
-    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
+    /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus, the Ultimates). Awaken:
+     *  whoever's walking past, one after another, and then all of them at once; then thrown open, half a beat late. */
+    MIMIC_OPEN, MIMIC_AWAKEN,
     /** Vibe (vibe/VibeMotion). Kick: Breach Kick, the firebender's kick arms and turn with its own lean. Sidestep: the
      *  shared sidestep's arms with its own duck. Awaken: wound round the middle with a hand out, feeling for the
      *  frequency, then the tear pulled apart and the body knocked back with one arm still on its edge. (Its seam on
@@ -749,5 +748,32 @@ public enum ArmPose {
     /** EIGHT, both arms let hang and all the others open (held); LIMP, and then they won't come (held). */
     FAR_EIGHT, FAR_LIMP,
     /** The supers: WRECK_LIFT, WRECK_TEAR, WRECK_ACROSS and WRECK_BACK, WRECK_CRUSH, WRECK_DOWN; STOP, one hand up and everything's stopped; CRADLE, both round them. */
-    FAR_WRECK_LIFT, FAR_WRECK_TEAR, FAR_WRECK_ACROSS, FAR_WRECK_BACK, FAR_WRECK_CRUSH, FAR_WRECK_DOWN, FAR_STOP, FAR_CRADLE
+    FAR_WRECK_LIFT, FAR_WRECK_TEAR, FAR_WRECK_ACROSS, FAR_WRECK_BACK, FAR_WRECK_CRUSH, FAR_WRECK_DOWN, FAR_STOP, FAR_CRADLE,
+    /**
+     * Empathic Mimicry made again (mimicry/MimicMotion, client/MimicPoses): somebody who can't help doing what you do. What they copy is
+     * shown with its owner's own gesture; these are what's left. NOTHING, both hands looked at, and there's nothing in them; KEEP, something put away
+     * over the heart; PUSH, a palm; and what a creature does, done by a person: BOW, no bow; LOB, over the shoulder; THREE, flicked off the fingers; SPIT;
+     * FANGS, both hands up out of the ground; BURST, curled up and then not; ELSEWHERE; CLIMB, hand over hand; ROAR; RAM, head down.
+     */
+    MIMIC_NOTHING, MIMIC_KEEP, MIMIC_PUSH, MIMIC_BOW, MIMIC_LOB, MIMIC_THREE, MIMIC_SPIT, MIMIC_FANGS, MIMIC_BURST, MIMIC_ELSEWHERE, MIMIC_CLIMB, MIMIC_ROAR, MIMIC_RAM,
+    /** Feel: THREAD, one hand to the heart and the other held out; LISTEN, head down, both hands a little out (held); BELOW, down to all of them; BRUSH, a hand
+     *  trailed past; LEND, here; KNEW, they've already moved. */
+    MIMIC_THREAD, MIMIC_LISTEN, MIMIC_BELOW, MIMIC_BRUSH, MIMIC_LEND, MIMIC_KNEW,
+    /** In Step: PICK, you; WITH, the weight going from foot to foot (held); COMES_DOWN and LANDED; KEEPS_UP, a glance across; ROUND, a turn on one heel. */
+    MIMIC_PICK, MIMIC_WITH, MIMIC_COMES_DOWN, MIMIC_LANDED, MIMIC_KEEPS_UP, MIMIC_ROUND,
+    /** Likewise: GUARD, one palm up and the other behind it (held); BOTH_ARMS, when there's nothing better (held); RETURN, and there it goes. */
+    MIMIC_GUARD, MIMIC_BOTH_ARMS, MIMIC_RETURN,
+    /** All Together: EACH, a hand thrown out, and then the other; AT_ONCE, the lot of them; DOWN, from above; AHEAD, straight on. */
+    MIMIC_EACH, MIMIC_AT_ONCE, MIMIC_DOWN, MIMIC_AHEAD,
+    /** EVERYONE, everybody they've met comes in at once; QUIET, and then nobody (held). SIMON, a finger up: watch me. PASS, in at one hand and out at the
+     *  other. REMEMBER, eyes shut, a hand at the temple. */
+    MIMIC_EVERYONE, MIMIC_QUIET, MIMIC_SIMON, MIMIC_PASS, MIMIC_REMEMBER,
+    /** Same as You: THEIRS, a plain punch, for when nobody's shown them a better; OWN, the palm that's nobody's but theirs; STEPS, a foot where yours was going;
+     *  MIRROR_STEP, past each other; AWAY, back; AFTER_YOU, inside your swing; FOLDED, arms, because yours are (held). */
+    MIMIC_THEIRS, MIMIC_OWN, MIMIC_STEPS, MIMIC_MIRROR_STEP, MIMIC_AWAY, MIMIC_AFTER_YOU, MIMIC_FOLDED,
+    /** Hidden ones, and the two they share with somebody: JINX, a hand over the mouth; BELL, swung from the waist; WORK, at a bench that isn't there (held); YAWN; SLAP,
+     *  a hand hit in passing; SPOT, exactly how you're stood (held). */
+    MIMIC_JINX, MIMIC_BELL, MIMIC_WORK, MIMIC_YAWN, MIMIC_SLAP, MIMIC_SPOT,
+    /** The Supers' own: PLAIT, everybody's threads pulled into one rope; DRIVE, and through it goes; SOUL, both palms out to whoever's coming (held). */
+    MIMIC_PLAIT, MIMIC_DRIVE, MIMIC_SOUL
 }

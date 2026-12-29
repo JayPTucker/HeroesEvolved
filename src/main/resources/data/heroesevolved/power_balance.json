@@ -741,7 +741,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -752,7 +752,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -763,7 +763,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -774,7 +774,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -785,7 +785,65 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_copy_that",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
+    "role": "basic",
+    "note": "Copy That: the last move they saw, at a copied move's own cost and wait; half that within a second with While It's Fresh; a push for 8 with nothing to copy"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_feel",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 40,
+    "base_energy": 12,
+    "base_cooldown": 40,
+    "drain": 3,
+    "role": "quick",
+    "note": "Feel: a thread, and their power with it; held, half a second's warning of everybody within 16 (3 a second)"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_in_step",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 100,
+    "base_energy": 16,
+    "base_cooldown": 100,
+    "drain": 2,
+    "role": "quick",
+    "note": "In Step: the next thing a friend does, they do too, at no extra (held, 2 a second, up to five); or a landing for two, 4+1.2*tier and half as much again together"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_likewise",
+    "unlock": 3,
+    "energy": 22,
+    "cooldown": 160,
+    "base_energy": 22,
+    "base_cooldown": 160,
+    "drain": 4,
+    "role": "skill",
+    "note": "Likewise: the last guard they saw, for 2.5 s; held, it stays up (4 a second); or the last blow back, 10 at most"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_all_together",
+    "unlock": 4,
+    "energy": 55,
+    "cooldown": 300,
+    "base_energy": 40,
+    "base_cooldown": 300,
+    "role": "heavy",
+    "note": "All Together: one from everybody they carry, 8+3*tier in all with three of them or more, one after another or all at once"
   },
   {
     "power": "radiation",
@@ -2695,6 +2753,46 @@
     "role": "style"
   },
   {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "cryokinesis",
     "action": "cryo_imbue",
     "unlock": 2,
@@ -3040,6 +3138,6 @@
     "energy": 5,
     "base_energy": 5,
     "role": "switch",
-    "note": "switching sets on the memory wheel; half with Light Heart; never pauses recovery"
+    "note": "being somebody else, on the memory wheel; being themselves is free; half with Light Heart; never pauses recovery"
   }
 ]

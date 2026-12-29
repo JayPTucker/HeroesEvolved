@@ -165,7 +165,7 @@ public final class PlayerPowerSyncService {
         var recovery = action.recovery(preview, cooldown);
         // An Echo shows the copied ability it would perform (its name and its icon).
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);
-        // An Echo whose copied move the channeled set hasn't reached: locked, at the Set Level it opens at.
+        // Somebody else's move that isn't open to them yet: locked, at the Level it opens for whoever's it is.
         int setLock = com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action);
         int alternateCooldown = 0;
         long alternateCooldownEnd = 0;

@@ -95,7 +95,7 @@ What they share, and a new one needs:
   style's `counter(player, source)` for the first one. Never evade `BYPASSES_INVULNERABILITY`.
 - **Keep the owner, not their id.** Anything a style leaves behind (an afterimage, a seam) holds the `ServerPlayer`, not
   a UUID looked up in the player list: game-test players (and other mods' fake players) aren't in the list.
-- **Mimicry fights too.** `FightingStyles.of(player)` falls back to the style of the power an empath is channelling, and
+- **Mimicry fights too.** `FightingStyles.of(player)` is the style of whoever an empath is being (their own, `mimicry/SameAsYou`, when they're themselves), and
   `FightingStyles.fights(player, style)` is the ownership check every style uses, so a borrowed style works with no
   per-style code. The client's `FightingStyleClient` does the same with `ClientMimicMemory`.
 - **Strikes never place blocks.** Thrown many times a second they would grief; only the kit's casts change the world.

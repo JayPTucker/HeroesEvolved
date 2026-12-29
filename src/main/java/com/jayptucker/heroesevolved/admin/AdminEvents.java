@@ -458,6 +458,9 @@ public final class AdminEvents {
         out.add(entry("far_hands", "Far hands (Telekinesis)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: every far hand empty, whole server",
                 com.jayptucker.heroesevolved.telekinesis.KineticAdmin.status(), com.jayptucker.heroesevolved.telekinesis.KineticAdmin.active(), player, com.jayptucker.heroesevolved.telekinesis.KineticAdmin.STARTS));
+        out.add(entry("mimic", "Everyone I've met (Mimicry)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every mimic only themselves again, whole server",
+                com.jayptucker.heroesevolved.mimicry.MimicAdmin.status(), com.jayptucker.heroesevolved.mimicry.MimicAdmin.active(), player, com.jayptucker.heroesevolved.mimicry.MimicAdmin.STARTS));
         out.add(entry("growths", "Growths (Regeneration)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everything grown on everybody is shed, whole server",
                 com.jayptucker.heroesevolved.regeneration.RegenAdmin.status(server), com.jayptucker.heroesevolved.regeneration.RegenAdmin.active(server), player,
@@ -799,6 +802,7 @@ public final class AdminEvents {
             case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.start(target, variant);
             case "machines" -> com.jayptucker.heroesevolved.assembly.AssemblyAdmin.start(target, variant);
             case "far_hands" -> com.jayptucker.heroesevolved.telekinesis.KineticAdmin.start(target, variant);
+            case "mimic" -> com.jayptucker.heroesevolved.mimicry.MimicAdmin.start(target, variant);
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.start(target, variant);
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
@@ -1089,6 +1093,7 @@ public final class AdminEvents {
             case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.reset();
             case "machines" -> com.jayptucker.heroesevolved.assembly.AssemblyAdmin.reset();
             case "far_hands" -> com.jayptucker.heroesevolved.telekinesis.KineticAdmin.reset();
+            case "mimic" -> com.jayptucker.heroesevolved.mimicry.MimicAdmin.reset();
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.reset();
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();

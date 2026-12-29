@@ -70,11 +70,6 @@ public final class MasteryBalanceGameTests {
         }
         h.assertTrue(PlayerProgressionData.CURVE == 5, "A new curve needs a new CURVE number, or older saves stop moving");
         h.assertTrue(roundTrip(new PlayerProgressionData(1000)).mastery() == 1000, "Mastery saved on the new curve is never moved again");
-        // An empath's copied sets move too, on their half curve: Set Level 6 on curves 3 and 4 is Set Level 6 now.
-        h.assertTrue(com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(3, 3000) == 5500
-                        && com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(4, 3600) == 5500,
-                "A copied set keeps its Set Level: " + com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(3, 3000)
-                        + ", " + com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(4, 3600));
         h.succeed();
     }
 

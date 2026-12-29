@@ -84,7 +84,7 @@ and the Settings panel all take it on, dormant or awake. Colours that mean the s
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
 you have a power the menu is the plain gold book.
 
-[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md), [Cryokinesis](cryokinesis.md#skill-tree), [Flight](flight.md#skill-tree), [Induced Radioactivity](induced-radioactivity.md#skill-tree), [Invisibility](invisibility.md#skill-tree), [Regeneration](regeneration.md#skill-tree), [Shapeshifting](shapeshifting.md#skill-tree), [Sonic Resonance](sonic-resonance.md#skill-tree), [Superspeed](superspeed.md#skill-tree), [Telepathy](telepathy.md#skill-tree), [Matter Assembly](matter-assembly.md#skill-tree) and [Telekinesis](telekinesis.md#skill-tree) were made again in December 2026 on the new powers'
+[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md), [Cryokinesis](cryokinesis.md#skill-tree), [Flight](flight.md#skill-tree), [Induced Radioactivity](induced-radioactivity.md#skill-tree), [Invisibility](invisibility.md#skill-tree), [Regeneration](regeneration.md#skill-tree), [Shapeshifting](shapeshifting.md#skill-tree), [Sonic Resonance](sonic-resonance.md#skill-tree), [Superspeed](superspeed.md#skill-tree), [Telepathy](telepathy.md#skill-tree), [Matter Assembly](matter-assembly.md#skill-tree), [Telekinesis](telekinesis.md#skill-tree) and [Empathic Mimicry](empathic-mimicry.md#skill-tree) were made again in December 2026 on the new powers'
 tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
 them. Flight's **Barrel Roll** is innate: every flyer has it for free on Movement (Left Alt) with a direction.
 
@@ -110,7 +110,7 @@ Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every
 [Lightning Round](superspeed.md#signature-lightning-round) (Superspeed, Momentum Fighter),
 [Bastion](invisibility.md#signature-bastion) (Invisibility, Aegis),
 [Mountain Armor](geokinesis.md#signature-mountain-armor) (Geokinesis, Mountain),
-[Chorus](empathic-mimicry.md#signature-chorus) (Empathic Mimicry, Resonance),
+[Chorus](empathic-mimicry.md#signature-chorus) (Empathic Mimicry, Mirror),
 [Ballista](matter-assembly.md#signature-ballista) (Matter Assembly, Ballistics) and
 [Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides).
 Most have a free second press that ends them early on your terms. The last eleven are photographed together by

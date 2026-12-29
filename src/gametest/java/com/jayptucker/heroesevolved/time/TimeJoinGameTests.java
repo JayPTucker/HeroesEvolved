@@ -77,7 +77,7 @@ public final class TimeJoinGameTests {
                     .assignDormant(ModAbilities.TIME_MANIPULATION_ID).unlock(ModAbilities.TIME_MANIPULATION_ID));
         }
 
-        /** An empath channeling a Space-Time set they carry at Set Level 5. */
+        /** An empath who's being somebody with Space-Time. */
         ServerPlayer empath(int x, int z) {
             var player = player("join-empath", x, z, PlayerAbilityData.empty()
                     .assignDormant(ModAbilities.MIMICRY_ID).unlock(ModAbilities.MIMICRY_ID));

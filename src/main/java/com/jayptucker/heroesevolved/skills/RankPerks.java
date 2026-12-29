@@ -29,9 +29,8 @@ public final class RankPerks {
         }
         // An empath's channeled set: its move may have been cast as the set's or as Mimicry's.
         if (MimicryService.isMimic(player)) {
-            ResourceLocation set = MimicryService.memory(player).current();
-            if (set == null || !set.getPath().equals(perk.power())) return false;
-            if (!moveHeld(perk, com.jayptucker.heroesevolved.mimicry.MimicSets.build(player, set).learned())) return false;
+            ResourceLocation set = MimicryService.channel(player);
+            if (set == null || !set.getPath().equals(perk.power()) || !moveHeld(perk, java.util.Set.of())) return false;
             int uses = Math.max(uses(player, perk.power(), perk.move()), uses(player, own == null ? "" : own.getKey().getPath(), perk.move()));
             return AbilityRanks.rank(uses) >= perk.rank();
         }
