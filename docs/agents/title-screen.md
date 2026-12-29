@@ -17,6 +17,7 @@ hole, no Endborn, no Noonday.
 | The sun, the moon over it and the O | `client/TitleEclipse`; `letter` is also the O of "Loading" on the way into the new world |
 | The stars behind | `client/TitleStars` |
 | The order they are drawn in, the name, the buttons, skipping it with a click or Escape | `client/TitleMenu`, `mixin/TitleScreenMixin`, `TitleButtonMixin`, `TitleIconButtonMixin` |
+| Other mods' buttons: into the corner, out of the way | `client/TitleGuests`, `compat/quark/QuarkLink` |
 | Which place on the Earth each menu looks at | `client/TitlePlace`: a new menu of ours gets a line in `of` |
 | Flying from one to the next | `client/TitleCamera`; `client/TitleView` is all that a view is made of |
 | The Earth behind the other menus, in place of the game's panorama and its blur | `mixin/MenuSkyMixin`, `TitleMenu.behind` |
@@ -67,6 +68,27 @@ the sun is back in the name as it arrives.
   view behind a menu is dimmed a little more by its `dusk`.
 - **The sun is kept off the words:** each place says where in the picture it stands. Look at it at 1080p and in a square window.
 - Panorama Scroll Speed at 0 takes the flights away too: the menu opens where it looks.
+
+## Other mods' buttons
+
+Jay, December 29, 2026, with a picture of Quark's button over "Minecraft Realms" and its speech bubble over "Multiplayer" and "Mods":
+"Can we fix the title screen to where quark and other mods dont get in our way?"
+
+- **Mods hang a button of theirs beside a vanilla one,** which they find by its words (Quark by "Mods", Create by "Multiplayer", Supplementaries by "Mods",
+  each 4 pixels off). Vanilla has room there; between our two columns there is none.
+- **So whatever another mod puts on our buttons, right beside them or over the name goes to the bottom right corner** (`TitleGuests`), in rows above the
+  copyright line, in the first room there is. It works as it did, has our buttons' look with its own picture or letter, and a narrow one says
+  its mod's name when pointed at. A button that already stands out of the way stays where it is.
+- **Anything whose words are not in `TitleMenu.OWN` is another mod's.** A button of the game's or ours that is new on the title needs its key there.
+- **It is looked at before every frame, not once.** `ScreenEvent.Init.Post` is too early even at the lowest priority: Supplementaries listens at that one
+  too, and which of two comes first is the order the mods loaded in.
+- **Essential and FancyMenu are left alone** (`LAY_OUT_THEMSELVES`): they lay out the whole screen round our buttons and go on moving their own.
+- **Quark's bubble is drawn by its button,** so it would hang half out of the window in the corner. `QuarkLink` turns it off there; the pause menu still has it.
+- **Checking it:** `guests-*` in the title preview has stand-ins that do as those mods do, and every picture of the title checks that each
+  guest is off our buttons and the name, whole in the window, off its neighbours and can be clicked. With the real mods:
+  `tools/preview.py title --with mods "-Pmods=<jars>" -Ponly=menu`. Quark 4.1-491 and Supplementaries 4.1.10 want a newer NeoForge than ours
+  (`-Pneo_version=21.1.268`); a mod that can't load leaves the game on its error screen for good, so look in the log if nothing comes.
+  Seen so in December 2026: Quark, Zeta, Create and Supplementaries, alone, with Essential 1.5.3 and with FancyMenu 3.11.2.
 
 ## How the Earth is drawn
 
