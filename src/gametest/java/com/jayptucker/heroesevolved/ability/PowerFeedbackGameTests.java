@@ -68,7 +68,7 @@ public final class PowerFeedbackGameTests {
         ServerPlayer player = player(helper, ModAbilities.TELEPATHY_ID, 1);
         // Read Mind with nobody in sight explains itself ("no mind there").
         AbilityUseResult result = press(player, AbilitySlot.PRIMARY, false);
-        helper.assertTrue(result == AbilityUseResult.ACTIVATION_REJECTED, "There is no mind to read");
+        helper.assertTrue(result == AbilityUseResult.ACTIVATION_REJECTED, "There is no mind to read: " + result + ", " + PowerFeedback.lastMessage(player));
         helper.assertTrue(PowerFeedback.lastMessage(player) == null,
                 "The generic message must not overwrite the action's own explanation");
         helper.succeed();

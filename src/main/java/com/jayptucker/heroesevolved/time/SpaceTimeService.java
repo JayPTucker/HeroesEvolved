@@ -464,5 +464,5 @@ public final class SpaceTimeService {
         return TimeGeometry.anchorRange(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p));
     }
 
-    private static boolean message(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable("time.heroesevolved." + key), true); return false; }
+    private static boolean message(ServerPlayer p, String key) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable("time.heroesevolved." + key)); return false; }
 }

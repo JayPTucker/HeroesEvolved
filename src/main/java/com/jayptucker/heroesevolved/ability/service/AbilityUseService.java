@@ -295,7 +295,9 @@ public final class AbilityUseService {
             return AbilityUseResult.ON_COOLDOWN;
         }
 
-        if (!abilityAction.canUse(context)) {
+        PowerFeedback.Answer answer = PowerFeedback.ask(player, () -> abilityAction.canUse(context));
+        if (answer == PowerFeedback.Answer.NO_AND_WHY) return AbilityUseResult.ACTIVATION_REJECTED;
+        if (answer == PowerFeedback.Answer.NO) {
             // Many actions explain their own refusal; this is the fallback.
             PowerFeedback.explain(player, actionName.copy().append(Component.literal(
                     " can't be used right now.")));

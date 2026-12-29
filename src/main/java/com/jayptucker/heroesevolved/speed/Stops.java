@@ -95,7 +95,10 @@ final class Stops {
     static void fling(ServerPlayer p, LivingEntity t, float blow, Vec3 v, boolean lump) {
         StyleHits.shove(t, v);
         Flung.ALL.removeIf(f -> f.body == t);
-        Flung.ALL.add(new Flung(p, t, blow, v, lump));
+        Flung f = new Flung(p, t, blow, v, lump);
+        Flung.ALL.add(f);
+        // Aside at once: it's a stride behind them and going fast, so by the next tick it can be level with them.
+        f.round();
         SpeedMoves.show(p, Piece.WAKE_THROWN, SpeedMoves.middle(t), SpeedMoves.middle(t).add(v), t.getBbWidth() + .4, t);
     }
 

@@ -354,7 +354,7 @@ public final class Soaring {
         else p.connection.send(new ClientboundSetEntityMotionPacket(p));
     }
 
-    private static void say(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable(key), true); }
+    private static void say(ServerPlayer p, String key) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable(key)); }
 
     public static void clear() { RIDES.clear(); }
 }

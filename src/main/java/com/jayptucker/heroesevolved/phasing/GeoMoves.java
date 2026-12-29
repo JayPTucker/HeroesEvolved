@@ -135,7 +135,7 @@ public final class GeoMoves {
     static float damage(ServerPlayer p, double base) { return (float) (base * NewPowers.grown(level(p)) * strength(p)); }
 
     static void pose(ServerPlayer p, ArmPose pose, int ticks) { ArmPosePayload.show(p, pose, ticks); }
-    static void say(ServerPlayer p, String key, Object... with) { p.displayClientMessage(Component.translatable(key, with), true); }
+    static void say(ServerPlayer p, String key, Object... with) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable(key, with)); }
     static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) { p.serverLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch); }
     static void show(ServerPlayer p, Piece piece, Vec3 from, Vec3 to, double scale, Entity bound, BlockState block) { EarthGeometry.show(p.serverLevel(), piece, from, to, (float) scale, bound, block); }
     static void dust(ServerLevel level, BlockState block, Vec3 at, int count, double spread) {

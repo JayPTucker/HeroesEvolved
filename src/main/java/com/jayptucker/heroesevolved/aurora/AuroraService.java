@@ -118,7 +118,7 @@ public final class AuroraService {
 
     static void pose(ServerPlayer p, ArmPose pose, int ticks) { ArmPosePayload.show(p, pose, ticks); }
 
-    static void say(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable(key), true); }
+    static void say(ServerPlayer p, String key) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable(key)); }
 
     static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) {
         p.serverLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);

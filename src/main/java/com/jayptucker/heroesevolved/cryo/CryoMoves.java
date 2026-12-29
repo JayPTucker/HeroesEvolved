@@ -134,7 +134,7 @@ public final class CryoMoves {
     static void hurt(ServerPlayer p, LivingEntity t, float damage) { t.invulnerableTime = 0; CryoService.coldHit(p, t, damage); }
 
     static void pose(ServerPlayer p, ArmPose pose, int ticks) { ArmPosePayload.show(p, pose, ticks); }
-    static void say(ServerPlayer p, String key, Object... with) { p.displayClientMessage(Component.translatable(key, with), true); }
+    static void say(ServerPlayer p, String key, Object... with) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable(key, with)); }
     static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) { p.serverLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch); }
     static void show(ServerPlayer p, Piece piece, Vec3 from, Vec3 to, double scale, Entity bound) { SetPiecePayload.send(p.serverLevel(), piece, from, to, (float) scale, bound); }
     static Vec3 flat(Vec3 look, float yaw) { Vec3 v = look.multiply(1, 0, 1); return v.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, yaw) : v.normalize(); }
