@@ -124,11 +124,8 @@ web	DnDesires-1.21.1-2.3a-BETA.jar
 2.0	formations-1.0.4-neoforge-mc1.21.jar
 2.0	formationsnether-1.0.5b-mc1.21+.jar
 2.0	framework-neoforge-1.21.1-0.13.11.jar
-2.0	ftb-filter-system-neoforge-21.1.5.jar
-2.0	ftb-jei-extras-21.1.7.jar
 2.0	ftb-library-neoforge-2101.1.41.jar
 2.0	ftb-quests-neoforge-2101.1.42.jar
-2.0	ftb-ranks-neoforge-2101.1.5.jar
 2.0	ftb-teams-neoforge-2101.1.12.jar
 2.0	ftbquestslangsplitter-1.0.7.jar
 2.0	fuelgoeshere-1.21.1-1.2.0.jar
