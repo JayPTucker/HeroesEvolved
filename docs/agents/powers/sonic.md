@@ -1,52 +1,66 @@
 # Sonic Resonance: notes for agents
 
-The kit, follow-ups and the interaction tree (`sonic/`, `SonicArt`, `SonicSkills`). What the player sees: [sonic-resonance.md](../../sonic-resonance.md).
+Notes, rings and where they cross (`sonic/`, `NoteArt`, `SonicArt`, `ClientNotes`). What the player sees: [sonic-resonance.md](../../sonic-resonance.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`sonic/SonicMotion`,
-`SonicArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+## The rework of December 28, 2026 (read this first)
 
-- **The voice leaves the mouth the body carries.** `SonicGeometry.mouth` adds `BodyAnchors.neck`, and every server path
-  shows the gesture before sending the effect.
+The power was made again on 2.0's kit: one rule (**one note is a nudge; where two notes cross, it breaks**), five keys pressed six ways, a
+fighting style of its own, hidden techniques and a compass tree. The design and its reasons are
+[sonic-resonance-rework.md](../../sonic-resonance-rework.md). Action and node ids were kept (`sonic_vault` is Listen now). It is still an
+**old world power** ([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists it, and it climbs to Level 20 with three branches (Resonant
+Breaker, Echo Cartographer, Harmonist). Seeing sound, the daze, bent air and the voice's own drawing stayed. Resonance as a bar, Ringing
+as a mark and Supersonic are gone.
 
-## Reusable patterns from the Sonic Resonance rework
+| What | Where |
+| --- | --- |
+| **The rule:** every note there is, how many rings are on each body now, and what that does | `sonic/Notes` (a `Reserve`: what a singer has is how many notes, and what fills the ring round the keys is crossings), `sonic/Note` (one note and its kinds) |
+| Every number, where a ring is at any moment, and the ground it runs over | `SonicGeometry` (`rings`, `walk`, `meet`, `crossing`) |
+| The five moves by press | `SonicMoves.press` to `Cries`, `Listening` (Listen, key id `sonic_vault`), `Turns` (Resonant Note), `Walls`, `Crescendos` |
+| A wall standing in a foe's way, or a floor under a friend | `Walls.solids`, asked by `invisibility/PaneSolids` |
+| The tree, hidden techniques, two friends | `SonicSkills`, `StandingWave`, `Slapback`, `Counterpoint`, `SonicHidden`, `SonicPartners` |
+| The style, the Ultimates | `SonicStyle`, `SonicUltimates` |
+| What a client knows | `NotePayload` and `SoundWallPayload` to `client/ClientNotes`, which works the rings out by itself |
+| Drawing | `setpiece/NoteArt` (notes, rings, crossings, walls), `setpiece/SonicArt` (the voice, the Ultimates, the daze), `client/effects/SoundSight` |
+| The body | `SonicMotion` (waist, chest, head), `client/SonicPoses` (arms) |
+| Tree page, admin | `gui/SonicCompass`, `SonicAdmin` (row "Notes"), `SonicCommands` |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=sonic_resonance`, scenes in `uitest/SonicScenes` |
+| Tests | `SonicReworkGameTests`, `SonicTreeGameTests`, `SonicFriendsGameTests`, `SonicActivesGameTests`, `SonicGameTests` |
 
-Sonic Resonance (`sonic/`, art in `client/effects/setpiece/SonicArt`) was reworked in November 2026: every move,
-skill and style has its own pose and set piece, three moves gained free follow-ups, and the tree became eighteen
-interactions (`sonic/SonicSkills`). What the player sees is in [docs/sonic-resonance.md](../../../docs/sonic-resonance.md).
+- **A crossing is found for each body, not for each pair of rings.** `Notes.bodies` asks how many rings of this singer's are on somebody
+  this tick: one is a nudge, two or more a crossing. No pair of circles is ever worked out for a blow; only `NoteArt` does that, for the
+  bright line. So four notes cost what one does, and three rings on somebody is three rings, not three pairs.
+- **The server and the drawing both ask `SonicGeometry.rings` where a ring is.** A note is told once, and again only when how it goes
+  changes. The client counts the same clock on from there.
+- **`Notes.cross` is the one place a crossing strikes,** and it holds the rule that nobody's struck twice in a second. The tree's crossings
+  (Focused Shriek, Sing Along, the style's shout) go through it too, or a clap and a shout would have cost less than a cry and struck more.
+- **A re-sent blow needs its own least gap.** Crescendo built all the way sends four rings from each of four notes: sixteen blows in two
+  seconds. `Throat.struck` lets one foe be struck once in 12 ticks, and `Throat.mended` one friend mend once in 15, however many there are.
+- **Look at things as often as a ring passes them.** Glass between two notes was looked at every third tick to save time, and two rings that
+  just touch are past each other in one. It's every tick now unless there's a crowd of notes.
+- **A mob can't be told not to have heard once.** Clearing its target works for a tick, then it finds the singer again by itself.
+  `SonicEvents.target` says no while it's walking to a hum, dazed by a howl, or on the wrong side of a wall of quiet (`Walls.muffles`).
+- **Send a mob somewhere more than once.** One `moveTo` is dropped if the mob's in the air, or by its next goal. A howl keeps a list of who it
+  sent where (`SonicSkills.LOST`) and sends them on again whenever they've stopped.
+- **A wall of sound is `PaneSolids`' business, not a block.** `Walls.solids` gives it shapes for one body at a time: a foe's stopped by it, a
+  friend walks through, and a floor of it holds friends up.
+- **The rings' three colours are the rule, not a palette.** Rose is a voice being sung, low blue a note that's been left, bell where they
+  cross. Listening keeps every colour, because that's what's heard. Nothing's drawn as a stave or a note head any more.
+- **Tests:** foes in `NewHero` have 200 health, and a hum doesn't lead anything over 100. A friend of a fake player is a tamed wolf:
+  `Casts.friends` never finds a fake player. An arrow leaves the test's box in half a second, and reads as slow ever after.
 
-- **One damage helper makes a status cheap.** Every sonic hit goes through `SonicService.hit(owner, target, damage)`.
-  Ringing (`SonicService.ring`) is left by four sources (Focused Shriek, Shatter Note, a braced Cry, Deep Echo), and
-  `hit` cashes it in for extra damage and Resonance. Route a power's damage through one helper, and a new mark or
-  bonus is one change.
-- **Moves that pass through your own constructs.** A Cry or Crescendo checks its line against the singer's Note
-  (`onLine`: distance from a segment) and Wall (`throughWall`: a ray crossing the wall's plane inside its box). A tap
-  through the Note breaks it harmonic for free; the held scream feeds it; Feedback Loop amplifies through the Wall.
-  Cheap geometry against your own things gives combos without new state.
-- **One key, several follow-ups.** Note (press: break; Shift: carry it once), Wall (press: shove; Shift: drop),
-  Vault (press in the air: dive). `SimpleAction.followUp` runs before cooldown and stamina and sees
-  `c.modifierHeld()`, so one predicate picks between two follow-ups. A follow-up that returns false falls through
-  to the normal Shift-deactivate (the Wall's drop).
-- **A moving construct drawn from one packet.** A shoved Wall moves a fixed `SonicGeometry.WALL_PUSH_SPEED` a tick;
-  the server and `SonicArt` both call `SonicGeometry.pushed(start, normal, age)`, so a single `SONIC_WALL_PUSH`
-  piece draws the whole roll. The standing wall's re-sent piece is bound to the owner, so `superseded` stops it the
-  moment the push starts.
-- **Re-sent poses must be continuous.** The scream, Crescendo's gather, the dive, Resonant Guard's hum and the Quiet
-  Zone's hush are refreshed while they last, so they are on the held list, `Gestures.HELD`; otherwise each
-  refresh restarts the gesture from frame one.
-- **Delegate the whole branch.** `SkillActionService` returns `SonicSkills.skill(c, branch)` directly.
-- **Taking a power off the stat-bonus list breaks tests that used its stat nodes.** A stamina-discount test bought
-  `sonic_resonance_0_0`; it now uses Empathic Mimicry. Search the tests for a power's `_0_0`/`_1_0`/`_2_0` nodes when you add it
-  to `SkillTreeService.bonus`'s list.
-- **Photographs:** `tools/sonic-kit-preview.init.gradle` (`uitest/SonicKitPreview`) shoots every move, skill and
-  style into `build/sonic-kit-preview/screenshots/`.
+### How their body moves
 
-## The voice as force (December 2026, Trello #180 "more like Black Canary")
+Somebody who hears everything a moment before anybody else does, and whose voice is a good deal bigger than they are. Four families: the
+breath (the ribs up, the shoulders back), the note (out of the chest, the chin after it, the hands open at their sides), the push (their own
+voice moves them and they lean into it) and the hush (small and still, a hand to the ear). They never point. The voice leaves the mouth the
+body carries: `SonicGeometry.mouth` adds `BodyAnchors.neck`, and every path shows the gesture before sending the effect.
 
-The user asked for the cries to be higher quality and more intense, like Black Canary's, and for anyone hit to have
-ringing ears and slightly dazed sight that depends on how long they were in the blast.
+## The voice as force, and what it does to whoever's hit (Trello #180)
+
+The user asked for the cries to be more intense, and for anyone hit to have ringing ears and slightly dazed sight that depends on how
+long they were in the blast. All of this stayed through the rework.
 
 - **Air is drawn as shock fronts, not rings of colour.** `SonicArt.shock(c, at, dir, radius, k, light, air, ripple,
   phase)` is one front: a bright rim (three-layer glow), a thick pale body of air (`AIR`) behind it and a prism edge.
@@ -90,24 +104,10 @@ ringing ears and slightly dazed sight that depends on how long they were in the 
 - **Admin:** `sonic/SonicCommands`: `/heroesevolved sonic daze status|set <level>|clear [targets]`. `set` reaches
   creative players (a hit never does), so you can see and hear it while building. Tests:
   `SonicGameTests.aCryRingsTheEarsAndAHeldScreamLeavesThemReelingLonger`,
-  `theRingingHoldsThenDrainsAndSparesCreativePlayers`. The preview's `d1`..`d4` shots photograph a foe in the scream,
-  reeling, and your own dazed view, and check `Refraction.framesBent()`.
+  `theRingingHoldsThenDrainsAndSparesCreativePlayers`.
 
-## Three actives in place of three passives (December 2026)
+## Two moves with a rule of their own
 
-Wider Shatter, Siren Song and Long Silence are the Rank III rewards of Shatter Note, the Resonant Note (`sonic_note`)
-and Quiet Zone (the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"). Their ids are unchanged, so
-`SonicService.has(p, id)` still asks for them and `skills/RankPerks` answers. Their slots hold three new actives, each
-its own class reading `SonicGeometry`'s `SUPERSONIC_*`, `SLAPBACK_*` and `COUNTER_*`, routed by
-`SonicSkills.technique(AbilityUseContext, mechanic)` (the overload passes the cast's tier; the old `technique(player,
-mechanic)` stays for the older techniques and their tests). `SonicSkills.tick`, `forget` and `clear` call each class's.
-
-- **`sonic/Supersonic`** (Resonant Breaker): the path is planned and fixed at the press with `SpeedService.sweptFrom`
-  (refused in `canUse` when there are under 2 blocks of room, before anything is paid); the body is moved by
-  `StyleMotion.dash` with a `cushion`, but the boom only reads the planned path, so a dash cut short by a wall changes
-  nothing a foe can see. The boom's timing is one function, `SonicGeometry.supersonicBoomAt(along)`, which the server
-  strikes by and `SonicArt.supersonic` draws the rings and the head by: that is what keeps the warning ring at each block
-  filling exactly as the boom gets there.
 - **`sonic/Slapback`**: the whole flight is planned at the throw (`path`: `level.clip`, reflect off `Slapback.face`,
   restart 0.05 off it). Never reflect off a bare `hit.getDirection()`: on the joint between two blocks of a wall it can name
   the side the next block covers, and the note stayed inside the joint (December 2026). Each foe is struck by the earliest leg that passes it, at `SonicGeometry.slapbackAt`
@@ -120,6 +120,3 @@ mechanic)` stays for the older techniques and their tests). `SonicSkills.tick`, 
   its shooter (`source.getEntity()`). `BYPASSES_INVULNERABILITY` and entity-less damage land. The hum is removed
   before the answer's own `SonicService.hit`, so the answer can't set off another. The held note is re-sent every 10
   ticks and drawn from the newest copy only, and stops drawing at once when `SONIC_COUNTER_ANSWER` supersedes it.
-- Tests: `SonicActivesGameTests` (one per move; the wolf is tamed with `setTame` + `setOwnerUUID` rather than `tame(player)`,
-  so no advancement trigger runs for the fake player). Not photographed yet (this change had no client runs): the first preview
-  should look at the trail's rings from the side, a slapback leg's face ring on a wall, and the answer from a friend.

@@ -301,6 +301,19 @@ Every strike in it is a different animal ([shapeshifting.md](shapeshifting.md)).
 | **Go Small** (any direction) | You're a cat, for half a second, and you go straight between their legs. |
 | **Come Up Big** (counter) | You were small, right behind them. Now you're a bear. |
 
+## Call and Answer (Sonic Resonance)
+
+The first two each send out a small ring, and the shout is where they cross ([sonic-resonance.md](sonic-resonance.md)).
+
+| Move | What happens |
+| --- | --- |
+| **Clap** (lead) | Both hands, by their ear. |
+| **Stamp** (rear) | A step in, and the ground hums. |
+| **Shout** (finisher) | From the chest, and it's the one that hurts. Whoever's in one of your rings when it gets to them is in a crossing. |
+| **Slap** (low) | A flat hand on the ground, and a ring takes their feet away. |
+| **Off the Beat** (any direction) | Half a step, late, and there's a hum where you were. Whoever was after you goes for that. |
+| **Answer Back** (counter) | They made a noise when they swung. You sing it straight back at them. |
+
 ## Force Palm (Invisibility)
 
 They're being hit with something they can't see ([invisibility.md](invisibility.md)). From a clear start, the first one lands half as hard

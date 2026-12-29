@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.time.TimeMotion;
-import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.pyro.PyroMotion;
@@ -206,6 +205,10 @@ public final class FirstPersonArmGeometry {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (SonicPoses.owns(pose)) {
+            SonicPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (ShapePoses.owns(pose)) {
             ShapePoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -257,9 +260,7 @@ public final class FirstPersonArmGeometry {
             case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
                     SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_AWAKEN,
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OPEN,
-                    MIMIC_ALL, MIMIC_AWAKEN, SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE,
-                    SONIC_VAULT, SONIC_DIVE, SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN,
-                    SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN, QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
+                    MIMIC_ALL, MIMIC_AWAKEN, QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
                     QUAKE_BRACE, QUAKE_ROOT, TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND,
                     TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_AWAKEN -> true;
             default -> false;
@@ -796,95 +797,7 @@ public final class FirstPersonArmGeometry {
                 float settle = Beats.move(age, 0, 4, Ease.SMOOTH);
                 spread = .5F + .05F * settle; height = -.58F; depth = -.34F; pitch = -60 - 10 * settle; yaw = -10 * settle;
             }
-            // Sonic Resonance, on SonicMotion's beats. A cry is a voice, so its arms leave the centre of the view to it;
-            // hands that point (a pluck, a snap, the wall, the shove) are aimed with pitch and yaw only, never a roll,
-            // which here would swing the whole arm sideways. A hand with nothing to do braces low at the edge.
-            case SONIC_CRY -> {
-                float out = Beats.move(age, -.8F, SonicMotion.VOICE, Ease.SNAP), settle = Beats.move(age, SonicMotion.THROWN, SonicMotion.STEADY + 2, Ease.SMOOTH);
-                float k = out * (1 - .4F * settle);
-                spread = .4F + .22F * k; height = -.42F - .18F * k; depth = -.4F + .08F * k; pitch = -90 + 30 * k; yaw = -25 * k;
-            }
-            case SONIC_SCREAM -> {
-                float shake = Mth.sin(time * 4.1F) * .012F, open = Beats.move(age, -1, 2, Ease.SNAP);
-                spread = .4F + .26F * open + shake; height = -.42F - .2F * open + shake; pitch = -90 + 35 * open; yaw = -30 * open;
-            }
-            case SONIC_PLUCK -> {
-                float flick = Beats.move(age, -.6F, SonicMotion.FLICKED, Ease.SNAP), follow = Beats.move(age, SonicMotion.FLICKED + 1, 7, Ease.SMOOTH);
-                if (main) { spread = .3F + .2F * flick; height = -.38F; depth = -.52F; pitch = -90 + 10 * follow; yaw = 10 - 16 * flick; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SONIC_CLENCH -> {
-                float pull = Beats.move(age, 0, 2.5F, Ease.SNAP);
-                if (main) { spread = .3F; height = -.38F - .1F * pull; depth = -.56F + .16F * pull; pitch = -90 + 14 * pull; yaw = 10 + 6 * pull; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SONIC_WALL -> {
-                // Both palms raised flat to the front, holding the wall up.
-                float raise = Beats.move(age, -1, 1.5F, Ease.SNAP);
-                spread = .32F - .02F * raise; height = -.46F + .1F * raise; depth = -.42F - .08F * raise; pitch = -80 - 6 * raise; yaw = 6 + 4 * raise;
-            }
-            case SONIC_SHOVE -> {
-                float drive = Beats.move(age, SonicMotion.DRAWN, SonicMotion.DRIVEN, Ease.DRIVE);
-                spread = .36F - .1F * drive; height = -.46F + .1F * drive; depth = -.3F - .3F * drive; pitch = -80 - 8 * drive; yaw = 6 + 6 * drive;
-            }
-            case SONIC_VAULT -> {
-                float fling = Beats.move(age, -.8F, 1.5F, Ease.SNAP), settle = Beats.move(age, 8, 12, Ease.SMOOTH);
-                float k = fling * (1 - .5F * settle);
-                spread = .4F + .25F * k; height = -.42F + .3F * k; depth = -.4F + .1F * k; pitch = -90 + 55 * k; yaw = -30 * k;
-            }
-            case SONIC_DIVE -> {
-                // Pinned back along the body: only the forearms show, at the bottom corners, pointing down.
-                spread = .46F; height = -.3F + Mth.sin(time * 2.3F) * .01F; depth = -.44F; pitch = -136; yaw = -8;
-            }
-            case SONIC_GATHER -> {
-                float built = Beats.move(age, 0, SonicMotion.BUILT, Ease.SMOOTH), tremble = Mth.sin(time * 3.3F) * .008F * built;
-                spread = Mth.lerp(built, .66F, .2F) + tremble; height = Mth.lerp(built, -.4F, -.5F) + tremble;
-                depth = Mth.lerp(built, -.4F, -.34F); pitch = Mth.lerp(built, -70, -80); yaw = Mth.lerp(built, -30, 30);
-            }
-            case SONIC_RELEASE -> {
-                float fling = Beats.move(age, -.5F, SonicMotion.OUT, Ease.SNAP), settle = Beats.move(age, 5, 12, Ease.SMOOTH);
-                float k = fling * (1 - .5F * settle);
-                spread = .2F + .5F * k; height = -.5F - .1F * k; depth = -.34F; pitch = -80 + 25 * k; yaw = 30 - 70 * k;
-            }
-            case SONIC_CUP -> {
-                // Raised toward the mouth but kept low at the edge, so the needle leaves the crosshair clear.
-                float lift = Beats.move(age, -1, 1.2F, Ease.SNAP);
-                if (main) { spread = .34F; height = -.42F + .02F * lift; depth = -.42F - .04F * lift; pitch = -88; yaw = 8 * lift; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SONIC_SNAP -> {
-                // Up at the edge of the view, snapped in toward the point on the press, then following through.
-                float snap = Beats.move(age, 0, SonicMotion.FLICKED, Ease.DRIVE), follow = Beats.move(age, SonicMotion.FLICKED, 6, Ease.SMOOTH);
-                if (main) { spread = .5F - .22F * snap; height = -.16F - .22F * snap - .04F * follow; depth = -.32F - .22F * snap;
-                    pitch = -46 - 44 * snap + 8 * follow; yaw = -8 + 20 * snap; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SONIC_HOWL -> {
-                float spreadOut = Beats.move(age, -1, 1.5F, Ease.SNAP), shake = Mth.sin(time * 3.7F) * .01F;
-                spread = .4F + .24F * spreadOut + shake; height = -.42F - .16F * spreadOut; pitch = -90 + 32 * spreadOut; yaw = -30 * spreadOut;
-            }
-            case SONIC_LISTEN -> {
-                float lift = Beats.move(age, 0, 3, Ease.SMOOTH), feel = Beats.move(age, 1, 4, Ease.SMOOTH);
-                if (main) { spread = .4F + .3F * lift; height = -.42F + .34F * lift; depth = -.4F + .2F * lift; pitch = -90 + 70 * lift; yaw = -60 * lift; }
-                else { spread = .52F; height = -.56F + .06F * feel; depth = -.36F - .09F * feel; pitch = -74 - 14 * feel; yaw = 5 + feel; }
-            }
-            case SONIC_HUM -> {
-                float cross = Beats.move(age, 0, 3, Ease.SMOOTH), breath = (float) Beats.wave(age, 18, .01);
-                spread = .4F - .3F * cross; height = -.42F - .14F * cross + breath; depth = -.34F; pitch = -90 + 20 * cross; yaw = 45 * cross;
-                if (!main) height -= .05F;
-            }
-            case SONIC_HUSH -> {
-                float lift = Beats.move(age, 0, 3, Ease.SMOOTH), low = Beats.move(age, 1, 4, Ease.SMOOTH);
-                if (main) { spread = .4F - .32F * lift; height = -.42F + .12F * lift; depth = -.4F + .18F * lift; pitch = -90 + 70 * lift; yaw = 40 * lift; }
-                else { spread = .52F - .02F * low; height = -.56F - .04F * low; depth = -.36F - .04F * low; pitch = -74 - 6 * low; yaw = 5 - low; }
-            }
-            case SONIC_CONDUCT -> {
-                float raise = Beats.move(age, 0, SonicMotion.RAISED, Ease.SMOOTH);
-                float beat = SonicMotion.downbeat(main ? age : age - .5F);
-                spread = .5F; height = -.42F + .32F * raise - .22F * beat; depth = -.4F; pitch = -90 + 50 * raise - 35 * beat; yaw = -12;
-            }
-            // The earth-shaking four. Every arm is aimed with pitch and yaw alone, never roll: here roll is applied in the arm's own frame,
-            // so it swings the whole arm sideways (at pitch -90 it is a second yaw) and left her palms lying across the
+            // A roll here swings the whole arm sideways (at pitch -90 it is a second yaw) and leaves the palms lying across the
             // view. Punches and blasts drive straight out, a little inward toward the crosshair, and stay just off it;
             // the other hand braces low at the edge, pointing the same way.
             case QUAKE_PUNCH_DOWN -> {
@@ -977,18 +890,6 @@ public final class FirstPersonArmGeometry {
                 float shake = age < TeleMotion.AWAKENED ? Mth.sin(time * 3.7F) * .01F * Beats.between(age, 0, TeleMotion.AWAKENED) : 0;
                 spread = Mth.lerp(open, .5F + .32F * cover, .8F) + shake; height = Mth.lerp(open, -.6F + .5F * cover, -.75F) + shake;
                 depth = -.3F; pitch = Mth.lerp(open, -70 - 90 * cover, -40); yaw = Mth.lerp(open, 10 * cover, -40);
-            }
-            case SONIC_AWAKEN -> {
-                // Up past the top corners to her ears, shaking; flung low and wide out of the view by the scream.
-                float cover = Beats.move(age, 0, 6, Ease.SMOOTH), open = Beats.move(age, SonicMotion.AWAKENED, SonicMotion.AWAKENED + 1.5F, Ease.SNAP);
-                float shake = age < SonicMotion.AWAKENED ? Mth.sin(time * 3.7F) * .012F * Beats.between(age, 0, SonicMotion.AWAKENED) : 0;
-                spread = Mth.lerp(open, .5F + .32F * cover, .8F) + shake; height = Mth.lerp(open, -.6F + .5F * cover, -.75F) + shake;
-                depth = -.3F; pitch = Mth.lerp(open, -70 - 90 * cover, -40); yaw = Mth.lerp(open, 10 * cover, -40);
-            }
-            case SONIC_SING -> {
-                // Arms opened in song, swaying with her weight; opened outward, not swung by a roll.
-                float open = Beats.move(age, 0, 5, Ease.SMOOTH), sway = (float) Beats.wave(age, SonicMotion.SWAY, .01);
-                spread = .4F + .18F * open + sway; height = -.42F - .08F * open; depth = -.38F; pitch = -90 + 14 * open; yaw = -22 * open;
             }
             default -> { }
         }

@@ -55,8 +55,6 @@ public final class ExpansionSkills {
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
             case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
-            case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
-            case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
             case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
             default -> true;
         };

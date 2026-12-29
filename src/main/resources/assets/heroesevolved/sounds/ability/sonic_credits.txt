@@ -3,8 +3,8 @@ Sonic Resonance: original synthesized sound design
 sonic_cry.ogg, sonic_burst.ogg, sonic_scream.ogg and sonic_tinnitus.ogg are generated from scratch by
 tools/generate-sonic-audio.py. No recordings, samples or third-party audio are used.
 
-Each sound layers a formant-shaped, chorused harmonic shriek (Black Canary's cry), a
-bowed cello-like drone (Emma Coolidge's cello), a band-limited pressure blast, and
+Each sound layers a formant-shaped, chorused harmonic shriek, a
+bowed cello-like drone, a band-limited pressure blast, and
 glassy high partials, placed in a synthetic decaying-noise room. 48 kHz mono Vorbis.
 
 sonic_tinnitus.ogg, the ringing in a dazed player's ears, is a seamless four-second loop of

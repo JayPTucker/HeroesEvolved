@@ -161,8 +161,6 @@ public final class HudGaugePreview {
                         new com.jayptucker.heroesevolved.network.RadiationStatePayload(mc.player.getId(), mc.player.getUUID(), 72, 0, 1));
                 capture = "06-radiation.png";
             }
-            case 195 -> power(mc, ModAbilities.SONIC_RESONANCE_ID);
-            case 210 -> { call(com.jayptucker.heroesevolved.network.ClientResonance.class, "set", new Class<?>[] {int.class}, 65); capture = "07-sonic.png"; }
             case 250 -> power(mc, ModAbilities.PHASING_ID);
             case 265 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, -50, 40); capture = "09-density-ghost.png"; }
             case 268 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, 100, -1); capture = "09-density-dense.png"; }

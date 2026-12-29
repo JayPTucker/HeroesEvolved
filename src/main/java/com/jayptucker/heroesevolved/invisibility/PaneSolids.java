@@ -20,6 +20,8 @@ public final class PaneSolids {
     public record Solid(Pane.Kind kind, Vec3 at, Vec3 normal, double width, double height, boolean stops) {}
     /** What this client has been told of ({@code client/ClientPanes} fills it in). */
     public static Supplier<List<Solid>> client = List::of;
+    /** And what it's been told of that's a wall of sound ({@code client/ClientNotes}): only what's in its own way. */
+    public static Supplier<List<Solid>> heard = List::of;
     private static final double THIN = .12;
 
     private PaneSolids() {}
@@ -27,10 +29,15 @@ public final class PaneSolids {
     public static List<VoxelShape> with(Entity body, AABB area, List<VoxelShape> was) {
         if (!(body instanceof LivingEntity who)) return was;
         List<VoxelShape> out = null;
-        if (body.level().isClientSide) for (Solid s : client.get()) { if (s.stops || s.kind.flat()) out = add(s, body, area, out); }
-        else for (Pane p : Panes.standing()) {
-            if (p.level != body.level() || !p.kind.flat() && !ForceFieldService.foe(p.owner, who)) continue;
-            out = add(new Solid(p.kind, p.at(), p.normal(), p.width, p.height, true), body, area, out);
+        if (body.level().isClientSide) {
+            for (Solid s : client.get()) if (s.stops || s.kind.flat()) out = add(s, body, area, out);
+            for (Solid s : heard.get()) out = add(s, body, area, out);
+        } else {
+            for (Pane p : Panes.standing()) {
+                if (p.level != body.level() || !p.kind.flat() && !ForceFieldService.foe(p.owner, who)) continue;
+                out = add(new Solid(p.kind, p.at(), p.normal(), p.width, p.height, true), body, area, out);
+            }
+            for (Solid s : com.jayptucker.heroesevolved.sonic.Walls.solids(who)) out = add(s, body, area, out);
         }
         if (out == null) return was;
         out.addAll(was);

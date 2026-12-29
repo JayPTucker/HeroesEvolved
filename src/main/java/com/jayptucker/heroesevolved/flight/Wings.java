@@ -12,11 +12,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Free Flight: up you go, or down you come; held, straight up. Folded in a dive, off the end of a run, hanging still, or a beat of air. */
-final class Wings {
+public final class Wings {
     static final double CLIMB = .9, FOLD_MOST = 3.7;
     private Wings() {}
 
-    static boolean flying(ServerPlayer p) { return p.getData(ModDataAttachments.PLAYER_FLIGHT.get()).flightEnabled(); }
+    public static boolean flying(ServerPlayer p) { return p.getData(ModDataAttachments.PLAYER_FLIGHT.get()).flightEnabled(); }
     static boolean hanging(ServerPlayer p) { return Casts.running(p, Hang.class) != null; }
 
     static boolean press(ServerPlayer p, Press how) {

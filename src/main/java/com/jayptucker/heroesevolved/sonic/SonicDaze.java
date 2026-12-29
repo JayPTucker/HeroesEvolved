@@ -95,6 +95,9 @@ public final class SonicDaze {
         return true;
     }
 
+    /** Their own ears, for as long as this: what's left when an Encore is over. Nothing that would take their sight. */
+    static void deafen(ServerPlayer p, int ticks) { set(p, Math.min(.6F, ticks * DRAIN + .05F)); }
+
     /** Clears a body's daze at once (an admin command). */
     public static boolean clear(LivingEntity body) {
         if (EXPOSED.remove(body.getUUID()) == null) return false;

@@ -286,11 +286,13 @@ act("time_rewind_self", "time_manipulation", 2, "heavy", "Rewrite the Moment, on
 act("time_second_self", "time_manipulation", 4, "ultimate", "The Other You: a second body for half a minute (a minute from Level 15) that "
     "fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)", fixed=70, cd=120)
 # --- Sonic Resonance
-act("sonic_cry", "sonic_resonance", 1, "basic", "tap: 4 + 1.2/tier in a narrow cone; held: 12 a second", dmg=5.2, n=1.5)
-act("sonic_note", "sonic_resonance", 2, "skill", "a lure that plays 8 s", util=14)
-act("sonic_wall", "sonic_resonance", 3, "heavy", "5 s that turns shots back", util=22)
-act("sonic_vault", "sonic_resonance", 4, "quick", "a leap and a safe landing", blocks=12, util=8)
-act("sonic_crescendo", "sonic_resonance", 5, "ultimate", "a charged cone, 6 + 10 x charge + tier, after up to 3 s of build", dmg=16 * .75, n=4, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/sonic-resonance.md): one ring's a nudge of .5, and where two cross it's
+# 3 + tier, once a second for any one foe. So a cry's own blow is small, and the notes pay for themselves by where they're put.
+act("sonic_cry", "sonic_resonance", 1, "basic", "Canary Cry: one note, 4 + 1.2/tier to whoever it lands on, and it hangs there 8 s; held, the scream, 2 + .3/tier twice a second at 10 a second", fixed=12, cd=.8, drain=10)
+act("sonic_vault", "sonic_resonance", 1, "quick", "Listen: what's made a sound within 32 blocks shows for 5 s; no damage", fixed=5, cd=1)
+act("sonic_note", "sonic_resonance", 2, "quick", "Resonant Note: turns one round to pull, turns one up, or a chord that mends half a heart a ring", fixed=12, cd=1.2)
+act("sonic_wall", "sonic_resonance", 3, "heavy", "Wall of Sound: 6 s that turns shots back and nobody crosses; pushed, 4 + tier once to each it carries", fixed=24, cd=8)
+act("sonic_crescendo", "sonic_resonance", 4, "ultimate", "Crescendo: every note they've left sounds at once and is gone: 2 + tier a ring (half as much again built all the way, and up to four rings), .6 s apart at least for any one foe, on top of the crossing", fixed=60, cd=30)
 # --- Aurora (2.0, December 2026). The new-world powers grow by newpower/NewPowers.grown (x1 at Level 1 to x2 at 30)
 # instead of a "+ tier" in each move, so every number here and in the reviews is the base, before that growth; and most
 # moves also spend the power's own reserve (Lodes, Daylight), which is why none is priced at the top of its band.
@@ -373,7 +375,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -573,20 +575,15 @@ reviewed("radiation_fuel_rod", "radiation/FuelRod#land,recall,radiate", "a vent 
 reviewed("radiation_quarantine", "radiation/Quarantine#hold", ".6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground",
          0, 6.3 * .6, n=3, extra=2*.6, ctrl=1, util=6,
          note="A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through.")
-reviewed("sonic_resonance_0_1", "sonic/SonicSkills#focused", "9+tier, one target; leaves Ringing", 11, util=2)
-reviewed("sonic_resonance_1_1", "sonic/SonicSkills#dissonant", "3 (6 on a foe already drawn by a separately paid Note)", 3, n=3, util=12)
-reviewed("sonic_resonance_shatter_note", "sonic/SonicSkills#shatter", "4; one burst", 4, n=3, util=2)
-utility_reviews("sonic/SonicSkills", [("sonic_resonance_echo_map", "Echo Map locates entities"), ("sonic_resonance_2_1", "Resonant Guard reflects shots"), ("sonic_resonance_quiet_zone", "Quiet Zone silences")])
-# December 2026: the three actives that took the places of Wider Shatter, Siren Song and Long Silence (now Rank III rewards).
-reviewed("sonic_resonance_supersonic", "sonic/Supersonic#boom", "3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing",
-         0, 3 + 4, n=2, blocks=10, util=2,
-         note="A dash of up to 10 blocks with a cushioned landing; the boom follows from tick 8, so a foe that steps off the trail is spared. A boss is struck, not moved.")
-reviewed("sonic_resonance_slapback", "sonic/Slapback#cast", "4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s",
+reviewed("sonic_resonance_0_1", "sonic/SonicSkills#focusedShriek", "8+tier, one target; a crossing too if they're in a ring (the note's own price paid for that)", 11, 10, util=2)
+reviewed("sonic_resonance_1_1", "sonic/SonicSkills#dissonantWave", "3 to each; weak, slow, and 4 s without a target", 3, n=3, util=14)
+utility_reviews("sonic/SonicSkills", [("sonic_resonance_echo_map", "Echo Map shows ore"), ("sonic_resonance_2_1", "Resonant Guard sends shots round, and each leaves a ring"), ("sonic_resonance_quiet_zone", "Quiet Zone silences")])
+reviewed("sonic_resonance_slapback", "sonic/Slapback#cast", "4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s, and a ring at every bounce",
          0, 4 + 3 + 2, n=2, factor=.85, util=2,
          note="One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room.")
-reviewed("sonic_resonance_counterpoint", "sonic/Counterpoint#answer", "0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing",
+reviewed("sonic_resonance_counterpoint", "sonic/Counterpoint#answer", "0 until struck; then the blow is cancelled and its thrower takes 4+tier",
          0, 4 + 4, factor=.75, util=10,
-         note="Conditional: only the first blow or shot in 2 s on her or a friend within 5 blocks; the cancelled blow is the utility.")
+         note="Conditional: only the first blow or shot in 2 s on them or a friend within 5 blocks; the cancelled blow is the utility.")
 reviewed("superspeed_1_1", "speed/SpeedService#skill", "6+tier, plus a swept rush up to 18.4 blocks", 8, blocks=18.4, util=1)
 reviewed("superspeed_lightning_throw", "expansion/AdvancedTechniques#activate", "6+Momentum/10; requires at least 30 Momentum", 9,
          note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws).")
@@ -924,7 +921,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 # A dodge's price covers motion/evasion plus its conditional counter; a free loaded strike belongs to that dodge.
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "cryokinesis":"cryo/CryoStyle",
-               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle",
+               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
@@ -1073,6 +1070,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Shapeshifting's, new with its rework. A strike with a real part on is that part's, and fresh for the first second.
     ("shapeshifting", 1.15, 2.1, 1, 1.05, 3, 2.5, ("a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds", "a hoof 1.6+.5*tier, and 1+.3*tier on the wall it meets",
         "a tail all the way round .8+.25*tier, off their feet", "Come Up Big: a bear, 2+.5*tier, thrown")),
+    # Sonic Resonance's, new with its rework. Each of them also sends out a small ring, reaching 5, that crosses any other.
+    ("sonic_resonance", .87, 1.5, 3, 1.05, 3, .9 + .87 * 1.8, ("both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground", "the shout 1.3+.2*tier, shoved; a crossing instead if they're in a ring",
+        "a flat hand on the ground .9+.15*tier, off their feet", "Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1224,7 +1224,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1356,13 +1356,11 @@ USES = {
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
-    "sonic_resonance_0_2": ["~sonic_crescendo"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
     "time_manipulation_return_to_sender": ["~time_manipulation_stopped_clock"],
-    "sonic_resonance_2_0": ["sonic_wall|sonic_resonance_2_1"],
     # The new world's powers: a skill in the same branch isn't above another (no lines), so what one names is optional here.
     "aurora_true_north": ["~aurora_rail_line"],
     "aurora_polar_glow": ["~aurora_curtain"],
@@ -1392,8 +1390,6 @@ OPENS_LATE = {
     "telepathy_0_0": (3, "Suggestion (3)"),
     "telepathy_0_2": (10, "Puppet's release (10)"),
     "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
-    "sonic_resonance_1_0": (3, "Resonant Note (3)"),
-    "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),
 }

@@ -30,7 +30,7 @@ import java.util.UUID;
  * fighting through its owner, who only watches: the body turns to each attacker in turn and the power's own moves come
  * out at them. A power with a fighting style lunges in and throws its real combo (firebending's jabs and kicks, a
  * boxer's sparks, waterbending's whips); the rest fire their own kit, one move per attacker (Matter
- * Assembly's lances and a cage, Sonic Resonance's cries). Then it lets go, and the owner has their body back.
+ * Assembly's lances and a cage). Then it lets go, and the owner has their body back.
  */
 public final class Surge {
     /** Powers that fight through a fighting style. Ranged styles strike from further off. */
@@ -41,10 +41,10 @@ public final class Surge {
             "shade",
             "overgrowth",
             "shapeshifting",
+            "sonic_resonance",
             "mirage");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
-            "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),
             "telepathy", List.of(AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY),
             "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY));
 
@@ -138,15 +138,6 @@ public final class Surge {
         face(owner, target);
         int beat = run.age % KIT_STEP;
         AbilityUseContext context = new AbilityUseContext(owner, run.power, 5, false);
-        if (run.path.equals("sonic_resonance")) {
-            // A tap of the Cry: a short, aimed scream at whoever is in front.
-            if (beat == 0) com.jayptucker.heroesevolved.sonic.SonicService.press(owner, 5);
-            if (beat == 3) {
-                com.jayptucker.heroesevolved.sonic.SonicService.release(owner);
-                advance(run);
-            }
-            return true;
-        }
         if (beat != 0) return true;
         if (run.path.equals("telepathy") && moves.get(run.step) == AbilitySlot.SECONDARY) {
             // A suggestion, planted without its menu (the owner only watches): the attacker turns and walks away.

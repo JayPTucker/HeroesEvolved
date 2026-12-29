@@ -40,7 +40,7 @@ public final class SkillTreeGameTests {
     }
     private static void cleanup(ServerPlayer p) {
         SkillActionService.forget(p);
-        SonicService.stop(p);
+        SonicService.forget(p);
         com.jayptucker.heroesevolved.speed.SpeedService.forget(p);
         com.jayptucker.heroesevolved.time.SpaceTimeService.forget(p);
         com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(p);
@@ -95,7 +95,7 @@ public final class SkillTreeGameTests {
             PlayerProgressionService.setLevel(p, 2);
             h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Level two can learn the child");
             var build = SkillTreeService.build(p, id("sonic_resonance"));
-            h.assertTrue(build.earned() == 5 && SkillCatalog.available("sonic_resonance", build) == 2, "Points must be spent exactly once (tier 2 is Power Level 3: 5 points, one a level since Trello #234)");
+            h.assertTrue(build.earned() == 5 && SkillCatalog.available("sonic_resonance", build) == 3, "Points must be spent exactly once (tier 2 is Power Level 3: 5 points, one a level since Trello #234)");
             PlayerProgressionService.setLevel(p, 1); PlayerProgressionService.setLevel(p, 2);
             h.assertTrue(SkillTreeService.build(p, id("sonic_resonance")).earned() == 5, "Level changes cannot re-award points");
             h.succeed();
@@ -194,7 +194,8 @@ public final class SkillTreeGameTests {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
-            if (Set.of("regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
+            // Sonic Resonance's are in SonicTreeGameTests and SonicActivesGameTests.
+            if (Set.of("sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {
@@ -224,56 +225,6 @@ public final class SkillTreeGameTests {
             } finally { cleanup(p); }
         }
         h.succeed();
-    }
-    @GameTest(template="rewind_empty", batch="skills.projectiles")
-    public static void defensiveScreensReflectIncomingProjectiles(GameTestHelper h) {
-        var p = player(h, "sonic_resonance", 5);
-        var shot = new Arrow(EntityType.ARROW, h.getLevel()); shot.setPos(p.position().add(0, 1, 4)); shot.setDeltaMovement(0, 0, -1);
-        h.getLevel().addFreshEntity(shot);
-        SkillActionService.activate(new AbilityUseContext(p, id("sonic_resonance"), 5, false), 2);
-        h.assertTrue(shot.getDeltaMovement().z > 0 && shot.getOwner() == p, "Sonic screen must turn hostile shots outward and transfer attribution");
-        shot.discard(); cleanup(p); h.succeed();
-    }
-    @GameTest(template="rewind_empty", batch="sonic.channel")
-    public static void canaryScreamStopsOnReleaseAndIncapacitation(GameTestHelper h) {
-        var p = player(h, "sonic_resonance", 5);
-        try {
-            // The scream is Canary Cry held down.
-            var cry = ModAbilities.SONIC_RESONANCE.get().actions().get(AbilitySlot.PRIMARY);
-            var context = new AbilityUseContext(p, id("sonic_resonance"), 5, false);
-            cry.activate(context); SonicService.start(p, 5); h.assertTrue(SonicService.screaming(p), "A held Canary Cry must create a held channel");
-            cry.release(context); h.assertTrue(!SonicService.screaming(p), "Releasing must stop voice and channel immediately");
-            cry.activate(context); SonicService.start(p, 5); CryoService.freezeSolid(p, 60, null); SonicService.tick(h.getLevel().getServer());
-            h.assertTrue(!SonicService.screaming(p), "Incapacitated players must not continue screaming");
-            CryoService.releaseEntity(p); h.succeed();
-        } finally { cleanup(p); }
-    }
-    @GameTest(template="rewind_empty", batch="sonic.cover")
-    public static void sonicCryRespectsCoverAndShattersGlassBeforeTheNextCry(GameTestHelper h) {
-        var p = player(h, "sonic_resonance", 5); var victim = target(h, p);
-        var cover = p.blockPosition().above().offset(0, 0, 3);
-        try {
-            float health = victim.getHealth();
-            h.getLevel().setBlock(cover, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
-            SonicService.cry(p, 5, false);
-            h.assertTrue(victim.getHealth() == health, "Screams must not damage targets through solid cover");
-            h.getLevel().setBlock(cover, net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState(), 3);
-            SonicService.cry(p, 5, false);
-            h.assertTrue(h.getLevel().getBlockState(cover).isAir(), "A voice attack must shatter unprotected glass");
-            SonicService.cry(p, 5, false);
-            h.assertTrue(victim.getHealth() < health, "Once cover shatters, the next scream must reach the target");
-            h.succeed();
-        } finally { victim.discard(); cleanup(p); }
-    }
-    @GameTest(template="rewind_empty", batch="sonic.vault")
-    public static void sonicVaultRecoilCushionsExactlyOneLanding(GameTestHelper h) {
-        var p = player(h, "sonic_resonance", 5);
-        SonicService.vault(p);
-        h.assertTrue(p.getDeltaMovement().z < -1 && p.getDeltaMovement().y > 0, "Voice propulsion must recoil opposite the player's aim");
-        h.assertTrue(SonicService.cushion(p, 0) && !SonicService.cushion(p, 0), "Landing protection must be consumed once");
-        SonicService.vault(p); SonicService.forget(p);
-        h.assertTrue(!SonicService.cushion(p, 0), "Logout and power removal must clear unspent protection");
-        h.succeed(); cleanup(p);
     }
     @GameTest(template="rewind_empty", batch="skills.gravity")
     public static void gravityWellPullsMobsAndExpiresWithItsOwner(GameTestHelper h) {

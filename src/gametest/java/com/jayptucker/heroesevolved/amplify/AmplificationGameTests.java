@@ -501,7 +501,7 @@ public final class AmplificationGameTests {
                     (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(f), "Flash freeze: the foe freezes solid"),
                     both((h, a, f, b) -> h.assertTrue(a.getTicksFrozen() > 0, "Backlash: frostbite"), effect(MobEffects.MOVEMENT_SLOWDOWN, "and slowed"))),
             boosted(ModAbilities.SONIC_RESONANCE_ID, NONE,
-                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.sonic.SonicService.resonance(a) >= 100, "Glass-breaker: Resonance is full"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.sonic.Notes.NOTES.pool(a).glow >= .5, "Glass-breaker: half of an Encore at once"),
                     locked(ModAbilities.SONIC_RESONANCE_ID, "your voice gives out")),
             boosted(ModAbilities.TELEKINESIS_ID, NONE,
                     (h, a, f, b) -> h.assertTrue(f.hasEffect(MobEffects.LEVITATION), "Everything at once: the foe in front rises"),

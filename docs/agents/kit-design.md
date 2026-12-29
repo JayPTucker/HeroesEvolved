@@ -52,7 +52,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Hits that land as a travelling shape reaches each target | a per-target countdown from one shared arrival function | [powers/telekinesis.md](powers/telekinesis.md) (Shove) |
 | A held thing swung like a club, thrown harder for the whip | a hold point on the look, a capped chase, the last swing speeds | [powers/telekinesis.md](powers/telekinesis.md) (Grip) |
 | A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap) |
-| Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` | [powers/sonic.md](powers/sonic.md) |
+| Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` (`ability/SimpleAction.followUp`) | |
 | Tap for one thing, hold for another | record the press, let the server tick decide | [powers/regeneration.md](powers/regeneration.md) (Blood Gift), [powers/vibe.md](powers/vibe.md) (Breach) |
 | A move held for as long as it is paid for | `StaminaDrain.start`, `drain` | "Stamina: how it is built" below, [powers/vibe.md](powers/vibe.md) (held Vibe Blast) |
 | A cost that depends on distance | `AbilityAction.travelCost` | "Stamina: how it is built" below |

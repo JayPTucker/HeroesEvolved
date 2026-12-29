@@ -1293,7 +1293,18 @@ public enum Piece {
     // target ahead). HERD: everything they've ever met, going past them (scale how wide). LEND: a part goes across to a friend (bound to
     // them, seed kind). BLANK: nobody's home (bound).
     SHIFT_BLOW(16), SHIFT_REACH(18), SHIFT_THUD(20), SHIFT_KICKOFF(16), SHIFT_PIN(32), SHIFT_SHELL(28), SHIFT_CLANG(12), SHIFT_SPLAT(26), SHIFT_SHRIEK(16), SHIFT_SWISH(12),
-    SHIFT_HERD(30), SHIFT_LEND(14), SHIFT_BLANK(24);
+    SHIFT_HERD(30), SHIFT_LEND(14), SHIFT_BLANK(24),
+    // Sonic Resonance remade (sonic/Notes, client/effects/setpiece/NoteArt); the notes, their rings and the walls themselves are told by
+    // NotePayload and SoundWallPayload. MEND: a chord's ring has reached a friend. CRACK: rings (scale) crossing on somebody (bound), from
+    // their feet to the top of them. STOPS: a shot stopped dead, and which way it was going. RIDE: a ring carrying somebody (bound) from one
+    // place to another, for scale ticks. ENCORE: everything they've sung, again (scale 3), Crescendo (2), or all of it stopped (less than .1).
+    // SENT: a note on its way to where it'll hang. LISTEN: a listening going out scale blocks, or down to the target. FAR: one voice, and
+    // which way. MISSED: a blow that was heard coming, and who swung it.
+    NOTE_MEND(14), NOTE_CRACK(18), NOTE_STOPS(12), NOTE_RIDE(26), NOTE_ENCORE(26), NOTE_SENT(12), NOTE_LISTEN(26), NOTE_FAR(26), NOTE_MISSED(14),
+    // TURNS: one's been turned round (the target's above it: its rings run in) or up (scale 2). HOLDS: one holding somebody (bound), scale wide.
+    // MEETS: where Crescendo's rings are going to be, in scale ticks. BAR: a crossing that stays (Standing Wave's cage), for twice scale ticks.
+    // CLAP: the fighting's hands and feet, and which way.
+    NOTE_TURNS(16), NOTE_HOLDS(22), NOTE_MEETS(44), NOTE_BAR(120), NOTE_CLAP(12);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

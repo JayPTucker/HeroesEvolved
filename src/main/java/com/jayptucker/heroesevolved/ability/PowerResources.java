@@ -32,8 +32,8 @@ public final class PowerResources {
         HEAT(ModAbilities.PYROKINESIS_ID, true),
         /** Induced Radioactivity: Critical Mass, the Core ({@code RadiationService}, a data attachment). */
         CORE(ModAbilities.RADIATION_ID, true),
-        /** Sonic Resonance: Resonance ({@code SonicService}); a harmonic Echo spends it. */
-        RESONANCE(ModAbilities.SONIC_RESONANCE_ID, true),
+        /** Sonic Resonance: the notes they've left hanging ({@code sonic/Notes}, alive while a borrowed session lasts). */
+        NOTES(ModAbilities.SONIC_RESONANCE_ID, true),
         /** Geokinesis: Root and, underground, Breath ({@code DensityService}, alive while a borrowed session lasts). */
         ROOT(ModAbilities.PHASING_ID, true),
         /** Hydrokinesis: carried Water ({@code HydroService}). */

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 
 /**
- * Sound Sight, Emma Coolidge's way of hearing: every sound the game plays near you blooms where it was
+ * Sound Sight: every sound the game plays near you blooms where it was
  * made, in a colour that says what made it. Monsters are red and coral, animals green, players violet,
  * blocks and footsteps gold, the weather and the world blue, music every colour at once. It works through
  * walls, since sound does. Only the singer sees it, and it is purely visual.

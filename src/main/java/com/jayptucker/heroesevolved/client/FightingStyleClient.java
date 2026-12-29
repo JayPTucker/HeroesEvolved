@@ -36,6 +36,7 @@ public final class FightingStyleClient {
             ModAbilities.VIBE_ID, ModAbilities.AURORA_ID, ModAbilities.SUNBORN_ID, ModAbilities.WORLDWALKING_ID, ModAbilities.REDSHIFT_ID,
             ModAbilities.HEAVYWEIGHT_ID,
             ModAbilities.SHADE_ID,
+            ModAbilities.SONIC_RESONANCE_ID,
             ModAbilities.OVERGROWTH_ID,
             ModAbilities.ENTROPY_ID,
             ModAbilities.DUPLICATION_ID,

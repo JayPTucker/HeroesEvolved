@@ -106,7 +106,7 @@ public final class UnlockOrderGameTests {
         openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
         openers.put("cryokinesis/cryokinesis_1_0", 1);
         openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 3);
-        openers.put("sonic_resonance/" + "sonic_resonance_2_0", 3);
+        openers.put("sonic_resonance/" + "sonic_resonance_2_0", 1);
         openers.forEach((key, level) -> {
             String[] parts = key.split("/");
             h.assertTrue(opensAt(parts[0], parts[1]) == level, key + " should open at " + level + ", opens at " + opensAt(parts[0], parts[1]));
@@ -191,23 +191,4 @@ public final class UnlockOrderGameTests {
         } finally { TimeSlowService.stop(p); SpaceTimeService.forget(p); gone(p); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void sympatheticStringsLetsAFriendsShotThroughResonantGuardFromLevelThree(GameTestHelper h) {
-        ServerPlayer p = hero(h, ModAbilities.SONIC_RESONANCE_ID, 3, "strings", "sonic_resonance_2_0", "sonic_resonance_2_1");
-        var wolf = EntityType.WOLF.create(h.getLevel());
-        wolf.setNoAi(true); wolf.moveTo(p.getX() + 6, p.getY(), p.getZ(), 0, 0);
-        wolf.setOwnerUUID(p.getUUID());
-        h.getLevel().addFreshEntity(wolf);
-        var shot = new Arrow(EntityType.ARROW, h.getLevel());
-        shot.setOwner(wolf);
-        shot.setPos(p.position().add(0, 1, 3)); shot.setDeltaMovement(0, 0, -1); shot.setNoGravity(true);
-        double damage = shot.getBaseDamage();
-        h.getLevel().addFreshEntity(shot);
-        try {
-            SkillActionService.activate(new AbilityUseContext(p, ModAbilities.SONIC_RESONANCE_ID, 2, false), 2);
-            h.assertTrue(shot.getDeltaMovement().z < -1.4, "A friend's shot comes through the shell faster, got " + shot.getDeltaMovement());
-            h.assertTrue(Math.abs(shot.getBaseDamage() - damage * 1.5) < 1e-6, "and harder, got " + shot.getBaseDamage());
-            h.succeed();
-        } finally { shot.discard(); wolf.discard(); SonicService.forget(p); gone(p); }
-    }
 }

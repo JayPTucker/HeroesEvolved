@@ -56,6 +56,7 @@ public final class SkillCatalog {
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
+            if (power.equals("sonic_resonance")) return com.jayptucker.heroesevolved.sonic.SonicSkills.action(this);
             if (power.equals("invisibility")) return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.action(this);
             if (power.equals("regeneration")) return com.jayptucker.heroesevolved.regeneration.RegenSkills.action(this);
             if (power.equals("radiation")) return com.jayptucker.heroesevolved.radiation.RadiationSkills.action(this);

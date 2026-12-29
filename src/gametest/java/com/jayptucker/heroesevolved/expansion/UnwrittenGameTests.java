@@ -54,31 +54,31 @@ public final class UnwrittenGameTests {
         var json = JsonParser.parseString("{\"heroesevolved:sonic_resonance\":{\"highest_level\":5,\"learned\":[\"sonic_resonance_0_0\",\"sonic_resonance_0_1\"],\"slots\":{\"PRIMARY\":\"sonic_resonance_0_1\"}}}");
         var data = SkillTreeData.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(); var b = data.build("heroesevolved:sonic_resonance");
         h.assertTrue(b.training() == 0 && b.highestLevel() == 15 && b.earned() == com.jayptucker.heroesevolved.progression.PowerLevels.points(15)
-                && SkillCatalog.spent("sonic_resonance", b) == 3, "A legacy Level 5 is Power Level 15: purchases kept, the new points added");
+                && SkillCatalog.spent("sonic_resonance", b) == 2, "A legacy Level 5 is Power Level 15: purchases kept, the new points added");
         h.assertTrue(SkillCatalog.find("sonic_resonance", b.slots().get("PRIMARY")).orElseThrow().active(), "Legacy equipped ID still resolves");
         var core = SkillCatalog.nodes("sonic_resonance").stream().filter(n -> !n.signature()).toList();
-        h.assertTrue(core.size() == 18 && core.stream().mapToInt(SkillCatalog.Node::tier).max().orElse(0) == 5,
-                "Expanded tree has two pages and stable old IDs (its signature sits beside them)"); h.succeed();
+        h.assertTrue(core.size() == 29 && core.stream().filter(SkillCatalog.Node::capstone).count() == 3,
+                "Expanded tree has two pages and stable old IDs (its signature sits beside them): " + core.size()); h.succeed();
     }
     @GameTest(template="rewind_empty", batch="unwritten.capstones")
     public static void namedPrerequisitesCapstonesAndRespecializationAreEnforced(GameTestHelper h) {
-        var p = player(h, "sonic_resonance"); var power = ResourceLocation.fromNamespaceAndPath("heroesevolved", "sonic_resonance");
+        var p = player(h, "sunborn"); var power = ResourceLocation.fromNamespaceAndPath("heroesevolved", "sunborn");
         try {
             com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_shatter_note"), "Named action needs its explicit parent");
-            for (String id : List.of("sonic_resonance_0_0", "sonic_resonance_shatter_note", "sonic_resonance_supersonic")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
+            for (String id : List.of("sunborn_quick_draw", "sunborn_glancing_shot", "sunborn_halo_rounds")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
             // 1.2: capstones open at Power Level 18, past the tiers, and Evolving (20) opens a second.
-            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_resonant_breaker"), "A capstone waits for Level 18 at Level 15");
+            h.assertTrue(!SkillTreeService.purchase(p, "sunborn_golden_hour"), "A capstone waits for Level 18 at Level 15");
             PlayerProgressionService.setPowerLevel(p, 18);
-            h.assertTrue(PlayerProgressionService.getLevel(p) == 5 && SkillTreeService.purchase(p, "sonic_resonance_resonant_breaker"), "At 18 (still tier 5) the capstone is bought");
+            h.assertTrue(!SkillTreeService.purchase(p, "sunborn_midsummer"), "A skill that names another needs it first");
+            h.assertTrue(PlayerProgressionService.getLevel(p) == 5 && SkillTreeService.purchase(p, "sunborn_golden_hour"), "At 18 (still tier 5) the capstone is bought");
             SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p);
-            for (String id : List.of("sonic_resonance_1_0", "sonic_resonance_echo_map", "sonic_resonance_deep_echo")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
-            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_cartographer"), "Only one capstone before Evolving");
+            for (String id : List.of("sunborn_heat_haze", "sunborn_clear_through")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
+            h.assertTrue(!SkillTreeService.purchase(p, "sunborn_burning_sky"), "Only one capstone before Evolving");
             PlayerProgressionService.setPowerLevel(p, 20);
-            h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_cartographer"), "Evolving opens a second capstone");
+            h.assertTrue(SkillTreeService.purchase(p, "sunborn_burning_sky"), "Evolving opens a second capstone");
             h.assertTrue(SkillCatalog.capstones(20) == 2 && SkillCatalog.capstones(19) == 1, "Two at most, Evolved");
             int earned = SkillTreeService.build(p, power).earned();
-            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("sonic_resonance", id).map(SkillCatalog.Node::style).orElse(false)),
+            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("sunborn", id).map(SkillCatalog.Node::style).orElse(false)),
                     "Respecialization refunds purchases without minting points, and keeps only the class");
             p.setData(ModDataAttachments.PLAYER_COMBAT, new com.jayptucker.heroesevolved.combat.PlayerCombatData(p.level().getGameTime()));
             h.assertTrue(!SkillTreeService.respecialize(p), "Cannot respecialize immediately after damage"); h.succeed();

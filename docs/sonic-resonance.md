@@ -1,35 +1,82 @@
 # Sonic Resonance
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](sonic-resonance-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-Two singers in one power. **Emma Coolidge** lost her hearing and began to *see* sound, in colour, and
-her music drew people to it. **Black Canary**'s voice is a weapon. Sonic Resonance is both: you see
-every sound around you, you can lure with a note, and you can scream.
+## The idea: it breaks where two notes cross
 
-Every move has its own pose (in third and first person) and its own drawing, in one look: sound as
-Emma sees it. Wavefronts ripple outward in rose, amber, mint, azure and violet; waveforms run along every
-cry; staves and note heads mark the music. Silence is the same shapes turned around: dull slate rings that
-close inward.
+**One note is a nudge. Where two notes cross, it breaks.** Drop two stones in a pond and watch where the rings meet. That's where you
+want them standing.
 
-Emma moves like a singer: the sound comes from her chest. She stands tall on her feet, her chest opens and
-her head comes up as the voice goes out, and a cry throws her back a step. She leans into a scream, curls
-round a building Crescendo and arches open as it goes. Her quiet moves (a hand to the ear, a finger to the
-lips, arms crossed for a hum) are small and still. Every move still happens the moment you press the key, and
-the cry leaves her mouth where it is drawn. While you run, jump or swim, your legs keep moving and the move
-plays from the waist up.
+**Every note you sing stays where you put it.** It hangs in the air for 8 seconds, and once a second it sends out a ring. A ring runs 12
+blocks over the ground, up steps and down them, and takes about a second and a half to do it.
 
-**The voice is force (December 2026).** A cry is a wall of moving air, not a ribbon of colour: shock fronts leave the
-mouth one after another and grow as they fly, each a bright rim with a thick, pale body of air behind it, and the air
-inside them **bends what you see through it** like heat over a road, splitting at its edges into a thin prism of
-colour. A white flash bursts at the lips, speed lines stream past, the ground under the beam throws up dust in the
-colour of what it is made of, and where the voice strikes a wall or a foe it bursts in rings with chips and dust thrown
-off. The held scream is a river of fronts that never stops, and the screen shakes with it; Crescendo goes out as one
-huge front with a ring along the ground at your feet. The camera shakes for everyone near a cry.
+- **One ring is a nudge.** It moves them half a block and it hardly hurts.
+- **Where two rings cross, the air cracks.** That's your damage. A bright line on the ground shows where it's going to be, a quarter of a
+  second before.
+- **You're a note as well.** Whatever you sing sends a ring out from you. Walk, and your end of the pattern walks with you.
+- **Three at once is worse,** and four's worse again. But no crossing gets the same foe more than once a second.
+- **It never hurts you, or your friends.**
 
-## Sound Sight, Resonance and Ringing (always on)
+| What | What your rings do to it |
+| --- | --- |
+| Somebody in one ring | Pushed half a block, away from the note |
+| Somebody where two cross | 3 and your tier, and their ears ring. Half as much again for a third ring, and for a fourth |
+| Glass, ice, leaves | It breaks where two cross |
+| Shots and arrows | They wobble in one ring, and miss more. Where two cross, they stop |
+| Wool, snow, water | It soaks a ring up. It doesn't get far |
 
-**Sound Sight.** Every sound the game plays near you (within 32 blocks) blooms where it was made, in a
+**A note can be stopped.** It goes if somebody hits it or shoots it, or if there's a block where it hangs.
+
+## How it plays: where they're going to be
+
+1. **Put one where they are.** They'll be nudged, and that's all.
+2. **Put one where they're going,** or stand there yourself. Now watch the two sets of rings run through each other.
+3. **Nudge them on to the line.** A cry from you is a ring as well, so you can always finish it yourself.
+4. **When it's gone well, let it all go at once.** Crescendo sounds every note you've left, together.
+
+What beats you: one quick foe who's right on top of you, wool on the walls, and an archer 40 blocks off who never comes in.
+
+## Encore (the overcharge)
+
+Crossings fill the ring round your keys. When it's full, press **Canary Cry and Listen together.**
+
+- **For 8 seconds every note you've sung in this fight sounds again,** where you sang it. Twelve of them, at most.
+- **The price:** then you've lost your voice. No moves at all for 2 seconds, and one more for each you stayed past 8. And you can't hear
+  anything, either.
+
+## A body that grows
+
+A thin ring turns at your throat for every note that's still sounding.
+
+| Level | How many notes, and how you look |
+| --- | --- |
+| 1 | Two notes. Two rings, a bit out of step |
+| 10 | Three. They turn together, and your footsteps leave a faint ring behind |
+| 20 | Four. When you stop, the dust on the ground round you settles into a pattern |
+
+**Sing one too many** and the oldest stops, with a small sigh, wherever it is.
+
+## The five core moves
+
+Each key does six things, depending on how you press it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Canary Cry** | One note, thrown up to 24 blocks. It hurts whoever it hits, and hangs where it lands | The scream, for up to 5 seconds. Any ring it meets goes twice as fast. It pushes you back | Down. It throws you up 6 blocks, and the note stays where you were | Sung ahead of you as you run. It hangs 8 blocks further on | A hum. They come to it, and it doesn't hurt | In its face. It staggers, and the note hangs on it for 3 seconds |
+| 1 | **Listen** | Everything within 32 blocks that's made a sound shows for 5 seconds, through walls | Keep listening. Your rings show whatever they touch, ore as well | Everything below you, down to 24 blocks | Your own feet make no noise at all, for 6 seconds | One voice, a long way off. You know who, and where | You heard the next blow coming. It misses |
+| 3 | **Resonant Note** | Turn one of your notes round. Its rings close in, and they pull. With none near where you're looking, it puts one there | Turn one up. Three rings a second, for 3 seconds, and then it's gone | Hang one up where you are. Its rings come down like a bell's | It comes with you. It stays by your shoulder for 6 seconds | A chord. Friends near it mend, half a heart for every ring | Put it where they stand. It holds them there for a second |
+| 6 | **Wall of Sound** | Rings stand still along a line, 5 blocks wide, for 6 seconds. Shots go back, and nobody crosses. Press again to push it | Push it. It rolls 12 blocks, and takes them with it | A floor of it. You can stand on it, and so can friends | It rolls along ahead of you while you run | A wall of quiet. No sound in or out, and nobody can go after who's behind it by ear | Just wide enough for one blow, and the blow rings back |
+| 10 | **Crescendo** | Every note you've left sounds at once, as hard as it can, and then they're gone | Build it, for up to 3 seconds. The crossings close in on where you're looking | From above, straight down. Every ring starts where you land | You ride the front of it, 16 blocks | Everything stops. Every note, and everybody who was walking to one | All of it, through whoever just swung |
+
+- **A thrown note hangs** just off whatever wall or floor it gets to. It doesn't stick to a foe unless you put it there after a dodge.
+- **The scream pushes you back.** Sneak just before you cry, and you'll stand your ground.
+- **You can't sing under water.** You can listen, and you hear twice as far.
+
+## Listening
+
+Every sound the game plays near you (within 32 blocks) blooms where it was made, in a
 colour that says what made it. Only you see it.
 
 | Colour | Made by |
@@ -45,18 +92,11 @@ It works through walls, since sound does, so you can follow a zombie around a co
 invisible player's footsteps give them away. Loud sounds bloom larger: a hurt or a break more than a
 step, an explosion most of all.
 
-**Resonance** (0 to 100, shown as a rainbow ring under your ability keys):
+It's always on, and it costs nothing. **Listen** is the same thing on purpose: it shows you the creature, and not only where the noise was.
 
-- **Builds** from sonic hits that land (4 per enemy a Cry hits), shots your Wall of Sound or Resonant
-  Guard turns back (4 each), shattering a Ring (10), and any explosion within 16 blocks (+15).
-- **Fades** slowly after ten quiet seconds.
-- **Spent** by a harmonic Resonant Note (30) and by Crescendo (all of it).
+## Ringing ears and dazed sight
 
-**Ringing.** Focused Shriek, Shatter Note, a braced Cry (Braced Voice) and Deep Echo leave enemies
-**Ringing** for six seconds: two thin rings shiver round them like a struck bell. Your next sonic hit on a
-Ringing enemy shatters the ring for **6 more damage** and **10 Resonance**.
-
-**Ringing ears and dazed sight.** Every sonic hit, from you or anyone else with the power, leaves what it hits
+Every cry, scream and crossing, from you or anyone else with the power, leaves what it hits
 **dazed**: a little for being hit at all and more for a harder hit, so the longer it stays in your voice the worse it
 gets. A tapped Cry rings for two or three seconds; a full held scream leaves it reeling for ten or more. The daze holds
 for half a second after the last hit, then drains.
@@ -71,138 +111,156 @@ Shields and armour stop the blow, not the sound. Creative and spectating players
 flash) turns down the roll and the white flash. Under an Iris shader pack the bent air and the double vision are left
 out (the rest still plays).
 
-## Abilities
+## Call and Answer: the fighting style
 
-| Key | Tier (Level) | Ability | What it does |
+**Clap, stamp, shout.** The first two each send out a small ring, and the shout is where they cross.
+
+| Move | What it does |
+| --- | --- |
+| **The clap** | Both hands, by their ear |
+| **The stamp** | A step in, and the ground hums |
+| **The shout** | From the chest, and that's the one that hurts. Whoever's in one of your rings when it gets to them is in a crossing |
+| **The slap** (sneaking) | A flat hand on the ground, and a ring at ankle height takes their feet away |
+| **Off the Beat** (the dodge) | Half a step to the side, late, and you leave a hum where you were. Whoever was after you goes for that |
+| **Answer Back** (the counter) | They made a noise when they swung. You sing it straight back at them |
+
+## Getting around
+
+Outside the tree, for everyone with Sonic Resonance.
+
+- **The sung jump (Level 1).** Cry at the ground in the air, and you go up 6 blocks. Your next landing is soft.
+- **Ring to ring (Level 6).** Sprint on to one of your own rings as it passes, the way it's going, and it carries you out to the end of it.
+- **Hold the note (Level 10).** Keep the scream pointed down, and it holds you up for as long as your breath lasts.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| G | 1 (Level 1) | **Canary Cry** | **Tap** for a focused cry: damage and shove enemies in a narrow cone up to 44 blocks, and shatter glass in its path. **Hold** for the sustained scream, up to five seconds (6 extra stamina every half second). Your own cry **pushes you backward**: a shove for a tap, a steady push for the scream. **Crouch to brace**; in the air there is nothing to brace on. A Cry through your own Resonant Note breaks it **harmonic, for free**; the held scream **feeds** it instead (up to eight times, each a little wider and harder). *Pose:* arms thrown back by the voice; held, braced wide and shaking. |
-| H | 2 (Level 3) | **Resonant Note** | Set a humming note where you aim, up to 20 blocks away. It plays a slow phrase for eight seconds. Hostile mobs within 16 blocks forget whoever they were hunting and walk to it, and they cannot pick a new target while it plays. **Press again** (free), or let it end, to break it on everything gathered there: 5 + 1.5 per tier damage, knocked away and slowed, glass, ice and leaves shattered. **Shift + press** (free) carries it once to where you aim, and the lured follow. With 30 Resonance the burst is **harmonic**: three blocks wider and half again as hard (the note glows gold when you have it). *Pose:* a plucked string; a closing fist to break it. |
-| Z | 3 (Level 6) | **Wall of Sound** | A five-block-wide stave of standing sound waves just ahead, for six and a half seconds (seven and a half at tier 5). Shots that reach it turn back the way they came and become yours. Enemies in it are pushed away and hurt every half second. **Press again** (free) to **shove** it: it rolls twelve blocks forward over 0.8 seconds, hitting everything it passes for 4 + tier, carrying them and scooping up shots. Shift + key drops it. *Pose:* palms raised flat; a two-handed shove. |
-| X | 4 (Level 10) | **Sonic Vault** | A cry at the ground behind you throws you away from your aim. Your next landing within ten seconds takes no damage. A real fall lands on a **shockwave** that hits and throws back everything within four blocks. **Press again in the air** (free) to **dive**: scream straight down and plunge onto a shockwave six blocks wide and half again as hard. *Pose:* arms flung up as you launch; pinned back in the dive. |
-| V | 5 (Level 15) | **Crescendo** | **Hold** to build, up to three seconds: fronts close in on you and a stave climbs round your body. **Let go** (or reach three seconds) to release one wave in a wide cone. It reaches 16 to 32 blocks and deals 6 + up to 10 for building, + 1 per 10 Resonance, + tier. It spends all your Resonance, breaks your Resonant Note harmonic if it passes it, shatters glass, ice and leaves along its path, and leaves everything slowed and weakened. *Pose:* arms gathering in to the chest; flung wide and back on release. |
+| 10 | Canary Cry | **Duet:** one breath, two notes, 6 blocks apart. So they cross as soon as they land | **High C:** one thin note that goes 40 blocks, through everybody in the way, and hangs at the far end |
+| 10 | Listen | **Good Ear:** listen to somebody for 2 seconds, and a crossing hits them half as hard again | **Pass It Round:** friends within 24 blocks see everything that you hear |
+| 10 | Resonant Note | **Round:** when a note's finished, it starts again, once, 2 seconds later | **Bell Jar:** its rings stop at 5 blocks and come back. So one note crosses itself |
+| 14 | Wall of Sound | **Echo:** a ring that reaches the wall comes back off it, twice as hard | **In the Round:** it goes all the way round you, and it moves when you do |
+| 14 | Crescendo | **Da Capo:** the notes aren't used up. They go on, from the beginning | **Full Choir:** every friend within 16 blocks is a note as well |
 
 ## Skill tree
 
-The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
-Node IDs are unchanged, so earlier purchases carry over.
+Three branches, open from Level 1. Any earlier skill in the same branch opens the next. Capstones open at 18, and Evolving at 20 lets you
+hold a second. If you had this power before, you keep it, your Level and your keys, and every skill point comes back.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Perfect Pitch opens at Level 3 with Resonant Note. Harmonist (Sympathetic Strings, then Resonant Guard) opens at Level 3: friends' shots pass through Resonant Guard's shell, and through the Wall of Sound once it comes at 6.
+### Resonant Breaker (louder)
 
-**Rank rewards.** Wider Shatter, Siren Song and Long Silence are no longer on the tree (December 2026): each only made
-one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
-three new actives: Supersonic, Slapback and Counterpoint. A save that had bought one gets its point back. The move's
-card says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
+| Level | Skill | What it does |
 | --- | --- | --- |
-| **Wider Shatter** | Shatter Note | Shatter Note breaks a 5×5×5 area, and a Shatter Note near your own Note breaks it harmonic, for free. |
-| **Siren Song** | Resonant Note | The Note lures from 24 blocks, draws bigger creatures (up to 200 health) and plays four seconds longer. |
-| **Long Silence** | Quiet Zone | The Quiet Zone lasts fifteen seconds. |
+| 1 | **Braced Voice** | Sneak just before you cry, and it doesn't push you back. It pushes them instead, 6 blocks |
+| 3 | **Focused Shriek** (active) | Your whole voice through one point, 40 blocks off, for 8 and your tier. If they're in one of your rings when it lands, that's a crossing |
+| 6 | **Feedback Loop** | Cry through your own wall, and it comes out the other side as two notes |
+| 10 | **Duet / High C**, **Round / Bell Jar** | See above |
+| 10 | **Standing Wave** (signature, active) | See below |
+| 14 | **Da Capo / Full Choir** | See above |
+| 14 | **Shake to Dust** | Arrows and bullets that meet a crossing don't just stop. They come to bits |
+| 18 | **Resonant Breaker** (capstone) | A crossing breaks stone, dirt and wood. Armour's worth half in one, and three rings at once hold them still for a second |
 
-### Resonant Breaker (the voice as force)
+### Echo Cartographer (hearing it first)
 
-| Node | What it does |
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Perfect Pitch** | Whoever one of your rings touches shows through walls for 2 seconds |
+| 3 | **Echo Map** (active) | A hand to the ear, and one sweep. Ore within 12 blocks shines, for you and nobody else |
+| 6 | **Slapback** (active) | One hard note that bounces off up to four walls, 40 blocks in all, for 4 and your tier, and 2 more for every bounce. It leaves a ring at each |
+| 10 | **Good Ear / Pass It Round** | See above |
+| 10 | **Deep Echo** | Needs Echo Map. It reaches 20 blocks, and every foe it goes past has a ring sent out from where they're standing |
+| 14 | **Dissonant Wave** (active) | A howl, 8 blocks round you. They're weak and slow, and for 4 seconds none of them can tell which noise is you: they go and look at your nearest note |
+| 14 | **Own Goal** | They make a noise when they swing, shoot or shout. For you that's a ring as well, and it crosses yours |
+| 18 | **Cartographer** (capstone) | Every creature within 32 blocks shows its outline, all the time, and nothing unseen stays that way |
+
+### Harmonist (other people)
+
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Sympathetic Strings** | Your friends' shots go through your wall, and come out faster and harder, by half |
+| 3 | **Resonant Guard** (active) | Arms crossed, a low hum. For 5 seconds shots go round you, and every one of them sends out a ring |
+| 6 | **Sustain** | Your notes last 12 seconds, not 8, while a friend's within 12 blocks of them |
+| 10 | **Sing Along** | When a friend hits somebody who's in one of your rings, that's a crossing |
+| 10 | **Counterpoint** (active) | Hum for 2 seconds. The first blow on you, or on a friend within 5 blocks, doesn't land. Your note answers it, for 4 and your tier |
+| 14 | **Echo / In the Round** | See above |
+| 14 | **Quiet Zone** (active) | A finger to the lips. For 10 seconds, 6 blocks across, nobody hears anything, and monsters forget who they were after |
+| 18 | **Harmonist** (capstone) | Every crossing mends whichever of your friends is nearest to it, half a heart |
+
+## Signature: Standing Wave
+
+Under Resonant Breaker, at Level 10. A sound that stays where it is, up to 24 blocks away and 6 wide. Every second it draws in whoever's
+there and hurts them. **Any crossing in it stays, too,** standing up like a bar, and nobody walks through one. So your notes make the
+shape of the cage, and everybody's is different. On the fifth beat, or when you press again, it all breaks.
+
+## Classes and Ultimates
+
+The rules are in [classes.md](classes.md).
+
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Final Movement** | It's lifted, with rings shut round it, and you sing five notes in a circle about it. All five sets of rings get to the middle at once, and so does the scream: 25 to them, thrown 12 blocks, and 6 to everyone behind |
+| Defense | **Dead Air** | A dome of dead air stands round you for 12 seconds, 7 blocks across. Shots that come into it fall, and foes in it are weak and slow, with their powers hushed. It keeps every sound that's made in it, and lets them all out at once at the end |
+| Support | **Anthem** | For 15 seconds everybody within 12 blocks sings a part. Every chord mends them, and they're strong, quick and hard to hurt. Where two of you are close together, it mends twice as much |
+
+## Hidden techniques
+
+Found by trying things, not bought. Found once, they're yours for good. The Journal keeps a list of the ones you have.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Wine Glass** | Break one pane out of a window, and leave the rest | Point at any glass you can see, and it comes out whole. You can pick it up |
+| **Keeping Time** | Leave a note beside a jukebox while it's playing | Your rings go in time with it, and friends who can hear it move a fifth faster |
+| **Answering Back** | Cry at a goat until it screams at you | Goats do it with you, from then on. Each one's a note |
+| **Don't Shout** | Crescendo, under a mountain with snow on it | It comes down. It's gone in a minute, and it hurts whoever was underneath |
+| **Lullaby** | Hum to a baby, any baby, at night, until it's asleep | Your hum sends anything that isn't a foe to sleep. Friends in bed don't need you to go as well |
+| **Blind Man's Buff** | Win a fight without being able to see | Darkness and blindness don't touch you while you're listening |
+| **Pin Drop** | Don't make a sound for ten minutes | The first note after it is three times as loud |
+
+## With a friend
+
+From Power Level 3 you and a friend whose power fits yours can strike as one ([power-combos.md](power-combos.md)).
+
+| Combo | With | What happens |
+| --- | --- | --- |
+| **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice. You hum four notes that crack the glaze, then cry the high one and it shatters |
+| **Echo Chamber** | Invisibility | The force-field maker raises a dome over the foe with one doorway toward you. You cry into it, the door shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts |
+| **War Horn** | Power Amplification | The amplifier throws five rings of red lightning out in front of you, a horn flaring toward the foe. Your cry flares wider and a note higher at every ring and comes out of the last as a wall of sound |
+
+Two more just happen, with no key:
+
+- **Singing Stones, with Geokinesis.** Sing beside a stone that a friend of yours has stood up, and the stones near it all go on singing it.
+- **Fly-past, with Flight.** A friend who flies through one of your notes carries it off with them. The rings bunch up in front, the faster
+  they go.
+
+## The world feeds it
+
+| Stronger | Weaker |
 | --- | --- |
-| **Braced Voice** | Crouch to brace as you tap the Cry and it focuses instead of throwing you back: a narrower cone that strikes 40% harder and leaves everything it hits Ringing. |
-| **Focused Shriek** (active) | A hand cupped at the mouth and the whole voice through one point, up to 40 blocks: 9 + level damage and a shove, and the target is left Ringing. |
-| **Feedback Loop** | A Cry or Crescendo through your own Wall of Sound comes out amplified: the Cry half again as hard and 12 blocks longer, the Crescendo 30% harder and 8 blocks longer. The wall rings out where it crosses. |
-| **Shatter Note** (technique) | A finger-snap at a point up to 24 blocks away: glass, ice and leaves around it shatter, and enemies there take 4 and are left Ringing. |
-| **Supersonic** (active, 25 stamina, 12 s) | Throw a scream behind you and outrun it: you're flung up to 10 blocks along your aim (as far as there is room) and land without fall damage. The way you went is left as a **trail of held air**, rings that brighten as the boom comes. From the eighth tick the **boom** runs down the trail from where you left: everything still on it takes **3 + level**, is thrown aside (a boss is struck but not moved) and is left Ringing. Step off the trail before the boom reaches you and it misses. *Pose:* the dive's body, laid level. |
-| **Resonant Breaker** | Shatter Note also breaks stone, dirt and wood (hardness up to 3), and stuns enemies that were already Ringing for a second. |
-
-### Echo Cartographer (listening and luring)
-
-| Node | What it does |
-| --- | --- |
-| **Perfect Pitch** | Enemies your Note lures glow for you through walls, and come to it faster. |
-| **Dissonant Wave** (active) | A howl of clashing notes: visible enemies within 8 blocks take 3 damage, Weakness II and a strong slow. Enemies gathered at your Note take it twice and are thrown into the note. |
-| **Slapback** (active, 24 stamina, 8 s) | One hard note from the mouth that echoes: it flies 40 blocks in all at 80 blocks a second, bouncing off up to four walls, floors or ceilings like light off a mirror, and strikes every enemy it passes within about a block once for **4 + level, plus 2 for every bounce before it**. Bank it off a wall to reach a foe behind cover. Every bounce rings a little higher. What it strikes **glows for you through walls** for five seconds and is nudged along the note. *Pose:* the Cry. |
-| **Echo Map** (technique) | A hand to the ear and a sonar sweep only you see: ores within 12 blocks glimmer for you. |
-| **Deep Echo** | Echo Map reaches 20 blocks, and every enemy its sweep passes is left Ringing. |
-| **Cartographer** | Echo Map also outlines every creature within 32 blocks and exposes the unseen. |
-
-### Harmonist (holding the line)
-
-| Node | What it does |
-| --- | --- |
-| **Sympathetic Strings** | Friends' shots pass through your Wall of Sound and your Resonant Guard's shell and come out half again as fast and hard. |
-| **Resonant Guard** (active) | Arms crossed, a low hum: Resistance for 5 seconds and a shell of standing waves 7 blocks across that turns incoming shots back (4 Resonance each). |
-| **Sustain** | The Wall of Sound and Resonant Guard last half again as long, and Resonance doesn't fade while either stands. |
-| **Quiet Zone** (technique) | A finger to the lips: a field of silence 6 blocks across for ten seconds. Mobs inside lose their targets and can't pick new ones. |
-| **Counterpoint** (active, 23 stamina, 12 s) | Hum one held note for two seconds (a note over your head, a stave round your waist, a faint ring on the ground five blocks out). The **first blow or shot** in that time that reaches you, or a friend within five blocks of you, **doesn't land**: your note answers it, striking whoever threw it (up to 24 blocks off, with a clear line) for **4 + level**, leaving it Ringing, and throwing it back if it is within four and a half blocks (never a boss). Then the note is spent. Falls, the void and anything that passes every guard still land. *Pose:* arms crossed for the hum; the Cry as it answers. |
-| **Harmonist** | Friends inside the Quiet Zone slowly heal. |
-
-The three classes' Ultimates ([Classes](classes.md)) have their own poses and drawings: **Final Movement** (a stave
-closes round the foe, five sung notes ring it through, and a scream breaks it), **Dead Air** (palms pressed down; a
-dome of silence) and **Anthem** (arms opened in song; a stave circles everyone near and chords rise off it).
-
-### Signature: Standing Wave
-
-Under Resonant Breaker, after Feedback Loop. Sing one note at a spot up to 24 blocks away and hold
-it until the air there rings by itself: **a column of sound 6 blocks wide**, rings stacked up it that swell at the bellies
-and pinch to nothing at the still nodes, a note hanging at each node. **Every second it pulses**: foes inside take
-**1 + tier/4** and are **drawn in**, and each beat swells it. On the fifth beat, or when you **press again**, the note
-**breaks**: **6 + tier** to everyone in it, thrown out.
-
-## Sound
-
-The cry, the burst and the held scream are original synthesized sounds; no recordings are used.
-The ringing in a dazed player's ears (`sonic_tinnitus`) is a seamless four-second loop of two close high tones
-that beat slowly against each other, over a faint octave below.
-Each layers a chorused, formant-shaped shriek (Canary) over a bowed cello-like drone (Emma), with a
-pressure blast at the onset and glassy partials ringing out after. Rebuild them with
-`python3 tools/generate-sonic-audio.py`.
+| A crowd, coming to you | One foe, moving fast |
+| Thunder, bells, explosions: a loud noise near a note makes it send an extra ring | Under water you can't sing |
+| Glass, anywhere | Wool, snow and water, which soak a ring up |
 
 ## Evolved trial
 
-**Catch 40 enemies in the burst of a Resonant Note** (up to 8 per burst count).
+**Catch 100 enemies where two of your rings cross.**
 
-## Power combos
+## How it looks
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
+Fighting has three colours, and each always means the same thing. **Rose** is your voice, while you're singing it. **Low blue** is a note
+you've left behind. **Bell,** pale and warm, is where they cross. Listening still has every colour, because that's what you hear.
 
-| Combo | With | What happens |
-|---|---|---|
-| **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice; you hum four notes that crack the glaze, then cry the high one and it shatters. |
-| **Echo Chamber** | Invisibility | The force-field maker raises a dome over the foe with one doorway toward you. You cry into it, the door shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts in shards and sound. Every foe takes the shards, even one sound can't touch. |
-| **War Horn** | Power Amplification | The amplifier throws five rings of red lightning out in front of you, a horn flaring toward the foe. Your cry flares wider and a note higher at every ring and comes out of the last as a wall of sound. Foes close beside the foe are caught in it too. |
+It's all rings. They run along the ground and over whatever they meet, and the air bends where a cry goes past. The dust at your feet dances
+while you sing.
 
-## For developers
+**The body.** The ribs go up and the shoulders go back before anything comes out: the bigger the note, the longer it takes. It comes from the
+chest, and the chin comes up after it. Your own voice moves you: the heels slide back, and you lean into it. The quiet moves are small and
+still: a hand to the ear, a finger to the lips. At rest you keep time. A foot taps, and your head turns to things nobody else heard.
 
-- `sonic/SonicService` runs the kit; `sonic/SonicSkills` runs the branch actives and techniques, and routes the
-  December 2026 actives to their own classes: `sonic/Supersonic`, `sonic/Slapback` and `sonic/Counterpoint`;
-  `sonic/SonicGeometry` holds the numbers and body anchors the server and the art share (the mouth, the
-  hand, where a shoved wall is after *n* ticks).
-- Every move is drawn by `client/effects/setpiece/SonicArt`. Held things are re-sent short pieces: the scream every two ticks, the Note, Wall,
-  Guard and Quiet Zone every ten, a Ringing mark every ten (bound to its target). The standing wall stops
-  drawing the moment its push starts (`SetPieceClient.superseded`).
-- The follow-ups use `SimpleAction.followUp`, so the second press is free and ignores the cooldown.
-- Sonic is on the no-stat-bonus list in `SkillTreeService.bonus`.
-- The daze is `sonic/SonicDaze` (server: the level, sent on each hit) and `client/SonicDazeClient` (the whine, muffle,
-  double vision, roll and body reel); the bent air is `client/effects/setpiece/Refraction`. Admin:
-  `/heroesevolved sonic daze status|set <level>|clear [targets]`.
+## Sound
 
-## Verification
+The cry, the burst and the held scream are original synthesized sounds; no recordings are used. The ringing in a dazed player's ears is a
+seamless four-second loop of two close high tones that beat slowly against each other. They're made by `tools/generate-sonic-audio.py`.
 
-`SonicActivesGameTests` cover Supersonic (the path planned at once, nothing struck before the boom, the foe on the
-trail struck for 3 + level and Ringing, the one off it spared), Slapback (a note banked off a wall strikes a foe behind
-cover 2 harder for its bounce; a foe nowhere on its path is spared) and Counterpoint (the first blow on you, then on your
-wolf, doesn't land and its striker is answered; the note is then spent).
-`SonicGameTests` cover tap versus hold, recoil, the Note's lure, burst and harmonic, the Wall reflecting a
-shot, the landing shockwave, Crescendo's direction, damage, Resonance and auto-release, and the trial; and
-from the rework: a Cry breaking the Note for free, the scream feeding it, Shift moving it once, the shoved
-Wall, Sonic Dive, Ringing, Feedback Loop, Focused Shriek, the Quiet Zone and Crescendo breaking the Note; and the
-daze: a cry rings by its hit, a held scream rings far longer, a body beside the beam is spared, it holds then drains,
-and creative players are spared unless an admin sets it.
-
-To photograph every move, skill and style (behind, in front and first person), a foe held in the scream and
-reeling, and your own dazed view into `build/sonic-kit-preview/screenshots/`:
-
-```
-gradlew runClient --init-script tools/sonic-kit-preview.init.gradle
-```
-
-`tools/sonic-preview.init.gradle` still photographs Sound Sight at night.
+The notes for coding agents are [here](agents/powers/sonic.md).

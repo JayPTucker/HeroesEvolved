@@ -98,15 +98,12 @@ public enum ArmPose {
     /** Empathic Mimicry: an open palm laid on someone to keep their power; a hand drawn to the heart, then opened,
      *  to switch which remembered power answers. */
     MIMIC_TOUCH, MIMIC_SHIFT,
-    /** Sonic Resonance. The core: arms swept back as the voice goes out (Cry) and braced wide and shaking while it is
-     *  held (the scream); a plucked string (setting a Note) and a closing fist (breaking it); palms raised flat (Wall of
-     *  Sound) and a two-handed shove that sends it rolling; arms thrown up as the cry at the ground launches you
-     *  (Vault) and pinned back in the dive; arms gathering in to the chest (Crescendo building) and flung wide and back
-     *  (its release). The skills: a hand cupped at the mouth (Focused Shriek), a raised finger-snap (Shatter Note),
-     *  a low, wide howl (Dissonant Wave), a hand to the ear (Echo Map), arms crossed over the chest (Resonant Guard), a
-     *  finger to the lips (Quiet Zone), a conductor's beat (Resonance Cascade) and arms opened in song. */
-    SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE, SONIC_GATHER,
-    SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING,
+    /** Sonic Resonance (sonic/SonicMotion, client/SonicPoses). The breath: CRY, thrown out of the ribs; SCREAM, braced and shaking (held); VAULT,
+     *  down at the ground; DIVE, a palm at the ground all the way (held); GATHER, everything they've got, drawn in (held), and RELEASE, all of it
+     *  out; CUP, a needle through both hands; HOWL, low and wide; SING, arms opened. The note: PLUCK, one set ringing; CONDUCT, a beat given. The
+     *  push: WALL, palms up flat; SHOVE. The hush: LISTEN, a hand to the ear; HUM (held); HUSH, a finger to the lips. */
+    SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE, SONIC_GATHER,
+    SONIC_RELEASE, SONIC_CUP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING,
     /** Geokinesis, striking the ground itself (phasing/QuakeMotion): a fist driven into it, both palms sweeping it up,
      *  forearms crossed and braced, and a stomp into a wide, rooted stance. */
     QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT,
@@ -678,5 +675,18 @@ public enum ArmPose {
     /** LEND, here, have this; MENAGERIE, all of them, one after another; APEX, the worst of all of them. */
     SHIFT_LEND, SHIFT_MENAGERIE, SHIFT_APEX,
     /** The fighting: a cat's PAW, a wolf's RAKE, a HOOF, a TAIL, a BEAR's both; and SMALL, down and away, any way. */
-    SHIFT_PAW, SHIFT_RAKE, SHIFT_HOOF, SHIFT_TAIL, SHIFT_BEAR, SHIFT_SMALL, SHIFT_SMALL_LEFT, SHIFT_SMALL_RIGHT
+    SHIFT_PAW, SHIFT_RAKE, SHIFT_HOOF, SHIFT_TAIL, SHIFT_BEAR, SHIFT_SMALL, SHIFT_SMALL_LEFT, SHIFT_SMALL_RIGHT,
+    /** Sonic Resonance remade (sonic/SonicMotion, client/SonicPoses). The breath: BRACED, a cry off both feet planted; AHEAD, sung on in
+     *  front as they run; FACE, right in somebody's; SHOUT, from the ribs; ENCORE, every one of them, again; HOARSE, a hand to the throat
+     *  and nothing coming out (held). */
+    SONIC_BRACED, SONIC_AHEAD, SONIC_FACE, SONIC_SHOUT, SONIC_ENCORE, SONIC_HOARSE,
+    /** The note: TURN, one turned up between two fingers; TURN_UP, all of them; HANG, one hung up high; SHOULDER, one set down there;
+     *  CHORD, three at once; ANSWER, a blow rung back. */
+    SONIC_TURN, SONIC_TURN_UP, SONIC_HANG, SONIC_SHOULDER, SONIC_CHORD, SONIC_ANSWER,
+    /** The push: STAMP, a heel; PRESS, both palms down on the air under them; RIDE, crouched on a ring going out (held); LANDED, down on
+     *  one hand; CLAP, STOMP and SLAP, the fighting's hands and feet; BACK, thrown off the ground backwards; LATE and LATE_RIGHT, gone
+     *  sideways a beat behind. */
+    SONIC_STAMP, SONIC_PRESS, SONIC_RIDE, SONIC_LANDED, SONIC_CLAP, SONIC_STOMP, SONIC_SLAP, SONIC_BACK, SONIC_LATE, SONIC_LATE_RIGHT,
+    /** The hush: SOFT, on the balls of their feet; LISTENING, still, with the head on one side (held); OFFBEAT, not where they were. */
+    SONIC_SOFT, SONIC_LISTENING, SONIC_OFFBEAT
 }

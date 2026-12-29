@@ -1,0 +1,98 @@
+{
+  "name": "Sonic Resonance",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "It breaks where two notes cross.",
+  "search": "The design plan for a rework of Sonic Resonance, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "One note hangs in the air and sends out rings that only nudge. A second one starts, and the foe is standing where their rings cross.",
+  "play": {
+    "id": "home",
+    "from": 60,
+    "still": 86
+  },
+  "colours": {
+    "main": "#ec94a6",
+    "mark": "#f7ecc9",
+    "edge": "#355a70",
+    "deep": "#0a141b"
+  },
+  "sketch": {
+    "The idea: it breaks where two notes cross": "home",
+    "Rose, blue, bell": "pond",
+    "Encore (the overcharge)": "encore",
+    "A body that grows": "body",
+    "Movement and fighting: Call and Answer style": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Canary Cry": "cry",
+    "Listen": "listen",
+    "Resonant Note": "note",
+    "Wall of Sound": "wall",
+    "Crescendo": "crescendo"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-it-breaks-where-two-notes-cross"
+    ],
+    [
+      "Rose, blue, bell",
+      "rose-blue-bell"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-where-they-re-going-to-be"
+    ],
+    [
+      "Encore",
+      "encore-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-call-and-answer-style"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

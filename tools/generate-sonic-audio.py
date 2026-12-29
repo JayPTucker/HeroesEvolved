@@ -1,7 +1,6 @@
 """Build the Sonic Resonance sounds from scratch: no recordings, only synthesis.
 
-The power is Emma Coolidge (a cellist who sees sound as colour) and Black Canary (whose cry is a
-weapon), so every sound has three layers:
+The power sees sound as colour, and its voice is a weapon, so every sound has three layers:
 
 * a shriek: a bright, formant-shaped harmonic tone, chorused from a few slightly detuned voices,
   with vibrato, that glides up into its pitch;

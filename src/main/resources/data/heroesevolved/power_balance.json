@@ -1091,55 +1091,56 @@
     "action": "sonic_cry",
     "unlock": 1,
     "energy": 12,
-    "cooldown": 20,
-    "base_energy": 18,
-    "base_cooldown": 25,
+    "cooldown": 16,
+    "base_energy": 12,
+    "base_cooldown": 16,
+    "drain": 10,
     "role": "basic",
-    "note": "tap: 4 + 1.2/tier in a narrow cone; held: 12 a second"
+    "note": "Canary Cry: one note, 4 + 1.2/tier to whoever it lands on, and it hangs there 8 s; held, the scream, 2 + .3/tier twice a second at 10 a second"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "sonic_vault",
+    "unlock": 1,
+    "energy": 5,
+    "cooldown": 20,
+    "base_energy": 5,
+    "base_cooldown": 20,
+    "role": "quick",
+    "note": "Listen: what's made a sound within 32 blocks shows for 5 s; no damage"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_note",
     "unlock": 2,
-    "energy": 14,
-    "cooldown": 85,
-    "base_energy": 20,
-    "base_cooldown": 120,
-    "role": "skill",
-    "note": "a lure that plays 8 s"
+    "energy": 12,
+    "cooldown": 24,
+    "base_energy": 12,
+    "base_cooldown": 24,
+    "role": "quick",
+    "note": "Resonant Note: turns one round to pull, turns one up, or a chord that mends half a heart a ring"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_wall",
     "unlock": 3,
-    "energy": 22,
-    "cooldown": 200,
-    "base_energy": 28,
-    "base_cooldown": 300,
+    "energy": 24,
+    "cooldown": 160,
+    "base_energy": 24,
+    "base_cooldown": 160,
     "role": "heavy",
-    "note": "5 s that turns shots back"
-  },
-  {
-    "power": "sonic_resonance",
-    "action": "sonic_vault",
-    "unlock": 4,
-    "energy": 16,
-    "cooldown": 50,
-    "base_energy": 25,
-    "base_cooldown": 80,
-    "role": "quick",
-    "note": "a leap and a safe landing"
+    "note": "Wall of Sound: 6 s that turns shots back and nobody crosses; pushed, 4 + tier once to each it carries"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_crescendo",
-    "unlock": 5,
-    "energy": 68,
-    "cooldown": 1020,
+    "unlock": 4,
+    "energy": 60,
+    "cooldown": 600,
     "base_energy": 60,
-    "base_cooldown": 1200,
+    "base_cooldown": 600,
     "role": "ultimate",
-    "note": "a charged cone, 6 + 10 x charge + tier, after up to 3 s of build"
+    "note": "Crescendo: every note they've left sounds at once and is gone: 2 + tier a ring (half as much again built all the way, and up to four rings), .6 s apart at least for any one foe, on top of the crossing"
   },
   {
     "power": "aurora",
@@ -2675,6 +2676,46 @@
   {
     "power": "shapeshifting",
     "action": "style_shapeshifting_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

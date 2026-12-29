@@ -102,7 +102,6 @@ public final class AbilitySlotHudOverlay {
         // Each power's own rings show while the player can use its resource: their own power, or a set they carry as an
         // empath (ClientPowerState.holds, the server's own rule in ability/PowerResources).
         radiationCore(gauges);
-        resonance(gauges);
         if (holds(Resource.MOMENTUM)) HudGauges.speed(gauges);
         density(gauges);
         down(gauges);
@@ -321,13 +320,6 @@ public final class AbilitySlotHudOverlay {
         int color = red ? 0xFFFFF1D6 : falling || going ? HudGauges.flash() ? 0xFFFFF1D6 : 0xFFFF5A3A : steady ? 0xFFB9C2C6 : core >= com.jayptucker.heroesevolved.radiation.Core.LINE ? 0xFFFF6A2A : core >= com.jayptucker.heroesevolved.radiation.Core.HOT ? 0xFFFF8B2A : 0xFFC98A52;
         gauges.add(HudGauges.Gauge.ring(core / 100F, color).middle(Integer.toString(core))
                 .label(says, core >= com.jayptucker.heroesevolved.radiation.Core.HOT || red || falling || going || steady ? color : HudGauges.LABEL).notches(.5F, .9F));
-    }
-
-    /** Sonic Resonance: through every colour, the way Emma sees a rising note; the notch marks a harmonic Note's cost. */
-    private static void resonance(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(Resource.RESONANCE)) return;
-        int resonance = com.jayptucker.heroesevolved.network.ClientResonance.get();
-        gauges.add(HudGauges.Gauge.ring(resonance / 100F, 0xFFE0B8FF).rainbow().middle(Integer.toString(resonance)).label("RESONANCE").notches(0.3F));
     }
 
     /** Geokinesis underground: Breath runs out. What is Planted or open is on the body itself ({@code client/StonePlates}). */

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonic Resonance plan</title>
+<meta name="claude:search" content="The design plan for a rework of Sonic Resonance, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ec94a6;--mark:#f7ecc9;--edge:#355a70;--deep:#0a141b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="One note hangs in the air and sends out rings that only nudge. A second one starts, and the foe is standing where their rings cross."></canvas>
+<div>
+<h1>Sonic Resonance</h1>
+<p>It breaks where two notes cross.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="sonic-resonance-rework.html">Watch the effect sketches</a> · <a href="sonic-resonance-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-it-breaks-where-two-notes-cross">The idea</a><a href="#rose-blue-bell">Rose, blue, bell</a><a href="#how-it-plays-where-they-re-going-to-be">How it plays</a><a href="#encore-the-overcharge">Encore</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-call-and-answer-style">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-it-breaks-where-two-notes-cross">
+<h2>The idea: it breaks where two notes cross <a class="watch" href="sonic-resonance-rework.html#home">Watch it</a></h2>
+<p>Today you can scream, set down a note that things walk to, put up a wall, jump, and scream louder. Every one of them looks lovely. But they're five separate things, and the skills pull three ways: a weapon, a sonar and a silence.</p>
+<p>Now one rule ties them together. <b>One note is a nudge. Where two notes cross, it breaks.</b> Drop two stones in a pond and watch where the rings meet. That's where you want them standing.</p>
+<ul><li><b>What it is for:</b> holding ground. You put your notes round a place, and then it isn't a good place to be.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Rose</b> is your voice, while you're singing it. <b>Low blue</b> is a note you've left behind. <b>Bell,</b> pale and warm, is where they cross.</li><li><b>Its shapes</b> are rings. They run along the ground and up whatever they meet, and the air bends where they pass.</li><li><b>Element:</b> sound.</li><li><b>Never</b> a beam, never coloured smoke, never music notes and staves floating about. Listening still has every colour, because that's what you hear. Fighting has three.</li></ul>
+</section>
+<section class="part" id="rose-blue-bell">
+<h2>Rose, blue, bell <a class="watch" href="sonic-resonance-rework.html#pond">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>Every note you sing stays where you put it.</b> It hangs in the air for 8 seconds, and once a second it sends out a ring. A ring runs 12 blocks, and it takes about a second and a half to do it.</p>
+<ul><li><b>One ring is a nudge.</b> It moves them half a block, and it tells you they're there. It hardly hurts.</li><li><b>Where two rings cross, the air cracks.</b> That's your damage. Anybody standing there gets it, and it lights up as it runs along the ground, so everybody can see it coming.</li><li><b>You're a note as well.</b> Whatever you sing sends a ring out from you. Walk, and your end of the pattern walks with you.</li><li><b>Three at once is worse,</b> and four's worse again. In the middle of four notes there's nowhere to stand.</li><li><b>It never hurts you, or your friends.</b></li></ul>
+<table class="stack"><thead><tr><th>What</th><th>What a ring does to it</th></tr></thead><tbody>
+<tr><td>Somebody in one ring</td><td>Pushed half a block, away from the note</td></tr>
+<tr><td>Somebody where two cross</td><td>3 and your tier, and their ears ring</td></tr>
+<tr><td>Glass, ice, leaves</td><td>It breaks where two cross, as it does now</td></tr>
+<tr><td>Shots and arrows</td><td>They wobble in one ring, and they miss more. Where two cross, they stop</td></tr>
+<tr><td>Wool, snow, water</td><td>It soaks it up. No ring gets through</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-where-they-re-going-to-be">
+<h2>How it plays: where they're going to be</h2>
+<ol><li><b>Put one where they are.</b> They'll be nudged, and that's all.</li><li><b>Put one where they're going,</b> or stand there yourself. Now watch the two sets of rings run through each other.</li><li><b>Nudge them on to the line.</b> A cry from you is a ring as well, so you can always finish it yourself.</li><li><b>When it's gone well, let it all go at once.</b> Crescendo sounds every note you've left, together.</li></ol>
+<p>What beats you: one quick foe who's right on top of you, wool on the walls, and an archer 40 blocks off who never comes in.</p>
+</section>
+<section class="part" id="encore-the-overcharge">
+<h2>Encore (the overcharge) <a class="watch" href="sonic-resonance-rework.html#encore">Watch it</a></h2>
+<p>Press Canary Cry and Listen together.</p>
+<ul><li><b>For 8 seconds every note you've sung this fight sounds again,</b> where you sang it. Twelve of them, at most.</li><li><b>The price:</b> then you've lost your voice. No moves at all for 2 seconds, and one more for each you stayed past 8. And you can't hear anything, either.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="sonic-resonance-rework.html#body">Watch it</a></h2>
+<p>A thin ring turns at your throat for every note that's still sounding.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Sonic Resonance looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Two notes, and two rings, a bit out of step</td></tr>
+<tr><td>10</td><td>Three. They turn together, and your footsteps leave a faint ring behind</td></tr>
+<tr><td>20</td><td>Four. When you stop, the dust on the ground round you settles into a pattern</td></tr>
+</tbody></table>
+<p><b>Sing one too many</b> and the oldest stops, with a small sigh, wherever it is.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<section class="move"><h3>Canary Cry <small>Level 1</small> <a class="watch" href="sonic-resonance-rework.html#cry">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One note, thrown up to 24 blocks. It hurts whoever it hits, and hangs where it lands</dd></div><div><dt>Hold</dt><dd>The scream, for up to 5 seconds. Every ring it meets goes twice as fast. It pushes you back</dd></div><div><dt>In the air</dt><dd>Down. It throws you up 6 blocks, and the note stays where you were</dd></div><div><dt>Sprinting</dt><dd>Sung ahead of you as you run. It hangs 8 blocks further on</dd></div><div><dt>Sneaking</dt><dd>A hum. They come to it, and it doesn't hurt</dd></div><div><dt>Right after a dodge</dt><dd>In its face. It staggers, and the note hangs on it for 3 seconds</dd></div></dl></section>
+<section class="move"><h3>Listen <small>Level 1</small> <a class="watch" href="sonic-resonance-rework.html#listen">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Everything within 32 blocks that's made a sound shows for 5 seconds, through walls</dd></div><div><dt>Hold</dt><dd>Keep listening. Your rings show whatever they touch, ore as well</dd></div><div><dt>In the air</dt><dd>Everything below you, down to 24 blocks</dd></div><div><dt>Sprinting</dt><dd>Your own feet make no noise at all, for 6 seconds</dd></div><div><dt>Sneaking</dt><dd>One voice, a long way off. You know who, and where</dd></div><div><dt>Right after a dodge</dt><dd>You heard the next blow coming. It misses</dd></div></dl></section>
+<section class="move"><h3>Resonant Note <small>Level 3</small> <a class="watch" href="sonic-resonance-rework.html#note">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Turn one round. Its rings close in, and they pull</dd></div><div><dt>Hold</dt><dd>Turn one up. Three rings a second, for 3 seconds, and then it's gone</dd></div><div><dt>In the air</dt><dd>Hang one up where you are. Its rings come down like a bell's</dd></div><div><dt>Sprinting</dt><dd>It comes with you. It stays by your shoulder for 6 seconds</dd></div><div><dt>Sneaking</dt><dd>A chord. Friends near it mend, half a heart for every ring</dd></div><div><dt>Right after a dodge</dt><dd>Put it where they stand. It holds them there for a second</dd></div></dl></section>
+<section class="move"><h3>Wall of Sound <small>Level 6</small> <a class="watch" href="sonic-resonance-rework.html#wall">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Rings stand still along a line, 5 blocks wide, for 6 seconds. Shots go back, and nobody crosses</dd></div><div><dt>Hold</dt><dd>Push it. It rolls 12 blocks, and takes them with it</dd></div><div><dt>In the air</dt><dd>A floor of it. You can stand on it, and so can friends</dd></div><div><dt>Sprinting</dt><dd>It rolls along ahead of you while you run</dd></div><div><dt>Sneaking</dt><dd>A wall of quiet. No sound in or out, and nobody can see who's behind it by listening</dd></div><div><dt>Right after a dodge</dt><dd>Just wide enough for one blow, and the blow rings back</dd></div></dl></section>
+<section class="move"><h3>Crescendo <small>Level 10</small> <a class="watch" href="sonic-resonance-rework.html#crescendo">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Every note you've left sounds at once, as hard as it can, and then they're gone</dd></div><div><dt>Hold</dt><dd>Build it, for up to 3 seconds. The crossings close in on where you're looking</dd></div><div><dt>In the air</dt><dd>From above, straight down. Every ring starts where you land</dd></div><div><dt>Sprinting</dt><dd>You ride the front of it, 16 blocks</dd></div><div><dt>Sneaking</dt><dd>Everything stops. Every note, and everybody who was walking to one</dd></div><div><dt>Right after a dodge</dt><dd>All of it, through whoever just swung</dd></div></dl></section>
+<ul><li><b>A thrown note sticks</b> to a wall, a floor, or a friend's shield. It doesn't stick to a foe unless you put it there after a dodge.</li><li><b>You always see where two rings are going to cross,</b> a quarter of a second before they do, as a bright line on the ground.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-call-and-answer-style">
+<h2>Movement and fighting: Call and Answer style <a class="watch" href="sonic-resonance-rework.html#style">Watch it</a></h2>
+<p>A new one. <b>Clap, stamp, shout.</b> The first two each send out a small ring, and the shout is where they cross.</p>
+<ul><li><b>Three strikes:</b> the <b>clap,</b> both hands, by their ear. The <b>stamp,</b> a step in, and the ground hums. The <b>shout,</b> from the chest, and that's the one that hurts.</li><li><b>Low,</b> it's the <b>slap:</b> a flat hand on the ground, and a ring at ankle height takes their feet away.</li><li><b>The dodge is Off the Beat.</b> Half a step to the side, late, and you leave a hum where you were.</li><li><b>The counter is Answer Back.</b> They made a noise when they swung. You sing it straight back at them.</li><li><b>At rest</b> you keep time. A foot taps, a hand goes to your throat, and your head turns to things nobody else heard.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The breath</b></td><td>Before anything. The ribs go up and the shoulders go back. The bigger the note, the longer it takes</td></tr>
+<tr><td><b>The note</b></td><td>It comes from the chest, and the chin comes up after it. The hands open at your sides, they don't point</td></tr>
+<tr><td><b>The push</b></td><td>Your own voice moves you. The heels slide back, and you lean into it</td></tr>
+<tr><td><b>The hush</b></td><td>A small, still one: a hand to the ear, a finger to the lips</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="sonic-resonance-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Sonic Resonance.</p>
+<ul><li><b>The sung jump (Level 1).</b> Cry at the ground in the air, and you go up 6 blocks. Your next landing is soft. This is the Sonic Vault you have now.</li><li><b>Ring to ring (Level 6).</b> Step on one of your own rings as it passes, and it carries you out to the end of it.</li><li><b>Hold the note (Level 10).</b> Keep the scream pointed down, and it holds you up for as long as your breath lasts.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="sonic-resonance-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Canary Cry</td><td><b>Duet:</b> one breath, two notes, 6 blocks apart. So they cross as soon as they land</td><td><b>High C:</b> one thin note that goes 40 blocks, through everybody in the way, and hangs at the far end</td></tr>
+<tr><td>10</td><td>Listen</td><td><b>Good Ear:</b> whatever you've listened to for 2 seconds, a crossing hits half as hard again</td><td><b>Pass It Round:</b> your friends see everything that you hear</td></tr>
+<tr><td>10</td><td>Resonant Note</td><td><b>Round:</b> when a note's finished, it starts again, once, 2 seconds later</td><td><b>Bell Jar:</b> its rings stop at 5 blocks and come back. So one note crosses itself</td></tr>
+<tr><td>14</td><td>Wall of Sound</td><td><b>Echo:</b> a ring that reaches the wall comes back off it, twice as hard</td><td><b>In the Round:</b> it goes all the way round you, and it moves when you do</td></tr>
+<tr><td>14</td><td>Crescendo</td><td><b>Da Capo:</b> the notes aren't used up. They go on, from the beginning</td><td><b>Full Choir:</b> every friend within 16 blocks is a note as well</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="sonic-resonance-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Sonic Resonance has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Resonant Breaker (louder)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Braced Voice</b></td><td>Passive</td><td>Now, on the rule: sneak just before you cry, and it doesn't push you back. It pushes them instead, 6 blocks</td></tr>
+<tr><td>3</td><td><b>Focused Shriek</b></td><td>Active</td><td>Now, on the rule: the whole voice through one point, 40 blocks. If they're in a ring when it lands, that's a crossing</td></tr>
+<tr><td>6</td><td><b>Feedback Loop</b></td><td>Passive</td><td>Now, on the rule: cry through your own wall, and it comes out the other side as two notes</td></tr>
+<tr><td>10</td><td><b>Duet / High C</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Round / Bell Jar</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Standing Wave</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Da Capo / Full Choir</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Shake to Dust</b></td><td>Passive</td><td>Arrows and bullets that meet a crossing don't just stop. They come to bits</td></tr>
+<tr><td>18</td><td><b>Resonant Breaker</b></td><td>Capstone</td><td>Now, on the rule: a crossing breaks stone, dirt and wood, armour's worth half in it, and three at once stuns for a second</td></tr>
+</tbody></table>
+<h3>Echo Cartographer (hearing it first)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Perfect Pitch</b></td><td>Passive</td><td>Now, on the rule: whoever a ring touches shows through walls for 2 seconds</td></tr>
+<tr><td>3</td><td><b>Echo Map</b></td><td>Active</td><td>Now: a hand to the ear, and one sweep. Ore within 12 blocks shines, for you and nobody else</td></tr>
+<tr><td>6</td><td><b>Slapback</b></td><td>Active</td><td>Now, on the rule: one hard note that bounces off four walls. It leaves a ring at every bounce</td></tr>
+<tr><td>10</td><td><b>Good Ear / Pass It Round</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Deep Echo</b></td><td>Passive</td><td>Now: Echo Map reaches 20 blocks, and every foe it sweeps past has a ring sent out from where they stand</td></tr>
+<tr><td>14</td><td><b>Dissonant Wave</b></td><td>Active</td><td>Now, on the rule: a howl, 8 blocks round you. For 4 seconds none of them can tell which noise is you</td></tr>
+<tr><td>14</td><td><b>Own Goal</b></td><td>Passive</td><td>They make a noise when they swing, shoot or shout. For you, that's a ring, and it crosses yours</td></tr>
+<tr><td>18</td><td><b>Cartographer</b></td><td>Capstone</td><td>Now: every creature within 32 blocks shows its outline, all the time, and nothing unseen stays that way</td></tr>
+</tbody></table>
+<h3>Harmonist (other people)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Sympathetic Strings</b></td><td>Passive</td><td>Now: friends' shots go through your wall, and come out half as fast and half as hard again</td></tr>
+<tr><td>3</td><td><b>Resonant Guard</b></td><td>Active</td><td>Now, on the rule: arms crossed, a low hum. For 5 seconds shots go round you, and every one sends out a ring</td></tr>
+<tr><td>6</td><td><b>Sustain</b></td><td>Passive</td><td>Now, on the rule: your notes last 12 seconds, not 8, while a friend's within 12 blocks of them</td></tr>
+<tr><td>10</td><td><b>Sing Along</b></td><td>Passive</td><td>When a friend hits somebody who's in one of your rings, that's a crossing</td></tr>
+<tr><td>10</td><td><b>Counterpoint</b></td><td>Active</td><td>Now: hum for 2 seconds. The first blow on you, or a friend within 5 blocks, doesn't land. Your note answers it</td></tr>
+<tr><td>14</td><td><b>Echo / In the Round</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Quiet Zone</b></td><td>Active</td><td>Now: a finger to the lips. For 10 seconds, 6 blocks across, nobody hears anything, and monsters forget who they were after</td></tr>
+<tr><td>18</td><td><b>Harmonist</b></td><td>Capstone</td><td>Now, on the rule: every crossing mends whichever of your friends is nearest to it, half a heart</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="sonic-resonance-rework.html#signature">Watch it</a></h2>
+<p><b>Standing Wave (Level 10, Resonant Breaker).</b> You have this one now, and it stays: a column of sound, 6 blocks wide, up to 24 blocks away. Once a second it pulls in everybody who's in it. On the fifth beat, or when you press again, it breaks.</p>
+<p><b>What's new:</b> it's the rule, held still. <b>For 5 seconds, every crossing inside it stays where it is.</b> You can see them, standing up like bars. So your notes make the shape of the cage, and everybody's is different.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="sonic-resonance-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Final Movement</b></td><td>As now: it's lifted, five notes ring it through, and a scream breaks it. What's new is that the five hang round it in a circle, and you can see all five sets of rings meet in the middle</td></tr>
+<tr><td>Defense</td><td><b>Dead Air</b></td><td>As now: a dome of silence for 12 seconds. Shots fall, and everybody in it is weak and slow. What's new is that it keeps every sound that was made in it, and lets them all out at once at the end</td></tr>
+<tr><td>Support</td><td><b>Anthem</b></td><td>As now: 15 seconds, everybody within 12 blocks, and every chord mends them. What's new is that each friend sings a part. Where two of you are close, it mends twice as much</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="sonic-resonance-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Wine Glass</b></td><td>Break one pane out of a window, and leave the rest</td><td>Point at any glass you can see, and it comes out whole. You can pick it up</td></tr>
+<tr><td><b>Keeping Time</b></td><td>Leave a note beside a jukebox while it's playing</td><td>Your rings go in time with it, and friends who can hear it move a fifth faster</td></tr>
+<tr><td><b>Answering Back</b></td><td>Cry at a goat until it screams at you</td><td>Goats do it with you, from then on. Each one's a note</td></tr>
+<tr><td><b>Don't Shout</b></td><td>Crescendo, under a mountain with snow on it</td><td>It comes down. It's gone in a minute, and it hurts whoever was underneath</td></tr>
+<tr><td><b>Lullaby</b></td><td>Hum to a baby, any baby, at night, until it's asleep</td><td>Your hum sends anything that isn't a foe to sleep. Friends in bed don't need you to go as well</td></tr>
+<tr><td><b>Blind Man's Buff</b></td><td>Win a fight without being able to see</td><td>Darkness and blindness don't touch you while you're listening</td></tr>
+<tr><td><b>Pin Drop</b></td><td>Don't make a sound for ten minutes</td><td>The first note after it is three times as loud</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="sonic-resonance-rework.html#friends">Watch it</a></h2>
+<p><b>Glass Choir</b> with Cryokinesis and <b>Echo Chamber</b> with Invisibility stay. Two are new:</p>
+<ul><li><b>With Geokinesis: Singing Stones.</b> They stand five stones up in a circle. You sing, once, and all five go on singing it. Nobody gets out through the middle.</li><li><b>With Flight: Fly-past.</b> They carry your note for you, low and fast. The rings bunch up in front, and everybody they fly over gets the whole lot at once.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Rooms, caves, corridors: the rings come back off stone</td><td>Wool, snow and leaves: they go in, and that's that</td></tr>
+<tr><td>A crowd, coming to you</td><td>One foe, moving fast</td></tr>
+<tr><td>Thunder, bells, explosions: a loud noise near a note makes it send an extra ring</td><td>Under water you can't sing. You can still listen, twice as far</td></tr>
+<tr><td>Glass, anywhere</td><td>A wide open plain, with archers on it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Sonic Resonance there is now</b></td><td>There, the voice is a cannon. Here, it's two stones in a pond</td></tr>
+<tr><td><b>Vibe</b></td><td>Vibe is about when you hit it. This is about where it's standing</td></tr>
+<tr><td><b>Quake, inside Geokinesis</b></td><td>That's the ground, and it stays where it's put. This is the air, and it's always moving</td></tr>
+<tr><td><b>Hydrokinesis's rework</b></td><td>That's one body of water, and you call it home. These are many notes, and they stay</td></tr>
+<tr><td><b>Redshift</b></td><td>That bends what you see. This only bends the air it's in, and you hear it first</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Seeing sound in every colour, breaking glass, ice and leaves, ringing ears and dazed sight with every one of its settings, silence, being pushed back by your own voice, the way the air bends, and the awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Every cry leaves a note. The Note's own key turns notes round, up or into a chord. The skills marked "now" are fitted to the rule. Standing Wave holds your crossings still</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Sonic Vault is Canary Cry in the air. The lure is Canary Cry when you sneak. Shatter Note is what any crossing does. Sound Sight is Listen, and footsteps still show by themselves. Shaking bullets to dust comes here from Quake</td></tr>
+<tr><td><b>Goes</b></td><td>Resonance as a bar, Ringing as a mark you spend, and Supersonic. War Horn goes with Power Amplification</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>Three colours for fighting, every colour for listening.</b> Everything you hear keeps its own colour, as now.</li><li><b>The scream stays.</b> It's still the first thing you do, it still pushes you back, and it still hurts by itself. It just isn't the best thing you can do any more.</li><li><b>A crossing can't get the same foe more than once a second,</b> however many notes there are. Four notes are worth twice what two are, not six times.</li><li><b>You always see a crossing before it lands.</b> It's a line on the ground for a quarter of a second, and stepping off it works.</li><li><b>In a fight between players,</b> nobody's screen or ears are taken away. The daze keeps the limits and settings it has now, and one ring doesn't daze anybody.</li><li><b>Your notes can be broken.</b> Any solid hit on one stops it, and wool put over it stops it as well.</li><li><b>Rings don't go through walls.</b> They go round corners, a bit, the way sound does. Only listening goes through.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="sonic-resonance-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 60, "still": 86}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

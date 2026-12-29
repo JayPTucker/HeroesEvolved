@@ -110,6 +110,10 @@ public final class Earthworks {
     /** A bender's standing constructs (for tests). */
     public static List<Construct> of(ServerPlayer p) { return CONSTRUCTS.stream().filter(c -> c.owner == p).toList(); }
     public static List<BlockPos> cells(Construct c) { return List.copyOf(c.cells); }
+    /** The highest stone of each pillar and wall of theirs that's up. */
+    public static List<BlockPos> tops(ServerPlayer p) {
+        return CONSTRUCTS.stream().filter(c -> c.owner == p && !c.crumbling && !c.cells.isEmpty()).map(c -> c.cells.stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow()).toList();
+    }
     public static Shape shape(Construct c) { return c.shape; }
 
     /** True if {@code pos} is part of an earth construct. */

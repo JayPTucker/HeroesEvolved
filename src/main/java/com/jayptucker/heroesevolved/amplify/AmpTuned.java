@@ -93,7 +93,7 @@ final class AmpTuned {
             case "electrokinesis" -> { b.count = STORM_BOLTS; b.mark = level.getGameTime(); }
             case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             case "cryokinesis" -> flashFreeze(p);
-            case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100);
+            case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.Notes.NOTES.glow(p, .5);
             case "aurora" -> com.jayptucker.heroesevolved.aurora.Lodes.LODES.fill(p);
             case "sunborn" -> com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(p);
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.fill(p);
@@ -129,7 +129,7 @@ final class AmpTuned {
             case "hydrokinesis" -> {
                 if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.Tides.TIDES.topUp(p);
             }
-            case "sonic_resonance" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100); }
+            case "sonic_resonance" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.sonic.Notes.NOTES.glow(p, .05); }
             // The field hauls iron in as fast as it is thrown; the body drinks light from somewhere.
             case "aurora" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.aurora.Lodes.LODES.give(p, 1, false); }
             case "sunborn" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.give(p, 4, false); }

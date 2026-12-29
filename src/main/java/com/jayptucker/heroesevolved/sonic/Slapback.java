@@ -24,12 +24,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Slapback (Echo Cartographer, December 2026, in Siren Song's old place): one hard note thrown from the mouth that
- * echoes. Its whole path is planned at the throw: up to {@link SonicGeometry#SLAPBACK_LENGTH} blocks, reflecting off
+ * Slapback (Echo Cartographer): one hard note thrown from the mouth that echoes, and every place it comes off is a ring. Its whole path is planned at the throw: up to {@link SonicGeometry#SLAPBACK_LENGTH} blocks, reflecting off
  * up to {@link SonicGeometry#SLAPBACK_BOUNCES} block faces (walls, floors, ceilings) like light off a mirror. Every foe
  * the path passes within {@link SonicGeometry#SLAPBACK_WIDTH} of is struck once, at the tick the note gets there
  * ({@link SonicGeometry#slapbackAt}, the drawing's own speed), for {@link SonicGeometry#slapbackDamage}: louder for every
- * bounce before it. A struck foe glows for the singer alone (she hears where it is) and is nudged along the note.
+ * bounce before it. A struck foe glows for the singer alone and is nudged along the note.
  *
  * <p>Each leg is drawn as its own {@code SONIC_SLAPBACK} piece sent with the delay it starts after, so the server and
  * the drawing keep one schedule. Bounces play their sound on the same schedule. Runs keep their {@code ServerPlayer}
@@ -138,7 +137,8 @@ public final class Slapback {
         }
         RUNS.add(new Run(p, SonicService.now(p), new ArrayList<>(first.values()), echoes, last));
         // Shown first, so the note leaves the mouth where this gesture puts it.
-        ArmPosePayload.show(p, ArmPose.SONIC_CRY, 9);
+        ArmPosePayload.show(p, ArmPose.SONIC_CRY, 12);
+        Notes.voice(p);
         for (Leg leg : legs) {
             double startsAt = leg.before / SonicGeometry.SLAPBACK_SPEED;
             int delay = (int) Math.floor(startsAt), late = Math.min(15, (int) ((startsAt - delay) * 16));
@@ -160,11 +160,11 @@ public final class Slapback {
             for (Echo echo : List.copyOf(run.echoes)) {
                 if (echo.tick > age) continue;
                 run.echoes.remove(echo);
-                // Every echo a little higher and louder: it is ringing off the room.
+                // Every echo a little higher and louder: it is ringing off the room, and each of them's a ring.
+                Notes.put(Note.once(p, Note.Kind.ECHO, echo.at));
                 SonicService.sound(run.level, echo.at, SoundEvents.AMETHYST_BLOCK_HIT, 1.0F, 1.2F + .15F * echo.bounce);
                 SonicService.sound(run.level, echo.at, SoundEvents.NOTE_BLOCK_BELL.value(), .6F + .1F * echo.bounce, 1.3F + .12F * echo.bounce);
             }
-            int landed = 0;
             for (Strike s : List.copyOf(run.strikes)) {
                 if (s.at > age) continue;
                 run.strikes.remove(s);
@@ -177,9 +177,7 @@ public final class Slapback {
                 PrivateGlow.glow(p, t, SonicGeometry.SLAPBACK_GLOW);
                 if (!Signatures.boss(t)) SonicService.push(t, t.getDeltaMovement().add(s.along.scale(.45)).add(0, .12, 0));
                 SonicService.sound(run.level, s.point, SoundEvents.BELL_BLOCK, .7F, 1.9F);
-                landed++;
             }
-            if (landed > 0) SonicService.addResonance(p, Math.min(12, landed * 4));
             if (age >= run.last && run.strikes.isEmpty()) RUNS.remove(run);
         }
     }

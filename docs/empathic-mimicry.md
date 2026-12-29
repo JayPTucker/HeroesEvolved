@@ -138,7 +138,7 @@ your kept sets follow, then the empty places still to fill, then the Level that 
   channeling and a dot for each power you carry.
 - **Borrowed resources show too.** Every power you carry that keeps a resource shows its ring under your keys, as
   it does for its owner: Electrokinesis's Charge, Pyrokinesis's held breaths, Induced Radioactivity's Core, Sonic Resonance's
-  Resonance, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's saved height
+  notes, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's saved height
   and Superspeed's Momentum.
   What your Echoes build stays with you while you carry the power, fades as it would for its owner (Critical Mass
   bleeds away), and goes when you let the power go, ring and all. Regeneration's

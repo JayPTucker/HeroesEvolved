@@ -223,7 +223,7 @@ Level 20 needs the Mastery **and** a feat:
 | Redshift | Beat 40 foes, shots and falls with your late light |
 | Shade | Touch 40 foes who never saw you |
 | Shapeshifting | Spend 30 minutes in disguise among your shape's own kind |
-| Sonic Resonance | Catch 40 enemies in the burst of a Resonant Note |
+| Sonic Resonance | Catch 100 enemies where two of your rings cross |
 | Space-Time Manipulation | Undo your own death with Rewrite the Moment |
 | Sunborn | Hit 40 enemies with light bent by a prism, a seam or a glance off something |
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |

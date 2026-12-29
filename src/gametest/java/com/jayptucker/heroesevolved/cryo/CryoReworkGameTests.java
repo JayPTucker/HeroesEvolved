@@ -395,6 +395,8 @@ public final class CryoReworkGameTests {
         com.jayptucker.heroesevolved.radiation.MeltdownFieldGameTests.suit(caster, false);
         aim(caster, reactor.getBoundingBox().getCenter());
         PlayerProgressionService.setLevel(caster, 1);
+        // The heat eats the floor now and then; this player never falls, and a press off the ground is another move.
+        caster.setOnGround(true);
         h.runAfterDelay(start, () -> {
             try {
                 h.assertTrue(RadiationService.isDetonating(reactor), "The involuntary charge must be approaching detonation");

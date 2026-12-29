@@ -198,6 +198,7 @@ public final class NewHero {
         com.jayptucker.heroesevolved.invisibility.InvisibilityService.forget(p);
         com.jayptucker.heroesevolved.regeneration.RegenerationService.forget(p); com.jayptucker.heroesevolved.regeneration.BodyService.forget(p);
         com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.forget(p);
+        com.jayptucker.heroesevolved.sonic.SonicService.forget(p);
         com.jayptucker.heroesevolved.vibe.VibeService.forget(p);
         com.jayptucker.heroesevolved.time.TimeFixtures.forget(p);
         AuroraService.forget(p);

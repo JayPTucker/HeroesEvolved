@@ -130,11 +130,6 @@ public final class AdvancedTechniques {
             case "kinetic_volley" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_kinetic_volley", c.modifierHeld()); }
             case "force_bubble" -> { return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_force_bubble", c.modifierHeld()); }
             // Telepathy's techniques (Persuasion, Memory Walk, Hive Link) live with the power: TelepathySkills.
-            // ---------------- Sonic Resonance ----------------
-            // Sonic Resonance's techniques live with the power.
-            case "shatter_note", "echo_map", "quiet_zone", "supersonic", "slapback", "counterpoint" -> {
-                return com.jayptucker.heroesevolved.sonic.SonicSkills.technique(c, mechanic);
-            }
             // ---------------- Superspeed ----------------
             // The tree actives of December 2026 live with the power.
             case "special_delivery", "delayed_reaction", "close_call" -> {

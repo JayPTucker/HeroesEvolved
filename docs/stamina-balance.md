@@ -138,8 +138,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | --- | --- | --- | --- |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
-| Sympathetic Strings (`sonic_resonance_2_0`) | sonic_resonance | 3 | Resonant Guard (3, under it) or Wall of Sound |
 | Grounding (`telekinesis_2_0`) | telekinesis | 3 | Vector Step (3) |
 | Whispered Orders (`telepathy_0_0`) | telepathy | 3 | Suggestion (3) |
 | Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
@@ -184,9 +182,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **radiation_carrier**: one sick foe gives it to everyone within 4 for 6 s, as deep as they have it: about 3 a foe. Weighted damage at unlock: 0 -> 3; budget 2.73 from 24 stamina. Code: `radiation/RadiationSkills#carrier`.
 - **radiation_fuel_rod**: a vent where it sticks, .6 of one torn free; 8 s of doses of 2 within 3. Weighted damage at unlock: 3 -> 8.04; budget 7.86 from 25 stamina. Code: `radiation/FuelRod#land,recall,radiate`.
 - **radiation_quarantine**: .6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground. Weighted damage at unlock: 1.2 -> 4.98; budget 4.33 from 27 stamina. Code: `radiation/Quarantine#hold`.
-- **sonic_resonance_supersonic**: 3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing. Weighted damage at unlock: 0 -> 7; budget 6.25 from 25 stamina. Code: `sonic/Supersonic#boom`.
-- **sonic_resonance_slapback**: 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s. Weighted damage at unlock: 0 -> 7.65; budget 7.86 from 24 stamina. Code: `sonic/Slapback#cast`.
-- **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
+- **sonic_resonance_0_1**: 8+tier, one target; a crossing too if they're in a ring (the note's own price paid for that). Weighted damage at unlock: 11 -> 10; budget 11 from 24 stamina. Code: `sonic/SonicSkills#focusedShriek`.
+- **sonic_resonance_slapback**: 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s, and a ring at every bounce. Weighted damage at unlock: 0 -> 7.65; budget 7.86 from 24 stamina. Code: `sonic/Slapback#cast`.
+- **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
 - **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Weighted damage at unlock: 0 -> 6; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
 - **superspeed_delayed_reaction**: three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Weighted damage at unlock: 0 -> 12; budget 12 from 24 stamina. Code: `speed/DelayedReaction#land`.
 - **pyrokinesis_0_1**: 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. Weighted damage at unlock: 3 -> 7; budget 8.1 from 23 stamina. Code: `pyro/PyroNodes#lash`.
@@ -401,6 +399,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_shapeshifting_flourish**: a hoof 1.6+.5*tier, and 1+.3*tier on the wall it meets. Weighted damage at unlock: 0 -> 2.1; budget 2 from 5 stamina. Code: `shapeshift/ChangelingStyle`.
 - **style_shapeshifting_low**: a tail all the way round .8+.25*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `shapeshift/ChangelingStyle`.
 - **style_shapeshifting_counter**: Come Up Big: a bear, 2+.5*tier, thrown. Weighted damage at unlock: 0 -> 2.5; budget 2.12 from 8 stamina. Code: `shapeshift/ChangelingStyle`.
+- **style_sonic_resonance_lead**: both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `sonic/SonicStyle`.
+- **style_sonic_resonance_rear**: both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `sonic/SonicStyle`.
+- **style_sonic_resonance_flourish**: the shout 1.3+.2*tier, shoved; a crossing instead if they're in a ring. Weighted damage at unlock: 0 -> 1.5; budget 1.39 from 5 stamina. Code: `sonic/SonicStyle`.
+- **style_sonic_resonance_low**: a flat hand on the ground .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `sonic/SonicStyle`.
+- **style_sonic_resonance_counter**: Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x. Weighted damage at unlock: 0 -> 2.47; budget 2.12 from 8 stamina. Code: `sonic/SonicStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -607,11 +610,11 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `sonic_cry` | 1 | 12 | 1s | 18 / 1.25s, Level 1 | tap: 4 + 1.2/tier in a narrow cone; held: 12 a second |
-| 2 | `sonic_note` | 3 | 14 | 4.25s | 16 / 4.8s, Level 3 | a lure that plays 8 s |
-| 3 | `sonic_wall` | 6 | 22 | 10s | 23 / 11.25s, Level 6 | 5 s that turns shots back |
-| 4 | `sonic_vault` | 10 | 16 | 2.5s | 25 / 4s, Level 10 | a leap and a safe landing |
-| 5 | `sonic_crescendo` | 15 | 68 | 51s | 48 / 48s, Level 15 | a charged cone, 6 + 10 x charge + tier, after up to 3 s of build |
+| 1 | `sonic_cry` | 1 | 12 + 10/s | 0.8s | 18 / 1.25s, Level 1 | Canary Cry: one note, 4 + 1.2/tier to whoever it lands on, and it hangs there 8 s; held, the scream, 2 + .3/tier twice a second at 10 a second |
+| 2 | `sonic_vault` | 1 | 5 | 1s | 25 / 4s, Level 10 | Listen: what's made a sound within 32 blocks shows for 5 s; no damage |
+| 3 | `sonic_note` | 3 | 12 | 1.2s | 16 / 4.8s, Level 3 | Resonant Note: turns one round to pull, turns one up, or a chord that mends half a heart a ring |
+| 4 | `sonic_wall` | 6 | 24 | 8s | 23 / 11.25s, Level 6 | Wall of Sound: 6 s that turns shots back and nobody crosses; pushed, 4 + tier once to each it carries |
+| 5 | `sonic_crescendo` | 10 | 60 | 30s | 48 / 48s, Level 15 | Crescendo: every note they've left sounds at once and is gone: 2 + tier a ring (half as much again built all the way, and up to four rings), .6 s apart at least for any one foe, on top of the crossing |
 
 ### Aurora
 
@@ -853,15 +856,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | radiation | Lead Heart | super:defense | free | a full Super meter |
 | radiation | Cherenkov Hearth | super:support | free | a full Super meter |
 | sonic_resonance | Focused Shriek | skill | 24 (was 26) | 5s |
-| sonic_resonance | Shatter Note | skill | 21 (was 20) | 6s |
-| sonic_resonance | Supersonic | skill | 25 (was 26) | 12s |
 | sonic_resonance | Standing Wave | skill | 52 | 35s |
-| sonic_resonance | Dissonant Wave | skill | 26 (was 30) | 9s |
+| sonic_resonance | Echo Map | skill | 17 (was 16) | 13.5s (was 20s) |
 | sonic_resonance | Slapback | skill | 24 | 8s |
-| sonic_resonance | Echo Map | skill | 18 (was 16) | 14.5s (was 20s) |
+| sonic_resonance | Dissonant Wave | skill | 28 (was 30) | 9s |
 | sonic_resonance | Resonant Guard | skill | 26 (was 30) | 11s |
-| sonic_resonance | Quiet Zone | skill | 25 (was 26) | 20s |
 | sonic_resonance | Counterpoint | skill | 23 (was 22) | 12s |
+| sonic_resonance | Quiet Zone | skill | 25 (was 26) | 20s |
 | sonic_resonance | Final Movement | super:offense | free | a full Super meter |
 | sonic_resonance | Dead Air | super:defense | free | a full Super meter |
 | sonic_resonance | Anthem | super:support | free | a full Super meter |
@@ -1099,7 +1100,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 336 tree actives, signatures and Ultimates, and 168 fighting-style moves across all 20 powers.
+Checked 334 tree actives, signatures and Ultimates, and 175 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1189,15 +1190,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `radiation_carrier` | 4 | 24 | 4 | 0 | 12 / 0 blocks | 3 / 2.73 | changed | one sick foe gives it to everyone within 4 for 6 s, as deep as they have it: about 3 a foe. Conditional: somebody has to be sick already, and the others have to stay near them. (`radiation/RadiationSkills#carrier`) |
 | `radiation_fuel_rod` | 4 | 25 | 2 | 0 | 3 / 0 blocks | 8.04 / 7.86 | changed | a vent where it sticks, .6 of one torn free; 8 s of doses of 2 within 3. Both blows land on the one foe it sticks in, counted here averaged over the two it reaches. The 30 Core it carries out comes back only if it is recalled. (`radiation/FuelRod#land,recall,radiate`) |
 | `radiation_quarantine` | 4 | 27 | 3 | 1 | 6 / 0 blocks | 4.98 / 4.33 | changed | .6 of a vent once to each foe that tries to cross, and a dose of 2; 5 s of hot ground. A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through. (`radiation/Quarantine#hold`) |
-| `sonic_resonance_0_1` | 2 | 24 | 1 | 0 | 2 / 0 blocks | 11 / 11 | within 30% | 9+tier, one target; leaves Ringing (`sonic/SonicSkills#focused`) |
-| `sonic_resonance_1_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3 / 3.89 | within 30% | 3 (6 on a foe already drawn by a separately paid Note) (`sonic/SonicSkills#dissonant`) |
-| `sonic_resonance_shatter_note` | 3 | 21 | 3 | 0 | 2 / 0 blocks | 4 / 5.28 | within 30% | 4; one burst (`sonic/SonicSkills#shatter`) |
-| `sonic_resonance_echo_map` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Echo Map locates entities (`sonic/SonicSkills`) |
-| `sonic_resonance_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Resonant Guard reflects shots (`sonic/SonicSkills`) |
-| `sonic_resonance_quiet_zone` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quiet Zone silences (`sonic/SonicSkills`) |
-| `sonic_resonance_supersonic` | 4 | 25 | 2 | 0 | 2 / 10 blocks | 7 / 6.25 | changed | 3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing. A dash of up to 10 blocks with a cushioned landing; the boom follows from tick 8, so a foe that steps off the trail is spared. A boss is struck, not moved. (`sonic/Supersonic#boom`) |
-| `sonic_resonance_slapback` | 3 | 24 | 2 | 0 | 2 / 0 blocks | 7.65 / 7.86 | changed | 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s. One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room. (`sonic/Slapback#cast`) |
-| `sonic_resonance_counterpoint` | 4 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | changed | 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Conditional: only the first blow or shot in 2 s on her or a friend within 5 blocks; the cancelled blow is the utility. (`sonic/Counterpoint#answer`) |
+| `sonic_resonance_0_1` | 2 | 24 | 1 | 0 | 2 / 0 blocks | 10 / 11 | changed | 8+tier, one target; a crossing too if they're in a ring (the note's own price paid for that) (`sonic/SonicSkills#focusedShriek`) |
+| `sonic_resonance_1_1` | 4 | 28 | 3 | 0 | 14 / 0 blocks | 3 / 3.89 | within 30% | 3 to each; weak, slow, and 4 s without a target (`sonic/SonicSkills#dissonantWave`) |
+| `sonic_resonance_echo_map` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Echo Map shows ore (`sonic/SonicSkills`) |
+| `sonic_resonance_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Resonant Guard sends shots round, and each leaves a ring (`sonic/SonicSkills`) |
+| `sonic_resonance_quiet_zone` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quiet Zone silences (`sonic/SonicSkills`) |
+| `sonic_resonance_slapback` | 3 | 24 | 2 | 0 | 2 / 0 blocks | 7.65 / 7.86 | changed | 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s, and a ring at every bounce. One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room. (`sonic/Slapback#cast`) |
+| `sonic_resonance_counterpoint` | 4 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | changed | 0 until struck; then the blow is cancelled and its thrower takes 4+tier. Conditional: only the first blow or shot in 2 s on them or a friend within 5 blocks; the cancelled blow is the utility. (`sonic/Counterpoint#answer`) |
 | `superspeed_1_1` | 2 | 26 | 1 | 0 | 1 / 18.4 blocks | 8 / 8.28 | within 30% | 6+tier, plus a swept rush up to 18.4 blocks (`speed/SpeedService#skill`) |
 | `superspeed_lightning_throw` | 3 | 20 | 1 | 0 | 0 / 0 blocks | 9 / 10 | within 30% | 6+Momentum/10; requires at least 30 Momentum. Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws). (`expansion/AdvancedTechniques#activate`) |
 | `superspeed_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reflex Focus evades projectiles, each evasion pays again (`speed/SpeedService; expansion/AdvancedTechniques`) |
@@ -1611,6 +1610,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_shapeshifting_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shapeshift/ChangelingStyle`) |
 | `style_shapeshifting_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shapeshift/ChangelingStyle`) |
 | `style_shapeshifting_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.5 / 2.12 | changed | Come Up Big: a bear, 2+.5*tier, thrown. Earned by a blow slipped; its price is the dodge's. (`shapeshift/ChangelingStyle`) |
+| `style_sonic_resonance_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground (`sonic/SonicStyle`) |
+| `style_sonic_resonance_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground (`sonic/SonicStyle`) |
+| `style_sonic_resonance_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.5 / 1.39 | changed | the shout 1.3+.2*tier, shoved; a crossing instead if they're in a ring (`sonic/SonicStyle`) |
+| `style_sonic_resonance_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | a flat hand on the ground .9+.15*tier, off their feet (`sonic/SonicStyle`) |
+| `style_sonic_resonance_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sonic/SonicStyle`) |
+| `style_sonic_resonance_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sonic/SonicStyle`) |
+| `style_sonic_resonance_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.47 / 2.12 | changed | Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x. Earned by a blow slipped; its price is the dodge's. (`sonic/SonicStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

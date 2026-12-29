@@ -30,13 +30,13 @@ public final class SonicUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * She hums, and five lines of a stave close round the foe and lift it off the ground. Then she sings the scale: five
-     * notes, each a ring of colour that rings the foe through and cracks. She draws a breath, the stave pulls tight, and
-     * she screams: a cone of sound shatters the cage and throws the foe twelve blocks.
+     * They hum, and it's lifted off the ground. Then they sing the scale: five notes, and each one's left hanging in a circle round
+     * it, with its rings running in. A breath, and all five sets of rings meet in the middle, and the scream goes through the lot: it's
+     * thrown twelve blocks.
      */
     public static final class FinalMovement extends Run {
         public static final int CAGED = 12, NOTE = 14, EVERY = 12, NOTES = 5, BREATH = 68, SCREAM = 82, THROWN = 88, TICKS = 120;
-        public static final double THROW = 12, LIFT = 1.4;
+        public static final double THROW = 12, LIFT = 1.4, CIRCLE = 5;
 
         public FinalMovement(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "resonance_cascade", foe); }
 
@@ -66,6 +66,11 @@ public final class SonicUltimates {
             if (age >= NOTE && age < NOTE + NOTES * EVERY && (age - NOTE) % EVERY == 0) {
                 int i = (age - NOTE) / EVERY;
                 pose(ArmPose.SONIC_SING, 10);
+                double turn = Math.atan2(facing.z, facing.x) + Math.PI + (i - 2) * Math.PI * 2 / NOTES;
+                Note n = new Note(player, Note.Kind.SHOWN, base.add(Math.cos(turn) * CIRCLE, 1.4, Math.sin(turn) * CIRCLE), SCREAM - age);
+                // Every one of them sends one more, so that all five get there with the scream.
+                n.reach = CIRCLE + .5; n.period = 12; n.phase = (12 - (SCREAM - age - CIRCLE / SonicGeometry.SPEED) % 12) % 12;
+                Notes.put(n);
                 SonicService.hit(player, foe, 3);
                 PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.NOTE_BLOCK_BELL.value(), 1.6F, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7})[i] / 12.0));
@@ -106,12 +111,15 @@ public final class SonicUltimates {
     /**
      * A dome of dead air seven blocks across stands where she is for twelve seconds. Nothing in it makes a sound; shots
      * that come into it lose their speed and fall; and any foe inside has its power hushed (dampened, the way a
-     * dampener round does it), weakened and slowed. When the silence breaks, it breaks on them.
+     * dampener round does it), weakened and slowed. It keeps every sound that was made in it, and lets them all out at the end.
      */
     public static final class DeadAir extends Run {
         public static final int TICKS = 240, INTRO = 22;
         public static final double RADIUS = 7;
+        /** The most of them it can keep. */
+        private static final int KEEPS = 12;
         private Vec3 centre;
+        private final java.util.List<Vec3> kept = new java.util.ArrayList<>();
 
         public DeadAir(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "silence_dome", null); }
 
@@ -135,17 +143,25 @@ public final class SonicUltimates {
                     StyleOps.effect(t, MobEffects.MOVEMENT_SLOWDOWN, 40, 1);
                 }
             }
+            // Whoever swings or shoots in here isn't heard, and it isn't lost either.
+            if (age % 4 == 0) for (LivingEntity t : StyleOps.foes(player, centre, RADIUS)) if (t.swinging && t.swingTime <= 4) keep(t.position().add(0, 1, 0));
             for (Projectile shot : shots(centre.add(0, 1, 0), RADIUS)) {
                 Vec3 v = shot.getDeltaMovement();
                 if (v.lengthSqr() > .02) {
                     StyleOps.push(shot, v.scale(.15));
+                    keep(shot.position());
                     piece(Piece.SONIC_ULT_HUSHED, shot.position(), shot.position(), .5F, null, age);
                 }
             }
         }
 
+        private void keep(Vec3 at) { if (kept.size() < KEEPS && kept.stream().noneMatch(q -> q.distanceToSqr(at) < 1)) kept.add(at); }
+        /** How many sounds it has in it. */
+        public int kept() { return kept.size(); }
+
         @Override protected void finish() {
-            for (LivingEntity t : StyleOps.foes(player, centre, RADIUS)) SonicService.hit(player, t, 4);
+            for (Vec3 at : kept) Notes.put(Note.once(player, Note.Kind.ECHO, at));
+            for (LivingEntity t : StyleOps.foes(player, centre, RADIUS)) SonicService.hit(player, t, 4 + Math.min(6, kept.size()));
             piece(Piece.SONIC_ULT_DEAD, centre, centre, (float) RADIUS, null, -1);
             sound(centre, SoundEvents.BELL_BLOCK, 2, .5F);
         }
@@ -158,13 +174,13 @@ public final class SonicUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * She sings, and a five-line stave of light circles everyone within twelve blocks for fifteen seconds. On every
-     * chord (each two seconds) they mend, and the song keeps them strong, quick and hard to hurt; the last chord, louder,
-     * heals them once more.
+     * They sing, and everybody within twelve blocks has a part in it, for fifteen seconds. On every chord (each two seconds) they
+     * mend, and twice as much where two of them are close; the song keeps them strong, quick and hard to hurt; and the last chord,
+     * louder, heals them once more.
      */
     public static final class Anthem extends Run {
         public static final int TICKS = 300, INTRO = 22, CHORD = 40;
-        public static final double RANGE = 12;
+        public static final double RANGE = 12, CLOSE = 3.5;
 
         public Anthem(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "battle_hymn", null); }
 
@@ -179,8 +195,11 @@ public final class SonicUltimates {
         }
 
         private void chord(int n) {
-            for (LivingEntity f : friends(RANGE)) {
-                StyleOps.heal(f, 2);
+            var singing = friends(RANGE);
+            for (LivingEntity f : singing) {
+                boolean close = singing.stream().anyMatch(q -> q != f && q.distanceToSqr(f) < CLOSE * CLOSE);
+                StyleOps.heal(f, close ? 4 : 2);
+                if (singing.size() > 1) { Note ring = Note.once(player, Note.Kind.SHOWN, f.position().add(0, 1, 0)); ring.reach = CLOSE; Notes.put(ring); }
                 StyleOps.effect(f, MobEffects.DAMAGE_BOOST, CHORD + 10, 0);
                 StyleOps.effect(f, MobEffects.MOVEMENT_SPEED, CHORD + 10, 0);
                 StyleOps.effect(f, MobEffects.DAMAGE_RESISTANCE, CHORD + 10, 0);

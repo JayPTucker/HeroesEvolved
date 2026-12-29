@@ -30,7 +30,7 @@ public final class EvolutionTrials {
             Map.entry("time_manipulation", new Trial("Undo your own death with Rewrite the Moment", 1)),
             Map.entry("electrokinesis", new Trial("Unleash 25 Overcharged powers", 25)),
             Map.entry("superspeed", new Trial("Run 20 km (20,000 blocks) with Accelerate", 20000)),
-            Map.entry("sonic_resonance", new Trial("Catch 40 enemies in the burst of a Resonant Note", 40)),
+            Map.entry("sonic_resonance", new Trial("Catch 100 enemies where two of your rings cross", 100)),
             Map.entry("phasing", new Trial("Move 2,000 blocks of earth", 2000)),
             Map.entry("vibe", new Trial("Catch 40 hostile projectiles in a Breach Guard", 40)),
             Map.entry("shapeshifting", new Trial("Spend 30 minutes in disguise among your shape's own kind", 1800)),

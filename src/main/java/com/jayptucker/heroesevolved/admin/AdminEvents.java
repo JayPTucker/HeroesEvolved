@@ -443,6 +443,9 @@ public final class AdminEvents {
                         + " / cancel: everybody gets their own arms and legs back, whole server",
                 com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.status(server), com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.active(server), player,
                 com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.STARTS));
+        out.add(entry("notes", "Notes (Sonic Resonance)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every note and wall of sound stopped, whole server",
+                com.jayptucker.heroesevolved.sonic.SonicAdmin.status(), com.jayptucker.heroesevolved.sonic.SonicAdmin.active(), player, com.jayptucker.heroesevolved.sonic.SonicAdmin.STARTS));
         out.add(entry("growths", "Growths (Regeneration)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everything grown on everybody is shed, whole server",
                 com.jayptucker.heroesevolved.regeneration.RegenAdmin.status(server), com.jayptucker.heroesevolved.regeneration.RegenAdmin.active(server), player,
@@ -779,6 +782,7 @@ public final class AdminEvents {
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.start(target, variant);
             case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.start(target, variant);
             case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.start(target, variant);
+            case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.start(target, variant);
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.start(target, variant);
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
@@ -1064,6 +1068,7 @@ public final class AdminEvents {
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.reset();
             case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.reset(server);
             case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.reset(server);
+            case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.reset();
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.reset();
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();

@@ -223,9 +223,9 @@ public final class BorrowedMoveGameTests {
     public static void anEchoesNoteKeepsHummingPastTheSonicTick(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.SONIC_RESONANCE_ID);
         try {
-            tap(h, p, AbilitySlot.SECONDARY);
-            SonicService.tick(p.getServer());
-            h.assertTrue(SonicService.hasNote(p), "A borrowed Note stays where it was set (it was dropped the next tick)");
+            tap(h, p, AbilitySlot.TERTIARY);
+            for (int i = 0; i < 3; i++) com.jayptucker.heroesevolved.sonic.Notes.NOTES.tick(p.getServer());
+            h.assertTrue(com.jayptucker.heroesevolved.sonic.Notes.left(p).size() == 1, "A borrowed Note stays where it was set (it was dropped the next tick)");
             h.succeed();
         } finally { SonicService.forget(p); MimicryService.forget(p); }
     }
@@ -234,9 +234,9 @@ public final class BorrowedMoveGameTests {
     public static void anEchoesWallOfSoundKeepsStandingPastTheSonicTick(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.SONIC_RESONANCE_ID);
         try {
-            tap(h, p, AbilitySlot.TERTIARY);
+            tap(h, p, AbilitySlot.QUATERNARY);
             SonicService.tick(p.getServer());
-            h.assertTrue(SonicService.hasWall(p), "A borrowed Wall keeps standing (it was dropped the next tick)");
+            h.assertTrue(com.jayptucker.heroesevolved.sonic.Walls.standing().stream().anyMatch(w -> w.owner == p), "A borrowed Wall keeps standing (it was dropped the next tick)");
             h.succeed();
         } finally { SonicService.forget(p); MimicryService.forget(p); }
     }

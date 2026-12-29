@@ -12,3 +12,5 @@ SHADE_REACH        behind  the reach: one long line from the back heel to the fi
 SHADE_SCYTHE       behind  the low sweep has gone past the knee and the off arm swings out behind (Shade, photographed)
 SHADE_SNAP         behind  comes out of the reach, whose off arm is still trailing for its first ticks (Shade, photographed)
 MIRAGE_AWAKEN      face    both forearms crossed over shut eyes, waiting for the blow that never comes (Mirage, photographed)
+SONIC_AHEAD        sliver  both hands sweep off the sides and back, and pass the edge for a tick or two on the way (Sonic Resonance, photographed)
+SONIC_AWAKEN       sliver  the arms come down from wide open and pass the edge on the way (Sonic Resonance, photographed)
