@@ -480,6 +480,10 @@ What a dungeon beside the story looks like: nothing waits for it, and nothing af
   otherwise (a small body with a huge head), and any block of the room that the film moves is lent: hidden for the film, and put back in the dark before its last tick, or two ticks after a skip.
   A thing falling keeps its speed and its turning up to the tick it stops at, or the stop reads as a slow landing.
 - **One face turning into another in the same place** (the steel): the reflection and the real head behind it are lined up on the lens at the cut (`SteelGeometry`), so the eyes don't move and only whose they are does.
+- **A head goes round its neck, not after a point** (Jay on the first version: "it looks like the players head snaps at the end"). Three causes, all in `client/reborn/Figure`: a look moved from one point to
+  another passes right by the face on its way (`looks(a).turns(b, k)` turns by angles instead); somebody lying down turned their head by the way they lay, where their own feet are "straight down" and a head has no left or
+  right, so it spun as they sat up (`lie` turns it on the shoulders they have by then); and a pose that begins anew in the middle of a shot (begin it on the cut). A picture a second shows none of it:
+  `client/reborn/SteelJumps` (uitest) measures every head, body and hand a quarter of a tick at a time, and found 32 jumps in a film that had been looked at from end to end. Copy it for the next one.
 - **A step that was a talk and gets a film in front:** `KitchenTable.begin` plays `Splinter` and hands it `talk` as what comes after. The film sets its own flag at its point of no return
   (`Splinter.OUT_OF_THEM`), so a world shut afterwards goes straight to "What happened to you?"; before it, nothing has happened and all of it is told again. Switched off, the old script says it all.
 - **A bench stands 400 blocks from the spawn** (`SteelPreview`): the prologue's bunker is under a flat world's spawn, and its alarm lit the windows red.
