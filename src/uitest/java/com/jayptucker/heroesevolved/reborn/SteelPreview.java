@@ -52,7 +52,7 @@ public final class SteelPreview {
     private static final ArrayDeque<Integer> SHOTS = new ArrayDeque<>();
     private static final List<ServerPlayer> ROUND = new ArrayList<>();
     private static PictureHouse.Spot lab;
-    private static boolean started, ended;
+    private static boolean started, ended, scanned;
     private static int ticks, age, taken;
     private static volatile int state;
     /** The tick being photographed (-1: none), and the level's tick the film began on for it. */
@@ -163,6 +163,12 @@ public final class SteelPreview {
         if (!on() || state < 2) return;
         var mc = Minecraft.getInstance();
         if (at >= 0 && mc.level != null && mc.level.getGameTime() - began >= at) {
+            if (!scanned) {
+                scanned = true;
+                var jumps = com.jayptucker.heroesevolved.client.reborn.SteelJumps.all(ROUND.size() - 1);
+                jumps.forEach(j -> System.out.println("STEELFILM jumps: " + j));
+                PreviewQuiet.check("STEELFILM", jumps.isEmpty(), "nobody jumps between two cuts (" + jumps.size() + " do)");
+            }
             FilmRoll.shoot(mc, String.format(Locale.ROOT, "t%05d.jpg", at), "steel-" + at + ".png");
             System.out.println("STEELFILM took " + at + " (" + ++taken + ", " + SHOTS.size() + " to go)");
             GirdersFilm.told(GirdersPayload.STOP);

@@ -27,6 +27,9 @@ import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Somebody as a film has them, whoever they are: in no level, and as the film says from the hips up and down. The story's people have poses of their own
  * ({@link Doubles}); this is for a scene where a hand has to be on the thing it is on, somebody lies down, or everybody has to stop in the middle of what they
@@ -62,10 +65,13 @@ public final class Figure {
     private Vec3 neck = Vec3.ZERO;
     private final Quaternionf turn = new Quaternionf();
     private BodyPose body = BodyPose.NONE;
-    private @Nullable Vec3 sees, right, left;
-    private float nod, tilt;
+    private @Nullable Vec3 right, left;
+    /** What they look at, and whatever they turn to after that, each with how far they have. */
+    private record Seen(Vec3 at, float k) {}
+    private final List<Seen> sees = new ArrayList<>();
+    private float nod, tilt, raises;
     private final float[] arms = new float[6], legs = new float[4], knees = new float[2];
-    private boolean jacket = true, head = true;
+    private boolean jacket = true, head = true, lies;
     private int tint = -1;
 
     /** Upright, with their feet at {@code feet} and their front to {@code toward}. */
@@ -74,7 +80,7 @@ public final class Figure {
         return begin(who, feet.add(0, 24 * PX, 0), new Vec3(0, 1, 0), ahead);
     }
     /** Any way up: the pit of their neck is at {@code neck}, their head is {@code up} from there, and they face {@code ahead}. */
-    Figure lie(Look who, Vec3 neck, Vec3 up, Vec3 ahead) { return begin(who, neck, up, ahead); }
+    Figure lie(Look who, Vec3 neck, Vec3 up, Vec3 ahead) { begin(who, neck, up, ahead); lies = true; return this; }
     private Figure begin(Look who, Vec3 at, Vec3 up, Vec3 ahead) {
         look = who;
         neck = at;
@@ -82,23 +88,35 @@ public final class Figure {
         Vec3 l = up.cross(ahead).normalize(), d = up.normalize().scale(-1), b = l.cross(d);
         turn.setFromNormalized(new Matrix3f(l.toVector3f(), d.toVector3f(), b.toVector3f()));
         body = BodyPose.NONE;
-        sees = right = left = null;
+        right = left = null;
+        sees.clear();
         nod = tilt = 0;
+        raises = 1;
         java.util.Arrays.fill(arms, 0);
         java.util.Arrays.fill(legs, 0);
         java.util.Arrays.fill(knees, 0);
         jacket = head = true;
+        lies = false;
         tint = -1;
         return this;
     }
 
     /** The waist, the hips and the feet. */
     Figure bent(BodyPose pose) { body = pose; return this; }
-    Figure looks(@Nullable Vec3 at) { sees = at; return this; }
+    Figure looks(Vec3 at) { ahead(); sees.add(new Seen(at, 1)); return this; }
+    /** Straight ahead of their own chest, however they lie or sit. */
+    Figure ahead() { sees.clear(); return this; }
+    /**
+     * And from that to something else, {@code k} of the way there: round their neck, as a head goes. (Never a point that goes from the one to the other: that one can
+     * pass right by their face, and the head goes round with it in a tick or two.)
+     */
+    Figure turns(Vec3 to, float k) { if (k > 0) sees.add(new Seen(to, k)); return this; }
     /** Their chin down so far, and their head to one side, on top of where they look; in degrees. */
     Figure head(double down, double side) { nod = (float) Math.toRadians(down); tilt = (float) Math.toRadians(side); return this; }
     /** Where the end of a hand goes. Null: it hangs as {@link #hang} has it. */
     Figure right(@Nullable Vec3 to) { right = to; return this; }
+    /** The same, {@code k} of the way there from where it hangs. */
+    Figure right(Vec3 to, float k) { right = k > 0 ? to : null; raises = k; return this; }
     Figure left(@Nullable Vec3 to) { left = to; return this; }
     /** What the arms do that aren't told where to go: forward and out, in degrees. */
     Figure hang(double rightAhead, double rightOut, double leftAhead, double leftOut) {
@@ -155,14 +173,22 @@ public final class Figure {
         model.rightLeg.setRotation(legs[0], 0, legs[1]);
         model.leftLeg.setRotation(legs[2], 0, legs[3]);
         BodyMotion.bend(model, body);
-        if (sees != null) {
-            Vector3f to = in(sees).sub(model.head.x, model.head.y - 4, model.head.z);
-            model.head.yRot = Mth.clamp((float) Math.atan2(-to.x, -to.z), -1.35F, 1.35F);
-            model.head.xRot = Mth.clamp((float) Math.atan2(to.y, Math.hypot(to.x, to.z)), -1.1F, 1.2F);
+        // (Somebody on their back turns their head on the shoulders they have by then: by the way they lay, their own feet are straight down, and a head that looks
+        // straight down has no left or right. It went right round as they sat up.)
+        Quaternionf shoulders = lies ? new Quaternionf().rotationZYX(model.body.zRot, model.body.yRot, model.body.xRot) : new Quaternionf(), round = shoulders.conjugate(new Quaternionf());
+        if (lies) model.head.setRotation(0, 0, 0);
+        for (Seen seen : sees) {
+            Vector3f to = round.transform(in(seen.at).sub(model.head.x, model.head.y - 4, model.head.z));
+            model.head.yRot = Mth.lerp(seen.k, model.head.yRot, Mth.clamp((float) Math.atan2(-to.x, -to.z), -1.35F, 1.35F));
+            model.head.xRot = Mth.lerp(seen.k, model.head.xRot, Mth.clamp((float) Math.atan2(to.y, Math.hypot(to.x, to.z)), -1.1F, 1.2F));
         }
         model.head.xRot += nod;
         model.head.zRot += tilt;
-        if (right != null) reach(model.rightArm, in(right), look.slim ? -.5F : -1);
+        if (lies) {
+            Vector3f angles = BodyRig.angles(shoulders.mul(new Quaternionf().rotationZYX(model.head.zRot, model.head.yRot, model.head.xRot)));
+            model.head.setRotation(angles.x, angles.y, angles.z);
+        }
+        if (right != null) reach(model.rightArm, in(raises < 1 ? palm(true).lerp(right, raises) : right), look.slim ? -.5F : -1);
         if (left != null) reach(model.leftArm, in(left), look.slim ? .5F : 1);
         model.hat.copyFrom(model.head);
         model.jacket.copyFrom(model.body);
