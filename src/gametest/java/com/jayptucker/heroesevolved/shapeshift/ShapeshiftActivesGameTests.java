@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Shapeshifting's three actives of December 2026: Empty Skin, Feral Hand and Pecking Order do what their cards say. */
+/** Shed, Feral Hand and Pecking Order do what their cards say. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ShapeshiftActivesGameTests {
@@ -69,33 +69,21 @@ public final class ShapeshiftActivesGameTests {
         for (Entity e : others) if (e != null) e.discard();
     }
 
-    @GameTest(template = "rewind_empty", batch = "shapeshift.actives.skin")
-    public static void emptySkinTakesTheBlowAndStepsOutBehindTheAttacker(GameTestHelper h) {
-        var p = player(h, ShapeshiftSkills.EMPTY_SKIN);
-        // Facing you (yaw 180 looks back along -z), so behind it is the far side.
-        var foe = mob(h, EntityType.PILLAGER, p.position().add(0, 0, 3), 180);
-        var hunter = mob(h, EntityType.PILLAGER, p.position().add(2, 0, 5), 180);
+    @GameTest(template = "rewind_empty", batch = "shapeshift.actives.shed")
+    public static void shedSlipsOutOfAHoldAndLeavesTheSkin(GameTestHelper h) {
+        var p = player(h, ShapeshiftSkills.SHED);
+        var hunter = mob(h, EntityType.PILLAGER, p.position().add(0, 0, 3), 180);
         try {
-            p.invulnerableTime = 0;
-            p.hurt(p.damageSources().mobAttack(foe), 2);
-            h.assertTrue(p.getHealth() < p.getMaxHealth(), "Without the skin, a blow lands (the test can hurt this player)");
-            p.setHealth(p.getMaxHealth());
+            Vec3 was = p.position();
             hunter.setTarget(p);
-            h.assertTrue(EmptySkin.start(p) && EmptySkin.waiting(p), "Empty Skin hangs loose, waiting for a blow");
-            float health = p.getHealth();
-            p.invulnerableTime = 0;
-            p.hurt(p.damageSources().mobAttack(foe), 6);
-            h.assertTrue(p.getHealth() == health, "The blow lands in the empty skin: " + p.getHealth());
-            h.assertTrue(!EmptySkin.waiting(p), "and the skin is spent");
-            h.assertTrue(ShapeshiftTricks.cowed(foe), "The attacker is left confused");
-            h.assertTrue(p.getZ() > foe.getZ() && p.distanceTo(foe) < 3, "You step out behind it: " + p.position() + " vs " + foe.position());
-            h.assertTrue(hunter.getTarget() == null, "Whatever was hunting you has lost you");
-            float again = p.getHealth();
-            p.invulnerableTime = 0;
-            p.hurt(p.damageSources().mobAttack(hunter), 2);
-            h.assertTrue(p.getHealth() < again, "Only one blow: the next lands");
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 3));
+            h.assertTrue(ShapeshiftSkills.shed(p), "Shed works whatever's got them");
+            h.assertTrue(!p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "and nothing's got them now");
+            h.assertTrue(was.z - p.getZ() > 1, "They're back from where they were: " + p.position() + " from " + was);
+            ShapeDecoy skin = ShapeshiftTricks.decoyOf(p);
+            h.assertTrue(skin != null && skin.position().distanceTo(was) < .5, "and their empty skin's still there");
             h.succeed();
-        } finally { done(p, foe, hunter); }
+        } finally { done(p, hunter); }
     }
 
     @GameTest(template = "rewind_empty", batch = "shapeshift.actives.feral")

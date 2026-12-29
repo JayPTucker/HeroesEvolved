@@ -103,11 +103,11 @@ in turn, the edges of sight pulse red, and the power's own moves come out.
 - **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis,
   Cryokinesis, Geokinesis, Invisibility, Telekinesis) lunge across to the nearest
   attacker within 24 blocks and throw that style's real combo at them (whatever is in your hand), three strikes, then turn
-  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer.
+  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer, a Changeling's paw, claw and hoof.
 - **The rest fire their own kit**, one move at each attacker in turn: Sonic Resonance four
   tapped Cries, Telepathy a Nightmare and two Suggestions (planted for you, no menu: each
-  attacker is told to Leave and walks away), Matter Assembly three Shard Lances and
-  a Cage, Shapeshifting a Decoy and a Reflection.
+  attacker is told to Leave and walks away), and Matter Assembly three Shard Lances and
+  a Cage.
 - Stamina is topped up while it lasts, and nothing is paid or put on cooldown. When it lets go,
   an action-bar line says so and control comes back. Superspeed, Flight and Vibe (whose releases
   carry the ward out), Regeneration (whose Reckless Brawler pays in blood, right after the heal), Radiation, Empathic Mimicry and Space-Time have no surge.

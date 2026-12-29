@@ -71,9 +71,12 @@ public final class BorrowedMoveGameTests {
     /** Presses and lets go of an Echo key, as a tap does. */
     private static AbilityAction tap(GameTestHelper h, ServerPlayer p, AbilitySlot slot, boolean modifier) {
         AbilityAction action = echo(slot);
+        // The key's modifier is Sneak, and the newer powers ask the player.
+        p.setShiftKeyDown(modifier);
         h.assertTrue(action.canUse(context(p, modifier)) && action.activate(context(p, modifier)) == AbilityActivationResult.SUCCESS,
                 "The Echo of " + slot + " activates");
         action.release(context(p, modifier));
+        p.setShiftKeyDown(false);
         return action;
     }
     private static AbilityAction tap(GameTestHelper h, ServerPlayer p, AbilitySlot slot) { return tap(h, p, slot, false); }

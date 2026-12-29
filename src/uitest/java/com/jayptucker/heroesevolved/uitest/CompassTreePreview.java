@@ -62,6 +62,8 @@ public final class CompassTreePreview {
             {"radiation", 20, 2, 28, "reactor", 38, 49}, {"radiation", 20, 4, 28, "containment_dome", 0, 0},
             {"regeneration", 1, 3, 0, "1_0", 0, 0}, {"regeneration", 10, 3, 9, "take_the_wound", 45, 60}, {"regeneration", 14, 3, 14, "give_it_here", 30, 35},
             {"regeneration", 20, 2, 28, "perfect_adaptation", 38, 49}, {"regeneration", 20, 4, 28, "martyr", 0, 0},
+            {"shapeshifting", 1, 3, 0, "ambush", 0, 0}, {"shapeshifting", 10, 3, 9, "2_1", 45, 60}, {"shapeshifting", 14, 3, 14, "doppelganger", 30, 35}, {"shapeshifting", 20, 3, 28, "apex_form", 0, 0},
+            {"shapeshifting", 20, 2, 28, "chimera", 38, 49}, {"shapeshifting", 20, 4, 28, "trophy_room", 0, 0},
             {"invisibility", 1, 3, 0, "0_0", 0, 0}, {"invisibility", 10, 3, 9, "blindfold", 45, 60}, {"invisibility", 14, 3, 14, "squeeze", 30, 35}, {"invisibility", 20, 3, 28, "on_edge", 0, 0},
             {"invisibility", 20, 2, 28, "there_all_along", 38, 49}, {"invisibility", 20, 4, 28, "never_here", 0, 0},
             {"flight", 1, 3, 0, "1_0", 0, 0}, {"flight", 10, 3, 9, "loop_the_loop", 45, 60}, {"flight", 14, 3, 14, "no_fly_zone", 30, 35}, {"flight", 20, 3, 28, "sound_barrier", 0, 0},

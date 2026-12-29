@@ -64,7 +64,8 @@ public final class Gestures {
             ArmPose.FLIGHT_OUT, ArmPose.FLIGHT_CLIMB, ArmPose.FLIGHT_FOLD, ArmPose.FLIGHT_HANG, ArmPose.FLIGHT_LIFT,
             ArmPose.RAD_PALMS, ArmPose.RAD_BEAM, ArmPose.FORCE_HOLD, ArmPose.FORCE_RUN, ArmPose.FORCE_PARASOL,
             ArmPose.FORCE_CURL, ArmPose.FORCE_WEAVE, ArmPose.FORCE_RIDE,
-            ArmPose.REGEN_KNITTING, ArmPose.REGEN_LIMP, ArmPose.REGEN_CATCH, ArmPose.REGEN_CHARGE, ArmPose.REGEN_STAND, ArmPose.REGEN_SLAP);
+            ArmPose.REGEN_KNITTING, ArmPose.REGEN_LIMP, ArmPose.REGEN_CATCH, ArmPose.REGEN_CHARGE, ArmPose.REGEN_STAND, ArmPose.REGEN_SLAP,
+            ArmPose.SHIFT_CAT, ArmPose.SHIFT_GALLOP, ArmPose.SHIFT_TUCK, ArmPose.SHIFT_ROLL, ArmPose.SHIFT_BALL, ArmPose.SHIFT_BRISTLE, ArmPose.SHIFT_DIVE, ArmPose.SHIFT_RAM);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -159,7 +160,10 @@ public final class Gestures {
                     PYRO_INHALE, PYRO_PUFF, PYRO_HOLD, PYRO_SNUFF, PYRO_LID, PYRO_WIDE, PYRO_SNATCH, PYRO_LOWRUN, PYRO_THROWN, PYRO_RUNAWAY, PYRO_PUFFED,
                     FIRE_AWAKEN -> com.jayptucker.heroesevolved.pyro.PyroMotion.body(pose, age);
             case SHIFT_STUDY, SHIFT_SWEEP, SHIFT_LUNGE, SHIFT_TOUCH, SHIFT_SHED, SHIFT_REFLECT, SHIFT_GUARD, SHIFT_SLAM,
-                    SHIFT_NIGHTMARE, SHIFT_AWAKEN -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
+                    SHIFT_NIGHTMARE, SHIFT_AWAKEN,
+                    SHIFT_FIT, SHIFT_CLUB, SHIFT_CLUB_LEFT, SHIFT_CLAW, SHIFT_CLAW_LEFT, SHIFT_TENTACLE, SHIFT_TENTACLE_LEFT, SHIFT_REEL, SHIFT_BACKHAND, SHIFT_CLEVER, SHIFT_THROW, SHIFT_LEAP, SHIFT_LAND, SHIFT_CAT, SHIFT_GALLOP, SHIFT_KICK, SHIFT_FLAP, SHIFT_TUCK, SHIFT_ROLL,
+                    SHIFT_BALL, SHIFT_BRISTLE, SHIFT_BITE, SHIFT_BUTT, SHIFT_SHRIEK, SHIFT_DIVE, SHIFT_RAM, SHIFT_CALL, SHIFT_LEND, SHIFT_MENAGERIE, SHIFT_APEX, SHIFT_PAW, SHIFT_RAKE, SHIFT_HOOF, SHIFT_TAIL, SHIFT_BEAR, SHIFT_SMALL, SHIFT_SMALL_LEFT, SHIFT_SMALL_RIGHT ->
+                    com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
             case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, KINETIC_GATHER,
                     MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,

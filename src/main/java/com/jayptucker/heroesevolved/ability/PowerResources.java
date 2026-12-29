@@ -70,6 +70,8 @@ public final class PowerResources {
         SECONDS(ModAbilities.TIME_MANIPULATION_ID, true),
         /** Regeneration: what's grown on them, part by part ({@code regeneration/Growths}), and how long they'd be down for. */
         GROWTHS(ModAbilities.REGENERATION_ID, true),
+        /** Shapeshifting: whose arm, legs, hide and head they've got on ({@code shapeshift/Parts}, alive while a borrowed session lasts). */
+        PARTS(ModAbilities.SHAPESHIFTING_ID, true),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
         AMP_CHARGE(ModAbilities.AMPLIFICATION_ID, false);
 

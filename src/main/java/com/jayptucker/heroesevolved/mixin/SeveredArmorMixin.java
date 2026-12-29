@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.mixin;
 
 import com.jayptucker.heroesevolved.client.BodyVisuals;
+import com.jayptucker.heroesevolved.client.PartLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Armour does not float where a limb is missing: the sleeve or trouser leg of a severed limb is hidden too. */
+/** Armour does not float where a limb is missing: the sleeve or trouser leg of a severed limb is hidden too, and of one that's another creature's now. */
 @Mixin(HumanoidArmorLayer.class)
 public abstract class SeveredArmorMixin {
     @Unique private static LivingEntity heroesevolved$wearer;
@@ -29,7 +30,13 @@ public abstract class SeveredArmorMixin {
     private void heroesevolved$hideSeveredLimbs(HumanoidModel<?> model, EquipmentSlot slot, CallbackInfo callback) {
         LivingEntity wearer = heroesevolved$wearer;
         heroesevolved$wearer = null;
-        if (wearer == null || BodyVisuals.get(wearer) == null) return;
+        if (wearer == null) return;
+        boolean right = wearer.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        if (PartLayer.instead(wearer, 0)) model.head.visible = model.hat.visible = false;
+        if (PartLayer.instead(wearer, 1)) (right ? model.rightArm : model.leftArm).visible = false;
+        if (PartLayer.instead(wearer, 2)) (right ? model.leftArm : model.rightArm).visible = false;
+        if (PartLayer.instead(wearer, 3)) model.rightLeg.visible = model.leftLeg.visible = false;
+        if (BodyVisuals.get(wearer) == null) return;
         if (BodyVisuals.missing(wearer, BodyVisuals.RIGHT_ARM)) model.rightArm.visible = false;
         if (BodyVisuals.missing(wearer, BodyVisuals.LEFT_ARM)) model.leftArm.visible = false;
         if (BodyVisuals.missing(wearer, BodyVisuals.RIGHT_LEG)) model.rightLeg.visible = false;

@@ -64,7 +64,9 @@ public final class PyroArt {
                 Vec3 path = end.subtract(at);
                 float reach = (float) path.length();
                 if (a.bound(c) instanceof Player p) {
-                    at = PyroGeometry.breathOrigin(p, c.partial);
+                    // Out of a dragon's mouth, if that's what they've got ({@code shapeshift/Partners}).
+                    var seen = com.jayptucker.heroesevolved.shapeshift.SeenParts.of(p.getId());
+                    at = seen != null && seen.is(com.jayptucker.heroesevolved.shapeshift.Parts.DRAGON) ? com.jayptucker.heroesevolved.shapeshift.PartGeometry.mouth(p, c.partial) : PyroGeometry.breathOrigin(p, c.partial);
                     end = at.add(path);
                 }
                 float open = smooth(0, 3, t);

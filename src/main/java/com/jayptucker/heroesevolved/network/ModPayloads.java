@@ -128,6 +128,7 @@ public final class ModPayloads {
             .playToClient(UnseenPayload.TYPE, UnseenPayload.STREAM_CODEC, UnseenPayload::handle)
             .playToClient(MorphStatePayload.TYPE, MorphStatePayload.STREAM_CODEC, MorphStatePayload::handle)
             .playToClient(SuspicionPayload.TYPE, SuspicionPayload.STREAM_CODEC, SuspicionPayload::handle)
+            .playToClient(PartsPayload.TYPE, PartsPayload.STREAM_CODEC, PartsPayload::handle)
             .playToClient(FormLibraryPayload.TYPE, FormLibraryPayload.STREAM_CODEC, FormLibraryPayload::handle)
             .playToServer(MorphChoicePayload.TYPE, MorphChoicePayload.STREAM_CODEC, MorphChoicePayload::handle)
             .playToClient(FrequencyListPayload.TYPE, FrequencyListPayload.STREAM_CODEC, FrequencyListPayload::handle)

@@ -47,13 +47,6 @@ public final class ShapeshiftGeometry {
     public static final int GRAB_TICKS = 40, SONIC_WINDUP = 10, GAZE_WINDUP = 20;
     public static final double SONIC_RANGE = 15, GAZE_RANGE = 14;
 
-    /**
-     * Empty Skin (Infiltrator, December 2026): how long the skin hangs loose waiting for a blow, how long the attacker is
-     * confused (a boss for {@code SKIN_BOSS_DAZE}), how close it must be for you to step out behind it (from farther, a
-     * shot, you step aside), and how far behind it and how far aside you step.
-     */
-    public static final int SKIN_TICKS = 30, SKIN_DAZE = 40, SKIN_BOSS_DAZE = 20;
-    public static final double SKIN_BEHIND_REACH = 8, SKIN_BEHIND = 1.2, SKIN_ASIDE = 3;
     /** How long the empty skin a blow struck stays on the ground, caving in, while you close up where you stepped out. */
     public static final int SKIN_SLIP_TICKS = 24;
 
@@ -63,8 +56,6 @@ public final class ShapeshiftGeometry {
      */
     public static final double FERAL_REACH = 4, FERAL_THROW = 1.1;
     public static final int FERAL_WINDOW = 40, FERAL_STRIKES = 3, FERAL_HOLD = 20;
-    /** Ticks the hand takes to reach its target (the drawing's arm, and the flash where it strikes). */
-    public static final int FERAL_REACHED = 2;
     /** One Feral Hand strike's damage at a tier: 2 + half a point a tier. */
     public static float feralDamage(int tier) { return 2 + .5F * tier; }
 

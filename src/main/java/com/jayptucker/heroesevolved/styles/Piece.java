@@ -258,15 +258,12 @@ public enum Piece {
     SHIFT_DECOY(240), SHIFT_DECOY_BURST(22), SHIFT_REFLECT(20), SHIFT_NIGHTMARE(36), SHIFT_EXPOSED(24), SHIFT_DAZE(40),
     // Plate Mail: plates locked flat over the body, re-sent every ten ticks while it lasts (bound to the wearer; scale its width)
     SHIFT_PLATES(12),
-    // Shapeshifting's actives of December 2026 (shapeshift/EmptySkin, FeralHand, PeckingOrder; drawn by ShapeSkillArt).
-    // SHIFT_SKIN: the skin hanging loose while Empty Skin waits (bound to the shifter; scale its width). SHIFT_SKIN_SLIP:
-    // the empty skin a blow struck, caving in, and the shifter closing up where they stepped out (bound to them; origin
-    // where they stood, target where they stepped out, scale their height). SHIFT_FERAL: one Feral Hand strike (bound to
-    // the shifter; origin the shoulder, target the struck point; scale 1 the claw, 2 the horn, 3 the jaw). SHIFT_PECK:
-    // Pecking Order's plates flying from the hand and landing (bound to the creature; origin the hand, target its middle;
-    // scale 1 when it becomes a chicken, 2 when they only daze it).
-    SHIFT_SKIN(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SKIN_TICKS),
-    SHIFT_SKIN_SLIP(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SKIN_SLIP_TICKS), SHIFT_FERAL(16),
+    // Shapeshifting's actives of December 2026 (shapeshift/ShapeshiftTricks, PeckingOrder; drawn by ShapeSkillArt).
+    // SHIFT_SKIN_SLIP: the empty skin a blow struck, caving in, and the shifter closing up where they stepped out (bound
+    // to them; origin where they stood, target where they stepped out, scale their height). SHIFT_PECK: Pecking Order's
+    // plates flying from the hand and landing (bound to the creature; origin the hand, target its middle; scale 1 when it
+    // becomes a chicken, 2 when they only daze it).
+    SHIFT_SKIN_SLIP(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SKIN_SLIP_TICKS),
     SHIFT_PECK(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.PECK_FLIGHT + 12),
     // Electrokinesis's fighting style, drawn by ElectroArt (bound to the fighter unless said): a spark from fist to end
     // (scale 1 on a hit, .7 on a miss, + CHAINED when Ground Out loaded it), a Thunderclap's fan (origin the palms, target
@@ -1285,7 +1282,18 @@ public enum Piece {
     // thread to a friend (bound to them, seed whose it is, scale seconds). HUSK: the skin they left (bound to it, scale seconds). BURST:
     // everything on them goes at once (scale its reach).
     REGEN_BLOW(16), REGEN_STUCK(62), REGEN_THUMP(18), REGEN_KNIT(16), REGEN_THROWN(24), REGEN_SLAM(28), REGEN_TORN(16), REGEN_OUT(20), REGEN_LENT(604), REGEN_RAIN(20),
-    REGEN_LIMB(304), REGEN_ARM(44), REGEN_PLANT(84), REGEN_BOND(204), REGEN_HUSK(124), REGEN_BURST(26);
+    REGEN_LIMB(304), REGEN_ARM(44), REGEN_PLANT(84), REGEN_BOND(204), REGEN_HUSK(124), REGEN_BURST(26),
+    // Shapeshifting remade (client/effects/setpiece/PartArt; what's grown on them is client/PartLayer's). Seeds start with the PartKind.
+    // BLOW: one lands (origin where, target the way, scale how big, seed kind, 16 fresh, 32 it puts them on their back). REACH: a part a
+    // long way from whoever's it is, there and back (bound to them, origin the hand, target what it's after, scale its ticks, seed kind,
+    // 16 the other arm, 32 it stays and pulls them after it, 64 it comes back with something, 128 out of the neck). THUD: somebody heavy
+    // comes down (scale how wide). KICKOFF: off the ground (seed kind). PIN: eight legs over somebody (bound, scale their width). SHELL:
+    // shut round a friend (bound, scale seconds, seed kind). CLANG: something bounced off (target where from). SPLAT: jelly on the ground
+    // (scale how wide, seed 1 it was hot). SHRIEK: rings out of a mouth (origin it, target how far). SWISH: a tail round (scale how far,
+    // target ahead). HERD: everything they've ever met, going past them (scale how wide). LEND: a part goes across to a friend (bound to
+    // them, seed kind). BLANK: nobody's home (bound).
+    SHIFT_BLOW(16), SHIFT_REACH(18), SHIFT_THUD(20), SHIFT_KICKOFF(16), SHIFT_PIN(32), SHIFT_SHELL(28), SHIFT_CLANG(12), SHIFT_SPLAT(26), SHIFT_SHRIEK(16), SHIFT_SWISH(12),
+    SHIFT_HERD(30), SHIFT_LEND(14), SHIFT_BLANK(24);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

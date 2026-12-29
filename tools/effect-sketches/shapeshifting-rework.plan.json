@@ -1,0 +1,99 @@
+{
+  "name": "Shapeshifting",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "You never have to change all of you.",
+  "search": "The design plan for a rework of Shapeshifting, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Somebody's arm turns into an iron golem's for as long as a punch takes, and then their legs turn into a horse's for as long as a kick does. The rest of them never changes.",
+  "play": {
+    "id": "home",
+    "from": 14,
+    "still": 31
+  },
+  "colours": {
+    "main": "#e39a78",
+    "mark": "#ecdcae",
+    "edge": "#7d5038",
+    "deep": "#17120b"
+  },
+  "sketch": {
+    "The idea: you never have to change all of you": "home",
+    "Clay, seam, horn": "grown",
+    "How it plays: the right part for the job": "wheel",
+    "Menagerie (the overcharge)": "menagerie",
+    "A body that grows": "body",
+    "Movement and fighting: Changeling style": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Morph": "morph",
+    "Arm": "arm",
+    "Legs": "legs",
+    "Hide": "hide",
+    "Head": "head"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-you-never-have-to-change-all-of-you"
+    ],
+    [
+      "Clay, seam, horn",
+      "clay-seam-horn"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-the-right-part-for-the-job"
+    ],
+    [
+      "Menagerie",
+      "menagerie-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-changeling-style"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

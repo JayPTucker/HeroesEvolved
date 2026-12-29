@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.shapeshift.PartKind;
+import com.jayptucker.heroesevolved.shapeshift.SeenParts;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftTraits;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftTraits.Trait;
@@ -36,12 +38,19 @@ public final class MorphSenses {
     /** The traits of the form this player wears on this client. */
     public static Set<Trait> traits(Player player) {
         ShapeshiftForm form = MorphClient.form(player.getId());
-        if (form == null || form.person()) return Set.of();
+        if (form == null || form.person()) return parts(player);
         return TRAITS.computeIfAbsent(form.type(), type -> {
             Entity made;
             try { made = type.create(player.level()); } catch (RuntimeException e) { made = null; }
             return made instanceof LivingEntity living ? ShapeshiftTraits.of(living) : EnumSet.noneOf(Trait.class);
         });
+    }
+
+    /** Only its head: a nose or a pair of ears of somebody else's they've kept on. */
+    private static Set<Trait> parts(Player player) {
+        SeenParts.Seen s = SeenParts.of(player.getId());
+        SeenParts.Part head = s == null ? null : s.part(PartKind.Slot.HEAD, player.level().getGameTime());
+        return head == null || !head.kept() ? Set.of() : head.kind() == PartKind.JAWS ? Set.of(Trait.SCENT) : head.kind() == PartKind.EARS ? Set.of(Trait.VIBRATIONS) : Set.of();
     }
 
     /** Whether {@code entity} glows for the local player's nose or vibration sense. */

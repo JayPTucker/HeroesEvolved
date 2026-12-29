@@ -628,51 +628,51 @@
     "base_energy": 0,
     "base_cooldown": 20,
     "role": "basic",
-    "note": "a form pays its own size cost and drain"
+    "note": "Morph: a form pays its own size cost and drain"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_instinct",
-    "unlock": 2,
-    "energy": 0,
-    "cooldown": 6,
-    "base_energy": 0,
-    "base_cooldown": 6,
-    "role": "basic",
-    "note": "each form's move pays its own cost"
+    "unlock": 1,
+    "energy": 12,
+    "cooldown": 20,
+    "base_energy": 10,
+    "base_cooldown": 20,
+    "role": "quick",
+    "note": "Arm: one blow of 5 + 1.1/tier that throws, cuts or pulls; held, it stays for half a stamina a second. In a whole shape its own attack pays its own cost on top"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_decoy",
-    "unlock": 3,
-    "energy": 16,
-    "cooldown": 95,
-    "base_energy": 16,
-    "base_cooldown": 200,
-    "role": "skill",
-    "note": "a shell that draws the hunt for 6 s"
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 60,
+    "role": "quick",
+    "note": "Legs: a leap of 8 blocks; held, jumps three high, a horse's run, or up walls"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_reflection",
-    "unlock": 4,
-    "energy": 21,
-    "cooldown": 125,
-    "base_energy": 18,
-    "base_cooldown": 240,
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 80,
+    "base_energy": 14,
+    "base_cooldown": 80,
     "role": "skill",
-    "note": "become your attacker; its kind forget you"
+    "note": "Hide: shut for one blow, which goes back at .7 of a blow; held, a third off everything"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_nightmare",
-    "unlock": 5,
-    "energy": 55,
-    "cooldown": 820,
-    "base_energy": 40,
-    "base_cooldown": 600,
-    "role": "ultimate",
-    "note": "5 s of fear in 12 blocks"
+    "unlock": 4,
+    "energy": 18,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 100,
+    "role": "skill",
+    "note": "Head: a bite that holds, horns that throw or a shriek that confuses, 5 + 1.1/tier; after a dodge, 3 s of fear in 12 blocks, once in 12 s for any one of them"
   },
   {
     "power": "pyrokinesis",
@@ -2635,6 +2635,46 @@
   {
     "power": "radiation",
     "action": "style_radiation_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

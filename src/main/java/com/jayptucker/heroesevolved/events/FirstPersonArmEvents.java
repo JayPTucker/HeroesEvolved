@@ -155,9 +155,13 @@ public final class FirstPersonArmEvents {
             arm.setPos(0, 0, 0);
             arm.setRotation(0, 0, 0);
             sleeve.copyFrom(arm);
+            // Somebody else's: that's drawn, and theirs isn't.
+            if (com.jayptucker.heroesevolved.client.PartLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick())) return;
+            // Asked for after that and not before: a part asks for a buffer of its own, and that finishes with this one.
             var buffer = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
             arm.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             if (showSleeve) sleeve.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+            com.jayptucker.heroesevolved.client.PartLayer.firstPersonGround(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, arm, sleeve, event.getPartialTick());
             // The dirt and blood of the fall into the new world.
             com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
             // A relic it is using.

@@ -664,5 +664,19 @@ public enum ArmPose {
     /** The knit: KNITTING, drawn in round it, walking (held); KNIT_ARM, one forearm in the other hand; PUSH_OUT, everything in them, out;
      *  BOTTLE, a palm wrung out into one; THROW, a bit of themselves, overarm; SLAP, a hand out to be slapped (held); EYES, flicked in
      *  them; LEAVE, an arm taken off at the shoulder and put down; TOUCH, a palm laid on whoever did it. */
-    REGEN_KNITTING, REGEN_KNIT_ARM, REGEN_PUSH_OUT, REGEN_BOTTLE, REGEN_THROW, REGEN_SLAP, REGEN_EYES, REGEN_LEAVE, REGEN_TOUCH
+    REGEN_KNITTING, REGEN_KNIT_ARM, REGEN_PUSH_OUT, REGEN_BOTTLE, REGEN_THROW, REGEN_SLAP, REGEN_EYES, REGEN_LEAVE, REGEN_TOUCH,
+    /** Shapeshifting remade (shapeshift/ShapeMotion, client/ShapePoses). The fit: FIT, a new part turned this way and that. The heft, an
+     *  arm: CLUB, CLAW, TENTACLE, one blow with it, and the same with the other one; REEL, hauled up after it; BACKHAND, going by;
+     *  CLEVER, one small hand doing something; THROW, by the wrist, and over. */
+    SHIFT_FIT, SHIFT_CLUB, SHIFT_CLUB_LEFT, SHIFT_CLAW, SHIFT_CLAW_LEFT, SHIFT_TENTACLE, SHIFT_TENTACLE_LEFT, SHIFT_REEL, SHIFT_BACKHAND, SHIFT_CLEVER, SHIFT_THROW,
+    /** Legs: LEAP; LAND, one hand down; CAT, the right way up (held); GALLOP, on all four (held); KICK, both, backwards; FLAP, one beat. */
+    SHIFT_LEAP, SHIFT_LAND, SHIFT_CAT, SHIFT_GALLOP, SHIFT_KICK, SHIFT_FLAP,
+    /** The tuck: TUCK, shut (held); ROLL, over and over (held); BALL, round, and bouncing (held); BRISTLE, straight through (held). */
+    SHIFT_TUCK, SHIFT_ROLL, SHIFT_BALL, SHIFT_BRISTLE,
+    /** A head: BITE; BUTT; SHRIEK; DIVE, straight down (held); RAM, head down and running (held); CALL, one long note. */
+    SHIFT_BITE, SHIFT_BUTT, SHIFT_SHRIEK, SHIFT_DIVE, SHIFT_RAM, SHIFT_CALL,
+    /** LEND, here, have this; MENAGERIE, all of them, one after another; APEX, the worst of all of them. */
+    SHIFT_LEND, SHIFT_MENAGERIE, SHIFT_APEX,
+    /** The fighting: a cat's PAW, a wolf's RAKE, a HOOF, a TAIL, a BEAR's both; and SMALL, down and away, any way. */
+    SHIFT_PAW, SHIFT_RAKE, SHIFT_HOOF, SHIFT_TAIL, SHIFT_BEAR, SHIFT_SMALL, SHIFT_SMALL_LEFT, SHIFT_SMALL_RIGHT
 }

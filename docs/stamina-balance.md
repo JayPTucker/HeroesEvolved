@@ -138,7 +138,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | --- | --- | --- | --- |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
-| Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
 | Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
 | Sympathetic Strings (`sonic_resonance_2_0`) | sonic_resonance | 3 | Resonant Guard (3, under it) or Wall of Sound |
 | Grounding (`telekinesis_2_0`) | telekinesis | 3 | Vector Step (3) |
@@ -211,7 +210,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **vibe_rift_beast**: 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Weighted damage at unlock: 125 -> 21.1; budget 21 from 52 stamina. Code: `vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`.
 - **vibe_kickback**: 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. Weighted damage at unlock: 0 -> 5.1; budget 4.93 from 20 stamina. Code: `vibe/Kickback#release; vibe/VibeService#shortWave`.
 - **vibe_same_wavelength**: pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. Weighted damage at unlock: 0 -> 6; budget 6.07 from 23 stamina. Code: `vibe/SameWavelength#pluck,land`.
-- **shapeshifting_feral_hand**: three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Weighted damage at unlock: 0 -> 10.5; budget 10.5 from 24 stamina. Code: `shapeshift/FeralHand#strike`.
+- **shapeshifting_feral_hand**: three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Weighted damage at unlock: 0 -> 10.5; budget 10 from 23 stamina. Code: `shapeshift/FeralHand#strike`.
 - **hydro_0_1**: 6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up. Weighted damage at unlock: 0 -> 4.5; budget 6.38 from 21 stamina. Code: `hydro/HydroNodes#geyser`.
 - **hydro_water_spout**: 8 on the landing; no damage from the rising pillar. Weighted damage at unlock: 0 -> 6; budget 6.14 from 24 stamina. Code: `hydro/HydroNodes.Spout`.
 - **amp_1_1**: 6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each. Weighted damage at unlock: 8 -> 0; budget 0 from 20 stamina. Code: `amplify/AmpSkills#vanFull`.
@@ -267,7 +266,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **pyrokinesis_sunfall**: 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. Weighted damage at unlock: 0 -> 30.1; budget 35.8 from 88 stamina. Code: `combat/Ultimates; PyroUltimates.RisingSun`.
 - **radiation_ground_zero**: five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. Weighted damage at unlock: 0 -> 29.5; budget 35.8 from 88 stamina. Code: `combat/Ultimates; RadiationUltimates.PointOfNoReturn`.
 - **regeneration_vital_burst**: six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows. Weighted damage at unlock: 0 -> 28.5; budget 36.5 from 88 stamina. Code: `combat/Ultimates; RegenUltimates.CantStopMe`.
-- **shapeshifting_many_hands**: 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. Weighted damage at unlock: 0 -> 30.4; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ShapeUltimates.ApexPredator`.
+- **shapeshifting_many_hands**: 2 as the first of them lands, four mauls of 2.5, 12 as the last comes down; 5 within 5. Weighted damage at unlock: 0 -> 30.4; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ShapeUltimates.ApexPredator`.
 - **sonic_resonance_resonance_cascade**: five notes of 3, 10 from the scream; 6 in the cone. Weighted damage at unlock: 0 -> 32.3; budget 35.8 from 88 stamina. Code: `combat/Ultimates; SonicUltimates.FinalMovement`.
 - **superspeed_lightning_flurry**: 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. Weighted damage at unlock: 0 -> 32.3; budget 34.2 from 88 stamina. Code: `combat/Ultimates; SpeedUltimates.AroundTheWorld`.
 - **telekinesis_implosion**: four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. Weighted damage at unlock: 0 -> 29; budget 35.8 from 88 stamina. Code: `combat/Ultimates; KineticUltimates.WreckingHand`.
@@ -397,6 +396,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_invisibility_flourish**: both palms, as wide as a door, 1.3+.2*tier, shoved. Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `invisibility/ForceStyle`.
 - **style_invisibility_low**: a pane at the height of a shin .9+.15*tier, on their face. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `invisibility/ForceStyle`.
 - **style_invisibility_counter**: Sore Hand: their next blow is half as hard, then a palm at 1.8x. Weighted damage at unlock: 0 -> 1.57; budget 2.12 from 8 stamina. Code: `invisibility/ForceStyle`.
+- **style_shapeshifting_lead**: a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds. Weighted damage at unlock: 0 -> 1.15; budget 1 from 2 stamina. Code: `shapeshift/ChangelingStyle`.
+- **style_shapeshifting_rear**: a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds. Weighted damage at unlock: 0 -> 1.15; budget 1 from 2 stamina. Code: `shapeshift/ChangelingStyle`.
+- **style_shapeshifting_flourish**: a hoof 1.6+.5*tier, and 1+.3*tier on the wall it meets. Weighted damage at unlock: 0 -> 2.1; budget 2 from 5 stamina. Code: `shapeshift/ChangelingStyle`.
+- **style_shapeshifting_low**: a tail all the way round .8+.25*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `shapeshift/ChangelingStyle`.
+- **style_shapeshifting_counter**: Come Up Big: a bear, 2+.5*tier, thrown. Weighted damage at unlock: 0 -> 2.5; budget 2.12 from 8 stamina. Code: `shapeshift/ChangelingStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -519,11 +523,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `shapeshift_morph` | 1 | 0 | 1s | 0 / 1s, Level 1 | a form pays its own size cost and drain |
-| 2 | `shapeshift_instinct` | 3 | 0 | 0.3s | 0 / 0.3s, Level 3 | each form's move pays its own cost |
-| 3 | `shapeshift_decoy` | 6 | 16 | 4.75s | 16 / 10s, Level 6 | a shell that draws the hunt for 6 s |
-| 4 | `shapeshift_reflection` | 10 | 21 | 6.25s | 18 / 12s, Level 10 | become your attacker; its kind forget you |
-| 5 | `shapeshift_nightmare` | 15 | 55 | 41s | 40 / 30s, Level 15 | 5 s of fear in 12 blocks |
+| 1 | `shapeshift_morph` | 1 | 0 | 1s | 0 / 1s, Level 1 | Morph: a form pays its own size cost and drain |
+| 2 | `shapeshift_instinct` | 1 | 12 | 1s | 0 / 0.3s, Level 3 | Arm: one blow of 5 + 1.1/tier that throws, cuts or pulls; held, it stays for half a stamina a second. In a whole shape its own attack pays its own cost on top |
+| 3 | `shapeshift_decoy` | 3 | 14 | 3s | 16 / 10s, Level 6 | Legs: a leap of 8 blocks; held, jumps three high, a horse's run, or up walls |
+| 4 | `shapeshift_reflection` | 6 | 16 | 4s | 18 / 12s, Level 10 | Hide: shut for one blow, which goes back at .7 of a blow; held, a third off everything |
+| 5 | `shapeshift_nightmare` | 10 | 18 | 5s | 40 / 30s, Level 15 | Head: a bite that holds, horns that throw or a shriek that confuses, 5 + 1.1/tier; after a dodge, 3 s of fear in 12 blocks, once in 12 s for any one of them |
 
 ### Pyrokinesis
 
@@ -943,16 +947,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | vibe | Dimension Drop | super:offense | free | a full Super meter |
 | vibe | Between Worlds | super:defense | free | a full Super meter |
 | vibe | Safe Harbor | super:support | free | a full Super meter |
-| shapeshifting | Quick Change | skill | 13 (was 10) | 3s |
-| shapeshifting | Empty Skin | skill | 20 (was 18) | 14s |
-| shapeshifting | Shed | skill | 17 (was 14) | 8s |
-| shapeshifting | Hybrid | skill | 17 (was 16) | 13.5s (was 20s) |
-| shapeshifting | Feral Hand | skill | 24 | 10s |
-| shapeshifting | Chimera | skill | 20 (was 18) | 16s (was 20s) |
+| shapeshifting | Feral Hand | skill | 23 (was 24) | 10s |
 | shapeshifting | Apex Form | skill | 51 (was 50) | 45s |
-| shapeshifting | Borrowed Face | skill | 19 (was 18) | 15s |
-| shapeshifting | Pecking Order | skill | 23 (was 22) | 16s |
+| shapeshifting | Shed | skill | 16 (was 14) | 8s |
+| shapeshifting | Borrowed Face | skill | 20 (was 18) | 15s |
 | shapeshifting | Doppelganger | skill | 21 (was 20) | 15s |
+| shapeshifting | Lend a Paw | skill | 17 (was 16) | 10s |
+| shapeshifting | Pecking Order | skill | 23 (was 22) | 16s |
 | shapeshifting | Apex Predator | super:offense | free | a full Super meter |
 | shapeshifting | Living Fortress | super:defense | free | a full Super meter |
 | shapeshifting | Many Faces | super:support | free | a full Super meter |
@@ -1098,7 +1099,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 339 tree actives, signatures and Ultimates, and 161 fighting-style moves across all 20 powers.
+Checked 336 tree actives, signatures and Ultimates, and 168 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1253,16 +1254,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `vibe_kickback` | 3 | 20 | 2 | 0 | 0 / 12 blocks | 5.1 / 4.93 | changed | 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. The free second kick moves only; it deals nothing. Falls after either are cushioned. (`vibe/Kickback#release; vibe/VibeService#shortWave`) |
 | `vibe_wrong_door` | 3 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s. No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed. (`vibe/WrongDoor#open,send,tick`) |
 | `vibe_same_wavelength` | 4 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
-| `shapeshifting_0_1` | 2 | 13 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quick Change bypasses a form swap (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_shed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shed cleanses and drops a decoy (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_1_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hybrid borrows form traits; Instinct's attacks pay their own cost (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_chimera` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Chimera borrows traits; Instinct pays separately (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_apex_form` | 4 | 51 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Apex doubles attack attributes for its duration; base damage comes from the separately paid form/Instinct or weapon (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Face disguises the caster (`shapeshift/ShapeshiftSkills`) |
+| `shapeshifting_shed` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shed cleanses and drops a decoy (`shapeshift/ShapeshiftSkills`) |
+| `shapeshifting_apex_form` | 4 | 51 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Apex Form: all four of their parts for 12 s at 2.5 times the size; attack attributes doubled, and base damage comes from the separately paid keys or weapon (`shapeshift/ShapeshiftSkills`) |
+| `shapeshifting_2_1` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Face disguises the caster (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_doppelganger` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Doppelganger copies a body and hides the caster (`shapeshift/ShapeshiftSkills`) |
-| `shapeshifting_empty_skin` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empty Skin: for 1.5 s the next enemy blow or shot is cancelled; the attacker is confused 2 s, hunters lose you, you step out behind it (`shapeshift/EmptySkin`) |
-| `shapeshifting_feral_hand` | 3 | 24 | 1 | 1 | 0 / 0 blocks | 10.5 / 10.5 | changed | three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Each strike after the first is a free press; a boss is struck but never thrown or held. (`shapeshift/FeralHand#strike`) |
-| `shapeshifting_pecking_order` | 3 | 23 | 1 | 2.5 | 0 / 0 blocks | — | utility / conditional | 0: one creature a chicken for 5 s: no target, no blows; any hurt ends it. A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control. (`shapeshift/PeckingOrder#land`) |
+| `shapeshifting_lend_a_paw` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lend a Paw: a friend has the last part they grew for 20 s; its blows are the friend's own (`shapeshift/ShapeshiftSkills`) |
+| `shapeshifting_feral_hand` | 2 | 23 | 1 | 1 | 0 / 0 blocks | 10.5 / 10 | changed | three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Each strike after the first is a free press; a boss is struck but never thrown or held. (`shapeshift/FeralHand#strike`) |
+| `shapeshifting_pecking_order` | 4 | 23 | 1 | 2.5 | 0 / 0 blocks | — | utility / conditional | 0: one creature a chicken for 5 s: no target, no blows; any hurt ends it. A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control. (`shapeshift/PeckingOrder#land`) |
 | `hydro_0_1` | 3 | 21 | 2 | 0.75 | 0 / 0 blocks | 4.5 / 6.38 | changed | 6 to each foe within 2.2 of the one it comes up under, 0.7 s after the ring; thrown up (`hydro/HydroNodes#geyser`) |
 | `hydro_water_spout` | 3 | 24 | 2 | 0 | 2 / 8 blocks | 6 / 6.14 | changed | 8 on the landing; no damage from the rising pillar (`hydro/HydroNodes.Spout`) |
 | `hydro_change_places` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Change Places: to where the water lies, and the next blow hits what is left (`hydro/HydroNodes`) |
@@ -1372,7 +1370,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
 | `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
 | `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
-| `shapeshifting_many_hands` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
+| `shapeshifting_many_hands` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 as the first of them lands, four mauls of 2.5, 12 as the last comes down; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
 | `sonic_resonance_resonance_cascade` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 32.3 / 35.8 | changed | five notes of 3, 10 from the scream; 6 in the cone. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SonicUltimates.FinalMovement`) |
 | `superspeed_lightning_flurry` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
 | `telekinesis_implosion` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; KineticUltimates.WreckingHand`) |
@@ -1436,8 +1434,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `radiation_reactor_hearth` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cherenkov Hearth: 15 s of mending, a layer of hearts, faster stamina and cured sickness; foes close are dosed (`combat/Ultimates (Defense and Support)`) |
 | `regeneration_undying` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Unkillable: the last heart can't be taken, blows halved and banked, a heart a second; the banked burst is conditional (`combat/Ultimates (Defense and Support)`) |
 | `regeneration_lifebloom` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeblood: half health back to friends within 16 and one caught killing blow each (`combat/Ultimates (Defense and Support)`) |
-| `shapeshifting_plate_mail` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `shapeshifting_masquerade` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Faces: four copies draw every hunter; friends mend and move quicker (`combat/Ultimates (Defense and Support)`) |
+| `shapeshifting_plate_mail` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional); friends within 3 take .6 (`combat/Ultimates (Defense and Support)`) |
+| `shapeshifting_masquerade` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Faces: four animals draw every hunter; friends mend, move quicker and are lent a part for 12 s (`combat/Ultimates (Defense and Support)`) |
 | `sonic_resonance_silence_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dead Air: shots drop, foes inside hushed, weakened and slowed; 4 to those inside as it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `sonic_resonance_battle_hymn` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Anthem: chords every 2 s that mend, strengthen and harden friends (`combat/Ultimates (Defense and Support)`) |
 | `superspeed_phase_blur` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Heartbeats: three illusions fight enemies within 32 for 12 s, 2 a blow (about one a second each, three blows to break one); blows on you at half (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1606,6 +1604,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_invisibility_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`invisibility/ForceStyle`) |
 | `style_invisibility_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`invisibility/ForceStyle`) |
 | `style_invisibility_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.57 / 2.12 | changed | Sore Hand: their next blow is half as hard, then a palm at 1.8x. Earned by a blow slipped; its price is the dodge's. (`invisibility/ForceStyle`) |
+| `style_shapeshifting_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.15 / 1 | changed | a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.15 / 1 | changed | a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 2.1 / 2 | changed | a hoof 1.6+.5*tier, and 1+.3*tier on the wall it meets (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | a tail all the way round .8+.25*tier, off their feet (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shapeshift/ChangelingStyle`) |
+| `style_shapeshifting_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.5 / 2.12 | changed | Come Up Big: a bear, 2+.5*tier, thrown. Earned by a blow slipped; its price is the dodge's. (`shapeshift/ChangelingStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

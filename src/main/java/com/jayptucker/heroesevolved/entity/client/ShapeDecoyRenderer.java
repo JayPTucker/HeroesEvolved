@@ -146,7 +146,11 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
         if (body == null) return;
         sync(decoy, body);
         if (decoy.copy()) { copy(decoy, body, partial, pose, buffers, light); return; }
+        float size = decoy.getScale();
+        pose.pushPose();
+        if (Math.abs(size - 1) > 1e-3) pose.scale(size, size, size);
         Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body).render(body, decoy.getYRot(), partial, pose, buffers, light);
+        pose.popPose();
     }
 
     @Override public ResourceLocation getTextureLocation(ShapeDecoy decoy) { return NONE; }

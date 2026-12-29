@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.phasing.GeoMotion;
 import com.jayptucker.heroesevolved.pyro.PyroMotion;
-import com.jayptucker.heroesevolved.shapeshift.ShapeMotion;
 import com.jayptucker.heroesevolved.assembly.AssemblyMotion;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
@@ -289,6 +288,10 @@ public final class PowerArmPoses {
             AmpPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (ShapePoses.owns(pose)) {
+            ShapePoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             return;
         }
         if (RegenPoses.owns(pose)) {
@@ -903,81 +906,6 @@ public final class PowerArmPoses {
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case SHIFT_STUDY -> {
-                // Two fingers at the temple, tapping as the shape is learned; the other arm folded under the elbow.
-                float age = ClientArmPoseState.ageTicks(id);
-                float raise = move(age, 0, ShapeMotion.STUDIED, Ease.SMOOTH), tap = Mth.sin(age * .9F) * .04F * raise;
-                set(main, -2.45F * raise + tap, inward * .18F * raise, -inward * .62F * raise);
-                set(rightHanded ? model.leftArm : model.rightArm, -1.0F * raise, -inward * .78F * raise, inward * .05F);
-            }
-            case SHIFT_SWEEP -> {
-                // A palm raised before the face and drawn down over it, the plates following the hand.
-                float age = ClientArmPoseState.ageTicks(id);
-                float raise = move(age, 0, ShapeMotion.FACED, Ease.SMOOTH), sweep = move(age, ShapeMotion.FACED, ShapeMotion.SWEPT, Ease.SMOOTH);
-                set(main, -2.6F * raise + 2.05F * sweep, inward * .5F * raise * (1 - .4F * sweep), inward * .22F * raise);
-                set(rightHanded ? model.leftArm : model.rightArm, -.2F * raise, 0, -inward * .28F * raise);
-            }
-            case SHIFT_LUNGE -> {
-                // The arm thrown straight along the aim as it lengthens; the other drawn back for balance.
-                float age = ClientArmPoseState.ageTicks(id);
-                float throwOut = move(age, 0, ShapeMotion.LUNGED, Ease.SNAP) * (1 - move(age, ShapeMotion.LUNGE_HELD, ShapeMotion.LUNGE_BACK, Ease.SMOOTH));
-                set(main, Mth.lerp(throwOut, -.4F, aimX), aimY * throwOut, -.04F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, .45F * throwOut, 0, -inward * .2F * throwOut);
-            }
-            case SHIFT_TOUCH -> {
-                // An open palm pressed to the creature; the other hand loose at the side.
-                float reach = move(ClientArmPoseState.ageTicks(id), 0, ShapeMotion.TOUCHED, Ease.SMOOTH);
-                set(main, Mth.lerp(reach, -.6F, aimX + .1F), aimY, -.05F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, -.25F, 0, -inward * .15F);
-            }
-            case SHIFT_SHED -> {
-                // Shoulders rolled back as you step out of a shell: both arms swung back and out, then loose again.
-                float age = ClientArmPoseState.ageTicks(id);
-                float roll = move(age, 0, ShapeMotion.SHED, Ease.SNAP) * (1 - move(age, ShapeMotion.SHED_EASING, ShapeMotion.SHED_EASED, Ease.SMOOTH));
-                set(model.rightArm, .85F * roll, 0, .35F * roll);
-                set(model.leftArm, .85F * roll, 0, -.35F * roll);
-            }
-            case SHIFT_REFLECT -> {
-                // A flat palm raised between you and your attacker, like a mirror held up; the other arm drawn in.
-                float age = ClientArmPoseState.ageTicks(id);
-                float raise = move(age, 0, ShapeMotion.UP, Ease.SNAP) * (1 - move(age, ShapeMotion.HELD, ShapeMotion.LET_GO, Ease.SMOOTH));
-                set(main, Mth.lerp(raise, -.3F, aimX - .15F), aimY * raise, inward * .1F * raise);
-                set(rightHanded ? model.leftArm : model.rightArm, -.7F * raise, -inward * .5F * raise, 0);
-            }
-            case SHIFT_GUARD -> {
-                // Forearms crossed over the chest as the plates lock on, held, then let go.
-                float age = ClientArmPoseState.ageTicks(id);
-                float cross = move(age, 0, ShapeMotion.UP, Ease.SNAP) * (1 - move(age, ShapeMotion.HELD, ShapeMotion.LET_GO, Ease.SMOOTH));
-                set(model.rightArm, -1.35F * cross, -.75F * cross, 0);
-                set(model.leftArm, -1.35F * cross, .75F * cross, 0);
-            }
-            case SHIFT_SLAM -> {
-                // Both fists raised high and driven down to the ground.
-                float age = ClientArmPoseState.ageTicks(id);
-                float raise = move(age, 0, ShapeMotion.RAISED, Ease.SMOOTH), drive = move(age, ShapeMotion.RAISED, ShapeMotion.DRIVEN, Ease.SNAP);
-                float x = Mth.lerp(drive, -2.9F * raise, -.3F);
-                set(model.rightArm, x, -.2F, .15F);
-                set(model.leftArm, x, .2F, -.15F);
-            }
-            case SHIFT_NIGHTMARE -> {
-                // Arms flung wide and up as the nightmare rears, held, then dropped.
-                float age = ClientArmPoseState.ageTicks(id);
-                float fling = move(age, 0, ShapeMotion.FLUNG, Ease.SNAP) * (1 - move(age, ShapeMotion.REARED, ShapeMotion.DROPPED, Ease.SMOOTH)), shake = Mth.sin(age * 1.9F) * .04F * fling;
-                set(model.rightArm, -.6F * fling + shake, 0, 1.75F * fling);
-                set(model.leftArm, -.6F * fling - shake, 0, -1.75F * fling);
-            }
-            case SHIFT_AWAKEN -> {
-                // Fingers pressed to the temple, the other arm hugged round the ribs, while the change comes; then both
-                // thrown open low and wide as it unrolls (wide is a side swing on a low arm), and let hang.
-                float age = ClientArmPoseState.ageTicks(id);
-                float press = move(age, 0, 6, Ease.SMOOTH), open = move(age, ShapeMotion.AWAKENED, ShapeMotion.AWAKE_OPEN, Ease.SMOOTH)
-                        * (1 - .7F * move(age, ShapeMotion.AWAKE_OPEN + 4, ShapeMotion.AWAKE_SETTLED, Ease.SMOOTH));
-                float out = move(age, ShapeMotion.AWAKENED, ShapeMotion.AWAKENED + 2, Ease.SMOOTH);
-                set(main, Mth.lerp(out, -2.35F * press, -.35F), Mth.lerp(out, inward * .1F * press, 0),
-                        Mth.lerp(out, inward * .55F * press, -inward * 1.3F * open));
-                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(out, -.9F * press, -.35F),
-                        Mth.lerp(out, -inward * .65F * press, 0), Mth.lerp(out, 0, inward * 1.3F * open));
-            }
             case TWO_HANDS -> {
                 set(model.rightArm, aimX, aimY - 0.15F, 0);
                 set(model.leftArm, aimX, aimY + 0.15F, 0);

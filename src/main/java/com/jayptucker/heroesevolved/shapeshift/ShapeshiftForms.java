@@ -154,6 +154,8 @@ public final class ShapeshiftForms {
         if (e instanceof EnderMan || e instanceof AbstractPiglin || e instanceof Blaze || e instanceof Guardian
                 || e instanceof Phantom || e instanceof AbstractIllager || e instanceof Shulker || e instanceof Vex
                 || e instanceof AbstractGolem) return ODD;
+        // A horse nobody has rolled yet has more health than any real one, so it's by its size alone.
+        if (e instanceof AbstractHorse && e.getBbWidth() < 1.5F) return COMMON;
         // Anything else, from any mod, is sorted by its body.
         if (e.getMaxHealth() > 40 || e.getBbWidth() > 1.4F || e.getBbHeight() > 2.6F) return LARGE;
         if (e instanceof Enemy || e instanceof AbstractVillager || e instanceof AbstractHorse || e instanceof Bee

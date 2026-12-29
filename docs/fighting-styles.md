@@ -288,6 +288,19 @@ that isn't there can't swing.
 | **Brace** (any direction) | They don't dodge. For most of a second every blow lands at half strength, and the direction is the part they give. |
 | **Payback** (counter) | The next swing gives back 80% of everything that was braced. |
 
+## Changeling (Shapeshifting)
+
+Every strike in it is a different animal ([shapeshifting.md](shapeshifting.md)). With a part kept on their arm, the strikes are that arm's.
+
+| Move | What happens |
+| --- | --- |
+| **Paw** (lead) | A fast slap that turns their head. |
+| **Claw** (rear) | Down across them, and it gets past a shield. |
+| **Hoof** (finisher) | They're on their back. |
+| **Tail** (low) | You spin, and it takes their feet away. |
+| **Go Small** (any direction) | You're a cat, for half a second, and you go straight between their legs. |
+| **Come Up Big** (counter) | You were small, right behind them. Now you're a bear. |
+
 ## Force Palm (Invisibility)
 
 They're being hit with something they can't see ([invisibility.md](invisibility.md)). From a clear start, the first one lands half as hard

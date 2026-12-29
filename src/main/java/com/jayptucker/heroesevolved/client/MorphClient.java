@@ -179,10 +179,14 @@ public final class MorphClient {
 
     /** The body to draw for this player right now: their form, or the old one before the shell closes. Null means their own. */
     private static @Nullable ShapeshiftForm shown(Entity player, @Nullable Transition t, float partial) {
-        if (t == null) return FORMS.get(player.getId());
+        // Going under somebody, for the moment it takes: a cat.
+        if (t == null) { ShapeshiftForm on = FORMS.get(player.getId()); return on == null && small(player.getId()) ? CAT : on; }
         float p = t.progress(player.level().getGameTime(), partial);
         return p < ShapeshiftGeometry.SWAP ? t.from : t.to;
     }
+
+    private static final ShapeshiftForm CAT = ShapeshiftForm.of(net.minecraft.world.entity.EntityType.CAT);
+    private static boolean small(int entity) { var s = com.jayptucker.heroesevolved.shapeshift.SeenParts.of(entity); return s != null && s.is(com.jayptucker.heroesevolved.shapeshift.Parts.SMALL); }
 
     /** The form drawn for this player now (null for their own body), counting a change in progress. */
     public static @Nullable ShapeshiftForm shownForm(Player player, float partial) {
@@ -339,6 +343,7 @@ public final class MorphClient {
         drawingFor = player.getId();
         try {
             renderer.render(standIn, yaw, partial, pose, event.getMultiBufferSource(), event.getPackedLight());
+            if (!(standIn instanceof Double)) PartLayer.onCreature(pose, event.getMultiBufferSource(), event.getPackedLight(), player, standIn, partial);
         } finally {
             drawingFor = -1;
         }

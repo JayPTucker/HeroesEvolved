@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapeshifting rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Shapeshifting, a power in a Minecraft mod: a clearing with three trails, an animal’s print for every skill, and you in the middle, wearing somebody else’s parts">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b08;--panel:#17150f;--line:#3d3526;--ink:#f5efe4;--dim:#c0b49f;--hi:#e39a78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a0906}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#100e0a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ecdcae}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#262015;border:1px solid #594a33;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Shapeshifting's skill tree</h1>
+<p>The same compass in the power's own art: a clearing with three trails going out of it, and a print in the earth for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to change shape, and every print on the ground changes with you. <a href="shapeshifting-rework.html">Shapeshifting's effect sketches</a> · <a href="shapeshifting-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Shapeshifting's skill tree drawn as a clearing seen from above, where each skill learned is an animal’s print on one of three trails, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Change shape</button></div>
+<div id="count"></div>
+<h2>Shapeshifting's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Change shape. It goes out from the middle, and every print you've left turns into some other animal's. Press again for the next.</li>
+<li><b>What you're wearing</b> is there in the middle: one part, two from Level 10, three at 20. The rest is still you.</li>
+<li><b>Clay and horn</b> mean what they mean in a fight: changing, and done.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a print</span>
+<b>Active</b><span>a print with claws, or a heel that's dug in</span>
+<b>Signature</b><span>a very big one, with a print in it from each of the four</span>
+<b>Evolution</b><span>half a hoof ("or"): only one half ever comes down</span>
+<b>Capstone</b><span>a big one, with a ring of small ones round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'natural', name: 'Naturalist', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'mask', name: 'Mask', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'beast', name: 'Beast', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('beast', 1, 'Ambush Shift', 'Passive', 'You have this now. A part\'s fresh for 2 seconds, not 1. In the air, or behind them, it\'s fresh until it\'s used'),
+    N('beast', 3, 'Feral Hand', 'Active', 'You have this now. Claw, then horn, then jaws, out of the same hand, one for each press'),
+    N('beast', 6, 'Natural Weapons', 'Passive', 'You have this now. Hit somebody with three different parts, one after another, and the third costs nothing and knocks them flat'),
+    N('beast', 10, 'Two Left Arms', 'Evolution', 'Arm evolves: both of them change, and the second blow follows the first', 'arm'),
+    N('beast', 10, 'Long Arm', 'Evolution', 'Arm evolves: it reaches 12 blocks, and brings back whatever it hits', 'arm'),
+    N('beast', 10, 'Eight of Them', 'Evolution', 'Legs evolves: they stay on their feet whatever hits you, and each one that lands on somebody pins them', 'legs'),
+    N('beast', 10, 'Giddy-up', 'Evolution', 'Legs evolves: you can carry a friend, and you gallop for as long as they\'re on', 'legs'),
+    N('beast', 10, 'Apex Form', 'Signature', 'You have this one now, and it stays: two and a half times the size, for 12 seconds, with a slam that throws everyone within 5 blocks. What\'s new is that it\'s all four of your parts at once, on one great beast nobody\'s seen before.'),
+    N('beast', 14, 'Hedgehog', 'Evolution', 'Hide evolves: shut, and roll. You go through everybody until you hit a wall', 'hide'),
+    N('beast', 14, 'Room for Two', 'Evolution', 'Hide evolves: it shuts round the friend beside you as well', 'hide'),
+    N('beast', 14, 'Chimera', 'Passive', 'You have this now. Wear parts from different creatures at once, and each one does the others\' trick as well'),
+    N('beast', 18, 'Pack Leader', 'Capstone', 'You have this now. Whatever you\'re wearing a part of joins in. Wolves, bears, horses, spiders: anything near you, on whoever you strike'),
+    N('mask', 1, 'Blend In', 'Passive', 'You have this now. Suspicion rises a third slower, and falls twice as fast. Hunters lose you after 1 second out of sight, not 2'),
+    N('mask', 3, 'Shed', 'Active', 'You have this now. Slip out of a grab, a web or a hold. They\'ve got your empty skin, and you\'re 3 blocks back'),
+    N('mask', 6, 'Borrowed Face', 'Active', 'You have this now. Touch it, and swap looks for 8 seconds. Its own kind turn on it'),
+    N('mask', 10, 'At a Glance', 'Evolution', 'Morph evolves: no waiting. One look, from 12 blocks away, and you\'re it', 'morph'),
+    N('mask', 10, 'Mixed Company', 'Evolution', 'Morph evolves: friends beside you change as well, into the same thing, for 20 seconds', 'morph'),
+    N('mask', 10, 'Perfect Copy', 'Passive', 'You have this now. In a person\'s shape, your armour and what you\'re holding don\'t show'),
+    N('mask', 14, 'Doppelganger', 'Active', 'You have this now. A copy of your shape walks on ahead for 8 seconds, and everything that\'s hunting you goes after it'),
+    N('mask', 14, 'Social Engineering', 'Passive', 'You have this now. Take a person\'s shape, and their pets come to you at once, and mind you for 30 seconds'),
+    N('mask', 18, 'Faceless', 'Capstone', 'You have this now. With three or more of your shape\'s kind around you, Suspicion can\'t rise, and shots from further than 4 blocks miss you'),
+    N('natural', 1, 'Field Notes', 'Passive', 'The first time you learn a creature, it mends 3 hearts, and you know where the nearest one you haven\'t met is'),
+    N('natural', 3, 'Lend a Paw', 'Active', 'A friend gets one of your parts, for 20 seconds. It works for them as it works for you'),
+    N('natural', 6, 'Second Skin', 'Passive', 'You have this now. It takes half your health in one blow to knock you out of a shape, not a third'),
+    N('natural', 10, 'Acquired Taste', 'Passive', 'Wear its head, and you can eat what it eats. Grass, bones, raw fish: it all mends you'),
+    N('natural', 10, 'Pecking Order', 'Active', 'You have this now. Throw a handful of plates, 10 blocks. They come out a chicken, for 5 seconds'),
+    N('natural', 14, 'Two Heads', 'Evolution', 'Head evolves: one bites, and the other one\'s already got somebody else', 'head'),
+    N('natural', 14, 'Loud Mouth', 'Evolution', 'Head evolves: its voice works on anything. They come when they\'re called, for 4 seconds', 'head'),
+    N('natural', 14, 'Birds of a Feather', 'Passive', 'Know three things that fly, and your arms are wings whenever you want them: three flaps from anywhere, and a glide'),
+    N('natural', 18, 'Trophy Room', 'Capstone', 'Beat a boss, and you may wear one part of it. One at a time, and it never makes you the boss'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Shapeshifting</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Morph and Arm at 1, Legs at 3, Hide at 6, Head at 10. So does everybody you've met.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // clay is changing, horn is done: the colours of the power itself
+  const WHITE = [255, 255, 255], CLAY = [217, 143, 115], HORN = [231, 217, 160], SEAM = [90, 47, 42], NIGHT = [11, 11, 8], EARTH = [58, 45, 30], TRODDEN = [92, 72, 48], SHADE = [140, 120, 80];
+  const SIZE = { Passive: 12.5, Active: 13.5, Evolution: 13.5, Signature: 21, Capstone: 16 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const seed = n => Math.floor(n.lv * 7 + n.i * 13 + n.b.length * 31), mod = (a, b) => ((a % b) + b) % b;
+  // whose prints they are: a bear's, a person's, a bird's, a rabbit's
+  const WHO = ['paw', 'foot', 'bird', 'hare'], FIRST = { beast: 0, mask: 1, natural: 2 };
+  const el = (g, x, y, a, b, r = 0) => { g.moveTo(x + Math.cos(r) * a, y + Math.sin(r) * a); g.ellipse(x, y, a, b, r, 0, TAU); };
+  /** One print, about the size s, with its toes towards +x. claws: dug in. */
+  function print(g, who, s, claws = false) {
+    g.beginPath();
+    if (who === 'paw') { el(g, -0.32 * s, 0, 0.5 * s, 0.62 * s); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.5, r = 0.72 * s; el(g, Math.cos(a) * r - 0.08 * s, Math.sin(a) * r, 0.25 * s, 0.19 * s, a); } }
+    if (who === 'foot') { el(g, -0.66 * s, 0.02 * s, 0.32 * s, 0.29 * s); el(g, 0.16 * s, -0.02 * s, 0.42 * s, 0.4 * s, 0.1); g.moveTo(-0.66 * s, 0.31 * s); g.lineTo(0.2 * s, 0.36 * s); g.lineTo(0.1 * s, -0.12 * s); g.lineTo(-0.6 * s, -0.1 * s); g.closePath(); for (let i = 0; i < 5; i++) el(g, (0.78 - 0.07 * i * (i > 0 ? 1 : 0) - 0.02 * i * i) * s, (-0.32 + 0.19 * i) * s, (0.17 - 0.018 * i) * s, (0.13 - 0.012 * i) * s); }
+    if (who === 'bird') for (const [a, L] of [[0, 1.15], [0.62, 0.95], [-0.62, 0.95], [Math.PI, 0.7]]) { const c = Math.cos(a), q = Math.sin(a), w = 0.14 * s, x0 = -0.28 * s; g.moveTo(x0 - q * w, c * w); g.lineTo(x0 + c * L * s - q * w * 0.75, q * L * s + c * w * 0.75); g.lineTo(x0 + c * (L + 0.24) * s, q * (L + 0.24) * s); g.lineTo(x0 + c * L * s + q * w * 0.75, q * L * s - c * w * 0.75); g.lineTo(x0 + q * w, -c * w); g.closePath(); }
+    if (who === 'hare') { for (const q of [-1, 1]) { el(g, 0.35 * s, q * 0.4 * s, 0.6 * s, 0.24 * s, q * 0.1); el(g, -0.68 * s, q * 0.17 * s, 0.24 * s, 0.15 * s); } }
+    if (who === 'half0' || who === 'half1') { const q = who === 'half0' ? -1 : 1; g.moveTo(-0.9 * s, q * 0.12 * s); g.quadraticCurveTo(-0.85 * s, q * 0.78 * s, 0.05 * s, q * 0.7 * s); g.quadraticCurveTo(0.8 * s, q * 0.6 * s, 1.0 * s, q * 0.14 * s); g.quadraticCurveTo(0.1 * s, q * 0.2 * s, -0.9 * s, q * 0.12 * s); g.closePath(); }
+    if (claws) { if (who === 'paw') for (let i = 0; i < 4; i++) { const a = (i - 1.5) * 0.46, r = 1.02 * s, x = Math.cos(a) * r, y = Math.sin(a) * r, w = 0.075 * s; g.moveTo(x - Math.sin(a) * w, y + Math.cos(a) * w); g.lineTo(x + Math.cos(a) * 0.42 * s, y + Math.sin(a) * 0.42 * s); g.lineTo(x + Math.sin(a) * w, y - Math.cos(a) * w); g.closePath(); } else { const x = who === 'hare' ? -1.15 : who === 'bird' ? -1.35 : -1.2; g.moveTo(x * s, -0.42 * s); g.quadraticCurveTo((x - 0.42) * s, 0, x * s, 0.42 * s); g.quadraticCurveTo((x - 0.16) * s, 0, x * s, -0.42 * s); g.closePath(); } }
+  }
+  const half = n => NODES.find(m => m.fork === n.fork) === n ? 0 : 1;
+
+  // ---- change shape. It goes out from the middle, and every print turns into the next animal's
+  let shape = 0, struck = -99; const SPEED = 1.0;
+  function wave() { if (!all().length) { note = 'Learn something first: you haven\'t left a print yet.'; show(picked); return; } shape++; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const at = (x, y) => now - struck - Math.hypot(x - cx, y - cy) / (R * SPEED) - 0.06, since = n => at(n.x, n.y);
+  /** How much it's changing, and whose print it is by now. */
+  const turning = e => struck < 0 || e < 0 ? 0 : smooth(0, 0.16, e) * (1 - smooth(0.4, 1.0, e)), whoAt = (b, e) => WHO[mod(FIRST[b] + shape - (struck > 0 && e < 0.22 ? 1 : 0), 4)];
+
+  // ---- the clearing: earth in the middle, leaves round it, and the wood beyond. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const E = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25); E.addColorStop(0, css(mix(EARTH, NIGHT, 0.12))); E.addColorStop(0.7, css(mix(EARTH, NIGHT, 0.5))); E.addColorStop(1, css(NIGHT, 0)); g.fillStyle = E; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 520; i++) { const x = hash(i, 1) * W, y = hash(i, 2) * H, q = Math.hypot(x - cx, y - cy) / R, s = 1 + 3.2 * hash(i, 3); g.fillStyle = css(mix(EARTH, hash(i, 4) > 0.5 ? TRODDEN : NIGHT, 0.6), 0.5 * (1 - smooth(0.7, 1.3, q))); g.beginPath(); el(g, x, y, s, s * 0.7, hash(i, 5) * 3); g.fill(); }
+    const L = [[70, 58, 26], [44, 52, 28], [88, 54, 26], [36, 40, 22]]; for (let i = 0; i < 1500; i++) { const a = hash(i, 11) * TAU, r = R * (0.45 + 1.4 * Math.sqrt(hash(i, 12))), x = cx + Math.cos(a) * r * 1.15, y = cy + Math.sin(a) * r, near = Math.min(...BRS.map(b => { const d = (x - cx) * Math.cos(b.ang) + (y - cy) * Math.sin(b.ang); return d > 0 ? Math.abs(-(x - cx) * Math.sin(b.ang) + (y - cy) * Math.cos(b.ang)) : 999; })), k = smooth(0.4, 1.1, r / R) * smooth(R * 0.05, R * 0.14, near); if (k < 0.05) continue; const s = R * (0.012 + 0.014 * hash(i, 13)), q = hash(i, 14) * TAU; g.save(); g.translate(x, y); g.rotate(q); g.fillStyle = css(mix(L[i % 4], NIGHT, 0.25 + 0.4 * hash(i, 15)), 0.75 * k); g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * 0.8, s, 0); g.quadraticCurveTo(0, s * 0.8, -s, 0); g.fill(); g.strokeStyle = css(NIGHT, 0.4 * k); g.lineWidth = 0.7; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); g.restore(); }
+    const V = g.createRadialGradient(cx, cy, R * 0.4, cx, cy, Math.max(W, H) * 0.74); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.9)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** A trail for each branch: trodden as far out as you've been, with whoever-you-are's prints along it. */
+  function trail(b) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.14, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)), w = R * 0.034, wob = r => R * 0.007 * Math.sin(r / R * 19 + b.ang * 3); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const run = (a, z) => { ctx.beginPath(); for (let i = 0; i <= 30; i++) { const r = a + (z - a) * i / 30; ctx[i ? 'lineTo' : 'moveTo'](...on(b, r, wob(r))); } };
+    run(r0, end); ctx.strokeStyle = css(mix(EARTH, NIGHT, 0.35), 0.75); ctx.lineWidth = w * 1.5; ctx.stroke(); if (far < r0 + 4) return;
+    run(r0, far); ctx.strokeStyle = css(TRODDEN, 0.35); ctx.lineWidth = w * 1.9; ctx.stroke(); run(r0, far); ctx.strokeStyle = css(TRODDEN, 0.75); ctx.lineWidth = w * 1.15; ctx.stroke();
+    const step = R * 0.036; let k = 0; for (let r = r0 + step * 0.4; r < far - step * 0.3; r += step, k++) { const q = k % 2 ? 1 : -1, [x, y] = on(b, r, wob(r) + q * w * 0.33), e = at(x, y), T = turning(e); ctx.save(); ctx.translate(x, y); ctx.rotate(b.ang); print(ctx, whoAt(b.id, e), R * 0.0135 * (1 + 0.5 * T)); ctx.fillStyle = css(T > 0.02 ? mix(SEAM, CLAY, T) : SEAM, 0.55 + 0.45 * T); ctx.fill(); ctx.restore(); }
+  }
+  /** The middle: you from above, and what you're wearing. One part, two from Level 10, three at 20. */
+  function middle(t) {
+    const r = R * 0.118, e = now - struck, T = turning(e), k = mod(shape - (struck > 0 && e < 0.22 ? 1 : 0), 3), n = lv >= 20 ? 3 : lv >= 10 ? 2 : 1, C = c => mix(c, CLAY, T * 0.8);
+    const G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.9); G.addColorStop(0, css(mix(TRODDEN, HORN, 0.35), 0.95)); G.addColorStop(0.55, css(TRODDEN, 0.8)); G.addColorStop(1, css(TRODDEN, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 1.9, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduce ? 0 : 0.05 * Math.sin(t * 0.7)); const box = (x, y, w, h, c, a = 0) => { ctx.save(); ctx.translate(x * r, y * r); ctx.rotate(a); ctx.fillStyle = css(NIGHT, 0.5); ctx.beginPath(); ctx.roundRect(-w * r / 2 - 1.2, -h * r / 2 - 1.2, w * r + 2.4, h * r + 2.4, r * 0.05); ctx.fill(); ctx.fillStyle = css(c); ctx.beginPath(); ctx.roundRect(-w * r / 2, -h * r / 2, w * r, h * r, r * 0.04); ctx.fill(); ctx.restore(); };
+    const poly = (c, ...P) => { ctx.fillStyle = css(c); ctx.beginPath(); P.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x * r, y * r)); ctx.closePath(); ctx.fill(); };
+    for (const q of [-1, 1]) box(q * 0.17, 0.24, 0.2, 0.36, [24, 26, 34]); box(-0.46, -0.22, 0.18, 0.6, [170, 122, 94], -0.15);
+    // the arm
+    if (k === 0) { box(0.52, -0.3, 0.32, 0.62, C([206, 200, 190]), 0.12); box(0.56, -0.68, 0.46, 0.36, C([188, 182, 172]), 0.12); box(0.45, -0.24, 0.07, 0.2, C([92, 128, 62]), 0.12); }
+    if (k === 1) { box(0.5, -0.28, 0.28, 0.62, C([102, 66, 42]), 0.12); box(0.53, -0.62, 0.38, 0.28, C([116, 76, 50]), 0.12); for (let i = 0; i < 4; i++) { const x = 0.4 + i * 0.095; poly(C(HORN), [x - 0.03, -0.74], [x + 0.03, -0.74], [x + 0.03, -0.98]); } }
+    if (k === 2) { let x = 0.46, y = -0.05, a = -1.45; for (let i = 0; i < 12; i++) { a += 0.055 * i * 0.55 + (reduce ? 0 : 0.03 * Math.sin(t * 2 + i * 0.6)); x += Math.cos(a) * 0.115; y += Math.sin(a) * 0.115; box(x, y, 0.15, 0.25 - 0.016 * i, C(i % 2 ? [74, 98, 122] : [88, 114, 140]), a); } }
+    box(0, 0, 0.82, 0.32, [30, 34, 48]);
+    if (n >= 3) { if (k === 0) { ctx.fillStyle = css(C([150, 128, 84])); ctx.beginPath(); el(ctx, 0, 0.12 * r, 0.44 * r, 0.42 * r); ctx.fill(); ctx.fillStyle = css(C([74, 116, 66])); ctx.beginPath(); el(ctx, 0, 0.12 * r, 0.37 * r, 0.35 * r); ctx.fill(); ctx.strokeStyle = css(NIGHT, 0.45); ctx.lineWidth = r * 0.025; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.moveTo(Math.cos(a) * 0.15 * r, (0.12 + Math.sin(a) * 0.14) * r); ctx.lineTo(Math.cos(a) * 0.36 * r, (0.12 + Math.sin(a) * 0.34) * r); } ctx.stroke(); }
+      if (k === 1) for (let i = 0; i < 18; i++) { const x = -0.4 + 0.8 * hash(i, 3), y = -0.12 + 0.34 * hash(i, 4), a = Math.atan2(y - 0.02, x); poly(C(i % 2 ? HORN : [214, 160, 62]), [x - 0.035 * Math.sin(a), y + 0.035 * Math.cos(a)], [x + 0.035 * Math.sin(a), y - 0.035 * Math.cos(a)], [x + 0.24 * Math.cos(a), y + 0.24 * Math.sin(a)]); }
+      if (k === 2) { ctx.fillStyle = css(C([120, 214, 110]), 0.5); ctx.beginPath(); ctx.roundRect(-0.5 * r, -0.28 * r, r, 0.74 * r, r * 0.12); ctx.fill(); ctx.strokeStyle = css([190, 250, 180], 0.7); ctx.lineWidth = r * 0.03; ctx.stroke(); } }
+    // the head
+    if (n < 2) box(0, -0.02, 0.38, 0.38, [74, 48, 34]); else if (k === 0) { box(0, -0.06, 0.32, 0.42, C([222, 216, 204])); box(0, -0.32, 0.2, 0.16, C([232, 226, 214])); for (const q of [-1, 1]) { let x = q * 0.1, y = -0.02, a = Math.PI / 2 - q * 0.35; for (let i = 0; i < 6; i++) { x += Math.cos(a) * 0.085; y += Math.sin(a) * 0.085; a -= q * 0.16; box(x, y, 0.11, 0.105 - 0.012 * i, C(mix(HORN, SHADE, 0.12 * (i % 2))), a); } } }
+    else if (k === 1) { box(0, -0.02, 0.38, 0.38, [74, 48, 34]); for (const q of [-1, 1]) { box(q * 0.22, 0.02, 0.2, 0.34, C([92, 72, 60]), q * 0.5); box(q * 0.22, 0.03, 0.09, 0.22, C([206, 140, 136]), q * 0.5); } }
+    else { box(0, -0.06, 0.36, 0.4, C([176, 172, 166])); box(0, -0.36, 0.2, 0.28, C([192, 188, 182])); box(0, -0.49, 0.08, 0.05, NIGHT); for (const q of [-1, 1]) box(q * 0.14, 0.08, 0.1, 0.1, C([120, 116, 112])); }
+    if (T > 0.01) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + 0.3, q = 0.55 + 1.1 * k01(e) + 0.15 * hash(i, 2); box(Math.cos(a) * q, Math.sin(a) * q, 0.13 * T, 0.1 * T, i % 3 ? CLAY : HORN, a + e * 2); }
+    ctx.restore();
+  }
+  const k01 = x => Math.max(0, Math.min(1, x));
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    const e = now - struck; if (e < 1.5) for (let i = 0; i < 2; i++) { const r = R * 0.1 + (e - i * 0.07) * R * SPEED; if (r < R * 0.12) continue; ctx.strokeStyle = css(i ? HORN : CLAY, 0.75 * (1 - e / 1.5) * (1 - i * 0.4)); ctx.lineWidth = 4 - 2 * i; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); }
+    middle(t);
+  }
+  /** What ties a node to its trail: a few steps off to one side. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), A = on(b, n.r, 0), d = Math.hypot(n.x - A[0], n.y - A[1]); ctx.lineCap = 'round'; for (const [k, w, c, a] of [[1, 7, mix(EARTH, NIGHT, 0.35), 0.75], [L, 7, TRODDEN, 0.75]]) if (k > 0.01) { ctx.strokeStyle = css(c, a); ctx.lineWidth = w * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(A[0] + (n.x - A[0]) * k, A[1] + (n.y - A[1]) * k); ctx.stroke(); } if (L < 0.5 || d < 6) return; const g = Math.atan2(n.y - A[1], n.x - A[0]); for (let i = 1, m = Math.floor(d / (R * 0.03)); i < m; i++) { const u = i / m, x = A[0] + (n.x - A[0]) * u, y = A[1] + (n.y - A[1]) * u; ctx.save(); ctx.translate(x, y); ctx.rotate(g); print(ctx, whoAt(n.b, at(x, y)), R * 0.011); ctx.fillStyle = css(SEAM, 0.7); ctx.fill(); ctx.restore(); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), e = since(n), x = n.x, y = n.y, ang = BR[n.b].ang, evo = n.kind === 'Evolution', side = evo ? half(n) : 0, who = evo ? 'half' + side : n.kind === 'Signature' ? 'paw' : whoAt(n.b, e), claw = n.kind === 'Active' || n.kind === 'Signature';
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(CLAY, 0.45)); g.addColorStop(1, css(CLAY, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    const place = (fn, q = 1) => { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (evo) ctx.translate(0, (side ? -0.42 : 0.42) * s * q); fn(); ctx.restore(); };
+    ctx.fillStyle = css(mix(EARTH, NIGHT, 0.55), 0.92); ctx.beginPath(); ctx.arc(x, y, s * 1.5, 0, TAU); ctx.fill();
+    if (L < 0.99) place(() => { print(ctx, evo ? who : n.kind === 'Signature' ? 'paw' : WHO[mod(FIRST[n.b] + shape, 4)], s * 0.86, claw); ctx.fillStyle = css(mix(EARTH, NIGHT, far ? 0.72 : 0.6)); ctx.fill(); ctx.strokeStyle = css(mix(TRODDEN, HORN, far ? 0 : 0.3), far ? 0.6 : 0.9); ctx.lineWidth = 1.2 * z; ctx.stroke(); });
+    if (L > 0.01) {
+      // it's learned the way you'd wear it: clay first, then horn
+      const T = Math.max(turning(e), 1 - smooth(0.3, 1, L)), C = mix(HORN, CLAY, T), q = s * (0.6 + 0.4 * L) * (1 + 0.22 * turning(e));
+      const G = ctx.createRadialGradient(x, y, 0, x, y, q * 2.7); G.addColorStop(0, css(C, 0.28 + 0.35 * T)); G.addColorStop(1, css(C, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(x, y, q * 2.7, 0, TAU); ctx.fill();
+      if (n.kind === 'Signature') { ctx.fillStyle = css(mix(SEAM, NIGHT, 0.35)); ctx.beginPath(); ctx.arc(x, y, q * 1.35, 0, TAU); ctx.fill(); ctx.strokeStyle = css(C, 0.9); ctx.lineWidth = 2 * z; ctx.stroke(); }
+      place(() => { print(ctx, who, q, claw); ctx.save(); ctx.translate(1.2 * z, 1.6 * z); ctx.fillStyle = css(NIGHT, 0.7); ctx.fill(); ctx.restore(); ctx.lineWidth = 3.2 * z; ctx.strokeStyle = css(SEAM); ctx.stroke(); const F = ctx.createLinearGradient(-q, -q, q, q); F.addColorStop(0, css(mix(C, WHITE, 0.4))); F.addColorStop(1, css(mix(C, SHADE, 0.35 * (1 - T)))); ctx.fillStyle = F; ctx.fill(); });
+      if (n.kind === 'Signature') for (let i = 0; i < 4; i++) { const a = ang + (i + 0.5) / 4 * TAU; ctx.save(); ctx.translate(x + Math.cos(a) * q * 1.62, y + Math.sin(a) * q * 1.62); ctx.fillStyle = css(mix(SEAM, NIGHT, 0.3)); ctx.beginPath(); ctx.arc(0, 0, q * 0.44, 0, TAU); ctx.fill(); ctx.strokeStyle = css(C, 0.8); ctx.lineWidth = 1.2 * z; ctx.stroke(); ctx.rotate(ang); print(ctx, WHO[mod(i + shape, 4)], q * 0.26); ctx.fillStyle = css(C); ctx.fill(); ctx.restore(); }
+      if (n.kind === 'Capstone') for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + (reduce ? 0 : t * 0.12), d = q * 1.78; ctx.save(); ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); ctx.rotate(a + Math.PI / 2); print(ctx, whoAt(n.b, e), q * 0.24); ctx.fillStyle = css(C, 0.95); ctx.fill(); ctx.restore(); }
+      // the bits that go round it while it changes
+      if (T > 0.02) for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + seed(n) + 2 * k01(e), d = q * (1.2 + 0.5 * (1 - T)), k = q * 0.2 * T; ctx.save(); ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); ctx.rotate(a); ctx.fillStyle = css(i % 3 ? CLAY : HORN, T); ctx.fillRect(-k, -k * 1.3, k * 2, k * 2.6); ctx.restore(); }
+    }
+    // you could have this one now: a ring goes round it, and something's sniffing at it
+    if (open) { const u = reduce ? 0.4 : (t * 0.5 + n.x * 0.01) % 1; ctx.strokeStyle = css(CLAY, 0.95); ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.arc(x, y, s * 1.6, 0, TAU); ctx.stroke(); ctx.strokeStyle = css(HORN, 0.85 * (1 - u)); ctx.lineWidth = 1.4 * z; ctx.beginPath(); ctx.arc(x, y, s * (1.6 + 0.8 * u), 0, TAU); ctx.stroke(); }
+  }
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(11,10,7,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(11,10,7,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Eight of Them': 'up', 'Room for Two': 'up', Hedgehog: 'down', Chimera: 'up', 'Loud Mouth': 'up', 'Trophy Room': 'down', 'Acquired Taste': 'up', 'Pecking Order': 'down', 'Two Heads': 'up', 'Birds of a Feather': 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#f6efdc' : !why(n) ? '#f0b08c' : lv < n.lv ? 'rgba(180,166,142,0.95)' : 'rgba(216,204,180,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(180,166,142,0.95)' : '#ffffff'), dim: 'rgba(216,204,180,0.98)', steps: 'rgba(216,204,180,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Ambush Shift', 'Blend In', 'Field Notes', 'Feral Hand', 'Shed', 'Lend a Paw', 'Natural Weapons', 'Two Left Arms', 'At a Glance', 'Apex Form']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -439,6 +439,10 @@ public final class AdminEvents {
                         + " / cancel: every waiting fire put out, whole server",
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.status(server), com.jayptucker.heroesevolved.pyro.PyroAdmin.active(), player,
                 com.jayptucker.heroesevolved.pyro.PyroAdmin.STARTS));
+        out.add(entry("parts", "Parts (Shapeshifting)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody gets their own arms and legs back, whole server",
+                com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.status(server), com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.active(server), player,
+                com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.STARTS));
         out.add(entry("growths", "Growths (Regeneration)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everything grown on everybody is shed, whole server",
                 com.jayptucker.heroesevolved.regeneration.RegenAdmin.status(server), com.jayptucker.heroesevolved.regeneration.RegenAdmin.active(server), player,
@@ -774,6 +778,7 @@ public final class AdminEvents {
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.start(target, variant);
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.start(target, variant);
             case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.start(target, variant);
+            case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.start(target, variant);
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.start(target, variant);
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
@@ -1058,6 +1063,7 @@ public final class AdminEvents {
             case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.reset();
             case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.reset();
             case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.reset(server);
+            case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.reset(server);
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.reset();
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();

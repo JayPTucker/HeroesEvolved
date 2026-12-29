@@ -17,17 +17,13 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.ShapeInstinct
 import static net.minecraft.util.Mth.*;
 
 /**
- * Shapeshifting's actives of December 2026, in the power's one language of plates flipping slate to brass:
+ * Two of Shapeshifting's tricks, in plates turning over from the body's clay to horn:
  * <ul>
- *   <li>Empty Skin: the hull standing loose off the body, rippling, while it waits for a blow; when one lands, the empty
- *       skin is struck (a flash, a ring, chips thrown off it) and caves in where you stood, a sheen runs to where you
- *       stepped out, and your plates snap shut there;</li>
- *   <li>Feral Hand: a sleeve of plates out of the hand to a beast's part, three brass talons raking, a curved horn
- *       driven in, or a jaw of brass teeth closing; every strike answers with a flash, a ring on the struck face and
- *       chips;</li>
+ *   <li>the empty skin: struck where you stood (a ring, and bits thrown off it) and caving in, while your plates shut where
+ *       you've stepped out;</li>
  *   <li>Pecking Order: a thin ring tightens on the creature (the plan) while a handful of plates fly from the hand along
- *       arcs with hot tails, landing on it as the server changes it (the change itself is the morph shell
- *       {@code MorphClient} draws), or bouncing off a player or a boss.</li>
+ *       arcs, landing on it as the server changes it (the change itself is the morph shell {@code MorphClient} draws), or
+ *       bouncing off a player or a boss.</li>
  * </ul>
  * Each leaves the hand you can see: in first person, the one at the bottom corner of the view.
  */
@@ -72,42 +68,6 @@ final class ShapeSkillArt {
     // ------------------------------------------------------------------
 
     /**
-     * The skin hanging loose: the hull stands a hand's width off the body, its plates drooping and lifting in a slow
-     * wave that runs up and round it, a brass edge showing where they lift. In your own first-person view, a cuff of
-     * the same plates hangs loose round the hand you see.
-     */
-    static void skin(Canvas c, Active a, float t, Entity body) {
-        float alpha = fade(t, ShapeshiftGeometry.SKIN_TICKS, 3, 6);
-        // A blow found the skin: the slip draws from here on.
-        if (alpha <= .01F || SetPieceClient.superseded(a, Piece.SHIFT_SKIN_SLIP, c.level.getGameTime())) return;
-        if (insideOf(body)) {
-            if (!(body instanceof Player self)) return;
-            Vec3 look = self.getViewVector(c.partial);
-            around(viewHand(c, self), look.scale(-1), .1F, 7, t * .08F, .14F, a.seed(), s -> {
-                float wave = .5F + .5F * sin(t * .5F + s.col() * .9F);
-                if (c.solid()) scale(c, s, s.hinge(), .35F + .9F * wave, 0, alpha, face(s), 1);
-                else if (c.glow() && wave > .7F) c.glow(s.hinge(), .04F, BRASS, .35F * alpha);
-            });
-            return;
-        }
-        Vec3 feet = body.getPosition(c.partial);
-        float w = body.getBbWidth(), h = body.getBbHeight(), yaw = yawOf(body, c.partial);
-        float loose = easeOut(t / 5);
-        hull(feet, yaw, w + .16F * loose, h + .05F, a.seed(), s -> {
-            float wave = .5F + .5F * sin(t * .45F - s.fy() * 7 + s.col() * .55F);
-            Vec3 hinge = s.hinge().add(s.out().scale((.04 + .05 * wave) * loose)).add(0, -.03 * loose, 0);
-            if (c.solid()) scale(c, s, hinge, s.lean() + (.15F + .55F * wave) * loose, 0, alpha, face(s), 1);
-            else if (c.glow() && detail() && wave > .8F && (s.col() & 1) == 0)
-                c.glow(hinge.add(s.out().scale(.05)), .06F, BRASS, .35F * alpha);
-        });
-        // The seam where the skin parts from the body: a faint sheen ring at the waist, breathing with the wave.
-        if (c.glow()) {
-            float breathe = .5F + .5F * sin(t * .3F);
-            c.ring(feet.add(0, h * .5, 0), UP, w * .62F + .14F, .02F, 0, TWO_PI, SHEEN, .35F * alpha * breathe);
-        }
-    }
-
-    /**
      * A blow lands in the empty skin: it is struck (flash, ring, chips), sags and caves in on itself where you stood,
      * plates tipping out and dropping as it empties; a sheen runs to where you stepped out, and there your own plates
      * snap shut from the feet up.
@@ -147,131 +107,6 @@ final class ShapeSkillArt {
             if (c.solid()) scale(c, s, s.hinge(), s.lean() + 1.6F * (1 - late), 0, gone, face(s), 1);
         });
         seamRing(c, feet.add(0, bh * easeOut(t / 6), 0), UP, bw * .62F + .1F, gone);
-    }
-
-    // ------------------------------------------------------------------
-    // Feral Hand
-    // ------------------------------------------------------------------
-
-    /**
-     * One strike: a sleeve of plates shoots out of the hand in {@link ShapeshiftGeometry#FERAL_REACHED} ticks and ends
-     * in the beast's part (scale 1 talons, 2 a horn, 3 a jaw), which strikes, holds a beat and draws back in.
-     */
-    static void feral(Canvas c, Active a, float t, Entity body) {
-        int kind = Math.round(a.scale()) - 1;
-        boolean first = body != null && insideOf(body);
-        Vec3 from = body instanceof Player p ? hand(c, p) : a.origin();
-        Vec3 to = a.target();
-        Vec3 dir = to.subtract(from);
-        double full = dir.length();
-        if (full < .2) return;
-        dir = dir.normalize();
-        float reached = ShapeshiftGeometry.FERAL_REACHED;
-        float reach = easeOut(t / reached) * (1 - smooth(8, 14, t));
-        double length = full * reach;
-        float thin = first ? .6F : 1;
-        Vec3 camera = c.camera();
-        double clear = first ? .3 : .6;
-        // The next strike's arm takes this one's place; this one's mark on the foe still finishes.
-        boolean replaced = SetPieceClient.superseded(a, Piece.SHIFT_FERAL, c.level.getGameTime());
-        if (length > .05 && !replaced) {
-            int rings = Math.max(2, (int) (length / .14));
-            for (int i = 0; i <= rings; i++) {
-                float u = i / (float) rings;
-                Vec3 centre = from.add(dir.scale(length * u));
-                if (centre.distanceTo(camera) < clear) continue;
-                float flared = 1 - smooth(0, .45F, (float) ((1 - u) * length));
-                around(centre, dir.scale(-1), lerp(u, .15F, .11F) * thin, 6, i * .52F, .2F * thin, a.seed() + i, s -> {
-                    if (c.solid()) scale(c, s, s.hinge(), .3F + 1.3F * flared, 0, 1, face(s), 1);
-                    else if (c.glow() && flared > .5F && detail()) c.glow(s.hinge(), .05F, BRASS, .3F * flared);
-                });
-            }
-            Vec3 tip = from.add(dir.scale(length));
-            if (tip.distanceTo(camera) >= clear) switch (kind) {
-                case FeralHand.CLAW -> talons(c, tip, dir, t, thin);
-                case FeralHand.HORN -> horn(c, tip, dir, t, thin);
-                default -> jaw(c, tip, dir, t, thin);
-            }
-        }
-        // The answer where it lands, and the beast's own mark on the struck face.
-        float age = t - reached;
-        if (age < 0) return;
-        answer(c, to, dir.scale(-1), age, kind == FeralHand.HORN ? 1.3F : 1, a.seed() + 31);
-        if (kind == FeralHand.CLAW) rake(c, to, dir, age);
-        if (kind == FeralHand.JAW) bite(c, to, dir, age, a.seed());
-    }
-
-    /** Three brass talons, splayed as the arm reaches and swept across as they rake. */
-    private static void talons(Canvas c, Vec3 tip, Vec3 dir, float t, float thin) {
-        if (!c.solid()) return;
-        Vec3[] b = basis(dir);
-        float sweep = smooth(1, 4, t);
-        for (int k = -1; k <= 1; k++) {
-            Vec3 side = b[0].scale(k * .1 * thin);
-            Vec3 bend = b[1].scale(lerp(sweep, .2F, -.25F) * thin);
-            c.shard(tip.add(side), tip.add(dir.scale(.38 * thin)).add(side.scale(1.6)).add(bend), .035F * thin, 4, k, BRASS, 1);
-        }
-    }
-
-    /** A curved horn of brass shards, thick at the root and bending up to a point. */
-    private static void horn(Canvas c, Vec3 tip, Vec3 dir, float t, float thin) {
-        if (!c.solid()) return;
-        Vec3 up = basis(dir)[1];
-        int n = 5;
-        Vec3 prev = tip;
-        for (int i = 1; i <= n; i++) {
-            float u = i / (float) n;
-            Vec3 next = tip.add(dir.scale(.55 * u * thin)).add(up.scale(.22 * u * u * thin));
-            c.shard(prev, next, lerp(u, .1F, .03F) * thin, 5, i * .3F, i == n ? HIGHLIGHT : BRASS, 1);
-            prev = next;
-        }
-    }
-
-    /** Two rows of brass teeth above and below the tip, closing as the jaw bites. */
-    private static void jaw(Canvas c, Vec3 tip, Vec3 dir, float t, float thin) {
-        if (!c.solid()) return;
-        Vec3[] b = basis(dir);
-        float gap = lerp(smooth(1, 3, t), .26F, .04F) * thin;
-        for (int row = -1; row <= 1; row += 2) {
-            Vec3 lip = tip.add(b[1].scale(row * gap));
-            for (int k = -2; k <= 1; k++) {
-                Vec3 root = lip.add(b[0].scale((k + .5) * .08 * thin)).add(dir.scale(.12 * thin));
-                c.shard(root, root.add(b[1].scale(-row * .12 * thin)).add(dir.scale(.04 * thin)), .025F * thin, 4, k, BRASS, 1);
-            }
-            c.shard(lip, lip.add(dir.scale(.3 * thin)), .05F * thin, 5, row, SLATE, 1);
-        }
-    }
-
-    /** Three claw marks raked across the struck face, drawn in a stroke and fading. */
-    private static void rake(Canvas c, Vec3 at, Vec3 dir, float age) {
-        if (!c.glow()) return;
-        Vec3 side = dir.cross(UP);
-        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
-        Vec3 up = side.cross(dir).normalize();
-        float head = easeOut(age / 3), tail = smooth(2, 8, age), alpha = 1 - smooth(6, 12, age);
-        for (int k = -1; k <= 1; k++) {
-            int n = 8;
-            Vec3[] points = new Vec3[n];
-            float[] al = new float[n];
-            for (int i = 0; i < n; i++) {
-                float u = lerp(i / (n - 1F), tail, head);
-                points[i] = at.add(side.scale(-.5 + u)).add(up.scale(.4 - .8 * u + k * .17)).add(dir.scale(-.12));
-                al[i] = alpha * sin(PI * i / (n - 1F));
-            }
-            layer(c, points, .09F, SLATE, al, .3F);
-            layer(c, points, .03F, BRASS, al, .9F);
-            layer(c, points, .01F, HIGHLIGHT, al, 1);
-        }
-    }
-
-    /** The jaw's hold: a band of plates clamped round the bitten point, for as long as it holds. */
-    private static void bite(Canvas c, Vec3 at, Vec3 dir, float age, int seed) {
-        float hold = 1 - smooth(ShapeshiftGeometry.FERAL_HOLD * .5F, 14, age);
-        if (hold <= .01F) return;
-        float clamp = snap(age / 3);
-        around(at, dir.scale(-1), .32F - .1F * clamp, 8, 0, .16F, seed + 3, s -> {
-            if (c.solid()) scale(c, s, s.hinge(), HALF_PI - .3F * clamp, 0, hold, face(s), 1);
-        });
     }
 
     // ------------------------------------------------------------------

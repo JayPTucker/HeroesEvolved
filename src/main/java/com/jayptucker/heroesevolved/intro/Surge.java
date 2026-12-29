@@ -40,13 +40,13 @@ public final class Surge {
             "heavyweight",
             "shade",
             "overgrowth",
+            "shapeshifting",
             "mirage");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
             "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),
             "telepathy", List.of(AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY),
-            "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY),
-            "shapeshifting", List.of(AbilitySlot.TERTIARY, AbilitySlot.QUATERNARY));
+            "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY));
 
     private static final int STYLE_TICKS = 80, KIT_STEP = 14, SWITCH_EVERY = 3;
     private static final double SEEK = 24;

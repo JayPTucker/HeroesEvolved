@@ -196,11 +196,13 @@ act("amp_jumpstart", "power_amplification", 3, "quick", "doors, levers, furnaces
 act("amp_thousand_times", "power_amplification", 5, "ultimate", "every ally within 10 blocks overcharged, no backlash",
     util=45, ult=True)
 # --- Shapeshifting
-act("shapeshift_morph", "shapeshifting", 1, "basic", "a form pays its own size cost and drain", fixed=0, cd=1)
-act("shapeshift_instinct", "shapeshifting", 2, "basic", "each form's move pays its own cost", fixed=0, cd=.3)
-act("shapeshift_decoy", "shapeshifting", 3, "skill", "a shell that draws the hunt for 6 s", util=16)
-act("shapeshift_reflection", "shapeshifting", 4, "skill", "become your attacker; its kind forget you", util=18, ctrl=1)
-act("shapeshift_nightmare", "shapeshifting", 5, "ultimate", "5 s of fear in 12 blocks", ctrl=5, n=4, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/shapeshifting.md): one part of them, or all of them. A blow with a part is
+# 5 + 1.1/tier, half as much again for the first second after it's grown.
+act("shapeshift_morph", "shapeshifting", 1, "basic", "Morph: a form pays its own size cost and drain", fixed=0, cd=1)
+act("shapeshift_instinct", "shapeshifting", 1, "quick", "Arm: one blow of 5 + 1.1/tier that throws, cuts or pulls; held, it stays for half a stamina a second. In a whole shape its own attack pays its own cost on top", dmg=6.1, cd=1)
+act("shapeshift_decoy", "shapeshifting", 2, "quick", "Legs: a leap of 8 blocks; held, jumps three high, a horse's run, or up walls", util=14, cd=3)
+act("shapeshift_reflection", "shapeshifting", 3, "skill", "Hide: shut for one blow, which goes back at .7 of a blow; held, a third off everything", util=16, cd=4)
+act("shapeshift_nightmare", "shapeshifting", 4, "skill", "Head: a bite that holds, horns that throw or a shriek that confuses, 5 + 1.1/tier; after a dodge, 3 s of fear in 12 blocks, once in 12 s for any one of them", fixed=18, cd=5)
 # --- Pyrokinesis
 # Made again on the new powers' kit in December 2026 (docs/pyrokinesis.md): fire is lit, starved (it goes dark, and stops
 # burning) and opened. A burst is 5 + .6 for each second that was put out (half as much again once it is blue) and 60% of it to
@@ -371,7 +373,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -660,13 +662,10 @@ reviewed("vibe_wrong_door", "vibe/WrongDoor#open,send,tick", "0: holds a foe up 
          note="No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed.")
 reviewed("vibe_same_wavelength", "vibe/SameWavelength#pluck,land", "pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other", 0, 6,
          n=2, util=6, note="The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve.")
-utility_reviews("shapeshift/ShapeshiftSkills", [("shapeshifting_0_1", "Quick Change bypasses a form swap"), ("shapeshifting_shed", "Shed cleanses and drops a decoy"),
-    ("shapeshifting_1_1", "Hybrid borrows form traits; Instinct's attacks pay their own cost"), ("shapeshifting_chimera", "Chimera borrows traits; Instinct pays separately"),
-    ("shapeshifting_apex_form", "Apex doubles attack attributes for its duration; base damage comes from the separately paid form/Instinct or weapon"),
-    ("shapeshifting_2_1", "Borrowed Face disguises the caster"), ("shapeshifting_doppelganger", "Doppelganger copies a body and hides the caster")])
-# December 2026: the three actives that took the places of Hollow Crowd, Apex and Long Con (now Rank III rewards).
-utility_reviews("shapeshift/EmptySkin", [("shapeshifting_empty_skin",
-    "Empty Skin: for 1.5 s the next enemy blow or shot is cancelled; the attacker is confused 2 s, hunters lose you, you step out behind it")])
+utility_reviews("shapeshift/ShapeshiftSkills", [("shapeshifting_shed", "Shed cleanses and drops a decoy"),
+    ("shapeshifting_apex_form", "Apex Form: all four of their parts for 12 s at 2.5 times the size; attack attributes doubled, and base damage comes from the separately paid keys or weapon"),
+    ("shapeshifting_2_1", "Borrowed Face disguises the caster"), ("shapeshifting_doppelganger", "Doppelganger copies a body and hides the caster"),
+    ("shapeshifting_lend_a_paw", "Lend a Paw: a friend has the last part they grew for 20 s; its blows are the friend's own")])
 reviewed("shapeshifting_feral_hand", "shapeshift/FeralHand#strike", "three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s",
          0, 3 * (2 + .5 * 3), ctrl=1, note="Each strike after the first is a free press; a boss is struck but never thrown or held.")
 reviewed("shapeshifting_pecking_order", "shapeshift/PeckingOrder#land", "0: one creature a chicken for 5 s: no target, no blows; any hurt ends it",
@@ -825,7 +824,7 @@ for action, held, splash, ctrl, formula in [
     ("pyrokinesis_sunfall", 23, 6, 5.5, "2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, dark at the fifth and opened at the sixth; 6 within 5 (PyroUltimates.RisingSun)"),
     ("radiation_ground_zero", 21, 8, 5.5, "five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8 (RadiationUltimates.PointOfNoReturn)"),
     ("regeneration_vital_burst", 23, 4, 5, "six blows of 1.5, made of whatever that foe hurts people with, 14 over the knee; 4 within 4; costs them 4 health, healed back as they land blows (RegenUltimates.CantStopMe)"),
-    ("shapeshifting_many_hands", 24, 5, 5, "2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5 (ShapeUltimates.ApexPredator)"),
+    ("shapeshifting_many_hands", 24, 5, 5, "2 as the first of them lands, four mauls of 2.5, 12 as the last comes down; 5 within 5 (ShapeUltimates.ApexPredator)"),
     ("sonic_resonance_resonance_cascade", 25, 6, 5.5, "five notes of 3, 10 from the scream; 6 in the cone (SonicUltimates.FinalMovement)"),
     ("superspeed_lightning_flurry", 25, 6, 6.5, "3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5 (SpeedUltimates.AroundTheWorld)"),
     ("telekinesis_implosion", 22, 6, 5.5, "four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts (KineticUltimates.WreckingHand)"),
@@ -904,8 +903,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("radiation_reactor_hearth", "Cherenkov Hearth: 15 s of mending, a layer of hearts, faster stamina and cured sickness; foes close are dosed"),
     ("regeneration_undying", "Unkillable: the last heart can't be taken, blows halved and banked, a heart a second; the banked burst is conditional"),
     ("regeneration_lifebloom", "Lifeblood: half health back to friends within 16 and one caught killing blow each"),
-    ("shapeshifting_plate_mail", "Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional)"),
-    ("shapeshifting_masquerade", "Many Faces: four copies draw every hunter; friends mend and move quicker"),
+    ("shapeshifting_plate_mail", "Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional); friends within 3 take .6"),
+    ("shapeshifting_masquerade", "Many Faces: four animals draw every hunter; friends mend, move quicker and are lent a part for 12 s"),
     ("sonic_resonance_silence_dome", "Dead Air: shots drop, foes inside hushed, weakened and slowed; 4 to those inside as it breaks (conditional)"),
     ("sonic_resonance_battle_hymn", "Anthem: chords every 2 s that mend, strengthen and harden friends"),
     ("superspeed_phase_blur", "Between Heartbeats: three illusions fight enemies within 32 for 12 s, 2 a blow (about one a second each, three blows to break one); blows on you at half (conditional)"),
@@ -925,7 +924,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 # A dodge's price covers motion/evasion plus its conditional counter; a free loaded strike belongs to that dodge.
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "cryokinesis":"cryo/CryoStyle",
-               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
+               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
@@ -1071,6 +1070,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Invisibility's, new with its rework. The first blow from a clear start lands half as hard again, and then they've been told.
     ("invisibility", .87, 1.5, 1, 1.05, 3, .87 * 1.8, ("a palm .75+.12*tier, then the back of the other hand .7+.11*tier to up to three", "both palms, as wide as a door, 1.3+.2*tier, shoved",
         "a pane at the height of a shin .9+.15*tier, on their face", "Sore Hand: their next blow is half as hard, then a palm at 1.8x")),
+    # Shapeshifting's, new with its rework. A strike with a real part on is that part's, and fresh for the first second.
+    ("shapeshifting", 1.15, 2.1, 1, 1.05, 3, 2.5, ("a cat's paw .8+.2*tier that turns its head, then a claw 1+.3*tier that bleeds", "a hoof 1.6+.5*tier, and 1+.3*tier on the wall it meets",
+        "a tail all the way round .8+.25*tier, off their feet", "Come Up Big: a bear, 2+.5*tier, thrown")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1222,7 +1224,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1356,7 +1358,6 @@ USES = {
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
-    "shapeshifting_0_2": ["~shapeshift_reflection"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
@@ -1374,7 +1375,6 @@ USES = {
 ALIASES = {
     "telepathy": {"possessed": "telepathy_puppet"},
     "empathic_mimicry": {"Switching sets": "gate:second_set"},
-    "shapeshifting": {"Lunge": "shapeshift_instinct", "reflect": "shapeshift_reflection"},
     "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
 }
 # (Power Level, where the code says so). The fighting-style finisher, low strike and back-dodge special open at tier 2
@@ -1395,7 +1395,6 @@ OPENS_LATE = {
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
-    "shapeshifting_1_0": (3, "Instinct (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),
 }
 

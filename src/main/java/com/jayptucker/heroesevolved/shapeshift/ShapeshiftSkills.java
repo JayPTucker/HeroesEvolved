@@ -4,364 +4,312 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.SimpleAction;
-import com.jayptucker.heroesevolved.network.ArmPosePayload;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.ability.Targeting;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.shapeshift.PartKind.Slot;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
+import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-
 /**
- * Shapeshifting's tree (Infiltrator, Beast, Identity), its signature Apex Form and its three class abilities
- * (docs/shapeshifting.md, "Skills"). Every passive changes a core move where it already decides something: the core
- * asks the questions at the bottom of this class.
+ * Shapeshifting's skill tree: three branches, each open from the start. <b>Beast</b>, parts that fight; <b>Mask</b>, being somebody else;
+ * <b>Naturalist</b>, who they've met. Ids are the older trees' wherever a skill is still what it was. Every passive changes a move where
+ * the move already decides something: the core asks the questions at the bottom of this class.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ShapeshiftSkills {
-    public static final String BLEND_IN = "shapeshifting_0_0", QUICK_CHANGE = "shapeshifting_0_1", SECOND_SKIN = "shapeshifting_0_2",
-            HOLLOW_CROWD = "shapeshifting_hollow_crowd", SHED = "shapeshifting_shed", FACELESS = "shapeshifting_faceless",
-            NATURAL_WEAPONS = "shapeshifting_1_0", HYBRID = "shapeshifting_1_1", APEX = "shapeshifting_1_2",
-            AMBUSH = "shapeshifting_ambush", CHIMERA = "shapeshifting_chimera", PACK_LEADER = "shapeshifting_pack_leader",
-            APEX_FORM = "shapeshifting_apex_form",
-            PERFECT_COPY = "shapeshifting_2_0", BORROWED_FACE = "shapeshifting_2_1", PRACTISED = "shapeshifting_2_2",
-            LONG_CON = "shapeshifting_long_con", DOPPELGANGER = "shapeshifting_doppelganger", SOCIAL = "shapeshifting_social_engineering",
-            MANY_HANDS = "shapeshifting_many_hands", PLATE_MAIL = "shapeshifting_plate_mail", MASQUERADE = "shapeshifting_masquerade";
-    /**
-     * The actives of December 2026, in the slots Hollow Crowd, Apex and Long Con left: those three are now rank rewards
-     * (Decoy's and Morph's Rank III; {@code skills/RankPerks}), still asked for by their ids below.
-     */
-    public static final String EMPTY_SKIN = "shapeshifting_empty_skin", FERAL_HAND = "shapeshifting_feral_hand",
-            PECKING_ORDER = "shapeshifting_pecking_order";
+    // Beast
+    public static final String AMBUSH = "shapeshifting_ambush", FERAL_HAND = "shapeshifting_feral_hand", NATURAL_WEAPONS = "shapeshifting_1_0", TWO_LEFT = "shapeshifting_two_left_arms", LONG_ARM = "shapeshifting_long_arm",
+            EIGHT = "shapeshifting_eight_of_them", GIDDY_UP = "shapeshifting_giddy_up", APEX_FORM = "shapeshifting_apex_form", HEDGEHOG = "shapeshifting_hedgehog", ROOM_FOR_TWO = "shapeshifting_room_for_two",
+            CHIMERA = "shapeshifting_chimera", PACK_LEADER = "shapeshifting_pack_leader";
+    // Mask
+    public static final String BLEND_IN = "shapeshifting_0_0", SHED = "shapeshifting_shed", BORROWED_FACE = "shapeshifting_2_1", GLANCE = "shapeshifting_at_a_glance", MIXED_COMPANY = "shapeshifting_mixed_company",
+            PERFECT_COPY = "shapeshifting_2_0", DOPPELGANGER = "shapeshifting_doppelganger", SOCIAL = "shapeshifting_social_engineering", FACELESS = "shapeshifting_faceless";
+    // Naturalist
+    public static final String FIELD_NOTES = "shapeshifting_field_notes", LEND_A_PAW = "shapeshifting_lend_a_paw", SECOND_SKIN = "shapeshifting_0_2", ACQUIRED_TASTE = "shapeshifting_acquired_taste",
+            PECKING_ORDER = "shapeshifting_pecking_order", TWO_HEADS = "shapeshifting_two_heads", LOUD_MOUTH = "shapeshifting_loud_mouth", FEATHER = "shapeshifting_birds_of_a_feather", TROPHY_ROOM = "shapeshifting_trophy_room";
 
-    public static final int HYBRID_TICKS = 400, CHIMERA_TICKS = 400, APEX_TICKS = 240, BORROW_TICKS = 160, AMBUSH_WINDOW = 40;
-    public static final double APEX_SCALE = 2.5, PACK_RANGE = 12, FACELESS_CROWD = 8, FACELESS_REACH = 4;
-    private static final ResourceLocation APEX_SIZE = id("shapeshift_apex_size"), APEX_HEALTH = id("shapeshift_apex_health"),
-            APEX_ATTACK = id("shapeshift_apex_attack");
-    /** Gifts a Hybrid can borrow: those the server keeps; never a weakness, and nothing only a client can draw. */
-    private static final Set<ShapeshiftTraits.Trait> GIFTS = EnumSet.of(ShapeshiftTraits.Trait.NIGHT_EYES, ShapeshiftTraits.Trait.SLOW_FALL,
-            ShapeshiftTraits.Trait.FLUTTER, ShapeshiftTraits.Trait.FLIGHT, ShapeshiftTraits.Trait.SWIM, ShapeshiftTraits.Trait.DEEP_BREATH,
-            ShapeshiftTraits.Trait.GILLS, ShapeshiftTraits.Trait.FIRE_PROOF, ShapeshiftTraits.Trait.PROJECTILE_PROOF,
-            ShapeshiftTraits.Trait.CREEPER_REPELLENT);
-
-    private record Timed<T>(T value, long until) {}
-
-    private static final Map<UUID, Timed<Set<ShapeshiftTraits.Trait>>> HYBRIDS = new HashMap<>();
-    private static final Map<UUID, Timed<InstinctMove>> CHIMERAS = new HashMap<>();
-    private static final Map<UUID, Long> APEXES = new HashMap<>();
+    public static final int APEX_TICKS = 240, BORROW_TICKS = 160;
+    public static final double APEX_SCALE = 2.5, FACELESS_CROWD = 8, FACELESS_REACH = 4;
+    private static final ResourceLocation APEX_SIZE = id("shapeshift_apex_size"), APEX_HEALTH = id("shapeshift_apex_health"), APEX_ATTACK = id("shapeshift_apex_attack");
+    private static final Map<UUID, Long> APEXES = new HashMap<>(), ATE = new HashMap<>();
 
     private ShapeshiftSkills() {}
-
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path); }
+    static boolean has(ServerPlayer p, String node) { return SkillTreeService.has(p, node); }
+    private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
 
-    static boolean has(ServerPlayer player, String node) { return SkillTreeService.has(player, node); }
-
-    private static long now(ServerPlayer player) { return player.serverLevel().getGameTime(); }
-
-    // ---- Routing ----
-
+    /** A node's own key, by what it's called. */
     public static AbilityAction action(SkillCatalog.Node node) {
         return SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
-                .activate(c -> switch (node.id()) {
-                    case QUICK_CHANGE -> quickChange(c.player());
-                    case SHED -> shed(c.player());
-                    case HYBRID -> hybrid(c.player());
-                    case CHIMERA -> chimera(c.player());
-                    case APEX_FORM -> apexForm(c.player());
-                    case BORROWED_FACE -> ShapeshiftTricks.borrowFace(c.player());
-                    case DOPPELGANGER -> ShapeshiftTricks.doppelganger(c.player());
-                    case EMPTY_SKIN -> EmptySkin.start(c.player());
-                    case FERAL_HAND -> FeralHand.start(c.player(), c.abilityLevel());
-                    case PECKING_ORDER -> PeckingOrder.cast(c.player());
-                    default -> false;
+                .canUse(c -> canUse(c.player(), node.id()))
+                .activate(c -> {
+                    boolean done = activate(c.player(), node.id(), c.abilityLevel());
+                    if (done) MasteryService.markPowerUse(c.player(), ModAbilities.SHAPESHIFTING_ID);
+                    return done;
                 })
                 // Feral Hand's horn and jaw: free presses within two seconds of the strike before.
                 .followUp(c -> node.id().equals(FERAL_HAND) && FeralHand.next(c.player(), c.abilityLevel())).build();
     }
+    /** Whether a skill can be used now. Each says why not, so a refused press costs nothing. */
+    static boolean canUse(ServerPlayer p, String what) {
+        if (!ShapeMoves.mine(p) || Parts.PARTS.spent(p)) return false;
+        return switch (what) {
+            case APEX_FORM -> !apex(p) && room(p);
+            case LEND_A_PAW -> friend(p) != null || ShapeMoves.refuse(p, "nobody_to_lend");
+            default -> true;
+        };
+    }
+    static boolean activate(ServerPlayer p, String what, int tier) {
+        return switch (what) {
+            case SHED -> shed(p);
+            case APEX_FORM -> apexForm(p);
+            case BORROWED_FACE -> ShapeshiftTricks.borrowFace(p);
+            case DOPPELGANGER -> ShapeshiftTricks.doppelganger(p);
+            case FERAL_HAND -> FeralHand.start(p, tier);
+            case PECKING_ORDER -> PeckingOrder.cast(p);
+            case LEND_A_PAW -> lend(p);
+            default -> false;
+        };
+    }
 
-    // ---- Infiltrator ----
-
-    /** Back to the shape worn before this one (or your own body) at once, and every hunter loses you. */
-    static boolean quickChange(ServerPlayer player) {
-        ShapeshiftForm previous = ShapeshiftService.previous(player);
-        boolean morphed = ShapeshiftService.morphed(player);
-        if (previous == null && !morphed) { ShapeshiftService.say(player, "no_previous"); return false; }
-        List<Mob> hunters = player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(ShapeshiftService.HUNTER_SCAN),
-                mob -> mob.isAlive() && ShapeshiftService.targets(mob, player));
-        boolean done = previous == null ? ShapeshiftService.revert(player) : ShapeshiftService.morph(player, previous, false);
-        if (!done) return false;
-        ShapeshiftService.Morph morph = ShapeshiftService.wearing(player);
-        for (Mob mob : hunters) {
-            if (morph != null) morph.hunters.remove(mob.getUUID());
-            ShapeshiftService.lose(mob, player);
-        }
+    // ---- Beast
+    private static boolean room(ServerPlayer p) {
+        var big = net.minecraft.world.entity.player.Player.STANDING_DIMENSIONS.scale((float) APEX_SCALE);
+        return p.level().noCollision(p, big.makeBoundingBox(p.position()).deflate(1e-4)) || ShapeMoves.refuse(p, "apex_room");
+    }
+    /** Apex Form: two and a half times the size, for twelve seconds, and all four of their parts at once, the ones on their keys. */
+    static boolean apexForm(ServerPlayer p) {
+        if (ShapeshiftService.morphed(p) && !ShapeshiftService.revert(p) || !room(p)) return false;
+        float fraction = p.getHealth() / p.getMaxHealth();
+        Parts.PARTS.everything(p, APEX_TICKS);
+        modifier(p, Attributes.SCALE, APEX_SIZE, APEX_SCALE - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        float target = Math.min(ShapeshiftForms.healthCap(5, true), p.getMaxHealth() * (float) APEX_SCALE);
+        modifier(p, Attributes.MAX_HEALTH, APEX_HEALTH, target - p.getMaxHealth(), AttributeModifier.Operation.ADD_VALUE);
+        modifier(p, Attributes.ATTACK_DAMAGE, APEX_ATTACK, 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        p.setHealth(Math.max(1, fraction * p.getMaxHealth()));
+        p.refreshDimensions();
+        APEXES.put(p.getUUID(), now(p) + APEX_TICKS);
+        ShapeMoves.show(p, Piece.SHIFT_HERD, p.position(), p.position(), 6, p);
+        ShapeMoves.pose(p, ArmPose.SHIFT_APEX, 24);
+        ShapeMoves.sound(p, p.position(), SoundEvents.RAVAGER_ROAR, 1.4F, .6F);
+        CameraShakePayload.sendAround(p.serverLevel(), p.position(), 24, .6F, 12);
         return true;
     }
-
-    /** Out of a grab, a web or a slowing hold: a Decoy where you stood and three blocks back, free. */
-    static boolean shed(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        ShapeshiftTricks.decoy(player);
-        if (player.isPassenger()) player.stopRiding();
-        player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        ShapeshiftInstinct.release(player);
-        BlockPos.betweenClosedStream(player.getBoundingBox().inflate(.3)).forEach(pos -> {
-            if (level.getBlockState(pos).is(Blocks.COBWEB)) level.destroyBlock(pos, false);
-        });
-        Vec3 back = player.getLookAngle().multiply(1, 0, 1);
-        back = back.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, -1) : back.normalize().scale(-3);
-        Vec3 to = com.jayptucker.heroesevolved.speed.SpeedService.swept(player, back, null);
-        player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());
-        player.absMoveTo(to.x, to.y, to.z);
-        player.fallDistance = 0;
-        ShapeshiftService.say(player, "shed_free");
-        return true;
-    }
-
-    /** Among three or more of the worn shape's kind: no Suspicion rises, and far shots miss. */
-    public static boolean crowded(ServerPlayer player) {
-        if (!has(player, FACELESS)) return false;
-        String kin = ShapeshiftService.kin(player);
-        if (kin == null || kin.startsWith("player:")) return false;
-        return player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FACELESS_CROWD),
-                mob -> mob.isAlive() && kin.equals(ShapeshiftForms.kin(mob))).size() >= 3;
-    }
-
-    // ---- Beast ----
-
-    /** Your own body with the last creature's gifts for twenty seconds. */
-    static boolean hybrid(ServerPlayer player) {
-        if (ShapeshiftService.morphed(player)) { ShapeshiftService.say(player, "hybrid_shaped"); return false; }
-        ShapeshiftForm source = ShapeshiftService.lastCreature(player);
-        LivingEntity example = source == null ? null : ShapeshiftForms.example(player.serverLevel(), source.type());
-        if (example == null) { ShapeshiftService.say(player, "hybrid_none"); return false; }
-        Set<ShapeshiftTraits.Trait> gifts = EnumSet.noneOf(ShapeshiftTraits.Trait.class);
-        for (var trait : ShapeshiftTraits.of(example)) if (GIFTS.contains(trait)) gifts.add(trait);
-        endHybrid(player);
-        HYBRIDS.put(player.getUUID(), new Timed<>(gifts, now(player) + HYBRID_TICKS));
-        ShapeshiftTraitService.begin(player, gifts);
-        SetPiecePayload.send(player.serverLevel(), Piece.SHIFT_TOUCH, player.position().add(0, player.getBbHeight() * .6, 0),
-                player.position(), 1, player);
-        ArmPosePayload.show(player, ArmPose.SHIFT_SWEEP, 12);
-        sound(player, SoundEvents.ARMOR_EQUIP_TURTLE.value(), 1, .9F);
-        return true;
-    }
-
-    private static void endHybrid(ServerPlayer player) {
-        Timed<Set<ShapeshiftTraits.Trait>> old = HYBRIDS.remove(player.getUUID());
-        if (old != null) ShapeshiftTraitService.end(player, old.value());
-    }
-
-    /** The gifts a Hybrid is wearing, if any. */
-    static Set<ShapeshiftTraits.Trait> hybridTraits(ServerPlayer player) {
-        Timed<Set<ShapeshiftTraits.Trait>> h = HYBRIDS.get(player.getUUID());
-        return h == null ? Set.of() : h.value();
-    }
-
-    /** For twenty seconds Instinct is the previous creature's attack. */
-    static boolean chimera(ServerPlayer player) {
-        ShapeshiftForm current = ShapeshiftService.worn(player), source = null;
-        for (ShapeshiftForm f : ShapeshiftService.history(player))
-            if (f.creature() && (current == null || !f.key().equals(current.key()))) { source = f; break; }
-        LivingEntity example = source == null ? null : ShapeshiftForms.example(player.serverLevel(), source.type());
-        if (example == null) { ShapeshiftService.say(player, "chimera_none"); return false; }
-        CHIMERAS.put(player.getUUID(), new Timed<>(InstinctMove.of(source, example), now(player) + CHIMERA_TICKS));
-        SetPiecePayload.send(player.serverLevel(), Piece.SHIFT_STUDY, player.getEyePosition(), player.position(), 1, player);
-        ArmPosePayload.show(player, ArmPose.SHIFT_STUDY, 12);
-        sound(player, SoundEvents.ILLUSIONER_PREPARE_MIRROR, .9F, .7F);
-        return true;
-    }
-
-    /** The move Chimera lends Instinct now, or null. */
-    static @Nullable InstinctMove chimeraMove(ServerPlayer player) {
-        Timed<InstinctMove> c = CHIMERAS.get(player.getUUID());
-        return c == null || now(player) >= c.until() ? null : c.value();
-    }
-
-    /** Signature: two and a half times the size for twelve seconds, a boss's health, twice the strength. */
-    static boolean apexForm(ServerPlayer player) {
-        ShapeshiftForm worn = ShapeshiftService.worn(player);
-        if (worn == null || !worn.creature()) { ShapeshiftService.say(player, "apex_needs_shape"); return false; }
-        var big = MorphBodies.dimensions(worn.type(), net.minecraft.world.entity.Pose.STANDING).scale((float) APEX_SCALE);
-        if (!player.level().noCollision(player, big.makeBoundingBox(player.position()).deflate(1.0E-4))) {
-            ShapeshiftService.say(player, "apex_room");
-            return false;
-        }
-        float fraction = player.getHealth() / player.getMaxHealth();
-        modifier(player, Attributes.SCALE, APEX_SIZE, APEX_SCALE - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        float target = Math.min(ShapeshiftForms.healthCap(5, true), player.getMaxHealth() * (float) APEX_SCALE);
-        modifier(player, Attributes.MAX_HEALTH, APEX_HEALTH, target - player.getMaxHealth(), AttributeModifier.Operation.ADD_VALUE);
-        modifier(player, Attributes.ATTACK_DAMAGE, APEX_ATTACK, 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        player.setHealth(Math.max(1, fraction * player.getMaxHealth()));
-        player.refreshDimensions();
-        APEXES.put(player.getUUID(), now(player) + APEX_TICKS);
-        SetPiecePayload.send(player.serverLevel(), Piece.SHIFT_DECOY_BURST, player.position(), player.position().add(0, player.getBbHeight(), 0), 1, null);
-        ArmPosePayload.show(player, ArmPose.SHIFT_NIGHTMARE, 20);
-        sound(player, SoundEvents.RAVAGER_ROAR, 1.2F, .6F);
-        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(player.serverLevel(), player.position(), 24, .6F, 12);
-        return true;
-    }
-
-    public static boolean apex(ServerPlayer player) { return APEXES.containsKey(player.getUUID()); }
-
-    /** Ends Apex Form (when it runs out, or the shape it grew is left). */
-    static void endApex(ServerPlayer player) {
-        if (APEXES.remove(player.getUUID()) == null) return;
-        float fraction = player.getMaxHealth() <= 0 ? 1 : player.getHealth() / player.getMaxHealth();
+    public static boolean apex(ServerPlayer p) { return APEXES.containsKey(p.getUUID()); }
+    static void endApex(ServerPlayer p) {
+        if (APEXES.remove(p.getUUID()) == null) return;
+        Parts.PARTS.everything(p, 0);
+        float fraction = p.getMaxHealth() <= 0 ? 1 : p.getHealth() / p.getMaxHealth();
         for (var a : List.of(Attributes.SCALE, Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE)) {
-            var instance = player.getAttribute(a);
+            var instance = p.getAttribute(a);
             if (instance != null) for (ResourceLocation id : List.of(APEX_SIZE, APEX_HEALTH, APEX_ATTACK)) instance.removeModifier(id);
         }
-        if (player.isAlive()) player.setHealth(Math.max(.5F, fraction * player.getMaxHealth()));
-        player.refreshDimensions();
+        if (p.isAlive()) p.setHealth(Math.max(.5F, fraction * p.getMaxHealth()));
+        p.refreshDimensions();
     }
-
-    private static void modifier(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-                                 ResourceLocation id, double amount, AttributeModifier.Operation op) {
-        var instance = player.getAttribute(attribute);
+    private static void modifier(ServerPlayer p, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation op) {
+        var instance = p.getAttribute(attribute);
         if (instance == null) return;
         instance.removeModifier(id);
         instance.addTransientModifier(new AttributeModifier(id, amount, op));
     }
 
-    // ---- Questions the core asks ----
-
-    /** Suspicion gained, after Blend In, Practised Manner and Faceless. */
-    static float suspicionGain(ServerPlayer player, float amount, boolean person) {
-        if (crowded(player)) return 0;
-        if (has(player, BLEND_IN)) amount *= .7F;
-        if (person && has(player, PRACTISED)) amount *= .5F;
-        return amount;
+    // ---- Mask
+    /** Back into whatever they were before this (or their own body) without breaking stride, and whoever was after them isn't. */
+    static boolean quickChange(ServerPlayer p) {
+        ShapeshiftForm previous = ShapeshiftService.previous(p);
+        boolean morphed = ShapeshiftService.morphed(p);
+        if (previous == null && !morphed) { ShapeshiftService.say(p, "no_previous"); return false; }
+        List<Mob> hunters = p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(ShapeshiftService.HUNTER_SCAN), mob -> mob.isAlive() && ShapeshiftService.targets(mob, p));
+        boolean done = previous == null ? ShapeshiftService.revert(p) : ShapeshiftService.morph(p, previous);
+        if (!done) return false;
+        ShapeshiftService.Morph morph = ShapeshiftService.wearing(p);
+        for (Mob mob : hunters) {
+            if (morph != null) morph.hunters.remove(mob.getUUID());
+            ShapeshiftService.lose(mob, p);
+        }
+        return true;
+    }
+    /** Out of a grab, a web or a hold: they've got the empty skin, and the shifter's three blocks back. */
+    static boolean shed(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        ShapeshiftTricks.decoy(p);
+        if (p.isPassenger()) p.stopRiding();
+        p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        ShapeshiftInstinct.release(p);
+        BlockPos.betweenClosedStream(p.getBoundingBox().inflate(.3)).forEach(pos -> { if (level.getBlockState(pos).is(Blocks.COBWEB)) level.destroyBlock(pos, false); });
+        Vec3 to = SpeedService.swept(p, ShapeMoves.forward(p).scale(-3));
+        p.teleportTo(level, to.x, to.y, to.z, p.getYRot(), p.getXRot());
+        p.absMoveTo(to.x, to.y, to.z);
+        p.fallDistance = 0;
+        ShapeshiftService.say(p, "shed_free");
+        return true;
+    }
+    /** Among three or more of the worn shape's kind: no Suspicion rises, and far shots miss. */
+    public static boolean crowded(ServerPlayer p) {
+        if (!has(p, FACELESS)) return false;
+        String kin = ShapeshiftService.kin(p);
+        if (kin == null || kin.startsWith("player:")) return false;
+        return p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(FACELESS_CROWD), mob -> mob.isAlive() && kin.equals(ShapeshiftForms.kin(mob))).size() >= 3;
+    }
+    /** Mixed Company: whoever's beside them is one as well, for twenty seconds. */
+    static void company(ServerPlayer p, ShapeshiftForm form) {
+        if (!has(p, MIXED_COMPANY) || form.person()) return;
+        for (ServerPlayer f : ShapeMoves.friends(p, PartGeometry.BESIDE)) ShapeshiftService.lend(f, form, PartGeometry.MIXED);
     }
 
-    /** How fast Suspicion fades (Practised Manner doubles it in a person's shape). */
-    static float decay(ServerPlayer player, boolean person) { return person && has(player, PRACTISED) ? 2 : 1; }
+    // ---- Naturalist
+    /** Field Notes: somebody they've never been before. It does them good, and they know where to look next. */
+    static void met(ServerPlayer p, ShapeshiftForm form) {
+        if (!Bestiary.meet(p, form) || !has(p, FIELD_NOTES)) return;
+        p.heal(PartGeometry.NOTES_HEAL);
+        Mob next = p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(PartGeometry.NOTES, 40, PartGeometry.NOTES), m -> m.isAlive() && !(m instanceof ShapeDecoy) && !Bestiary.knows(p, m.getType()) && ShapeshiftService.refusal(p, m) == null)
+                .stream().min(Comparator.comparingDouble(m -> m.distanceToSqr(p))).orElse(null);
+        if (next == null) { ShapeMoves.say(p, "shapeshift.heroesevolved.notes_none"); return; }
+        Vec3 d = next.position().subtract(p.position());
+        String way = List.of("south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east").get(Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(-d.x, d.z)) / 45), 8));
+        p.displayClientMessage(Component.translatable("shapeshift.heroesevolved.notes", next.getType().getDescription(), (int) Math.round(d.horizontalDistance()), Component.translatable("shapeshift.heroesevolved.way." + way)), false);
+        com.jayptucker.heroesevolved.effects.PrivateGlow.glow(p, next, 200);
+    }
+    private static @Nullable ServerPlayer friend(ServerPlayer p) {
+        LivingEntity seen = Targeting.livingEntityInSight(p, PartGeometry.LEND, e -> e instanceof ServerPlayer f && ShapeMoves.friends(p, PartGeometry.LEND).contains(f));
+        return seen instanceof ServerPlayer f ? f : ShapeMoves.friends(p, 5).stream().min(Comparator.comparingDouble(f -> f.distanceToSqr(p))).orElse(null);
+    }
+    /** Lend a Paw: whichever part they grew last, or the arm on their key, on a friend. */
+    static boolean lend(ServerPlayer p) {
+        ServerPlayer f = friend(p);
+        if (f == null) return false;
+        Parts.Worn w = Parts.PARTS.all(p).stream().filter(x -> !x.lent).max(Comparator.comparingLong(x -> x.since)).orElse(null);
+        ShapeshiftForm form = w != null ? w.form : Bestiary.chosen(p, Slot.ARM);
+        PartKind kind = w != null ? w.kind : Bestiary.part(p, form, Slot.ARM);
+        if (kind == null) return false;
+        Parts.PARTS.lend(f, form, kind, PartGeometry.LENT);
+        ShapeMoves.pose(p, ArmPose.SHIFT_LEND, 14);
+        ShapeMoves.show(p, Piece.SHIFT_LEND, ShapeMoves.hand(p), ShapeMoves.middle(f), 8, f, kind.ordinal());
+        ShapeMoves.sound(p, f.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1, 1.2F);
+        ShapeMoves.say(f, "shapeshift.heroesevolved.lent_" + kind.key(), PartGeometry.LENT / 20);
+        return true;
+    }
+    /** Acquired Taste: with its head on, they can eat what it eats. */
+    static boolean eats(ServerPlayer p, ItemStack stack) {
+        Parts.Worn head = Parts.PARTS.worn(p, Slot.HEAD);
+        ShapeshiftForm form = head != null ? head.form : ShapeshiftService.worn(p);
+        if (form == null || !form.creature() || stack.isEmpty()) return false;
+        LivingEntity e = ShapeshiftForms.example(p.serverLevel(), form.type());
+        boolean jaws = PartKind.of(e, Slot.HEAD) == PartKind.JAWS;
+        if (e instanceof Animal a && a.isFood(stack)) return true;
+        return jaws ? stack.is(Items.BONE) || stack.is(net.minecraft.tags.ItemTags.MEAT) || stack.is(net.minecraft.tags.ItemTags.FISHES) || stack.is(Items.ROTTEN_FLESH)
+                : stack.is(Items.SHORT_GRASS) || stack.is(Items.TALL_GRASS) || stack.is(Items.FERN) || stack.is(net.minecraft.tags.ItemTags.LEAVES) || stack.is(net.minecraft.tags.ItemTags.SMALL_FLOWERS) || stack.is(Items.HAY_BLOCK) || stack.is(Items.WHEAT);
+    }
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void eat(PlayerInteractEvent.RightClickItem e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !has(p, ACQUIRED_TASTE) || !ShapeMoves.mine(p) || !eats(p, e.getItemStack())) return;
+        if (now(p) - ATE.getOrDefault(p.getUUID(), -1000L) >= PartGeometry.TASTE_AGAIN && (p.getHealth() < p.getMaxHealth() || p.getFoodData().needsFood())) {
+            ATE.put(p.getUUID(), now(p));
+            e.getItemStack().consume(1, p);
+            p.heal(2);
+            p.getFoodData().eat(3, .5F);
+            p.swing(InteractionHand.MAIN_HAND, true);
+            ShapeMoves.sound(p, p.position(), SoundEvents.GENERIC_EAT, 1, .8F);
+        }
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        e.setCanceled(true);
+    }
+    /** Birds of a Feather: they know three things that fly, so they've got the idea by now. */
+    static boolean feathered(ServerPlayer p) {
+        if (!has(p, FEATHER)) return false;
+        return Bestiary.met(p).stream().map(f -> ShapeshiftForms.example(p.serverLevel(), f.type())).filter(e -> e != null && (ShapeshiftTraits.of(e).contains(ShapeshiftTraits.Trait.FLIGHT) || ShapeshiftTraits.of(e).contains(ShapeshiftTraits.Trait.FLUTTER) || e instanceof net.minecraft.world.entity.animal.FlyingAnimal || e instanceof net.minecraft.world.entity.FlyingMob || e instanceof net.minecraft.world.entity.animal.Chicken || e instanceof net.minecraft.world.entity.ambient.Bat)).count() >= 3;
+    }
 
-    /** How long a hunter must lose sight of you (Blend In halves it). */
-    static int loseSight(ServerPlayer player) { return has(player, BLEND_IN) ? ShapeshiftService.LOSE_SIGHT_TICKS / 2 : ShapeshiftService.LOSE_SIGHT_TICKS; }
-
+    // ---- Questions the core asks
+    /** Suspicion gained, after Blend In and Faceless. */
+    static float suspicionGain(ServerPlayer p, float amount, boolean person) { return crowded(p) ? 0 : has(p, BLEND_IN) ? amount * 2 / 3F : amount; }
+    static float decay(ServerPlayer p, boolean person) { return has(p, BLEND_IN) ? 2 : 1; }
+    static int loseSight(ServerPlayer p) { return has(p, BLEND_IN) ? ShapeshiftService.LOSE_SIGHT_TICKS / 2 : ShapeshiftService.LOSE_SIGHT_TICKS; }
     /** The share of the form's health a single blow must take to break it (Second Skin: half). */
-    static float heavyBlow(ServerPlayer player) { return has(player, SECOND_SKIN) ? .5F : ShapeshiftSuspicion.HEAVY_BLOW; }
-
-    static int decoyLife(ServerPlayer player) { return has(player, HOLLOW_CROWD) ? ShapeDecoy.LIFE * 2 : ShapeDecoy.LIFE; }
-
-    static int instinctCost(ServerPlayer player, int cost) { return has(player, NATURAL_WEAPONS) ? Math.max(1, Math.round(cost * .7F)) : cost; }
-
-    static double lungeReach(ServerPlayer player) { return ShapeshiftGeometry.LUNGE_REACH + (has(player, NATURAL_WEAPONS) ? 2 : 0); }
-
-    static float healthBonus(ServerPlayer player) { return has(player, APEX) ? 20 : 0; }
-
-    /** Seconds per stamina drained while a large or boss shape is held (Apex: half as often). */
-    static int drainPeriod(ServerPlayer player) { return has(player, APEX) ? 40 : 20; }
-
-    /** Instinct's damage factor: 1.5 for the first one within two seconds of a change, with Ambush Shift. */
-    static float ambush(ServerPlayer player) {
-        if (!has(player, AMBUSH)) return 1;
-        long changed = ShapeshiftService.lastChange(player);
-        if (changed < 0 || now(player) - changed > AMBUSH_WINDOW) return 1;
-        ShapeshiftService.spendChange(player);
-        return 1.5F;
+    static float heavyBlow(ServerPlayer p) { return has(p, SECOND_SKIN) ? .5F : ShapeshiftSuspicion.HEAVY_BLOW; }
+    /** Instinct's damage factor: half as much again for the first one within a second of a change, or two with Ambush Shift. */
+    static float ambush(ServerPlayer p) {
+        long changed = ShapeshiftService.lastChange(p);
+        if (changed < 0 || now(p) - changed > (has(p, AMBUSH) ? PartGeometry.AMBUSH : PartGeometry.FRESH)) return 1;
+        ShapeshiftService.spendChange(p);
+        return (float) PartGeometry.FRESH_HITS;
     }
-
-    static boolean instantStudy(ServerPlayer player) { return has(player, AMBUSH) && !player.onGround(); }
-
-    static double personReach(ServerPlayer player) { return has(player, LONG_CON) ? 12 : ShapeshiftService.STUDY_REACH; }
-
-    static int familiarTicks(ServerPlayer player) { return has(player, SOCIAL) ? 600 : 200; }
-
-    static boolean social(ServerPlayer player) { return has(player, SOCIAL); }
-
-    public static boolean perfectCopy(ServerPlayer player) { return has(player, PERFECT_COPY); }
-
-    static boolean secondSkin(ServerPlayer player) { return has(player, SECOND_SKIN); }
-
-    static boolean hollowCrowd(ServerPlayer player) { return has(player, HOLLOW_CROWD); }
+    /** At a Glance: no waiting. */
+    static boolean glance(ServerPlayer p) { return has(p, GLANCE); }
+    static double studyReach(ServerPlayer p) { return glance(p) ? PartGeometry.GLANCE : ShapeshiftService.STUDY_REACH; }
+    static int familiarTicks(ServerPlayer p) { return has(p, SOCIAL) ? 600 : 200; }
+    static boolean social(ServerPlayer p) { return has(p, SOCIAL); }
+    public static boolean perfectCopy(ServerPlayer p) { return has(p, PERFECT_COPY); }
 
     /** Ends everything this class holds on a player (death, logout, respec, losing the power). */
-    public static void forget(ServerPlayer player) {
-        endHybrid(player);
-        CHIMERAS.remove(player.getUUID());
-        endApex(player);
-        EmptySkin.forget(player);
-        FeralHand.forget(player);
-    }
+    public static void forget(ServerPlayer p) { endApex(p); FeralHand.forget(p); ATE.remove(p.getUUID()); }
+    static void clear() { APEXES.clear(); ATE.clear(); }
 
-    static void clear() {
-        HYBRIDS.clear(); CHIMERAS.clear(); APEXES.clear();
-    }
-
-    private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
-        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
-    }
-
-    // ---- Events ----
-
+    // ---- Events
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) {
-        // Walked over copies: ending a form (endApex, a trait's end, a death it causes) takes entries off these maps, and
-        // with a second shapeshifter still in the map the live walk threw (ConcurrentModificationException).
-        for (var e : List.copyOf(HYBRIDS.entrySet())) {
-            if (HYBRIDS.get(e.getKey()) != e.getValue()) continue;
-            ServerPlayer p = event.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null) { HYBRIDS.remove(e.getKey()); continue; }
-            long now = now(p);
-            if (now >= e.getValue().until()) { HYBRIDS.remove(e.getKey()); ShapeshiftTraitService.end(p, e.getValue().value()); continue; }
-            ShapeshiftTraitService.tick(p, e.getValue().value(), now);
-        }
+        // Walked over copies: ending a form takes entries off this map.
         for (var e : List.copyOf(APEXES.entrySet())) {
             ServerPlayer p = event.getServer().getPlayerList().getPlayer(e.getKey());
             if (p == null) { APEXES.remove(e.getKey()); continue; }
             if (now(p) >= e.getValue()) endApex(p);
         }
     }
-
     /** Faceless: far shots miss. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void guard(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
         var source = event.getSource();
-        boolean shot = source.getDirectEntity() instanceof Projectile;
-        if (shot && crowded(player) && source.getEntity() != null && source.getEntity().distanceTo(player) > FACELESS_REACH)
-            event.setCanceled(true);
+        if (source.getDirectEntity() instanceof Projectile && source.getEntity() != null && source.getEntity().distanceTo(p) > FACELESS_REACH && crowded(p)) event.setCanceled(true);
     }
-
-    /** Pack Leader: wolves (and, as a raider, raiders) join in on whatever you strike. */
+    /** Pack Leader, all of something: its own kind join in on whoever they strike; as a raider, raiders do; and wolves always will. */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void pack(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !has(player, PACK_LEADER)) return;
-        ShapeshiftForm worn = ShapeshiftService.worn(player);
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || !has(p, PACK_LEADER)) return;
+        ShapeshiftForm worn = ShapeshiftService.worn(p);
         LivingEntity victim = event.getEntity();
-        if (worn == null || !worn.creature() || victim == player) return;
-        boolean raider = "raider".equals(ShapeshiftService.kin(player));
-        for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(PACK_RANGE),
-                m -> m != victim && m.isAlive() && (m instanceof Wolf w && !w.isOwnedBy(victim) || raider && m instanceof Raider)))
-            mob.setTarget(victim);
+        if (worn == null || !worn.creature() || victim == p) return;
+        String kin = ShapeshiftService.kin(p), theirs = ShapeshiftForms.kin(victim);
+        for (Mob mob : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(PartGeometry.HERD), m -> m != victim && m.isAlive() && !(m instanceof ShapeDecoy)
+                && (m instanceof Wolf w && !w.isOwnedBy(victim) || "raider".equals(kin) && m instanceof Raider || ShapeshiftForms.kin(m).equals(kin) && !theirs.equals(kin)))) mob.setTarget(victim);
     }
 }
