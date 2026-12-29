@@ -205,6 +205,10 @@ public final class FirstPersonArmGeometry {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (SpeedPoses.owns(pose)) {
+            SpeedPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (SonicPoses.owns(pose)) {
             SonicPoses.first(stack, arm, side, pose, time, poseAge);
             return;
@@ -258,7 +262,6 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
-                    SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_AWAKEN,
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OPEN,
                     MIMIC_ALL, MIMIC_AWAKEN, QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
                     QUAKE_BRACE, QUAKE_ROOT, TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND,
@@ -322,9 +325,8 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP,
-                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT, SPEED_SKID_BACK, SPEED_SKID_LEFT,
-                    SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> true;
+            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP,
+                    CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -761,41 +763,6 @@ public final class FirstPersonArmGeometry {
                 float go = Beats.move(age, MimicMotion.AWAKENED + MimicMotion.LATE, MimicMotion.AWAKENED + MimicMotion.LATE + 3, Ease.SNAP);
                 spread = Mth.lerp(go, .3F, .82F); height = -1.05F; depth = -.4F; pitch = -65;
                 yaw = side * Mth.lerp(go, 20, -42); roll = side * 5;
-            }
-            case SPEED_GUARD -> {
-                // Fists up either side of the crosshair.
-                float bounce = (float) Beats.wave(age, SpeedMotion.BOUNCE, .012);
-                spread = .26F; height = -.22F + bounce; depth = -.36F; pitch = -38; yaw = 28; roll = side * 8;
-            }
-            case SPEED_SPLIT -> {
-                float flicker = age < 12 ? Mth.sin(time * 6.5F) * .05F * (1 - age / 12) : 0;
-                spread = .66F + flicker; height = -.56F; depth = -.3F; pitch = -60; yaw = -34;
-            }
-            case SPEED_LUNGE -> {
-                float drive = Beats.move(age, -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
-                if (main) { spread = .24F; height = -.34F; depth = -.3F - .26F * drive; pitch = -92; yaw = 10; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SPEED_AWAKEN -> {
-                // Out of sight below the view through the set and the start (the view stays clear), braced up at the stop.
-                float stop = Beats.move(age, SpeedMotion.AWAKENED + 1.5F, SpeedMotion.AWAKENED + 5, Ease.SNAP);
-                spread = Mth.lerp(stop, .5F, .34F); height = Mth.lerp(stop, -1.05F, -.4F); depth = -.38F;
-                pitch = Mth.lerp(stop, -70, -86); yaw = 8 * stop;
-            }
-            case SPEED_THROW -> {
-                // Cocked out at the top corner of the view, then whipped down through the centre.
-                float whip = Beats.move(age, SpeedMotion.COCKED, SpeedMotion.WHIPPED, Ease.DRIVE), follow = Beats.move(age, SpeedMotion.WHIPPED + 1, 9, Ease.SMOOTH);
-                if (main) { spread = .62F - .28F * whip; height = -.1F - .34F * whip - .1F * follow; depth = -.22F - .28F * whip;
-                    pitch = -30 - 65 * whip + 22 * follow; yaw = -32 + 38 * whip; }
-                else { spread = .3F; height = -.38F - .2F * whip; depth = -.46F; pitch = -90 + 35 * whip; }
-            }
-            case SPEED_ESCORT -> {
-                if (main) { spread = .62F; height = -.34F; depth = -.36F; pitch = -82; yaw = -40; }
-                else { spread = .5F; height = -.62F + Mth.sin(time * 1.2F) * .02F; pitch = -50; }
-            }
-            case SPEED_STILL -> {
-                float settle = Beats.move(age, 0, 4, Ease.SMOOTH);
-                spread = .5F + .05F * settle; height = -.58F; depth = -.34F; pitch = -60 - 10 * settle; yaw = -10 * settle;
             }
             // A roll here swings the whole arm sideways (at pitch -90 it is a second yaw) and leaves the palms lying across the
             // view. Punches and blasts drive straight out, a little inward toward the crosshair, and stay just off it;
@@ -1413,68 +1380,10 @@ public final class FirstPersonArmGeometry {
                     pitch = -78 - 10 * punch; yaw = side * (6 + 12 * punch);
                 } else { spread = .47F; height = -.48F; pitch = -74; yaw = side * 10; roll = side * 10; }
             }
-            case SPEED_FLURRY -> {
-                float on = smooth(age);
-                float k = (.5F + .5F * (float) Math.sin(age * 3.1F + (main ? 0 : Math.PI))) * on;
-                spread = .42F - .15F * k; depth = -.22F - .32F * k; height = -.42F + .06F * k; pitch = -80 - 8 * k;
-                yaw = side * (6 + 10 * k);
-            }
-            case SPEED_SKID_BACK -> {
-                // The lead hand drops toward the ground ahead; the rear arm is flung back out of view.
-                float kneel = smooth((age - 1) / 2.5F) * (1 - smooth((age - 12) / 5F));
-                if (!main) {
-                    spread = .45F + .05F * kneel; height = -.4F - .42F * kneel; depth = -.25F - .18F * kneel;
-                    pitch = -82 + 32 * kneel; roll = side * (4 + 12 * kneel);
-                } else {
-                    spread = .43F + .15F * kneel; height = -.4F - .55F * kneel; pitch = -82 + 55 * kneel;
-                }
-            }
-            case SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP -> {
-                // Sliding right, the left hand goes down to the ground and the right arm swings up and out. A stop
-                // turns side-on with the rear shoulder back, so the main hand brakes.
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-                boolean braking = pose == ArmPose.SPEED_SKID_STOP ? main : (pose == ArmPose.SPEED_SKID_RIGHT) == (side < 0);
-                if (braking) {
-                    spread = .43F + .3F * on; height = -.4F - .45F * on; depth = -.25F - .1F * on;
-                    pitch = -82 + 35 * on; roll = side * (4 + 25 * on);
-                } else {
-                    spread = .43F + .25F * on; height = -.4F + .1F * on; pitch = -82 + 10 * on;
-                    yaw = side * (5 + 15 * on); roll = side * (4 - 35 * on);
-                }
-            }
-            case SPEED_WALL_RUN -> {
-                // The fists pump up into the bottom corners and down out of the view in turn (each comes forward as its
-                // leg drives back).
-                float s = SpeedMotion.wallStride(age), k = .5F + .5F * (main ? -s : s);
-                spread = .56F; height = Mth.lerp(k, -1.05F, -.6F); depth = -.34F; pitch = Mth.lerp(k, -65, -52);
-                yaw = side * 10; roll = side * 8;
-            }
-            case SPEED_WALL_VAULT -> {
-                // The main hand slaps down on the lip ahead, low in the view, and drops away as the body passes over it;
-                // the other is flung back out of the view.
-                float plant = Beats.move(age, -.8F, SpeedMotion.PLANTED, Ease.SNAP);
-                float gone = Beats.move(age, SpeedMotion.PLANTED + .5F, SpeedMotion.THROUGH + 1, Ease.SMOOTH);
-                if (main) {
-                    // Gone the way the other hand went (out under the edge, back at the shoulder): dropped straight down
-                    // from the plant, pushed forward, its top stayed in the bottom of the view.
-                    spread = Mth.lerp(gone, Mth.lerp(plant, .56F, .34F), .6F); height = Mth.lerp(gone, Mth.lerp(plant, -1.05F, -.66F), -1.05F);
-                    depth = Mth.lerp(gone, -.46F, -.25F); pitch = Mth.lerp(gone, Mth.lerp(plant, -65, -34), -65);
-                    roll = side * Mth.lerp(gone, 10, 4);
-                } else { spread = .6F; height = -1.05F; pitch = -65; }
-            }
-            case SPEED_WALL_FLIP -> {
-                // Turning over backward the hands are gone below the view; the camera never turns with the body.
-                spread = .56F; height = -1.05F; pitch = -65;
-            }
             case VIBE_GROUND -> {
                 // Both hands go below the view: a palm on the ground, the other tucked across the chest.
                 float on = Beats.move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP) * (1 - Beats.move(age, 10, 14, Ease.SMOOTH));
                 height = Mth.lerp(on, -.4F, -1.05F); pitch = Mth.lerp(on, -82, -65);
-            }
-            case SPEED_SLIDE -> {
-                float drop = smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
-                height = -.4F - .3F * drop; depth = -.25F - .1F * drop; pitch = -82 - 50 * drop;
-                spread = .43F + (main ? 0 : .15F) * drop;
             }
             case STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN -> {
                 float out = smooth(age / 1.2F) * (1 - smooth((age - 4) / 5F));

@@ -37,7 +37,7 @@ GESTURES = JAVA / "motion/Gestures.java"
 BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
-          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "ConjurePoses.java",
+          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "ConjurePoses.java",
            "AbsorbPoses.java", "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
@@ -138,9 +138,9 @@ def audit():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
 
-    # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's and Shapeshifting's are scores: poses on a timeline, each begun with score(GESTURE, ...).
-    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java"):
-        for name in re.findall(r"(?:\bscore\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC)_[A-Z_]+)", code(JAVA / "client" / poser)):
+    # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's, Shapeshifting's, Sonic Resonance's and Superspeed's are scores: poses on a timeline, each begun with score(GESTURE, ...).
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java"):
+        for name in re.findall(r"(?:\bscore\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED)_[A-Z_]+)", code(JAVA / "client" / poser)):
             info[name].update(arms=True, legs=True)
 
     # Chapter One's three at the tracker are one reach, with the other hand, or with both: told apart by ifs, not cases.

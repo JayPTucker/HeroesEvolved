@@ -55,10 +55,8 @@ See [Sylar](docs/sylar.md) for the watchmaker: a prisoner in Level 5 whose watch
 night, and a boss fight in his Collection where every power he has taken is a real, telegraphed move,
 in three phases.
 
-See [Superspeed](docs/superspeed.md) for the reworked speedster, inspired by Daphne Millbrook and the Flash. Momentum crackles,
-buffets and breaks the sound barrier. Blitz chains from enemy to enemy, Snatch takes everything in a
-blink, Cyclone runs rings, and Lightspeed streaks through everything on the line. At 80 Momentum you
-vibrate through walls.
+See [Superspeed](docs/superspeed.md) for the wake: run past anything and it's off its feet and following you, and when you stop it
+goes on without you. Run up walls and over water, wind a Cyclone up into a tornado, and slow the world with Perception.
 
 See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: every stone you lift leaves a hole its own shape, and
 a stamp shuts it on whoever fell in. Hold for a boulder, walls and pillars to stand on, a disc of ground lifted with

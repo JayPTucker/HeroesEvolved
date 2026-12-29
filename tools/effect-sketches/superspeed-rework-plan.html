@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superspeed plan</title>
+<meta name="claude:search" content="The design plan for a rework of Superspeed, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#f6ca50;--mark:#e3eaee;--edge:#5c5030;--deep:#12110a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Somebody runs past three foes, and all three are pulled off their feet and follow. The runner stops, and they don&#x27;t."></canvas>
+<div>
+<h1>Superspeed</h1>
+<p>Whatever you run past comes with you.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="superspeed-rework.html">Watch the effect sketches</a> · <a href="superspeed-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-whatever-you-run-past-comes-with-you">The idea</a><a href="#gold-grey-red">Gold, grey, red</a><a href="#how-it-plays-the-long-way-round">How it plays</a><a href="#can-t-stop-the-overcharge">Can’t Stop</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-blur-boxing">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#perception">Perception</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-whatever-you-run-past-comes-with-you">
+<h2>The idea: whatever you run past comes with you <a class="watch" href="superspeed-rework.html#home">Watch it</a></h2>
+<p>Today this is the biggest set in the mod, and it's three powers in one coat: a runner, a wind-maker, and somebody the world looks slow to. Each of them is good. They've just never met.</p>
+<p>Now one rule ties them together. <b>Whatever you run past comes with you.</b> A lorry goes by, and your coat pulls after it. You're the lorry. Run past a zombie and it's off its feet and following you. Stop, and it doesn't.</p>
+<ul><li><b>What it is for:</b> crowds, out in the open. Collecting them, and choosing where they end up.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Gold</b> is you. <b>Pulled air,</b> pale grey, is the wake and whatever's in it. <b>Skid,</b> a burnt red, is where you stopped, and where it's all going.</li><li><b>Its shapes</b> are long and low: a trough of moving air with everything in it leaning one way. Nothing's ever straight for long.</li><li><b>Element:</b> motion.</li><li><b>Never</b> a glow for its own sake, never a cloud of sparks, never a streak without something in it. If the air's pulled, it's pulling something, even if that's only leaves.</li></ul>
+</section>
+<section class="part" id="gold-grey-red">
+<h2>Gold, grey, red <a class="watch" href="superspeed-rework.html#pull">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>Running opens a wake behind you.</b> It's 2 blocks to either side of you, and it's as long as you're fast: 3 blocks at a jog, 12 flat out.</p>
+<ul><li><b>Go close by something and it falls in.</b> Foes, arrows, dropped things, a boat. It takes 2 damage, it's off its feet, and it can't swing.</li><li><b>Turn, and it swings wide,</b> on the outside, like a trailer. It hits whatever's standing there.</li><li><b>Stop dead, and it goes on past you.</b> That's your blow. It goes the way you were going, as far as you were fast.</li><li><b>It weighs.</b> You've sparks at your heels, and each one carries one thing for nothing. After that, every one's a tenth off your pace.</li><li><b>It never takes a friend</b> unless they step in on purpose. Then they keep up with you, and it costs them nothing.</li></ul>
+<table class="stack"><thead><tr><th>What</th><th>What the wake does to it</th></tr></thead><tbody>
+<tr><td>A foe</td><td>Pulled along for up to 3 seconds. Then it finds its feet, unless you've stopped first</td></tr>
+<tr><td>Arrows, bullets, things on the floor</td><td>They come too, and they leave when everything else does</td></tr>
+<tr><td>A friend who steps in</td><td>They run at your pace. When you ease off, they're put down on their feet</td></tr>
+<tr><td>Fire</td><td>It goes out, as it does now</td></tr>
+<tr><td>A boss, a golem, anything huge</td><td>It doesn't come. It staggers, and you lose half your pace</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-the-long-way-round">
+<h2>How it plays: the long way round</h2>
+<ol><li><b>Take the long way round.</b> The quickest line to a foe goes past two others.</li><li><b>Look at what's behind you.</b> Three's nice. Seven's a parade, and you're not fast any more.</li><li><b>Find a wall.</b> Or a cliff, or the rest of them.</li><li><b>Stop.</b></li></ol>
+<p>What beats you: a small room, a boss too big to drag, and anything on the ground that trips you up. Cobwebs are an outrage.</p>
+</section>
+<section class="part" id="can-t-stop-the-overcharge">
+<h2>Can't Stop (the overcharge) <a class="watch" href="superspeed-rework.html#over">Watch it</a></h2>
+<p>Press Accelerate and Blitz together.</p>
+<ul><li><b>For 8 seconds you can't stop, and nothing slows you.</b> The wake's 24 blocks long, nothing in it finds its feet, and it all weighs nothing.</li><li><b>The price:</b> then you fall over it. You tumble as far as you were fast, and lie there for 2 seconds, and one more for each you stayed past 8.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="superspeed-rework.html#body">Watch it</a></h2>
+<p>The wake is the body. And there are sparks at your heels, one for each thing you can drag without noticing.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Superspeed looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three sparks. The air behind you takes a moment to catch up, and so does your hair</td></tr>
+<tr><td>10</td><td>Five, and they join up when you run. Grass goes over as you pass, and stays over</td></tr>
+<tr><td>20</td><td>Seven. When you stand still you don't, quite. Dust and leaves come to you by themselves</td></tr>
+</tbody></table>
+<p><b>Get an eighth</b> and the sparks go grey. You're working for it now, and everyone can see.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<section class="move"><h3>Accelerate <small>Level 1</small> <a class="watch" href="superspeed-rework.html#accelerate">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Run, or stop running. The wheel's still your gears</dd></div><div><dt>Hold</dt><dd>Wind up on the spot, for a second. Then you're off at full pace, wake and all</dd></div><div><dt>In the air</dt><dd>Kick off the air, once, 8 blocks, whichever way you look</dd></div><div><dt>Sprinting</dt><dd>A swerve. 6 blocks to the side you're leaning, and the wake swings the other way</dd></div><div><dt>Sneaking</dt><dd>Quiet feet. No wake, no sparks, no sound, at half the pace</dd></div><div><dt>Right after a dodge</dt><dd>You're gone. 6 blocks off, the way you look</dd></div></dl></section>
+<section class="move"><h3>Blitz <small>Level 1</small> <a class="watch" href="superspeed-rework.html#blitz">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Straight through a foe, up to 14 blocks. It takes the blow, and it's in your wake</dd></div><div><dt>Hold</dt><dd>A line of up to six, one after another. They all come</dd></div><div><dt>In the air</dt><dd>Down off whatever you're on, into them. They bounce, and then they're yours</dd></div><div><dt>Sprinting</dt><dd>A shoulder. You don't slow down, and it spins in behind you</dd></div><div><dt>Sneaking</dt><dd>Take what's in its hand on the way by</dd></div><div><dt>Right after a dodge</dt><dd>Once round it. You're behind it, and you've got hold of it</dd></div></dl></section>
+<section class="move"><h3>Full Stop <small>Level 3</small> <a class="watch" href="superspeed-rework.html#stop">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Stop. Everything you're dragging goes on</dd></div><div><dt>Hold</dt><dd>Skid first, for up to a second. Longer, wider, and it burns a line</dd></div><div><dt>In the air</dt><dd>Stop in the air, and it all goes straight down. You float for a moment</dd></div><div><dt>Sprinting</dt><dd>A hairpin. You turn right round, and the wake cracks like a whip</dd></div><div><dt>Sneaking</dt><dd>Ease off. Friends are put down on their feet, and so is anything you'd like to keep</dd></div><div><dt>Right after a dodge</dt><dd>You stop behind whoever swung. They get the lot</dd></div></dl></section>
+<section class="move"><h3>Wind Arms <small>Level 6</small> <a class="watch" href="superspeed-rework.html#arms">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A clap. One wall of air, 8 blocks</dd></div><div><dt>Hold</dt><dd>Both arms, spinning, as now. It all goes back the way it came, and so do shots</dd></div><div><dt>In the air</dt><dd>Pointed down, they hold you up, as now</dd></div><div><dt>Sprinting</dt><dd>A wedge of air goes in front of you. Nothing stops you, doors included</dd></div><div><dt>Sneaking</dt><dd>Gently. Fires go out, and things on the floor come to your feet</dd></div><div><dt>Right after a dodge</dt><dd>Their own swing, blown back into them</dd></div></dl></section>
+<section class="move"><h3>Cyclone <small>Level 10</small> <a class="watch" href="superspeed-rework.html#cyclone">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One lap. Everybody inside is pulled to the middle</dd></div><div><dt>Hold</dt><dd>Laps, until it stands up. That's the tornado, as now</dd></div><div><dt>In the air</dt><dd>Out through the top, and it throws them up after you</dd></div><div><dt>Sprinting</dt><dd>The ring comes with you, wherever you go, for 4 seconds</dd></div><div><dt>Sneaking</dt><dd>Run it backwards. It takes the air out: fires, storms, other people's whirlwinds</dd></div><div><dt>Right after a dodge</dt><dd>A tight one, round whoever swung. They can't turn that fast</dd></div></dl></section>
+<ul><li><b>What you've thrown can't be picked up again for 2 seconds.</b> You can't juggle.</li><li><b>Things in the wake bump into each other,</b> and into trees. It hurts them, a bit, and it isn't your fault.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-blur-boxing">
+<h2>Movement and fighting: Blur Boxing <a class="watch" href="superspeed-rework.html#style">Watch it</a></h2>
+<p>The one it has, played on the rule. <b>Every blow's thrown on the way past.</b> You don't stand in front of anybody.</p>
+<ul><li><b>Three strikes:</b> the <b>jabs,</b> three of them, too quick to see. The <b>pass,</b> right by its shoulder, so it turns round to look. The <b>skid,</b> and you've stopped, and it hasn't.</li><li><b>Low,</b> it's the <b>slide:</b> under its legs, and it comes down in your wake.</li><li><b>The dodge is the Skid Turn,</b> as now, one hand on the ground.</li><li><b>The counter is Too Slow,</b> as now: six blows from six sides. What's new is that you're not there at the end of it.</li><li><b>At rest</b> you can't. A foot goes, you roll your neck, you look at something behind you, you've already looked.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The lean</b></td><td>Before the feet do anything, the whole of you goes forward, further than you could stand</td></tr>
+<tr><td><b>The stride</b></td><td>Long, low, hands like blades. The head never moves. Everything else does</td></tr>
+<tr><td><b>The swing</b></td><td>On a corner you lie over on the inside, a hand near the floor, and look back at what's coming round</td></tr>
+<tr><td><b>The stop</b></td><td>Side on, a knee down, one hand dragging. You're already looking at where it's going</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="superspeed-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Superspeed.</p>
+<ul><li><b>Running (Level 1),</b> as now: six gears, up steps, up walls, and over water from Level 3. You still don't fall far enough to hurt.</li><li><b>Room for one more (Level 1).</b> A friend can step into your wake and keep up. No power needed. So can a dog.</li><li><b>Overrun (Level 15),</b> as now, all of it. It's still the one time you outrun a clock.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="superspeed-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Accelerate</td><td><b>Long Haul:</b> the wake's half as long again, and there are three more sparks at your heels</td><td><b>Short Fuse:</b> press twice, and you're at full pace from nothing for 3 seconds. The wake snaps out to its whole length at once</td></tr>
+<tr><td>10</td><td>Blitz</td><td><b>Shunt:</b> whoever you go through is knocked into the next one, and then you've got both</td><td><b>Tow Rope:</b> whoever you Blitz doesn't find its feet. It's in your wake until you stop</td></tr>
+<tr><td>10</td><td>Full Stop</td><td><b>All in One:</b> they go as one lump, in a straight line, and it knocks over whoever it meets</td><td><b>Every Which Way:</b> they go out in a fan, twice as far, and each one lands on its own</td></tr>
+<tr><td>14</td><td>Wind Arms</td><td><b>Good Hands:</b> shots don't turn round. You catch them, every one, and they're in your wake till you stop</td><td><b>Fair Wind:</b> friends in front of your arms run half as fast again, and jump twice as high, for 6 seconds</td></tr>
+<tr><td>14</td><td>Cyclone</td><td><b>Eye of It:</b> it's calm in the middle. Friends can stand there, and nothing gets in</td><td><b>Two of Them:</b> a second one starts beside it, turning the other way. They throw people to each other</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="superspeed-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Superspeed has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Momentum Fighter (hitting things)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Kinetic Force</b></td><td>Passive</td><td>Now, on the rule: a punch at a run has your pace in it, and whoever it lands on falls into your wake</td></tr>
+<tr><td>3</td><td><b>Momentum Strike</b></td><td>Active</td><td>Now, on the rule: one foe, up to 40 blocks off. Whoever you pass on the way arrives just after you do</td></tr>
+<tr><td>6</td><td><b>Pile-Up</b></td><td>Passive</td><td>Every time two of them bump in your wake, both of them take 2</td></tr>
+<tr><td>10</td><td><b>Shunt / Tow Rope</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>All in One / Every Which Way</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Lightning Round</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Eye of It / Two of Them</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Delayed Reaction</b></td><td>Active</td><td>Now: you hit it, and you're back before it's noticed. Three blows, all landing together, a second and a half later</td></tr>
+<tr><td>18</td><td><b>Infinite Mass Punch</b></td><td>Capstone</td><td>Now, on the rule: with four or more behind you, your next punch has all of them in it</td></tr>
+</tbody></table>
+<h3>Courier (carrying things)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Efficient Stride</b></td><td>Passive</td><td>Now, on the rule: friends, animals and boats in your wake don't weigh anything</td></tr>
+<tr><td>3</td><td><b>Slipstream Rescue</b></td><td>Active</td><td>Now, on the rule: one loop, out to 12 blocks and back. Every friend you pass is with you, and nothing hits them on the way</td></tr>
+<tr><td>6</td><td><b>Special Delivery</b></td><td>Active</td><td>Now, on the rule: seize one and run it 16 blocks. You drop it there, and your wake lands on top of it</td></tr>
+<tr><td>10</td><td><b>Long Haul / Short Fuse</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Lost Property</b></td><td>Passive</td><td>Items, arrows and experience in your wake are in your pockets when you stop</td></tr>
+<tr><td>14</td><td><b>Pass It On</b></td><td>Passive</td><td>Run close by a friend, and they can take your wake off you. It's theirs to stop with, for 5 seconds</td></tr>
+<tr><td>14</td><td><b>Speed Mirage</b></td><td>Active</td><td>Now, on the rule: three copies of you tear off, for 6 seconds. Each has a short wake, and foes chase it</td></tr>
+<tr><td>18</td><td><b>Time Remnant</b></td><td>Capstone</td><td>Now, on the rule: when you stop, one of you doesn't. It runs on for 3 seconds, and goes round again for whoever you missed</td></tr>
+</tbody></table>
+<h3>Perception (seeing it coming)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Second Look</b></td><td>Passive</td><td>The first blow that would've hit you at full pace slows right down, for you. Once every 10 seconds</td></tr>
+<tr><td>3</td><td><b>Reflex Focus</b></td><td>Active</td><td>Now, on the rule: for 6 seconds you step round shots. Every one you step round is in your wake</td></tr>
+<tr><td>6</td><td><b>Perception</b></td><td>Active</td><td>Now, all of it. See "Perception"</td></tr>
+<tr><td>10</td><td><b>Sleight of Hand</b></td><td>Passive</td><td>In Perception, you can take what's in their hand, and put something else there. A carrot, say</td></tr>
+<tr><td>10</td><td><b>Close Call</b></td><td>Active</td><td>Now: for 8 seconds, the first thing that would hit your friend misses. You were there. You aren't any more</td></tr>
+<tr><td>14</td><td><b>Good Hands / Fair Wind</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Stepping Stones</b></td><td>Passive</td><td>In Perception, whatever's hanging in the air holds your weight. Arrows, sand, zombies. Up you go</td></tr>
+<tr><td>18</td><td><b>Flash Time</b></td><td>Capstone</td><td>Now: a sixth of their pace, not a third</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="perception">
+<h2>Perception <a class="watch" href="superspeed-rework.html#perception">Watch it</a></h2>
+<p>It stays, and nothing's been taken out of it: the field, what it costs, catching shots, your still figure, sharing it, joining somebody else's, and how it sounds.</p>
+<p><b>What's new</b> is that your wake slows down with everything else. So you've time to walk round it.</p>
+<ol><li><b>Stop in Perception,</b> and nothing goes anywhere. It all hangs there, leaning.</li><li><b>Touch one, and it turns</b> to face where you're looking. That's the way it'll go.</li><li><b>Do as many as you've time for.</b> You're paying by the second.</li><li><b>Let go,</b> and they all find out together.</li></ol>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="superspeed-rework.html#signature">Watch it</a></h2>
+<p><b>Lightning Round (Level 10, Momentum Fighter).</b> You have this one now, and it stays: every foe within 16 blocks, up to six, each the nearest to the last. You strike each one from behind, you can't be touched, and then you're back where you started.</p>
+<p><b>What's new:</b> everybody you visited is in your wake. <b>You get home first. They don't.</b> They come in one after another, in the order you called on them, and they all want the same bit of floor.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="superspeed-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Around the World</b></td><td>As now: a jab, once round the world, an uppercut, and down. What's new is your wake. You've been everywhere, so some of it's come back with you: sand, snow, a lot of leaves, a penguin who's not happy</td></tr>
+<tr><td>Defense</td><td><b>Between Heartbeats</b></td><td>As now: three of you, for 12 seconds, and half of every blow on you. What's new is that each of them drags what it fights away from you</td></tr>
+<tr><td>Support</td><td><b>Rescue Run</b></td><td>As now: every friend within 32 blocks, back at your side, healed and quickened. What's new is that it's one lap, not one trip each. They come in in a line, holding on</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="superspeed-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Out of Road</b></td><td>Run off the top of something tall, at full pace, looking behind you</td><td>You don't fall until you look down. Or for 3 seconds</td></tr>
+<tr><td><b>Chasing Your Tail</b></td><td>Run a circle so tight that you catch the end of your own wake</td><td>It joins up. The ring goes on turning by itself for 5 seconds, with everybody in it</td></tr>
+<tr><td><b>Skimming Stones</b></td><td>Stop dead beside deep water, with somebody in your wake</td><td>What you throw over water bounces. Three times, if it's flat</td></tr>
+<tr><td><b>Paper Round</b></td><td>Knock on every door in a village before anybody's answered one</td><td>Villagers will trade with you as you go past. You don't have to stop</td></tr>
+<tr><td><b>Between the Drops</b></td><td>Stand in the rain in Perception until none of it's touched you</td><td>Rain doesn't get you wet, and nor does a splash potion</td></tr>
+<tr><td><b>Tablecloth</b></td><td>Pull a carpet out from under somebody</td><td>They don't notice, for 3 seconds. Nor does whatever else you take the bottom out of</td></tr>
+<tr><td><b>Carpet Shock</b></td><td>Run a hundred blocks on nothing but wool</td><td>The next thing you touch gets it. It lights copper bulbs, and it wakes creepers up</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="superspeed-rework.html#friends">Watch it</a></h2>
+<p><b>Many Doors</b> with Vibe, <b>Firewhirl</b> with Pyrokinesis and <b>Bottled Sun</b> with Induced Radioactivity stay. Two are new:</p>
+<ul><li><b>With Flight: Tow Launch.</b> They fold their wings in your wake, and hold on. You stop. They don't, and they're 40 blocks up before they've opened them again.</li><li><b>With Hydrokinesis: Bow Wave.</b> They pour their water in behind you. You run, and it stands up, 4 blocks high and as wide as a street. Then you stop.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Open ground, roads, ice: it's all run-up</td><td>Small rooms, and corners you can't see round</td></tr>
+<tr><td>A crowd</td><td>One big thing that won't be moved</td></tr>
+<tr><td>Walls, cliffs, cactus: somewhere for it to go</td><td>Cobwebs, honey and soul sand. You stop, and it isn't your idea</td></tr>
+<tr><td>Leaves, sand, loose stuff. It all comes, and it all hits</td><td>Hunger. You still eat like a horse</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Superspeed there is now</b></td><td>There, you get to them. Here, you leave with them</td></tr>
+<tr><td><b>Flight's rework</b></td><td>That's height, and it has to go up again every time. This never runs out of road</td></tr>
+<tr><td><b>Space-Time</b></td><td>That stops the world, for everybody. Perception doesn't touch the world. You're just quicker than it is, and you're paying</td></tr>
+<tr><td><b>Telekinesis</b></td><td>That holds a thing where you put it. This can't hold anything still. That's the trouble with it</td></tr>
+<tr><td><b>Hydrokinesis's rework</b></td><td>That's one body of water, and you call it to you. This follows you, whether you called it or not</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Perception. The gears, wall running, water, eating quickly, friction and the suit, catching shots, the skid, the sound barrier, the tornado, holding a reactor in, Overrun, and the awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Running past anybody takes them with you, and stopping is a move. The skills marked "now" are fitted to the rule. Lightning Round's visits follow you home</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Snatch is Blitz when you sneak, and Lost Property. Whoever you used to buffet is in your wake. The gust when you stop is Full Stop. The vacuum is Cyclone run backwards</td></tr>
+<tr><td><b>Goes</b></td><td>Lightspeed and Lightning Throw: stopping with six people in your wake does both their jobs. Momentum as a thing you spend: it's how long your wake is. The two "costs less" skills. Overclock goes with Power Amplification</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level, their gears and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>Perception isn't touched.</b> You asked for it to stay. Turning things to face where you want is on top of it, and you can ignore it.</li><li><b>Nobody's dragged for long.</b> A foe finds its feet after 3 seconds, and it can't be picked up again for 2. A player's 1 second, and any key they press brings it sooner.</li><li><b>The damage is in the stop,</b> not in the running. Being dragged is 2. What it hits when you let go is 4 and your tier, and half as much again if that's a wall.</li><li><b>More isn't always better.</b> Past your sparks, each one's a tenth off your pace, and pace is how far they go. So four, thrown hard, beats eight, thrown badly.</li><li><b>Lightspeed goes.</b> It was a line of damage with your name on it. A run and a stop is the same line, and you get to draw it.</li><li><b>Never through a wall.</b> Not you, and not what you're dragging. It gets there, and it finds out about the wall.</li><li><b>You can't drag a friend who doesn't want it,</b> or anybody's villager, or a pet that's been told to sit.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="superspeed-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 60, "still": 86}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

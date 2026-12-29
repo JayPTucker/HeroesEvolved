@@ -183,8 +183,8 @@ public final class BodyMotion {
         PowerArmPoses.apply(model, body, ageInTicks);
 
         long now = ClientArmPoseState.now(id), seen = state.blend.seen();
-        // With no gesture on it, a Redshift's run folds the torso its own way.
-        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
+        // With no gesture on it, a Redshift's run or a speedster's folds the torso its own way.
+        float[] target = (gesture == null ? run(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
         Quaternionf[] turn = new Quaternionf[LIMBS];
         Vector3f[] at = new Vector3f[LIMBS];
         for (int i = 0; i < LIMBS; i++) read(limbs[i], turn[i] = new Quaternionf(), at[i] = new Vector3f());
@@ -378,6 +378,8 @@ public final class BodyMotion {
         if (!posed && left <= 0) { WHOLE.remove(id); return null; }
         return out;
     }
+
+    private static BodyPose run(LivingEntity body, float partial) { return SpeedRunPose.running(body) ? SpeedRunPose.torso(body, partial) : RedshiftRunPose.torso(body, partial); }
 
     // ------------------------------------------------------------------
 

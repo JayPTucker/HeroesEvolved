@@ -114,15 +114,13 @@ act("telepathy_puppet", "telepathy", 4, "ultimate", "a short windup, then held f
     "stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)", ctrl=2, util=10, drain=6)
 act("telepathy_nightmare", "telepathy", 5, "ultimate", "5 s of fear on everyone linked", ctrl=5, n=4, util=15, ult=True)
 # --- Superspeed
-act("speed_accelerate", "superspeed", 1, "basic", "toggle; 3 a second while running (6 in Redline)", fixed=0, cd=0)
-act("speed_blitz", "superspeed", 1, "quick", "four blows of 2.5 after a 22-block rush (a gap-closer: half its distance counts)",
-    dmg=10 * .85, blocks=11, cd=2.5)
-act("speed_snatch", "superspeed", 2, "skill", "takes items, shots and a weapon", util=16)
-act("speed_cyclone", "superspeed", 3, "heavy", "3 s of wind: 1.2 + 0.3/tier every half second, lift, no air; "
-    "4/s throughout the owned vortex, including its first ticks and anchored storm; Wind Arms on the same key also drains 4/s",
-    dmg=(1.2 + .3 * 3) * 6 * .6, n=3, ctrl=2, drain=4)
-act("speed_lightspeed", "superspeed", 5, "ultimate", "8 + tier + Momentum/5 to everything on a 48-block line",
-    dmg=15, n=3, blocks=48, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/superspeed.md): being dragged costs a foe 2, and what it hits when they stop
+# is 4 + tier, half as much again off a wall. So the keys that pick people up are cheap, and the stop's price is the room it takes.
+act("speed_accelerate", "superspeed", 1, "basic", "Accelerate: toggle; 3 a second while running (6 in Redline)", fixed=0, cd=0)
+act("speed_blitz", "superspeed", 1, "quick", "Blitz: through one foe up to 14 blocks off, 4 + tier, and it's in the wake; held, up to six, one every 3 ticks", fixed=14, cd=2)
+act("speed_snatch", "superspeed", 2, "quick", "Full Stop: everything in the wake goes on; 4 + tier to each and to what it hits (half if nothing's in its way)", fixed=10, cd=1.5)
+act("speed_lightspeed", "superspeed", 3, "skill", "Wind Arms: a clap, 2 + tier/2 and 8 blocks back; held, 4 a second while they spin", fixed=12, cd=3, drain=4)
+act("speed_cyclone", "superspeed", 4, "heavy", "Cyclone: one lap, 3 + tier/2 and everybody to the middle; held, 1.2 + .3/tier every half second and 4 stamina a second till it's let go", fixed=26, cd=10, drain=4)
 # --- Regeneration
 # Made again on the new powers' kit in December 2026 (docs/regeneration.md): what breaks them grows back ready for it.
 act("regeneration_rapid_mending", "regeneration", 1, "basic", "Rapid Mending: 3 hearts and whatever's open is grown, now; held, half a heart every half second for 4 s", util=16, cd=6)
@@ -584,15 +582,11 @@ reviewed("sonic_resonance_slapback", "sonic/Slapback#cast", "4+tier, +2 for ever
 reviewed("sonic_resonance_counterpoint", "sonic/Counterpoint#answer", "0 until struck; then the blow is cancelled and its thrower takes 4+tier",
          0, 4 + 4, factor=.75, util=10,
          note="Conditional: only the first blow or shot in 2 s on them or a friend within 5 blocks; the cancelled blow is the utility.")
-reviewed("superspeed_1_1", "speed/SpeedService#skill", "6+tier, plus a swept rush up to 18.4 blocks", 8, blocks=18.4, util=1)
-reviewed("superspeed_lightning_throw", "expansion/AdvancedTechniques#activate", "6+Momentum/10; requires at least 30 Momentum", 9,
-         note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws).")
-utility_reviews("speed/SpeedService; expansion/AdvancedTechniques", [("superspeed_0_1", "Reflex Focus evades projectiles, each evasion pays again"), ("superspeed_mirage", "Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade"),
-    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits")])
-# December 2026: the three actives that took the places of Lingering Mirage, Charged Throw and Long Perception (now
-# Rank III rewards of Speed Mirage, Lightning Throw and Perception).
-reviewed("superspeed_special_delivery", "speed/SpecialDelivery#cast", "4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry",
-         0, 4 + .5 * 4, ctrl=1.5, blocks=16,
+reviewed("superspeed_1_1", "speed/SpeedSkills#strike", "6+tier after a swept rush of up to 40 blocks; what was in the wake lands on them 4 ticks later, 2+tier/2 each", 8, blocks=18.4, util=1)
+utility_reviews("speed/SpeedSkills; expansion/AdvancedTechniques", [("superspeed_0_1", "Reflex Focus evades projectiles, each evasion pays again"), ("superspeed_mirage", "Speed Mirage distracts; each copy has a short wake"),
+    ("superspeed_2_1", "Slipstream Rescue brings friends home"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits")])
+reviewed("superspeed_special_delivery", "speed/SpecialDelivery#cast", "4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry; the wake lands on top",
+         0, 4 + .5 * 3, ctrl=1.5, blocks=16,
          note="Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow.")
 reviewed("superspeed_delayed_reaction", "speed/DelayedReaction#land", "three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first",
          0, 3 * (2 + .5 * 4), note="Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet.")
@@ -948,7 +942,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
         reviewed(f"style_{power}_{hand}", source, {
             "pyrokinesis":"2+.4*tier + 2 s ignition -> .8+.2*tier, jab lights them 3 s, cross takes the fire off again (dark)",
             "hydrokinesis":"2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them",
-            "superspeed":"3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land",
+            "superspeed":"the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake",
             "telekinesis":"2+.3*tier -> .5+.1*tier; collision adds .5x to body and .8x to next foe",
             "vibe":"2+.4*tier -> .6+.15*tier; secondary 1+.3*tier -> .3+.1*tier, counted at 40%",
         }.get(power, f"unlock-tier hit {strike_old:g} -> {strike_new:g}; optional resource/counter multipliers retained"),
@@ -975,7 +969,7 @@ for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
             "pyrokinesis":"side step 0; back flip 3+.6*tier + 1 s ignition (was 3 s); counter loads a 2.2x rear fist",
             "electrokinesis":"side step 0; Flashback 3+.6*tier; counter 1.6x spark + three .7x chain hops",
             "hydrokinesis":"Flow Step 0; back Geyser 1.6; the counter brings home what was left standing",
-            "superspeed":"skids deal 0; conditional Too Slow is 6*(.9+.3*tier)",
+            "superspeed":"skids deal 0; conditional Too Slow is 6*(.18+.06*tier), and they're gone at the end of it",
             "cryokinesis":"dodges deal 0; the counter hangs the blow that missed, for the next strike to send home",
             "phasing":"slides deal 0; Neutral Jing pillar (PILLAR_DAMAGE+tier)*Root, then a 1.5x claw",
             "regeneration":"braces deal 0; Payback adds .8*banked incoming damage, off the arm that grew from it",
@@ -1224,7 +1218,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1253,7 +1247,7 @@ DESCRIPTION_DETAILS = {
     "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
-    "speed_cyclone": "Cyclone and Wind Arms drain %s stamina per second from the start; an anchored tornado keeps charging until it ends. Past an empty bar it over-exerts until your body gives out.",
+    "speed_cyclone": "It costs %s stamina a second for as long as it goes. Past an empty bar it over-exerts you until your body gives out.",
     "flight_cyclone": "Held, Tempest drains %s stamina per second while you fly the laps; past an empty bar it over-exerts until your body gives out.",
     "hydro_maelstrom": "The waterspout drains %s stamina per second; past an empty bar it over-exerts until your body gives out.",
 }

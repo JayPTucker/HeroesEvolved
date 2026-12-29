@@ -194,6 +194,9 @@ final class PieceArt {
             case RAD_STAR_CHARGE, RAD_STAR, RAD_STAR_BLAST -> RadiationArt.draw(c, a, t);
             case NOTE_MEND, NOTE_CRACK, NOTE_STOPS, NOTE_RIDE, NOTE_ENCORE, NOTE_SENT, NOTE_LISTEN, NOTE_FAR, NOTE_MISSED, NOTE_TURNS, NOTE_HOLDS,
                     NOTE_MEETS, NOTE_BAR, NOTE_CLAP -> NoteArt.draw(c, a, t);
+            case WAKE_TAKES, WAKE_HITS, WAKE_SKID, WAKE_CANT_STOP, WAKE_THROWN, WAKE_HANGS, WAKE_STOP, WAKE_DOWN, WAKE_WHIP, WAKE_DASH, WAKE_WINDS, WAKE_OFF,
+                    WAKE_ROUND, WAKE_CLAP, WAKE_WEDGE, WAKE_TIDY, WAKE_LAP, WAKE_TOP, WAKE_RING, WAKE_TIGHT, WAKE_SECOND, WAKE_STEP, WAKE_LOOK, WAKE_BOW,
+                    WAKE_WORLD -> TowArt.draw(c, a, t);
             case SONIC_STANDING -> SonicArt.standing(c, a, t);
             case SONIC_STANDING_BREAK -> SonicArt.breakWave(c, a, t);
             case SPEED_ROUND -> SpeedArt.round(c, a, t);

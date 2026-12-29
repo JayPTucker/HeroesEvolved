@@ -27,41 +27,6 @@ final class DetailedAbilityEffects {
         Vec3 axis = delta.lengthSqr() < 0.0001D ? UP : delta.normalize();
         float phase = (float) (level.getGameTime() % 24000 * 0.3D);
         switch (kind) {
-            case SPEED_TRAIL -> {
-                Vec3 from = origin.add(0, .65, 0), to = target.add(0, .65, 0);
-                if (from.distanceToSqr(to) > .001) {
-                    streak(level, from, to, .065F, 32, 0xFFB52E);
-                    streak(level, from.add(0, .65, 0), to.add(0, .65, 0), .03F, 26, 0xFFE9AD);
-                    if (detail) {
-                        Vec3 right = basis(axis);
-                        Vec3 previous = from;
-                        // A fixed jagged ribbon budget, independent of speed or distance.
-                        for (int i = 1; i <= 6; i++) {
-                            Vec3 point = from.lerp(to, i / 6.0).add(right.scale(Math.sin(i * 4.3 + phase) * .20));
-                            streak(level, previous, point, .025F, 20 + i, i % 2 == 0 ? 0xFFF2CE : 0xFF6A20);
-                            previous = point;
-                        }
-                        ring(level, origin.add(0, .9, 0), axis, .34F, .06F, 16, 0, GOLD, .30F);
-                    }
-                }
-            }
-            case SPEED_BURST, SPEED_IMPACT -> {
-                Vec3 point = kind == Kind.SPEED_IMPACT ? target : origin.add(0, .8, 0);
-                ring(level, point, axis, .1F, size, 12, 0, 0xFFD16A, .55F);
-                if (detail) {
-                    burst(level, point, axis, 0xFFE6AB, 8, .18F);
-                    for (int i = 0; i < 3; i++)
-                        add(new PowerParticle(level, ARC, point, new Vec3(i == 0 ? 1 : .1, i == 1 ? 1 : .3, i == 2 ? 1 : .2),
-                                .1F, size * .7F, 15, i, 0xFF8B24, .6F).arc(i * 2.1F, .22F, 3.5F, .025F));
-                }
-            }
-            case SPEED_VORTEX -> {
-                ring(level, origin.add(0, .1, 0), UP, size * .7F, size, 16, 0, GOLD, .35F);
-                for (int i = 0; i < (detail ? 5 : 2); i++)
-                    add(new PowerParticle(level, ARC, origin.add(0, .3 + i * .45, 0), UP,
-                            size * (1 - i * .12F), size * (.8F - i * .10F), 18, 0,
-                            i % 2 == 0 ? 0xFFD881 : 0xD9F4FF, .45F).arc(phase + i * 1.7F, .30F, 4.2F, .06F));
-            }
             case SONIC_WAVE -> {
                 int fronts = detail ? 10 : 4;
                 for (int i = 0; i < fronts; i++) {

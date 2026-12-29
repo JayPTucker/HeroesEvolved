@@ -476,10 +476,9 @@ What it paid to learn:
   `new_effect(..., length=)` and `image_settings.media_type = "VIDEO"`. Only 5.0 is installed (the 4.2 folder has
   no executable).
 
-## Photographing skills (`tools/skill-anim-preview.init.gradle`)
+## Photographing skills
 
-`uitest/SkillAnimationsPreview` casts every Electrokinesis and Superspeed skill in a flat world and saves front, back
-and first-person shots to `build/skill-anim-preview/screenshots/`. Lessons from writing it:
+Lessons from the preview that cast every skill of a power in a flat world (now each power's scenes in `new-powers-preview`):
 
 - **Play in survival.** A creative player's hits ignore a mob's invulnerability, so the targets die after a cast or two.
 - **Report, don't throw.** An `AssertionError` inside a server task crashes the integrated server and ends the run.
@@ -574,7 +573,6 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner. Heavyweight, Shade, Overgrowth, Entropy and Mirage are strips, a frame every four ticks: a fight, an archer, a creeper, a pet in danger, a ravager (Heavyweight) and the dawn with nobody there | `-Ponly=cryokinesis,quake`, `-Pdanger=fight,dawn`, `-Pevery=2`, `-Ptag=<name>`, `-Psound`, `-Pphotos` |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `lightning-preview.init.gradle` | Electrokinesis's lightning style. Its moves are in `new-powers-preview.init.gradle -Ppower=electrokinesis` (below "Running one") | |
-| `skill-anim-preview.init.gradle` | Electrokinesis and Superspeed skills | |
 | `rework-preview.init.gradle` | Tempest, a standing tornado, Matter Assembly | |
 | `flight-speed-preview.init.gradle` | Flight at speed from the side: the barrier breaking (`boom-1` to `boom-10`), the top cruise with its contrails and vapor cone, the wheel spammed at the top, a banked turn, first-person wind lines, a Skyburst release, a slow cruise under the barrier and dusk | `FLIGHT_SPEED_PREVIEW ... PASS/FAIL`: one boom through the scroll spam and the Skyburst, the top cruise really flown faster than 2.7 (the old top flew 2.2), none at the slow cruise; `speed` lines log the real speed, step and how far ahead the world has loaded |
 | `flight-carry-preview.init.gradle` | Villagers and pigs carried through hover, acceleration, horizontal cruise, turns, first person, Skyburst and braking | Checks horizontal cruise and retained carry links; 16 photographs |
@@ -585,7 +583,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `shapeshift-preview.init.gradle` | every Shapeshifting phase | |
 | `morph-variants-preview.init.gradle` | Shapeshifting keeps a creature's coat: a chestnut wolf and a calico cat beside their copies, then sitting on Sneak, and a ground-level shot of the sitting wolf (checks the form's look, the stand-in's coat and the sit) | |
 | `block-morph-preview.init.gradle` | Shapeshifting's block forms: studying a block, walking as one, settling into a wall's gap, a field and a log pile, waking, first person, the wheel (checks it settles and snaps) | |
-| `speed-preview.init.gradle`, `speedrun-preview.init.gradle`, `windarms-preview.init.gradle`, `afterimage-preview.init.gradle` | Superspeed effects; Cyclone, tornado, stop, Overrun; Wind Arms; afterimages | `-Pstop` (speedrun) |
+| `speedrun-preview.init.gradle` | Cyclone, its tornado, a stop, Overrun (everything else of Superspeed's is `-Ppower=superspeed`) | `-Pstop` |
 | `speed-stairs-preview.init.gradle` | A speedster sprinting up stairs and full-block steps at four paces, every tick logged on both sides (`STAIRS_C`, `STAIRS_S`), checked to reach the top without sinking or dropping a step, photographed from the side | |
 | `speed-water-preview.init.gradle` | A Level 3 speedster on water for real (`uitest/SpeedWaterPreview`, Trello #214): run onto a pool, a skid dodge left with only A held (checked to stay on the surface), then nothing held (checked to sink); and from the pool's bottom, swimming up with Forward, Sprint and Jump (checked to climb out within 2 s, stay up and run on). Every tick logged on both sides (`WATER_C`, `WATER_S`); photographed from the side (`water-dodge-a/b`, `water-climb-a/b`). Then fifteen dodges, left, right and back, at every phase of the client's tick, none of which may fall in (`WATER_SKID`, `skid-left/right/back`; `-Ppart=skids` runs only these, `-Ppart=wakes` only the wakes). Then the wake a run leaves, in the velocity suit: the lowest pace and the top one from the side, the runner's own view, behind, ahead (after a hop), a hard turn, first person, and stopping dead (`wake-1` to `wake-8`); checked for size by pace, no cuts, footfalls, and a crown on running in and on landing (`WATER_WAKE`) | |
 | `speed-wallrun-preview.init.gradle` | A speedster running up walls for real (`uitest/SpeedWallRunPreview`): over a six-block wall (side, behind, first person), backflipping off a wall too tall to top (three-quarter and side), and a run too slow to climb; every tick logged on both sides (`WALLRUN_C`, `WALLRUN_S`), checked that the climb starts (or doesn't), tops the wall or kicks off it, and the server agrees and never pulls the body back; photographed on the climb's own moments (`wallrun-<run>-a-climb`, `-b-over`/`-b-kick`, `-c-landed`/`-c-round`) | |

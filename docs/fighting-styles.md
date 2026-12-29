@@ -202,19 +202,20 @@ Every blow comes with something that isn't there.
 
 ## Blur Boxing (Superspeed)
 
+Every blow's thrown on the way past, and you don't stand in front of anybody ([superspeed.md](superspeed.md)).
+
 | Move | What happens |
 | --- | --- |
-| **Jab** (lead, rear) | Three blows too fast to see, each from a slightly different angle with an afterimage at each, 4.5 blocks. |
-| **Blitz** (finisher) | A streak of gold closes the gap to the foe in front (up to 9 blocks) and you skid to a stop square in front of them as the blow lands (0.8 + 0.2 per level) and drives them back. You never end up behind them. |
-| **Skid Sweep** (low) | A slide in under them that takes their legs (0.6 + 0.2 per level) and slows them. |
-| **Skid Turn** (left, right) | You're thrown sideways at speed, about five blocks, crouched low and leaning away from the slide with your trailing hand flat on the ground, sliding the last stretch to a stop. |
-| **Skid Stop** (back) | You're thrown backward, turn side-on and drop to one knee with your lead hand dragging on the ground in front, sliding to a halt about six blocks back (eight and a half from level 2). |
-| **Too Slow** (counter) | Six blows from afterimages circling the attacker. |
+| **Jabs** (lead) | Three of them, too quick to see, 4.5 blocks. |
+| **The Pass** (rear) | Right by its shoulder. It turns round to look, and it falls in behind you. |
+| **The Skid** (finisher) | From up to 9 blocks off (0.8 + 0.2 per level). You've stopped and it hasn't: it goes on past you, into whatever's there. |
+| **The Slide** (low) | Under its legs (0.6 + 0.2 per level), and it comes down in your wake. |
+| **Skid Turn** (left, right) | About five blocks to the side, crouched low and leaning away from the slide, with your trailing hand flat on the ground. |
+| **Skid Stop** (back) | Side on and down on one knee, a hand dragging, to a halt about six blocks back (eight and a half from Level 2). |
+| **Too Slow** (counter) | Six blows from six sides, and you're not there at the end of it. |
 
 Every dodge moves your real body; nothing teleports. Most of the ground goes in the first few ticks and the rest is a
-short slide, with dust and sparks thrown up where your hand drags, a gold streak while you're fast, and Superspeed's
-stop gust when you halt (two scorched skid marks behind you, dust billowing on). The evasion window and counter are the
-same as every style's.
+short slide. The evasion window and counter are the same as every style's.
 
 ## Ice Skater (Cryokinesis)
 

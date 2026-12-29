@@ -194,6 +194,9 @@ public final class Waters {
         if (spot.distanceToSqr(b.owner.position()) < 1.7 * 1.7) { home(b); return; }
         set(b, Shape.LYING, spot, spot, 0, List.of());
     }
+    /** A friend's running off with it (Superspeed's Bow Wave), and then it's put down again where they left it. */
+    public static void borrow(Body b) { stopWork(b); set(b, Shape.HELD, b.at, b.at, 0, List.of()); }
+    public static void giveBack(Body b, Vec3 at) { if (b.shape == Shape.HELD && b.worker == null) { if (b.owner.level() == b.level) lie(b, at); else home(b); } }
     static void home(Body b) {
         b.shots = 0; b.trap = false;
         set(b, Shape.HOME, b.owner.position(), b.owner.position(), 0, List.of());

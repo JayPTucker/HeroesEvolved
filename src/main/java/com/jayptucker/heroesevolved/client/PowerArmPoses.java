@@ -65,6 +65,8 @@ public final class PowerArmPoses {
         if (TimePoses.resting(player)) state |= 1 << 22;
         // A Redshift at a run (client/RedshiftRunPose).
         if (RedshiftRunPose.running(player)) state |= 1 << 21;
+        // A speedster at one (client/SpeedRunPose).
+        if (SpeedRunPose.running(player)) state |= 1 << 23;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
         if (ClientFlightVisualState.isPlunging(id)) state |= 512;
         if (ClientFlightVisualState.isBursting(id)) state |= 4096;
@@ -244,7 +246,7 @@ public final class PowerArmPoses {
                 TimePoses.rest(model, entity.getMainArm() == HumanoidArm.RIGHT);
                 model.rightSleeve.copyFrom(model.rightArm);
                 model.leftSleeve.copyFrom(model.leftArm);
-            } else if (RedshiftRunPose.apply(model, entity, ageInTicks)) {
+            } else if (RedshiftRunPose.apply(model, entity, ageInTicks) || SpeedRunPose.apply(model, entity, ageInTicks)) {
                 model.rightSleeve.copyFrom(model.rightArm);
                 model.leftSleeve.copyFrom(model.leftArm);
                 model.rightPants.copyFrom(model.rightLeg);
@@ -287,6 +289,10 @@ public final class PowerArmPoses {
             AmpPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (SpeedPoses.owns(pose)) {
+            SpeedPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             return;
         }
         if (SonicPoses.owns(pose)) {
@@ -551,63 +557,6 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(go, -1.05F, -.3F) + shake, inward * .8F * (1 - go), -inward * 1.25F * go);
                 set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(go, -.9F, -.3F) - shake, -inward * .75F * (1 - go),
                         inward * 1.25F * go);
-            }
-            case SPEED_GUARD -> {
-                // A boxer's guard, both forearms up at the face, bouncing light on the toes with the body (SpeedMotion).
-                float bounce = (float) Beats.wave(ClientArmPoseState.ageTicks(id), SpeedMotion.BOUNCE, .05);
-                set(model.rightArm, -1.9F + bounce, -.58F, .1F);
-                set(model.leftArm, -1.9F - bounce, .58F, -.1F);
-            }
-            case SPEED_SPLIT -> {
-                // Flung low and wide, flickering between places faster than the eye: the mirage tears loose.
-                float age = ClientArmPoseState.ageTicks(id);
-                float flicker = age < SpeedMotion.FLICKER ? (float) Beats.wave(age, 1, .14) * (1 - age / SpeedMotion.FLICKER) : 0;
-                set(model.rightArm, -.22F + flicker, 0, 1.0F - flicker);
-                set(model.leftArm, -.22F - flicker, 0, -1.0F + flicker);
-            }
-            case SPEED_LUNGE -> {
-                // Already driven through along the aim on the press; the other arm thrown back behind the run.
-                float drive = move(ClientArmPoseState.ageTicks(id), -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
-                set(main, Mth.lerp(drive, aimX + 1.2F, aimX - .06F), aimY, -.04F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, .85F * drive, 0, -.2F * inward);
-            }
-            case SPEED_AWAKEN -> {
-                // Fingertips down by the feet in the set; one arm thrown forward and one back as she goes; both up at the stop.
-                float age = ClientArmPoseState.ageTicks(id);
-                float set = move(age, 0, SpeedMotion.AWAKENED - 4, Ease.SMOOTH);
-                float go = move(age, SpeedMotion.AWAKENED, SpeedMotion.AWAKENED + 1.5F, Ease.SNAP);
-                float stop = move(age, SpeedMotion.AWAKENED + 1.5F, SpeedMotion.AWAKENED + 5, Ease.SNAP);
-                set(main, Mth.lerp(stop, Mth.lerp(go, -.35F * set, 1.05F), -1.25F), inward * .1F * stop, -.1F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(stop, Mth.lerp(go, -.35F * set, -1.15F), -1.1F),
-                        -inward * .1F * stop, .1F * inward);
-            }
-            case SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP ->
-                    speedSkid(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, ClientArmPoseState.ageTicks(id));
-            case SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP ->
-                    speedWall(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, ClientArmPoseState.ageTicks(id));
-            case SPEED_THROW -> {
-                // Cocked back over the shoulder, then whipped through like a javelin; the other hand sights the target.
-                float age = ClientArmPoseState.ageTicks(id);
-                float whip = move(age, SpeedMotion.COCKED, SpeedMotion.WHIPPED, Ease.DRIVE), follow = move(age, SpeedMotion.WHIPPED + 1, 9, Ease.SMOOTH);
-                set(main, Mth.lerp(whip, -2.75F, aimX + .35F) + .5F * follow, aimY - inward * .25F * (1 - whip),
-                        -.25F * inward * (1 - whip));
-                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(whip, aimX, .4F), aimY, .1F * inward);
-            }
-            case SPEED_ESCORT -> {
-                // One arm reaching out and round the shoulders beside you; the other pumping back.
-                float pump = Mth.sin(ageInTicks * 1.2F) * .25F;
-                set(main, -1.25F, inward * .2F, -.62F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, .7F + pump, 0, .08F * inward);
-            }
-            case SPEED_STILL -> {
-                // Open hands held a little out from the sides, perfectly still while the world crawls.
-                float settle = move(ClientArmPoseState.ageTicks(id), 0, 4, Ease.SMOOTH);
-                set(model.rightArm, -.32F * settle, .12F * settle, .42F * settle);
-                set(model.leftArm, -.32F * settle, -.12F * settle, -.42F * settle);
             }
             case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT ->
                     quake(model, pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
@@ -899,7 +848,7 @@ public final class PowerArmPoses {
                     firebend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP,
+            case STYLE_JAB, STYLE_CROSS, VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP,
                     CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
@@ -1558,28 +1507,12 @@ public final class PowerArmPoses {
                 set(guard, -1.55F, -side * .5F, side * .1F);
                 stance(lead, rear, inward, .25F, cross ? 0 : .06F * punch, cross ? .1F * punch : 0);
             }
-            case SPEED_FLURRY -> {
-                // Both fists pumping out and back, out of step, faster than the eye follows.
-                float on = smooth(age / 1F);
-                float a = .5F + .5F * Mth.sin(age * 3.1F), b = .5F + .5F * Mth.sin(age * 3.1F + Mth.PI);
-                set(main, Mth.lerp(a * on, -1.5F, aimX), inward * Mth.lerp(a, .45F, .12F) + aimY * a * on, 0);
-                set(off, Mth.lerp(b * on, -1.5F, aimX), -inward * Mth.lerp(b, .45F, .12F) + aimY * b * on, 0);
-                stance(lead, rear, inward, .3F, 0, 0);
-            }
             case VIBE_GROUND -> {
                 // Seam Sweep: a palm flat on the ground under the folded body (VibeMotion), the other forearm across
                 // the chest. The legs are the body's stance.
                 float on = move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP) * (1 - move(age, 10, 14, Ease.SMOOTH));
                 set(main, -.12F * on, inward * .1F * on, -inward * .06F * on);
                 set(off, -1.5F * on, -inward * .9F * on, inward * .1F * on);
-            }
-            case SPEED_SLIDE -> {
-                // Down on one hip, lead leg out ahead, lead arm reaching forward and the other back for balance.
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 4F));
-                set(off, -1.6F * on, -inward * .2F, inward * .2F * on);
-                set(main, .7F * on, inward * .1F, -inward * .45F * on);
-                set(lead, -1.45F * on, 0, inward * .12F * on);
-                set(rear, .6F * on, 0, -inward * .2F * on);
             }
             case STYLE_SIDESTEP -> {
                 float on = smooth(age / 1F) * (1 - smooth((age - 4) / 5F));
@@ -1617,82 +1550,6 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(slam, Mth.lerp(lift, -.9F, -2.55F), -.6F), inward * .2F, -inward * .15F);
                 set(off, -1.0F, -inward * .25F, inward * .1F);
                 stance(lead, rear, inward, .25F, 0, 0);
-            }
-            default -> { }
-        }
-        model.rightPants.copyFrom(model.rightLeg);
-        model.leftPants.copyFrom(model.leftLeg);
-    }
-
-    /**
-     * Blur Boxing's skids (speed/SpeedStyle), with the conventions of {@link #fighting}. Back: thrown back with the arms
-     * forward, then down on the rear knee with the lead hand dragging on the ground in front and the rear arm flung back,
-     * held while the slide runs out, then up. Sideways: crouched low, the trailing hand flat on the ground and the
-     * leading leg out straight, the other arm up and out for balance. The drop, lean and side-on turn of the whole body
-     * are {@code FightingStylePoseRenderer}.
-     */
-    private static void speedSkid(PlayerModel<?> model, ArmPose pose, ModelPart main, ModelPart off, ModelPart rear,
-                                  ModelPart lead, float inward, float age) {
-        if (pose == ArmPose.SPEED_SKID_BACK) {
-            float thrown = smooth(age) * (1 - smooth((age - 1.5F) / 2F));
-            float kneel = smooth((age - 1) / 2.5F) * (1 - smooth((age - 12) / 5F));
-            set(off, Mth.lerp(kneel, -1.25F * thrown, -.3F), -inward * .15F * kneel, inward * (.1F + .12F * kneel));
-            set(main, Mth.lerp(kneel, -1.1F * thrown, .75F), inward * .1F, -inward * (.1F + .45F * kneel));
-            set(lead, -1.3F * kneel - .2F * thrown, 0, inward * .1F * kneel);
-            set(rear, .95F * kneel + .15F * thrown, 0, -inward * .12F * kneel);
-        } else {
-            // The trailing side (away from the slide) is the one that brakes. A stop turns the body side-on (rear
-            // shoulder back), so the run carries on toward the lead side: a sideways skid toward the off hand.
-            boolean right = pose == ArmPose.SPEED_SKID_RIGHT || pose == ArmPose.SPEED_SKID_STOP && inward > 0;
-            ModelPart brakeArm = right ? model.leftArm : model.rightArm, freeArm = right ? model.rightArm : model.leftArm;
-            ModelPart outLeg = right ? model.rightLeg : model.leftLeg, bentLeg = right ? model.leftLeg : model.rightLeg;
-            // Outward (away from the body) is +z for the right limbs and -z for the left.
-            float brakeOut = right ? -1 : 1, freeOut = -brakeOut;
-            float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-            float down = smooth((age - .5F) / 2F) * (1 - smooth((age - 9) / 5F));
-            set(brakeArm, -.25F * down, 0, brakeOut * (.1F + .55F * down));
-            set(freeArm, -.35F * on, 0, freeOut * (.1F + 1.25F * on));
-            set(outLeg, -.1F * on, 0, freeOut * (.05F + .6F * on));
-            set(bentLeg, -.9F * on, 0, brakeOut * (.05F + .12F * on));
-        }
-        model.rightPants.copyFrom(model.rightLeg);
-        model.leftPants.copyFrom(model.leftLeg);
-    }
-
-    /**
-     * A wall run's limbs (speed/WallRun; the lean out from the wall is FightingStylePoseRenderer's). Up the wall: legs and
-     * fists pumping a blur against each other, each foot driven high to strike the face and pushed long down it. Over the
-     * top: the main hand slapped down on the lip, the other flung back, the legs tucked and swung through. Off the wall:
-     * the arms thrown up by the kick, then hugging the shins round the flip, then out to land.
-     * Outward is +z for the right limbs and -z for the left; {@code inward} is -1 for a right-handed player.
-     */
-    private static void speedWall(PlayerModel<?> model, ArmPose pose, ModelPart main, ModelPart off, ModelPart mainLeg,
-                                  ModelPart offLeg, float inward, float age) {
-        switch (pose) {
-            case SPEED_WALL_RUN -> {
-                float s = SpeedMotion.wallStride(age);
-                set(mainLeg, -.4F - .85F * s, 0, -inward * .05F);
-                set(offLeg, -.4F + .85F * s, 0, inward * .05F);
-                set(main, -.35F + .95F * s, 0, -inward * .14F);
-                set(off, -.35F - .95F * s, 0, inward * .14F);
-            }
-            case SPEED_WALL_VAULT -> {
-                float plant = move(age, -.8F, SpeedMotion.PLANTED, Ease.SNAP);
-                float lift = move(age, SpeedMotion.PLANTED + .5F, SpeedMotion.LANDED, Ease.SMOOTH);
-                float tuck = move(age, -.8F, SpeedMotion.PLANTED + 1, Ease.SNAP) * (1 - move(age, SpeedMotion.THROUGH, SpeedMotion.LANDED, Ease.SMOOTH));
-                set(main, Mth.lerp(lift, Mth.lerp(plant, -.35F, -1.25F), -.3F), 0, -inward * (.12F - .08F * plant));
-                set(off, Mth.lerp(lift, Mth.lerp(plant, -.35F, .75F), 0), 0, inward * (.14F + .3F * plant * (1 - lift)));
-                set(mainLeg, -1.5F * tuck, 0, -inward * .06F * tuck);
-                set(offLeg, -1.2F * tuck + .15F * (1 - tuck) * plant, 0, inward * .06F * tuck);
-            }
-            case SPEED_WALL_FLIP -> {
-                float kick = 1 - move(age, 0, SpeedMotion.TUCKED, Ease.SNAP);
-                float tuck = move(age, .5F, SpeedMotion.TUCKED, Ease.SNAP) * (1 - move(age, SpeedMotion.FLIPPED - 1, SpeedMotion.FLIPPED + 3, Ease.SMOOTH));
-                float arm = Mth.lerp(kick, -1.05F * tuck, -2.7F);
-                set(main, arm, 0, -inward * (.2F + .15F * kick));
-                set(off, arm, 0, inward * (.2F + .15F * kick));
-                set(mainLeg, .35F * kick - 1.75F * tuck, 0, -inward * .08F);
-                set(offLeg, .25F * kick - 1.6F * tuck, 0, inward * .08F);
             }
             default -> { }
         }

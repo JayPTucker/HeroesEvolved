@@ -140,56 +140,22 @@ public final class SpeedGameTests {
     public static void reflexDodgeNeedsSpaceEnergyAndAProjectile(GameTestHelper h) {
         var p = player(h); var arrow = new Arrow(EntityType.ARROW, h.getLevel());
         try {
-            var c = new AbilityUseContext(p, ModAbilities.SUPERSPEED_ID, 5, false);
-            SpeedService.skill(c, 0); PlayerEnergyService.consumeUpTo(p, 10000); PlayerEnergyService.restore(p, 20);
+            SpeedSkills.focus(p); PlayerEnergyService.consumeUpTo(p, 10000); PlayerEnergyService.restore(p, 20);
             h.assertTrue(!SpeedService.dodge(p, p.damageSources().fall()), "Reflex must not provide generic invulnerability");
             Vec3 before = p.position(); var source = p.damageSources().arrow(arrow, null);
             h.assertTrue(SpeedService.dodge(p, source) && p.position().distanceToSqr(before) >= 2.25, "Projectile dodge must actually relocate the player");
             h.assertTrue(PlayerEnergyService.getEnergy(p) == 17 && !SpeedService.dodge(p, source), "Dodge spends energy and has a one-second interval"); h.succeed();
         } finally { arrow.discard(); SpeedService.forget(p); }
     }
-    @GameTest(template="rewind_empty", batch="speed.rescue")
-    public static void rescueMovesBothBodiesAndMomentumStrikeDamagesItsTarget(GameTestHelper h) {
-        var p = player(h); var villager = EntityType.VILLAGER.create(h.getLevel());
-        villager.setPos(p.position().add(.9, 0, 0)); h.getLevel().addFreshEntity(villager);
-        try {
-            Vec3 from = p.position(), companion = villager.position();
-            var c = new AbilityUseContext(p, ModAbilities.SUPERSPEED_ID, 5, false);
-            h.assertTrue(SpeedService.skill(c, 2), "Contact rescue should activate");
-            h.assertTrue(p.position().distanceToSqr(from) > 4 && villager.position().subtract(companion).distanceToSqr(p.position().subtract(from)) < .01, "Both travellers must move by the same safe displacement");
-            villager.discard(); p.setPos(from);
-            var enemy = EntityType.PILLAGER.create(h.getLevel()); enemy.setNoAi(true); enemy.setPos(from.add(0, 0, 5)); h.getLevel().addFreshEntity(enemy);
-            try {
-                float health = enemy.getHealth();
-                h.assertTrue(SpeedService.skill(c, 1) && enemy.getHealth() < health && p.distanceToSqr(enemy) <= 9, "Momentum strike must close distance and damage a real mob");
-            } finally { enemy.discard(); }
-            h.succeed();
-        } finally { villager.discard(); SpeedService.forget(p); }
-    }
-    @GameTest(template="rewind_empty", batch="speed.flurry", timeoutTicks=30)
-    public static void flurryDealsRepeatedHitsAndStopsOnIncapacitation(GameTestHelper h) {
-        var p = player(h); var enemy = EntityType.PILLAGER.create(h.getLevel()); enemy.setNoAi(true); enemy.setPos(p.position().add(0, 0, 3)); h.getLevel().addFreshEntity(enemy);
-        h.assertTrue(SpeedService.flurry(p, 2), "Aimed target should start a flurry");
-        h.runAfterDelay(5, () -> {
-            h.assertTrue(enemy.getHealth() <= enemy.getMaxHealth() - 6, "Several real hits should land over time");
-            CryoService.freezeSolid(p, 80, null); float health = enemy.getHealth();
-            h.runAfterDelay(5, () -> {
-                try { h.assertTrue(enemy.getHealth() == health, "Frozen caster must stop attacking"); h.succeed(); }
-                finally { CryoService.releaseEntity(p); enemy.discard(); SpeedService.forget(p); }
-            });
-        });
-    }
     @GameTest(template="rewind_empty", batch="speed.momentum")
-    public static void runningBuildsMomentumAndImpactConsumesIt(GameTestHelper h) {
+    public static void runningBuildsMomentum(GameTestHelper h) {
         var p = player(h);
         try {
             SpeedService.toggle(p); p.setSprinting(true);
             for (int i = 0; i < 35; i++) { p.setPos(p.position().add(.2, 0, 0)); SpeedService.tickRunner(p); }
             h.assertTrue(SpeedService.momentum(p) == 100, "Real movement must build full momentum");
-            h.assertTrue(SpeedService.consumeImpact(p, true) == 4 && SpeedService.momentum(p) == 0, "PvP bonus is capped and consumes charge");
-            h.assertTrue(SpeedService.consumeImpact(p, true) == 0, "Cannot repeat free charged hits");
-            SpeedService.redline(p);
-            h.assertTrue(SpeedService.momentum(p) == 100 && SpeedService.consumeImpact(p, false) == 12, "Redline immediately primes a stronger PvE impact"); h.succeed();
+            SpeedService.interrupt(p); SpeedService.redline(p);
+            h.assertTrue(SpeedService.momentum(p) == 100, "Redline has it all from the start"); h.succeed();
         } finally { SpeedService.forget(p); }
     }
     private static net.minecraft.world.entity.monster.Pillager dummy(GameTestHelper h, Vec3 at) {
@@ -204,7 +170,6 @@ public final class SpeedGameTests {
             h.assertTrue(still.getMaxHealth() - still.getHealth() == 1, "A standing punch gets no impact");
             p.setSprinting(true);
             for (int i = 0; i < 4; i++) { p.setPos(p.position().add(0, 0, 1.5)); SpeedService.tickRunner(p); }
-            h.assertTrue(SpeedService.momentum(p) < SpeedService.AURA_MOMENTUM, "Only the running speed is under test");
             var enemy = dummy(h, p.position().add(0, 0, 1.5));
             enemy.hurt(p.damageSources().playerAttack(p), 1);
             float dealt = enemy.getMaxHealth() - enemy.getHealth();

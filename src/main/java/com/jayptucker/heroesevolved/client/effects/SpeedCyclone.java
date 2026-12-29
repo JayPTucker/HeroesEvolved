@@ -164,6 +164,8 @@ public final class SpeedCyclone {
         }
 
         /** Radians a tick round the ring at this age (a containment run counts as the old pace). */
+        /** Which way round: 1, or -1 when they're running it backwards. */
+        public int turns(float age) { return omega(age) < 0 ? -1 : 1; }
         public float omega(float age) {
             return style == SpeedCyclonePayload.SPEED && laps != null ? laps.omega(age) : CycloneGeometry.LAP_SPEED;
         }
@@ -267,7 +269,7 @@ public final class SpeedCyclone {
             v.previous = v.center;
             v.center = v.center.lerp(v.goal, 0.35);
             // Legs going as fast as they can carry a body round the ring: a blur at the top settings.
-            float stride = Mth.clamp(v.omega(v.age(now, 0)) / CycloneGeometry.LAP_SPEED, 0.7F, 1.7F);
+            float stride = Mth.clamp(Math.abs(v.omega(v.age(now, 0))) / CycloneGeometry.LAP_SPEED, 0.7F, 1.7F);
             if (v.puppet != null && !v.ended() && !v.free) v.puppet.walkAnimation.update(2.2F * stride * (1 - v.stillness(now, 0)), 1);
         }
     }
@@ -307,15 +309,15 @@ public final class SpeedCyclone {
      * The lean of a body running the ring: forward into the run and in toward the eye, harder the faster they go
      * (about 20 degrees at the slowest setting, 36 at the fastest).
      */
-    static Quaternionf lean(float angle, float pace) {
-        float forward = 0.22F + 0.16F * pace, inward = 0.26F + 0.24F * pace;
+    static Quaternionf lean(float angle, float pace, int turns) {
+        float forward = (0.22F + 0.16F * pace) * turns, inward = 0.26F + 0.24F * pace;
         float fx = -Mth.sin(angle), fz = Mth.cos(angle), ix = -Mth.cos(angle), iz = -Mth.sin(angle);
         float tx = fx * forward + ix * inward, tz = fz * forward + iz * inward, tilt = Mth.sqrt(tx * tx + tz * tz);
         return new Quaternionf().rotationAxis(tilt, tz / tilt, 0, -tx / tilt);
     }
 
     /** The body's yaw (degrees, as Minecraft turns bodies) for running along the ring at this angle. */
-    static float yaw(float angle) { return angle * Mth.RAD_TO_DEG; }
+    static float yaw(float angle, int turns) { return angle * Mth.RAD_TO_DEG + (turns < 0 ? 180 : 0); }
 
     private static void runners(Minecraft mc, Vec3 camera, float partial, long now, PoseStack pose) {
         var dispatcher = mc.getEntityRenderDispatcher();
@@ -330,7 +332,7 @@ public final class SpeedCyclone {
                 if (v.puppet == null) v.puppet = new Puppet(mc.level, owner.getGameProfile());
                 Puppet puppet = v.puppet;
                 puppet.dress(owner);
-                float age = v.age(now, partial), angle = v.angle(age), yaw = yaw(angle);
+                float age = v.age(now, partial), angle = v.angle(age), yaw = yaw(angle, v.turns(age));
                 // A speedster's body is where the schedule has it this frame (the server carries it there each tick).
                 Vec3 at = v.scheduled() ? v.runner(age)
                         : v.runner(age).add(0, owner.getY() - v.center.y > 0 ? Math.min(0.5, owner.getY() - v.center.y) : 0, 0);
@@ -338,7 +340,7 @@ public final class SpeedCyclone {
                 pose.pushPose();
                 pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
                 // A runner who has stopped straightens up and stands.
-                pose.mulPose(lean(angle, v.pace(age)).slerp(new Quaternionf(), v.stillness(now, partial)));
+                pose.mulPose(lean(angle, v.pace(age), v.turns(age)).slerp(new Quaternionf(), v.stillness(now, partial)));
                 dispatcher.render(puppet, 0, 0, 0, yaw, partial, pose, buffers, dispatcher.getPackedLightCoords(puppet, partial));
                 pose.popPose();
             }
@@ -378,12 +380,12 @@ public final class SpeedCyclone {
             // A speedster's afterimages are where they really were a moment ago, so the faster they run the further
             // round the ring the string reaches, and the more of them there are: at the top setting, nearly a full ring.
             boolean scheduled = v.scheduled();
-            float pace = v.pace(age), stride = Mth.clamp(v.omega(age) / CycloneGeometry.LAP_SPEED, 0.7F, 1.7F);
+            float pace = v.pace(age), stride = Mth.clamp(Math.abs(v.omega(age)) / CycloneGeometry.LAP_SPEED, 0.7F, 1.7F);
             int count = scheduled ? GHOSTS_SLOW + Math.round(GHOSTS_MORE * pace) : GHOSTS;
             for (int k = count; k >= 1; k--) {
                 float was = age - k * GHOST_TICKS;
                 if (scheduled ? was < 0.5F : age < k * 1.5F) continue;
-                float angle = scheduled ? v.angle(was) : v.angle(age) - k * GHOST_GAP, yaw = yaw(angle);
+                float angle = scheduled ? v.angle(was) : v.angle(age) - k * GHOST_GAP, yaw = yaw(angle, v.turns(age));
                 Vec3 at = scheduled ? v.runner(was) : v.center.add(Mth.cos(angle) * v.radius, 0, Mth.sin(angle) * v.radius);
                 if (at.add(0, 1, 0).distanceToSqr(camera) < 1.5 * 1.5) continue;
                 for (var part : parts) part.visible = true;
@@ -398,7 +400,7 @@ public final class SpeedCyclone {
                 m.rightPants.visible = puppet.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
                 PoseStack pose = new PoseStack();
                 pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-                pose.mulPose(lean(angle, pace));
+                pose.mulPose(lean(angle, pace, v.turns(age)));
                 pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
                 pose.scale(-0.9375F, -0.9375F, 0.9375F);
                 pose.translate(0, -1.501, 0);

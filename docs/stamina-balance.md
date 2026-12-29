@@ -185,7 +185,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sonic_resonance_0_1**: 8+tier, one target; a crossing too if they're in a ring (the note's own price paid for that). Weighted damage at unlock: 11 -> 10; budget 11 from 24 stamina. Code: `sonic/SonicSkills#focusedShriek`.
 - **sonic_resonance_slapback**: 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s, and a ring at every bounce. Weighted damage at unlock: 0 -> 7.65; budget 7.86 from 24 stamina. Code: `sonic/Slapback#cast`.
 - **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
-- **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Weighted damage at unlock: 0 -> 6; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
+- **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry; the wake lands on top. Weighted damage at unlock: 0 -> 5.5; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
 - **superspeed_delayed_reaction**: three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Weighted damage at unlock: 0 -> 12; budget 12 from 24 stamina. Code: `speed/DelayedReaction#land`.
 - **pyrokinesis_0_1**: 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. Weighted damage at unlock: 3 -> 7; budget 8.1 from 23 stamina. Code: `pyro/PyroNodes#lash`.
 - **pyrokinesis_ember_mine**: 6 to each foe within 2.5 when a foot or any fire opens it; it is dark, so a foe that is dark there opens too. Weighted damage at unlock: 2.4 -> 6.9; budget 7.5 from 21 stamina. Code: `pyro/Mines#tick`.
@@ -294,8 +294,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_hydrokinesis_rear**: 2+.4*tier -> 1.1 out, 1.2 round (times the Level's growth); nothing while the water is away and out of reach of them. Weighted damage at unlock: 2.4 -> 1; budget 1 from 2 stamina. Code: `hydro/HydroCombat`.
 - **style_hydrokinesis_flourish**: 5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes. Weighted damage at unlock: 8.92 -> 2.17; budget 2.5 from 5 stamina. Code: `hydro/HydroCombat`.
 - **style_hydrokinesis_low**: unlock-tier low strike 3.5 -> 1.2. Weighted damage at unlock: 3.5 -> 1.2; budget 1.39 from 5 stamina. Code: `hydro/HydroCombat`.
-- **style_superspeed_lead**: 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
-- **style_superspeed_rear**: 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
+- **style_superspeed_lead**: the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
+- **style_superspeed_rear**: the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake. Weighted damage at unlock: 3.31 -> 0.994; budget 1 from 2 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_flourish**: unlock-tier finisher 5 -> 1.2. Weighted damage at unlock: 5 -> 1.2; budget 1.25 from 5 stamina. Code: `speed/SpeedStyle`.
 - **style_superspeed_low**: unlock-tier low strike 3 -> 1. Weighted damage at unlock: 3 -> 1; budget 1.11 from 5 stamina. Code: `speed/SpeedStyle`.
 - **style_cryokinesis_lead**: unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained. Weighted damage at unlock: 2.4 -> 1.1; budget 1 from 2 stamina. Code: `cryo/CryoStyle`.
@@ -426,11 +426,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `speed_accelerate` | 1 | 0 | 0s | 0 / 0s, Level 1 | toggle; 3 a second while running (6 in Redline) |
-| 2 | `speed_blitz` | 1 | 23 | 2.5s | 14 / 2s, Level 1 | four blows of 2.5 after a 22-block rush (a gap-closer: half its distance counts) |
-| 3 | `speed_snatch` | 3 | 16 | 4.75s | 20 / 10s, Level 3 | takes items, shots and a weapon |
-| 4 | `speed_cyclone` | 6 | 38 + 4/s | 17s | 30 / 12s, Level 10 | 3 s of wind: 1.2 + 0.3/tier every half second, lift, no air; 4/s throughout the owned vortex, including its first ticks and anchored storm; Wind Arms on the same key also drains 4/s |
-| 5 | `speed_lightspeed` | 15 | 88 | 66s | 50 / 45s, Level 15 | 8 + tier + Momentum/5 to everything on a 48-block line |
+| 1 | `speed_accelerate` | 1 | 0 | 0s | 0 / 0s, Level 1 | Accelerate: toggle; 3 a second while running (6 in Redline) |
+| 2 | `speed_blitz` | 1 | 14 | 2s | 14 / 2s, Level 1 | Blitz: through one foe up to 14 blocks off, 4 + tier, and it's in the wake; held, up to six, one every 3 ticks |
+| 3 | `speed_snatch` | 3 | 10 | 1.5s | 20 / 10s, Level 3 | Full Stop: everything in the wake goes on; 4 + tier to each and to what it hits (half if nothing's in its way) |
+| 5 | `speed_lightspeed` | 6 | 12 + 4/s | 3s | 50 / 45s, Level 15 | Wind Arms: a clap, 2 + tier/2 and 8 blocks back; held, 4 a second while they spin |
+| 4 | `speed_cyclone` | 10 | 26 + 4/s | 10s | 30 / 12s, Level 10 | Cyclone: one lap, 3 + tier/2 and everybody to the middle; held, 1.2 + .3/tier every half second and 4 stamina a second till it's let go |
 
 ### Regeneration
 
@@ -866,14 +866,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | sonic_resonance | Final Movement | super:offense | free | a full Super meter |
 | sonic_resonance | Dead Air | super:defense | free | a full Super meter |
 | sonic_resonance | Anthem | super:support | free | a full Super meter |
-| superspeed | Reflex Focus | skill | 20 | 8s |
-| superspeed | Speed Mirage | skill | 21 (was 20) | 12s |
-| superspeed | Special Delivery | skill | 24 | 12s |
-| superspeed | Momentum Strike | skill | 26 (was 28) | 9s |
-| superspeed | Lightning Throw | skill | 20 (was 18) | 5s |
-| superspeed | Delayed Reaction | skill | 24 | 10s |
-| superspeed | Lightning Round | skill | 52 | 35s |
 | superspeed | Slipstream Rescue | skill | 23 (was 24) | 6s |
+| superspeed | Special Delivery | skill | 24 | 12s |
+| superspeed | Speed Mirage | skill | 21 (was 20) | 12s |
+| superspeed | Momentum Strike | skill | 26 (was 28) | 9s |
+| superspeed | Lightning Round | skill | 52 | 35s |
+| superspeed | Delayed Reaction | skill | 24 | 10s |
+| superspeed | Reflex Focus | skill | 20 | 8s |
 | superspeed | Perception | skill | 14 (was 22) | 3s (was 15s) |
 | superspeed | Close Call | skill | 23 (was 22) | 16s |
 | superspeed | Around the World | super:offense | free | a full Super meter |
@@ -1100,7 +1099,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 334 tree actives, signatures and Ultimates, and 175 fighting-style moves across all 20 powers.
+Checked 333 tree actives, signatures and Ultimates, and 175 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1197,13 +1196,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sonic_resonance_quiet_zone` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quiet Zone silences (`sonic/SonicSkills`) |
 | `sonic_resonance_slapback` | 3 | 24 | 2 | 0 | 2 / 0 blocks | 7.65 / 7.86 | changed | 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s, and a ring at every bounce. One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room. (`sonic/Slapback#cast`) |
 | `sonic_resonance_counterpoint` | 4 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | changed | 0 until struck; then the blow is cancelled and its thrower takes 4+tier. Conditional: only the first blow or shot in 2 s on them or a friend within 5 blocks; the cancelled blow is the utility. (`sonic/Counterpoint#answer`) |
-| `superspeed_1_1` | 2 | 26 | 1 | 0 | 1 / 18.4 blocks | 8 / 8.28 | within 30% | 6+tier, plus a swept rush up to 18.4 blocks (`speed/SpeedService#skill`) |
-| `superspeed_lightning_throw` | 3 | 20 | 1 | 0 | 0 / 0 blocks | 9 / 10 | within 30% | 6+Momentum/10; requires at least 30 Momentum. Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws). (`expansion/AdvancedTechniques#activate`) |
-| `superspeed_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reflex Focus evades projectiles, each evasion pays again (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_mirage` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Slipstream Rescue carries a friend (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_perception` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_special_delivery` | 4 | 24 | 1 | 1.5 | 0 / 16 blocks | 6 / 5.95 | changed | 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow. (`speed/SpecialDelivery#cast`) |
+| `superspeed_1_1` | 2 | 26 | 1 | 0 | 1 / 18.4 blocks | 8 / 8.28 | within 30% | 6+tier after a swept rush of up to 40 blocks; what was in the wake lands on them 4 ticks later, 2+tier/2 each (`speed/SpeedSkills#strike`) |
+| `superspeed_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reflex Focus evades projectiles, each evasion pays again (`speed/SpeedSkills; expansion/AdvancedTechniques`) |
+| `superspeed_mirage` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Speed Mirage distracts; each copy has a short wake (`speed/SpeedSkills; expansion/AdvancedTechniques`) |
+| `superspeed_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Slipstream Rescue brings friends home (`speed/SpeedSkills; expansion/AdvancedTechniques`) |
+| `superspeed_perception` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits (`speed/SpeedSkills; expansion/AdvancedTechniques`) |
+| `superspeed_special_delivery` | 3 | 24 | 1 | 1.5 | 0 / 16 blocks | 5.5 / 5.95 | changed | 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry; the wake lands on top. Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow. (`speed/SpecialDelivery#cast`) |
 | `superspeed_delayed_reaction` | 4 | 24 | 1 | 0 | 0 / 0 blocks | 12 / 12 | changed | three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet. (`speed/DelayedReaction#land`) |
 | `superspeed_close_call` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back (`speed/CloseCall`) |
 | `pyrokinesis_0_1` | 3 | 23 | 1 | 0.6 | 5 / 0 blocks | 7 / 8.1 | changed | 4 and alight; reeled in within 0.6 s and left dark, so what is left of the burning goes into the burst. The burst of a dark foe (5 + .6 a second put out) is paid for by whatever opens it. (`pyro/PyroNodes#lash`) |
@@ -1462,12 +1460,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_hydrokinesis_flourish` | 2 | 5 | 1 | 0 | 0 / 0 blocks | 2.17 / 2.5 | changed | 5 daggers*(1.5+.3*tier) -> 2.4 to each it goes through on the way home, as it freezes (`hydro/HydroCombat`) |
 | `style_hydrokinesis_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.2 / 1.39 | changed | unlock-tier low strike 3.5 -> 1.2 (`hydro/HydroCombat`) |
 | `style_hydrokinesis_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | Flow Step 0; back Geyser 1.6; the counter brings home what was left standing. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`hydro/HydroCombat`) |
-| `style_superspeed_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land (`speed/SpeedStyle`) |
-| `style_superspeed_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | 3*(1+.3*tier) -> 3*(.3+.09*tier); all three invulnerability-reset hits land (`speed/SpeedStyle`) |
+| `style_superspeed_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake (`speed/SpeedStyle`) |
+| `style_superspeed_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.994 / 1 | changed | the jabs, 3*(.3+.09*tier); the pass, .95+.22*tier, and it falls into the wake (`speed/SpeedStyle`) |
 | `style_superspeed_flourish` | 2 | 5 | 1 | 0 | 2.5 / 0 blocks | 1.2 / 1.25 | changed | unlock-tier finisher 5 -> 1.2 (`speed/SpeedStyle`) |
 | `style_superspeed_low` | 2 | 5 | 3 | 0 | 1 / 0 blocks | 1 / 1.11 | changed | unlock-tier low strike 3 -> 1 (`speed/SpeedStyle`) |
-| `style_superspeed_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
-| `style_superspeed_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.9+.3*tier). Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
+| `style_superspeed_dodge` | 2 | 6 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.18+.06*tier), and they're gone at the end of it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
+| `style_superspeed_back_dodge` | 2 | 9 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | skids deal 0; conditional Too Slow is 6*(.18+.06*tier), and they're gone at the end of it. Motion/evasion/brace and a successful counter share this paid budget; counter damage is conditional, not a zero-cost standalone attack. (`speed/SpeedStyle`) |
 | `style_cryokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
 | `style_cryokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1.1 / 1 | changed | unlock-tier hit 2.4 -> 1.1; optional resource/counter multipliers retained (`cryo/CryoStyle`) |
 | `style_cryokinesis_flourish` | 2 | 5 | 1 | 0.5 | 0 / 0 blocks | 1.9 / 1.75 | changed | unlock-tier finisher 6 -> 1.9 (`cryo/CryoStyle`) |

@@ -56,6 +56,7 @@ public final class SkillCatalog {
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
+            if (power.equals("superspeed")) return com.jayptucker.heroesevolved.speed.SpeedSkills.action(this);
             if (power.equals("sonic_resonance")) return com.jayptucker.heroesevolved.sonic.SonicSkills.action(this);
             if (power.equals("invisibility")) return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.action(this);
             if (power.equals("regeneration")) return com.jayptucker.heroesevolved.regeneration.RegenSkills.action(this);
@@ -76,10 +77,7 @@ public final class SkillCatalog {
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
                     .deactivateOnPress(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
                     .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic))
-                    .followUp(c -> power.equals("superspeed")
-                            ? com.jayptucker.heroesevolved.speed.SpeedActives.followUp(c, mechanic)
-                            : power.equals("telepathy")
-                            && com.jayptucker.heroesevolved.telepathy.TelepathySkills.followUp(c, branch, mechanic)).build();
+                    .followUp(c -> power.equals("telepathy") && com.jayptucker.heroesevolved.telepathy.TelepathySkills.followUp(c, branch, mechanic)).build();
         }
     }
     private static final Map<String, List<String>> BRANCHES = new HashMap<>();

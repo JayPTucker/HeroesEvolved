@@ -2,7 +2,6 @@
 # Add a line only after looking at the strip; a line whose shape is no longer found is reported as stale.
 FLIGHT_LAND       behind  the superhero landing: the off arm flung up behind for balance (Flight rework, photographed)
 QUAKE_PUNCH_DOWN  behind  the superhero landing: the fist on the ground, the off arm thrown up behind (Quake rework)
-SPEED_GUARD       fills   a 16-tick block: forearms crossed in front of the face are the guard
 WW_HEAVY          behind  the overhead wind-up of a two-handed cut: the hilt behind the head, the blade down the back (Worldwalking, photographed)
 WW_WORLDCUT       face    both hands on the hilt pass before the face for a quarter tick as the overhead cut comes down (Worldwalking, photographed)
 SHADE_LAND         behind  the drop's landing: one hand flat on the ground, the off arm up behind for balance (Shade, photographed)

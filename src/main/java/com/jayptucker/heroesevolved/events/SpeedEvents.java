@@ -26,7 +26,9 @@ public final class SpeedEvents {
     @SubscribeEvent(priority = EventPriority.HIGH) public static void hurt(LivingIncomingDamageEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && SpeedService.dodge(p, e.getSource())) { e.setCanceled(true); return; }
         if (e.getSource().getDirectEntity() instanceof ServerPlayer attacker
-                && e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK) && !SpeedService.inPowerHit())
+                && e.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK) && !SpeedService.inPowerHit()
+                // What the wake does isn't a punch; a blow of their own fighting is.
+                && (!com.jayptucker.heroesevolved.combat.StyleHits.dealing() || com.jayptucker.heroesevolved.speed.SpeedStyle.striking()))
             e.setAmount(SpeedService.punch(attacker, e.getEntity(), e.getAmount()));
     }
     // A speedster under Accelerate lands on their feet from any height.
@@ -35,6 +37,14 @@ public final class SpeedEvents {
     }
     @SubscribeEvent public static void attack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) SpeedService.beforePunch(p, e.getTarget());
+    }
+    // On the balls of their feet: nothing hears them go by, and it has to be a lot nearer to see them.
+    @SubscribeEvent public static void step(net.neoforged.neoforge.event.VanillaGameEvent e) {
+        if (e.getCause() instanceof ServerPlayer p && com.jayptucker.heroesevolved.speed.SpeedMoves.hushed(p)
+                && (e.getVanillaEvent().is(net.minecraft.world.level.gameevent.GameEvent.STEP) || e.getVanillaEvent().is(net.minecraft.world.level.gameevent.GameEvent.HIT_GROUND) || e.getVanillaEvent().is(net.minecraft.world.level.gameevent.GameEvent.SWIM))) e.setCanceled(true);
+    }
+    @SubscribeEvent public static void seen(net.neoforged.neoforge.event.entity.living.LivingEvent.LivingVisibilityEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && com.jayptucker.heroesevolved.speed.SpeedMoves.hushed(p)) e.modifyVisibility(.4);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) SpeedService.forget(p); }
     // A death or a portal ends the run but not the minute behind it: Overrun can still go back into it.

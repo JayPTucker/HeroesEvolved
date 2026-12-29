@@ -138,8 +138,8 @@ release caption changes to a rescue line (`intro.heroesevolved.<power>.rescue`).
 **Superspeed** answers allies up to 48 blocks away. Its charge is short (under a
 second). Then, in the space of a breath, the runner is everywhere at once, the way its
 Support Ultimate (Rescue Run) is. Their body vanishes, a gold arc runs out from where they
-stand to each one they reach and back, and they reappear on the spot in a gust that throws
-anyone close back (`intro/SpeedRelay`):
+stand to each one they reach and back, and they reappear on the spot. Then the air that was following them
+arrives, and throws anyone close back (`intro/SpeedRelay`):
 
 - **For an ally going down** (they come first, then up to seven more allies within 32 blocks),
   each is fetched to the runner's side (never into a wall), healed 11, cleansed, and given

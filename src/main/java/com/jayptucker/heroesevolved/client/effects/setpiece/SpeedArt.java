@@ -28,11 +28,12 @@ import static net.minecraft.util.Mth.sin;
 
 /**
  * Superspeed drawn as geometry: Cyclone's wind round the runner's ring and the tornado it rises into, the gust
- * a sudden stop throws ahead, and outrunning the last minute (the wake, the breach, leaving and arriving).
+ * a sudden stop throws ahead, the hidden techniques, the ultimates, and outrunning the last minute (the wake, the breach, leaving and
+ * arriving). In {@link TowArt}'s colours, which mean the same here: gold is them, pale is air, red is where it's going.
  */
 public final class SpeedArt {
-    private static final float[] GOLD = rgb(0xFFC640), HOT = rgb(0xFFF4C8), AMBER = rgb(0xFF8C1E),
-            WIND = {0.86F, 0.9F, 0.96F}, DUST = {0.84F, 0.79F, 0.7F}, DUST_DARK = {0.66F, 0.63F, 0.6F},
+    private static final float[] GOLD = TowArt.GOLD, HOT = TowArt.HOT, AMBER = TowArt.EMBER,
+            WIND = TowArt.AIR, DUST = {0.84F, 0.79F, 0.7F}, DUST_DARK = {0.66F, 0.63F, 0.6F},
             CLOUD = {0.86F, 0.86F, 0.89F}, FUNNEL = {0.8F, 0.8F, 0.84F}, STORM = {0.52F, 0.53F, 0.58F}, SOOT = {0.1F, 0.08F, 0.07F},
             STORM_LIT = {0.7F, 0.71F, 0.76F}, VIOLET = {0.6F, 0.49F, 1}, DEEP = {0.36F, 0.25F, 0.82F},
             PALE = {0.96F, 0.92F, 1}, CYAN = {0.55F, 0.85F, 1},
@@ -102,9 +103,9 @@ public final class SpeedArt {
     // Shared strokes
     // ------------------------------------------------------------------
 
-    /** A band along the ring behind angle {@code theta}, {@code len} radians long, brightest at its head. */
+    /** A band along the ring behind angle {@code theta}, {@code len} radians long (the other way round if it's below nothing), brightest at its head. */
     private static void trail(Canvas c, Vec3 o, float r, float theta, double h, float len, float width, float[] col, float alpha) {
-        int n = Math.max(20, (int) (len * 8));
+        int n = Math.max(20, (int) (Math.abs(len) * 8));
         double[] x = new double[n + 1], y = new double[n + 1], z = new double[n + 1];
         float[] a = new float[n + 1], w = new float[n + 1];
         for (int i = 0; i <= n; i++) {
@@ -162,9 +163,9 @@ public final class SpeedArt {
     }
 
     /**
-     * The ring: a gold trail behind the runner with lightning off it, wind bands dragged round after them, dust and
-     * grit. All of it follows how fast they are running. At the slowest settings it is a short trail and a few bolts;
-     * faster, the trail reaches further round and fills a body's height with streaks of gold, torn air whips past, and
+     * The ring: a gold trail behind the runner, wind bands dragged round after them, dust and grit. It goes whichever way they do,
+     * and all of it follows how fast they are running. At the slowest settings it is a short trail;
+     * faster, the trail reaches further round and fills a body's height with pulled air, torn streaks of it whip past, and
      * a bow of pressed air rides ahead of the runner; at the top settings the trail all but closes into a ring of
      * light, lightning crawls over the runner and the track under them glows hot and scorches. Each step up in pace
      * leaves a boom ring hanging in the air where it broke; each step down, a skid of dust.
@@ -183,27 +184,28 @@ public final class SpeedArt {
         boolean running = !v.ended(), minimal = minimal();
         int seed = v.entity * 31;
         // How fast: 0 at the slowest setting, 1 at the fastest; stretch is the lap speed against the old fixed pace.
-        float pace = v.pace(age), stretch = v.omega(age) / com.jayptucker.heroesevolved.speed.CycloneGeometry.LAP_SPEED;
+        int turns = v.turns(age);
+        float pace = v.pace(age), stretch = Math.abs(v.omega(age)) / com.jayptucker.heroesevolved.speed.CycloneGeometry.LAP_SPEED;
         float fast = smooth(0.3F, 1, pace), blazing = smooth(0.62F, 1, pace);
         Vec3 at = v.scheduled() ? v.runner(age) : o.add(cos(theta) * r, 0, sin(theta) * r);
         // The trail streams behind the runner at the runner's own height, up or down a step from the ring's.
         Vec3 behind = o.add(0, at.y - o.y, 0);
-        Vec3 fwd = new Vec3(-sin(theta), 0, cos(theta)), out = new Vec3(cos(theta), 0, sin(theta));
+        Vec3 fwd = new Vec3(-sin(theta) * turns, 0, cos(theta) * turns), out = new Vec3(cos(theta), 0, sin(theta));
         if (c.glow()) {
             if (running) {
-                trail(c, behind, r, theta, 0.95, Math.min(5.9F, 2.6F * stretch), 0.34F * (0.85F + 0.35F * pace), GOLD, 0.85F * f);
-                trail(c, behind, r, theta, 0.95, Math.min(5.2F, 1.2F * stretch), 0.1F + 0.04F * pace, HOT, 0.9F * f);
-                trail(c, behind, r, theta, 1.55, Math.min(5.0F, 1.7F * stretch), 0.08F, AMBER, 0.6F * f);
-                trail(c, behind, r, theta, 0.25, Math.min(5.0F, 1.4F * stretch), 0.12F, GOLD, 0.5F * f);
-                // Faster, the blur fills a body's height: a wall of gold streaks round the ring.
+                trail(c, behind, r, theta, 0.95, turns * Math.min(5.9F, 2.6F * stretch), 0.34F * (0.85F + 0.35F * pace), GOLD, 0.85F * f);
+                trail(c, behind, r, theta, 0.95, turns * Math.min(5.2F, 1.2F * stretch), 0.1F + 0.04F * pace, HOT, 0.9F * f);
+                trail(c, behind, r, theta, 1.55, turns * Math.min(5.0F, 1.7F * stretch), 0.08F, WIND, 0.6F * f);
+                trail(c, behind, r, theta, 0.25, turns * Math.min(5.0F, 1.4F * stretch), 0.12F, GOLD, 0.5F * f);
+                // Faster, what they're pulling fills a body's height: a wall of air round the ring.
                 if (fast > 0) for (int k = 0; k < (minimal ? 1 : 3); k++)
-                    trail(c, behind, r + (k - 1) * 0.14F, theta - 0.06F * k, 0.5 + k * 0.5, Math.min(5.5F, (1.6F + 0.45F * k) * stretch),
-                            0.15F, k == 1 ? HOT : GOLD, 0.45F * fast * f);
-                int flick = (int) (age / 2), bolts = (minimal ? 2 : 3) + Math.round((minimal ? 2 : 5) * pace);
+                    trail(c, behind, r + (k - 1) * 0.14F, theta - 0.06F * k * turns, 0.5 + k * 0.5, turns * Math.min(5.5F, (1.6F + 0.45F * k) * stretch),
+                            0.15F, k == 1 ? GOLD : WIND, 0.45F * fast * f);
+                int flick = (int) (age / 2), bolts = (minimal ? 1 : 2) + Math.round(2 * pace);
                 float spread = Math.min(5F, 1.9F * stretch);
                 for (int k = 0; k < bolts; k++) {
                     int h0 = k * 7;
-                    float a0 = theta - 0.3F - hash(seed + flick, h0) * spread;
+                    float a0 = theta - turns * (0.3F + hash(seed + flick, h0) * spread);
                     Vec3 p0 = behind.add(cos(a0) * r, 0.5 + hash(seed + flick, h0 + 1) * 1.1, sin(a0) * r);
                     Vec3 p1 = p0.add((hash(seed + flick, h0 + 2) - 0.5) * 1.8, (hash(seed + flick, h0 + 3) - 0.3) * 1.2, (hash(seed + flick, h0 + 4) - 0.5) * 1.8);
                     c.bolt(p0, p1, seed + flick * 7 + k, 0.25F, 0.035F + 0.015F * pace, HOT, 0.8F * f);
@@ -215,9 +217,9 @@ public final class SpeedArt {
                     for (int k = 0; k < lines; k++) {
                         int h0 = 60 + k * 3;
                         float rr = r + (hash(seed + beat, h0 + 1) - 0.5F) * 2.6F;
-                        float a0 = theta - 0.2F - hash(seed + beat, h0) * Math.min(5.5F, 2.2F * stretch) + drift;
+                        float a0 = theta - turns * (0.2F + hash(seed + beat, h0) * Math.min(5.5F, 2.2F * stretch)) + drift;
                         float len = (0.9F + 1.3F * pace) * stretch / Math.max(3, rr);
-                        trail(c, o, rr, a0, 0.2 + hash(seed + beat, h0 + 2) * 2.3, len, 0.035F, WIND, (0.22F + 0.3F * pace) * f);
+                        trail(c, o, rr, a0, 0.2 + hash(seed + beat, h0 + 2) * 2.3, turns * len, 0.035F, WIND, (0.22F + 0.3F * pace) * f);
                     }
                 }
                 // Heat at the top settings: the runner glows and lightning crawls over them.
@@ -247,7 +249,7 @@ public final class SpeedArt {
                 float h = 0.35F + b * 0.48F, head = theta * 0.75F + b * 1.1F;
                 float len = Math.min(4.5F, (1.4F + hash(seed, b) * 0.9F) * (0.75F + 0.45F * stretch));
                 float rr = r + (b % 2 == 0 ? 0.45F : -0.35F);
-                arc(c, o, rr, h, head - len, head, 0.24F, WIND, (0.3F + 0.12F * pace) * f);
+                arc(c, o, rr, h, head - turns * len, head, 0.24F, WIND, (0.3F + 0.12F * pace) * f);
             }
             CloudMesh.Shade dust = Shades.smoke(c, DUST, 0);
             for (int j = 0; j < 12; j++) {

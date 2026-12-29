@@ -1306,7 +1306,20 @@ public enum Piece {
     // CLAP: the fighting's hands and feet, and which way.
     NOTE_TURNS(16), NOTE_HOLDS(22), NOTE_MEETS(44), NOTE_BAR(120), NOTE_CLAP(12),
     // LAMP: on red round them, scale how far; its light itself is client/effects/RedshiftView's, with a runner's.
-    RELIC_LAMP(com.jayptucker.heroesevolved.relic.RelicGeometry.RED_TICKS);
+    RELIC_LAMP(com.jayptucker.heroesevolved.relic.RelicGeometry.RED_TICKS),
+    // Superspeed made again (speed/Wake; drawn by client/effects/setpiece/WakeArt). TAKES: somebody falls in (target the runner; bound to
+    // them; scale how wide). HITS: two bodies, or a body and a wall (target the way it was going; scale). SKID: a stretch of burnt line on
+    // the ground, from where to where. CANT_STOP: it starts (bound). THROWN: one on its way (target where it's heading; bound).
+    // HANGS: one hanging in Perception, and an arrow the way it'll go (re-sent). STOP: they stopped here, going that way (scale 1 and up,
+    // -1 eased off). DOWN: a column of air going down. WHIP: a hairpin (scale 1 or 2, the side). DASH: from there to there.
+    WAKE_TAKES(14), WAKE_HITS(16), WAKE_SKID(70), WAKE_CANT_STOP(40), WAKE_THROWN(22), WAKE_HANGS(14), WAKE_STOP(50), WAKE_DOWN(36), WAKE_WHIP(28), WAKE_DASH(20),
+    // WINDS: winding up on the spot (re-sent; scale how far, 0 to 1). OFF: out of the blocks. ROUND: once round somebody. CLAP: a wall of
+    // air. WEDGE: the air going first (re-sent, bound). TIDY: a draught inwards (scale how far). LAP: everybody to the middle. TOP: out
+    // through the top (target how high). RING: a ring of wind (re-sent; scale its radius). TIGHT: a close one round somebody (bound).
+    // SECOND: the other ring (re-sent; scale 2 a tornado). STEP: a foot on something hanging. LOOK: Second Look. BOW: a wall of water.
+    WAKE_WINDS(8), WAKE_OFF(32), WAKE_ROUND(16), WAKE_CLAP(26), WAKE_WEDGE(8), WAKE_TIDY(28), WAKE_LAP(30), WAKE_TOP(36), WAKE_RING(9), WAKE_TIGHT(34),
+    // WORLD: what comes back with somebody who's been right round it: sand, snow, leaves, and a penguin.
+    WAKE_SECOND(9), WAKE_STEP(12), WAKE_LOOK(24), WAKE_BOW(7), WAKE_WORLD(110);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

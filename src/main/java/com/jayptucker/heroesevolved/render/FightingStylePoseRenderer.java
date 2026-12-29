@@ -78,7 +78,10 @@ public final class FightingStylePoseRenderer {
         float body = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
         float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
         float twist = 0, pitch = 0, roll = 0, drop = 0, back = 0, axis = body;
-        if (posed) switch (pose) {
+        // A speedster leans, lies over and turns side on from the feet (speed/SpeedMotion).
+        float[] speed = posed ? SpeedMotion.whole(pose, age, handed) : null;
+        if (speed != null) { twist = speed[0]; pitch = speed[1]; roll = speed[2]; drop = speed[3]; }
+        else if (posed) switch (pose) {
             // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
             // whole body's turn, spin, roll, flip and drop are here.
             case FIRE_KICK, VIBE_KICK, AURORA_KICK -> {
@@ -151,11 +154,6 @@ public final class FightingStylePoseRenderer {
                 twist = (pose == ArmPose.STYLE_CROSS ? 12 : -9) * handed * punch;
             }
             // The hammer (Matter Assembly's finisher) arches and folds on the rig: assembly/AssemblyMotion.
-            case SPEED_SLIDE -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 4F));
-                drop = .5F * on;
-                pitch = -22 * on;
-            }
             case STYLE_SIDESTEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);
                 double yaw = Math.toRadians(body);
@@ -180,31 +178,6 @@ public final class FightingStylePoseRenderer {
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
-            }
-            // Blur Boxing's skids. Back: thrown back, turning side-on and dropping onto one knee, leaning forward over
-            // the hand that drags in front, then rising. Sideways: crouched low and leaning away from the slide, over
-            // the trailing hand on the ground.
-            case SPEED_SKID_BACK -> {
-                float thrown = smooth(age) * (1 - smooth((age - 1.5F) / 2F));
-                float kneel = smooth((age - 1) / 2.5F) * (1 - smooth((age - 12) / 5F));
-                drop = .45F * kneel;
-                pitch = 22 * kneel - 6 * thrown;
-                twist = -42 * handed * smooth(age / 4F) * (1 - smooth((age - 12) / 5F));
-            }
-            case SPEED_SKID_LEFT, SPEED_SKID_RIGHT -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-                // A positive roll tips the head to the body's right; lean away from the way the skid goes.
-                roll = (pose == ArmPose.SPEED_SKID_RIGHT ? -26 : 26) * on;
-                drop = .4F * on;
-                pitch = 8 * on;
-            }
-            // A runner's hockey stop: turned side-on to the run (the rear shoulder back), leaning away from it.
-            case SPEED_SKID_STOP -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-                twist = -68 * handed * on;
-                roll = 24 * handed * on;
-                drop = .38F * on;
-                pitch = 4 * on;
             }
             // Geokinesis's earthbending (Hung Gar): the body sits low and wide, turns behind its punches, leans over a
             // shove or a slam, and rides an Earth Surf side-on.

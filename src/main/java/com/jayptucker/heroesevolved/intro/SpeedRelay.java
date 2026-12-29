@@ -200,7 +200,7 @@ final class SpeedRelay implements PowerIntroService.Rescue {
 
     /** Runs to an ally and back with them, sets them down beside the runner (never in a wall) and patches them up. */
     private void fetch(LivingEntity friend, int i, int n) {
-        Vec3 was = friend.position(), want = SpeedUltimates.RescueRun.spot(origin, i, n);
+        Vec3 was = friend.position(), want = SpeedUltimates.RescueRun.spot(origin, facing, i);
         Vec3 to = SpeedService.safe(friend, want) ? want : was;
         SetPiecePayload.sendSeeded(level, Piece.SPEED_ULT_RESCUE, origin, was, 1, runner, 0, i);
         if (to != was) {

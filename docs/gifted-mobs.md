@@ -149,7 +149,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks):
 | Cryokinesis | ice lance (its blow stops in a block of ice beside you, turning to follow you; it keeps its line for half a second, then the ice breaks and it goes on), cold snap (its next hit from close by is caught the same way) | blizzard (blows left hanging all round you) |
 | Pyrokinesis | fire stream (if you're burning it breathes your fire **in** instead, and you go dark), fire bolt | firestorm: a marked ring, and everyone it holds dark bursts with it |
 | Induced Radioactivity | radiant heat, gamma lance | meltdown pulse (a long, loud charge: hit it to break it) |
-| Superspeed | blitz (a flurry of blows), lightning throw | whirlwind |
+| Superspeed | blitz (a flurry of blows), a thrown bolt | whirlwind |
 | Space-Time | fold behind you (its hand takes your next second: you stand still for most of one), slow time | still moment (you stop; it walks round you with a touch from each side, and both land at once when time goes on) |
 | Sonic Resonance | scream, burst | crescendo |
 | Flight | dive, gale | skyburst (dashes through you) |

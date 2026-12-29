@@ -138,7 +138,7 @@ public final class AdvancedTechniques {
             case "mirage" -> {
                 Mirage old = MIRAGES.remove(p.getUUID());
                 if (old != null) old.copies.forEach(Entity::discard);
-                int life = has(p, "superspeed_lingering_mirage") ? 200 : 120;
+                int life = 120;
                 List<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy> copies = new ArrayList<>();
                 for (int i = 0; i < 3; i++) {
                     var copy = com.jayptucker.heroesevolved.registry.ModEntities.SHAPE_DECOY.get().create(level);
@@ -156,30 +156,6 @@ public final class AdvancedTechniques {
                 AbilityEffects.send(level, Kind.SPEED_MIRAGE, p.position(), p.getEyePosition(), 1);
                 ArmPosePayload.show(p, ArmPose.SPEED_SPLIT, 16);
                 level.playSound(null, p.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1, 1.6F);
-            }
-            case "lightning_throw" -> {
-                LivingEntity target = Targeting.livingEntityInSight(p, 32, t -> hostile(p, t));
-                if (target == null) return false;
-                int momentum = SpeedService.spendMomentum(p, 30);
-                if (momentum == 0) {
-                    p.displayClientMessage(Component.translatable("technique.heroesevolved.lightning_throw.momentum"), true);
-                    return false;
-                }
-                List<LivingEntity> struck = new ArrayList<>(List.of(target));
-                if (has(p, "superspeed_charged_throw"))
-                    struck.addAll(enemies(p, target.position(), 6).stream().filter(t -> t != target).limit(2).toList());
-                // Lightning gathers in the cocked hand and leaves it as the arm whips through.
-                ArmPosePayload.show(p, ArmPose.SPEED_THROW, 14);
-                // From the hand at the end of the whip, in front of the face (not behind the first-person camera).
-                Vec3 from = com.jayptucker.heroesevolved.electro.ElectroGeometry.hand(p, 1, .6).add(0, .2, 0);
-                boolean hop = false;
-                for (LivingEntity t : struck) {
-                    if (!PowerReactions.electric(p, t)) t.hurt(p.damageSources().lightningBolt(), 6 + momentum / 10F);
-                    AbilityEffects.send(level, Kind.SPEED_THROW, from, t.getEyePosition(), hop ? 11.5F : 1.5F);
-                    from = t.getEyePosition();
-                    hop = true;
-                }
-                level.playSound(null, p.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.4F);
             }
             case "perception" -> startPerception(p);
             default -> { return false; }
@@ -272,6 +248,10 @@ public final class AdvancedTechniques {
         }
     }
 
+    /** Every Speed Mirage there is: whose, and the copies still running. */
+    public static void mirages(java.util.function.BiConsumer<ServerPlayer, List<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy>> each) {
+        for (Mirage m : List.copyOf(MIRAGES.values())) each.accept(m.owner, m.copies.stream().filter(c -> !c.isRemoved()).toList());
+    }
     /** True while {@code p} has Perception up. */
     public static boolean perceiving(ServerPlayer p) { return PERCEPTION.containsKey(p.getUUID()); }
 
@@ -387,13 +367,6 @@ public final class AdvancedTechniques {
                 var copy = mirage.copies.stream().filter(c -> !c.isRemoved()).findFirst().orElse(null);
                 if (copy != null) mob.setTarget(copy);
             }
-            if (has(p, "superspeed_time_remnant") && now % 20 == 0)
-                for (LivingEntity t : enemies(p, p.position(), 4)) {
-                    t.hurt(p.damageSources().playerAttack(p), 2);
-                    // A remnant standing beside them lashes out.
-                    Vec3 remnant = t.position().add(t.position().subtract(p.position()).normalize().scale(-1.2)).add(0, 1.1, 0);
-                    AbilityEffects.send(p.serverLevel(), Kind.SPEED_IMPACT, remnant, t.getBoundingBox().getCenter(), 1);
-                }
         }
         for (Perception field : List.copyOf(PERCEPTION.values())) {
             ServerPlayer p = field.owner;
@@ -432,20 +405,6 @@ public final class AdvancedTechniques {
                     java.util.Comparator.comparingDouble(c -> c.distanceToSqr(event.getEntity()))).orElse(null);
             if (copy != null) event.setNewAboutToBeSetTarget(copy);
             return;
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGH)
-    public static void damage(LivingIncomingDamageEvent event) {
-        LivingEntity victim = event.getEntity();
-        // Infinite Mass Punch: a full-momentum blow.
-        if (event.getSource().getEntity() instanceof ServerPlayer attacker && event.getSource().getDirectEntity() == attacker
-                && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                && has(attacker, "superspeed_infinite_mass") && SpeedService.momentum(attacker) >= 90) {
-            int momentum = SpeedService.spendMomentum(attacker, 90);
-            event.setAmount(event.getAmount() + momentum / (victim instanceof ServerPlayer ? 12F : 4F));
-            push(victim, victim.position().subtract(attacker.position()).normalize().scale(2.2).add(0, .5, 0));
-            AbilityEffects.at(attacker, Kind.SPEED_IMPACT, 3);
         }
     }
 

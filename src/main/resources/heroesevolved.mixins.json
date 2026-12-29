@@ -71,6 +71,7 @@
     "PlantClimbMixin",
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",
+    "DryMixin",
     "SunkPlayerMixin",
     "CoveredLightMixin",
     "CarriedPickMixin",

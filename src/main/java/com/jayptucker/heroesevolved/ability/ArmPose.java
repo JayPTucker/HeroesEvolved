@@ -192,7 +192,7 @@ public enum ArmPose {
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
     STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, 
-    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
+    VIBE_GROUND, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
     /** A palm of fire thrust out (Thermal Shock, the fire half): dropped into a low horse stance, the rear palm thrust
      *  out at the foe, the lead fist drawn back to the hip. */
     FIRE_PALM,
@@ -688,5 +688,22 @@ public enum ArmPose {
      *  sideways a beat behind. */
     SONIC_STAMP, SONIC_PRESS, SONIC_RIDE, SONIC_LANDED, SONIC_CLAP, SONIC_STOMP, SONIC_SLAP, SONIC_BACK, SONIC_LATE, SONIC_LATE_RIGHT,
     /** The hush: SOFT, on the balls of their feet; LISTENING, still, with the head on one side (held); OFFBEAT, not where they were. */
-    SONIC_SOFT, SONIC_LISTENING, SONIC_OFFBEAT
+    SONIC_SOFT, SONIC_LISTENING, SONIC_OFFBEAT,
+    /** Superspeed remade (speed/SpeedMotion, client/SpeedPoses). The lean: WIND, on their toes and going nowhere (held); OFF, out of the
+     *  blocks; KICK_OFF, off nothing at all; GONE, there and then not; HUSH, on the balls of their feet; WEDGE, both blades of the hands
+     *  out ahead; CANT_STOP, and it's got them. */
+    SPEED_WIND, SPEED_OFF, SPEED_KICK_OFF, SPEED_GONE, SPEED_HUSH, SPEED_WEDGE, SPEED_CANT_STOP,
+    /** The stride: THROUGH, a shoulder first and out the other side; LINE, the next one, and the next; DIVE, feet last; SHOULDER, without
+     *  slowing down; SNATCH, a hand out as they go by; RESCUE, both arms round somebody; PASS_ON, a hand back with it, like a baton. */
+    SPEED_THROUGH, SPEED_LINE, SPEED_DIVE, SPEED_SHOULDER, SPEED_SNATCH, SPEED_RESCUE, SPEED_PASS_ON,
+    /** The swing: SWERVE_LEFT and SWERVE_RIGHT, lying over on the inside; HAIRPIN, right round on one hand; ROUND, once round somebody;
+     *  CIRCLING, an arm out to the middle; TIGHT, closer; UP_TOP, spinning up out of it; SWEEP_IN, a slow scoop with both arms. */
+    SPEED_SWERVE_LEFT, SPEED_SWERVE_RIGHT, SPEED_HAIRPIN, SPEED_ROUND, SPEED_CIRCLING, SPEED_TIGHT, SPEED_UP_TOP, SPEED_SWEEP_IN,
+    /** The stop: STOP, side on with a knee down; SKIDDING, the same, and it's a long way (held); DROP, everything goes down and they
+     *  don't; EASE, up onto their heels; BEHIND, already behind you; CLAP and BLOWBACK, two hands and an elbow; ALL_OF_IT, a punch with
+     *  the rest of them in it; TOUCH, a fingertip that turns somebody round; TUMBLE, head over heels, and then flat on their back. */
+    SPEED_STOP, SPEED_SKIDDING, SPEED_DROP, SPEED_EASE, SPEED_BEHIND, SPEED_CLAP, SPEED_BLOWBACK, SPEED_ALL_OF_IT, SPEED_TOUCH, SPEED_TUMBLE,
+    /** Blur Boxing: JABS, three from one shoulder; PASS_LEFT and PASS_RIGHT, by its ear; SKID_BLOW, they've stopped and it hasn't;
+     *  UNDER, between its legs; TOO_SLOW, looking at a watch they haven't got. */
+    SPEED_JABS, SPEED_PASS_LEFT, SPEED_PASS_RIGHT, SPEED_SKID_BLOW, SPEED_UNDER, SPEED_TOO_SLOW
 }

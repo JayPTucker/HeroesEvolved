@@ -131,21 +131,18 @@ public final class SpeedRunGameTests {
     }
 
     @GameTest(template = "cryo_rework_arena", batch = "speedrun.tap", timeoutTicks = 100)
-    public static void aQuickPressStaysARing(GameTestHelper h) {
+    public static void aQuickPressIsOneLap(GameTestHelper h) {
         var p = runner(h, 4, false);
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(16, 2, 16))));
         h.assertTrue(SpeedKit.cyclone(p, 4, true), "The cyclone starts");
         h.runAfterDelay(5, () -> {
             SpeedKit.releaseCyclone(p);
-            h.assertTrue(SpeedKit.cycloning(p), "Letting go early does not cut the ring short");
-            h.runAfterDelay(30, () -> {
-                h.assertTrue(SpeedKit.cycloning(p) && !SpeedKit.tornado(p), "It never rises");
-                h.runAfterDelay(SpeedKit.CYCLONE_TICKS - 30 - 5 + 3, () -> {
-                    try {
-                        h.assertTrue(!SpeedKit.cycloning(p), "It breaks after its three seconds");
-                        h.succeed();
-                    } finally { done(p, false); }
-                });
+            h.assertTrue(SpeedKit.cycloning(p), "Letting go early doesn't cut the lap short");
+            h.runAfterDelay(WakeGeometry.LAPS, () -> {
+                try {
+                    h.assertTrue(!SpeedKit.cycloning(p) && !SpeedKit.tornado(p), "Once round, and it's over");
+                    h.succeed();
+                } finally { done(p, false); }
             });
         });
     }
@@ -315,7 +312,15 @@ public final class SpeedRunGameTests {
             var close = mob(h, EntityType.PILLAGER, p, 2, 0);
             var far = mob(h, EntityType.PILLAGER, p, 9, 0);
             close.setDeltaMovement(Vec3.ZERO); far.setDeltaMovement(Vec3.ZERO);
+            // Still sprinting, a still tick or two is only their game being slow to say where they are.
+            var here = p.position();
+            for (int i = 0; i < 4; i++) SpeedService.tickRunner(p);
+            h.assertTrue(close.getDeltaMovement().lengthSqr() < 1.0E-6, "A stutter isn't a stop");
+            for (int i = 0; i < 7; i++) { p.setPos(p.position().add(i % 2 == 0 ? -1.5 : 1.5, 0, 0)); SpeedService.tickRunner(p); }
+            p.setPos(here); SpeedService.tickRunner(p);
+            close.setDeltaMovement(Vec3.ZERO);
             // Stop dead. One still tick could be a move arriving late, so the gust comes on the second.
+            p.setSprinting(false);
             p.setPos(p.position().add(0.05, 0, 0)); SpeedService.tickRunner(p);
             h.assertTrue(close.getDeltaMovement().lengthSqr() < 1.0E-6, "One still tick is not yet a stop");
             p.setPos(p.position().add(0.05, 0, 0)); SpeedService.tickRunner(p);
