@@ -6,7 +6,7 @@ BEFORE THE FIRST START
 3. On the server, copy config and moonlight-global-datapacks too, not only mods.
 4. The server leaves out the mods that only a player's game uses: acedium, catjammies, cleanswing, coolrain, createbetterfps,
    darkmodeeverywhere, dynamic-fps, EuphoriaPatcher, ImmediatelyFast, iris, keybindbundles, KeybindsPurger, moreculling,
-   moreoverlays, sable-cool-rain, smithingtemplateviewer, sodium, ToastControl, wakes, Waves.
+   moreoverlays, sable-cool-rain, smithingtemplateviewer, sodium, ToastControl, wakes.
 
 WHILE STILL ON 1.0, PLAYERS
 - Empty every Epitaphs grave.
