@@ -322,3 +322,5 @@ web	DnDesires-1.21.1-2.3a-BETA.jar
 2.0	yeetusexperimentus-neoforge-87.0.0.jar
 2.0	yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar
 2.0	Zeta-1.1-41.jar
+2.0	neotinkers-tool-evolution-0.9.7.jar
+2.0	mezz_config_gui-1.21.1-neoforge-mc1.21.1-0.7.1.jar
