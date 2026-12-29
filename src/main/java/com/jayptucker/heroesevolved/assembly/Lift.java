@@ -53,12 +53,13 @@ final class Lift {
             if (way.stood >= WAITS) { way.going = way.up ? -1 : 1; way.stood = 0; w.wentAt = w.now(); w.tell = true; Chips.went(w.owner); AssemblyMoves.sound(w.owner, w.at, SoundEvents.PISTON_EXTEND, .8F, 1.2F); }
             return;
         }
-        double to = way.going > 0 ? way.top : way.bottom, left = to - w.at.y, by = Math.signum(left) * Math.min(SPEED, Math.abs(left));
+        double to = way.going > 0 ? way.top : way.bottom, left = to - w.at.y, by = Math.signum(left) * Math.min(Math.abs(left), Math.min(Math.min(SPEED, .06 + (w.now() - w.wentAt) * .04), .1 + Math.abs(left) * .2));
         w.at = w.at.add(0, by, 0);
         w.turn += .3F;
         for (LivingEntity t : on) {
-            // It keeps them on it: a push that has them at its own height next tick, whatever their game's doing.
-            StyleMotion.push(t, new Vec3(t.getDeltaMovement().x * .4, Math.clamp(w.at.y + by - t.getY() + .06, -.6, .62), t.getDeltaMovement().z * .4));
+            // It keeps them on it: its own speed, and a little of however far off it they seem. All of that at once had a player, whose place
+            // we hear of late, well above it and going twice as fast by the time it stopped.
+            StyleMotion.push(t, new Vec3(t.getDeltaMovement().x * .4, by + Math.clamp((w.at.y + by - t.getY()) * .3, -.15, .18), t.getDeltaMovement().z * .4));
             t.resetFallDistance(); Throws.cushion(t, 20);
             if (t instanceof ServerPlayer p) StyleMotion.cushion(p, 20);
         }
