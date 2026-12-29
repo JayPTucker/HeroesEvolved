@@ -106,3 +106,9 @@ Many modpacks use FancyMenu to replace the main menu with one of their own. Hero
 aurora round the Earth, its music and its buttons) always takes the main menu's place instead: FancyMenu's layout, and any custom menu set to
 replace the title screen, are left off it. Every other screen FancyMenu customizes stays as the modpack made it; the ones it
 leaves alone (the worlds, multiplayer, the options) open over a part of the same Earth.
+
+## Buttons other mods add to the main menu
+
+Quark, Create, Supplementaries and many other mods put a small button of their own on the main menu. On Heroes Evolved's they
+stand together in the bottom right corner, above the copyright line, so none of them lies over the menu or the name. Click one as
+usual; point at it to see which mod it belongs to. Quark's "Configure Quark Here!" bubble shows only in the pause menu.

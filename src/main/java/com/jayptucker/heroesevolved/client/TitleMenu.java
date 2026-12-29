@@ -7,7 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.RenderType;
@@ -15,6 +17,8 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+
+import java.util.Set;
 
 /**
  * The 2.0 title screen: the sun comes up behind a world of blocks, the moon covers it, and an aurora catches all round the
@@ -29,10 +33,15 @@ public final class TitleMenu {
     private static final ResourceLocation WORDMARK = texture("wordmark");
     private static final ResourceLocation WORDMARK_SHADOW = texture("wordmark_shadow");
     private static final int ROW_STEP = 23;
+    /** The game's own buttons, by their words. Anything else on the screen is another mod's ({@link TitleGuests}). */
+    static final Set<String> OWN = Set.of("menu.singleplayer", "menu.playdemo", "menu.multiplayer", "menu.resetdemo", "menu.online",
+            "fml.menu.mods", "options.language", "menu.options", "menu.quit", "options.accessibility", "title.credits");
     private static final int[] LETTER_CENTERS = {-252, -154, -55, 155, 252};
     /** The aurora's own colours, for the edge of the button the player is on. */
     private static final int TEAL = 0x1FC7B8, GREEN = 0x5EFF9A;
     private static final int STRETCHES = 8;
+    /** How far the name's letters go from its middle, sideways, up and down, at full size. */
+    private static final int NAME_HALF = 282, NAME_UP = 38, NAME_DOWN = 82;
 
     /** When the title now up began, by the game's clock: the other menus go on from it. */
     private static long began;
@@ -137,11 +146,10 @@ public final class TitleMenu {
     }
 
     public static void arrange(TitleScreen screen, boolean demo) {
-        int width = Math.min(216, screen.width - 16);
-        int x = (screen.width - width) / 2;
+        ScreenRectangle block = buttons(screen.width, screen.height, demo);
+        int width = block.width(), x = block.left(), y = block.top();
         int half = (width - 4) / 2;
-        int y = menuTop(screen.height, demo);
-        int bottom = y + (demo ? 2 : 3) * ROW_STEP;
+        int bottom = block.bottom() - 20;
         int options = (width - 52) / 2;
         for (GuiEventListener listener : screen.children()) {
             if (!(listener instanceof AbstractButton button)) continue;
@@ -157,6 +165,26 @@ public final class TitleMenu {
                 default -> {}
             }
         }
+        TitleGuests.begin();
+    }
+
+    /** Before every frame of the title: what other mods have put in the way goes to its corner. */
+    public static void settle(TitleScreen screen, boolean demo) {
+        TitleGuests.settle(screen, buttons(screen.width, screen.height, demo), nameArea(screen.width, screen.height, demo));
+    }
+
+    /** Where the title's buttons stand. */
+    public static ScreenRectangle buttons(int width, int height, boolean demo) {
+        int wide = Math.min(216, width - 16);
+        return new ScreenRectangle((width - wide) / 2, menuTop(height, demo), wide, (demo ? 2 : 3) * ROW_STEP + 20);
+    }
+
+    /** Where the name stands, with the eclipse in it. */
+    public static ScreenRectangle nameArea(int width, int height, boolean demo) {
+        TitleScene scene = TitleScene.at(width, height, menuTop(height, demo), 60, 0);
+        int half = Math.round(NAME_HALF * scene.scale());
+        int top = Math.round(scene.nameY() - NAME_UP * scene.scale()), bottom = Math.round(scene.nameY() + NAME_DOWN * scene.scale());
+        return new ScreenRectangle(width / 2 - half, top, 2 * half, bottom - top);
     }
 
     private static int menuTop(int height, boolean demo) {
@@ -168,21 +196,20 @@ public final class TitleMenu {
         button.setWidth(width);
     }
 
-    private static String key(AbstractButton button) {
+    static String key(AbstractWidget button) {
         return button.getMessage().getContents() instanceof TranslatableContents translated ? translated.getKey() : "";
     }
 
     public static boolean drawButton(GuiGraphics graphics, Font font, AbstractButton button, float opacity) {
         String key = key(button);
         boolean primary = key.equals("menu.singleplayer") || key.equals("menu.playdemo");
-        switch (key) {
-            case "menu.singleplayer", "menu.playdemo", "menu.multiplayer", "menu.resetdemo", "menu.online",
-                    "fml.menu.mods", "options.language", "menu.options", "menu.quit", "options.accessibility" -> {}
-            default -> { return false; }
-        }
+        boolean guest = TitleGuests.guest(button);
+        if (!guest && !OWN.contains(key)) return false;
 
         boolean focused = button.active && button.isHoveredOrFocused();
         int text = button.active ? 0xFFF0F8FF : 0xFF9AA8B3;
+        // Another mod's keeps the colour it chose for its words.
+        if (guest && button.active && button.getFGColor() != 0xFFFFFF) text = 0xFF000000 | button.getFGColor();
         int x = button.getX(), y = button.getY();
         int right = x + button.getWidth(), bottom = y + button.getHeight();
         graphics.fill(x, y, right, bottom, fade(focused ? 0xE6072026 : 0xBE030811, opacity));
@@ -192,7 +219,8 @@ public final class TitleMenu {
         } else {
             graphics.renderOutline(x, y, button.getWidth(), button.getHeight(), fade(primary ? 0xB08FB9BE : 0x7A5A8390, opacity));
         }
-        button.renderString(graphics, font, fade(text, opacity));
+        // (A picture in place of words, such as Create's goggles, knows no fading in: it waits until its button is half there.)
+        if (opacity > 0.5F || !button.getMessage().getString().isEmpty()) button.renderString(graphics, font, fade(text, opacity));
         return true;
     }
 

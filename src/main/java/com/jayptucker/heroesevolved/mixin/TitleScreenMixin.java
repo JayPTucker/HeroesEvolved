@@ -44,6 +44,7 @@ public abstract class TitleScreenMixin extends Screen {
     private void heroesEvolved$reveal(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
         // The loading overlay draws the title beneath its own fade. Start the reveal when the overlay is gone.
         long now = Util.getMillis();
+        TitleMenu.settle((TitleScreen) (Object) this, minecraft.isDemo());
         if (heroesEvolved$revealStart < 0) {
             if (minecraft.getOverlay() != null) {
                 graphics.fill(0, 0, width, height, 0xFF000000);

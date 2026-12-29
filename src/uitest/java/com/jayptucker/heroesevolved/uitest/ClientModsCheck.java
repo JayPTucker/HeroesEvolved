@@ -135,6 +135,7 @@ public final class ClientModsCheck {
             int reveal = (int) (TitleMenu.CONTROLS_REVEAL_MS / 50);
             if (clock == titleAt + reveal + 60) {
                 capture = "1-title.png";
+                TitlePreview.apart("1-title", (TitleScreen) mc.screen);
                 // A modpack's FancyMenu main menu must not take over ours, nor bring back the logo and splash we hide.
                 if (com.jayptucker.heroesevolved.compat.fancymenu.FancyMenuLink.present()) {
                     PreviewQuiet.check("CLIENT_MODS_CHECK", !com.jayptucker.heroesevolved.compat.fancymenu.FancyMenuLink.customizes(mc.screen),

@@ -560,6 +560,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | Script | What it photographs | Options |
 | --- | --- | --- |
 | `shaders.init.gradle` | given after any preview's script: the same preview under Iris, Sodium and a shader pack, into `build/<preview>-shaders` for before-and-after pairs, ticking 4 times a second so slow frames still land on their ticks ([shaders.md](shaders.md)) | `-PshaderPack=<zip or folder>` (never committed), `-PshadersOff`, `-PshaderTickRate=<n>` |
+| `mods.init.gradle` | given after any preview's script (`--with mods "-Pmods=<jars or folders of jars, ; between them>"`): the same preview beside other mods, into `build/<preview>-mods` |
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner. Heavyweight, Shade, Overgrowth, Entropy and Mirage are strips, a frame every four ticks: a fight, an archer, a creeper, a pet in danger, a ravager (Heavyweight) and the dawn with nobody there | `-Ponly=cryokinesis,quake`, `-Pdanger=fight,dawn`, `-Pevery=2`, `-Ptag=<name>`, `-Psound`, `-Pphotos` |

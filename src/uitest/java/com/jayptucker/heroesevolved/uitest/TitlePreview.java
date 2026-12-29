@@ -1,11 +1,15 @@
 package com.jayptucker.heroesevolved.uitest;
 
+import com.jayptucker.heroesevolved.client.TitleGuests;
+import com.jayptucker.heroesevolved.client.TitleMenu;
 import com.jayptucker.heroesevolved.client.TitleSky;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,9 +30,11 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
 import java.nio.file.Files;
@@ -116,6 +122,8 @@ public final class TitlePreview {
         float[] beats = {0.12F, 0.5F, 1.1F, 1.8F, 2.4F, 2.9F, 3.3F, 3.9F, 4.5F, 5.1F, 5.8F, 6.4F};
         for (float beat : beats) add(new Shot(String.format(Locale.ROOT, "intro-%.2f", beat), 1280, 720, 0, beat, false));
         add(new Shot("menu-1080p", 1920, 1080, 3, 14, true));
+        // (With another mod's button there, the pointer is on it, for its look and its words.)
+        add(new Shot("menu-1440p", 2560, 1440, 3, 14, false));
         add(new Shot("menu-1080p-later", 1920, 1080, 3, 130, false));
         add(new Shot("menu-small", 854, 480, 0, 14, true));
         add(new Shot("menu-scale-2", 1280, 720, 2, 14, true));
@@ -124,8 +132,50 @@ public final class TitlePreview {
         add(new Shot("menu-wide", 1900, 800, 0, 14, true));
         // Two hours and a half on: nothing has run out of precision or of world.
         add(new Shot("menu-hours", 1280, 720, 0, 9000, false));
+        // Beside other mods: stand-ins that put their buttons where Quark, Create and Supplementaries do, a wide one, and one in a corner of its own.
+        add(new Shot("guests-1440p", 2560, 1440, 3, 14, false));
+        add(new Shot("guests-1080p", 1920, 1080, 3, 14, false));
+        add(new Shot("guests-small", 854, 480, 0, 14, false));
+        add(new Shot("guests-tall", 700, 1000, 0, 14, false));
         MENUS.forEach((name, opens) -> add(new Shot("place-" + name, 1920, 1080, 3, 14, false, opens)));
         for (String name : List.of("worlds", "players", "options", "mods")) add(new Shot("place-" + name + "-square", 1000, 900, 0, 14, false, MENUS.get(name)));
+    }
+
+    /** Hangs a button beside the one with these words, as other mods do. */
+    private static void hang(ScreenEvent.Init.Post event, String beside, String words, int width, boolean onLeft) {
+        event.getListenersList().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                .filter(widget -> widget.getMessage().getString().equals(Component.translatable(beside).getString())).findFirst()
+                .ifPresent(widget -> event.addListener(Button.builder(Component.literal(words), b -> {})
+                        .bounds(onLeft ? widget.getX() - 4 - width : widget.getX() + widget.getWidth() + 4, widget.getY(), width, 20).build()));
+    }
+
+    // (Lowest, as Supplementaries is: after everything else has listened.)
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void guests(ScreenEvent.Init.Post event) {
+        if (!ON || !started || FILM > 0 || !(event.getScreen() instanceof TitleScreen) || next >= SHOTS.size() || !SHOTS.get(next).name.startsWith("guests")) return;
+        hang(event, "fml.menu.mods", "q", 20, true);
+        hang(event, "menu.multiplayer", "", 20, true);
+        hang(event, "fml.menu.mods", "s", 20, false);
+        hang(event, "menu.quit", "Join our server", 120, false);
+        hang(event, "menu.singleplayer", "e", 20, false);
+        event.addListener(Button.builder(Component.literal("Dark mode"), b -> {}).bounds(4, event.getScreen().height - 64, 60, 20).build());
+    }
+
+    /** What other mods have put on the title is off our buttons and the name, whole in the window, off one another, and can be clicked. */
+    static void apart(String what, TitleScreen title) {
+        var demo = Minecraft.getInstance().isDemo();
+        var buttons = TitleMenu.buttons(title.width, title.height, demo);
+        var name = TitleMenu.nameArea(title.width, title.height, demo);
+        var guests = title.children().stream().filter(TitleGuests::guest).map(AbstractWidget.class::cast).filter(widget -> widget.visible).toList();
+        for (AbstractWidget guest : guests) {
+            var at = guest.getRectangle();
+            String who = what + ": " + guest.getClass().getSimpleName() + " \"" + guest.getMessage().getString() + "\" at " + at.left() + "," + at.top() + " " + at.width() + "x" + at.height()
+                    + (guest.getTooltip() == null ? "" : ", signed");
+            PreviewQuiet.check("TITLE_PREVIEW", !at.overlaps(buttons) && !at.overlaps(name), who + " is out of the way");
+            PreviewQuiet.check("TITLE_PREVIEW", at.left() >= 0 && at.top() >= 0 && at.right() <= title.width && at.bottom() <= title.height
+                    && title.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                    .noneMatch(other -> other != guest && other.visible && other.getRectangle().overlaps(at)), who + " has room of its own");
+            PreviewQuiet.check("TITLE_PREVIEW", title.getChildAt((at.left() + at.right()) / 2.0, (at.top() + at.bottom()) / 2.0).orElse(null) == guest, who + " can be clicked");
+        }
     }
 
     private static void add(Shot shot) {
@@ -168,11 +218,29 @@ public final class TitlePreview {
         if (waited >= 6) clock = began + (long) (1e9 * shot.age);
         if (waited == 8 && mc.screen instanceof TitleScreen title && shot.chosen)
             title.children().stream().filter(AbstractButton.class::isInstance).findFirst().ifPresent(title::setFocused);
+        if (waited >= 8 && mc.screen instanceof TitleScreen title && (shot.name.equals("menu-1440p") || shot.name.equals("guests-1440p"))) {
+            title.children().stream().filter(TitleGuests::guest).map(AbstractWidget.class::cast).reduce((first, last) -> last).ifPresent(guest -> point(mc, guest));
+            // (A button says its words only after a moment.)
+            clock += waited * 1_000_000L;
+        }
         // (A page of the options is opened from the options.)
         if (waited == 7 && shot.name.startsWith("place-options-")) open(mc, MENUS.get("options"));
         if (waited == 8 && shot.opens != null) open(mc, shot.opens);
         // (Long enough unseen, and the menu opens with its camera there already.)
         if (waited >= 10 && shot.opens != null) clock = began + (long) (1e9 * (shot.age + 6)) + (waited - 10) * 1_000_000L;
+    }
+
+    private static void point(Minecraft mc, AbstractWidget at) {
+        double scale = mc.getWindow().getGuiScale();
+        try {
+            for (String axis : List.of("xpos", "ypos")) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, scale * (axis.equals("xpos") ? at.getX() + at.getWidth() / 2.0 : at.getY() + at.getHeight() / 2.0));
+            }
+        } catch (ReflectiveOperationException e) {
+            PreviewQuiet.report("TITLE_PREVIEW FAIL the pointer can't be moved: " + e);
+        }
     }
 
     private static void tour(Minecraft mc) {
@@ -239,6 +307,10 @@ public final class TitlePreview {
         PreviewQuiet.check("TITLE_PREVIEW", window.getWidth() == shot.width && window.getHeight() == shot.height,
                 shot.name + " in a window " + window.getWidth() + "x" + window.getHeight() + ", scale " + window.getGuiScale());
         PreviewQuiet.check("TITLE_PREVIEW", mc.screen instanceof TitleScreen == (shot.opens == null), shot.name + " shows " + mc.screen);
+        if (mc.screen instanceof TitleScreen up) {
+            apart(shot.name, up);
+            if (shot.name.startsWith("guests")) PreviewQuiet.check("TITLE_PREVIEW", up.children().stream().filter(TitleGuests::guest).count() >= 6, shot.name + " has its guests");
+        }
         still(mc, shot.name + ".png");
         sized = false;
         if (++next == SHOTS.size()) PreviewQuiet.quit();
