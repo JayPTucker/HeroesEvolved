@@ -80,12 +80,15 @@ public final class SpeedReworkGameTests {
     public static void itGoesPastThemAndNotThroughThem(GameTestHelper h) {
         NewHero n = hero(h, 3);
         Pillager t = foe(n, .3, 3);
-        double x = n.p.getX(); double[] nearest = {9};
+        double x = n.p.getX(); double[] nearest = {9}; StringBuilder way = new StringBuilder();
         run(n, 0, 12, 1);
-        n.after(12, () -> press(n, Move.STOP, Press.TAP));
-        for (int i = 13; i < 24; i++) n.after(i, () -> { if (Math.abs(t.getZ() - n.p.getZ()) < .9) nearest[0] = Math.min(nearest[0], Math.abs(t.getX() - n.p.getX())); });
+        n.after(12, () -> n.ok(press(n, Move.STOP, Press.TAP), "Stop"));
+        for (int i = 12; i < 24; i++) n.after(i, () -> {
+            way.append(String.format(" (%.2f, %.2f)", t.getX() - x, t.getZ() - n.p.getZ()));
+            if (Math.abs(t.getZ() - n.p.getZ()) < .9) nearest[0] = Math.min(nearest[0], Math.abs(t.getX() - n.p.getX()));
+        });
         n.finish(26, () -> {
-            n.ok(nearest[0] > .55, "Past one side of them: " + nearest[0]);
+            n.ok(nearest[0] > .55, "Past one side of them: " + nearest[0] + ", going" + way);
             n.ok(Math.abs(t.getX() - x) < 1, "and back on its line after: " + (t.getX() - x));
         });
     }
