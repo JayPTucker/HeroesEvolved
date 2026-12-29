@@ -1,0 +1,33 @@
+// Runs a preview beside other mods you supply as jars. Give it after the preview's own init script:
+//
+//     py -3 tools/preview.py title --with mods "-Pmods=C:/path/Quark.jar;C:/path/Zeta.jar" -Ponly=menu
+//
+// -Pmods is a list of jars, or of folders of jars, separated by ';' (nothing is downloaded: bring what they need too). The
+// game folder becomes build/<preview folder>-mods, so the pictures lie beside the same preview's own. The client-mods check
+// (tools/client-mods-check.init.gradle) goes through a world and the menus; this is for looking at one thing. Never bundled into the
+// mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def jars = (findProperty('mods') ?: '').toString().split(';').findAll { !it.isBlank() }.collect { new File(it.trim()) }
+                    .collectMany { it.isDirectory() ? it.listFiles().findAll { f -> f.name.endsWith('.jar') } : [it] }
+            def run = neoForge.runs.client
+            def given = run.gameDirectory.get().asFile
+            def gameDir = new File(given.parentFile, given.name + '-mods')
+            run.gameDirectory = gameDir
+            tasks.named('runClient') { task ->
+                task.inputs.files(jars)
+                task.doFirst {
+                    if (jars.isEmpty()) throw new GradleException('Say which mods: -Pmods=<jars or folders of jars, ; between them>')
+                    def mods = new File(gameDir, 'mods')
+                    mods.mkdirs()
+                    mods.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                    jars.each { jar ->
+                        if (!jar.isFile()) throw new GradleException("No such jar for -Pmods: ${jar}")
+                        java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+                    }
+                }
+            }
+        }
+    }
+}

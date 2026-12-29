@@ -239,8 +239,8 @@ compatibility problems: never copy or port it, and don't open its emote code to 
 - **Its menus.** On the title and pause screens Essential adds proxy buttons and lays its sidebar out around the vanilla
   buttons it finds by label (`menu.singleplayer`, `menu.multiplayer`), reading their positions live
   (`VanillaButtonConstraint`). `TitleMenu.arrange` moves those same buttons by translation key, and Essential's layout
-  follows them. `TitleButtonMixin` restyles only the vanilla keys it knows, so Essential's own proxy buttons keep their
-  look.
+  follows them. `TitleGuests` moves and restyles other mods' buttons but leaves Essential's own proxy buttons as and where
+  they are ([title-screen.md](title-screen.md), "Other mods' buttons").
 - **Its player rendering.** Essential mixes into `PlayerRenderer`, the armor and held-item layers and the skin, as we
   do (`BurnSkinMixin`, `SeveredArmorMixin`, `SeveredHandItemMixin`, `PlayerModelMixin`). Ours are `@Inject`s at HEAD,
   TAIL or RETURN, which every other mod's injections leave in place.
