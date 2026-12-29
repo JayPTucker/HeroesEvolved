@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.Cutscene;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
@@ -9,6 +11,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.town.FirstTown;
+import com.jayptucker.heroesevolved.town.PictureHouse;
 import com.jayptucker.heroesevolved.turning.Neighbour;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
 import net.minecraft.core.BlockPos;
@@ -33,6 +36,9 @@ import java.util.List;
  * Guynorman, he patches up whoever the blade broke in, asks what happened, and is lied to: nobody saw Sylar die, and he could
  * be wearing any face. Then a radio each ({@link Radios}). Everyone round the table sees the same box; the one with the
  * steel in them answers. It settles who the story waits for ({@link Reborn#settle}).
+ * <p>
+ * How the steel comes out of them is a film ({@link Splinter}), and the talk goes on from it; where the server has that film switched off he
+ * says it all in the box, as he does where nobody was hurt.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class KitchenTable {
@@ -77,7 +83,7 @@ public final class KitchenTable {
         Vec3 table = world == null ? null : at(world, "table_middle", 0);
         if (table == null) { stop(); return; }
         // (He goes back to his maps if nobody comes: not in the middle of a sentence, however long they take over it.)
-        if (talk != null) return;
+        if (talk != null || Splinter.playing()) return;
         if (!ready(server) || server.getTickCount() - called > WAITS) { over(); return; }
         if (!Gathering.here(world, "table", table.subtract(0, 1, 0), REACH, FirstTown.marked(world, "table_player"), Component.literal("Lily").withStyle(Role.LILY.color), 118,
                 "Dad's at the kitchen table, and he won't start till you're all in. Are you coming?")) return;
@@ -91,11 +97,23 @@ public final class KitchenTable {
         MinecraftServer server = world.getServer();
         List<ServerPlayer> round = Gathering.round(world, table.subtract(0, 1, 0), 9);
         if (round.isEmpty()) return;
-        ServerPlayer hurt = round.stream().filter(Bearer::is).findFirst().orElse(null), leader = hurt != null ? hurt : round.getFirst();
+        ServerPlayer hurt = round.stream().filter(Bearer::is).findFirst().orElse(null);
         guy.place(at(world, "table_guynorman", 0), 0);
-        guy.face(leader.position());
+        guy.face((hurt != null ? hurt : round.getFirst()).position());
         if (lily != null && at(world, "table_lily", 0) != null) { lily.place(at(world, "table_lily", 0), 0); lily.face(table); }
-        Dialogue.Talk now = talk = Dialogue.group(leader, round, guy, guy.speakerName(), guy.voice(), script(world, table, guy, lily, hurt, leader), null);
+        PictureHouse.Spot lab = TrackerScene.lab(world);
+        if (hurt != null && lab != null && !Splinter.out(server) && Cutscenes.on(Cutscene.STEEL)) Splinter.play(world, lab, round, hurt, guy, lily, () -> talk(world, table, guy, lily));
+        else talk(world, table, guy, lily);
+    }
+
+    /** What is said: all of it, or from his question on where the steel is out of them already. */
+    private static void talk(ServerLevel world, Vec3 table, StoryActorEntity guy, @Nullable StoryActorEntity lily) {
+        MinecraftServer server = world.getServer();
+        List<ServerPlayer> round = Gathering.round(world, table.subtract(0, 1, 0), 9);
+        if (round.isEmpty()) { over(); return; }
+        ServerPlayer hurt = round.stream().filter(Bearer::is).findFirst().orElse(null), leader = hurt != null ? hurt : round.getFirst();
+        Dialogue.Talk now = talk = Dialogue.group(leader, round, guy, guy.speakerName(), guy.voice(),
+                Splinter.out(server) ? asks(new Dialogue.Script(), world, table, guy, lily, hurt, leader) : script(world, table, guy, lily, hurt, leader), null);
         // The leader walked out, or nobody was left to hear it: it all waits to be told again.
         now.again(() -> Reborn.at(server, Beat.TOWN));
         Tour.ended(server, now, () -> {
@@ -118,6 +136,11 @@ public final class KitchenTable {
             s.say("Table. Lily, clear the, no, leave the jam. Let me look at you. Arms. Other arms.", () -> { guy.pose(Pose.POINT); guy.face(leader.position()); });
             s.say("Not a thing broken. I've had people come off my ladder worse than that, and you came off the sky.", look);
         }
+        return asks(s, world, table, guy, lily, hurt, leader);
+    }
+    /** The rest of it: what happened to them, and a radio each. */
+    static Dialogue.Script asks(Dialogue.Script s, ServerLevel world, Vec3 table, StoryActorEntity guy, @Nullable StoryActorEntity lily, @Nullable ServerPlayer hurt, ServerPlayer leader) {
+        Runnable look = () -> { guy.pose(Pose.TALK); guy.face(leader.position()); };
         s.say("What happened to you?", () -> { guy.pose(Pose.IDLE); guy.face(leader.position()); });
         s.narrate(Component.translatable("reborn.heroesevolved.any_face"));
         s.ask("You can tell me. Who'd I tell? Lily, and she's stood there.", null, Dialogue.option("A sword fight. Between friends.", then -> {}));
@@ -180,6 +203,7 @@ public final class KitchenTable {
     /** It is called off where it is, and nobody has heard it. */
     static void stop() {
         if (!playing()) return;
+        Splinter.stop();
         if (talk != null) { Tour.forget(talk); Dialogue.end(talk); }
         over();
     }

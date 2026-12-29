@@ -24,6 +24,19 @@ flag, and it answers false without Iris.
   | `ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT` | `gbuffers_textured` | fine: our particles are one colour a quad |
   | `getPositionColorShader` / `getPositionTexShader` at `AFTER_SKY` | the pack's sky programs | the pack paints its own sky over ours |
 
+- **In the End, Complementary's lightning program is full of holes** (found December 28, 2026, on the user's own pack). It keeps
+  `gbuffers_lightning` there for the light of a dying Ender Dragon: `if (dither < 0.8) discard; color.rgb *= 15.0;`, four pixels of every
+  five thrown away. Everything of ours was drawn so all through the End's fights, and a solid shell or a slab of rock could be seen through. So
+  there (`EffectShaders.holed`) `positionColor`, `debugQuads` and `lightning` give vanilla's **eyes** shader instead: `gbuffers_spidereyes`, which
+  draws a colour whole, full bright, into the picture alone. It wants a creature's corners and raises colours to the power of 1.5;
+  `EffectShaders.whole` gives it the first and undoes the second, on the way through `BufferUploader` (`WholeEffectsMixin`) and `FastMesh`. Iris also has it
+  always add to what is behind, and holds the game's blend switches still meanwhile, so `EffectShaders.mixes` puts the effect's own blending in with
+  plain OpenGL calls between the program going on and the draw (`WholeEffectsBlendMixin`). And a mesh written straight into memory must not name
+  `DefaultVertexFormat.NEW_ENTITY` (nor `BLOCK`): Iris reads those very objects with a longer step, and all of it was gone; `EffectShaders.CORNER` is the same layout of our own.
+  The eyes program says nothing about what a pixel is made of, so an obsidian pillar's shine from behind stood on the front of a shell: what is solid
+  goes on once more first, just behind itself, through `position_color` (`EffectShaders.under`). So an effect
+  still only says a place and a colour. **Ask `EffectShaders.lightning()`, never `RenderType.lightning()`**, and photograph an End effect with
+  `--with shaders`: the overworld's pictures don't show this.
 - **A shader Iris doesn't know is skipped.** Any `ShaderInstance` a mod registers is "unknown"; Iris drops every draw
   with it unless the player turns on `allowUnknownShaders` in Iris's config (off by default). A core shader of our own
   for world effects drew nothing at all. Use a vanilla getter whose pack program does what we want.

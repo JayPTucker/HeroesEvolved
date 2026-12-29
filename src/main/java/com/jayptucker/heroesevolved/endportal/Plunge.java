@@ -403,7 +403,7 @@ public final class Plunge {
 
     /** {@code p}'s client has played the fall to its end, or had enough of it, or of the Dragon. */
     public static void seen(ServerPlayer p) {
-        if (com.jayptucker.heroesevolved.endgame.CastOff.seen(p) || GreetingRehearsal.seen(p) || PlungeRehearsal.seen(p)) return;
+        if (com.jayptucker.heroesevolved.endgame.CastOff.seen(p) || com.jayptucker.heroesevolved.endgame.Reveal.seen(p) || GreetingRehearsal.seen(p) || PlungeRehearsal.seen(p)) return;
         Rider r = rider(p.getUUID());
         if (r != null && r.through) r.seen = true;
     }

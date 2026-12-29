@@ -61,7 +61,7 @@ public final class CutsceneGuard {
     /** Whether {@code p} is in a cutscene now: the console's showings, and each of the story's own. */
     public static boolean watching(ServerPlayer p) {
         return Cutscenes.showing(p) || ChapterTitles.watching(p) || com.jayptucker.heroesevolved.reborn.Girders.watching(p) || com.jayptucker.heroesevolved.reborn.Leaving.watching(p) || com.jayptucker.heroesevolved.reborn.TrackerScene.watching(p) || com.jayptucker.heroesevolved.reborn.ColdRoom.watching(p)
-                || com.jayptucker.heroesevolved.reborn.DeepHall.watching(p) || com.jayptucker.heroesevolved.reborn.IronDoor.watching(p) || com.jayptucker.heroesevolved.reborn.Reunion.watching(p) || com.jayptucker.heroesevolved.reborn.Morning.watching(p) || com.jayptucker.heroesevolved.reborn.CountedIn.watching(p) || com.jayptucker.heroesevolved.reborn.ThirdMast.watching(p) || com.jayptucker.heroesevolved.reborn.LastNight.watching(p) || com.jayptucker.heroesevolved.reborn.Mending.watching(p) || com.jayptucker.heroesevolved.reborn.Supper.watching(p) || com.jayptucker.heroesevolved.reborn.NightCall.watching(p) || com.jayptucker.heroesevolved.nights.Felt.watching(p)
+                || com.jayptucker.heroesevolved.reborn.DeepHall.watching(p) || com.jayptucker.heroesevolved.reborn.IronDoor.watching(p) || com.jayptucker.heroesevolved.reborn.Reunion.watching(p) || com.jayptucker.heroesevolved.reborn.Morning.watching(p) || com.jayptucker.heroesevolved.reborn.CountedIn.watching(p) || com.jayptucker.heroesevolved.reborn.ThirdMast.watching(p) || com.jayptucker.heroesevolved.reborn.LastNight.watching(p) || com.jayptucker.heroesevolved.reborn.Mending.watching(p) || com.jayptucker.heroesevolved.reborn.Splinter.watching(p) || com.jayptucker.heroesevolved.reborn.Supper.watching(p) || com.jayptucker.heroesevolved.reborn.NightCall.watching(p) || com.jayptucker.heroesevolved.nights.Felt.watching(p)
                 || EndBattle.revealing(p) || LastCut.watching(p) || BlackHole.held(p) || BlackHole.drawing(p) || Plunge.watching(p)
                 || SolarFlare.watching(p) || Landfall.falling(p)
                 || WayBack.filming(p) || TimeIntroService.isVisiting(p)
@@ -87,7 +87,9 @@ public final class CutsceneGuard {
     /** (Goals and brains both ask this.) */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void hunt(LivingChangeTargetEvent event) {
-        if (watching(event.getNewAboutToBeSetTarget())) event.setCanceled(true);
+        LivingEntity to = event.getNewAboutToBeSetTarget();
+        // (Nor does anything of theirs go for him while he tells them who he is: endgame/Reveal.)
+        if (to != null && (watching(to) || EndBattle.speaking(to))) event.setCanceled(true);
     }
 
     /** A creeper's blast doesn't throw them either. */

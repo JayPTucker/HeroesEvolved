@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.client.hole.RevealFilm;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndClientState;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
@@ -60,7 +61,10 @@ final class EndChangeArt {
             }
         }
         if (!unmasked) taken(c, a, age, back, feet, his);
-        drawn(c, age, back, his, fade);
+        // (It is in him wherever he goes: he walks about, in the film of it.)
+        Vec3 walks = RevealFilm.drawnAt(c.partial);
+        drawn(c, age, back, walks == null ? his : walks.add(0, 1.25, 0), fade);
+        if (walks != null) RevealArt.draw(c, walks, RevealFilm.t(c.partial));
     }
 
     /** All of its light going into him: out of the ground it lay on, off its back, or, the second time, from the altars. */
@@ -110,6 +114,6 @@ final class EndChangeArt {
         if (on <= 0) return;
         float beat = (float) Math.exp(-Math.floorMod((int) age, 34) / 7.0) * (.9F + .1F * sin(age));
         Radiance.glow(c, his.add(0, .05, 0), .38F + .22F * beat, VIOLET, on * (.35F + .65F * beat), .8F, .8F, .9F);
-        Radiance.lamp(c, his, 6, VIOLET, on * (.25F + .5F * beat), false, 0, .2F);
+        Radiance.lamp(c, his, 6, VIOLET, on * (.2F + .35F * beat), false, 0, .2F);
     }
 }

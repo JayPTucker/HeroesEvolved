@@ -90,6 +90,7 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
         copyRimeOuter = copyRimeInner = copyBedrockOuter = copyBedrockInner = null;
         com.jayptucker.heroesevolved.client.effects.Likeness.reset();
         com.jayptucker.heroesevolved.client.SelfFigure.reset();
+        com.jayptucker.heroesevolved.client.reborn.Figure.reset();
         for (PlayerSkin.Model skin : event.getSkins())
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new ConjuredArmorLayer(renderer, event));
     }

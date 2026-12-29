@@ -43,7 +43,7 @@ public final class MiragePoses {
     /** Flat against something in front, fingers up. */
     private static final FirstHand PALM = AHEAD.by(.02, .06, -.02).turned(-20, 0);
     /** Palm to palm, in the middle. */
-    private static final FirstHand MEETS = AHEAD.by(-.17, .02, .02).turned(0, 14);
+    private static final FirstHand MEETS = FirstHand.TOGETHER;
     private static final FirstHand PARTS = OPEN.by(.26, .04, 0).turned(0, -14);
     /** Along the ground in front. */
     private static final FirstHand DOWN = AHEAD.by(.04, -.24, .06).turned(28, 0);

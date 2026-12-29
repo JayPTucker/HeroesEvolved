@@ -83,7 +83,7 @@ public final class Shops {
     public enum Trade {
         GROCER("grocery", "food", VillagerProfession.FARMER), BOOKS("bookshop", "books and maps", VillagerProfession.LIBRARIAN),
         HARDWARE("hardware store", "tools, glass and ammunition", VillagerProfession.TOOLSMITH), PHARMACY("pharmacy", "medicine", VillagerProfession.CLERIC),
-        BUTCHER("butcher's", "meat", VillagerProfession.BUTCHER), TAILOR("tailor's", "clothes and cloth", VillagerProfession.SHEPHERD),
+        BUTCHER("butcher's", "meat", VillagerProfession.BUTCHER), BAKERY("bakery", "bread and cakes", VillagerProfession.FARMER), TAILOR("tailor's", "clothes and cloth", VillagerProfession.SHEPHERD),
         POST("post office", "maps, radios and paper", VillagerProfession.CARTOGRAPHER), HOTEL("hotel", "bedding and a breakfast", VillagerProfession.NITWIT),
         DINER("diner", "a hot meal", VillagerProfession.BUTCHER), GARAGE("garage", "rails, carts, parts and ore", VillagerProfession.WEAPONSMITH);
         public final String title, sells;
@@ -316,6 +316,11 @@ public final class Shops {
                 sell(sells, mood, 3, Items.COOKED_BEEF, 4); sell(sells, mood, 3, Items.COOKED_PORKCHOP, 4); sell(sells, mood, 2, Items.COOKED_CHICKEN, 4);
                 sell(sells, mood, 2, Items.COOKED_MUTTON, 4); sell(sells, mood, 3, Items.RABBIT_STEW, 1); sell(sells, mood, 2, Items.BONE_MEAL, 8);
                 buy(buys, mood, Items.BEEF, 10); buy(buys, mood, Items.PORKCHOP, 10); buy(buys, mood, Items.CHICKEN, 14); buy(buys, mood, Items.MUTTON, 12); buy(buys, mood, Items.RABBIT, 8);
+            }
+            case BAKERY -> {
+                sell(sells, mood, 2, Items.BREAD, 7); sell(sells, mood, 3, Items.CAKE, 1); sell(sells, mood, 2, Items.COOKIE, 10); sell(sells, mood, 2, Items.PUMPKIN_PIE, 2);
+                sell(sells, mood, 1, Items.BAKED_POTATO, 6); sell(sells, mood, 2, Items.SUGAR, 8); sell(sells, mood, 2, Items.HONEY_BOTTLE, 2); sell(sells, mood, 2, Items.COCOA_BEANS, 8);
+                buy(buys, mood, Items.WHEAT, 20); buy(buys, mood, Items.EGG, 16); buy(buys, mood, Items.PUMPKIN, 8); buy(buys, mood, Items.COCOA_BEANS, 20); buy(buys, mood, Items.SUGAR_CANE, 24);
             }
             case TAILOR -> {
                 sell(sells, mood, 3, Items.LEATHER_HELMET, 1); sell(sells, mood, 6, Items.LEATHER_CHESTPLATE, 1); sell(sells, mood, 5, Items.LEATHER_LEGGINGS, 1);

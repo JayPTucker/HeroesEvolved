@@ -38,6 +38,9 @@ import java.util.function.Consumer;
  * ({@link PeterScene}) and the building site past it. How far it has got is saved ({@link RebornData#stop}); whether they are
  * walking now isn't, so a tour that breaks off (everybody left, the sun went down) goes on from its last stop when somebody
  * asks her again.
+ * <p>
+ * <b>She doesn't set off without whoever the girders at the end of it take</b> ({@link Team.Quest#GIRDERS}), nor go on without
+ * them ({@link #waits}, {@link #holds}): the walk is no use to anybody if what it leads to can't happen.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Tour {
@@ -54,6 +57,8 @@ public final class Tour {
     static final double NEAR = 14, WITH = 80;
     /** How long she waits for one who has stopped coming before going on without them, how often she calls them, in ticks. */
     static final int PATIENCE = 20 * 45, CALLS = 20 * 12;
+    /** Somebody it takes may be gone this long (they died, their game dropped) before she says a word about it. */
+    private static final int TELLS = 20 * 5;
     /** Her pace while she shows them round: a stroll, about half a player's walk, so they can look where she points. */
     static final double PACE = .73;
     /** The shops shut then (town/Shops.SHUT): whatever is left waits for the morning. */
@@ -62,7 +67,15 @@ public final class Tour {
     private enum Doing { NOTHING, WALKING, TALKING }
     private static Doing doing = Doing.NOTHING;
     private static List<BlockPos> way = List.of();
-    private static int at, waited, stuck;
+    private static int at, stuck;
+    /** How long she has stood waiting for somebody behind, and how long she has been without anybody it takes, in ticks. (The tests move them on.) */
+    static int waited, lacking;
+    /** Where she was when last looked at, and how long she has walked on one spot, in ticks. */
+    private static Vec3 was = Vec3.ZERO;
+    private static int still;
+    /** Held up for this long she goes on to the next place, or, this near the last of them, is there. */
+    private static final int HELD = 20;
+    private static final double ENOUGH = 5;
     /** The nearest she has been to where she is walking. */
     private static double nearest = Double.MAX_VALUE;
     private static final Map<UUID, Integer> GIVEN_UP = new HashMap<>();
@@ -97,16 +110,32 @@ public final class Tour {
     /** Where the tracker points: to her. */
     static @Nullable BlockPos to() { StoryActorEntity her = Lily.actor(); return her == null ? null : her.blockPosition(); }
 
-    /** {@code p} said they are ready: off they go, or on from where they stopped. */
+    /**
+     * What she says to whoever asks for the tour while nobody it takes is with her, or null: they can go. She knows nothing of
+     * powers: only that somebody isn't here.
+     */
+    static @Nullable String waits(ServerLevel world, StoryActorEntity her) {
+        MinecraftServer server = world.getServer();
+        List<ServerPlayer> with = with(world, her);
+        if (Team.enough(server, with, Team.Quest.GIRDERS)) return null;
+        Map<UUID, String> away = Reborn.cast(server);
+        with.forEach(p -> away.remove(p.getUUID()));
+        return away.isEmpty() ? "Not yet. There's somebody missing. I don't know who, it only feels short. We'll go when they're here."
+                : "Not yet. Where's " + Reborn.names(List.copyOf(away.values())) + "? Go and find them. I'm not doing it twice.";
+    }
+
+    /** {@code p} said they are ready: off they go, or on from where they stopped, if those it takes are with her. */
     static void call(ServerPlayer p) {
         MinecraftServer server = p.server;
+        StoryActorEntity her = Lily.actor();
+        if (her == null || !(her.level() instanceof ServerLevel world) || waits(world, her) != null) { Team.refuse(p, Team.Quest.GIRDERS); return; }
         Reborn.go(server, Beat.TOUR);
         if (Reborn.beat(server) == Beat.TOUR && next(server) != null) set(server, Doing.WALKING);
     }
     private static void set(MinecraftServer server, Doing now) {
         doing = now;
         way = List.of();
-        at = waited = stuck = 0;
+        at = waited = stuck = lacking = still = 0;
         if (now != Doing.WALKING) GIVEN_UP.clear();
         server.getPlayerList().getPlayers().forEach(Reborn::tell);
     }
@@ -118,11 +147,17 @@ public final class Tour {
         Stop next = next(p.server);
         Dialogue.Script s = new Dialogue.Script();
         long time = p.serverLevel().getDayTime() % 24_000;
-        if (next == null) s.say("That's the whole town, you've had it. I could do it again backwards?");
-        else if (time < Lily.OUT || time >= Lily.LATE) s.say("Not now, everything's shutting. First thing tomorrow?");
+        boolean shut = next != null && (time < Lily.OUT || time >= Lily.LATE);
+        String why = shut ? null : waits(p.serverLevel(), her);
+        if (shut) s.say("Not now, everything's shutting. First thing tomorrow?");
+        else if (why != null) {
+            if (next == null) s.say("That's the whole town, you've had it. There is one more thing, though.");
+            s.say(why);
+        } else if (next == null) s.say("That's the whole town, you've had it. I could do it again backwards?");
         else s.ask("Where were we? " + Character.toUpperCase(next.name.charAt(0)) + next.name.substring(1) + ".", null, Dialogue.option("Lead on.", then -> then.then(() -> call(p))), Dialogue.option("Not yet.", then -> {}));
         her.pose(Pose.TALK);
         Dialogue.start(p, her, her.speakerName(), her.voice(), s, () -> { if (her.isAlive()) her.pose(Pose.IDLE); });
+        if (why != null) Team.refuse(p, Team.Quest.GIRDERS);
     }
 
     // ------------------------------------------------------------------
@@ -154,53 +189,96 @@ public final class Tour {
             set(server, Doing.NOTHING);
             return;
         }
+        if (holds(server, world, her, with)) return;
         // Somebody behind: she stops for them, and turns round.
         ServerPlayer behind = with.reversed().stream().filter(p -> !GIVEN_UP.containsKey(p.getUUID()) && p.distanceToSqr(her) > NEAR * NEAR).findFirst().orElse(null);
         GIVEN_UP.keySet().removeIf(id -> with.stream().anyMatch(p -> p.getUUID().equals(id) && p.distanceToSqr(her) < NEAR * NEAR));
         if (behind != null) {
-            her.getNavigation().stop();
+            her.halt();
             her.face(behind.position());
             if (waited % CALLS == 40) { her.pose(Pose.WAVE); Shouts.talk(world, her, waited < CALLS ? "Come on!" : behind.getGameProfile().getName() + "! This way!", 60); }
-            if ((waited += 5) > PATIENCE) { GIVEN_UP.put(behind.getUUID(), waited); waited = 0; }
+            if ((waited += 5) > PATIENCE) {
+                // (One it takes she goes on calling, until it is dark.)
+                if (Team.enough(server, with.stream().filter(p -> p != behind && !GIVEN_UP.containsKey(p.getUUID())).toList(), Team.Quest.GIRDERS)) GIVEN_UP.put(behind.getUUID(), waited);
+                waited = 0;
+            }
             return;
         }
         if (waited > 0) { waited = 0; her.pose(Pose.IDLE); }
         walk(world, plan, her, next, with);
     }
 
+    /** Whoever it takes has gone from {@code with}: she stands and waits for them, says so, and in the end goes home until they are back. */
+    private static boolean holds(MinecraftServer server, ServerLevel world, StoryActorEntity her, List<ServerPlayer> with) {
+        if (Team.enough(server, with, Team.Quest.GIRDERS)) { lacking = 0; return false; }
+        if (lacking == 0) { waited = 0; her.pose(Pose.IDLE); }
+        her.halt();
+        her.face(with.getFirst().position());
+        if (lacking == TELLS) Shouts.talk(world, her, "Hang on. We've lost somebody.", 80);
+        if (lacking >= TELLS) Team.may(server, with, Team.Quest.GIRDERS);
+        if ((lacking += 5) > PATIENCE) {
+            Shouts.talk(world, her, "I'm not going on without them. Come and get me when you've found them.", 100);
+            set(server, Doing.NOTHING);
+        }
+        return true;
+    }
+
     private static void walk(ServerLevel world, TownPlan plan, StoryActorEntity her, Stop next, List<ServerPlayer> with) {
         BlockPos to = next.at(plan);
         if (to == null) { RebornData d = RebornData.get(world.getServer()); d.stop++; d.setDirty(); return; }   // (every first town has them all)
-        if (way.isEmpty()) { way = TownWay.between(plan, her.blockPosition(), to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
+        if (way.isEmpty()) { way = way(world, plan, her, to); at = 0; stuck = 0; nearest = Double.MAX_VALUE; }
         BlockPos step = ground(world, way.get(at));
         Vec3 here = Vec3.atBottomCenterOf(step);
-        double dx = her.getX() - here.x, dz = her.getZ() - here.z;
-        if (dx * dx + dz * dz < (at + 1 < way.size() ? 4 : 1.2)) {
-            stuck = 0;
+        double left = her.position().subtract(here).horizontalDistance();
+        boolean last = at + 1 >= way.size();
+        // (Something may stand in her way that nobody planned. She doesn't stand about in front of it: any of these places will do but the last, and near that is there.)
+        still = her.position().distanceToSqr(was) < .01 ? still + 5 : 0;
+        was = her.position();
+        if (left < (last ? 1.1 : 2) || still >= HELD && (!last || left < ENOUGH)) {
+            stuck = still = 0;
             nearest = Double.MAX_VALUE;
             // (There, and those she stopped waiting for are all of them: she calls them again before she says a word.)
-            if (at + 1 >= way.size() && with.stream().noneMatch(p -> p.distanceToSqr(her) < NEAR * NEAR)) { GIVEN_UP.clear(); return; }
-            if (++at < way.size()) { her.walkTo(Vec3.atBottomCenterOf(ground(world, way.get(at))), PACE); return; }
+            if (last && with.stream().noneMatch(p -> p.distanceToSqr(her) < NEAR * NEAR)) { GIVEN_UP.clear(); return; }
+            at++;
+            if (!last) { her.walkTo(Vec3.atBottomCenterOf(ground(world, way.get(at))), PACE); return; }
+            her.halt();
             arrive(world, her, next, with);
             return;
         }
         // (A walker's own path runs out, or is stopped while she waits: asked for again.)
         if (her.getNavigation().isDone()) her.walkTo(here, PACE);
         // (Counted from when she last got any nearer: at a stroll a long street alone takes her more than this.)
-        double left = Math.sqrt(dx * dx + dz * dz);
         if (left < nearest - .5) { nearest = left; stuck = 0; }
         else if ((stuck += 5) > 20 * 12) { her.place(here, her.getYRot()); stuck = 0; }
     }
 
-    /** The paving as it is now at {@code at}: a town has moved on since its plan, and somebody may have built there. */
+    /**
+     * The way from where she is to {@code to}. While she is still in Peter's shop it begins at its door, whatever street is nearer: where the shop
+     * stands on a corner that is the one behind it, on the other side of a wall.
+     */
+    private static List<BlockPos> way(ServerLevel world, TownPlan plan, StoryActorEntity her, BlockPos to) {
+        OldPeter.Front shop = OldPeter.front(world.getServer());
+        BlockPos street = Stop.SHOP.at(plan);
+        if (shop == null || street == null || !shop.inside(world, her.position())) return TownWay.between(plan, her.blockPosition(), to);
+        List<BlockPos> out = new ArrayList<>(List.of(street));
+        out.addAll(TownWay.between(plan, street, to));
+        return out;
+    }
+
+    /**
+     * The paving as it is now at {@code at}: a town has moved on since its plan, and somebody may have built there. A street's lamps, trees
+     * and postboxes stand in the very line its ways go by: then it is the paving next to them, never the top of anything.
+     */
     static BlockPos ground(ServerLevel world, BlockPos at) {
-        for (int dy : new int[] {1, 0, 2, -1, 3, -2}) {
-            BlockPos p = at.above(dy);
+        for (int[] level : LEVELS) for (int[] by : BESIDE) for (int dy : level) {
+            BlockPos p = at.offset(by[0], dy, by[1]);
             if (world.getBlockState(p).getCollisionShape(world, p).isEmpty() && world.getBlockState(p.above()).getCollisionShape(world, p.above()).isEmpty()
                     && !world.getBlockState(p.below()).getCollisionShape(world, p.below()).isEmpty()) return p;
         }
         return at.above();
     }
+    /** As the plan has it, a block on, two blocks on: a step down or up first, and only then somewhere to climb to. */
+    private static final int[][] LEVELS = {{1, 0}, {2, -1}, {3, -2}}, BESIDE = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}};
 
     // ------------------------------------------------------------------
     // Stopping
@@ -392,5 +470,5 @@ public final class Tour {
         return next == null ? "The tour is over." : "Next is " + next.name + ".";
     }
 
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; way = List.of(); at = waited = stuck = 0; GIVEN_UP.clear(); AFTER.clear(); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { doing = Doing.NOTHING; way = List.of(); at = waited = stuck = lacking = still = 0; GIVEN_UP.clear(); AFTER.clear(); }
 }

@@ -66,6 +66,8 @@ final class GiftArt {
         for (Map.Entry<Integer, ClientGifted.State> e : ClientGifted.all().entrySet()) {
             Entity entity = c.level.getEntity(e.getKey());
             if (!(entity instanceof LivingEntity body) || !body.isAlive() || body.isInvisible()) continue;
+            // (Peter and Claire in a cutscene are two people like the others in it: no halo hangs over them.)
+            if (body instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity && com.jayptucker.heroesevolved.client.effects.TempestCamera.filming()) continue;
             Vec3 feet = body.getPosition(c.partial);
             ClientGifted.State s = e.getValue();
             // The old powers light up whoever they woke in: that is how one is found.

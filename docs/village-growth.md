@@ -57,8 +57,10 @@ Each village keeps a score from what it remembers ([Lasting consequences](lastin
 
 ## The notice board
 
-(In [the new world's towns](the-new-world.md#towns) the board stands in the town hall's lobby instead. Those towns build
-along their streets: on their empty lots first, and then on the lots of a new lane they lay when those are full.)
+(In [the new world's towns](the-new-world.md#towns) the same signs hang on the walls of the town hall's lobby instead:
+the project, its materials and the chest on the left as you come in; Population, Neighbours and the build schedule on
+the right. Those towns build along their streets: on their empty lots first, and then on the lots of a new lane they
+lay when those are full.)
 
 Every village puts up a notice board near its bell, facing it: two posts with lanterns, six signs, a sign on each post
 and a chest at its foot (named "For Ashford's builders"). A village is remembered, and gets its board, as soon as a player comes near it. The board
@@ -75,9 +77,9 @@ Boards put up before the post signs existed get them the next time the village m
 
 Walk round the board for its **build schedule**: six more signs on the reverse face show the current build and its
 status, the village's paths, any project set aside for repairs, homes people have ordered, and the village's next
-planned building. Each future build says **Queued**, **Planned**, or **On hold**. The next design is saved: it becomes
-the next project after repairs and ordered homes. If the queue
-fills the signs, the last sign also counts the remaining orders. Both faces accept clicks to ask for a home.
+planned building. (In a town hall it is on the wall opposite the material list.) Each future build says **Queued**,
+**Planned**, or **On hold**. The next design is saved: it becomes the next project after repairs and ordered homes. If
+the queue fills the signs, the last sign also counts the remaining orders. Both faces accept clicks to ask for a home.
 
 Work statuses distinguish gathering, finding room, waiting for dawn, clearing an old building, building, waiting for
 a crew, pausing at night or during trouble, and finishing. The material list stays on the chest side.

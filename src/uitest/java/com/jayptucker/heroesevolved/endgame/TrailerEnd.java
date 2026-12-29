@@ -95,6 +95,8 @@ public final class TrailerEnd {
     /** The fall: the Dragon crashes and lies still, then laughs and changes into Sylar (2.0 part one). */
     public static void inherit() {
         var e = EndBattle.current();
+        // (The trailer's own cameras and places, not the cutscene's.)
+        com.jayptucker.heroesevolved.cutscene.CutsceneSettings.set(com.jayptucker.heroesevolved.cutscene.Cutscene.REVEAL, false);
         e.dragonDown(e.dragon.damageSources().magic());
     }
 

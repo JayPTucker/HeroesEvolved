@@ -1738,14 +1738,23 @@ public final class SealFight {
     }
     /**
      * The fall (EndBattle.FALL): every lock, mark and Riftwing goes with its last health, and the body drops out of the
-     * sky onto the island to lie still. Nothing of the fight runs after this ({@link #fallTick}).
+     * sky onto the island to lie still. Nothing of the fight runs after this ({@link #fallTick}). {@code carried}: the film of
+     * it brings the body down itself (Reveal), and says when it is down ({@link #down}).
      */
-    void fall() {
+    void fall(boolean carried) {
         cleanup();
         casting = null; windup = 0; chain.clear(); e.transition = 0;
+        if (carried) {
+            legs.clear(); twists.clear(); under = false; fissures.clear();
+            down();
+            falling = true;
+            return;
+        }
         if (airborne() || !legs.isEmpty()) crashDown(Integer.MAX_VALUE / 4);
         else { crash = Integer.MAX_VALUE / 4; settle(Integer.MAX_VALUE / 4); }
     }
+    /** It has hit the ground, and lies there. */
+    void down() { crash = Integer.MAX_VALUE / 4; settle(Integer.MAX_VALUE / 4); }
     /** The fallen body: it finishes its fall and lies where it landed, turning to nobody. */
     void fallTick() {
         EnderDragon d = dragon();

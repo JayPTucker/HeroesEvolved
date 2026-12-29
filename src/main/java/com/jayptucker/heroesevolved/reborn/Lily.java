@@ -164,6 +164,8 @@ public final class Lily {
             s.say("Not now, everything's shutting. First thing tomorrow? There's rugs by the stove, and Dad only snores till two.");
             return;
         }
+        // (It ends under the girders, and those take somebody: she doesn't begin on it without them.)
+        if (actor() instanceof StoryActorEntity her && Tour.waits(p.serverLevel(), her) instanceof String why) { s.say(why, () -> Team.refuse(p, Team.Quest.GIRDERS)); return; }
         s.ask("Ready? It isn't a big town. I can do it in five minutes. I can do it backwards.", null,
                 Dialogue.option("Show us round.", then -> then.say("Right. Grocer first. Keep up, and don't let anybody sell you a hat.", () -> Tour.call(p))),
                 Dialogue.option("Give us a minute.", then -> then.say("Take two. I'll be here.")));

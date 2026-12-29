@@ -121,7 +121,7 @@ public final class LightningRenderer {
         Vec3 camera = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (boolean darkPass : new boolean[] {false, true}) {
-            RenderType type = darkPass ? EffectShaders.debugQuads() : RenderType.lightning();
+            RenderType type = darkPass ? EffectShaders.debugQuads() : EffectShaders.lightning();
             VertexConsumer out = buffers.getBuffer(type);
             for (Stroke s : STROKES) {
                 if (s.dark != darkPass) continue;

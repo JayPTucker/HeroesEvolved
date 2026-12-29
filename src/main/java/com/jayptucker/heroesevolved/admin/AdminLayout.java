@@ -199,7 +199,7 @@ public final class AdminLayout {
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
+                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.REVEAL), film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
@@ -223,7 +223,7 @@ public final class AdminLayout {
             new Chapter("CHAPTER ONE: \"REBORN\"", List.of(
                     after("chapter", "The whole chapter", "One story for the whole world, moved on beat by beat.", some("chapter", "", RebornAdmin.ROW, 0, 1, 6, 9, 22, 2)),
                     line("town", 1, "The town and the lab", "The white dome, Guynorman, and everyone who fell together round his kitchen table.",
-                            List.of(live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "It is played live, not a film: this goes past it, whoever is there.")),
+                            List.of(film(Cutscene.STEEL), live("The kitchen table", RebornAdmin.ROW, 7, "Get past it", "What is said there is played live: this goes past all of it, the film too, whoever is there.")),
                             some("town", "", FirstTownAdmin.ROW, 0, 7, 2, 3, 4, 5, 6)).at(
                             begins("The town", "They stand by the town's bell, met by nobody yet."),
                             stop("table", "The kitchen table", "They stand round Guynorman's table in the lab, and he comes to look at them.")),

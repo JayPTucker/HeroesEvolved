@@ -278,10 +278,15 @@ public final class Towns {
         into.givers.addAll(p.givers);
     }
 
-    /** Takes {@code fold}'s board down: only the board's own blocks, never a player's; its chest's things go to {@code to} (or drop). */
+    /** Takes {@code fold}'s board down, for good ({@link #takeDown(ServerLevel, Projects.Board, String, Container)}). */
     private static void takeDown(ServerLevel level, VillageMemory.Village fold, Container to) {
         Projects.Board b = fold.board;
         fold.board = null;
+        takeDown(level, b, Growth.kind(level, fold.bell), to);
+    }
+
+    /** Takes down {@code b}, a board of a {@code kind} village: only its own blocks, never a player's; its chest's things go to {@code to} (or drop). */
+    static void takeDown(ServerLevel level, Projects.Board b, String kind, Container to) {
         if (level.getBlockEntity(b.chest()) instanceof ChestBlockEntity from && !PlayerBuilt.is(level, b.chest())) {
             for (int i = 0; i < from.getContainerSize(); i++) {
                 ItemStack s = from.removeItemNoUpdate(i);
@@ -291,12 +296,12 @@ public final class Towns {
             }
             from.setChanged();
         }
-        List<Projects.Cell> cells = new ArrayList<>(Projects.layout(b, Projects.wood(Growth.kind(level, fold.bell))));
+        List<Projects.Cell> cells = new ArrayList<>(Projects.layout(b, Projects.wood(kind)));
         java.util.Collections.reverse(cells);   // chest and signs first, posts last
         for (Projects.Cell c : cells) {
             if (!level.hasChunkAt(c.pos()) || PlayerBuilt.is(level, c.pos()) || !level.getBlockState(c.pos()).is(c.state().getBlock())) continue;
-            // The chest drops anything that didn't fit as it goes.
-            level.setBlock(c.pos(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            // The chest drops anything that didn't fit as it goes, and tells a chest a player joined to it that it is single again.
+            level.setBlock(c.pos(), Blocks.AIR.defaultBlockState(), c.state().is(Blocks.CHEST) ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

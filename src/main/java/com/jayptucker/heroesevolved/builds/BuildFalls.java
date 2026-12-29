@@ -83,6 +83,8 @@ public final class BuildFalls {
     private static final int LIT = 6;
     /** How long its ground may take to load before it looks for other ground, in milliseconds. */
     private static final long PATIENCE = 60_000;
+    /** How often at most a great one gets its tries back for ground that was taken while it looked. */
+    private static final int REFUSED = 8;
     /** How far round a place somebody has built on it looks no more, in blocks. */
     private static final int SPOILT = 24;
     /** How far into the ground a great one's floor is driven. */
@@ -110,11 +112,13 @@ public final class BuildFalls {
         int tries;
         /** The same, before it last began to look. */
         int before;
+        /** How often it has been given them back, for ground that was taken while it looked. */
+        private int refused;
         /** Whether what it found is dry land. */
         private boolean dry;
         /** Ground it was refused, for somebody had been there or something of the world's stands there: it doesn't look there again. */
         final List<BuildGround.Taken> spoilt = new ArrayList<>();
-        private @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
+        @Nullable CompletableFuture<BuildGround.@Nullable Found> looking;
         @Nullable BuildGround.Claim claim;
         private @Nullable HeldChunks ground;
         long start, struck;
@@ -320,7 +324,8 @@ public final class BuildFalls {
             if (!late && !free) { f.spoilt.addAll(f.claim.stand()); f.tries = f.before; }
             f.claim.let();
             f.claim = null;
-            if (!free || !free(f, at)) return;
+            if (!free) return;
+            if (!free(f, at)) { refused(f, at); return; }
             on(f, Vec3.atBottomCenterOf(at));
             f.stage = Stage.LOAD;
             return;
@@ -356,10 +361,20 @@ public final class BuildFalls {
         }
         f.tries = found.tries();
         f.dry = found.dry();
-        if (!free(f, found.at())) return;
+        if (!free(f, found.at())) { refused(f, found.at()); return; }
         if (f.great()) { f.claim = new BuildGround.Claim(f.level, found.at(), f.round()); f.waited = Util.getMillis(); return; }
         on(f, Vec3.atBottomCenterOf(found.at()));
         f.stage = Stage.LOAD;
+    }
+
+    /**
+     * {@code at} was free when {@code f} began to look, and isn't now: somebody walked there, or a dungeon chose its place meanwhile (the lighthouse does, in
+     * the very seconds after the first of them lands). A great one has often used up all of its tries by then, so it has them back, and looks elsewhere.
+     */
+    private static void refused(Fall f, BlockPos at) {
+        if (!f.great() || ++f.refused > REFUSED) return;
+        f.spoilt.add(new BuildGround.Taken(at.getX(), at.getZ(), 0));
+        f.tries = f.before;
     }
 
     /** {@code f} will come down on {@code land}: its ground is held from now on. */
@@ -385,7 +400,7 @@ public final class BuildFalls {
         BlockPos at = BlockPos.containing(f.land);
         BuildGround.Lie lie = BuildGround.lie(f.level, at.getX(), at.getZ(), f.copy.across());
         f.land = new Vec3(f.land.x, lie.middle(), f.land.z);
-        if (!free(f, at)) { again(f); return; }
+        if (!free(f, at)) { refused(f, at); again(f); return; }
         // (A ravine or a pond nobody was told of. A great one's ground is made to fit.)
         if (!f.great() && (f.dry && lie.wet() || lie.rough() > BuildGround.steepest(f.copy.across(), f.tries) + 3)) {
             f.spoilt.add(new BuildGround.Taken(at.getX(), at.getZ(), 0));

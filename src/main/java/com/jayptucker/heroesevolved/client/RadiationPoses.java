@@ -246,7 +246,7 @@ public final class RadiationPoses {
         stack.translate(side * spread, height, depth);
         stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        if (roll != 0) stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
     }
 
     /** The more there is in them the more it shakes; with it gone there's only breathing. */

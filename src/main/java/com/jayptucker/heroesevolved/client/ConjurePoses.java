@@ -131,7 +131,7 @@ public final class ConjurePoses {
         if (tilt != 0) stack.mulPose(Axis.ZP.rotationDegrees(tilt));
         stack.mulPose(Axis.YP.rotationDegrees(side * yaw));
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        if (roll != 0) stack.mulPose(Axis.ZP.rotationDegrees(roll));
+        FirstHand.roll(stack, roll, pitch);
         if (twist != 0) stack.mulPose(Axis.YP.rotationDegrees(twist));
     }
 

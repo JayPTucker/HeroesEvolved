@@ -49,7 +49,8 @@ Click a line to open it. In it are what happens there, the buttons of that part 
   only a showing: nothing in it counts, nothing is lost or taken, and they are put back where they stood when it ends or
   is stopped. **On / Off** switches it for the whole server. Off, the story goes on without showing it, and what it tells
   still happens; **Show** still plays one that is off. The switches are together on the Server page too, with their reset.
-- **The kitchen table** is played live and not filmed, so it has **Get past it** instead.
+- **The kitchen table** is a cutscene, "That's the only one that's coming" (Guynorman takes the steel out), and then a talk that is played live. The cutscene has its **Show**; the whole
+  step has **Get past it**.
 - **A part of the story that can run** has its start buttons and a gold one that stops it, and says what is happening in it now.
 - **Go to here** takes you to that point of the story, to play on from there. See [below](#go-to-any-part-of-the-story).
 
@@ -123,7 +124,7 @@ What it does to the story:
 | 11 | Claire comes home | |
 | 12 | The End portal opens | Dragged into the End portal; The Dragon speaks |
 | 13 | The Living Seal | Thrown off the End (everyone out of lives) |
-| 14 | Sylar reveals himself | Sylar's death; The ending that is undone (the same, begun with how it would have ended) |
+| 14 | Sylar reveals himself | "You should have seen your faces." (his reveal, from the Dragon's fall to his last word, with a stand-in for each of them); Sylar's death; The ending that is undone (the same, begun with how it would have ended) |
 | 15 | The black hole | The whole ending (his death, space, and the fall with its title, one after another) |
 | After | Sylar's Collection, the re-fight | |
 
@@ -157,7 +158,7 @@ away** and **Let anyone past without the team**.
 | --- | --- | --- |
 | | **Getting there:** the fall to the new world | Adrift in space; The loading fall; The fall to the new world; Volume Two: "Powerless" |
 | | **Chapter One, "Reborn":** the whole chapter | |
-| 1 | The town and the lab | The kitchen table (live) |
+| 1 | The town and the lab | "That's the only one that's coming" (at the kitchen table) |
 | 2 | Lily's tour and Peter's shop | "NO!"; Out of town |
 | 3 | Laying low at the barn | |
 | 4 | Everyone else's new power wakes | |

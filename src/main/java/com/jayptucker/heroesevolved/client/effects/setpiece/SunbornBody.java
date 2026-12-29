@@ -216,7 +216,8 @@ final class SunbornBody {
             float since = h.since(BEAM, p);
             boolean focus = h.flag(FOCUS_BEAM);
             float w = (float) (focus ? .14 : SunbornGeometry.beam((int) since)) * (h.flag(WIDE) ? 2 : 1);
-            Vec3 from = hands(c, body).add(look.scale(.35)), to = end(c, h, body, SunbornGeometry.GLASS_RANGE * (focus ? 1.8 : 1));
+            // In your own eyes one arm holds it, so it leaves that hand; others see it stand off the chest.
+            Vec3 from = self ? hand(c, body, true).add(look.scale(.1)) : hands(c, body).add(look.scale(.35)), to = end(c, h, body, SunbornGeometry.GLASS_RANGE * (focus ? 1.8 : 1));
             float seen = h.flag(BEAM) ? 1 : smooth(.2F, 1, beam);
             // Close to your own eye the shaft is held slimmer, or the haze fills the view.
             shaft(c, from, to, w * (self ? .7F : 1), seen * (self ? .85F : 1), smooth(0, 3, since));

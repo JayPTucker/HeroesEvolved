@@ -186,7 +186,7 @@ public final class Girders {
         // (The console may have moved the story with nobody near the picture house: its street is put right once it is there.)
         if (scene == null && world != null && Reborn.on(server) && PictureHouse.fallen(world) != Reborn.from(server, Beat.GIRDERS)) PictureHouse.fall(world, Reborn.from(server, Beat.GIRDERS));
         boolean due = world != null && Reborn.at(server, Beat.TOUR) && Tour.next(server) == null && !PictureHouse.fallen(world);
-        if (doing == Doing.NOTHING) { if (due && day(world) && !Tour.going() && !PeterScene.playing() && Lily.actor() != null) begin(world); return; }
+        if (doing == Doing.NOTHING) { if (due && day(world) && !Tour.going() && !PeterScene.playing() && Lily.actor() != null && Team.enough(server, world.players(), Team.Quest.GIRDERS)) begin(world); return; }
         if (!due) { over(); return; }
         gather(world);
     }
@@ -197,13 +197,20 @@ public final class Girders {
         PictureHouse.Spot spot = PictureHouse.spot(world);
         StoryActorEntity lily = Lily.actor();
         if (spot == null || lily == null || !PictureHouse.up(world)) { over(); return; }
+        // (Whoever it takes has gone: she calls nobody to what can't happen, and goes home until they are back.)
+        if (!Team.enough(world.getServer(), world.players(), Team.Quest.GIRDERS)) {
+            Team.may(world.getServer(), Tour.with(world, lily), Team.Quest.GIRDERS);
+            Gathering.stop();
+            over();
+            return;
+        }
         Vec3 stands = at(spot, STARTS), middle = at(spot, ROUND);
         if (lily.position().distanceToSqr(stands) > 1.5) {
             if (lily.arrived() || lily.getNavigation().isDone()) lily.walkTo(stands, Tour.PACE);
             if (world.getServer().getTickCount() - since > 20 * 15) lily.place(stands, 0);
         }
         List<BlockPos> marks = FirstTown.marked(world, "girders_player");
-        if (!Gathering.here(world, "girders", Team.Quest.GIRDERS, middle, REACH, marks, lily.speakerName(), lily.voice(), "I'm by the picture house, and I haven't finished. Are you coming?")) {
+        if (!Gathering.here(world, "girders", Team.Quest.GIRDERS, middle, REACH, marks, lily.speakerName(), lily.voice(), "There's one more thing, by the picture house. Are you coming?")) {
             if (lily.arrived()) Tour.with(world, lily).stream().findFirst().ifPresent(p -> lily.face(p.position()));
             // Dark, and still not all here: she goes home, and it waits for the morning.
             if (!day(world)) over();

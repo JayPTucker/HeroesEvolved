@@ -107,7 +107,7 @@ The way there isn't part of a mission.
 | **Lily** | Guynorman's daughter, nineteen, waits outside the front door of the lab with a notebook. She counted the lights that came down, so she knows how many of you there are, and tells you who isn't here yet |
 | **The kitchen table** | Once everyone who fell is in the town, tell Guynorman **We're all here.** He sees to whoever Hiro's sword broke in, and asks what happened. Whoever is hurt answers for all of you. Until then the pieces of the blade stay in them |
 | **A radio each** | On a channel nobody else uses, 096.30. The ones you carried never come through the fall, not even in a bag. It works like any other radio, and it is how he talks to you from then on |
-| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place |
+| **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place. **She doesn't start without whoever Redshift sleeps in:** it isn't said to be a power, only that somebody is missing. If they leave on the way, she stops and waits, and goes home if they don't come back ([quests that take a team](#quests-that-take-a-team)) |
 | **Petrelli & Bennet** | The last shop, the one that was shut. In a world whose Peter went into the black hole, it is his |
 
 **Everyone is waited for, and nobody is dragged there.** When a scene is ready and somebody of yours is elsewhere in the new world, a
@@ -239,7 +239,7 @@ a team of Evolved people for this.* It can be just them. The others are asked to
 
 | Quest | Whom it takes |
 | --- | --- |
-| The girders at the picture house | whoever Redshift sleeps in |
+| Lily's tour, from its first step to the girders at the picture house | whoever Redshift sleeps in. She asks where the ones who aren't there are, and calls nobody to the picture house until somebody can go through with it. In a world where the tour is already over, she says there is one more thing |
 | Guynorman's table, and the tracker | Aurora and Sunborn |
 | The ship | Aurora and Sunborn. Without them [a wall of force](force-field.md#the-walls-in-the-story) keeps you 24 blocks from her |
 | Noonday, once the pass is yours | Aurora and Sunborn. Without them another keeps you 24 blocks from its fence |
@@ -386,13 +386,29 @@ The new world's people live in small towns, on average about a kilometre and a h
 lamps, trees and parked cars, a street or two of houses off it, and the town hall behind its green. The streets climb
 with the land and end where it drops away or meets water, so no two towns have the same outline.
 
-- **The town hall** has the notice board an ordinary village keeps by its bell: free-standing in the lobby, facing the
-  doors. What the town needs is on the front, what it will build next on the back, and the chest for it stands at its
-  foot. The bell hangs in the green out front.
-- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a tailor and a post office are shuffled along
-  main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a garage, a
-  church, a garden and flats.
-- **One landmark** closes a side street: an observatory, a radio telescope or a water tower.
+- **The town hall** has the notice board an ordinary village keeps by its bell, hung along both side walls of the lobby.
+  Coming in, what the town needs is on the left wall, with the chest for it under the signs. On the right are how many
+  live there and the nearest towns, then what the town will build next. The middle of the lobby is open. (Halls whose
+  board stood in the middle move it to the walls by themselves when you come near, with everything in its chest.) The
+  bell hangs in the green out front.
+- **Shops:** a grocer, a bookshop, a hardware store, a pharmacy, a butcher, a bakery, a tailor and a post office are
+  shuffled along main street with the hotel and the police station. Past the crossings come whichever fit of a diner, a
+  garage, a church, a garden, flats, and three of these:
+
+  | Building | What is in it |
+  | --- | --- |
+  | **Fire station** | An engine standing ready in one of two bays, bunks upstairs with a pole down from them, and a tower where the hoses hang to dry. Its ladder goes up to the roof |
+  | **Library** | One great room under a glass lantern, with a gallery of books round it |
+  | **School** | Two classrooms off a hall, and a playground behind: swings, a slide, a sandpit, hopscotch |
+  | **Clinic** | A waiting room and a ward, the doctor's flat above, and a garden on the roof |
+  | **Park** | A bandstand, a pond with a bridge over it, benches and an old tree |
+
+  No town has all of them, so two towns are seldom proud of the same things.
+- **One landmark** closes a side street: an observatory, a radio telescope, a water tower, a **windmill** whose miller
+  lives between the grain and the stones, or a **railway halt**: a platform, a station with a clock, a water tower and
+  a few yards of track that end at a buffer stop. No train has ever called.
+- **Houses** are bungalows, porch houses, foursquares, terraces, thatched cottages, and painted houses with a turret on
+  the corner. Flats come as walk-ups, or as five homes piled on top of each other with a stair up the outside.
 - **Every building is real inside:** rooms, furniture, and stairs to every floor, with a little to find in some.
 - **Empty lots.** Some lots along the side streets are bare grass. The town builds its new homes on those first, facing
   the street.
@@ -432,6 +448,7 @@ you got today?** Each has six things to sell and buys three, all for emeralds, a
 | Hardware store | Iron tools, glass, lanterns, 9mm ammunition | Coal, gunpowder, copper |
 | Pharmacy | Potions, golden apples | Bottles, spider eyes, kelp |
 | Butcher's | Cooked meat | Raw meat |
+| Bakery | Bread, cakes, cookies, pies | Wheat, eggs, pumpkins |
 | Tailor's | Leather clothes, wool, paintings | Wool, string, leather |
 | Post office | Radios, maps, compasses, saddles | Paper, feathers, ink |
 | Hotel | Beds, candles, cake | Wool, feathers, eggs |

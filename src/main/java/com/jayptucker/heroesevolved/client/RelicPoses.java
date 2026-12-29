@@ -89,7 +89,7 @@ public final class RelicPoses {
     }
     /** The compass held where it can be read, and out ahead, pulling; and the lens over the top of the view, a hand up each side to it. */
     private static final FirstHand READ = new FirstHand(.2F, -.42F, -.5F, -62, 22, 0), PULLED = new FirstHand(.2F, -.34F, -.62F, -84, 10, 0),
-            LIFTS = new FirstHand(.56F, -.24F, -.46F, -30, 2, 12);
+            LIFTS = new FirstHand(.56F, -.24F, -.46F, -32, 25, -20);
 
     /** From reading it to being pulled along by it, 0 to 1. */
     static float pulls(float age) { return move(age, NEEDLE_SETTLES - 1, GONE, Ease.SNAP); }

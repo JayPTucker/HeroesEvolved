@@ -75,6 +75,7 @@ public final class CutscenePreview {
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH, UNDONE -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case CAST_OFF -> com.jayptucker.heroesevolved.client.hole.CastOffFilm.playing();
+            case REVEAL -> com.jayptucker.heroesevolved.client.hole.RevealFilm.t(0) >= 0;
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
             case LOADING -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.eyes(0) >= 0;
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
@@ -90,6 +91,7 @@ public final class CutscenePreview {
             case KITE, GOES -> com.jayptucker.heroesevolved.client.reborn.KiteFilm.playing();
             case PULLS, CLIMBS, HOLDS -> com.jayptucker.heroesevolved.client.reborn.LastNightFilm.playing();
             case MENDS -> com.jayptucker.heroesevolved.client.reborn.MendFilm.playing();
+            case STEEL -> com.jayptucker.heroesevolved.client.reborn.SteelFilm.playing();
             case GIRDERS -> com.jayptucker.heroesevolved.client.reborn.GirdersFilm.playing();
             case LEAVING -> com.jayptucker.heroesevolved.client.reborn.LeavingFilm.playing();
             case TRACKER -> com.jayptucker.heroesevolved.client.reborn.BeamFilm.playing();
