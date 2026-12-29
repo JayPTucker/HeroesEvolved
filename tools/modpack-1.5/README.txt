@@ -11,7 +11,6 @@ BEFORE THE FIRST START
 WHILE STILL ON 1.0, PLAYERS
 - Empty every Epitaphs grave.
 - Turn AllTheCompressed blocks back into normal ones.
-- Take what they want out of XyCraft machines, and replace XyCraft blocks in builds.
 - Replace Every Compat blocks in builds (furniture and shapes made from other mods' wood).
 - Replace Dyson sphere power.
 - Replace FTB Smart Filters in pipes and machines: the filters are gone in 1.5, so what they sorted stops being sorted.
