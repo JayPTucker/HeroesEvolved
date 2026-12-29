@@ -51,7 +51,7 @@ Fallout). Where a section below this one speaks of the old numbers, the code win
   included. The power has its own poses (`ArmPose.RAD_CUP`, `RAD_PALMS`, `RAD_FLARE`, `RAD_GRIP`, `RAD_RAISE`,
   `RAD_POINT`, drawn in `client/RadiationPoses`, dispatched from `PowerArmPoses` and `FirstPersonArmGeometry`) instead
   of borrowing Pyrokinesis's and Electrokinesis's.
-- **Remove a move's old generic gesture too.** `effects/ArmPoseActions` is applied after every action, so its old rows
+- **Remove a move's old generic gesture too.** A shared table (gone now) was applied after every action, so its old rows
   for Radiant Touch, the EMP and the Meltdown Beam replaced the new `RAD_*` gestures on the same tick, and the beam's
   arms dropped after 15 ticks while it was still firing. Tests that called `RadiationService` directly never saw it.
   `RadiationGameTests.movesKeepTheirOwnGestures` presses the real keys. Photographing them from those keys then showed
@@ -80,7 +80,7 @@ to be more fun: a mobility move, punchier hits, faster blasts. What the player s
   landing, and a `LivingFallEvent` hook zeroes the fall. The server can process the landing packet a tick
   after it ticks the move.
 - **Keep action IDs; change names.** Fission Leap kept the old `radiation_pulse` ID, and Critical Mass kept
-  `radiation_exploding_man`, so saved loadouts, `power_balance.json`, config keys and `ArmPoseActions` all
+  `radiation_exploding_man`, so saved loadouts, `power_balance.json`, config keys all
   still match. Only `en_us.json` names changed.
 - **Long charges must be stoppable.** Critical Mass charges for three seconds on purpose: other players need
   time to stop it. Shift cancels it, and damage taken during a voluntary charge adds up until it breaks

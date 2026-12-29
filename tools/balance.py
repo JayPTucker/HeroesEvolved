@@ -106,13 +106,15 @@ def act(action, power, tier, role, note, fixed=None, cd=None, drain=None, per_bl
 
 
 # --- Telepathy
-act("telepathy_read_mind", "telepathy", 1, "basic", "held read; builds Focus; 2 a second while held (up to 6 s)", util=8, drain=2)
-act("telepathy_suggestion", "telepathy", 2, "heavy", "a 5 s command on one mind", ctrl=5, util=6)
-act("telepathy_mind_link", "telepathy", 3, "skill", "links willing minds (no damage)", util=18)
-act("telepathy_puppet", "telepathy", 4, "ultimate", "a short windup, then held for as long as it is paid for: 6 a second at Level 10, "
-    "falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body "
-    "stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)", ctrl=2, util=10, drain=6)
-act("telepathy_nightmare", "telepathy", 5, "ultimate", "5 s of fear on everyone linked", ctrl=5, n=4, util=15, ult=True)
+# Made again on the new powers' kit in December 2026 (docs/telepathy.md): what it does is what somebody else was already thinking, so nearly
+# every row is control. A blank mind is 3 s of nothing (soft: the first blow wakes it); a thought given is 10 s of a foe doing something else.
+act("telepathy_read_mind", "telepathy", 1, "basic", "Read Mind: one look, and what it's thinking shows for 30 s; held, 2 a second for up to 6 s", fixed=6, cd=.5, drain=2)
+act("telepathy_suggestion", "telepathy", 1, "quick", "Take: its thought comes to them, and it's blank for 3 s or till it's hit; held, two thoughts and 6 s", fixed=12, cd=2)
+act("telepathy_nightmare", "telepathy", 2, "quick", "Give: the next thought goes into somebody else for 10 s; held, 20 s and it can't be taken out", fixed=14, cd=2)
+act("telepathy_mind_link", "telepathy", 3, "skill", "Mind Link: links willing minds; a bird's eyes, or a line to where they're off to (no damage)", util=18)
+act("telepathy_puppet", "telepathy", 4, "ultimate", "Puppet: into a blank mind, then held for as long as it is paid for: 6 a second at Level 10, "
+    "falling evenly to 3 at Level 20 (recovery stops); a mob's tricks are its own small blows, and their own body "
+    "stands defenceless meanwhile; at arm's length it's a tenth more than half that and they stay awake", ctrl=2, util=10, drain=6)
 # --- Superspeed
 # Made again on the new powers' kit in December 2026 (docs/superspeed.md): being dragged costs a foe 2, and what it hits when they stop
 # is 4 + tier, half as much again off a wall. So the keys that pick people up are cheap, and the stop's price is the room it takes.
@@ -373,7 +375,7 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "heavyweight",
                 "shade",
                 "overgrowth",
-                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance"]
+                "entropy", "duplication", "mirage", "time_manipulation", "flight", "radiation", "shapeshifting", "sonic_resonance", "telepathy"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -533,13 +535,12 @@ reviewed("telekinesis_knock_heads", "telekinesis/KnockHeads#clash", "4+tier to e
          0, 4 + 4, n=2, ctrl=1, note="Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved.")
 reviewed("telekinesis_hand_over_hand", "telekinesis/HandOverHand#strike", "moves the caster up to 24 blocks; 2+tier to a foe hauled to",
          0, 2 + 4, blocks=24, note="Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe.")
-utility_reviews("telepathy/TelepathySkills", [("telepathy_0_1", "Drop It disarms"), ("telepathy_persuasion", "persuades or frightens one mind"),
-    ("telepathy_1_1", "Far Hearing relays voices"), ("telepathy_memory_walk", "replays a memory"), ("telepathy_2_1", "Dream Double draws attention and frightens on contact"), ("telepathy_hive_link", "links willing voices")])
-# December 2026: the three actives that took the places of Silver Tongue, Deep Read and Shared Senses (now Rank III rewards).
-reviewed("telepathy_own_worst_enemy", "telepathy/OwnWorstEnemy#land", "three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s",
+utility_reviews("telepathy/TelepathySkills", [("telepathy_0_1", "Drop It disarms for 4 s"), ("telepathy_persuasion", "2 s of talking, and one mind's on their side for 30 s"),
+    ("telepathy_1_1", "Far Hearing relays voices"), ("telepathy_memory_walk", "replays a memory"), ("telepathy_hive_link", "links willing voices")])
+reviewed("telepathy_own_worst_enemy", "telepathy/OwnWorstEnemy#land", "three self-blows of 2+tier/2 within 3 s; on the last it goes blank",
          0, 3 * (2 + .5 * 4), ctrl=.5, note="Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels.")
 utility_reviews("telepathy/SawItComing", [("telepathy_saw_it_coming",
-    "Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance")])
+    "Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower is off balance 1 s, and they're holding the thought behind it")])
 reviewed("telepathy_daydream", "telepathy/Daydream#cast,spread", "0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4",
          0, 0, ctrl=2, util=4, note="Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone.")
 reviewed("regeneration_0_1", "regeneration/RegenSkills#bloodletting", "4+tier to undead in a fan of 6; the same mends each friend in it, and cleans them", 6, n=2, util=6,
@@ -819,7 +820,7 @@ for action, held, splash, ctrl, formula in [
     ("sonic_resonance_resonance_cascade", 25, 6, 5.5, "five notes of 3, 10 from the scream; 6 in the cone (SonicUltimates.FinalMovement)"),
     ("superspeed_lightning_flurry", 25, 6, 6.5, "3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5 (SpeedUltimates.AroundTheWorld)"),
     ("telekinesis_implosion", 22, 6, 5.5, "four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts (KineticUltimates.WreckingHand)"),
-    ("telepathy_psychic_storm", 22, 4, 5.5, "three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another (TelepathyUltimates.Mindbreak)"),
+    ("telepathy_psychic_storm", 22, 4, 5.5, "three of the thoughts they took, 2 each, 16 from the spike, then a stun; 4 to minds near, which turn on one another (TelepathyUltimates.Mindbreak)"),
     ("time_manipulation_hour_hand", 22, 6, 5, "eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle (TimeUltimates.TenPastTen)"),
     ("vibe_crosswave", 24.5, 5, 5.5, "five blasts of 2.5 between breaches, 12 from the fall; 5 within 4 (VibeUltimates.DimensionDrop)"),
     ("absorb_hollow", 24, 4, 5.5, "five pulls of 2, 14 from the last tear; 4 within 4 (AbsorptionUltimates.HollowOut)"),
@@ -902,7 +903,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("superspeed_relay_run", "Rescue Run: every friend within 32 brought to your side, healed 6 + tier, cleansed and quickened"),
     ("telekinesis_debris_halo", "Stop Everything: shots stopped ten blocks out and thrown back, foes held at arm's length"),
     ("telekinesis_gathering_hand", "Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm"),
-    ("telepathy_blind_spot", "Not Here: hunters within 24 lose you and follow three copies"),
+    ("telepathy_blind_spot", "Not Here: nobody hunting them within 24 can find them for 10 s"),
     ("telepathy_hive_mind", "One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending"),
     ("time_manipulation_time_loop", "Lifeline: a killing blow sends you back to the marked moment, stops your attackers and fills your dial"),
     ("time_manipulation_borrowed_time", "Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed"),
@@ -915,7 +916,7 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 # A dodge's price covers motion/evasion plus its conditional counter; a free loaded strike belongs to that dodge.
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "cryokinesis":"cryo/CryoStyle",
-               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle",
+               "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle", "shapeshifting":"shapeshift/ChangelingStyle", "sonic_resonance":"sonic/SonicStyle", "telepathy":"telepathy/TelepathyStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
@@ -1067,6 +1068,9 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     # Sonic Resonance's, new with its rework. Each of them also sends out a small ring, reaching 5, that crosses any other.
     ("sonic_resonance", .87, 1.5, 3, 1.05, 3, .9 + .87 * 1.8, ("both hands by their ear .75+.12*tier, or a stamp for the same in front, off the ground", "the shout 1.3+.2*tier, shoved; a crossing instead if they're in a ring",
         "a flat hand on the ground .9+.15*tier, off their feet", "Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x")),
+    # Telepathy's, new with its rework. The first two also tell them what it's thinking, and turn its head; the wrist turns its own blow on it.
+    ("telepathy", .93, 1.95, 1, 1.05, 3, .93 * 2, ("two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place", "its own hand, .85+.2*tier and .3 of what it hits for (an average 3)",
+        "a word in its ear .85+.2*tier, and it looks behind it", "What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x")),
     # Space-Time's, remade with the rest of it. Each touch also takes a second (one a foe every 4 s), which is its own reward.
     ("time_manipulation", .85, 1.45, 1, 1.4, 1, .85 + 1.5, ("two fingers or a palm .75+.1*tier; takes its second", "a snap of the fingers 1.25+.2*tier, and every second held ends at once",
         "two fingers behind the knee 1.2+.2*tier, off its feet", "Not There: the blow it threw, turned round on the next strike: 1.5 at least, and its own damage, 8 at most, if it hits harder than that")),
@@ -1079,6 +1083,7 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
     reviewed(f"style_{power}_dodge", source, "0: moves only", cost=8)
     reviewed(f"style_{power}_back_dodge", source, "0: moves only", cost=11)
     reviewed(f"style_{power}_counter", source, words[3], 0, counter, blocks=5, cost=8, note="Earned by a blow slipped; its price is the dodge's.")
+DAMAGE_AUDIT["style_telepathy_counter"]["ctrl"] = .3  # its reward is the second it stands there, and the thought
 
 
 def damage_reviews(trees):
@@ -1218,7 +1223,7 @@ NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "overgrowth", "entropy", "duplication", "mirage")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 # Old powers made again on the same kit (newpower/Remade): their nodes keep their own Levels too, in three branches up to 20.
-REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed")
+REMADE = ("electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy")
 OWN_LEVELS = NEW_POWERS + REMADE
 
 
@@ -1349,8 +1354,8 @@ USES = {
     "flight_0_2": ["~flight_0_1"],
     "cryokinesis_suspension_stitch": ["~cryokinesis_rime_loom"],
     "telekinesis_2_0": ["telekinesis_2_1"],
-    "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
+    "telepathy_1_2": ["~telepathy_1_1"],
     "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
     # The openers redesigned in 1.3 so every branch opens by Level 3: each now works from an early move as well.
     "time_manipulation_still_point": ["time_slow|time_stop"],
@@ -1381,9 +1386,6 @@ SUPER_LEVEL = 15  # SuperMeter.UNLOCK
 # doc lists them.
 OPENS_LATE = {
     "telekinesis_2_0": (3, "Vector Step (3)"),
-    "telepathy_0_0": (3, "Suggestion (3)"),
-    "telepathy_0_2": (10, "Puppet's release (10)"),
-    "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),
 }

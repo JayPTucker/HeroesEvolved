@@ -92,7 +92,6 @@ public final class Daydream {
         Dream dream = new Dream(p, now(p) + DREAM_TICKS);
         DREAMS.put(p.getUUID(), dream);
         dream(dream, t, hand(p, 1, .5), 1);
-        TelepathyFocus.strain(p, 6);
         // The hands weave (Dream Double's own weave), and the dream leaves them.
         ArmPosePayload.show(p, ArmPose.TELE_WEAVE, 20);
         dream.level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .6F, .5F);

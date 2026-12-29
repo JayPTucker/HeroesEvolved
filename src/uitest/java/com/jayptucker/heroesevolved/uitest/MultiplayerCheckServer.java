@@ -1099,10 +1099,11 @@ public final class MultiplayerCheckServer {
         });
         at(t + 30, "puppet read", () -> {
             EveryPowerDrill.foes(p, FOES);
-            if (!com.jayptucker.heroesevolved.telepathy.TelepathyFocus.start(p, 5)) fail("Read Mind found no zombie to read for Puppet");
+            boolean any = false;
+            for (Mob foe : FOES) any |= com.jayptucker.heroesevolved.telepathy.Minds.empty(p, foe, 200, 0);
+            if (!any) fail("None of the zombies would forget what it was doing, for Puppet");
         });
         at(t + 75, "puppet take", () -> {
-            com.jayptucker.heroesevolved.telepathy.TelepathyFocus.stop(p);
             for (Mob foe : FOES)
                 if (com.jayptucker.heroesevolved.telepathy.PossessionService.start(p, foe, 5, false)) { held[0] = foe; break; }
             if (held[0] == null) fail("Puppet took none of the zombies");

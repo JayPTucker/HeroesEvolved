@@ -401,7 +401,7 @@ What each viewer sees:
   ordinary chat does, and clicking it starts a `/tell` to them.
 - **The copied player:** the same line ending in a grey "(not you)". At most every ten seconds a notice on their
   action bar says "Someone is speaking in your shape". If they own Telepathy, it says who.
-- **Operators, and a telepath with a thread on the speaker's mind:** a brass `*` after the name. Hovering it
+- **Operators, and a telepath who has read the speaker:** a brass `*` after the name. Hovering it
   shows "Spoken by `<real name>`".
 - **The speaker:** the same `*`, showing "You spoke as `<name>`".
 

@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
-import com.jayptucker.heroesevolved.telepathy.TelepathyService;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.Connection;
@@ -203,13 +202,13 @@ public final class CryoGameTests {
         }).thenExecute(() -> { try {
             CryoService.freezeSolid(first, 80, player);
             aim(player, first);
-            helper.assertTrue(TelepathyService.readMind(player, 1), "Telepathy must reach thirty blocks and read a frozen villager");
+            helper.assertTrue(com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP), "Telepathy must reach thirty blocks and read a frozen villager");
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 1, "Reading must reveal the first story memory");
-            TelepathyService.readMind(player, 1);
+            com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP);
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 1, "One mind must not duplicate story progress");
             first.discard();
             aim(player, second);
-            TelepathyService.readMind(player, 1);
+            com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP);
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 2, "A new mind must advance the existing story");
         } finally { cleanup.run(); }
         }).thenSucceed();

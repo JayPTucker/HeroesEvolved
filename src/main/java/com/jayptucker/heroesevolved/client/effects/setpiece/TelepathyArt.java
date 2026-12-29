@@ -824,17 +824,6 @@ final class TelepathyArt {
         }
     }
 
-    /** Hive Mind: a thread joins each friend's head to the hive above where it was made, with a halo on both ends. */
-    private static void hiveMind(Canvas c, Active a, Entity bound, float t, float clock) {
-        float f = fade(t, a.piece().ticks, 10, 20);
-        Vec3 head = (bound != null ? bound.getPosition(c.partial) : a.origin()).add(0, 2.0, 0), hub = a.origin().add(0, 3.2, 0);
-        thread(c, head, hub, new Vec3(0, .8, 0), 1, .04F, LILAC, f * .8F, clock, 2);
-        if (!c.glow()) return;
-        c.ring(head.add(0, -.1, 0), UP, .32F, .03F, clock * 2, clock * 2 + PI * 1.6F, PALE, .8F * f);
-        c.glow(hub, .6F, LILAC, .55F * f);
-        iris(c, hub, UP, .55F, LILAC, f * .8F, -clock, .3F);
-    }
-
     // ------------------------------------------------------------------
 
     /** 0 within a block and a half of the camera, 1 from three and a half out: things that pass the lens don't fill it. */
@@ -850,7 +839,7 @@ final class TelepathyArt {
         if (SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_STRINGS, com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_SNIP), c.level.getGameTime())) return;
         Entity puppet = a.bound(c), owner = c.level.getEntity(a.seed());
         if (puppet == null) return;
-        float h = Math.max(.8F, a.scale()), life = a.piece().ticks, f = fade(t, life, 2, 3);
+        float h = Math.max(.8F, a.scale()), life = a.piece().ticks, f = fade(t, life, SetPieceClient.goesOn(a) ? 0 : 2, 3);
         float clock = (c.tick() % 2400 + c.tickPartial()) * .05F;
         Vec3 feet = puppet.getPosition(c.partial);
         float yaw = (puppet instanceof net.minecraft.world.entity.LivingEntity l ? l.yBodyRot : puppet.getYRot()) * DEG_TO_RAD;
@@ -860,7 +849,9 @@ final class TelepathyArt {
         Vec3 cross = feet.add(0, h + 1.2 + bob, 0).add(side.scale(sway * .3));
         Vec3 barA = side.scale(.55).add(0, sway * .2, 0), barB = fwd.scale(.4).add(0, -sway * .15, 0);
         Vec3 aL = cross.subtract(barA), aR = cross.add(barA), bF = cross.add(barB), bB = cross.subtract(barB);
-        float in = smooth(0, 4, t);
+        // Only the first time: after that it's the same strings, told about again.
+        boolean again = SetPieceClient.goesOn(a);
+        float in = again ? 1 : smooth(0, 4, t);
         // The cross itself is solid, so it holds against a noon sky: two violet bars, lit, with glowing tips.
         if (c.solid() && f > .3F) {
             float[] wood = mix(VIOLET, SHADOW, .25F);
@@ -887,7 +878,7 @@ final class TelepathyArt {
         thread(c, bB, kneeR, slack, in, .014F, LILAC, f * .75F, clock + 3, 0);
         thread(c, bB, kneeL, slack, in, .014F, LILAC, f * .75F, clock + 4, 0);
         // The long thread home to the telepath's hand.
-        if (owner instanceof Player p) thread(c, hand(c, p, .5), cross, new Vec3(0, .9, 0), smooth(0, 6, t), .02F, LILAC, f * .7F, clock, 2);
+        if (owner instanceof Player p) thread(c, hand(c, p, .5), cross, new Vec3(0, .9, 0), again ? 1 : smooth(0, 4, t), .02F, LILAC, f * .7F, clock, 2);
     }
 
     /** Puppeteer's strings cut: each one snaps and curls up into the cross, which breaks apart in motes. */
@@ -921,7 +912,7 @@ final class TelepathyArt {
     }
 
     /** The hand the player sees: the body anchor in third person, a camera-space point in first. */
-    private static Vec3 hand(Canvas c, Player owner, double reach) {
+    static Vec3 hand(Canvas c, Player owner, double reach) {
         if (!firstPerson(owner)) return TelepathyGeometry.hand(owner, c.partial, reach);
         Vec3 look = owner.getViewVector(c.partial);
         Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);

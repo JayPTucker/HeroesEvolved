@@ -217,34 +217,9 @@ public final class BodyCopies {
                 Vec3 off = a.target().subtract(entity.getPosition(1));
                 return off.lengthSqr() < 1 ? Plan.NONE : new Plan(false, List.of(new Copy(off, Float.NaN, .5F + .3F * k, .56F + .3F * k, 1, false, true)));
             }
-            case TELE_ULT_FEARS -> {
-                // Mindbreak: the foe's own fears, copies of it the colour of a bruise, walk in from three sides and through it.
-                if (ultCut(a, entity)) return Plan.NONE;
-                List<Copy> out = new ArrayList<>();
-                for (int i = 0; i < com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.Mindbreak.FEARS; i++) {
-                    float d = com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.Mindbreak.fearDistance(i, t);
-                    float start = com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.Mindbreak.FEAR - 10
-                            + i * com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.Mindbreak.EVERY;
-                    if (t < start || d <= .05F) continue;
-                    double ang = i * Math.PI * 2 / 3 + .5;
-                    Vec3 off = new Vec3(Math.cos(ang) * d, 0, Math.sin(ang) * d);
-                    float face = (float) (Mth.atan2(-off.x, off.z) * Mth.RAD_TO_DEG);
-                    out.add(new Copy(off, face, .82F, .23F, .36F, false, true));
-                }
-                return new Plan(false, out);
-            }
             case TELE_ULT_DOUBLES -> {
-                // Not Here: the telepath is gone, and three copies of them walk away from where they stood.
-                if (ultCut(a, entity) || t > com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.NotHere.TICKS) return Plan.NONE;
-                Vec3 facing = a.facing(), here = entity.getPosition(0);
-                List<Copy> out = new ArrayList<>();
-                for (int i = 0; i < 3; i++) {
-                    Vec3 at = com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.NotHere.double_(a.origin(), facing, i, t);
-                    Vec3 walk = at.subtract(a.origin());
-                    float face = walk.lengthSqr() < 1e-4 ? Float.NaN : (float) (Mth.atan2(-walk.x, walk.z) * Mth.RAD_TO_DEG);
-                    out.add(new Copy(at.subtract(here), face, .86F, .8F, 1, false, true));
-                }
-                return new Plan(true, out);
+                // Not Here: nobody is where they stood. (Their enemies' heads say so: ThoughtArt.)
+                return ultCut(a, entity) || t > com.jayptucker.heroesevolved.telepathy.TelepathyUltimates.NotHere.TICKS ? Plan.NONE : new Plan(true, List.of());
             }
             case VIBE_HIT, VIBE_SHAKE, VIBE_OPENED, VIBE_STUCK -> {
                 // Struck by a vibration, a body is in two places at once for a moment: it stands either side of itself,

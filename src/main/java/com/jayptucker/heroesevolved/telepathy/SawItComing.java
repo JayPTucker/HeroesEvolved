@@ -30,8 +30,8 @@ import static com.jayptucker.heroesevolved.telepathy.TelepathyGeometry.*;
 /**
  * Saw It Coming (Mind Reader, December 2026): for {@link TelepathyGeometry#FORESIGHT_TICKS} the telepath's mind lies
  * open to every enemy round them. The first blow or shot one of them throws at the telepath is read before it lands and
- * goes wide (the damage is cancelled, so no knockback either), and the one who threw it is read to the bone: a thread of
- * at least {@link TelepathyGeometry#FORESIGHT_FOCUS} Focus (deep enough for Puppet) and, unless it is a boss,
+ * goes wide (the damage is cancelled, so no knockback either), the one who threw it has been read deep, the thought behind
+ * it is going round the telepath's head, and, unless it is a boss, it's
  * {@link TelepathyGeometry#OFF_BALANCE} ticks off balance ({@link TelepathySkills#unsettle}: Drop It's hold, without its
  * word).
  *
@@ -86,7 +86,8 @@ public final class SawItComing {
     /** The blow went wide: whoever threw it is read to the bone and, unless a boss, left off balance. */
     static void read(ServerPlayer p, LivingEntity striker, DamageSource source) {
         ServerLevel level = p.serverLevel();
-        TelepathyFocus.deepen(p, striker, FORESIGHT_FOCUS, FORESIGHT_FOCUS);
+        Reads.read(p, striker, Reads.DEEP);
+        Thoughts.add(p, new Thought(striker instanceof ServerPlayer ? ThoughtKind.HANDS : ThoughtKind.GET_THEM, striker), false);
         boolean boss = TelepathySkills.boss(striker);
         if (!boss) TelepathySkills.unsettle(p, striker, OFF_BALANCE);
         // Where it would have landed: the side of you it came from, at the chest.

@@ -1,65 +1,119 @@
-# Telepathy — inside another mind
+# Telepathy
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](telepathy-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-Telepathy now builds **Mind Threads** by holding Read Mind. Each target's Focus grows to 100;
-60 permits a Puppet attempt. Up to four threads last thirty seconds after reading stops.
-Illusions and shared sight build Mental Strain (Puppet is paid in stamina instead); quiet time lets it fall. At 100, the telepath overloads
-and their possession ends. Existing authored witness memories remain available through Read Mind.
+## The idea: take what one of them's thinking, and give it to another
 
-The skill tree was reworked in November 2026 around those threads, Strain, possession and illusions,
-Mind Link and three skills carry real voices over Simple Voice Chat: a telepath can link one friend or
-a party so they hear each other from anywhere, speak into those minds with an inner voice nobody else
-hears, hear players talking up to 160 blocks away, and speak inside the head of anyone they have read
-deeply. Voices heard inside the head are distorted to sound like thoughts. See
-[The skill tree](#the-skill-tree) and [Voices](#voices).
+A zombie's thinking "get them", and it means you. You take that. You give it to the zombie next door. **Now it's thinking "get them", and
+it means the first one.**
 
-## Look and feel
+**A mind holds one thought at a time.** You can see it over its head, once you've looked.
 
-A telepath barely moves. Reaching for a mind drops your chin and closes your eyes; then your head lifts and fixes on
-it, and after that only your breath moves. Pressing on a mind is a lean of an inch, never a step: a palm held out and
-lowered, a sharp point of two fingers, a hand drawn down over your face and flung at them. Linking minds opens your
-chest to them, and Puppet hunches you over hands that hold the strings, your shoulders twitching with them. Your
-awakening puts your fingers to both temples as every mind near floods in, folding you over and shaking you harder,
-until it breaks through and throws your head back and your arms open.
+1. **Take it, and the mind goes blank.** For 3 seconds it stands there, trying to remember what it came in for. If somebody hits it, it
+   wakes up, and that blow lands 4 harder.
+2. **You're carrying it.** It goes round your head, lit up, and you can keep it as long as you like. If you're hit for 3 or more, you drop
+   one.
+3. **It's about whoever had it last.** Not you.
+4. **Give it to somebody,** and they think it for 10 seconds, as if they'd thought of it themselves.
 
-## Core controls
+| Thought | Who's thinking it | Give it to somebody, and |
+| --- | --- | --- |
+| **Get them** | Anything that's after anybody | They go for the one you took it from |
+| **Run** | Sheep, chickens, villagers, and anybody who's just been hurt | They run from the one you took it from. Even if that's a chicken |
+| **Hungry** | Cows, pigs, wolves, most people around noon | They go and look for something to eat, and they don't look up |
+| **Wait here** | Guards, sitting dogs, anything asleep | They stay exactly where they are |
+| **Wait for me** | Calves, tamed things, lost villagers | They walk after the one you took it from |
+| **Any second now** | A creeper with its fuse lit | They shut their eyes and put their hands over their ears, and nothing happens. The creeper's forgotten all about it |
 
-- **Read Mind:** hold to establish Focus, hear surface thoughts, and see a target's current prey. Holding it costs 2 stamina a second (up to six seconds a read), and it lets go when the bar is empty.
-  Release to stop reading. Fine violet filaments and an iris around the target show the connection.
-  Two fingers go to the temple while the other hand reaches toward the mind.
-  - **A player's power.** Read a player to 60 Focus and their mind gives up the power that has woken in
-    it ("their power is Pyrokinesis"), once per thread. A dormant power, or none, reads as no power awake.
-  - **Mind's Eye (Shift + Read Mind, tier 4).** Aimed at a player you've read all the way (100 Focus),
-    or else the deepest-read player within 48 blocks, you look through their eyes: their inventory opens
-    for you to see (pack, hotbar, armour and off hand, refreshed live) but never to touch, and the last
-    twenty lines they said in public chat (within thirty minutes) come back to you with how long ago. It
-    costs 10 Strain rather than stamina. They feel someone sifting through their memories. Private
-    messages and commands are never remembered, and a player's lines are forgotten when they log out.
-- **Suggestion:** choose Look There, Come Here, Leave, Forget Me, or Defend Me for an aimed mob.
-  Look There directs it toward the point along your aim; Defend Me requires 60 Focus and makes it
-  attack nearby mobs hunting you. Commands expire after ten seconds.
-- **Mind Link:** aim at a willing player (a teammate, or anyone crouching to say yes) to link just
-  the two of you, or cast at no one to link every willing mind within 32 blocks, a party. The link
-  lasts two minutes (three at tier 4, four at tier 5), and linked minds **hear each other's voices
-  inside their heads from anywhere in the world** (see [Voices](#voices)). **Hold Shift while you talk**
-  and only the linked minds hear you, however close or far they are, and nobody in the room does; this
-  works for everyone in the link, not just the telepath. **Shift + Mind Link** turns your **inner voice**
-  on or off, so you can keep it without holding Shift. Cast again while aiming at a linked player to see through
-  their eyes for five seconds. Cast at another target or location to share a visible mark with linked
-  minds. Esc returns from shared sight. A Mind Link ends if the telepath dies or changes dimension.
-- **Puppet:** aim at a deeply read mob or player (60 Focus). A short windup precedes control while
-  your view narrows toward the mind. Then your view flies along the thread into the body's eyes and you
-  walk it as smoothly as your own (see [Puppet](#puppet)). Your own body stays where it stood,
-  defenceless. Esc lets go, and your view flies home, still looking at the body you held.
-- **Nightmare:** connected players see an approaching double of the telepath; affected mobs flee.
-  Private whispers and violet edges accompany the illusion. The old unavoidable damage over time
-  and blindness have been removed so the false scene remains visible.
-- **A mind you can't find.** Someone wearing the Haitian's necklace ([relics.md](relics.md)) has no mind to find:
-  every reach into a mind looks straight past them.
+- **You can't empty the same mind twice running.** For 6 seconds after it's been blank, all you get is a copy.
+- **Things with only the one thought don't part with it:** golems, slimes, skeletons, shulkers. You can read them and copy it. You can't
+  empty them, or give them another.
+- **A boss can't be emptied either.** You get a copy, so you know what it'll do next, and you can give that to somebody.
+- **A player can't be emptied.** You get a picture of what's in their hand, and for 1 second their crosshair and hotbar aren't there. Give
+  one a thought, and they see it, large, for 2 seconds. What they do about it is up to them.
+- **What they do to each other is your doing.** You get the kill, and your friends are never on the list. It's at full strength for the
+  first 10 seconds, and half after.
+- **Not everybody's cow.** You can't give a thought to somebody else's pet, or to anything in their pen, unless they're on your team.
+- **A mind you can't find.** Someone wearing the Haitian's necklace ([relics.md](relics.md)) has no mind to find. You look straight past
+  them.
+
+## How it plays: the wrong way round
+
+1. **Look at everybody.** It costs next to nothing, and there's usually a sheep.
+2. **Take it from the big one.** That's 3 seconds of peace.
+3. **Give it to the one behind.** Now they've each got somebody, and it isn't you.
+4. **Go and stand somewhere sensible.** Give something funny to the last one.
+
+What beats you: things with no mind to speak of. One foe, all alone, with nobody to be cross with. And being hit, because you'll drop it.
+
+## Everyone at Once (the overcharge)
+
+Taking and giving fills the ring round your keys. When it's full, press **Read Mind and Take together.**
+
+- **For 8 seconds you can hear every mind within 32 blocks,** and any thought you give to one of them goes to all of them.
+- **The price:** then none of them will be quiet. For 2 seconds, and one more for each you stayed past 8, the air's full of other people's
+  thoughts, and you can't tell which are yours. You can walk. You can't do anything else.
+
+## A body that grows
+
+What's going round your head is the thing everybody on your side can see. Foes can't.
+
+| Level | How Telepathy looks |
+| --- | --- |
+| 1 | One thought. It goes round slowly, a bit too close to your ear |
+| 10 | Two, on opposite sides. They keep out of each other's way |
+| 20 | Three. Now and then you tilt your head to let one by |
+
+**When you're carrying nothing** there's still a mark: small creatures look up as you pass, all together, and then look away.
+
+## The five core moves
+
+Each key does six things, depending on how you press it. There's no aiming to learn: if you're looking at them, they've got it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Read Mind** | One look, up to 32 blocks. Its thought hangs over its head for 30 seconds, and a thread shows who it's about | Go deeper: two seconds for who hurt it and which power's in there, four for all of it | Every mind below you, out to 16 blocks | Brush past, and you've read whoever you went by | [Mind's Eye](#minds-eye): a player you've read all the way, and what's in their pockets | You knew. For 5 seconds, every blow anybody near you is about to throw shows before it comes |
+| 1 | **Take** | It comes to you, from up to 16 blocks. They go blank for 3 seconds | Take that, and the one under it. They're blank for 6, and you've got both, if you've room | Everybody in a small ring below you goes blank. You keep the nearest one's | With one finger, as you go by. It walks on for a second before it notices | From a friend: whatever's slowing them, blinding them or frightening them. It's yours to give now | You take the blow. They've got a fist in the air, and no idea why |
+| 3 | **Give** | Into whoever you look at, up to 20 blocks off. They think it for 10 seconds | Press it in with both hands. 20 seconds, and nobody can take it out | Drop it. The nearest three all catch it | Throw it ahead. It lies on the ground, lit, and the first one to step on it has thought of something | One of your own: look there, come here, go away, forget me, look after me | Into the one who swung, and it's about whoever's standing next to them |
+| 6 | **Mind Link** | A friend, and you [hear each other](#voices) from anywhere | Everyone who's willing, within 32 blocks | A bird's. For 5 seconds you see what it sees | Your friends see where you're off to, as a line on the ground | Your inner voice, on or off | Your friends saw that coming too. It can't hit any of them for 3 seconds |
+| 10 | **Puppet** | Step into a blank mind, and [walk it](#puppet) | At arm's length. You stay awake, and for 8 seconds it does whatever your hands do | Into something with wings, up to 32 blocks away | Your own body goes on running, the way it was going | Let go, and leave a thought behind | Into whoever swung, for one second. That's long enough to hit the one beside them |
+
+- **Two thoughts never argue.** The new one wins, and the old one's gone.
+- **Give goes last in, first out.** The one that's biggest is the next to go.
+- **Somebody hunting you that you can't see** is a whisper in your ear, whatever you're doing.
+
+### Mind's Eye
+
+Aim at a player you've read all the way, or press it at nobody for the one you've read deepest within 48 blocks. You look through their
+eyes: their inventory opens for you to see (pack, hotbar, armour and off hand, refreshed live) but never to touch, and the last
+twenty lines they said in public chat (within thirty minutes) come back to you with how long ago. They feel someone sifting through
+their memories. Private messages and commands are never remembered, and a player's lines are forgotten when they log out.
+
+### Linking
+
+**The other player has to be willing:** a teammate, or anyone crouching to say yes. The link lasts two minutes (three at Level 10, four at
+Level 15). **Hold Shift while you talk** and only the linked minds hear you. Your **inner voice** (Mind Link while you sneak) does the same
+without holding it. Look at somebody you're linked with and press again, and for five seconds you see what they see. A Mind Link ends if the
+telepath dies or changes dimension.
+
+## Getting around
+
+Outside the tree, for everyone with Telepathy.
+
+- **Ask Nicely (Level 1).** Anything that can be ridden will let you, saddle or not. It goes where you're thinking.
+- **Somebody Knows the Way (Level 6).** Read a villager or an animal deep, and you know the way to its bed, its hive, its herd or its
+  village. A line of lamplight lies on the ground until you get there.
+- **As the Crow Flies (Level 10).** Puppet a bird, and what it's seen stays on your map.
 
 ## Puppet
+
+**The mind has to be empty.** Take what's in it first, or catch one that never has anything in it: a golem, a slime and a skeleton always let
+you in. A player has to be read deep instead, and they can [fight free](#fighting-back).
+
+Your view flies out into its eyes, and you walk it as if it were yours. **Your own body stays where it stood, defenceless.** Esc lets go,
+and your view flies home, still looking at the body you held.
 
 **Walking a body.** Your keys move the body on your own screen straight away, with its own weight
 and step, the way your own player moves: no waiting for the server and no stutter. The server checks
@@ -97,7 +151,7 @@ When three seconds of stamina are left the screen warns you.
 **A held player** sees their body walk without them: their view follows it smoothly and their mouse
 can't turn it. They answer the arrow prompts to break free (below).
 
-## Fighting possession
+### Fighting back
 
 The victim receives a **fresh arrow-key prompt** and a resistance bar, starting during windup.
 Press the indicated arrow once; holding it or replaying a previous prompt adds no progress.
@@ -110,18 +164,16 @@ to resist. The victim can still move during windup. Reaching 100 breaks the conn
 before the takeover finishes. After release, twenty seconds of resistance prevents immediate
 re-possession.
 
-Windup takes 2 seconds at tier 4 and 1.5 seconds at tier 5. **Puppet is paid in stamina:** 16 to take
-hold, then a drain for every second you hold the body, mob or player: 6 a second at Level 10, where
+Stepping in takes 2 seconds at Level 10 and 1.5 from Level 15. **Puppet is paid in stamina:** 16 to take hold, then a drain for every second you hold the body, mob or player: 6 a second at Level 10, where
 Puppet unlocks, falling evenly to 3 a second at Level 20, and your stamina doesn't recover meanwhile.
-A full bar holds a body about 20 seconds at Level 10 and nearly a minute at Level 20. There is no other
-time limit and no Mental Strain; when the bar can't pay, you wake in your own body. A held player can
-still fight free (below). A body that dies while you hold it ends control:
+A full bar holds a body about 20 seconds at Level 10 and nearly a minute at Level 20. There is no other time limit; when the bar can't pay, you wake in your own body. A held player can
+still fight free (above). A body that dies while you hold it ends control:
 "Its mind goes dark." A hit of at least one heart to the telepath interrupts the connection. Death,
 logout, a dimension change, power suppression, freezing, excessive distance, or power removal also
 ends it. Creative/spectator players and the vanilla dragon/wither cannot be possessed.
-Player possession and hostile illusions respect server PvP and team rules.
+Walking a player respects server PvP and team rules.
 
-## The real body and inventory
+### The real body and inventory
 
 Possession forwards ordinary item, inventory, combat, and block interactions through the victim's
 server handler. Their real inventory and equipped loadout are shown to the controller. Their
@@ -134,7 +186,7 @@ retain their normal native behavior. Creative permissions and account settings d
 Mounted targets are excluded at entry. Mobs walk, fly or swim and do the tricks their bodies
 are good for (see [Puppet](#puppet)); they do not gain a player inventory or player power loadout.
 
-## Speaking through a possessed player
+### Speaking through a possessed player
 
 While a telepath controls another player's body, the controller's chat is said by the body: everyone
 sees it under the possessed player's name. The line goes out unsigned (the controller's
@@ -151,78 +203,70 @@ chat box is closed, or control ends. Mobs can't type, so chat and commands from 
 possessing a mob stay the telepath's own; on voice chat, though, the mob speaks with your voice
 (see [Voices](#voices)).
 
-## Private illusions
+## Fighting style: Two Fingers
 
-Learn **Dream Double** in the Dreamweaver branch (existing `telepathy_2_1` purchases are preserved).
-Aim at a player and choose:
+There isn't a punch in it. **Every blow's a small one, in exactly the right place,** and each one tells you something
+([fighting-styles.md](fighting-styles.md)).
 
-1. A moving copy of the telepath, using their skin and equipment.
-2. An approaching zombie.
-3. An approaching creeper.
-4. A false chest.
-5. A small false shelter made of cobblestone and oak.
+- **Three strikes:** the **tap,** two fingers on the forehead, and you've read it. The **palm,** flat on the chest, and it's lost its place.
+  The **wrist:** you turn its own hand round, and it hits itself, as hard as it hits.
+- **Low,** it's a **word in its ear,** and it looks behind it. There's nobody there.
+- **The dodge is Already Moved.** You lean a few inches, before it's swung.
+- **The counter is What Was I Doing.** It stops, halfway through. You're holding what it was thinking.
 
-The scene appears ahead of the affected player. Moving apparitions approach the place where the
-victim stood when the illusion was created. Only that player receives it. Others see the unchanged
-world. Touching or attempting to interact with it dissolves it into violet fragments and a chime.
-An illusion lasts eight seconds, and each victim can have one at a time. Nightmare uses a shorter
-six-second double. These are render-only scenes: no server entity, collision, container, or block
-is created. A false shelter is a fixed small layout, not a copy of an arbitrary building.
+## Skill tree
 
-## The skill tree
+Three branches, all open from Level 1. Any earlier skill in a branch opens the next one. Capstones open at 18. You hold one, and a second
+at Level 20. Press yourself, in the middle of the tree, and everybody looks up.
 
-Eighteen nodes in three branches: three moves of their own in each branch, and three that change a move or
-tie two together. There are no generic stat nodes any more. Node IDs are unchanged, so earlier purchases carry over; the old Implanted Command
-and Shared Sight copied the core's Suggestion and Mind Link, so their slots now hold Drop It and Far
-Hearing.
+**An evolution is a choice:** you pick one of two versions of a core move, and it's for good until a respec.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Whispered Orders opens at Level 3 with Suggestion, and Strings Attached at 10 with Puppet. Shared Burden opens at Level 3, when Strain starts with Suggestion: a friend within 8 blocks is enough, and a Mind Link or Hive Link works from anywhere.
+| Level | Puppet Master (telling them what to do) | Mind Reader (knowing) | Hive Mind (your friends) |
+| --- | --- | --- | --- |
+| 1 | **Whispered Orders:** a thought you give to a mind you've read lasts twice as long | **Open Book:** your blows land a fifth harder on a mind you've read, and two fifths on one you're carrying a thought from | **Shared Burden:** a friend within 8 blocks can carry one for you. It goes round their head instead |
+| 3 | **Drop It** (active): one word, up to 20 blocks. Its hands open for 4 seconds, and a blank mind lets go of its weapon | **Far Hearing** (active): for 30 seconds you hear every voice within 160 blocks, and where it's coming from. Whatever's hunting within 48 whispers where it is | **Daydream** (active): it's miles away for 4 seconds, and so is any foe who comes within 3 blocks of it. Four, at most. The blow that wakes one lands 4 harder |
+| 6 | **Persuasion** (active): 2 seconds of talking, up to 16 blocks, and it's on your side for 30. A blank mind agrees at once | **Memory Walk** (active): the last 30 seconds of a mind, as footsteps only you can see, and who hurt it. On the ground, it's everybody who's been by | **Hive Link** (active): you and six friends, for ten minutes, through deaths and other dimensions, voices and all. You see each other through walls |
+| 10 | **Clean Sweep** or **Carbon Copy** (Take): blank for 5 seconds, and the first blow doesn't wake them; or they keep theirs, and don't know, and you carry one more | **Skim** or **Between the Lines** (Read Mind): one look reads everyone within 8 blocks of it; or anything you've read shows its next blow half a second early | **Common Knowledge:** what you've read, your linked friends can see too, over the same heads |
+| 10 | **Catching** or **Fixed Idea** (Give): whoever they bump into starts thinking it too, up to four; or they think of nothing else for 20 seconds, and hit half as hard again | **Eavesdropper:** Far Hearing reaches 320 blocks, and a voice you turn to face has been read | **Penny for Them:** take what's troubling a friend, and they mend a heart a second for 4 seconds |
+| 10 | **Puppeteer** (Signature, below) | | |
+| 14 | **Two Hats** or **Old Habits** (Puppet): a second blank mind comes along, a step behind; or let go, and it carries on without you for 15 seconds | **Saw It Coming** (active): for 2 seconds you're listening. The first blow at you goes wide, and you're holding the thought behind it | **Chain of Thought** or **Look Out** (Mind Link): any friend in the link can give away what you're carrying (they sneak, and hit somebody); or once every 10 seconds a blow that would land on one of them misses |
+| 14 | **Own Worst Enemy** (active): it hits itself, up to three times. On the third it's blank as well | **Tip of the Tongue:** take a thought, and something else comes with it: the nearest chest they know of, or where their friends are | **Waking Fright:** whoever's hit while they're blank wakes up Shaken. The next hit on them does 6 more |
+| 18 | **Eden's Voice:** give one of them a thought, and up to four more who heard it think it too | **Lost in Thought:** a mind you've walked is blank for 6 seconds, and it goes back the way it came, looking for it | **Mind Network:** anybody you've read can hear you, and you can hear them, anywhere in the world |
 
-**Rank rewards.** Silver Tongue, Deep Read and Shared Senses are no longer on the tree (December 2026): each only
-changed one move, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
-three new actives: Own Worst Enemy, Saw It Coming and Daydream. A save that had bought one gets its point back. The
-move's card says what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Silver Tongue** | Persuasion | Persuasion reaches 24 blocks and takes one second. Enemies within eight blocks of a persuaded mob turn on it instead of you. |
-| **Deep Read** | Memory Walk | Memory Walk reaches back a whole minute, and walking a mind leaves you a 40-Focus thread to it. |
-| **Shared Senses** | Hive Link | Whatever hunts a mind in your Hive Link glows for the whole link, and a whisper tells each of you what it is and where. |
-
-| Branch | Node | What it does |
-| --- | --- | --- |
-| **Puppet Master** | Whispered Orders | A Suggestion to a mind you hold a 30+ thread to lasts 20 seconds, and deepens the thread by 20. |
-| | **Drop It** (active) | Two fingers, one word, up to 20 blocks. A mob forgets its target and can't attack or shoot for 4 s (with a 60+ thread it drops its weapon); a player can't attack or use items for 2 s. Bosses are disarmed for 1 s and keep their weapons. |
-| | Strings Attached | A possessed mob you let go fights for you for 15 s; a possessed player you let go is slowed and can't strike you for 3 s. |
-| | **Persuasion** (level 4) | A two-second talk-down, up to 16 blocks: rose petals of thought close round the mind's head and everyone can see them. Keep it in sight to win it: a mob follows you and fights your enemies for 30 s, a villager gives Hero of the Village, a hostile player can't strike you for 6 s. A 60+ thread turns at once. |
-| | **Own Worst Enemy** (active, 24 stamina, 10 s) | Two fingers flick a thread onto the arm of an enemy you aim at, up to 16 blocks away; the way the arm will go is drawn first, then it is hauled round into the enemy's own face: it strikes itself for 2 + half a point per level. **Press again** twice within three seconds (free) and it strikes itself again, one arm and then the other; each blow threads its mind 10 Focus deeper, and the third leaves it reeling, slowed hard for two seconds. A boss takes the blows but never reels. The blows are yours, so friends and PvP rules hold. |
-| | Eden's Voice | Persuasion reaches every mind you hold a 30+ thread to (up to four more); a persuaded player can't strike you for 10 s. |
-| **Mind Reader** | Open Book | Hits on a mind you've read land 20% harder at 30 Focus, 40% at 60. |
-| | **Far Hearing** (active) | Fingers at both temples. For 30 s you hear every voice within 160 blocks (see [Voices](#voices)); with no one talking, things hunting within 48 blocks whisper where they are. Press again to stop. |
-| | Eavesdropper | Far Hearing reaches 320 blocks, and facing a voice threads its speaker (up to 30 Focus). |
-| | **Memory Walk** | A palm passed before the eyes. The mind's last 30 s show for you alone as footsteps that unspool backward in time, red where it was hurt, with a pale echo where the memory began, and you're told who hurt it. Aim at the ground instead to see the trails of up to four creatures that passed within 6 blocks. |
-| | **Saw It Coming** (active, 20 stamina, 14 s) | Fingers to both temples: for two seconds your mind lies open to the enemies round you, and a thin ring lies on the ground round you while it does. The first blow or shot one of them throws at you is read before it lands and goes wide (no harm, no knockback). Whoever threw it is read to the bone, a 60-Focus thread, and left off balance for a second: a mob loses its target and can't strike, a player's hands won't obey. A boss is read but never off balance. A fall, fire or anything else nobody threw isn't read and doesn't use it up. |
-| | Lost in Thought | An enemy you walk relives it: a mob wanders back along its own trail for 6 s and can't take a target; a player is slowed and their sight clouded for 4 s. |
-| **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, or a friend stands within 8 blocks, Strain falls twice as fast and looking through a friend's eyes builds it half as fast. |
-| | Dream Double (active) | Unchanged: a private clone, zombie, creeper, chest or shelter. The hands now weave while you choose, and you see the threads spin into the victim's head. |
-| | Waking Fright | A mind that walks into or touches your illusion (Nightmare's double too) is thrown back, slowed and Shaken: your next hit on it deals 6 more. |
-| | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. Anyone in it who holds Shift while they talk is heard only inside the linked minds. |
-| | **Daydream** (active, 24 stamina, 15 s) | The hands weave, and a dream drifts from them to an enemy you aim at, up to 16 blocks away. A crescent moon settles over its head: for four seconds it stands where it was, can't take a target and lands no blow. A dashed ring on the ground round each dreamer shows how far the dream reaches: an enemy (a monster, a player, or anything hunting) that comes within 3 blocks of a dreamer drifts into the same dream, four minds at most. Any hurt wakes a dreamer (fire and poison too), and a blow that wakes one lands 4 harder. A player dreams for two seconds, slowed almost to a stop, their sight clouded, unable to attack or use items. A boss dreams for one second, isn't held in place, and its dream doesn't spread. A new Daydream ends your last. |
-| | Mind Network | Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you; no link or consent needed. With your inner voice on, or while you hold Shift as you talk (them too), only they hear you. |
-
-The classes' Ultimates ([Classes](classes.md)): **Mindbreak** (two fingers to the temple; the world goes dark round
-the foe while its own fears walk through it, then a spike of light breaks its mind for 22 damage and a stun, and the minds near it turn on one another), **Not
-Here** (for 10 seconds hunters within 24 blocks lose you and follow three copies instead) and **One Mind** (up to eight
-friends share wounds and sight of every foe for 15 seconds, and think faster, hit harder and mend; teammates and crouching volunteers among them hear each
-other's voices from anywhere).
+**Rank rewards** (Rank III, from 75 uses, and points can't buy them): **Silver Tongue,** Persuasion reaches 24 blocks and takes one second,
+and foes near whoever you've won over go for them instead of you. **Deep Read,** Memory Walk goes back a whole minute, and a mind you've walked
+has been read all the way. **Shared Senses,** whatever hunts a mind in your Hive Link glows for the whole link.
 
 ### Signature: Puppeteer
 
-Under Puppet Master, after Strings Attached. Strings of thought drop from your fingers onto **up to
-four foes within 14 blocks** you can see. A marionette's cross of light hangs over each one with strings to its head, hands
-and knees. For **six seconds each puppet turns on the nearest other foe** instead of on you or your friends; one with
-nobody to fight hangs still. When the time is up, or when you **press again** (free), the strings are cut: each puppet
-takes **3 + tier** and is left **slow and weak** for two seconds. Bosses can't be strung.
+Strings drop from your fingers onto **up to four foes within 14 blocks** you can see: one to the head, and one to every hand and knee. **For 6
+seconds each of them turns on the nearest other foe.** One with nobody to fight hangs still. When the time's up, or when you **press again**
+(free), the strings are cut. Each takes **3 + tier** and goes blank, and **what they were thinking comes up the strings to you.** You keep as
+many as you've room for. Bosses can't be strung.
+
+## Hidden techniques
+
+Found by experimenting, not bought. Found once, they're yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Talking to Yourself** | Give a thought away while you're looking at your own feet | You have it. "Run" makes you quicker, "Wait here" means nothing can push you, "Hungry" makes any food count twice, and "Sleep" keeps the phantoms off |
+| **Earworm** | Take from a jukebox while it's playing | You've got the tune. Give it to anybody and they dance, and so does whoever hears them |
+| **Counting Sheep** | Read five sheep, one after another, as they jump a fence | You can give somebody sleep. Phantoms will leave them alone for three nights |
+| **Train of Thought** | Have four in a row, each thinking "Wait for me" about the one in front | Lead the first, and they'll all come: over bridges, onto boats, into pens |
+| **It Was Your Idea** | Take a villager's thought, and give it straight back | It thinks it was its own. Everything's cheaper, until the next morning |
+| **Blank Look** | Stand still near a warden with nothing going round your head | It can't hear you think. It'll go straight past, as long as you don't start |
+| **Do I Know You** | Hold an enderman's thought, and look it in the eye | You can stare at them as long as you like. They look away first |
+
+## Classes and Supers
+
+See [classes.md](classes.md).
+
+| Class | Super | What it does |
+| --- | --- | --- |
+| Offense | **Mindbreak** | It goes dark round one foe. What's in the dark is every thought you've taken in this fight, and they all go back into the one head at once. Then your hand closes, and there's a spike of light: 22 damage and a stun, and the minds near it turn on one another |
+| Defense | **Not Here** | For 10 seconds nobody hunting you within 24 blocks can find you. You've taken yourself out of their heads, and you can walk right between them |
+| Support | **One Mind** | Up to eight friends share their wounds and their sight of every foe for 15 seconds, and they share your thoughts as well. Hit somebody, and what they were thinking is yours. Sneak and hit somebody, and your next one goes in |
 
 ## Voices
 
@@ -242,7 +286,7 @@ server works out every route each tick and the voice chat thread sends each micr
 - A voice is only relayed when the two players can't already hear each other (beyond voice chat range
   or in another dimension), so nobody hears anyone twice.
 - **Speaking in thought** is the exception. While anyone with a mind to reach holds Shift as they
-  talk (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they thread), or a
+  talk (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they've read), or a
   telepath has their inner voice on (Shift + Mind Link), their voice goes into every mind they reach,
   however near, and the voice chat's ordinary broadcast of it is cancelled, so nobody in the room, in
   their voice chat group or listening with Far Hearing hears a word. A thread curls round the speaker's
@@ -272,45 +316,37 @@ Only `telepathy/MindVoice` imports the voice chat API (it is found by Simple Voi
 `@ForgeVoicechatPlugin` scan). If the API changes and a call fails, it logs once and relays stop;
 everything else keeps working.
 
-## Power combos
+## With other powers
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
+- **With Sonic Resonance: Catchy.** Give your thought to the singer. They sing it. Everybody the ring goes over starts thinking it, up to
+  eight.
+- **With Superspeed: Special Delivery.** Give with nobody in front of you, and you hold one up. They take it out of your hand as they go by, and
+  six people have had it before you've put your arm down.
+- **The combos** ([power-combos.md](power-combos.md)): **Synapse** with Electrokinesis and **Worst Fear** with Shapeshifting.
 
-| Combo | With | What happens |
-|---|---|---|
-| **Synapse** | Electrokinesis | You read the foe and map its nerves in light; the electrokinetic's bolt runs down every one and locks it up for 3 seconds. |
-| **Worst Fear** | Shapeshifting | You pull what the foe fears most out of its mind and send it to the shapeshifter, who becomes it and pounces. The foe runs and can't fight for six seconds (a boss never runs). |
+| Stronger | Weaker |
+| --- | --- |
+| Crowds, and the more mixed the better | One foe on its own |
+| Farms, villages, anywhere with something harmless in it | Golems, slimes, things made of bone and nothing else |
+| Somewhere to stand while it's going on | Being hit. You drop what you're holding |
+| Night, when everything's thinking the same thing about you | The necklace that hides a mind |
+
+## Awakening
+
+Your fingers go to both temples as every mind near floods in, folding you over and shaking you harder, until it breaks through and throws
+your head back and your arms open. Whatever was attacking you turns on itself ([power-intros.md](power-intros.md)).
+
+## Looks
+
+Three colours that always mean the same thing. **Lilac** is a thought in somebody's head. **Night,** a violet that's nearly black, is a mind
+with nothing in it. **Lamplight** is the one you're carrying. The thoughts are small moving pictures, like something seen through a keyhole:
+teeth, a pair of running legs, an apple. There's never a picture of something that isn't there. If you can see it, somebody's thinking it.
+
+You hardly move. The head goes over to one side, and the eyes go somewhere else. Taking is finger and thumb, like a hair off somebody's coat.
+Giving is an open hand, and you're already looking at somebody else.
 
 ## Verification
 
-`tools/telepathy-gametest.init.gradle` runs isolated tests for Focus requirements, level-based
-resistance, challenge replay rejection, breaking free, interruption, real inventory routing,
-borrowed power costs, private delivery, and cleanup, and (`TelepathyReworkGameTests`) every reworked
-node: Drop It, the talk-down and breaking it with cover, Eden's Voice, Strings Attached, Whispered
-Orders, Far Hearing's routes and marks, Memory Walk on a mind and a place, Lost in Thought, Open Book,
-Hive Link's and Mind Network's routes, Shared Burden and Waking Fright, a one-to-one Mind Link's voices,
-the inner voice (it reaches a linked friend standing beside you and nobody listening from afar), the actives of
-December 2026 (`TelepathyActivesGameTests`: Own Worst Enemy's three self-blows landing as the drawing arrives,
-Saw It Coming reading only the first enemy blow, Daydream holding, spreading to a neighbour and waking harder), holding
-Shift to speak in thought (`holdingShiftWhileTalking...`: a linked friend and the telepath each, nobody
-overhearing, and a crouching stranger unaffected) and the
-distortion itself (changed, about as loud, silent after a pause), and (`PuppetGameTests`, December 2026)
-Puppet: a mob held longer than a player and each body's trick, the client's steps taken but never through
-a wall, a push on a held body reaching its controller, a creeper swelling only while the key is held, a
-skeleton's arrow, an enderman's blink, the puppeteer's voice coming from the body's mouth to the players
-near it, and a held player told where their body is each tick. The voice routes are tested
-without the voice chat itself (`MindVoiceRoutes` has no voice chat imports); relaying real audio between
-two live clients has not been playtested. `tools/telepathy-kit-preview.init.gradle` photographs every
-pose and TelepathyArt piece into `build/telepathy-kit-preview/screenshots/`. `tools/telepathy-preview.init.gradle`
-photographs the clone, chest, shelter, selection menu, and resistance HUD in a separate preview
-world. Neither test source set is packaged in the released mod.
-
-The complete gameplay regression run passes 312 required tests, including nine Telepathy tests.
-Visual previews were inspected in-game. A live client check also verified walking and landing
-a melee attack through a possessed mob using the normal movement and attack keys. Forget Me
-is tested against a mob that is already aggressive, including target reacquisition attempts.
-Two simultaneous live player clients have not been
-playtested together; possession timing and resistance balance should receive that practical check.
+`TelepathyMindGameTests` covers the rule and every key, `TelepathyReworkGameTests` and `TelepathyActivesGameTests` the tree and every voice route,
+and `PuppetGameTests` the walking of a body. The voice routes are tested without the voice chat itself; relaying real audio between two live
+clients has not been playtested.

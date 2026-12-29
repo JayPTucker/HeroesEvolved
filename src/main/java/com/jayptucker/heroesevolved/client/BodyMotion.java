@@ -273,6 +273,8 @@ public final class BodyMotion {
         bend(main > 0 ? model.leftArm : model.rightArm, torso, hips, moved, 1 - pose.offAim());
         // The chin drops where the player looks, before any of the torso's turn.
         model.head.xRot += pose.nod();
+        // An ear toward the shoulder, as the head sits on the neck: before the torso's turn too.
+        model.head.zRot -= pose.cock() * main;
         bend(model.head, torso, hips, moved, pose.follow());
         outer(model);
     }

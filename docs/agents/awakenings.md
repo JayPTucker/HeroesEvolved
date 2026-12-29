@@ -123,9 +123,8 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **A surge fights whatever is in its owner's hand** (`FightingStyles.handsFree`): a new player wakes holding
   Guynorman's photo, and a fighting power's surge once did nothing with it there. Test: `aSurgeFightsWhateverIsInHand`.
 - **A surge uses its owner's moves with nobody at the controls,** so no move it throws may open a screen. Telepathy's
-  Plant a Suggestion opens a menu; `Surge.kit` plants it with `SuggestionService.plant` instead (Leave, on each
-  attacker), which shares the order with the menu's own choice. The menu once opened mid-fight and stayed over every
-  later scene of the preview. A new kit move that asks the player anything needs the same: test
+  old Plant a Suggestion opened a menu mid-fight, and it stayed over every later scene of the preview (its surge now takes and
+  gives, which ask nothing). A new kit move that asks the player anything needs a way in that doesn't: test
   `aTelepathsSurgeOpensNoMenu`; the preview fails a shot taken with any screen open.
 - **Ally effects that outlast the session ride `PowerCombos.later`.** Geokinesis's shell bursts at
   `EarthGeometry.SHELL_TICKS`, Electrokinesis's chain leaps every `WardRelease.CHAIN_STEP`, Hydrokinesis's geysers fire

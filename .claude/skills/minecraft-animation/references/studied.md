@@ -118,7 +118,7 @@ What made them work:
 - **Hands on a real thing need one shared place** with it (`motion/Grip`), or a bent torso carries one fist off it.
 - **A pose that repeats without keeping its age** snaps back to its first frame each time it's sent: use the held list,
   `Gestures.HELD`. **A held pose that lowers itself** droops partway through a long hold.
-- **Something that runs after a move can replace its gesture** (`effects/ArmPoseActions`): press the real key in a test.
+- **Something that runs after a move can replace its gesture** (a shared table did, once): press the real key in a test.
 
 ## Sources
 

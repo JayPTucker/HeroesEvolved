@@ -350,8 +350,6 @@ public final class AbilityUseService {
 
         AbilityEffects.onAction(
                 player, powerId, abilityAction.definition().id().getPath());
-        com.jayptucker.heroesevolved.effects.ArmPoseActions.onAction(
-                player, abilityAction.definition().id().getPath());
 
         int energySpent;
         if (requiresOverexertion) {

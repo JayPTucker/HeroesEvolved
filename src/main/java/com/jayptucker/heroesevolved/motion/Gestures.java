@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
+import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -65,7 +66,8 @@ public final class Gestures {
             ArmPose.RAD_PALMS, ArmPose.RAD_BEAM, ArmPose.FORCE_HOLD, ArmPose.FORCE_RUN, ArmPose.FORCE_PARASOL,
             ArmPose.FORCE_CURL, ArmPose.FORCE_WEAVE, ArmPose.FORCE_RIDE,
             ArmPose.REGEN_KNITTING, ArmPose.REGEN_LIMP, ArmPose.REGEN_CATCH, ArmPose.REGEN_CHARGE, ArmPose.REGEN_STAND, ArmPose.REGEN_SLAP,
-            ArmPose.SHIFT_CAT, ArmPose.SHIFT_GALLOP, ArmPose.SHIFT_TUCK, ArmPose.SHIFT_ROLL, ArmPose.SHIFT_BALL, ArmPose.SHIFT_BRISTLE, ArmPose.SHIFT_DIVE, ArmPose.SHIFT_RAM);
+            ArmPose.SHIFT_CAT, ArmPose.SHIFT_GALLOP, ArmPose.SHIFT_TUCK, ArmPose.SHIFT_ROLL, ArmPose.SHIFT_BALL, ArmPose.SHIFT_BRISTLE, ArmPose.SHIFT_DIVE, ArmPose.SHIFT_RAM,
+            ArmPose.MIND_DEEP, ArmPose.MIND_OFFER, ArmPose.MIND_ARMS_LENGTH, ArmPose.TELE_PUPPET);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -132,9 +134,13 @@ public final class Gestures {
                     VIBE_SLAM, VIBE_SHOULDER, VIBE_WIDE, VIBE_POINT, VIBE_LEAP, VIBE_FIST, VIBE_PLANT, VIBE_SCOOP, VIBE_STRIDE, VIBE_KNOCK,
                     VIBE_REACH, VIBE_DIVE, VIBE_LISTEN, VIBE_WIND, VIBE_BRUSH, VIBE_HANG, VIBE_UPTURN, VIBE_SCATTER, VIBE_FEEDBACK, VIBE_DEAF, VIBE_LAND,
                     VIBE_MARK -> com.jayptucker.heroesevolved.vibe.VibeMotion.body(pose, age);
-            case TELE_READ, TELE_LISTEN, TELE_MEMORY, TELE_SUGGEST, TELE_PERSUADE, TELE_COMMAND, TELE_NIGHTMARE, TELE_LINK,
-                    TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
-                    TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
+            case TELE_READ, TELE_LISTEN, TELE_MEMORY, TELE_PERSUADE, TELE_COMMAND, TELE_HIVE, TELE_PUPPET, TELE_WEAVE, TELE_AWAKEN,
+                    MIND_LOOK, MIND_DEEP, MIND_LOOK_DOWN, MIND_BRUSH, MIND_EYE, MIND_KNEW, MIND_LEAN_LEFT, MIND_LEAN_RIGHT, MIND_LEAN_BACK, MIND_WHAT,
+                    MIND_PLUCK, MIND_PLUCK_TWO, MIND_SCOOP, MIND_LIFT, MIND_SOOTHE, MIND_CATCH,
+                    MIND_GIVE, MIND_PRESS_IN, MIND_SPRINKLE, MIND_TOSS, MIND_BECKON, MIND_PASS_ON, MIND_OFFER, MIND_SELF, MIND_NOISE,
+                    MIND_LINK, MIND_GATHER, MIND_BIRD, MIND_THIS_WAY, MIND_HUSH, MIND_DUCK,
+                    MIND_STEP_IN, MIND_ARMS_LENGTH, MIND_STRING_BLOW, MIND_WINGS, MIND_ON_YOU_GO, MIND_LET_GO, MIND_ONE_SECOND, MIND_EVERYONE,
+                    MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD -> TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
                     TIME_CRUSH, TIME_BLINK, TIME_TAKE, TIME_PALM, TIME_LOW, TIME_SLIPPED, TIME_COUNTER, TIME_GIVE,
                     TIME_THIRTEENTH, TIME_ROUND_CUT, TIME_FAINT, TIME_GRIP, TIME_HANG, TIME_BACKFALL, TIME_BACKPEDAL,
@@ -250,6 +256,8 @@ public final class Gestures {
     public static BodyPose body(LivingEntity body, ArmPose pose, float age) {
         if (pose == null || carrying(body)) return BodyPose.NONE;
         BodyPose own = body(pose, age);
+        // One that goes to the world's left or right, for somebody whose main hand's the other one.
+        if (TeleMotion.sided(pose) && body.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) own = own.mirrored();
         return body.isCrouching() ? own.crouched() : own;
     }
 

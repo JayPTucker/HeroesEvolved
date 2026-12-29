@@ -59,10 +59,6 @@ public final class AbilityEffects {
                 }
             }
             // Telekinesis emits its own cues at gather, hold, launch and physical impact.
-            // A faint psychic ripple around the telepath; the tether to the
-            // target mind is sent by TelepathyService itself.
-            case "telepathy" -> at(player, Kind.MIND_PULSE,
-                    action.equals("telepathy_nightmare") ? 3.0D : 1.4D);
             // Electrokinesis's cues are synchronized to the actual wave, bolt or strike.
             default -> { }
         }

@@ -64,6 +64,7 @@ public final class SkillCatalog {
             if (power.equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.action(this);
             if (power.equals("cryokinesis")) return com.jayptucker.heroesevolved.cryo.CryoSkills.action(this);
             if (power.equals("phasing")) return com.jayptucker.heroesevolved.phasing.GeoSkills.action(this);
+            if (power.equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.action(this);
             if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
@@ -76,8 +77,7 @@ public final class SkillCatalog {
                     .activate(c -> mechanic.isEmpty() ? SkillActionService.activate(c, branch)
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
                     .deactivateOnPress(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
-                    .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic))
-                    .followUp(c -> power.equals("telepathy") && com.jayptucker.heroesevolved.telepathy.TelepathySkills.followUp(c, branch, mechanic)).build();
+                    .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic)).build();
         }
     }
     private static final Map<String, List<String>> BRANCHES = new HashMap<>();

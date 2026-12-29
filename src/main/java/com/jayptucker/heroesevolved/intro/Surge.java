@@ -45,7 +45,8 @@ public final class Surge {
             "mirage");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
-            "telepathy", List.of(AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY),
+            // What one of them was about to do, taken out, and given to the next.
+            "telepathy", List.of(AbilitySlot.SECONDARY, AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.QUINARY),
             "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY));
 
     private static final int STYLE_TICKS = 80, KIT_STEP = 14, SWITCH_EVERY = 3;
@@ -139,20 +140,13 @@ public final class Surge {
         int beat = run.age % KIT_STEP;
         AbilityUseContext context = new AbilityUseContext(owner, run.power, 5, false);
         if (beat != 0) return true;
-        if (run.path.equals("telepathy") && moves.get(run.step) == AbilitySlot.SECONDARY) {
-            // A suggestion, planted without its menu (the owner only watches): the attacker turns and walks away.
-            if (target instanceof net.minecraft.world.entity.Mob mob)
-                com.jayptucker.heroesevolved.telepathy.SuggestionService.plant(owner, mob,
-                        com.jayptucker.heroesevolved.telepathy.SuggestionService.LEAVE);
-            com.jayptucker.heroesevolved.network.ArmPosePayload.show(owner, com.jayptucker.heroesevolved.ability.ArmPose.TELE_SUGGEST, 20);
-            advance(run);
-            return true;
-        }
         AbilityAction action = AbilityRegistry.ABILITIES.get(run.power).action(moves.get(run.step)).orElse(null);
         if (action != null) {
             PlayerEnergyService.restore(owner, 999);
             try {
-                if (action.canUse(context)) action.activate(context);
+                // A key means something else in mid-air, or at a run; nobody's pressing one here.
+                if (run.path.equals("telepathy")) com.jayptucker.heroesevolved.telepathy.TelepathyMoves.unbidden(owner, run.step % 2 == 1);
+                else if (action.canUse(context)) action.activate(context);
             } catch (RuntimeException failure) {
                 com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Awakening surge move failed for {}", run.path, failure);
             }

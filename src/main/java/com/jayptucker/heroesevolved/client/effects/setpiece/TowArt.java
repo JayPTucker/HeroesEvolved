@@ -110,7 +110,7 @@ public final class TowArt {
             return null;
         });
     }
-    private static double floor(Canvas c, Vec3 p) { Under u = under(c, p); return u == null ? p.y : u.y; }
+    static double floor(Canvas c, Vec3 p) { Under u = under(c, p); return u == null ? p.y : u.y; }
     private static boolean grassy(Under u) { return u.state.is(net.minecraft.tags.BlockTags.DIRT) && (u.grown || u.state.is(Blocks.GRASS_BLOCK)); }
     private static boolean loose(Under u) { return u.state.is(net.minecraft.tags.BlockTags.SAND) || u.state.is(net.minecraft.tags.BlockTags.SNOW) || u.state.is(net.minecraft.tags.BlockTags.DIRT) || u.state.is(Blocks.GRAVEL) || u.state.is(net.minecraft.tags.BlockTags.TERRACOTTA); }
     private static float[] colour(Canvas c, Under u) {

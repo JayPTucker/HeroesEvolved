@@ -449,6 +449,9 @@ public final class AdminEvents {
         out.add(entry("wakes", "Wakes (Superspeed)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everybody being pulled along put down, whole server",
                 com.jayptucker.heroesevolved.speed.SpeedAdmin.status(), com.jayptucker.heroesevolved.speed.SpeedAdmin.active(), player, com.jayptucker.heroesevolved.speed.SpeedAdmin.STARTS));
+        out.add(entry("thoughts", "Thoughts (Telepathy)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every mind given back to whoever's it is, whole server",
+                com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.status(), com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.active(), player, com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.STARTS));
         out.add(entry("growths", "Growths (Regeneration)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: everything grown on everybody is shed, whole server",
                 com.jayptucker.heroesevolved.regeneration.RegenAdmin.status(server), com.jayptucker.heroesevolved.regeneration.RegenAdmin.active(server), player,
@@ -787,6 +790,7 @@ public final class AdminEvents {
             case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.start(target, variant);
             case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.start(target, variant);
             case "wakes" -> com.jayptucker.heroesevolved.speed.SpeedAdmin.start(target, variant);
+            case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.start(target, variant);
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.start(target, variant);
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
@@ -1074,6 +1078,7 @@ public final class AdminEvents {
             case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.reset(server);
             case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.reset();
             case "wakes" -> com.jayptucker.heroesevolved.speed.SpeedAdmin.reset();
+            case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.reset();
             case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.reset();
             case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
             case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();

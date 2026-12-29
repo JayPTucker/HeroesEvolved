@@ -18,7 +18,6 @@ public final class SkillActionService {
         if (c.abilityId().getPath().equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.MatterAssemblyService.canUse(c, "matter_assembly_" + branch + "_1");
         if (c.abilityId().getPath().equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.canUse(c.player(), "telekinesis_" + branch + "_1");
         if (c.abilityId().getPath().equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.canUse(c.player(), "flight_" + branch + "_1");
-        if (c.abilityId().getPath().equals("telepathy")) return com.jayptucker.heroesevolved.telepathy.TelepathySkills.canUse(c, branch);
         if (branch == 0 && !c.abilityId().getPath().equals("flight"))
             return aimed(c.player()) != null;
         return true;
@@ -31,7 +30,6 @@ public final class SkillActionService {
             case "telekinesis" -> {
                 return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_" + branch + "_1", c.modifierHeld());
             }
-            case "telepathy" -> { return com.jayptucker.heroesevolved.telepathy.TelepathySkills.skill(c, branch); }
             case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
             default -> { return false; }
         }

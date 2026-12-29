@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telepathy plan</title>
+<meta name="claude:search" content="The design plan for a rework of Telepathy, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ffdc9c;--mark:#d6c9ff;--edge:#4a3f7a;--deep:#100d1f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Three foes come at somebody, each with a picture over its head of what it&#x27;s thinking. The thought is taken out of one and given to another, and they turn on each other. Then they&#x27;re all frightened of a sheep."></canvas>
+<div>
+<h1>Telepathy</h1>
+<p>Take what one of them’s thinking, and give it to another.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="telepathy-rework.html">Watch the effect sketches</a> · <a href="telepathy-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-take-what-one-of-them-s-thinking-and-give-it-to-another">The idea</a><a href="#lilac-night-lamplight">Lilac, night, lamplight</a><a href="#how-it-plays-the-wrong-way-round">How it plays</a><a href="#everyone-at-once-the-overcharge">Everyone at Once</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-two-fingers">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-take-what-one-of-them-s-thinking-and-give-it-to-another">
+<h2>The idea: take what one of them's thinking, and give it to another <a class="watch" href="telepathy-rework.html#home">Watch it</a></h2>
+<p>Today this is three powers sharing five keys. There's a voice in your friends' heads, and it's the best thing of its kind in the mod. There's a puppet master. And there's somebody who makes false pictures, who feels as if they've walked in from another power.</p>
+<p>Now there's one rule. <b>Every mind has one thought in it. You can take it out, and put it in somebody else.</b> And once you've had it, it's about whoever you took it from.</p>
+<p>So a zombie's thinking "get them", and it means you. You take that. You give it to the zombie next door. Now it's thinking "get them", and it means the first one.</p>
+<ul><li><b>What it is for:</b> making a crowd into its own problem. You hardly touch anybody.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Lilac</b> is a thought in somebody's head. <b>Night,</b> a violet that's nearly black, is a mind with nothing in it. <b>Lamplight</b> is the one you're carrying.</li><li><b>Its shapes</b> are small moving pictures, like something seen through a keyhole: teeth, a pair of running legs, an apple. They bob a little, the way a thing does when it's on somebody's mind.</li><li><b>Element:</b> mind.</li><li><b>Never</b> a beam, never a brain, never purple smoke. And never a picture of something that isn't there. If you can see it, somebody's thinking it.</li></ul>
+</section>
+<section class="part" id="lilac-night-lamplight">
+<h2>Lilac, night, lamplight <a class="watch" href="telepathy-rework.html#kinds">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>A mind holds one thought at a time.</b> You can see it over its head, once you've looked.</p>
+<ol><li><b>Take it, and the mind goes blank.</b> For 3 seconds it stands there, trying to remember what it came in for. If somebody hits it, it wakes up, and that blow lands 4 harder.</li><li><b>You're carrying it.</b> It goes round your head, lit up, and you can keep it as long as you like. If you're hit for 3 or more, you drop one.</li><li><b>It's about whoever had it last.</b> Not you. That's the trick of it.</li><li><b>Give it to somebody,</b> and they think it for 10 seconds, as if they'd thought of it themselves.</li></ol>
+<table class="stack"><thead><tr><th>Thought</th><th>Who's thinking it</th><th>Give it to somebody, and</th></tr></thead><tbody>
+<tr><td><b>Get them</b></td><td>Anything that's after anybody</td><td>They go for the one you took it from</td></tr>
+<tr><td><b>Run</b></td><td>Sheep, chickens, villagers, and anybody who's just been hurt</td><td>They run from the one you took it from. Even if that's a chicken</td></tr>
+<tr><td><b>Hungry</b></td><td>Cows, pigs, wolves, most people around noon</td><td>They go and look for something to eat, and they don't look up</td></tr>
+<tr><td><b>Wait here</b></td><td>Guards, sitting dogs, anything asleep</td><td>They stay exactly where they are</td></tr>
+<tr><td><b>Wait for me</b></td><td>Calves, tamed things, lost villagers</td><td>They walk after the one you took it from</td></tr>
+<tr><td><b>Any second now</b></td><td>A creeper with its fuse lit</td><td>They shut their eyes, put their hands over their ears, and nothing happens. The creeper's forgotten all about it</td></tr>
+</tbody></table>
+<ul><li><b>A boss can't be emptied.</b> Take its thought, and you get a copy. So you know what it'll do next, and you can show your friends.</li><li><b>What they do to each other is your doing.</b> You get the kill, and your friends are never on the list.</li></ul>
+</section>
+<section class="part" id="how-it-plays-the-wrong-way-round">
+<h2>How it plays: the wrong way round</h2>
+<ol><li><b>Look at everybody.</b> It costs next to nothing, and there's usually a sheep.</li><li><b>Take it from the big one.</b> That's 3 seconds of peace.</li><li><b>Give it to the one behind.</b> Now they've each got somebody, and it isn't you.</li><li><b>Go and stand somewhere sensible.</b> Give something funny to the last one.</li></ol>
+<p>What beats you: things with no mind to speak of, like golems and slimes. One foe, all alone, with nobody to be cross with. And being hit, because you'll drop it.</p>
+</section>
+<section class="part" id="everyone-at-once-the-overcharge">
+<h2>Everyone at Once (the overcharge) <a class="watch" href="telepathy-rework.html#over">Watch it</a></h2>
+<p>Press Read Mind and Take together.</p>
+<ul><li><b>For 8 seconds you can hear every mind within 32 blocks,</b> and any thought you give to one of them goes to all of them.</li><li><b>The price:</b> then none of them will be quiet. For 2 seconds, and one more for each you stayed past 8, the air's full of other people's thoughts, and you can't tell which are yours. You can walk. You can't do anything else.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="telepathy-rework.html#body">Watch it</a></h2>
+<p>What's going round your head is the thing everybody on your side can see. Foes can't.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Telepathy looks</th></tr></thead><tbody>
+<tr><td>1</td><td>One thought. It goes round slowly, a bit too close to your ear</td></tr>
+<tr><td>10</td><td>Two, on opposite sides. They keep out of each other's way</td></tr>
+<tr><td>20</td><td>Three. Now and then you tilt your head to let one by</td></tr>
+</tbody></table>
+<p><b>When you're carrying nothing</b> there's still a mark: small creatures look up as you pass, all together, and then look away.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<section class="move"><h3>Read Mind <small>Level 1</small> <a class="watch" href="telepathy-rework.html#read">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One look. Its thought hangs over its head for 30 seconds, and a thread shows who it's about</dd></div><div><dt>Hold</dt><dd>Go deeper, as now: what it remembers, who hurt it, which power's in there</dd></div><div><dt>In the air</dt><dd>Every mind below you, out to 16 blocks</dd></div><div><dt>Sprinting</dt><dd>Brush past, and you've read whoever you went by</dd></div><div><dt>Sneaking</dt><dd>Mind's Eye, as now: a player you've read all the way, and what's in their pockets</dd></div><div><dt>Right after a dodge</dt><dd>You knew. For 5 seconds, every blow it's about to throw shows before it comes</dd></div></dl></section>
+<section class="move"><h3>Take <small>Level 1</small> <a class="watch" href="telepathy-rework.html#take">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It comes to you, from up to 16 blocks. They go blank for 3 seconds</dd></div><div><dt>Hold</dt><dd>Take that, and the one under it. They're blank for 6, and you've got both, if you've room</dd></div><div><dt>In the air</dt><dd>Everybody in a small ring below you goes blank. You keep the nearest one's</dd></div><div><dt>Sprinting</dt><dd>With one finger, as you go by. It walks on for a second before it notices</dd></div><div><dt>Sneaking</dt><dd>From a friend: whatever's slowing them, blinding them or frightening them. It's yours to give now</dd></div><div><dt>Right after a dodge</dt><dd>You take the blow. They've got a fist in the air, and no idea why</dd></div></dl></section>
+<section class="move"><h3>Give <small>Level 3</small> <a class="watch" href="telepathy-rework.html#give">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Into whoever you look at, up to 20 blocks off. They think it for 10 seconds</dd></div><div><dt>Hold</dt><dd>Press it in with both hands. 20 seconds, and nobody can take it out</dd></div><div><dt>In the air</dt><dd>Drop it. The nearest three all catch it</dd></div><div><dt>Sprinting</dt><dd>Throw it ahead. It lies on the ground, lit, and the first one to step on it has thought of something</dd></div><div><dt>Sneaking</dt><dd>One of your own, as now: look there, come here, go away, forget me, look after me</dd></div><div><dt>Right after a dodge</dt><dd>Into the one who swung, and it's about whoever's standing next to them</dd></div></dl></section>
+<section class="move"><h3>Mind Link <small>Level 6</small> <a class="watch" href="telepathy-rework.html#link">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A friend, and you hear each other from anywhere, as now</dd></div><div><dt>Hold</dt><dd>Everyone who's willing, within 32 blocks, as now</dd></div><div><dt>In the air</dt><dd>A bird's. For 5 seconds you see what it sees</dd></div><div><dt>Sprinting</dt><dd>Your friends see where you're off to, as a line on the ground</dd></div><div><dt>Sneaking</dt><dd>Your inner voice, on or off, as now</dd></div><div><dt>Right after a dodge</dt><dd>Your friends saw that coming too. It can't hit them either</dd></div></dl></section>
+<section class="move"><h3>Puppet <small>Level 10</small> <a class="watch" href="telepathy-rework.html#puppet">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Step into a blank mind, and walk it, as now</dd></div><div><dt>Hold</dt><dd>At arm's length. You stay awake, and it does whatever your hands do</dd></div><div><dt>In the air</dt><dd>Into something with wings</dd></div><div><dt>Sprinting</dt><dd>Your own body goes on running, the way it was going</dd></div><div><dt>Sneaking</dt><dd>Let go, and leave a thought behind</dd></div><div><dt>Right after a dodge</dt><dd>Into whoever swung, for one second. That's long enough to hit the one beside them</dd></div></dl></section>
+<ul><li><b>There's no aiming to learn.</b> If you're looking at them, they've got it.</li><li><b>Two thoughts never argue.</b> The new one wins, and the old one's gone.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-two-fingers">
+<h2>Movement and fighting: Two Fingers <a class="watch" href="telepathy-rework.html#style">Watch it</a></h2>
+<p>It's never had one of its own. It has now, and there isn't a punch in it. <b>Every blow's a small one, in exactly the right place,</b> and each one tells you something.</p>
+<ul><li><b>Three strikes:</b> the <b>tap,</b> two fingers on the forehead, and you've read it. The <b>palm,</b> flat on the chest, and it's lost its place. The <b>wrist:</b> you turn its own hand round, and it hits itself.</li><li><b>Low,</b> it's a <b>word in its ear,</b> and it looks behind it. There's nobody there.</li><li><b>The dodge is Already Moved.</b> You lean a few inches, before it's swung, and look at where its fist is going to be.</li><li><b>The counter is What Was I Doing.</b> It stops, halfway through. You're holding what it was thinking.</li><li><b>At rest</b> you tilt your head at people. You answer something nobody said. You wince at a cow.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The tilt</b></td><td>The head goes over to one side, and the eyes go somewhere else. Nothing below the neck moves at all</td></tr>
+<tr><td><b>The pluck</b></td><td>Finger and thumb, a small quick pull, like taking a hair off somebody's coat</td></tr>
+<tr><td><b>The give</b></td><td>The hand opens, palm up, and the wrist flicks. You're already looking at somebody else</td></tr>
+<tr><td><b>The strings</b></td><td>Both hands out in front, low, fingers down. The shoulders do what the puppet's do</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="telepathy-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Telepathy.</p>
+<ul><li><b>Ask Nicely (Level 1).</b> Anything that can be ridden will let you, saddle or not. It goes where you're thinking.</li><li><b>Somebody Knows the Way (Level 6).</b> Read a villager or an animal, and you know the way to its bed, its hive, its herd or its village. A line of lamplight lies on the ground until you get there.</li><li><b>As the Crow Flies (Level 10).</b> Puppet a bird, and what it's seen stays on your map.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="telepathy-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Read Mind</td><td><b>Skim:</b> one look reads everyone standing with it, out to 8 blocks</td><td><b>Between the Lines:</b> anything you've read shows its next blow half a second early, for as long as you've got it read</td></tr>
+<tr><td>10</td><td>Take</td><td><b>Clean Sweep:</b> they're blank for 5 seconds, not 3, and the first blow doesn't wake them</td><td><b>Carbon Copy:</b> they keep theirs, and don't know. You can carry one more</td></tr>
+<tr><td>10</td><td>Give</td><td><b>Catching:</b> whoever they bump into starts thinking it too. Up to four</td><td><b>Fixed Idea:</b> they can't think of anything else for 20 seconds, and they hit half as hard again</td></tr>
+<tr><td>14</td><td>Mind Link</td><td><b>Chain of Thought:</b> any friend in the link can give away what you're carrying</td><td><b>Look Out:</b> once every 10 seconds, a blow that would land on a linked friend misses. You told them</td></tr>
+<tr><td>14</td><td>Puppet</td><td><b>Two Hats:</b> a second blank mind comes along. It does everything the first one does, a step behind</td><td><b>Old Habits:</b> let go, and it carries on without you for 15 seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="telepathy-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Telepathy has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Puppet Master (telling them what to do)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Whispered Orders</b></td><td>Passive</td><td>Now, on the rule: a thought you give to a mind you've read lasts twice as long</td></tr>
+<tr><td>3</td><td><b>Drop It</b></td><td>Active</td><td>Now, on the rule: one word, up to 20 blocks. Its hands open for 4 seconds, and a blank mind lets go of its weapon</td></tr>
+<tr><td>6</td><td><b>Persuasion</b></td><td>Active</td><td>Now, on the rule: 2 seconds of talking, up to 16 blocks, and it's on your side for 30. A blank mind agrees at once</td></tr>
+<tr><td>10</td><td><b>Clean Sweep / Carbon Copy</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Catching / Fixed Idea</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Puppeteer</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Two Hats / Old Habits</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Own Worst Enemy</b></td><td>Active</td><td>Now: it hits itself, up to three times. On the third it's blank as well</td></tr>
+<tr><td>18</td><td><b>Eden's Voice</b></td><td>Capstone</td><td>Now, on the rule: give one of them a thought, and up to four more who heard it think it too</td></tr>
+</tbody></table>
+<h3>Mind Reader (knowing)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Open Book</b></td><td>Passive</td><td>Now, on the rule: your blows land 20% harder on a mind you've read, and 40% on one you're carrying a thought from</td></tr>
+<tr><td>3</td><td><b>Far Hearing</b></td><td>Active</td><td>Now: for 30 seconds you hear every voice within 160 blocks, and where it's coming from</td></tr>
+<tr><td>6</td><td><b>Memory Walk</b></td><td>Active</td><td>Now: the last 30 seconds of a mind, as footsteps only you can see, and who hurt it</td></tr>
+<tr><td>10</td><td><b>Skim / Between the Lines</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Eavesdropper</b></td><td>Passive</td><td>Now, on the rule: Far Hearing reaches 320 blocks, and a voice you turn to face has been read</td></tr>
+<tr><td>14</td><td><b>Saw It Coming</b></td><td>Active</td><td>Now, on the rule: for 2 seconds you're listening. The first blow at you goes wide, and you're holding the thought behind it</td></tr>
+<tr><td>14</td><td><b>Tip of the Tongue</b></td><td>Passive</td><td>Take a thought, and something else comes with it: the nearest chest they know of, or where their friends are</td></tr>
+<tr><td>18</td><td><b>Lost in Thought</b></td><td>Capstone</td><td>Now, on the rule: a mind you've walked is blank for 6 seconds, and it goes back the way it came, looking for it</td></tr>
+</tbody></table>
+<h3>Hive Mind (your friends)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Shared Burden</b></td><td>Passive</td><td>Now, on the rule: a friend within 8 blocks can carry one for you. It goes round their head instead</td></tr>
+<tr><td>3</td><td><b>Daydream</b></td><td>Active</td><td>Now: it's miles away for 4 seconds, and so is anybody who comes within 3 blocks of it. Four of them, at most</td></tr>
+<tr><td>6</td><td><b>Hive Link</b></td><td>Active</td><td>Now, all of it: six friends, for ten minutes, through deaths and other dimensions, voices and all</td></tr>
+<tr><td>10</td><td><b>Common Knowledge</b></td><td>Passive</td><td>What you've read, your linked friends can see too, over the same heads</td></tr>
+<tr><td>10</td><td><b>Penny for Them</b></td><td>Passive</td><td>Take what's troubling a friend, and they mend a heart a second for 4 seconds</td></tr>
+<tr><td>14</td><td><b>Chain of Thought / Look Out</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Waking Fright</b></td><td>Passive</td><td>Now, on the rule: whoever's hit while they're blank wakes up Shaken. The next hit on them does 6 more</td></tr>
+<tr><td>18</td><td><b>Mind Network</b></td><td>Capstone</td><td>Now, on the rule: anybody you've read can hear you, and you can hear them, anywhere in the world</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="telepathy-rework.html#signature">Watch it</a></h2>
+<p><b>Puppeteer (Level 10, Puppet Master).</b> You have this one now, and it stays: up to four foes within 14 blocks, a string to every hand and knee, and for 6 seconds each one turns on the nearest other foe. Then you cut the strings.</p>
+<p><b>What's new:</b> every string has a thought on the end of it. <b>When you cut them, they all go blank,</b> and the thoughts come up the strings to you. You keep as many as you've room for. You didn't have any room? Then give one away first.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="telepathy-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Mindbreak</b></td><td>As now: it goes dark round one foe, and then a spike of light. What's new is what's in the dark. It's every thought you've taken in this fight, all given back to one head at once</td></tr>
+<tr><td>Defense</td><td><b>Not Here</b></td><td>As now: for 10 seconds nobody hunting you within 24 blocks can find you. What's new is why. You've taken yourself out of their heads, and you can walk right between them</td></tr>
+<tr><td>Support</td><td><b>One Mind</b></td><td>As now: eight friends share their wounds and their sight for 15 seconds. What's new is that they share your thoughts as well. Anybody can take, and anybody can give</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="telepathy-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Talking to Yourself</b></td><td>Give a thought away while you're looking at your own feet</td><td>You have it. "Run" makes you quicker, "Wait here" means nothing can push you, and "Hungry" makes any food count twice</td></tr>
+<tr><td><b>Earworm</b></td><td>Take from a jukebox while it's playing</td><td>You've got the tune. Give it to anybody and they dance, and so does whoever hears them</td></tr>
+<tr><td><b>Counting Sheep</b></td><td>Read five sheep, one after another, as they jump a fence</td><td>You can give somebody sleep. Phantoms will leave them alone for three nights</td></tr>
+<tr><td><b>Train of Thought</b></td><td>Have four in a row, each thinking "Wait for me" about the one in front</td><td>Lead the first, and they'll all come: over bridges, onto boats, into pens</td></tr>
+<tr><td><b>It Was Your Idea</b></td><td>Take a villager's thought, and give it straight back</td><td>It thinks it was its own. Everything's cheaper, until the next morning</td></tr>
+<tr><td><b>Blank Look</b></td><td>Stand still near a warden with nothing going round your head</td><td>It can't hear you think. It'll go straight past, as long as you don't start</td></tr>
+<tr><td><b>Do I Know You</b></td><td>Hold an enderman's thought, and look it in the eye</td><td>You can stare at them as long as you like. They look away first</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="telepathy-rework.html#friends">Watch it</a></h2>
+<p><b>Synapse</b> with Electrokinesis and <b>Worst Fear</b> with Shapeshifting stay. Two are new:</p>
+<ul><li><b>With Sonic Resonance: Catchy.</b> You give your thought to the singer. They sing it. Everybody the ring goes over starts thinking it.</li><li><b>With Superspeed: Special Delivery.</b> You hold one up. They take it out of your hand as they go by, and six people have had it before you've put your arm down.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Crowds, and the more mixed the better</td><td>One foe on its own</td></tr>
+<tr><td>Farms, villages, anywhere with something harmless in it</td><td>Golems, slimes, things made of bone and nothing else. They've only the one thought, and they don't part with it</td></tr>
+<tr><td>Somewhere to stand while it's going on</td><td>Being hit. You drop what you're holding</td></tr>
+<tr><td>Night, when everything's thinking the same thing about you</td><td>The necklace that hides a mind. You look straight past it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Telepathy there is now</b></td><td>There, you do things to a mind. Here, you move things between them</td></tr>
+<tr><td><b>Shapeshifting's rework</b></td><td>That fools them about who you are. This never fools anybody. They really do think it</td></tr>
+<tr><td><b>Sonic Resonance's rework</b></td><td>That pushes them about from outside. This doesn't move them an inch. They walk there</td></tr>
+<tr><td><b>Invisibility's rework</b></td><td>That one can't be seen. You can be seen perfectly well. They've just got something else on their mind</td></tr>
+<tr><td><b>Telekinesis</b></td><td>That moves the body. The mind goes with it, complaining</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Mind Link and all of the voices, inside your head and out. Puppet, what each body's good for, and how a held player fights free. Mind's Eye, Far Hearing, Memory Walk, Daydream, Hive Link, the warning when something starts hunting you, and the awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Read Mind shows you the thought. Puppet needs a blank mind, and no more Focus. The skills marked "now" are fitted to the rule. It gets a fighting style</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Suggestion is Give when you sneak. Strings Attached is Old Habits. The slowness and fear that Nightmare gave is "Run", from somebody frightening</td></tr>
+<tr><td><b>Goes</b></td><td>Nightmare, Dream Double and all the false pictures: they were somebody else's power. Mental Strain, and the 100 points of Focus. You've read it, or you haven't</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>A thought's about whoever had it last.</b> It could've stayed about you, and then a crowd that only wants you would've been no use at all. This way there's always something to do, even with six of the same zombie.</li><li><b>A player can't be emptied.</b> Take from one and you get a picture of what they've got in their hand, and for 1 second their crosshair and hotbar aren't there. Give to one, and they see the thought, large, in front of them for 2 seconds. What they do about it is up to them.</li><li><b>It does its hurting second hand.</b> What foes do to each other because of you is at full strength for the first 10 seconds and half after. They can't kill each other faster than you'd have done it.</li><li><b>You can't empty the same mind twice running.</b> For 6 seconds after it's been blank, you can only copy it.</li><li><b>You drop one when you're hit</b> for 3 or more. A telepath who's never touched ought to win. One who's caught ought not to.</li><li><b>The false pictures go.</b> They were the best looking part of it, and they weren't about minds. A mind that's really thinking something is funnier.</li><li><b>Not everybody's cow.</b> You can't give a thought to a pet, or to anything in somebody else's pen, unless they're on your team.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="telepathy-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 40, "still": 92}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

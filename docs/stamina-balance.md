@@ -139,9 +139,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
 | Grounding (`telekinesis_2_0`) | telekinesis | 3 | Vector Step (3) |
-| Whispered Orders (`telepathy_0_0`) | telepathy | 3 | Suggestion (3) |
-| Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
-| Strings Attached (`telepathy_0_2`) | telepathy | 10 | Puppet's release (10) |
 
 ## Damage that changed
 
@@ -175,7 +172,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **telekinesis_flick**: 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Weighted damage at unlock: 0 -> 8; budget 9.25 from 20 stamina. Code: `telekinesis/Flick#land`.
 - **telekinesis_knock_heads**: 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Weighted damage at unlock: 0 -> 8; budget 7.43 from 25 stamina. Code: `telekinesis/KnockHeads#clash`.
 - **telekinesis_hand_over_hand**: moves the caster up to 24 blocks; 2+tier to a foe hauled to. Weighted damage at unlock: 0 -> 6; budget 5.3 from 21 stamina. Code: `telekinesis/HandOverHand#strike`.
-- **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
+- **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s; on the last it goes blank. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
 - **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 10.5; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
 - **radiation_heat_vent**: 1.1 to 1.6 vents, by how much of 30 Core went, to each foe in 9 blocks once, and a dose of 3. Weighted damage at unlock: 2.85 -> 4; budget 3.57 from 13 stamina. Code: `radiation/RadiationSkills#heatVent`.
@@ -268,7 +265,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sonic_resonance_resonance_cascade**: five notes of 3, 10 from the scream; 6 in the cone. Weighted damage at unlock: 0 -> 32.3; budget 35.8 from 88 stamina. Code: `combat/Ultimates; SonicUltimates.FinalMovement`.
 - **superspeed_lightning_flurry**: 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. Weighted damage at unlock: 0 -> 32.3; budget 34.2 from 88 stamina. Code: `combat/Ultimates; SpeedUltimates.AroundTheWorld`.
 - **telekinesis_implosion**: four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. Weighted damage at unlock: 0 -> 29; budget 35.8 from 88 stamina. Code: `combat/Ultimates; KineticUltimates.WreckingHand`.
-- **telepathy_psychic_storm**: three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; TelepathyUltimates.Mindbreak`.
+- **telepathy_psychic_storm**: three of the thoughts they took, 2 each, 16 from the spike, then a stun; 4 to minds near, which turn on one another. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; TelepathyUltimates.Mindbreak`.
 - **time_manipulation_hour_hand**: eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; TimeUltimates.TenPastTen`.
 - **vibe_crosswave**: five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. Weighted damage at unlock: 0 -> 31; budget 35.8 from 88 stamina. Code: `combat/Ultimates; VibeUltimates.DimensionDrop`.
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
@@ -404,6 +401,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_sonic_resonance_flourish**: the shout 1.3+.2*tier, shoved; a crossing instead if they're in a ring. Weighted damage at unlock: 0 -> 1.5; budget 1.39 from 5 stamina. Code: `sonic/SonicStyle`.
 - **style_sonic_resonance_low**: a flat hand on the ground .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `sonic/SonicStyle`.
 - **style_sonic_resonance_counter**: Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x. Weighted damage at unlock: 0 -> 2.47; budget 2.12 from 8 stamina. Code: `sonic/SonicStyle`.
+- **style_telepathy_lead**: two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `telepathy/TelepathyStyle`.
+- **style_telepathy_rear**: two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place. Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `telepathy/TelepathyStyle`.
+- **style_telepathy_flourish**: its own hand, .85+.2*tier and .3 of what it hits for (an average 3). Weighted damage at unlock: 0 -> 1.95; budget 2 from 5 stamina. Code: `telepathy/TelepathyStyle`.
+- **style_telepathy_low**: a word in its ear .85+.2*tier, and it looks behind it. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `telepathy/TelepathyStyle`.
+- **style_telepathy_counter**: What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x. Weighted damage at unlock: 0 -> 1.86; budget 1.67 from 8 stamina. Code: `telepathy/TelepathyStyle`.
 - **style_time_manipulation_lead**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_rear**: two fingers or a palm .75+.1*tier; takes its second. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `time/TimeCombat`.
 - **style_time_manipulation_flourish**: a snap of the fingers 1.25+.2*tier, and every second held ends at once. Weighted damage at unlock: 0 -> 1.45; budget 2 from 5 stamina. Code: `time/TimeCombat`.
@@ -416,11 +418,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `telepathy_read_mind` | 1 | 8 + 2/s | 0.75s | 7 / 0.7s, Level 1 | held read; builds Focus; 2 a second while held (up to 6 s) |
-| 2 | `telepathy_suggestion` | 3 | 21 | 9.5s | 25 / 12s, Level 3 | a 5 s command on one mind |
-| 3 | `telepathy_mind_link` | 6 | 18 | 5.5s | 27 / 0.6s, Level 6 | links willing minds (no damage) |
-| 4 | `telepathy_puppet` | 10 | 16 + 6/s | 12s | 50 / 51.75s, Level 10 | a short windup, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain) |
-| 5 | `telepathy_nightmare` | 15 | 63 | 47s | 72 / 63s, Level 15 | 5 s of fear on everyone linked |
+| 1 | `telepathy_read_mind` | 1 | 6 + 2/s | 0.5s | 7 / 0.7s, Level 1 | Read Mind: one look, and what it's thinking shows for 30 s; held, 2 a second for up to 6 s |
+| 2 | `telepathy_suggestion` | 1 | 12 | 2s | 25 / 12s, Level 3 | Take: its thought comes to them, and it's blank for 3 s or till it's hit; held, two thoughts and 6 s |
+| 5 | `telepathy_nightmare` | 3 | 14 | 2s | 72 / 63s, Level 15 | Give: the next thought goes into somebody else for 10 s; held, 20 s and it can't be taken out |
+| 3 | `telepathy_mind_link` | 6 | 18 | 5.5s | 27 / 0.6s, Level 6 | Mind Link: links willing minds; a bird's eyes, or a line to where they're off to (no damage) |
+| 4 | `telepathy_puppet` | 10 | 16 + 6/s | 12s | 50 / 51.75s, Level 10 | Puppet: into a blank mind, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops); a mob's tricks are its own small blows, and their own body stands defenceless meanwhile; at arm's length it's a tenth more than half that and they stay awake |
 
 ### Superspeed
 
@@ -811,14 +813,13 @@ power's Offense Super deals less than its Signature or any of its skills.
 | telekinesis | Cradle | super:support | free | a full Super meter |
 | telepathy | Drop It | skill | 21 (was 22) | 8s |
 | telepathy | Persuasion | skill | 32 (was 40) | 20s |
-| telepathy | Own Worst Enemy | skill | 24 | 10s |
 | telepathy | Puppeteer | skill | 52 | 35s |
+| telepathy | Own Worst Enemy | skill | 24 | 10s |
 | telepathy | Far Hearing | skill | 19 (was 18) | 15.25s (was 20s) |
 | telepathy | Memory Walk | skill | 20 (was 18) | 10s |
 | telepathy | Saw It Coming | skill | 20 (was 18) | 14s |
-| telepathy | Dream Double | skill | 26 (was 32) | 9s |
+| telepathy | Daydream | skill | 23 (was 24) | 15s |
 | telepathy | Hive Link | skill | 25 (was 26) | 20s (was 30s) |
-| telepathy | Daydream | skill | 24 | 15s |
 | telepathy | Mindbreak | super:offense | free | a full Super meter |
 | telepathy | Not Here | super:defense | free | a full Super meter |
 | telepathy | One Mind | super:support | free | a full Super meter |
@@ -1099,7 +1100,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 333 tree actives, signatures and Ultimates, and 175 fighting-style moves across all 20 powers.
+Checked 332 tree actives, signatures and Ultimates, and 182 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1160,15 +1161,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `telekinesis_flick` | 3 | 20 | 1 | 0.5 | 0 / 0 blocks | 8 / 9.25 | changed | 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body. (`telekinesis/Flick#land`) |
 | `telekinesis_knock_heads` | 4 | 25 | 2 | 1 | 0 / 0 blocks | 8 / 7.43 | changed | 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved. (`telekinesis/KnockHeads#clash`) |
 | `telekinesis_hand_over_hand` | 4 | 21 | 1 | 0 | 0 / 24 blocks | 6 / 5.3 | changed | moves the caster up to 24 blocks; 2+tier to a foe hauled to. Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe. (`telekinesis/HandOverHand#strike`) |
-| `telepathy_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Drop It disarms (`telepathy/TelepathySkills`) |
-| `telepathy_persuasion` | 3 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: persuades or frightens one mind (`telepathy/TelepathySkills`) |
+| `telepathy_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Drop It disarms for 4 s (`telepathy/TelepathySkills`) |
+| `telepathy_persuasion` | 3 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: 2 s of talking, and one mind's on their side for 30 s (`telepathy/TelepathySkills`) |
 | `telepathy_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Far Hearing relays voices (`telepathy/TelepathySkills`) |
 | `telepathy_memory_walk` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: replays a memory (`telepathy/TelepathySkills`) |
-| `telepathy_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dream Double draws attention and frightens on contact (`telepathy/TelepathySkills`) |
 | `telepathy_hive_link` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: links willing voices (`telepathy/TelepathySkills`) |
-| `telepathy_own_worst_enemy` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels. (`telepathy/OwnWorstEnemy#land`) |
-| `telepathy_saw_it_coming` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance (`telepathy/SawItComing`) |
-| `telepathy_daydream` | 4 | 24 | 1 | 2 | 4 / 0 blocks | — | utility / conditional | 0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4. Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone. (`telepathy/Daydream#cast,spread`) |
+| `telepathy_own_worst_enemy` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three self-blows of 2+tier/2 within 3 s; on the last it goes blank. Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels. (`telepathy/OwnWorstEnemy#land`) |
+| `telepathy_saw_it_coming` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower is off balance 1 s, and they're holding the thought behind it (`telepathy/SawItComing`) |
+| `telepathy_daydream` | 2 | 23 | 1 | 2 | 4 / 0 blocks | — | utility / conditional | 0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4. Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone. (`telepathy/Daydream#cast,spread`) |
 | `regeneration_0_1` | 2 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | within 30% | 4+tier to undead in a fan of 6; the same mends each friend in it, and cleans them. It costs them a heart. (`regeneration/RegenSkills#bloodletting`) |
 | `regeneration_take_the_wound` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take the Wound: up to 4 hearts of a friend's, and they grow from it (`regeneration/RegenSkills; regeneration/RegenMoves`) |
 | `regeneration_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Adrenal Rush: every growth shed for a heart each and 2 s of running very fast (`regeneration/RegenSkills; regeneration/RegenMoves`) |
@@ -1371,7 +1371,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sonic_resonance_resonance_cascade` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 32.3 / 35.8 | changed | five notes of 3, 10 from the scream; 6 in the cone. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SonicUltimates.FinalMovement`) |
 | `superspeed_lightning_flurry` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
 | `telekinesis_implosion` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; KineticUltimates.WreckingHand`) |
-| `telepathy_psychic_storm` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
+| `telepathy_psychic_storm` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three of the thoughts they took, 2 each, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
 | `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. With Hiro's sword, on everyone in the circle. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
 | `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
@@ -1439,7 +1439,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_relay_run` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Rescue Run: every friend within 32 brought to your side, healed 6 + tier, cleansed and quickened (`combat/Ultimates (Defense and Support)`) |
 | `telekinesis_debris_halo` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stop Everything: shots stopped ten blocks out and thrown back, foes held at arm's length (`combat/Ultimates (Defense and Support)`) |
 | `telekinesis_gathering_hand` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm (`combat/Ultimates (Defense and Support)`) |
-| `telepathy_blind_spot` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Not Here: hunters within 24 lose you and follow three copies (`combat/Ultimates (Defense and Support)`) |
+| `telepathy_blind_spot` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Not Here: nobody hunting them within 24 can find them for 10 s (`combat/Ultimates (Defense and Support)`) |
 | `telepathy_hive_mind` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending (`combat/Ultimates (Defense and Support)`) |
 | `time_manipulation_time_loop` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeline: a killing blow sends you back to the marked moment, stops your attackers and fills your dial (`combat/Ultimates (Defense and Support)`) |
 | `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back, cooldowns halved, a second each; foes slowed (`combat/Ultimates (Defense and Support)`) |
@@ -1615,6 +1615,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_sonic_resonance_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sonic/SonicStyle`) |
 | `style_sonic_resonance_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sonic/SonicStyle`) |
 | `style_sonic_resonance_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.47 / 2.12 | changed | Answer Back: their own noise sent back, .8+.1*tier, then a clap at 1.8x. Earned by a blow slipped; its price is the dodge's. (`sonic/SonicStyle`) |
+| `style_telepathy_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place (`telepathy/TelepathyStyle`) |
+| `style_telepathy_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | two fingers on the forehead .8+.13*tier, and it's read; or a flat palm for the same, and it loses its place (`telepathy/TelepathyStyle`) |
+| `style_telepathy_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.95 / 2 | changed | its own hand, .85+.2*tier and .3 of what it hits for (an average 3) (`telepathy/TelepathyStyle`) |
+| `style_telepathy_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | a word in its ear .85+.2*tier, and it looks behind it (`telepathy/TelepathyStyle`) |
+| `style_telepathy_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telepathy/TelepathyStyle`) |
+| `style_telepathy_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`telepathy/TelepathyStyle`) |
+| `style_telepathy_counter` | 2 | 8 | 1 | 0.3 | 0 / 5 blocks | 1.86 / 1.67 | changed | What Was I Doing: it stops for a second, they have the thought behind the blow, and the next one lands at 2x. Earned by a blow slipped; its price is the dodge's. (`telepathy/TelepathyStyle`) |
 | `style_time_manipulation_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | two fingers or a palm .75+.1*tier; takes its second (`time/TimeCombat`) |
 | `style_time_manipulation_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.45 / 2 | changed | a snap of the fingers 1.25+.2*tier, and every second held ends at once (`time/TimeCombat`) |

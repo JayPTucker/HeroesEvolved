@@ -1,18 +1,67 @@
 # Telepathy: notes for agents
 
-The tree and the Simple Voice Chat integration (`telepathy/`, `TelepathyArt`, `MindVoice`). Read the voice-chat part before touching any audio that other players hear. What the player sees: [telepathy.md](../../telepathy.md).
+Thoughts and whose head they're in (`telepathy/`, `ThoughtArt`, `ClientMinds`), Puppet, and the Simple Voice Chat integration (`MindVoice`). Read the voice part before touching any audio that other players hear. What the player sees: [telepathy.md](../../telepathy.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`telepathy/TeleMotion`,
-`TelepathyArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+## The rework of December 29, 2026 (read this first)
 
-## Reusable patterns from the Telepathy rework
+The power was made again on 2.0's kit: one rule (**every mind has one thought in it; take it out, and put it in somebody else, and it's
+about whoever had it last**), five keys pressed six ways, a fighting style (it never had one), hidden techniques and a compass tree. The design
+and its reasons are [telepathy-rework.md](../../telepathy-rework.md). Action and node ids were kept, so **Take is `telepathy_suggestion` and Give
+is `telepathy_nightmare`** in every table and config. It is still an **old world power** ([1.0-powers.md](../1.0-powers.md)): `newpower/Remade`
+lists it, and it climbs to Level 20 with three branches (Puppet Master, Mind Reader, Hive Mind). The voices, walking a body, Mind's Eye and
+Far Hearing stayed. Focus and its threads, Mental Strain, and all the false pictures are gone.
 
-Telepathy's tree (`telepathy/TelepathySkills`, art in `client/effects/setpiece/TelepathyArt`) was reworked in November
-2026: eighteen interaction nodes, three of which carry real Simple Voice Chat voices, and 14 poses. What the player sees
-is in [docs/telepathy.md](../../../docs/telepathy.md).
+| What | Where |
+| --- | --- |
+| **The rule:** what's in a head, that it's empty, what it was given and by whom | `telepathy/Minds` (`of`, `take`, `give`, `refusal`), `Thought`, `ThoughtKind` |
+| Who has read whom, and who's told what's in which head | `telepathy/Reads` |
+| What they're carrying, and Everyone at Once | `telepathy/Thoughts` (a `Reserve`) |
+| The five moves by press | `TelepathyMoves.press` to `Looks` (Read Mind), `Takes`, `Gives`, `Links` (Mind Link), `Puppets` |
+| Being in a body, and the struggle to get out of it | `PossessionService`, `PuppetBodies`, `MentalContest`, `client/PuppetClient` (below) |
+| The tree and its actives | `TelepathySkills`, `Daydream`, `OwnWorstEnemy`, `SawItComing`, `Puppeteer` |
+| Hidden techniques, getting about, two friends | `TelepathyHidden`, `TelepathyTravel`, `TelepathyPartners` (Catchy with Sonic Resonance, Special Delivery with Superspeed) |
+| The style, the Ultimates | `TelepathyStyle`, `TelepathyUltimates` |
+| What a client knows | `MindsPayload` (which head has what) and `MindPicturePayload` (what's been done to yours) to `client/ClientMinds` |
+| Drawing | `setpiece/ThoughtArt` (the pictures, taking, giving, blank), `setpiece/TelepathyArt` (voices, strings, the older skills, the awakening) |
+| The body | `TeleMotion` (waist, hips, and the head going over), `client/TelepathyPoses` (arms) |
+| Tree page, admin | `gui/TelepathyCompass`, `TelepathyAdmin` (row "Minds") |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=telepathy`, scenes in `uitest/TelepathyScenes` |
+| Tests | `TelepathyMindGameTests` (the rule and every press), `TelepathyReworkGameTests` and `TelepathyActivesGameTests` (the tree, the voices), `PuppetGameTests`, `PossessionLockGameTests` |
+
+- **A mind's own thought is never stored.** `Minds.of` works it out from what the creature is doing when somebody looks (its target, its
+  panic, its fuse, whether it's sitting), so a mob from another mod has one too. Only what a telepath did to it is kept: empty until, or
+  thinking this until.
+- **Don't switch a creature off; get in the way.** One goal at the top of its list takes its legs and eyes while it's blank or thinking
+  something, and goes when that does. One with a brain has its attack memory taken away every tick (`hasMemoryValue` first). `NoAi`
+  would've stopped its fall and its fire too.
+- **"Get them" only sets a target.** How it fights is its own business. A cow can't, so the goal walks it over and has it bump them.
+- **Whose doing is it?** `Minds.by(mob)` is who put the thought there, and damage it does to its own side is theirs: the kill, the
+  loot, and nothing at all to anybody on `Allies.allied`. Full strength for 10 seconds and half after, or a crowd kills itself.
+- **Mindless is a tag** (`heroesevolved:mindless`), and a boss is `Minds.strong`. Neither can be emptied. Ask those two, never a class.
+- **Its own idea wins the moment ours goes.** A mob given "wait here" had a new target within a tick of being told; `LivingChangeTargetEvent`
+  is refused while the thought's in (`Minds`), and is let through again when it's out.
+- **Pictures over heads are sent, not worked out.** `Reads` tells each player what's in the heads they may see, when it changes: the
+  telepath, linked friends with Common Knowledge, and everybody near on their side for one that's been emptied, so nobody wakes it.
+- **A thought isn't in two places.** The one flying to you isn't round your head till it gets there, and one you gave isn't over the other
+  head till it lands (`ThoughtArt.coming`, `ClientMinds.Shown.before`). Both changed at once in the data, and it looked like three of them.
+- **Your own thoughts in your own eyes** are drawn close (`ThoughtArt.MINE`, .3 of a block) and square to the view. At their real distance, a
+  mob you were face to face with stood in front of them.
+- **A piece that's sent again must not open again.** The strings came in, and faded, every six ticks. `SetPieceClient.goesOn(a)` says an earlier
+  one of the same piece on the same body is still playing, and the piece skips its way in. Send again with slack: every 6 ticks for a
+  piece of 12.
+- **The seventh key: Take on a jukebox, Give at your own feet.** Both are looked for before "nobody there" is refused.
+
+### How their body moves
+
+Somebody listening to you, and to the person behind you, at the same time. The **head** leads: it goes over to one side
+(`BodyPose.cock(degrees)`, about the neck, and new with this power), and then two fingers. They never hurry, they never push, and there
+isn't a fist in it. Four families: the tilt (looking, and not being where the blow lands: the head goes, and nothing below the neck does),
+the pluck (finger and thumb, a small quick pull), the give (the hand opens, the wrist flicks, and they're already looking at somebody else)
+and the strings (both hands out low, fingers down, and the shoulders do what the puppet's do).
+
+## Voices, memories and talk-downs: patterns that stayed (November and December 2026)
 
 - **Carrying voice chat audio.** `telepathy/MindVoice` is the only class that imports the voice chat API; Simple Voice
   Chat finds it by its `@ForgeVoicechatPlugin` annotation (a public no-argument constructor is enough). For each
@@ -84,7 +133,7 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   access together; ending the field releases them, while another owner's invitation remains independent. The guest's
   gold lightning waist-ring is `SPEED_SHARED_TIME`, re-sent every eight ticks only to temporal perceivers. Photographs:
   `tools/temporal-preview.init.gradle`; focused rules/audio/event tests: `py -3 tools/test.py TemporalSharingGameTests TimeFlowGameTests`.
-- **Ask before you carry someone's voice.** Hive Link and Hive Mind take teammates or players who crouch to volunteer,
+- **Ask before you carry someone's voice.** Hive Link and One Mind take teammates or players who crouch to volunteer,
   never every nearby player (with PvP off, `StyleOps.isFriend` is true for everyone). A listened-to speaker gets a hint.
 - **A talk-down everyone can see.** Persuasion's windup (`TelepathyGeometry.PERSUADE_TICKS`) is a public `TELE_PERSUADE`
   piece whose scale is its length, so the art closes exactly as it lands; breaking line of sight ends it. The ending
@@ -95,11 +144,6 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   and a "hurt here" flag ride in the scale. Memory Walk on the ground finds who passed through a place.
 - **Private pieces for one viewer.** `TelepathyGeometry.showTo(viewer, ...)` sends a piece to one player: a heard voice's
   mark, a linked friend's halo, a voice inside your head. Use it for anything only one mind perceives.
-- **Hooks into the core, not copies of it.** The tree reads the core where it already decides things:
-  `SuggestionService.choose` asks `TelepathySkills.suggestionTicks`, `PossessionService.end` calls `released` (only when
-  control had begun), `IllusionService` calls `fright` on contact, and `TelepathyFocus` gained `deepen` (add Focus to a
-  mind without reading it) and `threads(p, min)`. The old Implanted Command and Shared Sight duplicated core actions;
-  their slots now hold new moves.
 - **Links outlast deaths and dimension changes.** `TelepathyService.stopAll` runs on death and dimension change, so a
   link that reaches anywhere is only left on logout (`TelepathySkills.leave`).
 - **Voice tests stay close.** `TelepathyReworkGameTests` shrinks the voice chat range to five blocks (`nearVoices`) so
@@ -109,8 +153,6 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   any read-only view of another inventory. A `FakePlayer` ignores `openMenu`, so tests build the menu directly.
 - **Remembered chat is public chat only.** `TelepathySkills.said` records `ServerChatEvent` lines (twenty, thirty minutes,
   forgotten on logout); private messages and commands never reach it.
-- **Photographs:** `tools/telepathy-kit-preview.init.gradle` (`uitest/TelepathyKitPreview`) shoots every pose and piece into
-  `build/telepathy-kit-preview/screenshots/`; villagers stand in for the second mind.
 
 ## Puppet, walked on the controller's client (December 5, 2026)
 
@@ -166,12 +208,11 @@ server, which moved the body with `travel` and sent it back three ticks late; th
   stamina. Takes more at lower levels"). Taking hold costs the table's 16; from the moment control begins,
   `StaminaDrain.start(owner, PossessionService.DRAIN, drainPerSecond(level), true, ...)` drains the table's `drain`
   (6/s) at Puppet's unlock level (10), falling evenly to half at Level 20, with recovery held, and `end` stops it.
-  There is no time limit for mobs or players (`MentalContest.duration` is gone; shared sight keeps its five seconds)
-  and `strainPerSecond` is 0 for Puppet, so Strain neither rises nor falls while you hold a body. `PossessionService.left`
+  There is no time limit for mobs or players (shared sight keeps its five seconds). `PossessionService.left`
   (stamina ÷ `StaminaDrain.rate`, -1 with unlimited stamina) feeds the held player's countdown and the controller's
   "running out" warning; the controller's own clock is the stamina bar's (it already shows "-6/s 20s"), so the Puppet
   box has none. A held player still
-  fights free with the arrow prompts. First a mob was held 20 s under Strain and a player 5.4 s.
+  fights free with the arrow prompts.
 - **Jade aims from your own eyes,** so it named the body you were inside. `compat/jade/JadeClient.through` answers
   from `mc.hitResult` (picked from the steered body) while `PuppetCamera.active()`, and shows nothing through shared
   sight. The Puppet screen is one box above the stamina bar (`h - 106`, clear of the action bar's line at `h - 68`), so
@@ -180,9 +221,7 @@ server, which moved the body with `travel` and sent it back three ticks late; th
 - **A body's state the controller can't see from inside it is drawn on the screen:** a held creeper's swell flashes
   the view white (`TelepathyClient.puppet`, from `Creeper.getSwelling`, which the creeper ticks on this client).
 - **Tests:** `PuppetGameTests` (batches `telepathy.puppet_rules` and `telepathy.puppet`) use their own `FakePlayer`
-  actor that records packets, so they check corrections, impulses and poses as they are sent. `uitest/TelepathyPreview`
-  drives it live (`TELEPATHY_PUPPET_*` checks: a flat walk needs no correction, even steps, no frame jump over 1 block,
-  the server agrees, a creeper swells only while held) and photographs it; the multiplayer check takes a zombie and
+  actor that records packets, so they check corrections, impulses and poses as they are sent. The multiplayer check takes a zombie and
   sends it a shove, which must come back as the zombie's steps.
 
 ## Three actives in place of three passives (December 2026)
@@ -203,11 +242,12 @@ plus `mind`, so the Haitian's necklace blocks them) and `TelepathySkills.boss`.
   chips) at `SEIZE_LAND`. Scale is the blow's number, `+SEIZE_LAST` on the third (the reel).
 - **`telepathy/SawItComing`** (Mind Reader, poses `TELE_LISTEN` then `TELE_READ`, pieces `TELE_FORESIGHT`/`TELE_FORESEEN`):
   an open window read in a `LivingIncomingDamageEvent` at HIGH; only a blow whose `getEntity()` is a `foe` is read (falls
-  and fire pass and keep it open), and only what doesn't bypass invulnerability. The striker gets `deepen(.., 60, 60)` and,
-  unless a boss, `TelepathySkills.unsettle` (Drop It's `DISARMED` for a mob, a hands `Compulsion` for a player). **An
+  and fire pass and keep it open), and only what doesn't bypass invulnerability. The striker has been read, the thought behind the blow goes round
+  their head, and,
+  unless a boss, it gets `TelepathySkills.unsettle` (Drop It's `DISARMED` for a mob, a hands `Compulsion` for a player). **An
   off-balance foe's own next blow is cancelled too** (`TelepathySkills.damage` cancels disarmed attackers), so a test of
   "only the first blow is read" needs a second striker.
-- **`telepathy/Daydream`** (Dreamweaver, pose `TELE_WEAVE`, pieces `TELE_DREAM`/`TELE_DREAMING`/`TELE_WAKE`): one dream
+- **`telepathy/Daydream`** (Hive Mind, pose `TELE_WEAVE`, pieces `TELE_DREAM`/`TELE_DREAMING`/`TELE_WAKE`): one dream
   per telepath; mobs are held in place (x/z re-anchored each tick, slowness VII, target and navigation cleared);
   players get slowness V, a vignette and no attacks or item use; bosses are only kept from targeting, for `DREAM_BOSS`.
   Spread every 5 ticks to `enemy` minds (a monster, a player or a mob with a target; a passing cow stays awake) within

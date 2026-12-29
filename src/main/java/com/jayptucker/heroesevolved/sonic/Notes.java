@@ -338,7 +338,7 @@ public final class Notes extends Reserve {
                 .min(Comparator.comparingDouble(f -> f.distanceToSqr(t))).ifPresent(f -> f.heal(1));
     }
     /** Whether any ring of theirs is on {@code t}, or as near as makes no odds. */
-    static boolean inRing(ServerPlayer p, LivingEntity t) {
+    public static boolean inRing(ServerPlayer p, LivingEntity t) {
         for (Note n : ALL) {
             if (n.owner != p || n.gone || n.level != t.level() || quiet(n)) continue;
             n.rings();

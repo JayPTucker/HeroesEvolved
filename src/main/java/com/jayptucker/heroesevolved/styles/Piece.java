@@ -562,9 +562,8 @@ public enum Piece {
     // SONIC_ULT_ANTHEM: the Anthem's stave (bound; re-sent each second; scale its reach).
     SONIC_ULT_FINAL(120), SONIC_ULT_DEAD(24), SONIC_ULT_HUSHED(12), SONIC_ULT_ANTHEM(24),
     // Telepathy. TELE_ULT_MIND: Mindbreak (bound to the telepath, the foe's id in the seed, scale its height); TELE_ULT_FEARS
-    // the foe's fears, copies of it walking through it (bound to the foe; BodyCopies). TELE_ULT_DOUBLES: Not Here's three
-    // doubles walking away, the body hidden (bound to the telepath; BodyCopies; target a step along the facing);
-    // TELE_ULT_POP one coming apart. TELE_ULT_LINK: One Mind on a friend (bound; re-sent every three seconds).
+    // one of the thoughts they've taken, going in (bound to the foe; ThoughtArt; scale its kind and 1). TELE_ULT_DOUBLES: Not
+    // Here, the body hidden (bound to the telepath; BodyCopies); TELE_ULT_POP where they were. TELE_ULT_LINK: One Mind on a friend (bound; re-sent every three seconds).
     TELE_ULT_MIND(120), TELE_ULT_FEARS(80), TELE_ULT_DOUBLES(200), TELE_ULT_POP(16), TELE_ULT_LINK(64),
     // Telekinesis. KINETIC_ULT_WRECK: Wrecking Hand (bound to the caster, the foe's id in the seed, scale its height).
     // KINETIC_ULT_STOP: Stop Everything's raised hand (bound; re-sent each second; scale the reach); KINETIC_ULT_HELD a shot
@@ -1307,7 +1306,7 @@ public enum Piece {
     NOTE_TURNS(16), NOTE_HOLDS(22), NOTE_MEETS(44), NOTE_BAR(120), NOTE_CLAP(12),
     // LAMP: on red round them, scale how far; its light itself is client/effects/RedshiftView's, with a runner's.
     RELIC_LAMP(com.jayptucker.heroesevolved.relic.RelicGeometry.RED_TICKS),
-    // Superspeed made again (speed/Wake; drawn by client/effects/setpiece/WakeArt). TAKES: somebody falls in (target the runner; bound to
+    // Superspeed made again (speed/Wake; drawn by client/effects/setpiece/TowArt). TAKES: somebody falls in (target the runner; bound to
     // them; scale how wide). HITS: two bodies, or a body and a wall (target the way it was going; scale). SKID: a stretch of burnt line on
     // the ground, from where to where. CANT_STOP: it starts (bound). THROWN: one on its way (target where it's heading; bound).
     // HANGS: one hanging in Perception, and an arrow the way it'll go (re-sent). STOP: they stopped here, going that way (scale 1 and up,
@@ -1319,7 +1318,24 @@ public enum Piece {
     // SECOND: the other ring (re-sent; scale 2 a tornado). STEP: a foot on something hanging. LOOK: Second Look. BOW: a wall of water.
     WAKE_WINDS(8), WAKE_OFF(32), WAKE_ROUND(16), WAKE_CLAP(26), WAKE_WEDGE(8), WAKE_TIDY(28), WAKE_LAP(30), WAKE_TOP(36), WAKE_RING(9), WAKE_TIGHT(34),
     // WORLD: what comes back with somebody who's been right round it: sand, snow, leaves, and a penguin.
-    WAKE_SECOND(9), WAKE_STEP(12), WAKE_LOOK(24), WAKE_BOW(7), WAKE_WORLD(110);
+    WAKE_SECOND(9), WAKE_STEP(12), WAKE_LOOK(24), WAKE_BOW(7), WAKE_WORLD(110),
+    // Telepathy made again (telepathy/Thoughts; drawn by client/effects/setpiece/ThoughtArt). A thought is a loop of light; its kind
+    // (telepathy/ThoughtKind) is packed in the scale as 1 and up. LOOK: a pinch of nothing opening over somebody (target their head;
+    // bound). DEEP: a hand going into it, up to there (scale how far in, 0 to 1). PLUCK: one of them drawn out and across to the hand
+    // (from the head, to the hand). GIVE: the same the other way, and in at the temple. RING: everybody round about them, all at once
+    // (scale how far). WAKE: a mind waking up again (bound). NOISE: everything they're holding, let go at once. DROPS: one falling.
+    MIND_LOOK(14), MIND_DEEP(10), MIND_PLUCK(14), MIND_GIVE(12), MIND_RING(20), MIND_WAKE(10), MIND_NOISE(30), MIND_DROPS(24),
+    // LYING: one on the ground waiting for a foot (re-sent every 20). STEPPED: and it's found one. PASSES: from one of them to another,
+    // no hand in it. WATCH: an eye kept on something (scale how big). WAY: a stretch of the way somebody knows (re-sent every 60).
+    // TIP: where whatever they were thinking of is.
+    MIND_LYING(24), MIND_STEPPED(14), MIND_PASSES(10), MIND_WATCH(20), MIND_WAY(70), MIND_TIP(60),
+    // The fighting: TAP, two fingers on a forehead; PALM, flat on a temple; WRIST, a wrist turned over; WORD, said into its face; LEAN,
+    // out of the way of it already; COUNTER, and it's no idea what it was doing. STRING: the strings up from a wrist to somebody
+    // (re-sent every 4). LOST_YOU: where did you go (over a head; bound).
+    MIND_TAP(12), MIND_PALM(14), MIND_WRIST(12), MIND_WORD(22), MIND_LEAN(12), MIND_COUNTER(20), MIND_STRING(6), MIND_LOST_YOU(28),
+    // INTO: the way from one head to another while somebody's going along it (scale how far they've got, 0 to 1), or, at 2, while what the
+    // other sees comes back (bound to the other; re-sent every 4). JOINED: two of them, and each has what the other was thinking.
+    MIND_INTO(8), MIND_JOINED(46);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

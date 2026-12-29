@@ -1,0 +1,98 @@
+{
+  "name": "Telepathy",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Take what one of them’s thinking, and give it to another.",
+  "search": "The design plan for a rework of Telepathy, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Three foes come at somebody, each with a picture over its head of what it's thinking. The thought is taken out of one and given to another, and they turn on each other. Then they're all frightened of a sheep.",
+  "play": {
+    "id": "home",
+    "from": 40,
+    "still": 92
+  },
+  "colours": {
+    "main": "#ffdc9c",
+    "mark": "#d6c9ff",
+    "edge": "#4a3f7a",
+    "deep": "#100d1f"
+  },
+  "sketch": {
+    "The idea: take what one of them's thinking, and give it to another": "home",
+    "Lilac, night, lamplight": "kinds",
+    "Everyone at Once (the overcharge)": "over",
+    "A body that grows": "body",
+    "Movement and fighting: Two Fingers": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Read Mind": "read",
+    "Take": "take",
+    "Give": "give",
+    "Mind Link": "link",
+    "Puppet": "puppet"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-take-what-one-of-them-s-thinking-and-give-it-to-another"
+    ],
+    [
+      "Lilac, night, lamplight",
+      "lilac-night-lamplight"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-the-wrong-way-round"
+    ],
+    [
+      "Everyone at Once",
+      "everyone-at-once-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-two-fingers"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

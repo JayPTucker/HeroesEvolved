@@ -66,6 +66,8 @@ public final class CompassTreePreview {
             {"shapeshifting", 20, 2, 28, "chimera", 38, 49}, {"shapeshifting", 20, 4, 28, "trophy_room", 0, 0},
             {"superspeed", 1, 3, 0, "0_0", 0, 0}, {"superspeed", 10, 3, 9, "short_fuse", 45, 60}, {"superspeed", 14, 3, 14, "eye_of_it", 30, 35}, {"superspeed", 20, 3, 28, "flash_time", 0, 0},
             {"superspeed", 20, 2, 28, "pass_it_on", 38, 49}, {"superspeed", 20, 4, 28, "infinite_mass", 0, 0},
+            {"telepathy", 1, 3, 0, "0_0", 0, 0}, {"telepathy", 10, 3, 9, "carbon_copy", 45, 60}, {"telepathy", 14, 3, 14, "two_hats", 30, 35}, {"telepathy", 20, 3, 28, "puppeteer", 0, 0},
+            {"telepathy", 20, 2, 28, "hive_link", 38, 49}, {"telepathy", 20, 4, 28, "between_the_lines", 0, 0},
             {"sonic_resonance", 1, 3, 0, "0_0", 0, 0}, {"sonic_resonance", 10, 3, 9, "echo_map", 45, 60}, {"sonic_resonance", 14, 3, 14, "sing_along", 30, 35}, {"sonic_resonance", 20, 3, 28, "standing_wave", 0, 0},
             {"sonic_resonance", 20, 2, 28, "bell_jar", 38, 49}, {"sonic_resonance", 20, 4, 28, "cartographer", 0, 0},
             {"invisibility", 1, 3, 0, "0_0", 0, 0}, {"invisibility", 10, 3, 9, "blindfold", 45, 60}, {"invisibility", 14, 3, 14, "squeeze", 30, 35}, {"invisibility", 20, 3, 28, "on_edge", 0, 0},
@@ -104,8 +106,8 @@ public final class CompassTreePreview {
         if (!ONLY.isEmpty() && !ONLY.equals(s[0])) { frames += FRAMES - 1; return; }
         if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
-        // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken, Geokinesis's stones are down, Cryokinesis's ice is broken and Superspeed is off round the lanes.
-        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing") || s[0].equals("cryokinesis") || s[0].equals("superspeed")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
+        // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken, Geokinesis's stones are down, Cryokinesis's ice is broken, Superspeed is off round the lanes and Telepathy has everybody's thoughts.
+        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing") || s[0].equals("cryokinesis") || s[0].equals("superspeed") || s[0].equals("telepathy")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
         if (step == FRAMES - 2)
             Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
     }

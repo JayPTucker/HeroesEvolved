@@ -23,16 +23,16 @@ public final class TelepathyClient {
     public static void typed(String text){typing=text;}
     public static int bodyId(){return role()==2?state.entity():Minecraft.getInstance().player.getId();}
     public static int role(){return state.role();}
-    public static boolean immobilized(){return role()==1||role()==2||role()==4||role()==3&&state.focus()==1;}
+    public static boolean immobilized(){return role()==1||role()==2||role()==4||role()==3&&state.hold()==1;}
     /** Whether someone else is moving this player's body now (not only reaching for it). */
-    public static boolean controlled(){return role()==3&&state.focus()==1;}
+    public static boolean controlled(){return role()==3&&state.hold()==1;}
     /** When the current role began, in game ticks. */
     public static long roleSince(){return roleSince;}
     /** The body this telepath holds or looks out of, if this client has it. */
     public static Entity body(){Minecraft mc=Minecraft.getInstance();return (role()==2||role()==4)&&mc.level!=null?mc.level.getEntity(state.entity()):null;}
     public static void update(MindStatePayload p){
         Minecraft mc=Minecraft.getInstance();
-        if(p.role()==5||p.role()==6){mc.setScreen(new Choice(p.role()==6));return;}
+        if(p.role()==5){mc.setScreen(new Choice());return;}
         previousRole=role();state=p;seen=mc.level==null?0:mc.level.getGameTime();
         if(p.role()!=previousRole)roleSince=seen;
         if(p.role()!=3)typing="";
@@ -49,7 +49,8 @@ public final class TelepathyClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Pre e){
         Minecraft mc=Minecraft.getInstance();if(mc.player==null||mc.level==null){state=new MindStatePayload(0,-1,0,0,0,0,0,0);return;}
         if(immobilized()&&mc.level.getGameTime()-seen>40){update(new MindStatePayload(0,-1,0,0,0,0,0,0));return;}
-        if(role()==1||role()==2||role()==4)mc.player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        // Their own body stands where it was (or comes down to the ground, if it wasn't on it), unless it's running on without them.
+        if((role()==1||role()==2||role()==4)&&state.way()==0)mc.player.setDeltaMovement(0,Math.min(0,mc.player.getDeltaMovement().y),0);
         if(role()==2){
             // The body itself is walked by PuppetClient, which also sends the keys.
             Entity body=mc.level.getEntity(state.entity());
@@ -62,7 +63,15 @@ public final class TelepathyClient {
         String line=chat.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(box->((net.minecraft.client.gui.components.EditBox)box).getValue()).findFirst().orElse("");
         return line.length()>MindTypingPayload.MAX_LENGTH?line.substring(0,MindTypingPayload.MAX_LENGTH):line;
     }
-    @SubscribeEvent public static void movement(MovementInputUpdateEvent e){if(immobilized()){e.getInput().forwardImpulse=0;e.getInput().leftImpulse=0;e.getInput().jumping=false;e.getInput().shiftKeyDown=false;}}
+    @SubscribeEvent public static void movement(MovementInputUpdateEvent e){
+        if(!immobilized())return;
+        e.getInput().forwardImpulse=0;e.getInput().leftImpulse=0;e.getInput().jumping=false;e.getInput().shiftKeyDown=false;
+        if(role()==3||state.way()==0)return;
+        // The way it was going, whichever way the head they're borrowing looks.
+        double off=Math.toRadians(state.way()-1-e.getEntity().getYRot());
+        e.getInput().forwardImpulse=(float)Math.cos(off);e.getInput().leftImpulse=-(float)Math.sin(off);
+        if(e.getEntity().horizontalCollision&&e.getEntity().onGround())e.getInput().jumping=true;
+    }
     @SubscribeEvent public static void key(InputEvent.Key e){
         if(e.getAction()!=GLFW.GLFW_PRESS)return;
         if(role()==3){int cue=switch(e.getKey()){case GLFW.GLFW_KEY_UP->0;case GLFW.GLFW_KEY_RIGHT->1;case GLFW.GLFW_KEY_DOWN->2;case GLFW.GLFW_KEY_LEFT->3;default->-1;};if(cue>=0)PacketDistributor.sendToServer(new MindInputPayload(1,cue,state.nonce(),0,0,0,0,false,false));}
@@ -75,7 +84,7 @@ public final class TelepathyClient {
             e.setCanceled(true);e.setSwingHand(false);
             if(e.isAttack()||e.isUseItem())PacketDistributor.sendToServer(new MindInputPayload(e.isAttack()?6:7,0,0,0,0,mc.player.getYRot(),mc.player.getXRot(),false,false));
         }
-        if(role()==1||role()==4||role()==3&&state.focus()==1){e.setCanceled(true);e.setSwingHand(false);}
+        if(role()==1||role()==4||role()==3&&state.hold()==1){e.setCanceled(true);e.setSwingHand(false);}
     }
     public static void render(GuiGraphics g,net.minecraft.client.DeltaTracker delta){
         Minecraft mc=Minecraft.getInstance();if(mc.player==null)return;
@@ -85,7 +94,7 @@ public final class TelepathyClient {
             float in=mc.level==null?1:Math.clamp((mc.level.getGameTime()-roleSince+delta.getGameTimeDeltaPartialTick(true))/10f,0,1);
             for(int i=0;i<12;i++){int c=((int)((30-i*2)*in)<<24)|0x642591;g.fill(i*3,0,i*3+3,h,c);g.fill(w-i*3-3,0,w-i*3,h,c);}
             if(role()==2){puppet(g,mc,w,h,in);return;}
-            String title=role()==3?(state.focus()==1?"YOUR MIND IS BEING CONTROLLED":"SOMEONE IS ENTERING YOUR MIND"):role()==1?"ENTERING THEIR MIND":"SHARED SIGHT";
+            String title=role()==3?(state.hold()==1?"YOUR MIND IS BEING CONTROLLED":"SOMEONE IS ENTERING YOUR MIND"):role()==1?"ENTERING THEIR MIND":"SHARED SIGHT";
             int titleY=role()==3?h/2-40:32;
             g.drawCenteredString(mc.font,title,cx,titleY,0xEDCBFF);
             // The windup's countdown, shared sight's, or (held) how long the telepath's stamina can pay for the hold.
@@ -109,8 +118,8 @@ public final class TelepathyClient {
 
     /**
      * Puppet's screen: whose body it is and how long is left at the top, and above the hotbar what each button does for
-     * this body (PuppetBodies), how to let go, and that you speak from its mouth. Strain and the body's health are
-     * rings ({@link #gauges}); near the top of Strain a warning pulses.
+     * this body (PuppetBodies), how to let go, and that you speak from its mouth. The body's health is a ring
+     * ({@link #gauges}).
      */
     private static void puppet(GuiGraphics g,Minecraft mc,int w,int h,float in){
         int cx=w/2,alpha=(int)(255*in)<<24;
@@ -155,28 +164,23 @@ public final class TelepathyClient {
             g.drawCenteredString(mc.font,"Your stamina is running out",cx,y-16,alpha|0xFF9AB8);
     }
 
-    /** A telepath's strongest Mind Thread (its Focus) and their Mental Strain, while either is up; Puppet shows the body's health instead. */
+    /** The body they're walking, while they are; Puppet's paid for in stamina, and the bar shows that. */
     public static void gauges(java.util.List<com.jayptucker.heroesevolved.gui.HudGauges.Gauge> gauges){
-        if(Minecraft.getInstance().player==null||role()==1||role()==3||role()==4)return;
-        if(role()==2){
-            if(body() instanceof net.minecraft.world.entity.Mob mob&&mob.getMaxHealth()>0)
-                gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(Math.clamp(mob.getHealth()/mob.getMaxHealth(),0,1),0xFFF08AA0)
-                        .middle(Integer.toString(Math.round(mob.getHealth()))).label("BODY"));
-            // Puppet is paid in stamina (the bar shows it), not Strain.
-            return;
-        }
-        if(state.focus()>0)gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(Math.clamp(state.focus(),0,100)/100F,0xFFDCBDEF)
-                .middle(Integer.toString(state.focus())).label("THREAD"));
-        if(state.strain()>0){
-            int strain=Math.clamp(state.strain(),0,100);
-            int color=strain>=80?(com.jayptucker.heroesevolved.gui.HudGauges.flash()?0xFFFF7A9A:0xFFFFC0D0):strain>=50?0xFFF2A0D8:0xFFC9A0F0;
-            gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(strain/100F,color).middle(Integer.toString(strain)).label("STRAIN").notches(0.5F,0.8F));
-        }
+        if(Minecraft.getInstance().player==null||role()!=2)return;
+        if(body() instanceof net.minecraft.world.entity.Mob mob&&mob.getMaxHealth()>0)
+            gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(Math.clamp(mob.getHealth()/mob.getMaxHealth(),0,1),0xFFF08AA0)
+                    .middle(Integer.toString(Math.round(mob.getHealth()))).label("BODY"));
     }
+    /** One of their own, not one they took: which. */
     private static final class Choice extends Screen {
-        final boolean illusion;
-        Choice(boolean i){super(Component.literal(i?"Plant an Illusion":"Plant a Suggestion"));illusion=i;}
-        protected void init(){String[] choices=illusion?new String[]{"Dream Double · a copy of you","Approaching Zombie","Approaching Creeper","False Chest","False Shelter"}:new String[]{"Look There","Come Here","Leave","Forget Me","Defend Me"};for(int i=0;i<choices.length;i++){final int choice=i;addRenderableWidget(Button.builder(Component.literal(choices[i]),b->{PacketDistributor.sendToServer(new MindInputPayload(illusion?5:3,choice,0,0,0,0,0,false,false));onClose();}).bounds(width/2-110,height/2-65+i*25,220,20).build());}}
+        private static final String[] ORDERS={"look","come","leave","forget","defend"};
+        Choice(){super(Component.translatable("telepathy.heroesevolved.order"));}
+        protected void init(){
+            for(int i=0;i<ORDERS.length;i++){
+                final int choice=i;
+                addRenderableWidget(Button.builder(Component.translatable("telepathy.heroesevolved.order."+ORDERS[i]),b->{PacketDistributor.sendToServer(new MindInputPayload(3,choice,0,0,0,0,0,false,false));onClose();}).bounds(width/2-110,height/2-65+i*25,220,20).build());
+            }
+        }
         public void render(GuiGraphics g,int x,int y,float pt){renderBackground(g,x,y,pt);g.drawCenteredString(font,title,width/2,height/2-88,0xDCBDEF);super.render(g,x,y,pt);}
         public boolean isPauseScreen(){return false;}
     }

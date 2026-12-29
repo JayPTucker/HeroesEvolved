@@ -117,14 +117,11 @@ public enum ArmPose {
      *  them to try. */
     REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK, REGEN_INJECT,
     REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_DEFY,
-    /** Telepathy. The core: two fingers at the temple, the other hand reaching toward the mind (Read Mind); a palm
-     *  lowered, easing (Suggestion); both hands to the temples, then opened outward (Mind Link); a raised hand with the
-     *  fingers hooked down as if on strings, twitching (Puppet); a hand drawn down over the face and flung out
-     *  (Nightmare). The skills: a sharp two-fingered point (Drop It); fingers at both temples, head bowed (Far Hearing);
-     *  hands weaving circles before the chest (Dream Double); an open palm held out, the other hand on the heart
-     *  (Persuasion); a palm passed slowly before the eyes (Memory Walk); palms raised, then pressed out toward friends
-     *  (Hive Link). */
-    TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
+    /** What Telepathy had already: two fingers at the temple; both hands out over the strings; a sharp two-fingered point (Drop It);
+     *  fingers at both temples, head bowed (Far Hearing); hands turning something small over (Daydream); an open palm held out, the other
+     *  hand on the heart (Persuasion); a palm passed slowly before the eyes (Memory Walk); palms raised, then pressed out toward friends
+     *  (Hive Link). The rest of it is MIND_, at the end. */
+    TELE_READ, TELE_PUPPET, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
     TELE_MEMORY, TELE_HIVE,
     VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP,
     /** Space-Time's skills. A palm thrust out, fingers spread, that closes into a fist as the clock locks (Selective
@@ -705,5 +702,25 @@ public enum ArmPose {
     SPEED_STOP, SPEED_SKIDDING, SPEED_DROP, SPEED_EASE, SPEED_BEHIND, SPEED_CLAP, SPEED_BLOWBACK, SPEED_ALL_OF_IT, SPEED_TOUCH, SPEED_TUMBLE,
     /** Blur Boxing: JABS, three from one shoulder; PASS_LEFT and PASS_RIGHT, by its ear; SKID_BLOW, they've stopped and it hasn't;
      *  UNDER, between its legs; TOO_SLOW, looking at a watch they haven't got. */
-    SPEED_JABS, SPEED_PASS_LEFT, SPEED_PASS_RIGHT, SPEED_SKID_BLOW, SPEED_UNDER, SPEED_TOO_SLOW
+    SPEED_JABS, SPEED_PASS_LEFT, SPEED_PASS_RIGHT, SPEED_SKID_BLOW, SPEED_UNDER, SPEED_TOO_SLOW,
+    /** Telepathy remade (telepathy/TeleMotion, client/TelepathyPoses). The tilt: LOOK, the head goes over and two fingers up; DEEP, the
+     *  same and closer (held); LOOK_DOWN, over the edge of nothing; BRUSH, fingertips along them in passing; EYE, one kept on it; KNEW,
+     *  one step ahead; LEAN_LEFT, LEAN_RIGHT and LEAN_BACK, already out of the way; WHAT, both hands up, no idea. */
+    MIND_LOOK, MIND_DEEP, MIND_LOOK_DOWN, MIND_BRUSH, MIND_EYE, MIND_KNEW, MIND_LEAN_LEFT, MIND_LEAN_RIGHT, MIND_LEAN_BACK, MIND_WHAT,
+    /** The pluck: PLUCK, a thread drawn out between finger and thumb; PLUCK_TWO, one with each hand; SCOOP, past, and it's in their hand;
+     *  LIFT, out from behind; SOOTHE, a palm that takes it off them; CATCH, out of the air. */
+    MIND_PLUCK, MIND_PLUCK_TWO, MIND_SCOOP, MIND_LIFT, MIND_SOOTHE, MIND_CATCH,
+    /** The give: GIVE, two fingers flicked out from their own temple; PRESS_IN, put in with the thumb; SPRINKLE, over them from above;
+     *  TOSS, on the ground without looking; BECKON, come on, all of you; PASS_ON, in one hand and out of the other; OFFER, on an open
+     *  palm; SELF, back in at their own temple; NOISE, both hands off their head at once. */
+    MIND_GIVE, MIND_PRESS_IN, MIND_SPRINKLE, MIND_TOSS, MIND_BECKON, MIND_PASS_ON, MIND_OFFER, MIND_SELF, MIND_NOISE,
+    /** Together: LINK, a hand out and one on their chest; GATHER, both arms round everybody; BIRD, an arm up for one; THIS_WAY, over the
+     *  shoulder; HUSH, a finger to the lips; DUCK, get down. */
+    MIND_LINK, MIND_GATHER, MIND_BIRD, MIND_THIS_WAY, MIND_HUSH, MIND_DUCK,
+    /** The strings: STEP_IN, forward and gone; ARMS_LENGTH, five fingers working (held); STRING_BLOW, a wrist dropped; WINGS, both
+     *  arms spread; ON_YOU_GO, a push at nobody's back; LET_GO, the hand opens; ONE_SECOND, a finger up; EVERYONE, both hands up, every
+     *  finger. */
+    MIND_STEP_IN, MIND_ARMS_LENGTH, MIND_STRING_BLOW, MIND_WINGS, MIND_ON_YOU_GO, MIND_LET_GO, MIND_ONE_SECOND, MIND_EVERYONE,
+    /** Two Fingers: TAP, on the forehead; PALM, flat on the temple; WRIST, theirs turned over; WORD, leaning right in. */
+    MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD
 }

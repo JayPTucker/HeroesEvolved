@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.telepathy;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
@@ -42,23 +43,22 @@ public final class TelepathyUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Two fingers to the temple and a thread of violet runs to the foe; the world goes dark round it. Its own fears rise
-     * out of the dark (copies of itself, the colour of a bruise) and walk through it one after another while splinters of
-     * memory circle its head. The telepath's hand closes, the splinters drive in, and a spike of light from the temple
-     * breaks the mind: the foe drops, stunned, and the minds near it turn on one another.
+     * Two fingers to the temple and a thread of violet runs to the foe; the world goes dark round it. What's in the dark is
+     * every thought the telepath has taken in this fight: they come out of it one after another and go into the one head,
+     * all at once, while splinters of memory circle it. The telepath's hand closes, the splinters drive in, and a spike of
+     * light from the temple breaks the mind: the foe drops, stunned, and the minds near it turn on one another.
      */
     public static final class Mindbreak extends Run {
         public static final int THREAD = 10, DARK = 12, FEAR = 20, FEARS = 3, EVERY = 16, CLOSE = 62, SPIKE = 82, TICKS = 120;
-        public static final double FEAR_START = 3;
 
         public Mindbreak(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "psychic_storm", foe); }
 
         @Override protected int length() { return TICKS; }
 
-        /** How far fear {@code i} is from the foe at {@code t} (it walks in, through, and is gone). */
-        public static float fearDistance(int i, float t) {
-            float start = FEAR - 6 + i * EVERY;
-            return (float) (FEAR_START * (1 - Math.min(1, Math.max(0, (t - start) / 8))));
+        /** What comes out of the dark: what they've taken lately, and the three anybody has if that's nothing. */
+        private List<ThoughtKind> taken() {
+            List<ThoughtKind> had = Thoughts.lately(player);
+            return had.isEmpty() ? List.of(ThoughtKind.GET_THEM, ThoughtKind.RUN, ThoughtKind.HUNGRY) : had;
         }
 
         @Override protected void open() {
@@ -66,7 +66,13 @@ public final class TelepathyUltimates {
             cue();
             pose(ArmPose.TELE_READ, SPIKE);
             piece(Piece.TELE_ULT_MIND, origin, base, foe.getBbHeight());
-            piece(Piece.TELE_ULT_FEARS, foe.position(), foe.position(), foe.getBbHeight(), foe, 0);
+            // One after another, all the way to the last splinter; they come from all round.
+            List<ThoughtKind> in = taken();
+            for (int i = 0, n = Math.max(FEARS, in.size()); i < n; i++) {
+                double a = i * 2.4 + 1;
+                Vec3 from = foeCentre().add(Math.cos(a) * 3.4, .9 + .7 * Math.sin(i * 1.7), Math.sin(a) * 3.4);
+                piece(Piece.TELE_ULT_FEARS, from, foeCentre(), 1 + in.get(i % in.size()).ordinal(), foe, FEAR - 6 + i * (CLOSE - FEAR) / n);
+            }
             sound(player.position(), SoundEvents.BEACON_DEACTIVATE, 1, .5F);
             double d = Math.sqrt(base.subtract(origin).horizontalDistanceSqr());
             cinema(cam()
@@ -121,30 +127,24 @@ public final class TelepathyUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * For ten seconds the telepath is simply not there to anyone hunting them within twenty-four blocks: they lose
-     * track, and three copies of the telepath walk off in different directions, which they follow instead. The telepath
-     * is unseen while it lasts. When it ends the copies come apart.
+     * For ten seconds the telepath has taken themselves out of everybody's head: nobody hunting them within twenty-four
+     * blocks can find them, or remembers that there was anybody to find. They stand about looking for whatever it was, and
+     * the telepath can walk right between them.
      */
     public static final class NotHere extends Run {
         public static final int TICKS = 200, INTRO = 22;
-        public static final double RANGE = 24, WALK = .09;
+        public static final double RANGE = 24;
         private final List<Mob> fooled = new ArrayList<>();
 
         public NotHere(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "blind_spot", null); }
 
         @Override protected int length() { return TICKS; }
 
-        /** Where copy {@code i} of three has walked to {@code t} ticks in, from where the telepath stood. */
-        public static Vec3 double_(Vec3 origin, Vec3 facing, int i, float t) {
-            double a = Math.atan2(facing.z, facing.x) + (i - 1) * 2.1 + Math.PI;
-            return origin.add(Math.cos(a) * WALK * t, 0, Math.sin(a) * WALK * t);
-        }
-
         @Override protected void open() {
             cue(true);
             pose(ArmPose.TELE_READ, 24);
             heroShot(INTRO, .5);
-            // The body itself is not drawn while it lasts (the doubles' piece hides it), so nobody sees where they really are.
+            // The body itself is not drawn while it lasts (this piece hides it), so nobody sees where they are.
             piece(Piece.TELE_ULT_DOUBLES, origin, origin.add(facing), 1, player, 0);
             sound(player.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.4F, .7F);
         }
@@ -156,19 +156,19 @@ public final class TelepathyUltimates {
                 hush(mob);
                 if (!fooled.contains(mob)) fooled.add(mob);
             }
-            for (int i = 0; i < fooled.size(); i++) {
-                Mob mob = fooled.get(i);
+            for (Mob mob : fooled) {
                 if (!mob.isAlive() || Signatures.boss(mob)) continue;
-                Vec3 to = double_(origin, facing, i % 3, age);
-                mob.getNavigation().moveTo(to.x, to.y, to.z, 1);
+                mob.getNavigation().stop();
+                // There was somebody. It'll come to it in a minute.
+                if (age % 20 == 0) {
+                    mob.setYHeadRot(mob.getYRot() + (age % 40 == 0 ? 40 : -40));
+                    piece(Piece.MIND_LOST_YOU, Minds.head(mob), mob.getEyePosition(), 1, mob, 0);
+                }
             }
         }
 
         @Override protected void finish() {
-            for (int i = 0; i < 3; i++) {
-                Vec3 at = double_(origin, facing, i, TICKS);
-                piece(Piece.TELE_ULT_POP, at, at, 1, null, i);
-            }
+            piece(Piece.TELE_ULT_POP, player.position(), player.position(), 1, null, 0);
             sound(player.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 1.4F);
         }
 
@@ -182,7 +182,8 @@ public final class TelepathyUltimates {
     /**
      * Up to eight friends within fourteen blocks become one mind for fifteen seconds. Every wound is shared out evenly
      * among them; every foe within twenty-four blocks is lit up for all of them to see; and together they think faster,
-     * hit harder and mend.
+     * hit harder and mend. The telepath's thoughts are everybody's too: hit somebody, and what they were thinking goes to
+     * the telepath; hit somebody crouching, and the next one the telepath has goes in.
      */
     public static final class OneMind extends Run {
         public static final int TICKS = 300, INTRO = 22, MAX = 8;
@@ -236,5 +237,20 @@ public final class TelepathyUltimates {
         }
 
         public List<LivingEntity> linked() { return linked; }
+    }
+
+    /** Whether both of them are in {@code p}'s One Mind now. */
+    static boolean oneMind(ServerPlayer p, ServerPlayer friend) { return Ultimates.run(p) instanceof OneMind mind && mind.linked.contains(friend); }
+    /** A blow by somebody who's in one: anybody can take, and anybody can give. */
+    static void shares(ServerPlayer friend, LivingEntity t) {
+        for (Run run : Ultimates.live()) {
+            if (!(run instanceof OneMind mind) || !mind.linked.contains(friend) || mind.player == friend || !TelepathySkills.mind(t)) continue;
+            ServerPlayer p = mind.player;
+            if (friend.isShiftKeyDown()) {
+                Thought th = Thoughts.spend(p);
+                if (th != null && !Gives.put(p, t, th, Minds.THINKS, false, friend.getEyePosition())) Thoughts.back(p, th);
+            } else if (!Thoughts.full(p) && !Minds.blank(t)) Takes.out(p, t, Minds.EMPTY, 0);
+            return;
+        }
     }
 }

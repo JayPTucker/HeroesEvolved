@@ -47,9 +47,14 @@ public abstract class Reserve {
 
     private final ResourceLocation power;
     private final Map<UUID, Pool> pools = new HashMap<>();
+    private long ticked = -1000;
     private static final List<Reserve> ALL = new CopyOnWriteArrayList<>();
 
     protected Reserve(ResourceLocation power) { this.power = power; ALL.add(this); }
+    /** Every one whose power has been touched since the game started. */
+    public static List<Reserve> everyOne() { return List.copyOf(ALL); }
+    /** Whether anything calls {@link #tick}: without it nothing comes in, the picture never changes, and an Overcharge never ends. */
+    public boolean ticking(long now) { return now - ticked <= 1; }
 
     /** Whether something from outside can put some of it back (Lodes, Daylight, Bark, Grey: what is carried, and not a count of what is out). */
     protected boolean refills() { return false; }
@@ -173,6 +178,7 @@ public abstract class Reserve {
 
     public void tick(MinecraftServer server) {
         long time = server.overworld().getGameTime();
+        ticked = time;
         if (time % 20 == 0) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (authorized(p)) pool(p);
         for (Pool pool : List.copyOf(pools.values())) {
             ServerPlayer p = pool.player;

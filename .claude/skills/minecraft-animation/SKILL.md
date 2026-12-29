@@ -175,13 +175,13 @@ For one new gesture in a power that already has its classes. A whole power is "H
 way, take the shape from [shapes.md](references/shapes.md) first.
 
 1. **See what it does today.** Find its gesture (`tools/pose-audit.py <PREFIX>`), every place that shows it, and its
-   timing on the server. **Check `effects/ArmPoseActions` doesn't list the action:** that table is applied after the
-   move and replaces its gesture, which once hid three new ones for a day.
+   timing on the server.
 2. **Write the beat sheet** (below) before any code. Check its three silhouettes differ.
 3. **Act it out in words, body part by body part, in order.** If the list starts with an arm, start again.
 4. **Pose the extremes first:** wind-up, strike and hold as still poses. Photograph those three before adding timing.
 5. **Add the timing:** breakdowns, overshoot, and the delay between parts. The waist, hips, head and feet go in
-   the power's `<Power>Motion` (`BodyPose.torso(fold, turn, tilt).hips(...).stand(...).head(...).aim(...)`, with `to` between
+   the power's `<Power>Motion` (`BodyPose.torso(fold, turn, tilt).hips(...).stand(...).head(...).aim(...)`, and `cock(degrees)` for a head
+   that goes over to one side by itself, with `to` between
    shapes) and the arms in its `<Power>Poses`. Give `aim` 1 to an arm that points along the look, or the torso
    turns it off its target. Blending in and out is already done: don't ease a gesture in from standing, or it is
    eased twice. Try shapes without touching the game through `Gestures.trial`.

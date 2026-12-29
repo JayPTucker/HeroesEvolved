@@ -3,24 +3,35 @@
     "power": "telepathy",
     "action": "telepathy_read_mind",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 15,
+    "energy": 6,
+    "cooldown": 10,
     "base_energy": 10,
-    "base_cooldown": 20,
+    "base_cooldown": 10,
     "drain": 2,
     "role": "basic",
-    "note": "held read; builds Focus; 2 a second while held (up to 6 s)"
+    "note": "Read Mind: one look, and what it's thinking shows for 30 s; held, 2 a second for up to 6 s"
   },
   {
     "power": "telepathy",
     "action": "telepathy_suggestion",
-    "unlock": 2,
-    "energy": 21,
-    "cooldown": 190,
+    "unlock": 1,
+    "energy": 12,
+    "cooldown": 40,
     "base_energy": 25,
     "base_cooldown": 240,
-    "role": "heavy",
-    "note": "a 5 s command on one mind"
+    "role": "quick",
+    "note": "Take: its thought comes to them, and it's blank for 3 s or till it's hit; held, two thoughts and 6 s"
+  },
+  {
+    "power": "telepathy",
+    "action": "telepathy_nightmare",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 40,
+    "base_energy": 90,
+    "base_cooldown": 1800,
+    "role": "quick",
+    "note": "Give: the next thought goes into somebody else for 10 s; held, 20 s and it can't be taken out"
   },
   {
     "power": "telepathy",
@@ -31,7 +42,7 @@
     "base_energy": 35,
     "base_cooldown": 20,
     "role": "skill",
-    "note": "links willing minds (no damage)"
+    "note": "Mind Link: links willing minds; a bird's eyes, or a line to where they're off to (no damage)"
   },
   {
     "power": "telepathy",
@@ -43,18 +54,7 @@
     "base_cooldown": 900,
     "drain": 6,
     "role": "ultimate",
-    "note": "a short windup, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)"
-  },
-  {
-    "power": "telepathy",
-    "action": "telepathy_nightmare",
-    "unlock": 5,
-    "energy": 63,
-    "cooldown": 940,
-    "base_energy": 90,
-    "base_cooldown": 1800,
-    "role": "ultimate",
-    "note": "5 s of fear on everyone linked"
+    "note": "Puppet: into a blank mind, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops); a mob's tricks are its own small blows, and their own body stands defenceless meanwhile; at arm's length it's a tenth more than half that and they stay awake"
   },
   {
     "power": "superspeed",
@@ -2717,6 +2717,46 @@
   {
     "power": "sonic_resonance",
     "action": "style_sonic_resonance_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

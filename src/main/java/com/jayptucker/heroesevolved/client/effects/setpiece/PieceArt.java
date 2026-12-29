@@ -197,6 +197,9 @@ final class PieceArt {
             case WAKE_TAKES, WAKE_HITS, WAKE_SKID, WAKE_CANT_STOP, WAKE_THROWN, WAKE_HANGS, WAKE_STOP, WAKE_DOWN, WAKE_WHIP, WAKE_DASH, WAKE_WINDS, WAKE_OFF,
                     WAKE_ROUND, WAKE_CLAP, WAKE_WEDGE, WAKE_TIDY, WAKE_LAP, WAKE_TOP, WAKE_RING, WAKE_TIGHT, WAKE_SECOND, WAKE_STEP, WAKE_LOOK, WAKE_BOW,
                     WAKE_WORLD -> TowArt.draw(c, a, t);
+            case MIND_LOOK, MIND_DEEP, MIND_PLUCK, MIND_GIVE, MIND_RING, MIND_WAKE, MIND_NOISE, MIND_DROPS, MIND_LYING, MIND_STEPPED, MIND_PASSES, MIND_WATCH,
+                    MIND_WAY, MIND_TIP, MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD, MIND_LEAN, MIND_COUNTER, MIND_STRING, MIND_LOST_YOU, MIND_INTO, MIND_JOINED,
+                    TELE_ULT_FEARS -> ThoughtArt.draw(c, a, t);
             case SONIC_STANDING -> SonicArt.standing(c, a, t);
             case SONIC_STANDING_BREAK -> SonicArt.breakWave(c, a, t);
             case SPEED_ROUND -> SpeedArt.round(c, a, t);
@@ -326,7 +329,7 @@ final class PieceArt {
                     ABSORB_SHED, ABSORB_BREATH, ABSORB_WISP, ABSORB_PRESS, ABSORB_AWAKEN, ABSORB_STRINGS, ABSORB_TEAR, ABSORB_ULT_HOLLOW,
                     ABSORB_ULT_DRINK, ABSORB_ULT_BURST, ABSORB_ULT_TRANSFUSION -> AbsorbArt.draw(c, a, t);
             case TELE_ULT_MIND -> TelepathyArt.mind(c, a, t);
-            case TELE_ULT_FEARS, TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
+            case TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);
             case TELE_ULT_LINK -> TelepathyArt.link(c, a, t);
             case KINETIC_ULT_WRECK -> KineticArt.wreck(c, a, t);

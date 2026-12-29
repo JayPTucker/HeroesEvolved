@@ -105,7 +105,7 @@ public final class UnlockOrderGameTests {
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
         openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
         openers.put("cryokinesis/cryokinesis_1_0", 1);
-        openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 3);
+        openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 1);
         openers.put("sonic_resonance/" + "sonic_resonance_2_0", 1);
         openers.forEach((key, level) -> {
             String[] parts = key.split("/");
@@ -115,23 +115,22 @@ public final class UnlockOrderGameTests {
     }
 
     /**
-     * A 1.2 build: Puppet Strings' node bought at Level 6
-     * though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
+     * An old build: Puppeteer bought at Level 6 though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
      */
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
     public static void anOldBuildKeepsEverySkillItLearned(GameTestHelper h) {
         ServerPlayer telepath = hero(h, ModAbilities.TELEPATHY_ID, 6, "old-telepath",
-                SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_0_2");
+                SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_puppeteer");
         try {
-            h.assertTrue(opensAt("telepathy", "telepathy_0_2") > 6, "(the fixture: that node opens after Level 6 now)");
+            h.assertTrue(opensAt("telepathy", "telepathy_puppeteer") > 6, "(the fixture: that node opens after Level 6 now)");
             // Through a save and a load, as a returning player's data comes back.
             for (ServerPlayer p : List.of(telepath)) {
                 var saved = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, p.getData(ModDataAttachments.SKILL_TREES)).getOrThrow();
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
             }
-            h.assertTrue(SkillTreeService.has(telepath, "telepathy_0_2"), "A node bought before it opened stays learned and works");
-            h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_0_2"), "and is not bought twice");
-            h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_0_2"),
+            h.assertTrue(SkillTreeService.has(telepath, "telepathy_puppeteer"), "A node bought before it opened stays learned and works");
+            h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_puppeteer"), "and is not bought twice");
+            h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_puppeteer"),
                     "A refused purchase takes nothing away");
             h.succeed();
         } finally { gone(telepath); }

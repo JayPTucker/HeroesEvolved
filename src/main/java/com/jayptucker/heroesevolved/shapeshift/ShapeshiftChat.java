@@ -4,7 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
-import com.jayptucker.heroesevolved.telepathy.TelepathyFocus;
+import com.jayptucker.heroesevolved.telepathy.Reads;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -66,7 +66,7 @@ public final class ShapeshiftChat {
 
     /** A telepath with a thread on the speaker's mind. */
     static boolean reads(ServerPlayer viewer, ServerPlayer speaker) {
-        return telepath(viewer) && TelepathyFocus.focus(viewer, speaker) > 0;
+        return telepath(viewer) && Reads.has(viewer, speaker);
     }
 
     static boolean telepath(ServerPlayer player) {

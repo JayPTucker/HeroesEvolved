@@ -40,7 +40,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | A power combo, when the power pairs with another | `combo/<Name>` on `PowerCombos.COMBOS`, `COMBOS` in `tools/balance.py`, a lang line | [power-combos.md](power-combos.md) |
 | Sounds | the tables at the top of `sounds/PowerSounds` | [audio.md](audio.md) |
 | A fighting style, if physical | `FightingStyles.STYLES`, `FightingStyleClient.STYLED` | [fighting-styles.md](fighting-styles.md) |
-| How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | leave every action that poses itself out of `effects/ArmPoseActions` |
+| How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | every action poses itself (`ArmPosePayload.show`): there is no table of them any more |
 | Its own art class and palette | `client/effects/setpiece/<Power>Art` | "Drawing it" below |
 | Leaving development | remove from `IN_DEVELOPMENT` (one of the new world's: add to `NewPowers.DRAWN`, [new-powers.md](new-powers.md)); add to `SkillTreeGameTests.POWERS` and `verify-skill-content.py`'s expected set | [powers/shapeshifting.md](powers/shapeshifting.md), "Leaving the in-development list" |
 | Docs and photographs | `docs/<power>.md` (what the player sees), `docs/agents/powers/<power>.md`, a row in AGENTS.md, a preview script | [previews.md](previews.md) |
@@ -228,7 +228,7 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   `StaminaDrain.start` with `PowerBalance.drain(id, fallback)`, stopped on every path that ends it (release, Shift-stop,
   `stopAll`/`forget`, `clear`, and the drain's own `onEmpty`), or an `OverexertionService.drain` on its pulse. Cyclone once
   skipped its first three seconds and its anchored storm, Wind Arms, Tempest and Maelstrom paid only to start, and the
-  Meltdown Beam (`RadiationService.startEmission`) and Read Mind (`TelepathyFocus.start`) were free for as long as they
+  Meltdown Beam (`RadiationService.startEmission`) and Read Mind were free for as long as they
   were held. Put the rate in `tools/balance.py` as `drain=`, and test a paid second plus a collapse ending it
   (`energy/HeldWindGameTests`, `meltdownBeamPaysStaminaEverySecondItIsHeld`). Hold-to-charge moves that fire once on
   release (spears, Inferno, Crescendo, Rock Strike) are one cast and don't drain.
@@ -365,11 +365,11 @@ the code patterns behind it, 2.0's first.
 | A variant without a new piece | a flag added to the piece's `scale` (clamped 0.05 to 64 on the client) | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held effect | short pieces re-sent with fades | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held piece that stops the moment it ends | `SetPieceClient.superseded` | [powers/invisibility.md](powers/invisibility.md) |
+| A held piece that's sent again and mustn't open again | `SetPieceClient.goesOn` (send it well before the last one ends) | [powers/telepathy.md](powers/telepathy.md) |
 | An effect that lasts as long as a state | live drawing from a client mirror, no packet per frame | [new-powers.md](new-powers.md) (`ClientReserves`) |
 | Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [animation-guide.md](../animation-guide.md), "Anchoring to the body" |
 | First person that doesn't fill the screen | gestures at the view's edge (`client/FirstHand`); your own ornaments lowered, widened and faded near the camera | [new-powers.md](new-powers.md), "Reusable patterns" |
 | A held pose that doesn't droop | the held list, `Gestures.HELD` (package `motion`) | the animation skill |
-| A move to keep its own gesture | leave it out of `effects/ArmPoseActions`, which runs last | the animation skill |
 | The body to move with a gesture: weight, waist, head, planted feet | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) and `motion/Gestures.body` | its [rig.md](../../.claude/skills/minecraft-animation/references/rig.md) |
 | The whole model to spin, flip or lean as one piece | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
 | Afterimages, ghosts and copies of bodies | `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards. **Redrawing gear in one look (`Likeness.as`) takes only what is written the way that look is** (`Likeness.redrawable`: the same vertex format and mode); anything else is left off. A coat's glow (position and colour only) once went into an entity-format field and crashed the game at the next flush, blaming whatever item was held (December 2026) | [powers/redshift.md](powers/redshift.md), [power-combos.md](power-combos.md) |

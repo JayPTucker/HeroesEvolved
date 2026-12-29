@@ -275,7 +275,7 @@ public final class AwakeningSpecGameTests {
     }
 
     /**
-     * A telepath's surge plants its suggestions itself: the attacker is sent away and no menu opens over the owner's view
+     * A telepath's surge asks nobody anything: what the attacker was thinking comes out, and no menu opens over the owner's view
      * (the surge once opened Plant a Suggestion mid-fight, and it stayed open over everything after).
      */
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "AwakeningSpecGameTests.surge")
@@ -289,8 +289,7 @@ public final class AwakeningSpecGameTests {
             try {
                 helper.assertTrue(!com.jayptucker.heroesevolved.telepathy.SuggestionService.choosing(owner),
                         "No suggestion menu waits on the owner");
-                helper.assertTrue(com.jayptucker.heroesevolved.telepathy.SuggestionService.ordered(zombie),
-                        "The attacker is following a planted suggestion");
+                helper.assertTrue(com.jayptucker.heroesevolved.telepathy.Minds.blank(zombie), "There's nothing left in the attacker's head");
                 helper.succeed();
             } finally {
                 com.jayptucker.heroesevolved.telepathy.SuggestionService.forget(owner);

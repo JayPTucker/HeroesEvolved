@@ -80,7 +80,7 @@ public final class PowerSounds {
     /** Stealthy moves: only the one who used them hears the cue. */
     private static final Set<String> PRIVATE = Set.of(
             "invisibility_fade", "invisibility_0_1", "invisibility_smoke_and_mirrors",
-            "telepathy_read_mind", "telepathy_suggestion", "telepathy_mind_link", "telepathy_1_1",
+            "telepathy_read_mind", "telepathy_mind_link", "telepathy_1_1",
             "telepathy_memory_walk", "vibe_read");
 
     /** How long a key must be held before its release counts as letting go of a held effect. */

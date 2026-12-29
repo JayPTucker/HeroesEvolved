@@ -1,6 +1,6 @@
 # Fighting styles
 
-Twenty-one powers fight hand to hand on the same controls.
+Twenty-two powers fight hand to hand on the same controls.
 
 - **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy,
   Duplication and Mirage, first on this page.
@@ -314,6 +314,19 @@ The first two each send out a small ring, and the shout is where they cross ([so
 | **Slap** (low) | A flat hand on the ground, and a ring takes their feet away. |
 | **Off the Beat** (any direction) | Half a step, late, and there's a hum where you were. Whoever was after you goes for that. |
 | **Answer Back** (counter) | They made a noise when they swung. You sing it straight back at them. |
+
+## Two Fingers (Telepathy)
+
+There isn't a punch in it. Every blow's a small one, in exactly the right place ([telepathy.md](telepathy.md)).
+
+| Move | What happens |
+| --- | --- |
+| **The Tap** (lead) | Two fingers on the forehead (0.8 + 0.13 per level), and you've read it. |
+| **The Palm** (rear) | Flat on the chest, and it's lost its place. |
+| **The Wrist** (finisher) | You turn its own hand round, and it hits itself: 0.85 + 0.2 per level, and a third of what it hits for. |
+| **A Word** (low) | A word in its ear (0.85 + 0.2 per level), and it looks behind it. There's nobody there. Up to three at once. |
+| **Already Moved** (dodge) | A few inches, before it's swung, looking at where its fist is going to be. |
+| **What Was I Doing** (counter) | It stops, halfway through. You're holding what it was thinking. |
 
 ## Force Palm (Invisibility)
 

@@ -1,18 +1,12 @@
 package com.jayptucker.heroesevolved.telepathy;
 
 import com.jayptucker.heroesevolved.ability.Targeting;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
-import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
-import com.jayptucker.heroesevolved.progression.MasteryService;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -22,8 +16,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
@@ -39,20 +31,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Telepathy, after Matt Parkman: hearing thoughts, planting suggestions,
- * linking minds, puppeteering, and trapping a mind in a nightmare. It wins
- * by manipulating creatures rather than by raw force.
+ * What Telepathy has always been able to do: hear what something is thinking, join minds with friends (and their voices with it), and
+ * hear whatever has started hunting it. The five keys are {@link TelepathyMoves}'s, and what's in a head is {@link Minds}'s.
  */
 public final class TelepathyService {
     private static final int TELEPATHY_COLOR_TINT = 0x40A070FF;
-    private static final int NIGHTMARE_TINT = 0xB0100018;
 
-    // Hostile mobs told to forget a player: mob -> (player, until).
-    private static final Map<UUID, Suggestion> FORGETTING = new HashMap<>();
-    // Passive creatures charmed into following a player.
-    private static final Map<UUID, Suggestion> FOLLOWING = new HashMap<>();
     private static final Map<UUID, Link> LINKS = new HashMap<>();
-    private static final Map<UUID, Nightmare> NIGHTMARES = new HashMap<>();
     private static final Map<UUID, Long> LAST_WARNING = new HashMap<>();
 
     private TelepathyService() {
@@ -66,37 +51,6 @@ public final class TelepathyService {
         // A mind behind the Haitian's necklace can't be found at all.
         return Targeting.livingEntityInSight(player, range * com.jayptucker.heroesevolved.amplify.Amplification.reach(player),
                 target -> !com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(target));
-    }
-
-    /** Hear what a creature is thinking; what it hunts glows for you. */
-    public static boolean readMind(ServerPlayer player, int powerLevel) {
-        LivingEntity target = mindInSight(player, 24.0D);
-        if (target == null) {
-            player.displayClientMessage(Component.literal(
-                    "You reach out... but there is no mind there."), true);
-            return false;
-        }
-
-        // A mind can't wear a disguise: whoever is under a shapeshifter's borrowed shape is heard by name.
-        com.jayptucker.heroesevolved.shapeshift.ShapeshiftSuspicion.read(player, target);
-        int glowTicks = 20 * (4 + powerLevel);
-        PrivateGlow.glow(player, target, glowTicks);
-        if (target instanceof Mob mob && mob.getTarget() != null) {
-            PrivateGlow.glow(player, mob.getTarget(), glowTicks);
-        }
-
-        // Some minds hold a memory of a future that hasn't happened yet.
-        if (!FutureVisions.tryReveal(player, target)) {
-            player.sendSystemMessage(Component.literal("[" + target.getName().getString() + "] ")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE)
-                    .append(Component.literal(thoughtsOf(target, player))
-                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
-        }
-        whisper(player, 0.9F);
-        AbilityEffects.send(player.serverLevel(), Kind.MIND_LINK,
-                player.getEyePosition(), target.getEyePosition(), 0.6D);
-        MasteryService.markPowerUse(player, ModAbilities.TELEPATHY_ID);
-        return true;
     }
 
     /** A creature's surface thoughts, as Matt might hear them. */
@@ -142,26 +96,9 @@ public final class TelepathyService {
         return "\"...\" A quiet, simple mind." + condition;
     }
 
-    // ------------------------------------------------------------------
-    // Suggestion
-    // ------------------------------------------------------------------
-
-    /**
-     * "You don't see me." A hostile mob loses all interest in you; a
-     * peaceful creature follows you for a while.
-     */
-    public static boolean suggestion(ServerPlayer player, int powerLevel) {
-        return SuggestionService.open(player);
-    }
-
     /** True when a suggestion forbids this mob from targeting this entity. */
     public static boolean isForbiddenTarget(Mob mob, LivingEntity newTarget) {
         if(SuggestionService.forbidden(mob,newTarget))return true;
-        Suggestion suggestion = FORGETTING.get(mob.getUUID());
-        if (suggestion != null && newTarget != null
-                && newTarget.getUUID().equals(suggestion.playerId)) {
-            return true;
-        }
         return false;
     }
 
@@ -169,19 +106,26 @@ public final class TelepathyService {
     // Mind Link
     // ------------------------------------------------------------------
 
+    /** Whether two of them are in the same link. */
+    static boolean linkedWith(UUID a, UUID b) {
+        for (Link link : LINKS.values()) if (link.members.contains(a) && link.members.contains(b)) return true;
+        return false;
+    }
     public static boolean hasLink(ServerPlayer player) {
         return LINKS.containsKey(player.getUUID());
     }
 
     /**
-     * Join minds with every player nearby. Linked minds see each other
-     * through walls and feel it when one of them is hurt.
+     * Join minds: with one friend, or with {@code everybody} who's willing. Linked minds see each other
+     * through walls and feel it when one of them is hurt. Pressed again at one of them, it's their eyes for five seconds;
+     * at anything else, everybody in the link is shown it.
      */
-    public static boolean mindLink(ServerPlayer player, int powerLevel) {
+    public static boolean mindLink(ServerPlayer player, int powerLevel) { return mindLink(player, powerLevel, false); }
+    public static boolean mindLink(ServerPlayer player, int powerLevel, boolean everybody) {
         LivingEntity viewed = mindInSight(player,24);
-        if (hasLink(player) && viewed instanceof ServerPlayer ally && LINKS.get(player.getUUID()).members.contains(ally.getUUID()))
+        if (!everybody && hasLink(player) && viewed instanceof ServerPlayer ally && LINKS.get(player.getUUID()).members.contains(ally.getUUID()))
             return PossessionService.start(player,ally,powerLevel,true);
-        if(hasLink(player)) {
+        if(!everybody && hasLink(player)) {
             Vec3 point = viewed == null ? player.pick(32,0,false).getLocation() : viewed.getEyePosition();
             for(UUID id:LINKS.get(player.getUUID()).members){
                 ServerPlayer member=player.server.getPlayerList().getPlayer(id);
@@ -193,17 +137,20 @@ public final class TelepathyService {
             return true;
         }
         List<UUID> members = new ArrayList<>();
+        List<ServerPlayer> joined = new ArrayList<>();
         members.add(player.getUUID());
         // Aimed at one willing mind (a teammate, or someone crouching to say yes), the link is just the two of you;
         // otherwise it takes every willing mind nearby, a party.
-        LivingEntity aimed = Targeting.livingEntityInSight(player, 64, t -> t instanceof ServerPlayer);
+        LivingEntity aimed = everybody ? null : Targeting.livingEntityInSight(player, 64, t -> t instanceof ServerPlayer);
         if (aimed instanceof ServerPlayer one && one != player && !one.isSpectator() && (player.isAlliedTo(one) || one.isShiftKeyDown())) {
             members.add(one.getUUID());
+            joined.add(one);
         } else for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && !other.isSpectator()
                     && (player.isAlliedTo(other) || other.isShiftKeyDown())
                     && other.distanceToSqr(player) <= 32.0D * 32.0D) {
                 members.add(other.getUUID());
+                joined.add(other);
             }
         }
         if (members.size() < 2) {
@@ -215,6 +162,7 @@ public final class TelepathyService {
         // Two minutes, three at tier 4, four at tier 5: long enough to talk across the world.
         long until = player.serverLevel().getGameTime() + 20L * (120 + 60 * Math.max(0, powerLevel - 3));
         LINKS.put(player.getUUID(), new Link(members, until));
+        for (ServerPlayer other : joined) TelepathyGeometry.show(player.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.MIND_JOINED, player.getEyePosition(), other.getEyePosition(), 1, other, player);
         for (UUID memberId : members) {
             ServerPlayer member = player.server.getPlayerList().getPlayer(memberId);
             if (member != null) {
@@ -229,7 +177,6 @@ public final class TelepathyService {
                 whisper(member, 1.3F);
             }
         }
-        MasteryService.markPowerUse(player, ModAbilities.TELEPATHY_ID);
         return true;
     }
 
@@ -280,64 +227,6 @@ public final class TelepathyService {
     // Puppet
     // ------------------------------------------------------------------
 
-    /** Seize a hostile mob's mind and turn it on its own kind. */
-    public static boolean puppet(ServerPlayer player, int powerLevel) {
-        return PossessionService.start(player, mindInSight(player,20),powerLevel,false);
-    }
-
-    public static boolean hasPuppet(ServerPlayer player) { return PossessionService.occupied(player); }
-    public static void releasePuppet(ServerPlayer player) { PossessionService.end(player,"You let the mind go."); }
-
-    // ------------------------------------------------------------------
-    // Nightmare
-    // ------------------------------------------------------------------
-
-    /**
-     * Parkman's mental prison: the target is trapped in a nightmare. Mobs
-     * flee in blind terror; players are plunged into darkness and whispers.
-     */
-    public static boolean nightmare(ServerPlayer player, int powerLevel) {
-        LivingEntity target = mindInSight(player, 20.0D);
-        if (target == null) {
-            player.displayClientMessage(Component.literal(
-                    "There is no mind there to trap."), true);
-            return false;
-        }
-
-        if(target instanceof ServerPlayer other && (!player.server.isPvpAllowed() || !player.canHarmPlayer(other) || other.isCreative() || other.isSpectator()))return false;
-        for (LivingEntity mind : TelepathyFocus.targets(player)) {
-            if(mind instanceof ServerPlayer victim && victim!=player)
-                IllusionService.create(player,victim,0,victim.position().add(victim.getLookAngle().multiply(1,0,1).normalize().scale(6)),victim.position(),120);
-            else if(mind instanceof Mob mob) {
-                mob.setTarget(null);
-                if(mob instanceof PathfinderMob path){Vec3 away=DefaultRandomPos.getPosAway(path,12,6,player.position());if(away!=null)path.getNavigation().moveTo(away.x,away.y,away.z,1.4);}
-            }
-        }
-        if(target instanceof ServerPlayer victim) IllusionService.create(player,victim,0,victim.position().add(victim.getLookAngle().multiply(1,0,1).normalize().scale(6)),victim.position(),120);
-        TelepathyFocus.strain(player,20);
-        int durationTicks = 20 * (6 + powerLevel);
-        NIGHTMARES.put(target.getUUID(), new Nightmare(target, player.getUUID(),
-                player.serverLevel().getGameTime() + durationTicks,
-                1.0F + powerLevel * 0.5F));
-
-        if (target instanceof ServerPlayer victim) {
-
-            ScreenTintPayload.send(victim, 0x40602090, durationTicks,
-                    ScreenTintPayload.Style.VIGNETTE);
-            victim.sendSystemMessage(Component.literal(
-                    "You are trapped inside your worst nightmare.")
-                    .withStyle(ChatFormatting.DARK_PURPLE));
-        } else if (target instanceof Mob mob) {
-            mob.setTarget(null);
-        }
-
-        player.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
-                SoundEvents.WARDEN_NEARBY_CLOSE, SoundSource.PLAYERS, 1.0F, 0.7F);
-        AbilityEffects.send(player.serverLevel(), Kind.MIND_LINK,
-                player.getEyePosition(), target.getEyePosition(), 1.2D);
-        MasteryService.markPowerUse(player, ModAbilities.TELEPATHY_ID);
-        return true;
-    }
 
     // ------------------------------------------------------------------
     // Passive, awakening, overexertion
@@ -377,15 +266,14 @@ public final class TelepathyService {
 
     public static void stopAll(ServerPlayer player) {
         PossessionService.forget(player);
-        TelepathyFocus.forget(player);
-        IllusionService.forget(player);
+        Minds.forget(player);
+        Reads.forget(player);
+        Thoughts.THOUGHTS.forget(player);
+        TelepathyHidden.forget(player);
         SuggestionService.forget(player);
         TelepathySkills.forget(player);
         LINKS.remove(player.getUUID());
-        FORGETTING.values().removeIf(s -> s.playerId.equals(player.getUUID()));
-        FOLLOWING.values().removeIf(s -> s.playerId.equals(player.getUUID()));
         LAST_WARNING.remove(player.getUUID());
-        NIGHTMARES.values().removeIf(n -> n.casterId.equals(player.getUUID()) || n.target==player);
         PrivateGlow.clearFor(player);
     }
 
@@ -396,37 +284,14 @@ public final class TelepathyService {
     public static void tick(MinecraftServer server) {
         long gameTime = server.overworld().getGameTime();
 
-        FORGETTING.values().removeIf(s -> !s.mob.isAlive() || gameTime >= s.until);
-        tickFollowers(server, gameTime);
         tickLinks(server, gameTime);
+        Thoughts.THOUGHTS.tick(server);
         PossessionService.tick(server);
-        TelepathyFocus.tick(server);
-        IllusionService.tick(server);
+        Minds.tick(server);
+        Reads.tick(server);
         SuggestionService.tick(server);
         TelepathySkills.tick(server);
-        tickNightmares(server, gameTime);
-    }
-
-    private static void tickFollowers(MinecraftServer server, long gameTime) {
-        Iterator<Suggestion> iterator = FOLLOWING.values().iterator();
-        while (iterator.hasNext()) {
-            Suggestion suggestion = iterator.next();
-            ServerPlayer player = server.getPlayerList().getPlayer(suggestion.playerId);
-            if (player == null || !suggestion.mob.isAlive() || gameTime >= suggestion.until
-                    || suggestion.mob.level() != player.level()) {
-                iterator.remove();
-                continue;
-            }
-            if (gameTime % 10 == 0 && suggestion.mob.distanceToSqr(player) > 9.0D) {
-                suggestion.mob.getNavigation().moveTo(player, 1.15D);
-                suggestion.mob.getLookControl().setLookAt(player);
-            }
-            if (gameTime % 20 == 0) {
-                ((ServerLevel) suggestion.mob.level()).sendParticles(ParticleTypes.HEART,
-                        suggestion.mob.getX(), suggestion.mob.getEyeY() + 0.3D,
-                        suggestion.mob.getZ(), 1, 0.2D, 0.1D, 0.2D, 0.0D);
-            }
-        }
+        TelepathyHidden.tick(server);
     }
 
     private static void tickLinks(MinecraftServer server, long gameTime) {
@@ -456,42 +321,6 @@ public final class TelepathyService {
         }
     }
 
-    private static void tickNightmares(MinecraftServer server, long gameTime) {
-        Iterator<Nightmare> iterator = NIGHTMARES.values().iterator();
-        while (iterator.hasNext()) {
-            Nightmare nightmare = iterator.next();
-            LivingEntity target = nightmare.target;
-            ServerPlayer owner = server.getPlayerList().getPlayer(nightmare.casterId);
-            if (!target.isAlive() || gameTime >= nightmare.until || owner==null || owner.level()!=target.level() || !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(owner)) {
-                iterator.remove();
-                continue;
-            }
-
-            ServerLevel level = (ServerLevel) target.level();
-            ServerPlayer caster = server.getPlayerList().getPlayer(nightmare.casterId);
-            if (gameTime % 20 == 0) {
-                if (target instanceof ServerPlayer victim) {
-                    whisper(victim, 0.5F + level.getRandom().nextFloat() * 0.4F);
-                }
-            }
-
-            // Mobs flee blindly from whoever trapped them.
-            if (gameTime % 10 == 0 && target instanceof PathfinderMob mob && caster != null) {
-                mob.setTarget(null);
-                Vec3 away = DefaultRandomPos.getPosAway(mob, 12, 6, caster.position());
-                if (away != null) {
-                    mob.getNavigation().moveTo(away.x, away.y, away.z, 1.4D);
-                }
-            }
-            if (gameTime % 4 == 0) {
-                level.sendParticles(ParticleTypes.SQUID_INK, target.getX(),
-                        target.getEyeY(), target.getZ(), 2, 0.3D, 0.2D, 0.3D, 0.0D);
-                level.sendParticles(ParticleTypes.SOUL, target.getX(),
-                        target.getEyeY() + 0.4D, target.getZ(), 1, 0.3D, 0.2D, 0.3D, 0.02D);
-            }
-        }
-    }
-
     // ------------------------------------------------------------------
 
     /** A private whisper only this player hears. */
@@ -516,17 +345,6 @@ public final class TelepathyService {
         return relative > 0 ? "to your right" : "to your left";
     }
 
-    private record Suggestion(Mob mob, UUID playerId, long until) {
-    }
-
     private record Link(List<UUID> members, long until) {
-    }
-
-    private record Nightmare(
-            LivingEntity target,
-            UUID casterId,
-            long until,
-            float damagePerSecond
-    ) {
     }
 }

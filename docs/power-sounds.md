@@ -54,7 +54,7 @@ Each power has its own material, so you can tell who is fighting by ear:
 - **Most powers layer their cue over a move's existing sounds.** Space-Time, Sonic Resonance and Vibe already had
   hand-made sounds, so for them a cue plays only when a move makes no sound of its own.
 - **Stealthy moves are quiet to others.** Fade, Vanishing Touch, Vanishing Squad, Read Mind,
-  Suggestion, Mind Link, Far Hearing, Memory Walk, Read the Vibe and the Not Here Ultimate play their cue to you alone.
+  Take, Give, Mind Link, Far Hearing, Memory Walk, Read the Vibe and the Not Here Ultimate play their cue to you alone.
   Surgical Fracture with Surgical Silence plays none.
 - **Impacts don't spam.** A target rings at most every half second, an area blow plays once, and damage over time
   (a dose, a burn) makes no impact sound. A plain punch or a weapon sounds like a punch or a weapon, not the power.

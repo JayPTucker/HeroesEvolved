@@ -108,9 +108,7 @@ public final class PuppetGameTests {
         mob.setNoAi(true);
         mob.setPersistenceRequired();
         h.getLevel().addFreshEntity(mob);
-        h.assertTrue(TelepathyFocus.start(a.player, 5), "Read the mob");
-        for (int n = 0; n < 35; n++) TelepathyFocus.tick(h.getLevel().getServer());
-        TelepathyFocus.stop(a.player);
+        h.assertTrue(Minds.empty(a.player, mob, 60, 0) || Minds.mindless(mob), "There's nobody home");
         h.assertTrue(PossessionService.start(a.player, mob, 5, false), "Possess the mob");
         return mob;
     }
@@ -152,17 +150,14 @@ public final class PuppetGameTests {
         Actor a = player(h, 3);
         var mob = held(h, a, EntityType.ZOMBIE, 4);
         double[] before = {0};
-        int[] strain = {0};
         h.runAfterDelay(35, () -> {
             h.assertTrue(PossessionService.controlling(a.player), "Puppet takes hold");
             h.assertTrue(com.jayptucker.heroesevolved.energy.StaminaDrain.active(a.player, PossessionService.DRAIN), "Holding the body drains stamina");
             before[0] = PlayerEnergyService.getStamina(a.player);
-            strain[0] = TelepathyFocus.strain(a.player);
         });
         h.runAfterDelay(55, () -> {
             double spent = before[0] - PlayerEnergyService.getStamina(a.player), rate = com.jayptucker.heroesevolved.energy.StaminaDrain.rate(a.player);
             h.assertTrue(rate > 0 && spent > rate * .8 && spent < rate * 1.2, "A second of holding costs a second's drain (" + spent + " at " + rate + "/s)");
-            h.assertTrue(TelepathyFocus.strain(a.player) == strain[0], "Holding a body builds no Mental Strain");
             PlayerEnergyService.drain(a.player, PlayerEnergyService.getStamina(a.player) - .5);
         });
         h.runAfterDelay(75, () -> {
@@ -347,9 +342,7 @@ public final class PuppetGameTests {
     public static void aHeldPlayerIsToldWhereTheirBodyIs(GameTestHelper h) {
         Actor a = player(h, 3), b = player(h, 7);
         PlayerProgressionService.setLevel(b.player, 5);
-        h.assertTrue(TelepathyFocus.start(a.player, 5), "Read the player");
-        for (int n = 0; n < 35; n++) TelepathyFocus.tick(h.getLevel().getServer());
-        TelepathyFocus.stop(a.player);
+        h.assertTrue(Reads.read(a.player, b.player, Reads.DEEP), "Read the player, deep");
         h.assertTrue(PossessionService.start(a.player, b.player, 5, false), "Take hold of the player");
         h.runAfterDelay(35, () -> {
             try {

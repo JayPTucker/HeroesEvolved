@@ -87,8 +87,8 @@ and whoever it lands on passes their dose to the next. Meltdown, Reactor and Fal
 
 See [Electrokinesis](docs/electrokinesis.md) for the rebuilt lightning kit: Charge, tap-or-hold Chain Lightning, and the delayed Thunderstrike.
 
-See [Telepathy](docs/telepathy.md) for Mind Threads, command suggestions, shared sight, real-body
-Puppet possession with an arrow-key resistance struggle, and private Dreamweaver illusions.
+See [Telepathy](docs/telepathy.md): every mind has one thought in it, and you can take it out and put it in somebody else's. Read, take,
+give, link minds that hear each other from anywhere, and step into an empty one and walk it.
 
 See [Telekinesis](docs/telekinesis.md) for the rebuilt physical force kit and all eighteen skills: orbiting fragments, staggered volleys, Iron Rain, precise grips, projectile catches and aimed force fields.
 

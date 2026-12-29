@@ -75,6 +75,8 @@ public final class CompassTree {
         SONIC(0xFFEEF3F5, 0xFFF3A9B6, 0xFFA9BAC2, 0xF8070B10, -HALF_PI),
         /** Superspeed: a field at dusk, three lanes worn into it, and something leaning into the wind for every skill. */
         SPEED(0xFFF4F1E6, 0xFFF8D673, 0xFFBDB8A4, 0xF80B0B08, -HALF_PI),
+        /** Telepathy: a crowd at night, and every skill something somebody's thinking. */
+        TELEPATHY(0xFFF1EEFA, 0xFFFFE2AE, 0xFFC4BCDC, 0xF80B0913, -HALF_PI),
         INVISIBILITY(0xFFF1F6FB, 0xFFA9C8F3, 0xFFC4D0DC, 0xF8080A0E, -HALF_PI),
         RADIATION(0xFFFDF6EA, 0xFFFFBE73, 0xFFBEAC9C, 0xF80B0806, -HALF_PI),
         FLIGHT(0xFFFBF8F1, 0xFFFFD68A, 0xFFA0ACBE, 0xF8080B11, -HALF_PI),
@@ -105,6 +107,7 @@ public final class CompassTree {
                 case "shapeshifting" -> SHAPE;
                 case "sonic_resonance" -> SONIC;
                 case "superspeed" -> SPEED;
+                case "telepathy" -> TELEPATHY;
                 case "radiation" -> RADIATION;
                 case "vibe" -> VIBE;
                 case "time_manipulation" -> TIME;
@@ -229,7 +232,7 @@ public final class CompassTree {
             case MIRAGE -> new float[] {1.85F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
             case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
-            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
+            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case HYDRO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
             case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
@@ -248,7 +251,7 @@ public final class CompassTree {
             case DUPLICATION -> side(branch) ? .055F : .145F;
             case MIRAGE -> side(branch) ? .09F : .075F;
             case ELECTRO, PYRO -> .035F;
-            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED -> .055F;
+            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY -> .055F;
             case VIBE -> .04F;
             case TIME -> .03F;
         };
@@ -299,6 +302,7 @@ public final class CompassTree {
         if (look == Look.SHAPE && ShapeCompass.onYou(this, mouseX, mouseY)) return ShapeCompass::change;
         if (look == Look.SONIC && SonicCompass.onYou(this, mouseX, mouseY)) return SonicCompass::sing;
         if (look == Look.SPEED && SpeedCompass.onYou(this, mouseX, mouseY)) return SpeedCompass::run;
+        if (look == Look.TELEPATHY && TelepathyCompass.onYou(this, mouseX, mouseY)) return TelepathyCompass::take;
         if (look == Look.INVISIBILITY && InvisibilityCompass.onYou(this, mouseX, mouseY)) return InvisibilityCompass::find;
         if (look == Look.RADIATION && RadiationCompass.onYou(this, mouseX, mouseY)) return RadiationCompass::vent;
         if (look == Look.HYDRO && HydroCompass.onYou(this, mouseX, mouseY)) return HydroCompass::send;
@@ -367,6 +371,7 @@ public final class CompassTree {
         else if (look == Look.SHAPE) ShapeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.SONIC) SonicCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.SPEED) SpeedCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.TELEPATHY) TelepathyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.REGEN) RegenCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.INVISIBILITY) InvisibilityCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.RADIATION) RadiationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);

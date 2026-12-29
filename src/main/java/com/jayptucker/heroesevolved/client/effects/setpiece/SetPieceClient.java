@@ -269,6 +269,12 @@ public final class SetPieceClient {
         return false;
     }
 
+    /** Whether {@code a} is one that was already playing on the same body, sent again: it has nothing to open, and goes straight on. */
+    static boolean goesOn(Active a) {
+        for (Active o : ACTIVE) if (o != a && o.piece == a.piece && o.entity == a.entity && o.start < a.start) return true;
+        return false;
+    }
+
     /** {@code o}, a later piece of the right kind, takes {@code a}'s place: same body, or (unbound) same place. */
     private static boolean replaces(Active o, Active a) {
         return (o.piece != a.piece || o.age(0) >= 2)
@@ -384,7 +390,7 @@ public final class SetPieceClient {
                 && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !WaterArt.live() && !PitArt.live() && !StillArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live() && !ChargeArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
+                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live() && !PaneArt.live()
                 && !InheritanceArt.live()
@@ -622,6 +628,7 @@ public final class SetPieceClient {
             SonicArt.drawLive(c);
             NoteArt.drawLive(c);
             TowArt.drawLive(c);
+            ThoughtArt.drawLive(c);
             LastCutArt.drawLive(c);
             GirdersArt.drawLive(c);
             BeamArt.drawLive(c);

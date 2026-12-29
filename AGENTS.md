@@ -197,8 +197,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   its own motion payload ([powers/flight.md](docs/agents/powers/flight.md)).
 - **Keep action and node IDs when reworking; change only names** in `en_us.json`, so loadouts, balance, configs and
   poses still match ([powers/radiation.md](docs/agents/powers/radiation.md)).
-- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw. A new gesture
-  also loses its old row in `effects/ArmPoseActions`, which runs last and would replace it.
+- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw.
 - **A set piece's `scale` is clamped to 0.05 to 64 on the client.** Flags packed into it must stay inside that; send
   anything bigger through synced entity data.
 - **Fighting strikes never place blocks;** only a kit's casts light real fire or freeze terrain.
