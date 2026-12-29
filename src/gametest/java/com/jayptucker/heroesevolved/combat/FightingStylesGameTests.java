@@ -249,7 +249,7 @@ public final class FightingStylesGameTests {
     public static void anEmpathBorrowsTheStyleOfThePowerTheyChannel(GameTestHelper h) {
         ServerPlayer p = fighter(h, ModAbilities.MIMICRY_ID, 5);
         guarded(p, () -> {
-            h.assertTrue(FightingStyles.of(p) == null, "An empath with nothing channeled has no style");
+            h.assertTrue(FightingStyles.of(p) == com.jayptucker.heroesevolved.mimicry.SameAsYou.STYLE, "An empath being nobody else fights as themselves");
             MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 5);
             h.assertTrue(FightingStyles.of(p) == PyroCombat.STYLE, "Channeling Pyrokinesis, they fight like a firebender");
             MimicryService.remember(p, ModAbilities.PHASING_ID, 5);

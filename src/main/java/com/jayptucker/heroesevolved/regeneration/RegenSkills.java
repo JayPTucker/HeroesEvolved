@@ -220,7 +220,7 @@ public final class RegenSkills {
             if (hit != null) {
                 BlockPos at = hit.getBlockPos();
                 if (works(p.level().getBlockState(at).getBlock()) && WorldMutationPolicy.mayUse(p, p.serverLevel(), at)) p.level().getBlockState(at).useWithoutItem(p.level(), p, hit);
-            } else if (item.isAlive()) { item.setNoGravity(true); Casts.start(new Fetch(p, item, flies)); }
+            } else if (item.isAlive()) { com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(item); Casts.start(new Fetch(p, item, flies)); }
         });
         return true;
     }
@@ -231,12 +231,12 @@ public final class RegenSkills {
         @Override protected boolean tick() {
             if (!item.isAlive() || item.level() != level) return false;
             Vec3 to = RegenMoves.middle(p).subtract(item.position());
-            if (to.length() < 1.2 || age > over) { item.setNoGravity(false); if (to.length() < 1.2) item.setNoPickUpDelay(); return false; }
+            if (to.length() < 1.2 || age > over) { if (to.length() < 1.2) item.setNoPickUpDelay(); return false; }
             item.setDeltaMovement(to.normalize().scale(Math.min(1.6, to.length() * .6)));
             item.hurtMarked = true;
             return true;
         }
-        @Override protected void end() { item.setNoGravity(false); }
+        @Override protected void end() { com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(item); }
     }
     private static LivingEntity dying(ServerPlayer p) {
         return java.util.stream.Stream.concat(java.util.stream.Stream.ofNullable(RegenMoves.aimFriend(p, RegenGeometry.REVIVE)), RegenMoves.friends(p, p.position(), RegenGeometry.REVIVE).stream())

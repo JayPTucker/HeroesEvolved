@@ -28,7 +28,7 @@ as a mark and Supersonic are gone.
 | Pictures | `tools/new-powers-preview.init.gradle -Ppower=sonic_resonance`, scenes in `uitest/SonicScenes` |
 | Tests | `SonicReworkGameTests`, `SonicTreeGameTests`, `SonicFriendsGameTests`, `SonicActivesGameTests`, `SonicGameTests` |
 
-- **A crossing is found for each body, not for each pair of rings.** `Notes.bodies` asks how many rings of this singer's are on somebody
+- **A crossing is found for each body, not for each pair of rings.** `Notes` asks how many rings of this singer's are on somebody
   this tick: one is a nudge, two or more a crossing. No pair of circles is ever worked out for a blow; only `NoteArt` does that, for the
   bright line. So four notes cost what one does, and three rings on somebody is three rings, not three pairs.
 - **The server and the drawing both ask `SonicGeometry.rings` where a ring is.** A note is told once, and again only when how it goes
@@ -103,8 +103,7 @@ long they were in the blast. All of this stayed through the rework.
   `hasChunkAt`); a cry that lands plays a wind-charge burst where it hits.
 - **Admin:** `sonic/SonicCommands`: `/heroesevolved sonic daze status|set <level>|clear [targets]`. `set` reaches
   creative players (a hit never does), so you can see and hear it while building. Tests:
-  `SonicGameTests.aCryRingsTheEarsAndAHeldScreamLeavesThemReelingLonger`,
-  `theRingingHoldsThenDrainsAndSparesCreativePlayers`.
+  `SonicGameTests.theRingingHoldsThenDrainsAndSparesCreativePlayers`.
 
 ## Two moves with a rule of their own
 

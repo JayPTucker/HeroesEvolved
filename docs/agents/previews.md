@@ -56,10 +56,6 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   scales 2, 3 and 4 and at 1280x720 with 3, and prints `TREE_PAGE PASS` or `FAIL` for each: it fails if any name overlaps
   something or is cut short. Run it after renaming a skill, changing a tree's shape or touching `CompassTree`,
   `CompassLabels` or `PowersScreen`. All 28 take about three minutes in a cloud container.
-- **Electrokinesis's Charge** (`tools/charge-preview.init.gradle`, `uitest/ChargeAuraPreview`, flag
-  `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two
-  poses, first person and cupped palms at 20, 55 and 100 Charge with husks present, at dusk, then the HUD meter empty,
-  filling, charged, full, spent and refused (in the ring row at the top left). Add the shaders script for the pack's look.
 - **Four lessons that apply to any preview:** `TempestCamera.fix` for a side view (third-person back hides whatever the player aims at
   behind the head); a **Peaceful** world deletes the zombies and pillagers a shot needs (use EASY, mob spawning off); `hideGui` also hides
   the first-person hands (cancel `RenderGuiEvent.Pre` instead); zombies burn at noon (use a husk), and the first frames

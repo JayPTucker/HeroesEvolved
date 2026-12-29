@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.combat.Ultimates;
@@ -57,11 +58,22 @@ public final class PairSweepGameTests {
     private static final String ONLY = System.getenv().getOrDefault("HEROES_PAIRS", ".*");
     private static final int TIMES = Integer.parseInt(System.getenv().getOrDefault("HEROES_PAIRS_TIMES", "1"));
 
+    /** {@code HEROES_PAIRS_EVERY=1}: every two of all twenty-six. */
+    private static final boolean EVERY = System.getenv().containsKey("HEROES_PAIRS_EVERY");
+    /** The old world's that were made again on the same kit. (Time and doorways have their own: they'd take the test itself back, or out of the arena.) */
+    private static final List<ResourceLocation> OLD = List.of(ModAbilities.PYROKINESIS_ID, ModAbilities.HYDROKINESIS_ID, ModAbilities.PHASING_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.FLIGHT_ID,
+            ModAbilities.RADIATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.REGENERATION_ID, ModAbilities.SHAPESHIFTING_ID, ModAbilities.SONIC_RESONANCE_ID, ModAbilities.SUPERSPEED_ID,
+            ModAbilities.TELEPATHY_ID, ModAbilities.MATTER_ASSEMBLY_ID, ModAbilities.TELEKINESIS_ID, ModAbilities.MIMICRY_ID, ModAbilities.ELECTROKINESIS_ID);
+
     @GameTestGenerator
     public static List<TestFunction> everyTwoOfThem() {
         List<TestFunction> tests = new ArrayList<>();
-        List<ResourceLocation> all = NewPowers.all();
+        List<ResourceLocation> all = new ArrayList<>(NewPowers.all());
+        int young = all.size();
+        all.addAll(OLD);
         for (int time = 0; time < TIMES; time++) for (int i = 0; i < all.size(); i++) for (int j = i + 1; j < all.size(); j++) for (boolean friends : new boolean[] {true, false}) {
+            // Every two of the new world's; of the old world's, each with the next and with one of the new ones, unless every two is asked for.
+            if (j >= young && !EVERY && !(i >= young ? j == i + 1 : i == (j - young) % young)) continue;
             ResourceLocation a = all.get(i), b = all.get(j);
             String name = "newpower.pair." + a.getPath() + (friends ? ".with." : ".against.") + b.getPath() + (time == 0 ? "" : "." + time);
             int seed = i * 31 + j + time * 1009;
@@ -89,6 +101,8 @@ public final class PairSweepGameTests {
         Pair(GameTestHelper h, ResourceLocation a, ResourceLocation b, boolean friends, int seed, String name) {
             this.h = h; level = h.getLevel(); this.friends = friends; this.name = name; random = new Random(seed); powers = new ResourceLocation[] {a, b};
             BlockPos low = h.absolutePos(new BlockPos(-10, -2, -10));
+            // All of it ticking: a mob thrown into a chunk that doesn't would stay as it was, cold and all.
+            com.jayptucker.heroesevolved.harness.LoadedGround.hold(h, low, low.offset(16, 0, 0), low.offset(32, 0, 0), low.offset(0, 0, 16), low.offset(16, 0, 16), low.offset(32, 0, 16), low.offset(0, 0, 32), low.offset(16, 0, 32), low.offset(32, 0, 32));
             for (BlockPos at : BlockPos.betweenClosed(low, low.offset(32, 16, 32))) before.put(at.immutable(), level.getBlockState(at));
             for (BlockPos at : BlockPos.betweenClosed(h.absolutePos(new BlockPos(-9, 1, -9)), h.absolutePos(new BlockPos(20, 1, 20)))) level.setBlock(at, Blocks.STONE.defaultBlockState(), 2);
             stood = level.getEntitiesOfClass(Entity.class, reach());
@@ -152,7 +166,9 @@ public final class PairSweepGameTests {
             int over = 4 + turns * GAP;
             // Both lose their powers, as science can make them: a move, a skill or a Super still running then must let go of everybody.
             h.runAfterDelay(over + 60, () -> guarded(() -> { for (NewHero hero : heroes) com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.removeAssignedAbility(hero.p); }));
-            h.runAfterDelay(over + 60 + SETTLE, () -> guarded(this::judge));
+            // A friend keeps the shape they were lent, or stays unseen, for as long as they were told they would, whatever becomes of whoever did it.
+            int settle = friends && (List.of(powers).contains(ModAbilities.SHAPESHIFTING_ID) || List.of(powers).contains(ModAbilities.INVISIBILITY_ID)) ? 440 : SETTLE;
+            h.runAfterDelay(over + 60 + settle, () -> guarded(this::judge));
         }
 
         void guarded(Runnable step) {
@@ -244,6 +260,7 @@ public final class PairSweepGameTests {
             if (t instanceof ServerPlayer p && !p.isAlive()) { wrong.add(who + " died"); return; }
             if (!t.isAlive()) return;
             if (Captives.of(t) != null) wrong.add(who + " is still held: " + Captives.of(t).how + ", by " + (Captives.of(t).owner == heroes[0].p ? power(0) : power(1)).getPath() + ", for " + (Captives.of(t).until - level.getGameTime()) + " more ticks");
+            if (com.jayptucker.heroesevolved.cryo.Stills.holding(t) != null) wrong.add(who + " is still kept in the cold");
             if (t.isNoGravity()) wrong.add(who + " has no weight");
             if (t.isInvisible()) wrong.add(who + " is unseen");
             if (t.isInvulnerable()) wrong.add(who + " can't be hurt");
@@ -253,9 +270,12 @@ public final class PairSweepGameTests {
             if (t.isSilent()) wrong.add(who + " makes no sound");
             if (t instanceof Mob m && m.isNoAi()) wrong.add(who + " has no mind");
             if (Math.abs(t.getScale() - 1) > .01) wrong.add(who + " is " + t.getScale() + " its size");
+            // What an effect does ends with the effect, and nobody's runs down on a player the world doesn't tick.
+            List<ResourceLocation> effects = new ArrayList<>();
+            for (var effect : t.getActiveEffects()) effect.getEffect().value().createModifiers(effect.getAmplifier(), (attribute, m) -> effects.add(m.id()));
             for (var a : List.of(Attributes.MOVEMENT_SPEED, Attributes.GRAVITY, Attributes.JUMP_STRENGTH, Attributes.STEP_HEIGHT, Attributes.KNOCKBACK_RESISTANCE, Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.SAFE_FALL_DISTANCE)) {
                 var held = t.getAttribute(a);
-                if (held != null) for (var m : held.getModifiers()) if (!m.id().getPath().contains("armor") && !m.id().getPath().contains("effect") && !m.id().getPath().contains("spawn") && !m.id().getPath().contains("baby")) wrong.add(who + " keeps " + a.unwrapKey().orElseThrow().location().getPath() + " " + m.id());
+                if (held != null) for (var m : held.getModifiers()) if (!effects.contains(m.id()) && !m.id().getPath().contains("armor") && !m.id().getPath().contains("effect") && !m.id().getPath().contains("spawn") && !m.id().getPath().contains("baby")) wrong.add(who + " keeps " + a.unwrapKey().orElseThrow().location().getPath() + " " + m.id());
             }
         }
 

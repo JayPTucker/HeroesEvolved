@@ -152,9 +152,12 @@ public final class RadiationSickness extends MobEffect {
         if (e.level() instanceof ServerLevel level) SetPiecePayload.send(level, Piece.RAD_SICK, e.position(), e.position().add(0, e.getBbHeight(), 0), Math.max(.05F, depth), e);
     }
     private static ServerPlayer source(ServerLevel level, Strain strain) {
-        if (strain == null || strain.source == null) return null;
-        for (var pool : Core.CORE.pools()) if (pool.player.getUUID().equals(strain.source)) return pool.player;
-        return level.getServer().getPlayerList().getPlayer(strain.source);
+        return strain == null || strain.source == null ? null : who(level.getServer(), strain.source);
+    }
+    /** Whoever it was, as they are now: whoever runs a core first, since a game test's players are never in the server's list. */
+    static ServerPlayer who(net.minecraft.server.MinecraftServer server, UUID id) {
+        for (var pool : Core.CORE.pools()) if (pool.player.getUUID().equals(id)) return pool.player;
+        return server.getPlayerList().getPlayer(id);
     }
 
     // ---- It goes round

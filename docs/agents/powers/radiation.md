@@ -54,7 +54,7 @@ Fallout). Where a section below this one speaks of the old numbers, the code win
 - **Remove a move's old generic gesture too.** A shared table (gone now) was applied after every action, so its old rows
   for Radiant Touch, the EMP and the Meltdown Beam replaced the new `RAD_*` gestures on the same tick, and the beam's
   arms dropped after 15 ticks while it was still firing. Tests that called `RadiationService` directly never saw it.
-  `RadiationGameTests.movesKeepTheirOwnGestures` presses the real keys. Photographing them from those keys then showed
+  A test of a gesture presses the real key (`RadiationReworkGameTests`). Photographing them from those keys then showed
   that `PowerArmPoses` never copied radiation's arms onto the sleeves: every `RAD_*` gesture had a second pair of arms.
 - **Old effect kinds forward to the new pieces.** Gifted mobs, villagers, the facility and the story still send
   `RADIATION_*` and `NUCLEAR_*` kinds; `client/effects/RadiationEffects` and `NuclearEffects` start the matching
@@ -74,10 +74,10 @@ to be more fun: a mobility move, punchier hits, faster blasts. What the player s
   the slam 2.6), `setDeltaMovement` plus `ClientboundSetEntityMotionPacket` is enough. Re-send the slam
   velocity every tick so drag doesn't slow it. Over 3.9, see Skyburst's payload in [flight.md](flight.md).
 - **Land detection needs a fallback.** The slam lands on `onGround()`, `verticalCollision`, water or lava,
-  *or* when its time runs out (`SLAM_MAX`). Without the timeout, a test player (or a player whose packets
+  *or* when its time runs out (`SLAM_MOST`). Without the timeout, a test player (or a player whose packets
   lag) would hang in the slam forever.
-- **Cushion falls for a window, not an instant.** `RadiationLeap.cushioned` stays true for ten ticks after
-  landing, and a `LivingFallEvent` hook zeroes the fall. The server can process the landing packet a tick
+- **Cushion falls for a window, not an instant.** `StyleMotion.cushion(p, ticks)` keeps falls from hurting until a little after they
+  land. The server can process the landing packet a tick
   after it ticks the move.
 - **Keep action IDs; change names.** Fission Leap kept the old `radiation_pulse` ID, and Critical Mass kept
   `radiation_exploding_man`, so saved loadouts, `power_balance.json`, config keys all

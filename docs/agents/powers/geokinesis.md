@@ -140,9 +140,7 @@ What its code taught, for the next power that needs it (the classes are in git, 
 - **"Your blow" means your fist.** Melee-only passives (Pile Driver, Set in Stone) check
   `source.is(DamageTypes.PLAYER_ATTACK)` and `getDirectEntity() == p`. Thrown rock hurts with `damageSources().thrown(display,
   owner)`, so a rock never counts as a punch.
-- **Re-embedding deeper.** `DensityService.entomb` takes the existing hold out of the map, stands the body back on the
-  ground, embeds it again at full depth, and puts the old hold back if there is no room. Embedded bodies ignore `IN_WALL`
-  damage.
+- **Embedded bodies ignore `IN_WALL` damage.**
 - **Draw at the ground, not the body.** Once a body is embedded, `position()` is under the floor; ask
   `DensityService.surfaceOf(entity)` for the surface it is held in.
 - **Test gotchas.** `rewind_empty` is 12 × 6 × 12 with a barrier lid, so anything above y = 5 (a pillar's throw, the

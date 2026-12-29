@@ -272,8 +272,7 @@ the shoulder a long way:
 - **Send the gesture before the effect** on the server (`ArmPosePayload.show`, then `AbilityEffects.send`), so the
   anchor reads the new gesture's bend and not the last one's.
 - **An effect drawn once at fixed points is left behind** when the body bends under it. Redraw what should
-  stay on a limb every tick along `BodyMotion.arm`, with the same seed so it keeps its shape (`HeavyweightBody`,
-  `client/effects/QuakeFractures`).
+  stay on a limb every tick along `BodyMotion.arm`, with the same seed so it keeps its shape (`HeavyweightBody`).
 - **An effect that leaves the face** (a voice, a breath, a gaze) adds `BodyAnchors.neck` to where it would start on an
   upright body (`SonicGeometry.mouth`). The neck is carried round the hips like the shoulders; the head's own nod is
   left out, as the hand's reach is.

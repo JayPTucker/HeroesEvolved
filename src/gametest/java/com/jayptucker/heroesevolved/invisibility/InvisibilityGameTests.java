@@ -182,6 +182,28 @@ public final class InvisibilityGameTests {
             } finally { clean(p); }
         });
     }
+    /** One of a pack that's been hit by somebody it can't see looks for them, and asks the others: that once took the server down. */
+    @GameTest(template = "rewind_empty", batch = "optic.pack")
+    public static void aPackHitBySomebodyUnseenOnlyLooksForThem(GameTestHelper h) {
+        ServerPlayer p = player(h, 5, 2);
+        List<Mob> pack = new java.util.ArrayList<>();
+        for (int x : new int[]{4, 6}) {
+            Mob one = EntityType.PILLAGER.create(h.getLevel());
+            one.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
+            one.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 2, 8))));
+            h.getLevel().addFreshEntity(one);
+            pack.add(one);
+        }
+        InvisibilityService.fade(p, 200, false);
+        // Not in their first tick: a blow then has the time a creature that was never hit has.
+        h.runAfterDelay(3, () -> { for (Mob one : pack) one.setLastHurtByMob(p); });
+        h.runAfterDelay(12, () -> {
+            try {
+                for (Mob one : pack) h.assertTrue(one.getTarget() == null && one.getLastHurtByMob() == null, "It can't take somebody it can't see: " + one.getTarget() + ", " + one.getLastHurtByMob());
+                h.succeed();
+            } finally { pack.forEach(net.minecraft.world.entity.Entity::discard); clean(p); }
+        });
+    }
     @GameTest(template = "rewind_empty", batch = "optic.borrowed")
     public static void borrowedFadeSustainsAndReturnsWithoutTakingTheOriginalPower(GameTestHelper h) {
         ServerPlayer mimic = player(h, 5, 3), original = player(h, 5, 7);
@@ -190,8 +212,8 @@ public final class InvisibilityGameTests {
         mimic.setData(ModDataAttachments.POWER_INTRO_HISTORY,
                 mimic.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.MIMICRY_ID));
         com.jayptucker.heroesevolved.mimicry.MimicryService.remember(mimic, ModAbilities.INVISIBILITY_ID, 5);
-        var echo = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID)
-                .actions().get(com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY);
+        var echo = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes()
+                .get(com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY);
         var context = new AbilityUseContext(mimic, ModAbilities.MIMICRY_ID, 5, false);
         h.assertTrue(echo.canUse(context) && echo.activate(context)
                         == com.jayptucker.heroesevolved.ability.AbilityActivationResult.SUCCESS,

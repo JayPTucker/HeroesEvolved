@@ -487,7 +487,7 @@ public final class RadiationService {
             if (now >= zone.until) { ZONES.remove(zone); continue; }
             if (now % 20 == zone.began % 20) SetPiecePayload.send(zone.level, Piece.RAD_HOT, zone.center, zone.center.add(0, 1, 0), (float) zone.radius, null);
             if (now % 20 != zone.began % 20) continue;
-            ServerPlayer owner = server.getPlayerList().getPlayer(zone.owner);
+            ServerPlayer owner = RadiationSickness.who(server, zone.owner);
             for (LivingEntity target : zone.level.getEntitiesOfClass(LivingEntity.class, new AABB(zone.center, zone.center).inflate(zone.radius, 2, zone.radius),
                     entity -> (owner == null ? !RadiationSickness.immune(entity) : hostile(owner, entity))
                             && Targeting.reachSqr(entity, zone.center) <= zone.radius * zone.radius + 4)) {

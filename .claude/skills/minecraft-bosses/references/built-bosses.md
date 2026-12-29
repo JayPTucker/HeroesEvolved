@@ -718,7 +718,7 @@ up, and the wave and the rise are the same. (Since December 25 none of the wave 
   behind it, a swing, then a hang that is never still, with a struggle every few seconds that does nothing.
 - **The one who holds has to be seen holding.** Every line Peter throws at him shuts the hand harder
   (`GripGeometry.wrung`), and one number moves Peter's fist, Sylar's body, his height and the drawn fingers together.
-- **A hand from above with a disc for a palm is a halo.** `KineticArt.claw` over a villain's head made him a saint. For
+- **A hand from above with a disc for a palm is a halo.** A claw drawn over a villain's head made him a saint. For
   somebody held upright the far hand comes from the holder's side: fingers one over another round hips to shoulders, the
   face left clear (`GripArt.fist`).
 - **What burns through a face can't be there while the face acts.** The brightest cracks covered half of it all through his

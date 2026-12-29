@@ -44,7 +44,7 @@ public final class Still {
     int volley;
     /** Nobody but a Dead Calm or an Absolute Zero counts it against their limit. */
     boolean spare;
-    boolean gravity, turned;
+    boolean turned;
     /** It stuck in a wall, and has been turned to point back out of the front. */
     boolean stuck;
 

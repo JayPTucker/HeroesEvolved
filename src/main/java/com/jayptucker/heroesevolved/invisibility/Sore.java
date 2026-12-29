@@ -43,7 +43,7 @@ public final class Sore {
     static void hush(ServerPlayer p, LivingEntity t, int most) {
         int ticks = ticks(t, most);
         HUSHED.put(t.getUUID(), now(t) + ticks); time = now(t); took(t, ticks);
-        if (t instanceof net.minecraft.world.entity.Mob m && !m.isSilent()) { m.setSilent(true); MUTED.add(m); }
+        if (t instanceof net.minecraft.world.entity.Mob m && !m.isSilent()) { com.jayptucker.heroesevolved.newpower.Lent.VOICE.take(m); MUTED.add(m); }
         ForceMoves.show(p, Piece.FORCE_MITT, t.position(), t.position(), ticks / 20.0, t, 1);
     }
     public static boolean held(LivingEntity t) { return FISTS.getOrDefault(t.getUUID(), -1L) > now(t); }
@@ -67,9 +67,9 @@ public final class Sore {
     }
     static void tick(long now) {
         time = now;
-        if (!MUTED.isEmpty()) MUTED.removeIf(m -> { if (hushed(m) && !m.isRemoved()) return false; m.setSilent(false); return true; });
+        if (!MUTED.isEmpty()) MUTED.removeIf(m -> { if (hushed(m) && !m.isRemoved()) return false; com.jayptucker.heroesevolved.newpower.Lent.VOICE.back(m); return true; });
         if (time % 40 != 0) return;
         for (Map<UUID, Long> m : java.util.List.of(FISTS, HANDS, HUSHED, AGAIN)) m.values().removeIf(t -> t < time);
     }
-    static void clear() { FISTS.clear(); HANDS.clear(); HUSHED.clear(); AGAIN.clear(); for (var m : MUTED) m.setSilent(false); MUTED.clear(); }
+    static void clear() { FISTS.clear(); HANDS.clear(); HUSHED.clear(); AGAIN.clear(); for (var m : MUTED) com.jayptucker.heroesevolved.newpower.Lent.VOICE.back(m); MUTED.clear(); }
 }

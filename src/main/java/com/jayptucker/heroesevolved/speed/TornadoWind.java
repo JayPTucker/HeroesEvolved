@@ -106,7 +106,9 @@ public final class TornadoWind {
         float height = TornadoShape.height(built) * scale, lift = TornadoShape.lift(built) * scale;
         AABB reach = new AABB(center, center).inflate(pull, 0, pull).expandTowards(0, height + 4, 0).move(0, -4, 0);
         for (Entity e : level.getEntities((Entity) null, reach, e -> e.isAlive() && !e.isSpectator()
-                && (e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile) && !spared.test(e))) {
+                && (e instanceof LivingEntity || e instanceof ItemEntity || e instanceof Projectile))) {
+            // Asked once they're all found: what's asked may put something in the world, and that can't be done while it's being looked through.
+            if (spared.test(e)) continue;
             Vec3 radial = e.position().subtract(center).multiply(1, 0, 1);
             double distance = radial.length();
             if (distance > pull) continue;

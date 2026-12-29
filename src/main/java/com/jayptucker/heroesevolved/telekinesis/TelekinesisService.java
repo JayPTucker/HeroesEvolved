@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Lent;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.team.Allies;
@@ -34,7 +35,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
@@ -58,7 +58,6 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TelekinesisService {
     /** On anything that's only up there because a hand has it: if the world stops meanwhile, it comes down when it's next loaded. */
-    private static final String FLOATS = "heroesevolved_far_hand";
     private TelekinesisService() {}
 
     public static boolean authorized(ServerPlayer p) {
@@ -103,10 +102,7 @@ public final class TelekinesisService {
         if (e instanceof Mob) e.setOnGround(false);
     }
     /** Up there because a hand's under it, or not any more. */
-    static void floats(Entity e, boolean on) {
-        e.setNoGravity(on);
-        if (on) e.getPersistentData().putBoolean(FLOATS, true); else e.getPersistentData().remove(FLOATS);
-    }
+    static void floats(Entity e, boolean on) { if (on) Lent.WEIGHT.take(e); else Lent.WEIGHT.back(e); }
     /** The middle of whoever's under the crosshair, or else where their look meets something: a hand's off to one side, so it can't just go straight on. */
     static Vec3 aimAt(ServerPlayer p, double range, Entity except) {
         LivingEntity t = Targeting.livingEntityInRange(p, range, ClipContext.Fluid.NONE, o -> o != except && Casts.foe(p, o) && FarHands.on(o) == null);
@@ -153,9 +149,6 @@ public final class TelekinesisService {
     }
     @SubscribeEvent(priority = EventPriority.LOWEST) public static void tilled(BlockEvent.BlockToolModificationEvent event) {
         if (!event.isSimulated() && event.getItemAbility() == ItemAbilities.HOE_TILL && event.getPlayer() instanceof ServerPlayer p && authorized(p) && event.getFinalState() != event.getState()) BusyHands.tilled(p, event.getPos(), event.getFinalState());
-    }
-    @SubscribeEvent public static void joined(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide && event.loadedFromDisk() && event.getEntity().getPersistentData().contains(FLOATS)) floats(event.getEntity(), false);
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;

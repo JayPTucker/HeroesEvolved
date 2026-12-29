@@ -66,7 +66,7 @@ public final class NewHero {
                 new EmbeddedChannel(connection);
                 p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
                         net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
-                    @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+                    @Override public void send(net.minecraft.network.protocol.Packet<?> packet) { Wire.over(player, packet); }
                 };
                 p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             } else {

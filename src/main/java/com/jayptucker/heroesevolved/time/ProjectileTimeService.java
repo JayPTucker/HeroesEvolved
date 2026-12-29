@@ -48,7 +48,7 @@ public final class ProjectileTimeService {
         double scale;
 
         State(Projectile shot) {
-            noGravity = shot.isNoGravity();
+            noGravity = com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.without(shot);
             fullVelocity = shot.getDeltaMovement();
             ballistic = isTaczBullet(shot);
         }

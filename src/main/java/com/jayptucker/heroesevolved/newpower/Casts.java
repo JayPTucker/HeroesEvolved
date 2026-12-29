@@ -233,7 +233,9 @@ public final class Casts {
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
     @SubscribeEvent public static void death(LivingDeathEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
-    @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH) public static void stopping(ServerStoppingEvent event) {
+        // Ended, not just dropped: what one of them was holding (a chest in the air, a flying speed) is about to be saved.
+        for (Cast c : List.copyOf(CASTS)) try { c.stop(); } catch (RuntimeException e) { HeroesEvolved.LOGGER.warn("A move didn't end as the server stopped", e); }
         CASTS.clear(); Hurled.ALL.clear(); Press.clear(); Soaring.clear();
         com.jayptucker.heroesevolved.aurora.AuroraService.clear();
         com.jayptucker.heroesevolved.sunborn.SunbornService.clear();

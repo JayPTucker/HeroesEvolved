@@ -56,7 +56,7 @@ public final class HeatFatigue {
     /** Lays {@code mob} down now (tests, and {@link #second}). */
     static void lieDown(Mob mob) {
         CompoundTag tag = new CompoundTag();
-        tag.putBoolean("NoAi", mob.isNoAi());
+        tag.putBoolean("NoAi", com.jayptucker.heroesevolved.newpower.Lent.WILL.without(mob));
         mob.getPersistentData().put(TAG, tag);
         mob.getNavigation().stop();
         mob.setTarget(null);

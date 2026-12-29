@@ -50,7 +50,7 @@ sets panel). A borrowed move opens at the empath's own Level.
 - **Copy That waits for the move, not the key.** Its cooldown is a map from what was done to when (`Copies.WAIT`), 1.5x the owner's.
 - **In step looks both ways.** The second of the two is the one that lands bigger, so the first press has to be remembered for ten ticks, and a press in this tick
   must not count as having happened before itself. `Glimpses.did` is the one funnel to it (`InStep.did`): a new way of doing a move that doesn't go through `AbilityUseService` has to call it.
-- **Friends are asked by what's allowed, not by their team:** a thread to a player is for `Casts.friend`, everything else is a foe or nobody.
+- **Friends are asked by what's allowed, not by their team:** a thread to a player is for `MimicMoves.friend`, everything else is a foe or nobody.
 - **An empath who isn't being anybody still owns everybody's reserve.** `ClientReserves` is keyed by entity and power: keyed by entity alone, the worn threads vanished the moment
   they turned into somebody whose own reserve arrived.
 

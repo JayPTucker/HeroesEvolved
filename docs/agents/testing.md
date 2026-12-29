@@ -444,7 +444,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 <!-- from Sonic Resonance -->
 - **A FakePlayer never lands.** A test singer that isn't in the level is still ticked by the service's own server
   tick, but `onGround()` never comes true, so Sonic Dive lands on its `DIVE_MAX` timeout (as Fission Leap's slam
-  does). Tests that need skill nodes set `SKILL_TREES` directly (`SonicGameTests.learn`).
+  does). Tests that need skill nodes set `SKILL_TREES` directly.
 <!-- from Shapeshifting -->
 - **Operators in game tests.** The game-test server's `PlayerList.op` grants level 0. Add a
   `ServerOpListEntry(profile, 4, false)` to `getOps()` yourself, and remove it afterwards.

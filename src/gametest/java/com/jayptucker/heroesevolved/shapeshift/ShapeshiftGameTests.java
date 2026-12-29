@@ -371,8 +371,8 @@ public final class ShapeshiftGameTests {
             h.assertTrue(ShapeshiftService.morph(p, EntityType.CHICKEN), "Taking a chicken's shape");
             h.assertTrue(p.getAttributeValue(Attributes.GRAVITY) < gravity * .5 && p.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER) == 0,
                     "A chicken falls gently and takes no fall damage");
-            h.assertTrue(ShapeshiftService.morph(p, EntityType.BAT) && p.getAbilities().mayfly, "At Level 10 a bat flutters");
-            h.assertTrue(ShapeshiftService.morph(p, EntityType.BLAZE) && !p.getAbilities().mayfly, "Changing on takes the wings away");
+            h.assertTrue(ShapeshiftService.morph(p, EntityType.BAT) && p.mayFly() && !p.getAbilities().mayfly, "At Level 10 a bat flutters");
+            h.assertTrue(ShapeshiftService.morph(p, EntityType.BLAZE) && !p.mayFly(), "Changing on takes the wings away");
             var fire = new LivingIncomingDamageEvent(p, new DamageContainer(p.damageSources().onFire(), 4));
             ShapeshiftTraitService.damage(fire);
             h.assertTrue(fire.isCanceled(), "Fire can't touch a blaze");

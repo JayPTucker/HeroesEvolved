@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combat;
 
+import com.jayptucker.heroesevolved.newpower.Lent;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -624,8 +625,7 @@ public final class PowerCombos {
         }
         // The foe's own mind is switched off for the move (it can't turn, swing or wander), unless it fights on (a boss).
         if (run.held && target instanceof Mob mob && !mob.isNoAi()) {
-            mob.setNoAi(true);
-            mob.getPersistentData().putBoolean(HELD, true);
+            Lent.WILL.take(mob);
             run.aiOff = true;
         }
         for (ServerPlayer p : run.players()) {
@@ -911,10 +911,7 @@ public final class PowerCombos {
     private static void restoreAi(Run run) {
         if (!run.aiOff) return;
         run.aiOff = false;
-        if (run.target instanceof Mob mob) {
-            mob.setNoAi(false);
-            mob.getPersistentData().remove(HELD);
-        }
+        if (run.target instanceof Mob mob) Lent.WILL.back(mob);
     }
 
     /**
@@ -951,7 +948,7 @@ public final class PowerCombos {
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
         var data = mob.getPersistentData();
-        // The finishers' old mark too, for a mob saved mid-finisher before combos replaced them.
+        // Lent gives a mob saved mid-combo its mind back now. These are the marks from before it, and from the finishers before that.
         if (!data.getBoolean(HELD) && !data.getBoolean("heroesevolved_finisher_held")) return;
         if (playing(mob) != null) return;
         data.remove(HELD);

@@ -174,8 +174,7 @@ public final class Stills {
         float blow = e instanceof AbstractArrow a ? (float) Math.ceil(pace * a.getBaseDamage()) : e instanceof Fireball ? 6 : (float) (2 + pace * 5);
         Still s = new Still(++next, p, shot ? Kind.SHOT : Kind.THING, fuse ? Act.FUSE : pace < .02 ? Act.NONE : Act.FLY, e, from, e.position(), pace < .02 ? p.getLookAngle() : v, pace, blow,
                 Math.max(.5F, e.getBbWidth() + .2F), Math.max(.5F, e.getBbHeight() + .2F));
-        s.gravity = e.isNoGravity();
-        e.setNoGravity(true);
+        com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(e);
         e.setDeltaMovement(Vec3.ZERO);
         e.hurtMarked = true;
         e.clearFire();
@@ -428,7 +427,7 @@ public final class Stills {
     /** The ice is gone from round it; what it does next is up to whoever let it go. */
     private static void free(Still s) {
         if (s.held instanceof LivingEntity t) CryoService.releaseEntity(t);
-        else if (s.held != null) s.held.setNoGravity(s.gravity);
+        else if (s.held != null) com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(s.held);
     }
 
     /** The motion melts out with the ice, and nothing happens. */

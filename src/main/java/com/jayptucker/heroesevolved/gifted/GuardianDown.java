@@ -87,7 +87,7 @@ public final class GuardianDown {
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) ticks = c.downTicks(ticks);
         CompoundTag tag = new CompoundTag();
         tag.putLong("Until", level.getGameTime() + ticks);
-        tag.putBoolean("NoAi", mob.isNoAi());
+        tag.putBoolean("NoAi", com.jayptucker.heroesevolved.newpower.Lent.WILL.without(mob));
         tag.putBoolean("Invulnerable", mob.isInvulnerable());
         mob.getPersistentData().put(TAG, tag);
         mob.clearFire();

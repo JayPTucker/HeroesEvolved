@@ -93,7 +93,7 @@ public final class InvisibilityService {
     }
     /** Something other than a player made unseen by Vanishing Touch, Vanishing Squad or a shared Fade. */
     private record Hidden(Entity entity, ServerLevel level, long until, Found found) {}
-    private record Search(Mob mob, ServerLevel level, Vec3 clue, long until) {}
+    private record Search(Mob mob, Entity hidden, ServerLevel level, Vec3 clue, long until) {}
 
     static final double SHARE_REACH = 3, ROOM_REACH = 8, SQUAD_REACH = 8, TOUCH_RANGE = 16;
     static final int TOUCH_TICKS = 400, SQUAD_TICKS = 200, MAX_SHARED = 4, ROOM_SHARED = 5;
@@ -240,8 +240,7 @@ public final class InvisibilityService {
     private static void search(Mob mob, Entity hidden, Vec3 clue, int ticks) {
         if (mob.level() != hidden.level()) return;
         mob.setTarget(null);
-        if (mob.getLastHurtByMob() == hidden) mob.setLastHurtByMob(null);
-        SEARCHES.put(mob.getUUID(), new Search(mob, (ServerLevel) mob.level(), clue, now(mob.getServer()) + ticks));
+        SEARCHES.put(mob.getUUID(), new Search(mob, hidden, (ServerLevel) mob.level(), clue, now(mob.getServer()) + ticks));
         mob.getNavigation().moveTo(clue.x, clue.y, clue.z, .9);
         mob.getLookControl().setLookAt(clue.x, clue.y + 1, clue.z);
     }
@@ -449,6 +448,8 @@ public final class InvisibilityService {
             if (!mob.isAlive() || mob.isRemoved() || mob.level() != search.level || time >= search.until || mob.getTarget() != null) {
                 SEARCHES.remove(mob.getUUID()); continue;
             }
+            // Here, not as the target's refused: vanilla's own "who hit me" goal is in the middle of asking that then, and reads it again (it crashed the server).
+            if (mob.getLastHurtByMob() == search.hidden) mob.setLastHurtByMob(null);
             mob.getNavigation().moveTo(search.clue.x, search.clue.y, search.clue.z, .8);
             mob.getLookControl().setLookAt(search.clue.x, search.clue.y + 1, search.clue.z);
         }

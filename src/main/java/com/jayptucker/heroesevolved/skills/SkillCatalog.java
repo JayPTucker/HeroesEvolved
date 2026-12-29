@@ -68,12 +68,10 @@ public final class SkillCatalog {
             if (power.equals("empathic_mimicry")) return com.jayptucker.heroesevolved.mimicry.MimicSkills.action(this);
             if (power.equals("matter_assembly")) return com.jayptucker.heroesevolved.assembly.AssemblySkills.action(this);
             return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
-                    .canUse(c -> mechanic.isEmpty() ? SkillActionService.canUse(c, branch)
-                            : com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, mechanic))
-                    .activate(c -> mechanic.isEmpty() ? SkillActionService.activate(c, branch)
-                            : com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
-                    .deactivateOnPress(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
-                    .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic)).build();
+                    .canUse(c -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, mechanic))
+                    .activate(c -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
+                    .deactivateOnPress(c -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
+                    .deactivate(c -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic)).build();
         }
     }
     private static final Map<String, List<String>> BRANCHES = new HashMap<>();

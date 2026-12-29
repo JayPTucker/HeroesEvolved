@@ -91,7 +91,7 @@ next one:
   a short piece per beat or per phase, drawn from one shape so they chain, with seed 0 marking the first sending that
   plays the arrival. A long piece that is sent once must be ended by `Piece.CAST_OVER` in `cancel()` (`LowSun`).
 - **Check a new class name and a new player-facing name before writing.** A signature first written as
-  `flight/Downburst` overwrote Flight's existing finisher of that name (restored from git; the signature is
+  `flight/Downburst` overwrote a finisher Flight had then (restored from git; the signature is
   `Microburst`), and "Critical Mass" and "Blitz" were already Radiation and Superspeed actions (now Fission Star and
   Lightning Round). `ls` the package and search `en_us.json` for the name first.
 - **Your own pets are not foes.** `ExpansionSkills.hostile` (used by every tree skill and `Signatures.foes`) once hit a
@@ -228,7 +228,7 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   `StaminaDrain.start` with `PowerBalance.drain(id, fallback)`, stopped on every path that ends it (release, Shift-stop,
   `stopAll`/`forget`, `clear`, and the drain's own `onEmpty`), or an `OverexertionService.drain` on its pulse. Cyclone once
   skipped its first three seconds and its anchored storm, Wind Arms, Tempest and Maelstrom paid only to start, and the
-  Meltdown Beam (`RadiationService.startEmission`) and Read Mind were free for as long as they
+  Meltdown Beam and Read Mind were free for as long as they
   were held. Put the rate in `tools/balance.py` as `drain=`, and test a paid second plus a collapse ending it
   (`energy/HeldWindGameTests`, `meltdownBeamPaysStaminaEverySecondItIsHeld`). Hold-to-charge moves that fire once on
   release (spears, Inferno, Crescendo, Rock Strike) are one cast and don't drain.

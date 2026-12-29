@@ -127,8 +127,6 @@ Matter Assembly bar: show the plan, then the build). Action and node IDs did not
 - **Her awakening is `ELECTRO_AWAKEN`** (it was the shared `ARMS_WIDE`, and the release the shared `ARMS_RAISED`):
   hunched round her fists, jittering harder until `ElectroMotion.AWAKENED` (50, the intro's charge), then thrown up
   in a V at the sky on her toes and held. The intro's release shows the same held gesture.
-- **Arc Lance** (`ELECTRO_LANCE`, a class skill in `skills/SkillActionService`) was missing from `pose-audit.py`'s
-  lists, so it had no "before" strip; the audit now reads each `case "<power>" ->` there.
 - **Read wrong, caught by the lint before any photo:** Ride the Lightning's arms swept back to `xRot` 1.35 rose up
   behind her back once the body leaned 30° into the bolt (`behind`); they now stop at 0.95. Grounding Touch's palm,
   tipped up to pitch −120, left a sliver of arm at the edge; it now stops at −102, and the other hand goes below the

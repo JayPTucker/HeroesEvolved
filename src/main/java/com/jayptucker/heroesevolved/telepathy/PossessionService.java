@@ -32,7 +32,7 @@ public final class PossessionService {
     private static boolean forwarding, mirroring;
     static final class Session {
         final ServerPlayer owner; final LivingEntity body; final int tier; final long started; Vec3 anchor;
-        final boolean sight; final boolean noAi;
+        final boolean sight;
         int resistance, cue, nonce; long lastPress = -100, lastInput, lastAttack = -100; boolean active;
         float forward, strafe; boolean jump, sneak; String typed="";
         /** Held keys for a body's held trick (a creeper's swell). */
@@ -45,7 +45,6 @@ public final class PossessionService {
          */
         long lastMove = -100; int snap; Vec3 expected = Vec3.ZERO, steadied;
         /** Whether Puppet switched the body's gravity off (a bee or a parrot flies for you), to give it back. */
-        boolean lifted;
         /** Which way their own body goes on running while they're in here (null when it stands), and how long it hasn't got anywhere. */
         Vec3 going; int stuck;
         /** Two Hats: another empty head, doing what this one does. */
@@ -53,7 +52,7 @@ public final class PossessionService {
         final Set<Integer> heldKeys = new HashSet<>(); final Set<String> heldActions = new HashSet<>();
         Session(ServerPlayer p, LivingEntity b, int t, boolean sight) {
             owner=p; body=b; tier=t; this.sight=sight; started=now(p); anchor=p.position();
-            noAi=b instanceof Mob m && m.isNoAi(); cue=p.getRandom().nextInt(4); nonce=p.getRandom().nextInt(Integer.MAX_VALUE-1000);
+            cue=p.getRandom().nextInt(4); nonce=p.getRandom().nextInt(Integer.MAX_VALUE-1000);
         }
     }
     private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
@@ -262,9 +261,9 @@ public final class PossessionService {
             if(!s.active && age>=MentalContest.windup(s.tier)) {
                 s.active=true;
                 if(s.body instanceof Mob m) {
-                    m.setNoAi(true);m.getNavigation().stop();m.setTarget(null);
+                    com.jayptucker.heroesevolved.newpower.Lent.WILL.take(m);m.getNavigation().stop();m.setTarget(null);
                     // A bee or a parrot holds itself up with its AI; held, it flies for you.
-                    if(m instanceof net.minecraft.world.entity.animal.FlyingAnimal && !m.isNoGravity()){m.setNoGravity(true);s.lifted=true;}
+                    if(m instanceof net.minecraft.world.entity.animal.FlyingAnimal && !m.isNoGravity()) com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(m);
                 }
                 if(s.body instanceof ServerPlayer b) {
                     b.closeContainer(); b.stopUsingItem();
@@ -364,7 +363,7 @@ public final class PossessionService {
         if(!s.sight && s.active) { TelepathySkills.released(owner, s.body); LAST.put(owner.getUUID(), s.body); }
         PuppetVoice.drop(owner.getUUID());
         if(!s.sight) {
-            if(s.body instanceof Mob m) {m.setNoAi(s.noAi); if(s.lifted) m.setNoGravity(false);}
+            if(s.body instanceof Mob m) {com.jayptucker.heroesevolved.newpower.Lent.WILL.back(m);com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(m);}
             if(s.body instanceof net.minecraft.world.entity.monster.Creeper creeper && creeper.isAlive()) creeper.setSwellDir(-1);
             s.body.setShiftKeyDown(false); s.body.setSprinting(false);
             // The strings are cut where everyone can see.

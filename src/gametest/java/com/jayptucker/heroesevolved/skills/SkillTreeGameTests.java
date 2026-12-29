@@ -147,16 +147,15 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.activation")
     public static void equippedSkillUsesRealDamageDiscountedEnergyAndPersistentCooldown(GameTestHelper h) {
-        // Empathic Mimicry's Borrowed Strike is a plain aimed hit. Its row-1 node no longer takes 10% off (December 2026:
-        // only Superspeed keeps the blanket stat nodes), so the skill pays its balanced stamina.
+        // Empathic Mimicry's gold thread is a plain aimed hit, and it pays its balanced stamina: no node takes a share off a cost.
         var p = player(h, "empathic_mimicry", 5); var victim = target(h, p);
+        float health;
         try {
             ClassTestSupport.chooseClass(h, p);
             SkillTreeService.purchase(p, "empathic_mimicry_0_0"); SkillTreeService.purchase(p, "empathic_mimicry_0_1");
             SkillTreeService.equip(p, AbilitySlot.PRIMARY, "empathic_mimicry_0_1");
-            int energy = PlayerEnergyService.getEnergy(p); float health = victim.getHealth();
-            var result = AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false);
-            h.assertTrue(result == AbilityUseResult.SUCCESS && victim.getHealth() < health, "New loadout skill must damage a real aimed mob");
+            int energy = PlayerEnergyService.getEnergy(p); health = victim.getHealth();
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS, "A learned skill goes off from the key it's put on");
             // The node's balanced stamina (skill_trees.json), with no blanket discount.
             int base = SkillCatalog.find("empathic_mimicry", "empathic_mimicry_0_1").orElseThrow().energy();
             // Then the practice discount for the Power Levels since the skill opened.
@@ -167,8 +166,12 @@ public final class SkillTreeGameTests {
             h.assertTrue(CooldownService.isOnCooldown(p, id("empathic_mimicry_0_1")), "Sub-ability must use its own cooldown");
             SkillTreeService.equip(p, AbilitySlot.SECONDARY, "empathic_mimicry_0_1");
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.ON_COOLDOWN, "Moving a skill cannot reset its cooldown");
-            h.succeed();
-        } finally { victim.discard(); cleanup(p); }
+        } catch (RuntimeException e) { victim.discard(); cleanup(p); throw e; }
+        // The thread takes a moment to get there.
+        h.runAfterDelay(10, () -> {
+            try { h.assertTrue(victim.getHealth() < health, "New loadout skill must damage a real aimed mob"); h.succeed(); }
+            finally { victim.discard(); cleanup(p); }
+        });
     }
     @GameTest(template="rewind_empty", batch="skills.bonuses")
     public static void noTreeTakesAShareOffEverything(GameTestHelper h) {
@@ -182,43 +185,5 @@ public final class SkillTreeGameTests {
             h.assertTrue(before - victim.getHealth() <= 4.01F, "A punch is a punch");
             h.succeed();
         } finally { victim.discard(); cleanup(p); }
-    }
-    @GameTest(template="rewind_empty", batch="skills.actions")
-    public static void allThirtyOptionalSkillsHaveGameplayConsequences(GameTestHelper h) {
-        for (String power : POWERS) {
-            // These physical/stateful kits have dedicated travel, field and lifecycle tests.
-            // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
-            // Space-Time's open at different Levels, and each is pressed in SpaceTimeActivesGameTests and SpaceTimeTreeGameTests.
-            // Sonic Resonance's are in SonicTreeGameTests and SonicActivesGameTests, and Superspeed's in SpeedReworkGameTests and SpeedActivesGameTests.
-            if (Set.of("superspeed", "sonic_resonance", "regeneration", "time_manipulation", "flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "phasing", "electrokinesis", "pyrokinesis", "radiation").contains(power)) continue;
-            var p = player(h, power, 5);
-            try {
-                for (int branch = 0; branch < 3; branch++) {
-                    var victim = target(h, p); p.setHealth(10); p.removeAllEffects(); p.setDeltaMovement(Vec3.ZERO);
-                    LivingEntity rescued = null;
-                    if (power.equals("superspeed") && branch == 2) {
-                        rescued = EntityType.VILLAGER.create(h.getLevel()); rescued.setPos(p.position().add(.9, 0, 0)); h.getLevel().addFreshEntity(rescued);
-                    }
-                    float before = victim.getHealth();
-                    boolean settingAnchor = power.equals("time_manipulation") && branch == 1;
-                    if (settingAnchor) p.setOnGround(true);
-                    if (power.equals("time_manipulation") && branch == 2) {
-                        long now = p.getServer().overworld().getGameTime();
-                        com.jayptucker.heroesevolved.time.SpaceTimeService.record(p, now - 100);
-                        com.jayptucker.heroesevolved.time.SpaceTimeService.record(p, now);
-                    }
-                    var context = new AbilityUseContext(p, id(power), 5, settingAnchor);
-                    h.assertTrue(SkillActionService.canUse(context, branch) && SkillActionService.activate(context, branch), "Optional skill must activate: " + power + "/" + branch);
-                    if (branch == 0 && !power.equals("flight") && !power.equals("regeneration") && !power.equals("telepathy") && !power.equals("time_manipulation") && !power.equals("superspeed"))
-                        h.assertTrue(victim.getHealth() < before, "Aimed attack must damage its target: " + power);
-                    if (branch == 0 && power.equals("time_manipulation")) h.assertTrue(com.jayptucker.heroesevolved.time.SpaceTimeService.isSuspended(victim), "Selective Stasis must pause its target");
-                    if (power.equals("flight") && branch != 1) h.assertTrue(p.getDeltaMovement().lengthSqr() > .5, "Flight mobility must move the player");
-                    if (branch == 1 && Set.of("radiation", "telepathy").contains(power)) h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Defensive skill must grant Resistance: " + power);
-                    if (rescued != null) rescued.discard();
-                    CryoService.releaseEntity(victim); victim.discard();
-                }
-            } finally { cleanup(p); }
-        }
-        h.succeed();
     }
 }

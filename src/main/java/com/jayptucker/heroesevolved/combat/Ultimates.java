@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combat;
 
+import com.jayptucker.heroesevolved.newpower.Lent;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -310,8 +311,7 @@ public final class Ultimates {
             if (Signatures.boss(target)) { com.jayptucker.heroesevolved.time.OwnClock.pin(target); return; }
             held = true;
             if (target instanceof Mob mob && !mob.isNoAi()) {
-                mob.setNoAi(true);
-                mob.getPersistentData().putBoolean(HELD, true);
+                Lent.WILL.take(mob);
                 aiOff = true;
             }
         }
@@ -322,10 +322,7 @@ public final class Ultimates {
         /** Lets the foe go now (it falls, walks and fights again). */
         public void release() {
             held = false;
-            if (aiOff && foe instanceof Mob mob) {
-                mob.setNoAi(false);
-                mob.getPersistentData().remove(HELD);
-            }
+            if (aiOff && foe instanceof Mob mob) Lent.WILL.back(mob);
             aiOff = false;
         }
 
@@ -699,12 +696,11 @@ public final class Ultimates {
         void turn(net.minecraft.world.entity.Entity shot);
     }
 
-    /** A mob saved while an Ultimate held it (a crash mid-move) gets its mind back when it loads. */
+    /** A mob saved while an Ultimate held it (a crash mid-move) gets its mind back when it loads: {@link Lent} does that now, and this is for worlds from before it. */
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
         if (!mob.getPersistentData().getBoolean(HELD)) return;
-        for (Run run : LIVE) if (run.foe == mob && run.held) return;
         mob.getPersistentData().remove(HELD);
         mob.setNoAi(false);
     }

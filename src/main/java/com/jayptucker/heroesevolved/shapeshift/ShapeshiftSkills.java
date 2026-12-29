@@ -70,7 +70,9 @@ public final class ShapeshiftSkills {
     public static final int APEX_TICKS = 240, BORROW_TICKS = 160;
     public static final double APEX_SCALE = 2.5, FACELESS_CROWD = 8, FACELESS_REACH = 4;
     private static final ResourceLocation APEX_SIZE = id("shapeshift_apex_size"), APEX_HEALTH = id("shapeshift_apex_health"), APEX_ATTACK = id("shapeshift_apex_attack");
-    private static final Map<UUID, Long> APEXES = new HashMap<>(), ATE = new HashMap<>();
+    private record Apex(ServerPlayer p, long until) {}
+    private static final Map<UUID, Apex> APEXES = new HashMap<>();
+    private static final Map<UUID, Long> ATE = new HashMap<>();
 
     private ShapeshiftSkills() {}
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path); }
@@ -127,7 +129,7 @@ public final class ShapeshiftSkills {
         modifier(p, Attributes.ATTACK_DAMAGE, APEX_ATTACK, 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         p.setHealth(Math.max(1, fraction * p.getMaxHealth()));
         p.refreshDimensions();
-        APEXES.put(p.getUUID(), now(p) + APEX_TICKS);
+        APEXES.put(p.getUUID(), new Apex(p, now(p) + APEX_TICKS));
         ShapeMoves.show(p, Piece.SHIFT_HERD, p.position(), p.position(), 6, p);
         ShapeMoves.pose(p, ArmPose.SHIFT_APEX, 24);
         ShapeMoves.sound(p, p.position(), SoundEvents.RAVAGER_ROAR, 1.4F, .6F);
@@ -288,11 +290,7 @@ public final class ShapeshiftSkills {
     // ---- Events
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) {
         // Walked over copies: ending a form takes entries off this map.
-        for (var e : List.copyOf(APEXES.entrySet())) {
-            ServerPlayer p = event.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null) { APEXES.remove(e.getKey()); continue; }
-            if (now(p) >= e.getValue()) endApex(p);
-        }
+        for (Apex a : List.copyOf(APEXES.values())) if (a.p.isRemoved() || now(a.p) >= a.until) endApex(a.p);
     }
     /** Faceless: far shots miss. */
     @SubscribeEvent(priority = EventPriority.HIGH)
