@@ -37,7 +37,7 @@ Copy-Item -Path (Join-Path $here 'moonlight-global-datapacks') -Destination $out
 Copy-Item -LiteralPath (Join-Path $here 'README.txt') -Destination $out
 $rftools = Join-Path $out 'config\rftoolsbuilder-server.toml'
 if (Test-Path -LiteralPath $rftools) {
-    $text = [IO.File]::ReadAllText($rftools) -replace 'quarryAllowed\s*=\s*true', 'quarryAllowed = false'
+    $text = [IO.File]::ReadAllText($rftools) -creplace '(?m)(?<=^\s*)quarryAllowed\s*=\s*true', 'quarryAllowed = false'
     [IO.File]::WriteAllText($rftools, $text)
 }
 

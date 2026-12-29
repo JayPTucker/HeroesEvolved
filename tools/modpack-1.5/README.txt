@@ -21,7 +21,8 @@ Leaks.
 
 STAYING UNTIL EVERYONE HAS CROSSED
 AllTheModium, AllTheOres, AllTheWizardGear, Cataclysm, Block Factory's Bosses, Souls Like Bosses, Bosses Chaos, Heart
-Canisters, Lootr, Occultism, Regions Unexplored, Artifacts, Cooking for Blockheads, Backpacked.
+Canisters, Lootr, Occultism, Artifacts, Cooking for Blockheads.
+Regions Unexplored and Backpacked are in 2.0 too. Regions Unexplored keeps the old world's land whole.
 The exclude list in config/heroesevolved-new-world.toml keeps the ones that are leaving out of the 2.0 land.
 
 DON'T UPDATE Minecraft Comes Alive past 7.7.36: with 7.8.7, HeroesEvolved can't work with it.
