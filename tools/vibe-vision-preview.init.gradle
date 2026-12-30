@@ -22,6 +22,8 @@ allprojects {
                         if (project.hasProperty('cramped')) systemProperty('heroes.preview.cramped', 'true')
                         // -Pvillage: only a vision of a gift about to wake in a real generated village (a normal world).
                         if (project.hasProperty('village')) systemProperty('heroes.preview.village', 'true')
+                        // -Pclose: only every way a vision closes, and whether its blur goes with it.
+                        if (project.hasProperty('close')) systemProperty('heroes.preview.close', 'true')
                     }
                 }
             }

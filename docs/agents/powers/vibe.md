@@ -453,7 +453,9 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
 - **A screen effect as a post chain.** `assets/heroesevolved/shaders/post/vibe_vision.json` chains vanilla's `box_blur`
   and `color_convolve` programs; `client/effects/VibeVisionClient` loads it with `GameRenderer.loadEffect`, animates the
   blur with `PostChain.setUniform("Radius", ...)` and shuts it down only if it is still the current effect (spectating
-  a creeper replaces it). Washes, edges, scan lines and stutters are drawn over the HUD in `RenderGuiEvent.Post`, so a
+  a creeper replaces it). Know the chain by its name, not by the object you loaded: a copy loaded again by anything else was
+  never taken off. Time it by the client's own ticks: by the world's clock, a vision left under `/tick freeze` stayed blue and
+  blurred for good. `vibe-vision-preview -Pclose` checks every way a vision ends. Washes, edges, scan lines and stutters are drawn over the HUD in `RenderGuiEvent.Post`, so a
   preview that wants them must leave the GUI on.
 - **Ghosts of real creatures, not stick figures.** Read the Vibe's echoes (`client/effects/VibeEchoes`) draw each body
   with its own model: the `VIBE_ECHO` piece carries the entity type's registry id in its seed (and the living entity's
