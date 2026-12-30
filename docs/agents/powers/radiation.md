@@ -86,6 +86,10 @@ to be more fun: a mobility move, punchier hits, faster blasts. What the player s
   time to stop it. Shift cancels it, and damage taken during a voluntary charge adds up until it breaks
   (`RadiationService.CHARGE_BREAK_DAMAGE`). An involuntary meltdown can't be stopped. Give any big ultimate a
   wind-up that opponents can see and answer.
+- **Every ring has a corona.** `CoreArt.edge` draws the hard bright line, then the glare off it and thin straight rays (`flare`). The rays' width is
+  a length, not a share of the circle: shared out by angle they came out as a cog's teeth on a ring 16 blocks wide.
+- **A blast brighter than the day throws shadows** (`CoreArt.shadows`): a black shape on the ground behind everybody near it, away from it,
+  for half a second. It's what makes the flash read as light at noon, when a glow can't.
 - **Fast blast, slow cloud.** The explosion's flash, fireball and shock now arrive within a few ticks
   (`MiniBlast`: fireball time constant 3, dust and condensation 2.2), while the mushroom cloud still rises and
   rolls over at its own pace. Impact should be instant; the aftermath can linger.

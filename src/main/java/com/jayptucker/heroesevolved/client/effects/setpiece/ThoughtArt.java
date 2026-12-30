@@ -337,7 +337,9 @@ public final class ThoughtArt {
                 if (u < 1.15F) thought(c, flit(a.origin(), to, u, .5), kind(a), 1 - smooth(.95F, 1.15F, u), clock, Mth.lerp(clamp(u, 0, 1), .13F, .3F), mix(LAMP, LILAC, smooth(.55F, 1, u)));
                 bump(c, to, t - 6.5F, .3F, PALE);
             }
-            case MIND_RING -> ring(c, a.origin(), a.scale(), t, life);
+            case MIND_WAKING -> waking(c, a, on, t, life, clock);
+            case MIND_AWAKE -> awake(c, a, on, t, life, clock);
+            case MIND_RING -> ring(c, a.origin(), a.scale(), t, life, 1);
             case MIND_WAKE -> { Vec3 p = head(c, a, a.origin()); bump(c, p, t, .34F, PALE); if (c.soft()) c.disc(p, toward(c, p), .3F * (1 + .1F * t), NIGHT, .6F * (1 - t / life), 0); }
             case MIND_NOISE -> noise(c, a, t, life, clock);
             case MIND_DROPS -> drops(c, a, t, life, clock);
@@ -411,17 +413,64 @@ public final class ThoughtArt {
         bump(c, to, t - 9.5F, .12F, LAMP);
     }
     /** Everybody inside it. */
-    private static void ring(Canvas c, Vec3 at, float r, float t, float life) {
+    private static void ring(Canvas c, Vec3 at, float r, float t, float life, float big) {
         if (c.solid()) return;
         float k = ease(t / 7), a = 1 - smooth(9, life, t);
         for (int i = 0; i < 36; i++) {
             float g = i * TWO_PI / 36 + t * .02F;
             Vec3 p = at.add(cos(g) * r * k, 0, sin(g) * r * k);
             p = new Vec3(p.x, TowArt.floor(c, p) + .04, p.z);
-            if (c.soft()) { c.disc(p, UP, .17F, NIGHT, .5F * a, 0); c.disc(p.add(0, .005, 0), UP, .1F, LILAC, a, .8F * a); }
-            else c.glow(p, .16F, LILAC, .35F * a * light(c));
+            if (c.soft()) { c.disc(p, UP, .17F * big, NIGHT, .5F * a, 0); c.disc(p.add(0, .005, 0), UP, .1F * big, LILAC, a, .8F * a); }
+            else c.glow(p, .16F * big, LILAC, .35F * a * light(c));
             // And a little of each comes up off the ground.
-            if (i % 2 == 0) { float h = .55F * sin(clamp((t - 3 - 4 * hash(i, 2)) / 10, 0, 1) * PI); c.line(p, p.add(0, h, 0), c.soft() ? .035F : .02F, LILAC, .8F * a, 0); }
+            if (i % 2 == 0) { float h = .55F * big * sin(clamp((t - 3 - 4 * hash(i, 2)) / 10, 0, 1) * PI); c.line(p, p.add(0, h, 0), big * (c.soft() ? .035F : .02F), LILAC, .8F * a, 0); }
+        }
+    }
+    // ---- Waking up
+    /**
+     * Somebody who has never heard anybody else's, and now it's everybody's: they come in from further and further off, more of them each
+     * time, and go round and round until there's no more room; and then, at the very end, all of them at once.
+     */
+    private static void waking(Canvas c, Active a, Entity on, float t, float life, float clock) {
+        if (on == null || c.solid()) return;
+        boolean own = a.scale() > .9F;
+        Vec3 feet = on.getPosition(c.partial), head = feet.add(0, on.getBbHeight() + (firstPerson(on) ? -.2 : .12), 0);
+        // Whoever it's for: it runs to them.
+        if (!own) dots(c, a.target(), feet, clock, smooth(2, 12, t) * (1 - smooth(life - 4, life, t)), LAMP, 99);
+        int n = own ? 24 : 7;
+        float in = smooth(life - 7, life, t), room = own ? 1 : .8F;
+        for (int i = 0; i < n; i++) {
+            float born = (life - 17) * (float) Math.pow(i / (double) n, .6), e = t - born;
+            if (e < 0) continue;
+            float g = i * 2.4F + (a.seed() & 7), u = clamp(e / 11, 0, 1), far = own ? 6 + 9F * i / n : 3.5F;
+            Vec3 from = feet.add(cos(g) * far, .8 + 1.3 * hash(i, 3), sin(g) * far);
+            float go = g + .6F + e * (.05F + .035F * hash(i, 5)) * (i % 2 == 0 ? 1 : -1), r = room * (1.15F + .95F * hash(i, 8)) * (1 - in);
+            Vec3 round = head.add(cos(go) * r, room * (1.35 * hash(i, 11) - .45) * (1 - in), sin(go) * r);
+            if (e < 16) dots(c, from, feet, clock, .8F * smooth(0, 3, e) * (1 - smooth(8, 16, e)), LILAC, far - .7);
+            thought(c, flit(from, round, u, 1.1), ThoughtKind.of(1 + i % 10), smooth(0, 3, e), clock, Mth.lerp(u, .15F, own ? .27F : .2F) * (1 - .6F * in), LILAC);
+        }
+    }
+    /** And it's theirs: they go back the other way, lit, into every head there is. */
+    private static void awake(Canvas c, Active a, Entity on, float t, float life, float clock) {
+        Vec3 at = on == null ? a.origin() : on.getPosition(c.partial), head = at.add(0, on == null ? 1.9 : on.getBbHeight() + .12, 0);
+        ring(c, at, a.scale(), t, life, 1.9F);
+        if (c.solid()) return;
+        Entity eye = Minecraft.getInstance().getCameraEntity();
+        List<LivingEntity> minds = c.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(a.scale(), 6, a.scale()), e -> e != on && e.isAlive() && (e != eye || !yours));
+        minds.sort(Comparator.comparingInt(Entity::getId));
+        int n = Math.max(14, Math.min(20, minds.size() + 6));
+        // As large as they need to be to be read from where the view's gone to.
+        float big = clamp((float) c.camera().distanceTo(head) / 7, 1, 2.4F);
+        bump(c, head, t, .6F * big, LAMP);
+        for (int i = 0; i < n; i++) {
+            float u = (t - .3F * i) / 12;
+            if (u <= 0) continue;
+            LivingEntity to = i < minds.size() ? minds.get(i) : null;
+            float g = i * 2.4F, far = a.scale() * (.45F + .4F * hash(i, 21));
+            Vec3 end = to != null ? to.getPosition(c.partial).add(0, to.getBbHeight() + .6, 0) : head.add(cos(g) * far, 1.6 * hash(i, 22) - .7, sin(g) * far);
+            float k = Math.min(1, u);
+            thought(c, flit(head, end, k, 1.5), ThoughtKind.of(1 + i % 10), to != null ? 1 - smooth(life - 9, life, t) : 1 - smooth(1, 1.7F, u), clock, big * Mth.lerp(k, .16F, to != null ? .36F : .3F), mix(LAMP, LILAC, to == null ? smooth(.6F, 1, u) : 0));
+            if (to != null) bump(c, end, t - .3F * i - 12, .36F * big, PALE);
         }
     }
     /** All of it let go, all at once. */

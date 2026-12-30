@@ -117,9 +117,13 @@ final class KineticUltArt {
         if (c.solid()) return;
         Vec3 mid = at.add(0, .1, 0);
         float r = a.scale() * grow;
-        c.ring(mid, UP, r, .09F, 0, TWO_PI, ORCHID, f * .45F);
-        c.ring(mid, UP, r, .03F, 0, TWO_PI, BLUSH, f * .75F);
-        // Where it stops, there's a skin on the air.
+        // Where it stops, there's a skin on the air, and hands on it, pushing.
+        int all = Math.max(8, Math.round(r * 2.2F));
+        for (int i = 0; i < all; i++) {
+            float ang = i * TWO_PI / all + hash(all, i) * .3F, own = .5F + .5F * sin(clock * .09F + i * 2.4F);
+            Vec3 out = new Vec3(cos(ang), 0, sin(ang));
+            FarHandShape.print(c, mid.add(out.scale(r)).add(0, .55 + 1.25 * hash(all, i + 40), 0), out.reverse(), UP.add(new Vec3(-out.z, 0, out.x).scale(hash(all, i + 80) - .5)), (i & 1) == 0 ? 1 : -1, .62, f * own * .8F);
+        }
         Radiance.hoop(c, mid.add(0, 1, 0), UP, r, 1.1F, clock * .01F, clock * .01F + TWO_PI, BLUSH, .22F * f, .5F, .5F, .3F);
     }
 
@@ -144,9 +148,7 @@ final class KineticUltArt {
             FarHandShape.draw(c, new Pose(centre.add(side.scale(out)).add(0, r * .42, 0), in.add(0, .1, 0), new Vec3(-s * .18, 1, 0), .1F + .2F * close, r * .95F), s, f * .85F, .25F * close, 1);
         }
         if (c.soft()) c.shell(centre.add(0, .2, 0), r, r * .95F, r, HALF_PI, ORCHID, f * .05F * close, .3F, PLAIN, 0);
-        if (c.solid()) return;
-        c.ring(centre.add(0, .05, 0), UP, r, .06F, 0, TWO_PI, ORCHID, f * .5F);
-        c.ring(centre.add(0, .05, 0), UP, r, .02F, 0, TWO_PI, BLUSH, f * .7F);
+        if (c.soft()) c.disc(centre.add(0, .05, 0), UP, r, SHADOW, 0, f * .2F * close);
     }
     /** Cradle's answer to somebody reaching in (origin the foe, target the middle of the cradle): a finger, and out they go. */
     static void cradleSwat(Canvas c, Active a, float t) {

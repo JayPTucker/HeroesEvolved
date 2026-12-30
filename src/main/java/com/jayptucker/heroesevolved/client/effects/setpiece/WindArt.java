@@ -81,7 +81,7 @@ public final class WindArt {
         if (a <= 0) return;
         Vec3[] f = frame(way);
         if (c.glow()) c.glow(at, .9F * size * (1 - .5F * k), HOT, .5F * (1 - smooth(0, 6, t)));
-        c.ring(at.add(way.scale(.25 * k)), way, size * (.2F + .8F * k), .05F + .05F * s, 0, TWO_PI, c.glow() ? HOT : SUN, a * (c.glow() ? light(c) : .75F));
+        TowArt.torn(c, at.add(way.scale(.25 * k)), way, size * (.2F + .8F * k), .05F + .05F * s, c.glow() ? HOT : SUN, a * (c.glow() ? light(c) : .75F), seed);
         int n = 6 + Math.round(4 * s);
         for (int i = 0; i < n; i++) {
             float g = (i + .7F * hash(seed, i)) * TWO_PI / n, far = size * (1.3F + .9F * hash(seed, i + 20));
@@ -174,7 +174,7 @@ public final class WindArt {
     /** All of it, into the floor. */
     private static void landing(Canvas c, Vec3 at, float r, float t, int seed) {
         float k = ease(t / 8), a = 1 - smooth(8, 26, t);
-        c.ring(at.add(0, .03, 0), UP, r * k, .12F + .1F * (1 - k), 0, TWO_PI, c.glow() ? HOT : SUN, a * (c.glow() ? light(c) : .85F));
+        TowArt.torn(c, at.add(0, .06, 0), UP, r * k, .12F + .1F * (1 - k), c.glow() ? HOT : SUN, a * (c.glow() ? light(c) : .85F), seed);
         if (c.glow()) c.glow(at.add(0, .4, 0), r * .9F, HOT, .5F * (1 - smooth(0, 7, t)));
         // Lines thrown up off it, bending over at the top.
         int n = 10 + Math.round(r * 1.5F);

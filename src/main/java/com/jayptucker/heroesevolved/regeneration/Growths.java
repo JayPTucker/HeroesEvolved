@@ -181,8 +181,8 @@ public final class Growths extends Reserve {
         c.kind = k;
         c.grown = now(p);
         b.hurt = Math.max(b.hurt, now(p) - RegenGeometry.CLOSES);
-        int room = (int) capacity(p);
-        while (grown(p) > room) b.cells.entrySet().stream().filter(e -> e.getValue().kind != null && e.getKey() != part).min(Comparator.comparingLong(e -> e.getValue().grown)).ifPresent(e -> e.getValue().bare());
+        // Alight, there's room on all of them.
+        if (!Partners.burning(p)) fit(p, part);
         b.pool.amount = grown(p);
         RegenMoves.sound(p, p.position(), switch (k) { case CHAR -> SoundEvents.FIRE_EXTINGUISH; case PLATE -> SoundEvents.TURTLE_EGG_CRACK; case BONE -> SoundEvents.BONE_BLOCK_PLACE; case BARBS -> SoundEvents.SWEET_BERRY_BUSH_PLACE; case BITTER -> SoundEvents.HONEY_BLOCK_SLIDE; }, .7F, .8F);
     }
@@ -215,6 +215,20 @@ public final class Growths extends Reserve {
     void stay(ServerPlayer p) { body(p).hurt = Math.max(body(p).hurt, now(p) - 20); }
     /** Tells everyone near, whether or not it's changed. */
     void told(ServerPlayer p) { if (authorized(p)) tell(p, true); }
+    /** This from head to foot, for as long as they're alight, however many parts they've room on by themselves. */
+    void allOver(ServerPlayer p, Growth k) {
+        for (Part part : Part.ALL) grow(p, part, k);
+        for (Part part : Part.ALL) if (authorized(p) && !spent(p) && !surging(p) && cell(p, part).kind == null) { cell(p, part).kind = k; cell(p, part).grown = now(p); }
+        changed(p);
+        told(p);
+    }
+    /** That's over: what there's no room for comes away, the oldest first. */
+    void fits(ServerPlayer p) { if (authorized(p) && !surging(p)) { fit(p, Part.BODY); changed(p); } }
+    private void fit(ServerPlayer p, Part keep) {
+        int room = (int) capacity(p);
+        while (grown(p) > room) body(p).cells.entrySet().stream().filter(e -> e.getValue().kind != null && e.getKey() != keep)
+                .min(Comparator.comparingLong(e -> e.getValue().grown)).ifPresent(e -> e.getValue().bare());
+    }
     private void changed(ServerPlayer p) { body(p).pool.amount = grown(p); sync(p, true); tell(p, false); }
 
     // ---- Every Scar

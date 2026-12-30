@@ -82,15 +82,14 @@ public final class PowerIntroService {
             Map.entry("flight", new Spec(com.jayptucker.heroesevolved.flight.FlightMotion.AWAKENED, 30, 0xF6F4EC, ArmPose.FLIGHT_AWAKEN, Kind.FLIGHT_AWAKEN_CHARGE, Kind.FLIGHT_AWAKEN_RELEASE)),
             Map.entry("electrokinesis", new Spec(com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, 40, 0x60B5FF, ArmPose.ELECTRO_AWAKEN, Kind.ELECTRIC_AWAKEN_CHARGE, Kind.ELECTRIC_AWAKEN_RELEASE)),
             Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, null, null)),
-            // Telepathy shares the psychic visuals, tinted toward a softer violet.
-            Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, null, null)),
             Map.entry("cryokinesis", new Spec(com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED, 50, 0xBFEFFF, ArmPose.CRYO_AWAKEN, Kind.CRYO_AWAKEN_CHARGE, Kind.CRYO_AWAKEN_RELEASE)),
             Map.entry("radiation", new Spec(com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED, RADIATION_RECOVERY_TICKS, 0xFF781C, ArmPose.RAD_AWAKEN, null, null)),
-            Map.entry("sonic_resonance", new Spec(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED, 35, 0xE5CB78, ArmPose.SONIC_AWAKEN, Kind.SONIC_SENSE, Kind.SONIC_BURST)),
+            Map.entry("sonic_resonance", new Spec(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED, 35, 0xE5CB78, ArmPose.SONIC_AWAKEN, null, null)),
             Map.entry("superspeed", new Spec(com.jayptucker.heroesevolved.speed.SpeedMotion.AWAKENED, 20, 0xFFBE45, ArmPose.SPEED_AWAKEN, Kind.SPEED_BURST, Kind.SPEED_VORTEX)),
-            Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, Kind.REGEN_AWAKEN_CHARGE, Kind.REGEN_AWAKEN_RELEASE)),
+            Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, null, null)),
             Map.entry("pyrokinesis", new Spec(com.jayptucker.heroesevolved.pyro.PyroMotion.AWAKENED, 40, 0xFF8A2A, ArmPose.FIRE_AWAKEN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
-            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
+            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, null, null)),
             Map.entry("phasing", new Spec(com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED, 40, 0x5FA36A, ArmPose.EARTH_AWAKEN, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
             Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, null, null)),
             Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, null)),
@@ -153,6 +152,8 @@ public final class PowerIntroService {
         boolean rescued;
         /** The camera's frame: where the owner stood and the flat way they faced as the charge began ({@link AwakeningCamera}). */
         Vec3 frame, facing;
+        /** Which side of them the view goes round by: 1 their right, -1 their left. */
+        int side = 1;
         /** One that stages its own ({@link AwakeningScenes}); told who this is as its charge begins. */
         AwakeningScene.Who who;
         int age;
@@ -290,6 +291,7 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.VIBE_AWAKEN, player.position(), ward.position(), 1, player);
             }
+            if (age == 1) Wakes.gather(acts, player, session.ally() && session.wardHere() ? session.ward : null);
             if (age == 1 && acts.equals("telekinesis")) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, player, 1);
             if (age == 1 && acts.equals("empathic_mimicry"))
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
@@ -397,7 +399,11 @@ public final class PowerIntroService {
             };
             session.who = AwakeningCamera.seen(session.who, shot);
             shot.apply(session.who).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
-        } else session.facing = AwakeningCamera.charge(player, session.spec.chargeTicks);
+        } else {
+            session.facing = AwakeningCamera.facing(player);
+            session.side = AwakeningCamera.side(player, side -> AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks, side));
+            AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks, session.side).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
+        }
         if (acts.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.begin(player); return; }
         if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
         if (acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, true);
@@ -503,8 +509,8 @@ public final class PowerIntroService {
         camera(session, ward);
         if (session.spec.release != null && !acts.equals("radiation"))
             AbilityEffects.send(player.serverLevel(), session.spec.release, player.position(), player.getEyePosition(),
-                    acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS
-                            : acts.equals("sonic_resonance") ? SONIC_REACH : 8);
+                    acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS : 8);
+        Wakes.goes(acts, player, player);
         if (!acts.equals("radiation"))
             ScreenTintPayload.send(player, 0x55000000 | session.spec.color, 18, ScreenTintPayload.Style.FLASH);
         // Awakenings come at the brink of losing a fight; each release gets its owner back up
@@ -710,7 +716,7 @@ public final class PowerIntroService {
                 Ultimates.Cam own = session.scene() == null ? null : session.scene().releasing(session.who, hold);
                 if (own == AwakeningScene.NONE) return;
                 if (own != null) own.send(player, session.spec.releaseTicks);
-                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold, session.who == null ? 1 : session.who.side());
+                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold, session.who == null ? session.side : session.who.side());
             }
         }
     }
@@ -769,7 +775,7 @@ public final class PowerIntroService {
                 }
             }
             case "regeneration" -> {
-                if (tick % 12 == 0) AbilityEffects.at(player, Kind.HEALING_AURA, 5);
+                if (tick > 0 && tick % 12 == 0) Wakes.beats(player);
             }
             case "telepathy" -> {
                 // Stray thoughts drift past as the new sense settles.
@@ -861,8 +867,6 @@ public final class PowerIntroService {
         }
         // Every mind that was on them turns on the others instead; a player, or one left with no one to turn on, runs.
         WardRelease.shout(player, player, threats(player, 12));
-        AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_PUSH, player.position(),
-                player.position().add(0, 1, 0), 12);
         sound(player, SoundEvents.EVOKER_PREPARE_ATTACK, 1.5F, 0.8F);
         sound(player, SoundEvents.BEACON_ACTIVATE, 1.2F, 0.7F);
     }

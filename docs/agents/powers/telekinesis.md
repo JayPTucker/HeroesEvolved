@@ -79,6 +79,9 @@ how they fight, and in your own view there are no hands at all). They never push
 
 - **Only real things move.** Creatures, items, shots, lit TNT, carts, boats, falling blocks. It never makes anything (Matter Assembly), never raises a wall
   (Invisibility) and never tears up the ground (Geokinesis).
+- **It leaves handprints.** `FarHandShape.print` presses a hand into whatever it lands on, and `KineticArt.dent` (every push, slap and landing) and
+  `prints` (all the way round: Eight Hands, the awakening) use it. They took the place of three thin rings. Only a warning is still a ring,
+  because it has to show exactly how far it reaches (`lands`). A print fades when the camera's nearly in it.
 - **Levitate** is a creative-flight attribute with a slow speed, a `StaminaDrain` and a height cap over the ground.
 - **Hand over Hand** moves the player with `TelekinesisService.setVelocity`, a motion packet a tick with gravity made up in it, well under 3.9 blocks. Toward a
   top face the way it steers rises over the lip, or their feet run into the side of the block. Hanging there sends no motion every tick.

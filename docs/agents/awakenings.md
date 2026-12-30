@@ -84,10 +84,18 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth, Entropy, Duplication and Mirage do). The session,
   shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
   that class's switches: [new-powers.md](new-powers.md), "How they wake".
+- **An awakening is one long drawing, not a flicker sent every four ticks** (`intro/Wakes`, December 2026). Telepathy, Regeneration,
+  Sonic Resonance, Invisibility and Shapeshifting still woke in thin gold and violet rings long after their powers had stopped using any,
+  because their `Spec` sent an old `Kind` every four ticks and each could only start again. Now `Wakes.gather` sends one piece on the first tick
+  (`MIND_WAKING`, `REGEN_WAKING`, `NOTE_WAKING`, `FORCE_WAKING`, `SHIFT_WAKING`: as long as the wind-up, bound to whoever is waking), so it can
+  build: everything in it starts at `life * pow(i / n, .6)`, which is slow and then faster and faster. A friend it's for gets the same piece at
+  scale .6 with the owner in `target`, and draws the power's own line between them instead of the gold `PROPHECY_THREAD`. `Wakes.goes` sends
+  what it goes as, from both. The release is watched from `PowerIntroService.reach` away, so what was right beside a body is a speck there:
+  ThoughtArt grows its pictures with the camera's distance (up to 2.4 times).
 - **Somebody is always standing where the camera wants to be.** An awakening in a fight has attackers all round it: the
   first photographs were an armoured back, or the inside of a zombie. Three things answer it, and a new scene's shots
   get all three by using them: `AwakeningCamera.seen(who, shot)` asks for the shot from both sides and keeps the one
-  with fewer bodies in it (`Ultimates.Cam.hidden`), and the answer is `Who.side()`, which every sideways number in
+  with fewer bodies in it (`Ultimates.Cam.hidden`; the powers without a scene ask the same through `AwakeningCamera.side`), and the answer is `Who.side()`, which every sideways number in
   `charging` and `releasing` is multiplied by; a path from `Cam.of` leaves out whoever has the lens inside them or
   all but (`UltimateCamera.lens`; an Ultimate's own path doesn't, its foe is framed on purpose); and the one who
   attacks stands straight ahead of the owner, so a shot from the front starts 2 blocks or more to the side.

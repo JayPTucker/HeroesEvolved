@@ -286,6 +286,9 @@ Three tree actives, each its own class in `speed/`, routed by `speed/SpeedActive
 
 Reusable lessons:
 
+- **Air is torn, never a hoop.** `TowArt.torn(c, at, axis, r, width, colour, alpha, seed)` takes nearly the same arguments as `Canvas.ring` and draws
+  crescents that taper at both ends and lean on along the way it was going. Every strike and landing of Superspeed's uses it, and Flight's
+  blow and landing. Keep `ring` for a dial (Close Call) or a mark that shows a reach.
 - **Reaches written on a card use `Targeting.livingEntityInRange`.** `livingEntityInSight` doubles its base range
   (`AbilityRanges.ranged`), so a card that says "up to 12 blocks" must not use it with 12.
 - **A shorter-than-eye target needs a look down in tests.** A cow (1.4 tall) is under a level gaze from 1.62: tests

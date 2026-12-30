@@ -55,6 +55,13 @@ one shudder, and the hand opens), and the swing. The head stays up and looks at 
   player's own client. Check what else the flag drives (here, only the give-up key, which the server ignores unless they are really down).
 - **"Hostile" is not "not a friend".** `ExpansionSkills.hostile` is true for every creature that isn't an ally, cows included. A heal
   that should reach animals and villagers needs a friend rule (`RegenerationService.bonded`), not `!hostile`.
+- **What this power leaves is matter, never a ring.** `RegenArt.crown` (blood thrown up off a blow, falling back in drops), `fracture` (bone
+  come through, in splinters) and `knit` (threads drawing a wound shut) took the place of its thin gold hoops. A new hit, landing or heal takes
+  one of the three.
+- **For as long as they're alight there's room on every part.** `Growths.allOver` and `fits` (Walking Bonfire): the usual `grow` drops the
+  oldest part when there's no room, so "head to foot" left an arm bare below Power Level 20.
+- **A move made running can't ask for steady aim.** `InHarmsWay.aim` takes whoever's under the crosshair, then whoever's nearest to it
+  (`RegenMoves.aimFriend`), as every other press on a friend does.
 - **Watch which damage type a new hit uses.** Check the power's own `LivingIncomingDamageEvent` hooks before picking a source.
 - **Old effect kinds map onto one new piece.** `RegenerationEffects` draws nothing itself: each old `AbilityEffectPayload.Kind` becomes a
   `Piece.REGEN_FX` played locally with `SetPieceClient.play`, the kind's ordinal in the seed's high bits. Cryokinesis does the same with

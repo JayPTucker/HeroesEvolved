@@ -122,6 +122,44 @@ public final class FarHandShape {
         if (c.glow()) c.glow(h.at, (float) (.85 * s), ORCHID, .16F * alpha);
     }
 
+    // ---- What it leaves
+    /**
+     * The print of one, pressed into whatever it landed on: {@code normal} is out of that, {@code along} the way its fingers point across it, {@code size}
+     * a hand's size, {@code side} 1 for a right hand. Dark where it's pushed in, and lit along its edges.
+     */
+    static void print(Canvas c, Vec3 at, Vec3 normal, Vec3 along, int side, double size, float alpha) {
+        // Not across their own eyes.
+        alpha *= smooth(.5F, 1.2F + (float) size, (float) c.camera().distanceTo(at));
+        if (alpha < .02F || size < .03 || c.solid()) return;
+        Vec3 n = normal.normalize(), up = along.subtract(n.scale(along.dot(n)));
+        up = up.lengthSqr() < 1e-5 ? n.cross(Math.abs(n.x) > .9 ? UP : new Vec3(1, 0, 0)).normalize() : up.normalize();
+        Vec3 across = up.cross(n).scale(side);
+        pad(c, at, up, across, 0, -.02, 0, .3, .32, size, alpha);
+        for (int i = 0; i < 4; i++) {
+            double x = -.255 + i * .17, fan = x * .5, len = LONG[i];
+            pad(c, at, up, across, x * 1.03 + fan * len, .36 + len, fan, len * .94, .068, size, alpha);
+            pad(c, at, up, across, x * 1.06 + fan * len * 2.9, .4 + 2.86 * len, fan, len * .78, .062, size, alpha);
+        }
+        pad(c, at, up, across, -.47, -.02, -.95, .16, .078, size, alpha);
+        pad(c, at, up, across, -.68, .16, -.75, .13, .07, size, alpha);
+    }
+    /** One part of a print: {@code x} across and {@code y} along the hand, leaning {@code fan} out, half {@code tall} by half {@code wide}, with round corners. */
+    private static void pad(Canvas c, Vec3 at, Vec3 up, Vec3 across, double x, double y, double fan, double tall, double wide, double s, float alpha) {
+        double sf = Math.sin(fan), cf = Math.cos(fan);
+        Vec3 l = up.scale(cf).add(across.scale(sf)), w = across.scale(cf).subtract(up.scale(sf)), mid = at.add(across.scale(x * s)).add(up.scale(y * s));
+        double round = Math.min(tall, wide) * .7;
+        Vec3[] edge = new Vec3[13];
+        for (int i = 0; i < 12; i++) {
+            // Three points to a corner.
+            double g = Math.PI / 4 * (i % 3) + Math.PI / 2 * (i / 3), sx = i < 3 || i >= 9 ? 1 : -1, sy = i < 6 ? 1 : -1;
+            edge[i] = mid.add(w.scale((sx * (wide - round) + Math.cos(g) * round) * s)).add(l.scale((sy * (tall - round) + Math.sin(g) * round) * s));
+        }
+        edge[12] = edge[0];
+        boolean soft = c.soft();
+        for (int i = 0; i < 12; i++) c.tri(mid, edge[i], edge[i + 1], soft ? PLUM : ORCHID, alpha * (soft ? .5F : .1F), alpha * (soft ? .62F : .3F), alpha * (soft ? .62F : .3F));
+        c.ribbon(edge, (float) (.03 * s), PALE, alpha * (soft ? .75F : .5F), alpha * (soft ? .75F : .5F));
+    }
+
     // ---- Where a hand goes
     /** Round somebody, from {@code out}'s side of them, with its fingers across the far side of them from whoever's holding on. */
     static Pose round(Vec3 middle, Vec3 out, Vec3 ahead, double wide, double tall, double shut) {

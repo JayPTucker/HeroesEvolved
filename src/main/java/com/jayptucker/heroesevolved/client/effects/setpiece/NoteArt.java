@@ -462,6 +462,8 @@ final class NoteArt {
         float size = a.scale(), life = a.piece().ticks, clock = clock(c);
         Vec3 way = end.subtract(at);
         switch (a.piece()) {
+            case NOTE_WAKING -> waking(c, a, bound, t, life, clock);
+            case NOTE_AWAKE -> awake(c, a, t, life, clock);
             case NOTE_MEND -> {
                 Vec3 on = bound == null ? at : bound.getPosition(c.partial);
                 float k = out(t / life), w = bound == null ? .5F : bound.getBbWidth() * .7F;
@@ -585,4 +587,58 @@ final class NoteArt {
     }
     /** Dims anything close to the camera: nothing within an arm's length. */
     private static float near(Canvas c, Vec3 p) { return (float) clamp((p.distanceTo(c.camera()) - .8) / 2, 0, 1); }
+
+    // ------------------------------------------------------------------ Waking up
+    /** They're humming, and don't know it: each one's closer behind the last, and strings nobody's touched stand up round them and start to swing. */
+    private static void waking(Canvas c, Active a, Entity on, float t, float life, float clock) {
+        if (on == null) return;
+        boolean own = a.scale() > .9F;
+        Vec3 feet = on.getPosition(c.partial);
+        float full = smooth(0, life, t);
+        for (int i = 0; i < 10; i++) {
+            float e = t - life * (float) Math.pow(i / 10F, .6), k = out(e / 13);
+            if (e <= 0 || k >= 1) continue;
+            float far = own ? 2 + .45F * i : 1.6F;
+            hoop(c, feet.add(0, .1, 0), UP, .35F + far * k, .06F + .1F * (1 - k), i % 2 == 0 ? ROSE : BELL, 1 - k);
+            if (own) hoop(c, feet.add(0, on.getBbHeight() * .62, 0), UP, .4F + .5F * far * k, .045F, i % 2 == 0 ? BELL : ROSE, .8F * (1 - k));
+        }
+        int n = own ? 7 : 3;
+        for (int i = 0; i < n; i++) {
+            float e = t - life * (.08F + .7F * i / n);
+            if (e <= 0) continue;
+            float g = i * TWO_PI * (own ? 3 / 7F : 1 / 3F) + .5F, r = own ? 1.75F : 1.2F, up = out(e / 5);
+            string(c, feet.add(cos(g) * r, 1.15 + .2 * sin(i * 2F), sin(g) * r), (own ? 1.7F : 1.2F) * up, (.05F + .2F * full) * up, .15F, clock, i % 3 == 0 ? BELL : i % 3 == 1 ? ROSE : BLUE, 1, i + 3);
+        }
+        // And one long one, from whoever's waking to whoever it's for.
+        if (!own && !c.solid()) {
+            Vec3 from = a.target().add(0, 1.2, 0), way = feet.add(0, 1.2, 0).subtract(from), side = way.cross(UP).normalize();
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3[] q = new Vec3[25]; float[] w = new float[25], al = new float[25];
+                for (int i = 0; i < 25; i++) { float u = i / 24F; q[i] = from.add(way.scale(u)).add(side.scale(s * (.04 + .22 * full) * sin(u * PI) * sin(clock * 1.9F + 3 * u))); w[i] = .05F; al[i] = .8F * smooth(0, 6, t) * (c.glow() ? .5F : 1); }
+                c.ribbon(q, w, s < 0 ? ROSE : BELL, al);
+            }
+        }
+    }
+    /** Six notes let go at once, all round them; and everywhere two of their rings cross, it breaks. */
+    private static void awake(Canvas c, Active a, float t, float life, float clock) {
+        Vec3 at = a.origin();
+        float reach = a.scale(), speed = reach / (life - 8), gone = 1 - smooth(life - 12, life, t), off = Math.min(2.4F, reach * .25F);
+        crack(c, at.add(0, 1.2, 0), null, 2.4F, t, 13, 20, a.seed());
+        crack(c, at.add(0, .1, 0), UP, 2, t, 16, 14, a.seed() + 5);
+        Vec3[] from = new Vec3[6];
+        for (int i = 0; i < 6; i++) {
+            float g = i * TWO_PI / 6 + .3F;
+            from[i] = at.add(cos(g) * off, .14, sin(g) * off);
+            hoop(c, from[i], UP, .3F + speed * t, .08F + .16F * (1 - t / life), i % 2 == 0 ? ROSE : BLUE, gone);
+            string(c, from[i].add(0, 1.05, 0), 1.8F, .5F, t / 14, clock, i % 2 == 0 ? ROSE : BLUE, 1 - smooth(6, 16, t), i + 3);
+        }
+        for (int i = 0; i < 6; i++) for (int step = 1; step <= 2; step++) {
+            Vec3 p = from[i], q = from[(i + step) % 6], mid = p.lerp(q, .5), away = mid.subtract(at).multiply(1, 0, 1).normalize();
+            double half = p.distanceTo(q) / 2;
+            Vec3[] line = new Vec3[LINE.length];
+            for (int k = 0; k < LINE.length; k++) { double r = .3 + speed * (t + LINE[k]); line[k] = t + LINE[k] < 0 || r <= half ? null : mid.add(away.scale(Math.sqrt(r * r - half * half))); }
+            crossing(c, line, gone, i * 7 + step, clock);
+        }
+        if (c.soft()) Refraction.halo(c, at.add(0, 1.2, 0), .5F + reach * .5F * out(t / 13), .6F, .9F, .6F, .4F, 1 - clamp(t / 14, 0, 1));
+    }
 }

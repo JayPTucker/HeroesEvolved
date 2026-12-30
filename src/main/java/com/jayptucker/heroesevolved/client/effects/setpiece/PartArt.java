@@ -248,6 +248,7 @@ final class PartArt {
         switch (a.piece()) {
             case SHIFT_BLOW -> blow(c, at, end.subtract(at), t, kind, size, (seed & 16) != 0, (seed & 32) != 0, (int) (at.x * 31 + at.z * 17));
             case SHIFT_REACH -> reach(c, a, t, bound);
+            case SHIFT_WAKING -> waking(c, a, bound, t, life);
             case SHIFT_THUD -> {
                 // The ground gives, and settles again: slabs of it stand up round them, and lie down.
                 float up = sin(PI * clamp(t / 11, 0, 1)), a1 = 1 - smooth(6, 18, t);
@@ -388,10 +389,39 @@ final class PartArt {
             float g = i * 2.4F, r = .5F + size * out(u) * .9F, k = Math.min(1, u * 6) * (1 - smooth(.7F, 1, u));
             Vec3 d = new Vec3(cos(g), 0, sin(g)), p = at.add(d.scale(r)).add(0, .7 + .35 * abs(sin(t * .55F + i)), 0);
             ShapeshiftForm who = ShapeshiftForm.of(any(kind));
-            part(c, p, d, UP, new Vec3(-d.z, 0, d.x), 1.1F * k / 16, who, s -> whole(s, kind, who, 1, c.time()));
+            part(c, p, d, UP, new Vec3(-d.z, 0, d.x), (.9F + .06F * size) * k / 16, who, s -> whole(s, kind, who, 1, c.time()));
+            // Where it's been: a print dug in behind it at every bound, and what came out of it.
+            for (int j = 0; j < 5; j++) {
+                float when = (j + .6F) / 5, dug = t - .5F * i - when * 16;
+                if (dug <= 0 || dug > 16) continue;
+                double far = .5 + size * out(when) * .9;
+                Vec3 print = at.add(d.scale(far)).add(-d.z * (j % 2 == 0 ? .14 : -.14), .04, d.x * (j % 2 == 0 ? .14 : -.14));
+                if (c.soft()) c.disc(print, UP, .2F, SEAM, .7F * (1 - smooth(8, 16, dug)), 0);
+                chips(c, print, d.scale(-.6).add(0, 1, 0), dug, 14, i * 17 + j, DIRT, CLAY, 3, .09F, .1F, at.y);
+            }
         }
-        float a1 = 1 - smooth(6, 18, t);
-        hoop(c, at.add(0, .07, 0), UP, size * out(t / 12), .08F + .2F * a1, CLAY, .9F * a1);
-        hoop(c, at.add(0, .08, 0), UP, size * .82F * out(t / 12), .05F, HORN, .7F * a1);
+        if (c.soft() && t < 14) c.ring(at.add(0, .06, 0), UP, size * out(t / 12), .7F * (1 - t / 14), 0, TWO_PI, DIRT, .5F * (1 - t / 14));
+    }
+
+    /**
+     * It's in there and it doesn't know what it is: a leg, a shell, somebody's jaws, pushing up out of them wherever it likes and going back
+     * in, bits of clay coming away each time, quicker and further out until it settles on something.
+     */
+    private static void waking(Canvas c, Active a, Entity on, float t, float life) {
+        if (on == null) return;
+        Vec3 feet = on.getPosition(c.partial);
+        float size = on.getBbHeight() / 1.8F;
+        int n = 18;
+        for (int i = 0; i < n; i++) {
+            float e = t - (life - 9) * (float) Math.pow(i / (double) n, .7), u = e / 9;
+            if (u <= 0) continue;
+            PartKind kind = KINDS[(i * 5 + (a.seed() & 7)) % KINDS.length];
+            float g = i * 2.4F, k = sin(Math.min(1, u) * PI), high = switch (kind.slot) { case ARM -> 1.25F; case LEGS -> .85F; case HIDE -> 1.05F; case HEAD -> 1.55F; };
+            Vec3 d = new Vec3(cos(g), 0, sin(g)), root = feet.add(d.scale(.22 * size)).add(0, high * size, 0);
+            chips(c, root, d, e, 16, i * 13, CLAY, i % 2 == 0 ? HORN : SEAM, 4, .07F, .07F * size, feet.y);
+            if (u >= 1) continue;
+            ShapeshiftForm who = ShapeshiftForm.of(any(kind));
+            part(c, root.add(d.scale((.2 + .75 * k + .25 * i / n) * size)), d, UP, new Vec3(-d.z, 0, d.x), size * (.45F + .75F * k) / 16, who, s -> whole(s, kind, who, 1, c.time()));
+        }
     }
 }

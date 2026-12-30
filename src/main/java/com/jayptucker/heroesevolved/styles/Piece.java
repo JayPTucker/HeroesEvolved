@@ -1336,7 +1336,16 @@ public enum Piece {
     // (scale the leg). RINGS: like a bell (scale how far).
     MIMIC_EVERYONE(34), MIMIC_QUIET(60), MIMIC_SIMON(64), MIMIC_REMEMBERS(40), MIMIC_FEET(30), MIMIC_SLAP(16), MIMIC_RINGS(30),
     // Everybody at once in the awakening: outlines of whoever was near, one after another, stepping in (bound to whoever's waking).
-    MIMIC_WAKE(96);
+    MIMIC_WAKE(96),
+
+    // Five powers waking, each in its own matter (intro/Wakes). WAKING: it gathers, for as long as the awakening's wind-up (bound to whoever it's round; scale 1 round
+    // the one it's waking in, less round a friend it's for; target the one who's waking, so it runs from them to the friend). AWAKE: it goes (scale how far).
+    // Regeneration's goes as REGEN_BURST, KNIT and THUMP, and Shapeshifting's as SHIFT_HERD.
+    MIND_WAKING(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED), MIND_AWAKE(36),
+    REGEN_WAKING(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED + 4),
+    NOTE_WAKING(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED), NOTE_AWAKE(32),
+    FORCE_WAKING(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED), FORCE_AWAKE(28),
+    SHIFT_WAKING(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED + 2);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

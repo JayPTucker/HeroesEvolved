@@ -235,6 +235,11 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - **Variants change the look, not the shape.** `SpeedArt` draws both. A Flight storm uses Flight's own
   condensation colours (`TEMPEST_CLOUD`, `TEMPEST_WIND`), has no lightning, and adds `FlightArt.tempest(...)`
   on top. Use this for any vortex, whirlpool, sandstorm or gravity well: add a style, not a second tornado.
+  - **A twister is bands of cloud, wound** (`SpeedArt.wound`, Flight's two). Streaks laid on a smooth cone read as a glass funnel. The cloud's in
+    helical arms that climb the wall, and the skin's streaks follow the same helix.
+  - **One rate of turn for the whole of a streak.** Its foot and its head used to turn at different speeds, which looks right for a second and
+    then winds the streak round and round the funnel until it's a ring: the longer the storm lived, the worse. Lean it by a fixed angle
+    (`wallStreak`'s `lean`) and turn all of it together.
 - **Grounded effects cast from the air.** Tempest touches down ahead of you however high you fly.
   - `FlightService.ground(level, at, up, down)` finds the first open cell above a solid block or water. On
     cast it searches all the way down to the world's floor; each tick after that it re-finds the ground within

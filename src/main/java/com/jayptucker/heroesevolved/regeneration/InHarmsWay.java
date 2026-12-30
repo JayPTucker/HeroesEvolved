@@ -61,7 +61,9 @@ public final class InHarmsWay {
 
     /** The friend she would throw herself at now, or null. */
     public static LivingEntity aim(ServerPlayer p) {
-        return Targeting.livingEntityInSight(p, RANGE, t -> t != p && RegenerationService.bonded(p, t));
+        LivingEntity on = Targeting.livingEntityInSight(p, RANGE, t -> t != p && RegenerationService.bonded(p, t));
+        // They're running: near enough to where they look is as good, as it is for every other press.
+        return on != null ? on : RegenMoves.aimFriend(p, RANGE);
     }
 
     /** Who she is covering, or null. */

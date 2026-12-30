@@ -264,4 +264,23 @@ public final class MimicAroundGameTests {
         });
         m.finish(1, other::clean);
     }
+
+    @GameTest(template = T, batch = "mimic_partners", timeoutTicks = 80)
+    public static void nobodyCanTellWhichOfThemItIs(GameTestHelper h) {
+        NewHero m = mimic(h, 10), f = friend(h, m, ModAbilities.SHAPESHIFTING_ID, 10);
+        Pillager foe = m.foe(0, 4, true);
+        m.check(() -> {
+            f.p.setPos(m.at(3.4, 2, 2));
+            MimicPartners.look(m.p);
+            m.ok(Casts.running(m.p, MimicPartners.Spot.class) == null, "Not while they look like themselves");
+            com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morph(f.p, com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm.of(m.p.getGameProfile()));
+            MimicPartners.look(m.p);
+            m.ok(Casts.running(m.p, MimicPartners.Spot.class) != null, "Two of the same one, side by side");
+            float was = f.p.getHealth();
+            f.p.invulnerableTime = 0;
+            f.p.hurt(f.p.damageSources().mobAttack(foe), 6);
+            m.ok(f.p.getHealth() == was && NewHero.hurt(foe) >= 5, "The wrong one, and that one was ready: " + f.p.getHealth() + ", " + NewHero.hurt(foe));
+        });
+        m.finish(4, f::clean);
+    }
 }

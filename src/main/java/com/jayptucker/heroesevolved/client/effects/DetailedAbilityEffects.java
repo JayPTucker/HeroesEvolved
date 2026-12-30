@@ -99,24 +99,6 @@ final class DetailedAbilityEffects {
                     shards(level, origin, axis, size, density / 2, VIOLET);
                 }
             }
-            case HEALING_AURA -> {
-                Vec3 center = origin.add(0, 0.12D, 0);
-                ring(level, center, UP, 0.4F, size, 24, 0, CRIMSON, 0.5F);
-                // The boundary marks the full eight-block healing range.
-                ring(level, center, UP, size, size, 24, 0, GOLD, 0.22F);
-                if (detail) {
-                    orbit(level, center.add(0, 0.05D, 0), UP, size, 24, GOLD, -0.07F, Vec3.ZERO);
-                    orbit(level, center.add(0, 0.18D, 0), UP, size * 0.65F,
-                            24, CRIMSON, 0.1F, Vec3.ZERO);
-                    for (int i = 0; i < density; i++) {
-                        double angle = i * Math.PI * 2 / density + phase;
-                        double radius = size * (i % 2 == 0 ? 0.65D : 0.95D);
-                        mote(level, center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius),
-                                new Vec3(0, 0.04D, 0), 0.055F, 28, i % 2 == 0 ? CRIMSON : GOLD);
-                    }
-                    helix(level, origin, 0.55F, 1.9F, CRIMSON, density / 2, 24);
-                }
-            }
             case TEMPORAL_BURST, TEMPORAL_FIELD -> {
                 boolean field = kind == Kind.TEMPORAL_FIELD;
                 Vec3 center = origin.add(0, .08, 0);

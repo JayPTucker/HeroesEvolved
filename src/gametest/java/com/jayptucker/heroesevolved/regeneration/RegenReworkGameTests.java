@@ -637,4 +637,61 @@ public final class RegenReworkGameTests {
         });
         n.finish(1, () -> {});
     }
+
+    // ---- In Harm's Way, a little off
+    @GameTest(template = T, batch = "regenwork.harm")
+    public static void runningAtAFriendNeedsNoSteadyAim(GameTestHelper h) {
+        NewHero n = hero(h, 10);
+        n.check(() -> {
+            LivingEntity cow = friend(n, .9, 6);
+            n.p.setYRot(0); n.p.setXRot(0);
+            n.ok(com.jayptucker.heroesevolved.ability.Targeting.livingEntityInSight(n.p, InHarmsWay.RANGE, t -> t == cow) == null, "They aren't looking right at it");
+            n.ok(press(n, Move.BOND, Press.SPRINT) && InHarmsWay.covering(n.p) == cow, "and they go to it anyway");
+        });
+        n.finish(2, () -> InHarmsWay.forget(n.p));
+    }
+
+    // ---- With somebody else's powers
+    @GameTest(template = T, batch = "regenwork.bonfire", timeoutTicks = 60)
+    public static void aFriendOfFireLightsThem(GameTestHelper h) {
+        NewHero n = hero(h, 10), f = new NewHero(h, ModAbilities.PYROKINESIS_ID, 10, true);
+        LivingEntity foe = n.foe(0, 1.5, true);
+        n.check(() -> {
+            n.ally(f);
+            f.p.setPos(n.p.position().add(0, 0, -1.4));
+            f.look(RegenMoves.middle(n.p));
+            Partners.tick(n.p, 100_006);
+            n.ok(!Partners.burning(n.p), "Standing by them isn't a hand on their back");
+            f.p.setShiftKeyDown(true);
+            Partners.tick(n.p, 100_006);
+            n.ok(Partners.burning(n.p), "A hand on their back, and they're lit");
+            n.ok(G.count(n.p, Growth.CHAR) == Part.ALL.length, "Head to foot, and it's all char: " + G.count(n.p, Growth.CHAR));
+        });
+        n.finish(25, () -> {
+            n.ok(Partners.burning(n.p) && foe.isOnFire() && NewHero.hurt(foe) > 0, "Whoever's near them burns: " + NewHero.hurt(foe));
+            n.ok(n.p.getHealth() == n.p.getMaxHealth(), "and they don't: " + n.p.getHealth());
+            f.clean();
+        });
+    }
+
+    @GameTest(template = T, batch = "regenwork.dropped", timeoutTicks = 60)
+    public static void aFriendWhoFliesDropsThem(GameTestHelper h) {
+        NewHero n = hero(h, 10);
+        LivingEntity foe = n.foe(0, 4, true);
+        n.check(() -> {
+            Vec3 ground = n.p.position();
+            n.p.setShiftKeyDown(true);
+            n.ok(!Partners.dropped(n.p), "Sneaking, they'd rather be put down");
+            n.p.setShiftKeyDown(false);
+            n.p.setPos(ground.add(0, 12, 0));
+            n.ok(Partners.dropped(n.p), "Let go");
+            n.p.setPos(ground);
+            n.p.causeFallDamage(12, 1, n.p.damageSources().fall());
+            n.ok(NewHero.hurt(foe) >= 6, "They land on whoever's under them: " + NewHero.hurt(foe));
+            n.ok(n.p.getHealth() == n.p.getMaxHealth(), "and it's no fall: " + n.p.getHealth());
+            n.p.causeFallDamage(12, 1, n.p.damageSources().fall());
+            n.ok(n.p.getHealth() < n.p.getMaxHealth(), "Nobody dropped them the second time");
+        });
+        n.finish(2, () -> {});
+    }
 }

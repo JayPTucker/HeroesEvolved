@@ -82,7 +82,7 @@ final class RegenScenes {
         // Blood Bond.
         for (boolean night : BOTH) s.add(out(night ? "e02-bond-night" : "e01-bond", field, bond, Press.TAP, 1).time(when(night)).set(p -> friends(p, 0, 4, 2.4, 3, -2.4, 3.4)).shoot(1, 6, 14, 30, 60));
         s.add(out("e03-catch", tall, bond, Press.AIR, 1).set(p -> friends(p, 0, 3)).at(-12, p -> { Mob up = (Mob) actor(0); up.setNoAi(false); up.setNoGravity(false); up.teleportTo(up.getX(), up.getY() + 11, up.getZ()); }).at(-4, hop(.5)).shoot(1, 4, 7, 10, 13, 18));
-        s.add(out("e04-shoulder", Lens.along(-6, 2.2, 3, 0, 1, 2), bond, Press.SPRINT, 1).set(p -> friends(p, 0, 7)).run(-8, 2).shoot(1, 5, 10, 20));
+        s.add(out("e04-shoulder", Lens.along(-6, 2.2, 3, 0, 1, 2), bond, Press.SPRINT, 1).set(p -> friends(p, 0, 7)).run(-8, 2).shoot(1, 5, 10, 20, 34, 48));
         s.add(out("e05-back", field, bond, Press.SNEAK, 1).set(p -> friends(p, 0, 4, 2.4, 3, -2.4, 3.4)).at(-4, p -> RegenPreviewLink.took(p, 12)).shoot(1, 4, 8, 14));
         s.add(out("e06-same", near, bond, Press.DODGE, 1).set(RegenScenes::one).at(-6, step(FightingStyles.Dodge.BACK)).at(-3, p -> RegenPreviewLink.hit(p, actor(0), 6)).shoot(1, 3, 5, 8, 12));
         s.add(out("e07-bond-first", FIRST, bond, Press.TAP, 1).hud().set(p -> friends(p, 0, 4, 2, 5)).shoot(1, 5, 12, 30));
@@ -106,7 +106,7 @@ final class RegenScenes {
         s.add(node("h05-lend", field, 20, "regeneration_lend_a_hand").set(p -> { block(p, 0, 0, 8, net.minecraft.world.level.block.Blocks.LEVER.defaultBlockState().setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR)); look(p, 0, .3, 8); }).shoot(1, 4, 7, 10, 14, 20));
         s.add(node("h06-revive", near, 20, "regeneration_revive").set(p -> { friends(p, 0, 2); actor(0).setHealth(3); }).shoot(1, 6, 12, 18, 26, 40));
         s.add(node("h07-standing", WIDE, 20, "regeneration_last_one_standing").set(RegenScenes::three).at(40, p -> RegenPreviewLink.hit(p, actor(0), 6)).at(70, p -> RegenPreviewLink.hit(p, actor(1), 6)).shoot(4, 20, 44, 74, 110, 119, 122, 126, 134));
-        for (String name : new String[] {"vital_burst", "undying", "lifebloom"}) s.add(new Scene("i-" + name, WIDE).with(20).set(p -> { three(p); if (name.equals("lifebloom")) { friends(p, 3, 1, -3, 1); RegenPreviewLink.each(p); } }).at(0, p -> ultimate(p, name)).shoot(6, 16, 28, 44, 60, 84, 100, 130));
+        for (String name : new String[] {"vital_burst", "undying", "lifebloom"}) s.add(new Scene("i-" + name, Lens.still(-7, 3.4, -1.5, 0, 1, 2)).with(20).set(p -> { three(p); if (name.equals("lifebloom")) { friends(p, 3, 1, -3, 1); RegenPreviewLink.each(p); } }).at(0, p -> ultimate(p, name)).shoot(6, 12, 18, 28, 44, 60, 72, 74, 84, 100, 130, 242, 248));
         s.add(strikes("j01-style", NOON).at(-2, RegenPreviewLink::each)); s.add(strikes("j02-style-night", NIGHT));
         Scene first = new Scene("j03-style-first", FIRST).hud().with(20).set(RegenScenes::one);
         for (int i = 0; i < 3; i++) first.at(i * 10, NewPowersPreview::strike);

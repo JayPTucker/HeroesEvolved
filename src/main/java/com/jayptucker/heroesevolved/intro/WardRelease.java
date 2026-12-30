@@ -46,13 +46,13 @@ final class WardRelease {
     static void apply(String power, ServerPlayer owner, LivingEntity ward) {
         ServerLevel level = owner.serverLevel();
         List<LivingEntity> threats = Danger.threats(owner, ward, 12);
-        if (ward != owner) AbilityEffects.send(level, Kind.PROPHECY_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
+        Wakes.goes(power, owner, ward);
+        if (ward != owner && !Wakes.owns(power)) AbilityEffects.send(level, Kind.PROPHECY_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
         switch (power) {
             case "invisibility" -> {
                 // A shield projected round them for ten seconds: nothing gets through, and it bursts when it ends.
                 com.jayptucker.heroesevolved.invisibility.ForceFieldService.awakenShield(owner, ward, SHIELD_TICKS);
                 PowerIntroService.shieldWard(ward, SHIELD_TICKS);
-                AbilityEffects.send(level, Kind.OPTIC_BURST, ward.position(), ward.getEyePosition(), 3);
             }
             case "phasing" -> {
                 // The ground closes round them as a shell of rock for five seconds (nothing reaches them), then it
@@ -80,7 +80,6 @@ final class WardRelease {
                 // A psychic shout into every mind attacking them: they turn on each other, and players run.
                 for (LivingEntity threat : threats) PrivateGlow.glow(owner, threat, 120);
                 shout(owner, ward, threats);
-                AbilityEffects.send(level, Kind.PSYCHIC_PUSH, ward.position(), ward.position().add(0, 1, 0), 10);
             }
             case "cryokinesis" -> {
                 // Everything round them freezes solid where it stands: everything but them and their friends.
@@ -105,7 +104,6 @@ final class WardRelease {
                     shot.setDeltaMovement(shot.getDeltaMovement().scale(-0.6));
                     shot.hurtMarked = true;
                 }
-                AbilityEffects.send(level, Kind.SONIC_BURST, ward.position(), ward.getEyePosition(), PowerIntroService.SONIC_REACH);
                 sound(level, ward, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.3F);
             }
             case "pyrokinesis" -> com.jayptucker.heroesevolved.pyro.PyroService.awaken(owner, ward.position());
@@ -130,7 +128,6 @@ final class WardRelease {
                     if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) ward.removeEffect(effect.getEffect());
                 }
                 AbilityEffects.send(level, Kind.BLOOD_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
-                AbilityEffects.send(level, Kind.REGEN_AWAKEN_RELEASE, ward.position(), ward.getEyePosition(), 4);
             }
             case "matter_assembly" -> {
                 // Shove them back; a lattice rises round the ward once the space is clear (aftermath).

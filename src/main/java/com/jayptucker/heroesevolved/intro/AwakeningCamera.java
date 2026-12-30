@@ -54,17 +54,13 @@ public final class AwakeningCamera {
 
     /** {@code who}, seen from whichever side has fewer people in the way of {@code shot}: their right, unless that is worse. */
     public static AwakeningScene.Who seen(AwakeningScene.Who who, java.util.function.Function<AwakeningScene.Who, Ultimates.Cam> shot) {
-        java.util.List<net.minecraft.world.phys.AABB> bodies = who.owner().level().getEntitiesOfClass(LivingEntity.class,
-                who.owner().getBoundingBox().inflate(8), other -> other != who.owner() && other.isAlive() && !other.isSpectator()).stream().map(LivingEntity::getBoundingBox).toList();
-        if (bodies.isEmpty()) return who.from(1);
-        return shot.apply(who.from(-1)).hidden(bodies) < shot.apply(who.from(1)).hidden(bodies) ? who.from(-1) : who.from(1);
+        return who.from(side(who.owner(), side -> shot.apply(who.from(side))));
     }
-
-    /** Starts the charge's shot for {@code owner}; returns the frame's facing, which the release keeps. */
-    static Vec3 charge(ServerPlayer owner, int ticks) {
-        Vec3 facing = facing(owner);
-        charge(owner.position(), facing, ticks).send(owner, ticks + CHARGE_HOLD);
-        return facing;
+    /** The side of {@code owner} that has fewer people in the way of {@code shot}: 1 their right, unless that is worse, and -1 their left. */
+    static int side(ServerPlayer owner, java.util.function.IntFunction<Ultimates.Cam> shot) {
+        java.util.List<net.minecraft.world.phys.AABB> bodies = owner.level().getEntitiesOfClass(LivingEntity.class,
+                owner.getBoundingBox().inflate(8), other -> other != owner && other.isAlive() && !other.isSpectator()).stream().map(LivingEntity::getBoundingBox).toList();
+        return !bodies.isEmpty() && shot.apply(-1).hidden(bodies) < shot.apply(1).hidden(bodies) ? -1 : 1;
     }
 
     /**

@@ -110,7 +110,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
-[a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
+[a-future-unwritten.md](docs/a-future-unwritten.md) (what is left of an older expansion). Decided but not
 built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
 [2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
 

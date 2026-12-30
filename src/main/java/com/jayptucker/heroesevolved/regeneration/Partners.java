@@ -42,8 +42,7 @@ public final class Partners {
     static final class Bonfire extends Out {
         Bonfire(ServerPlayer p) {
             super(p);
-            for (Part part : Part.ALL) Growths.GROWTHS.grow(p, part, Growth.CHAR);
-            Growths.GROWTHS.told(p);
+            Growths.GROWTHS.allOver(p, Growth.CHAR);
             RegenMoves.say(p, "regen.heroesevolved.bonfire");
             RegenMoves.sound(p, p.position(), SoundEvents.FIRECHARGE_USE, 1.4F, .6F);
         }
@@ -54,7 +53,7 @@ public final class Partners {
             if (age % 20 == 0) RegenMoves.sound(p, p.position(), SoundEvents.FIRE_AMBIENT, 1.2F, .9F);
             return age < BURNS;
         }
-        @Override protected void end() { p.clearFire(); }
+        @Override protected void end() { p.clearFire(); Growths.GROWTHS.fits(p); }
     }
     static boolean burning(ServerPlayer p) { return Casts.running(p, Bonfire.class) != null; }
 

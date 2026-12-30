@@ -406,4 +406,20 @@ public final class SpeedReworkGameTests {
         for (int lap = 0; lap < 8; lap++) run(n, 1 + lap * 9, 9, lap % 2 == 0 ? 2 : -2);
         n.finish(74, () -> n.ok(SpeedHidden.found(n.p, "carpet_shock"), "They're full of static"));
     }
+
+    @GameTest(template = T, batch = "speedwork.slide", timeoutTicks = 60)
+    public static void underItsLegsAndItComesDownInTheWake(GameTestHelper h) {
+        NewHero n = hero(h, 10);
+        Pillager t = foe(n, 0, 3), up = foe(n, 0, 3);
+        n.check(() -> {
+            up.setNoGravity(true); up.setPos(n.p.position().add(0, 3, 3));
+            n.p.setYRot(0); n.p.setXRot(0);
+            n.p.setShiftKeyDown(true); n.p.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+            n.ok(SpeedStyle.STYLE.strike(n.p) >= 0, "Low");
+            n.ok(NewHero.hurt(t) > 0 && t.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Its legs go: " + NewHero.hurt(t));
+            n.ok(Wake.carries(n.p, t), "and it comes too");
+            n.ok(NewHero.hurt(up) == 0, "It goes under what's over it: " + NewHero.hurt(up));
+        });
+        n.finish(8, () -> {});
+    }
 }

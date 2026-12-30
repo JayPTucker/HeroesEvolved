@@ -65,6 +65,27 @@ public final class TowArt {
         for (int i = 0; i < n; i++) { float u = i / (n - 1F); p[i] = a.lerp(b, u).add(bow.scale(4 * u * (1 - u))); }
         return p;
     }
+    /**
+     * Air going round {@code axis}, {@code r} out, in pieces and never a hoop: torn off at both ends, each on a way of its own, and leaning on along
+     * {@code axis} as it goes. {@code alpha} is for the pass that's being drawn, as it is for {@link Canvas#ring}.
+     */
+    static void torn(Canvas c, Vec3 at, Vec3 axis, float r, float width, float[] color, float alpha, int seed) {
+        if (alpha <= .003F || r <= .02F) return;
+        Vec3 n = axis.normalize(), u = n.cross(Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : UP).normalize(), v = n.cross(u);
+        int count = r > 3 ? 7 : r > 1.2F ? 5 : 4;
+        Vec3[] p = new Vec3[10];
+        float[] w = new float[10], a = new float[10];
+        for (int i = 0; i < count; i++) {
+            float from = (i + .8F * hash(seed, i)) * TWO_PI / count, long_ = (.55F + .75F * hash(seed, i + 13)) * 5 / count, out = .82F + .24F * hash(seed, i + 29), over = .1F + .22F * hash(seed, i + 41);
+            for (int j = 0; j < 10; j++) {
+                float k = j / 9F, g = from + long_ * k, q = r * out * (1 + .16F * k), thick = sin(PI * (float) Math.pow(k, .7));
+                p[j] = at.add(u.scale(cos(g) * q)).add(v.scale(sin(g) * q)).add(n.scale(over * Math.min(r, 3) * k * k));
+                w[j] = width * (.25F + 1.9F * thick);
+                a[j] = alpha * thick;
+            }
+            c.ribbon(p, w, color, a);
+        }
+    }
     /** A flat patch burnt on the ground, from one place to another. */
     private static void burnt(Canvas c, Vec3 a, Vec3 b, float width, float age, float life, float s) {
         if (c.solid()) return;
@@ -374,7 +395,7 @@ public final class TowArt {
             }
             stroke(c, p, .08F, i == 0 ? GOLD : AIR, a * .95F);
         }
-        c.ring(at.subtract(way.scale(.3)), way, s * (1.6F - .8F * k), .05F, 0, TWO_PI, AIR, a * .5F * (c.glow() ? light(c) * .5F : c.soft() ? 1 : 0));
+        torn(c, at.subtract(way.scale(.3)), way, s * (1.6F - .8F * k), .05F, AIR, a * .6F * (c.glow() ? light(c) * .5F : c.soft() ? 1 : 0), seed);
     }
     /** It's met something. That's where all of it went. */
     private static void hits(Canvas c, Vec3 at, Vec3 way, float s, float t, int seed) {
@@ -524,7 +545,7 @@ public final class TowArt {
             for (int j = 0; j < 9; j++) { float u = j / 8F, q = far * (.5F + .5F * u), w = g + bend * u; p[j] = at.add(Mth.cos(w) * q, .1 + .3 * u * u, Mth.sin(w) * q); }
             stroke(c, p, .08F, i % 4 == 0 ? first : AIR, a * .8F);
         }
-        c.ring(at.add(0, .05, 0), UP, r * k, .1F * (1 - .5F * k) + .03F, 0, TWO_PI, first == GOLD ? c.glow() ? HOT : GOLD : c.glow() ? EMBER : SKID, a * (c.glow() ? light(c) * .8F : c.soft() ? .7F : 0));
+        torn(c, at.add(0, .07, 0), UP, r * k, .1F * (1 - .5F * k) + .03F, first == GOLD ? c.glow() ? HOT : GOLD : c.glow() ? EMBER : SKID, a * (c.glow() ? light(c) * .8F : c.soft() ? .7F : 0), seed);
         Under g = under(c, at);
         if (g == null) return;
         for (int i = 0; i < (minimal() ? 3 : 9); i++) {
@@ -584,7 +605,7 @@ public final class TowArt {
             }
             stroke(c, p, k, s < .35F ? .045F : i < 2 ? .11F * s : .07F * s, i < 2 ? GOLD : AIR, a * (i < 2 ? 1 : .75F));
         }
-        if (s >= .5F) c.ring(at.add(0, up, 0), way, s * (.3F + .9F * ease(t / 8)), .06F, 0, TWO_PI, AIR, .65F * a * (c.glow() ? light(c) * .4F : 1) * near(c, at.add(0, up, 0), .8F, 2.4F));
+        if (s >= .5F) torn(c, at.add(0, up, 0), way, s * (.3F + .9F * ease(t / 8)), .06F, AIR, .65F * a * (c.glow() ? light(c) * .4F : 1) * near(c, at.add(0, up, 0), .8F, 2.4F), seed);
     }
     /** Down on their toes, and the ground behind them's going somewhere. */
     private static void winds(Canvas c, Vec3 at, Vec3 way, float s, int seed, float a) {
@@ -631,7 +652,7 @@ public final class TowArt {
             stroke(c, p, .08F + .02F * s, i % 4 == 0 ? GOLD : AIR, a * .85F);
         }
         Vec3 collar = mid.add(0, .6, 0).add(way.scale(.6));
-        c.ring(collar, way, (.5F + .8F * Math.min(s, 1)) * k, .1F + .12F * (1 - k), 0, TWO_PI, AIR, (1 - smooth(3, 11, t)) * .8F * (c.glow() ? light(c) * .5F : c.soft() ? 1 : 0) * near(c, collar, 1, 3));
+        torn(c, collar, way, (.5F + .8F * Math.min(s, 1)) * k, .1F + .12F * (1 - k), AIR, (1 - smooth(3, 11, t)) * .8F * (c.glow() ? light(c) * .5F : c.soft() ? 1 : 0) * near(c, collar, 1, 3), seed);
         Under g = under(c, at);
         if (g == null || !ground) return;
         for (int i = 0; i < 8; i++) {
@@ -676,7 +697,7 @@ public final class TowArt {
             Vec3 q = mid.add(o.scale(wide * .85 * x)).add(up.scale(1.25 * v)).subtract(way.scale(.75 * (x * x + v * v)));
             stroke(c, bent(q, q.subtract(way.scale(Math.min(back, d - .5))), Vec3.ZERO, 6), .055F, AIR, a * .6F * near(c, q, 1, 3));
         }
-        if (c.soft() && t < 3) c.ring(at.add(0, 1.25, 0).add(way.scale(.75)), way, .25F + .3F * t, .06F, 0, TWO_PI, AIR, (1 - t / 3) * .8F);
+        if (c.soft() && t < 3) torn(c, at.add(0, 1.25, 0).add(way.scale(.75)), way, .25F + .3F * t, .06F, AIR, (1 - t / 3) * .8F, seed);
         Under g = under(c, at.add(way.scale(d)));
         if (g != null && Math.abs(way.y) < .4) for (int i = 0; i < 6; i++) {
             Vec3 q = at.add(way.scale(d - .4)).add(o.scale(wide * (i / 2.5 - 1)));
@@ -727,7 +748,7 @@ public final class TowArt {
             for (int j = 0; j < 9; j++) { float u = j / 8F, q = s * (1 - k * (.3F + .62F * u)) + .3F, w = g + .75F * u * k; p[j] = at.add(Mth.cos(w) * q, high * (1 - .4 * u * k) + .4 * u * k, Mth.sin(w) * q); }
             stroke(c, p, .1F, i % 4 == 0 ? SKID : AIR, a * .85F);
         }
-        for (int j = 0; j < 3; j++) c.ring(at.add(0, .06 + .5 * j, 0), UP, s * (1 - .1F * j) * (1 - .15F * k), .08F, 0, TWO_PI, j == 0 ? c.glow() ? HOT : GOLD : AIR, (1 - smooth(2, 12, t)) * (c.glow() ? light(c) * .7F : c.soft() ? .8F : 0));
+        for (int j = 0; j < 3; j++) torn(c, at.add(0, .06 + .5 * j, 0), UP, s * (1 - .1F * j) * (1 - .15F * k), .08F, j == 0 ? c.glow() ? HOT : GOLD : AIR, (1 - smooth(2, 12, t)) * (c.glow() ? light(c) * .7F : c.soft() ? .8F : 0), seed + j);
         if (t > 7) gust(c, at, 2.4F, t - 7, 16, seed, SKID);
     }
     /** Out through the top, and it all comes up after them. */
@@ -741,7 +762,7 @@ public final class TowArt {
             stroke(c, p, .13F, i % 3 == 0 ? GOLD : AIR, a * .85F);
         }
         Vec3 out = at.add(0, high * k, 0);
-        c.ring(out, UP, .6F + 2.6F * smooth(6, 18, t), .1F, 0, TWO_PI, AIR, a * smooth(5, 8, t) * (c.glow() ? light(c) * .4F : c.soft() ? .8F : 0));
+        torn(c, out, UP, .6F + 2.6F * smooth(6, 18, t), .1F, AIR, a * smooth(5, 8, t) * (c.glow() ? light(c) * .4F : c.soft() ? .8F : 0), seed);
         gust(c, at, 3, t, 20, seed, GOLD);
     }
     /** A ring that goes on going round: the air, the bits in it, and whoever it is that's doing it. */

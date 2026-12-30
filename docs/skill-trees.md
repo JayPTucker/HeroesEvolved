@@ -18,33 +18,28 @@ and Build):
     class is free and opens when your power wakes, and **you must choose one before any skill can be
     learned** (until then the classes blink and each skill's button reads CLASS FIRST). See
     [Classes](classes.md).
-  - Under it the three branches stand side by side as **columns**, each with its name and a bar of
-    how much of it you have learned. Read a column top to bottom: the root, then each skill that
-    builds on it, a fork's two paths side by side, with each name written out under its hex (or beside it, when a small
-    window leaves the rows too low). Each **row** is
-    labelled on the left with the Level its skills open at (**Lv 1** up to **Lv 18** for the capstones);
-    a row whose skills open at two Levels, such as capstones beside the Signature, shows both, one over
-    the other (**Lv 10** over **Lv 18**). Lines light up as you learn.
-  - Click a hex to see it in the **card** down the right: what it is, its cost, the Level it opens
+  - Under it is your **tree**, drawn as a **compass**: a branch at each point, and each ring outward a later Level
+    (**Lv 1** in the middle, **Lv 18** for the capstones). Every skill's name stands beside its own node, and every
+    branch's name at its outer end, in capitals, with how much of it you have learned. Lines light up as you learn, and the
+    drawing itself changes with them. More on each power's below.
+  - Click a node to see it in the **card** down the right: what it is, its cost, the Level it opens
     at, the skill it needs first, its stamina and cooldown, and its whole description. An active's card
     ends with its **rank reward**, if it has one: the upgrade it earns at Rank III by use, which points
     can't buy ([Ability ranks](progression.md#ability-ranks)). Skills you can
-    learn now pulse. Click **LEARN** (or click the selected hex again) to spend the points.
+    learn now pulse. Click **LEARN** (or click the selected node again) to spend the points.
     **RESPEC** refunds your skills and keeps your class; it needs ten seconds out of combat.
-  - Two marks sit on the hexes, in the same colours for every power: a **gold ✦** on a **capstone**
+  - Two marks sit on the nodes, in the same colours for every power: a **gold ✦** on a **capstone**
     (the last skill of a branch: it opens at Level 18, and you can learn one, or two once your power
     Evolves at Level 20) and a **violet ★** on the power's
-    **Signature** skill (its showpiece move). Hover a hex, or select it, and the card says what
+    **Signature** skill (its showpiece move). Hover a node, or select it, and the card says what
     each mark means.
-  - **The new world's powers have their own tree.** [Aurora](aurora.md), [Sunborn](sunborn.md),
-    [Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
-    [Overgrowth](overgrowth.md), [Entropy](entropy.md), [Duplication](duplication.md) and [Mirage](mirage.md)
-    show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20,
-    with each ring outward a later Level. Every skill's name stands beside its own node and every branch's name at its
-    outer end, in capitals with how much of it you have learned; a skill you can't use yet shows its Level (**Lv 23**)
-    where its name will go. No name lies on another, on a node or on the middle, whatever your GUI scale. A branch fills with aurora or sunlight, opens onto the old land, or bends into
-    teal and red light, as you learn it, and the needle (the lens, the shard, or the runner's own light) in the middle
-    follows your mouse. Six are built differently:
+  - **Every power's tree is a place of its own.** The old world's eighteen have three branches. The new world's
+    ([Aurora](aurora.md), [Sunborn](sunborn.md), [Worldwalking](worldwalking.md), [Redshift](redshift.md),
+    [Heavyweight](heavyweight.md), [Shade](shade.md), [Overgrowth](overgrowth.md), [Entropy](entropy.md),
+    [Duplication](duplication.md) and [Mirage](mirage.md)) have four, the fourth (north) dark until Level 20. A skill you
+    can't use yet shows its Level (**Lv 14**) where its name will go. No name lies on another, on a node or on the middle,
+    whatever your GUI scale. You stand in the middle, or something of the power's does, and it follows your mouse; press it and it
+    answers. Each power's own page shows its tree. Some of the new world's:
     - **Heavyweight's** is a floor of stone: skills drop onto it as weights, it sinks and tips under them, and whoever
       stands in the middle holds up as many slabs as you have places for.
     - **Shade's** is lit by your mouse, which is a lamp: everything throws its shadow away from it.
@@ -84,15 +79,13 @@ and the Settings panel all take it on, dormant or awake. Colours that mean the s
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
 you have a power the menu is the plain gold book.
 
-[Electrokinesis](electrokinesis.md#skill-tree), [Vibe](vibe.md#skill-tree), [Pyrokinesis](pyrokinesis.md), [Hydrokinesis](hydrokinesis.md), [Cryokinesis](cryokinesis.md#skill-tree), [Flight](flight.md#skill-tree), [Induced Radioactivity](induced-radioactivity.md#skill-tree), [Invisibility](invisibility.md#skill-tree), [Regeneration](regeneration.md#skill-tree), [Shapeshifting](shapeshifting.md#skill-tree), [Sonic Resonance](sonic-resonance.md#skill-tree), [Superspeed](superspeed.md#skill-tree), [Telepathy](telepathy.md#skill-tree), [Matter Assembly](matter-assembly.md#skill-tree), [Telekinesis](telekinesis.md#skill-tree) and [Empathic Mimicry](empathic-mimicry.md#skill-tree) were made again in December 2026 on the new powers'
-tree: three branches round a compass, evolutions where you pick one of two, and a capstone in each. What follows doesn't describe
-them. Flight's **Barrel Roll** is innate: every flyer has it for free on Movement (Left Alt) with a direction.
+All eighteen of the old world's powers have been made again on the new powers' tree: three branches of seven to thirteen skills, each
+opening with a cheap one, **five choices of two** (an evolution of a core move: learn one and the other is locked until you
+RESPEC), a Signature and a capstone in each branch. Each power's own page lists its skills under "Skill tree". Flight's
+**Barrel Roll** is innate: every flyer has it for free on Movement (Left Alt) with a direction.
 
-Every other old tree has eighteen nodes: the original nine below, plus a technique, an
-upgrade and a capstone in each branch (each power's own page lists them).
-
-**Signature abilities** sit on top of the eighteen: one showpiece active hung under a branch's Mastery
-node, at Level 10 for 3 points. They are not capstones, so taking one never blocks your capstone.
+**Signature abilities**: one showpiece active in one of the branches, at Level 10 for 3 points. They are not capstones, so
+taking one never blocks your capstone.
 Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every power has one:
 [Blackout](electrokinesis.md#signature-blackout) (Electrokinesis, Groundkeeper),
 [Singularity](space-time-manipulation.md#signature-singularity) (Time Manipulation, Wayfinder),
@@ -121,61 +114,28 @@ short-out, charge and siphon effects) at night from a fixed camera, run
 `build/signature-preview/screenshots/`. Gameplay checks are in `SignatureAbilityGameTests` and `GridGameTests`.
 See
 [A Future Unwritten](a-future-unwritten.md) for new techniques, capstones, respecialization
-and discovery points. Every original
-branch contains an opening passive, an optional active skill, and a mastery
-passive. Existing power skills keep their normal level unlocks.
+and discovery points.
 
 ### Levels 15 to 20
 
-Every tree opens by row: Level 1, 3, 6 (two rows), 10 (and the Signature), and its three **capstones at Level 18**
-(they opened at 15 before version 1.2, when the trees stopped there). **A skill never opens before the move it changes** (1.3): a passive that improves a move you get at Level 6 waits for 6, and whatever sits under it waits with it, so a few branches open at 3 instead of 1, and a few skills lower down wait for 6 or 10. Every branch has something to learn by Level 3. Each power's page says which, and the full list is in [stamina and balance](stamina-balance.md#unlock-levels). **Evolving (Level 20)** lets a build hold a
-**second capstone** and gives two skill points. A whole branch costs 10 or 11 points, so two capstones take two
-thirds of what you can earn. Your class's Super opens
+Every tree opens ring by ring: Level 1, 3, 6, 10 (and the Signature), 14 (most of the choices of two), and its three
+**capstones at Level 18** (they opened at 15 before version 1.2, when the trees stopped there). **A skill never opens before the move it changes** (1.3): a passive that improves a move you get at Level 6 waits for 6, and whatever sits under it waits with it, so a few branches open at 3 instead of 1, and a few skills lower down wait for 6 or 10. Every branch has something to learn by Level 3. Each power's page says which, and the full list is in [stamina and balance](stamina-balance.md#unlock-levels). **Evolving (Level 20)** lets a build hold a
+**second capstone** and gives two skill points. A whole branch costs 9 to 15 points (counting one of each choice of two),
+so two capstones take most of what you can earn. Your class's Super opens
 at 15 and climbs through its own five Super Levels from 15 to 20 ([Classes](classes.md#your-super)). A capstone you
 learned before 1.2 stays learned and keeps working below 18; if you RESPEC, it waits for 18 like any other.
 
 You receive **3 points at awakening**, then **one every Power Level** (17 at Level 15, 21 at 19)
 and two for Evolving (23), plus up to 2 from training, 3 from story notes and 4 from bosses (the first defeat of
-each kind); see [progression](progression.md). That is 32 at most against 33 to 36 for a whole tree, so no build has
-everything. Purchases and assignments
-survive death and relogging. The "level" requirements in the table below are tiers: tier 2 is
-Power Level 3, tier 4 is Level 10.
+each kind); see [progression](progression.md). That is 32 at most against 38 to 48 for a whole tree, so no build has
+everything. Purchases and assignments survive death and relogging.
 
-| Branch | Opening node | Active node | Mastery node |
-| --- | --- | --- | --- |
-| Control | 1 point; 10% lower activation stamina | 2 points; requires parent and level 2 | 2 points; requires parent and level 4; another 15% lower activation stamina |
-| Force | 1 point; 10% higher outgoing attack damage | 2 points; requires parent and level 2 | 2 points; requires parent and level 4; another 15% higher outgoing attack damage |
-| Survival | 1 point; 10% shorter ability cooldowns | 2 points; requires parent and level 2 | 2 points; requires parent and level 4; another 15% shorter cooldowns |
+In `skill_trees.json`, `level` is a tier (1 to 5: Levels 1, 3, 6, 10 and 15) and `power_level` a later Level of its own.
+A node can carry an optional `"icon"`, an item's id.
 
-Activation discounts do not reduce ongoing energy drains. Force boosts outgoing
-attacks, including ordinary attacks, while the assigned power is awakened; the
-bonus is suppressed during an Eclipse. Zero-cost and zero-cooldown actions stay
-free. Other costs round up to at least one.
-
-| Power | Control skill | Force skill | Survival skill |
-| --- | --- | --- | --- |
-| Telepathy | Psychic Silence | Shared Focus | Terror Pulse |
-| Space-Time Manipulation | Stasis Seal | Spatial Anchor | Fast Forward |
-| Sonic Resonance | Focused Shriek | Dissonant Wave | Resonant Guard |
-| Superspeed | Reflex Focus | Momentum Strike | Slipstream Rescue |
-
-The screen is laid out like the vanilla Advancements screen. The tree grows left to
-right from your power's emblem. Drag to pan (the mouse wheel scrolls; Shift + wheel
-scrolls sideways). Passive nodes have square frames, active skills rounded frames and
-capstones spiked frames; learned nodes and their connecting lines turn gold, nodes you
-can afford pulse, and locked nodes are dimmed. Hover a node for its full details.
-A tree can set an optional `"icon"` item id per node in `skill_trees.json`.
-
-Click a node to select it; its description appears in the card. Use **LEARN** to learn it.
 The key chips use your actual key bindings, and an ability occupies one key at a time. Moving an
 ability preserves its cooldown and releases whatever was held on the key, preventing abandoned
 held beams or screams.
-
-The new targeted skills reach up to forty blocks and respect solid cover. Cold
-attacks use the existing real freeze state. Defensive screens reflect incoming
-projectiles; Gravity Well pulls targets over time. Searches cap affected targets,
-and the optional skills do not scan or destroy terrain. Shared defensive buffs
-apply to the caster and nearby scoreboard teammates, avoiding enemy buffs in PvP.
 
 See [Space-Time Manipulation](space-time-manipulation.md) for the redesigned time skills, controls, and story progression.
 

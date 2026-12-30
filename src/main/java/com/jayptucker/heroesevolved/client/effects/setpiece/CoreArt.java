@@ -20,7 +20,8 @@ import static net.minecraft.util.Mth.TWO_PI;
 /**
  * Induced Radioactivity, drawn by five rules. It's all rings, one after another, and every ring is on its way out. Three colours that
  * always mean the same: orange is what's in them, white is what's coming out, and sick green is what's in somebody else. It's too
- * bright in the middle and it has a hard edge. Never a flame, a sunbeam or a spark for show: this goes straight through. And what's lit
+ * bright in the middle, and every ring has a hard edge and a corona off it ({@code edge}); when it goes off, whoever's there has a black
+ * shadow. Never a flame, a sunbeam or a spark for show: this goes straight through. And what's lit
  * on the body is how much there is ({@code render/RadiationGlowLayer}). The older pieces (the rod, the fence, a meltdown's hum, mobs' and
  * the story's) are {@link RadiationArt}'s.
  */
@@ -89,7 +90,10 @@ public final class CoreArt {
     }
 
     // ---- Shared strokes
-    /** One ring of it: a hard bright edge, orange behind it, and a shade under that so it reads against the sky. */
+    /**
+     * One ring of it: a hard bright edge on the inside, and off that, all the way round, what it's giving out: a corona of short straight rays, never two
+     * the same length and never still. A bare hoop is a hoop.
+     */
     private static void edge(Canvas c, Vec3 at, Vec3 axis, float r, float w, float a, float[] lip, float[] body) {
         if (a < .01F || r < .02F) return;
         if (c.soft()) {
@@ -99,7 +103,52 @@ public final class CoreArt {
             c.ring(at, axis, r, w, 0, TWO_PI, body, a * light(c) * .9F);
             c.ring(at, axis, r, w * .35F, 0, TWO_PI, lip, a * light(c) * 1.3F);
         }
+        flare(c, at, axis, r, Math.min(r * .55F, w * 5.5F), a, lip, body);
     }
+    private static void flare(Canvas c, Vec3 at, Vec3 axis, float r, float length, float a, float[] lip, float[] body) {
+        if (a < .04F || length < .015F) return;
+        Vec3 n = axis.normalize();
+        Vec3[] f = across(n);
+        float near = c.glow() ? a * light(c) * .7F : a * .4F;
+        float[] col = c.glow() ? mix(body, lip, .3F) : body;
+        // The glare off it, even all round;
+        int parts = Mth.clamp(Math.round(16 + r * 7), 18, 64);
+        for (int i = 0; i < parts; i++) {
+            float g0 = i * TWO_PI / parts, g1 = (i + 1) * TWO_PI / parts;
+            Vec3 in0 = on(at, f, g0, r), in1 = on(at, f, g1, r), out0 = on(at, f, g0, r + length * .5F), out1 = on(at, f, g1, r + length * .5F);
+            c.tri(in0, in1, out0, col, near * .7F, near * .7F, 0);
+            c.tri(in1, out1, out0, col, near * .7F, 0, 0);
+        }
+        // and the rays, as thin as they are however big it gets.
+        int count = Mth.clamp(Math.round(9 + r * 10), 12, UltArt.minimal() ? 24 : 72);
+        float time = c.time() * .37F, step = TWO_PI / count, thin = Math.min(step * .3F, (.018F + length * .07F) / Math.max(r, .05F));
+        for (int i = 0; i < count; i++) {
+            float g = (i + .8F * hash(i, 5)) * step, own = .4F + .75F * hash(i, 9) * (.6F + .4F * Mth.sin(time + i * 2.4F));
+            c.tri(on(at, f, g - thin, r), on(at, f, g + thin, r), on(at, f, g, r + length * own), col, near, near, 0);
+        }
+    }
+    private static Vec3 on(Vec3 at, Vec3[] f, float g, float r) {
+        double x = Mth.cos(g) * r, y = Mth.sin(g) * r;
+        return new Vec3(at.x + f[0].x * x + f[1].x * y, at.y + f[0].y * x + f[1].y * y, at.z + f[0].z * x + f[1].z * y);
+    }
+    /** It's brighter than the day for a moment, and everybody standing in it has a shadow, away from it and as black as it is bright. */
+    private static void shadows(Canvas c, Vec3 at, float reach, float a) {
+        if (!c.soft() || a < .02F || c.level == null) return;
+        int left = 12;
+        for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(reach, 4, reach))) {
+            if (!e.onGround() || e.isInvisible() || e.isSpectator() || left-- <= 0) continue;
+            Vec3 feet = e.getPosition(c.partial), off = feet.subtract(at).multiply(1, 0, 1);
+            double far = off.length();
+            if (far < .7 || far > reach) continue;
+            Vec3 way = off.scale(1 / far), side = new Vec3(-way.z, 0, way.x);
+            double wide = e.getBbWidth() * .55, length = e.getBbHeight() * (1.2 + far * .45);
+            Vec3 o = feet.add(0, .035, 0), end = o.add(way.scale(length)), l = o.add(side.scale(wide)), r = o.subtract(side.scale(wide)), el = end.add(side.scale(wide * 1.7)), er = end.subtract(side.scale(wide * 1.7));
+            float k = a * (1 - .5F * (float) (far / reach));
+            c.tri(l, r, el, SHADE, k, k, 0);
+            c.tri(r, er, el, SHADE, k, 0, 0);
+        }
+    }
+    private static final float[] SHADE = rgb(0x120A06);
     private static void edge(Canvas c, Vec3 at, Vec3 axis, float r, float w, float a) { edge(c, at, axis, r, w, a, HOT, CORE); }
     /** Rings going out along a line: {@code run} is how far along they've come, and there's always another behind it. */
     private static void rings(Canvas c, Vec3 at, Vec3 way, float length, float r0, float r1, float w, float phase, float gap, float a) {
@@ -243,6 +292,7 @@ public final class CoreArt {
     /** It goes off. White, all at once, then the rings of it, tilted every way, and nothing left in the middle. */
     private static void burst(Canvas c, Vec3 at, float r, float t, long start) {
         float k = ease(t / 9), a = 1 - smooth(8, 26, t), flash = 1 - smooth(0, 6, t), eyes = near(c, at, .8F, 3) * .75F + .25F;
+        shadows(c, at, 4 + r * 2.5F, .85F * smooth(0, 1, t) * (1 - smooth(4, 13, t)));
         if (c.glow()) {
             c.glow(at, r * (.8F + .5F * k), HOT, flash * 1.1F * eyes * Mth.lerp(c.daylight, .8F, .55F));
             c.glow(at, r * 1.7F, CORE, (1 - smooth(1, 16, t)) * .4F * eyes);

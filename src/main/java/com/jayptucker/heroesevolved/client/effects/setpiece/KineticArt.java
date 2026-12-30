@@ -111,37 +111,50 @@ final class KineticArt {
         c.ribbon(pts, w * .14F, BLUSH, .75F * alpha, .55F * alpha);
     }
 
-    /** The force leaving the hand: a lens of bent air flying from {@code from} to {@code to} as {@code u} goes 0 to 1. */
+    /** It leaves the hand as a small one, and gets bigger as it gets there: from {@code from} to {@code to} as {@code u} goes 0 to 1. */
     static void ripple(Canvas c, Vec3 from, Vec3 to, float u, float alpha) {
         Vec3 path = to.subtract(from);
         if (path.lengthSqr() < 1e-4 || alpha < .01F) return;
         Vec3 axis = path.normalize(), at = from.add(path.scale(u));
-        float r = .18F + .35F * u;
-        if (c.glow()) {
-            c.ring(at, axis, r * 1.3F, .07F, 0, TWO_PI, DEEP, alpha * .35F);
-            c.ring(at, axis, r, .035F, 0, TWO_PI, ORCHID, alpha * .75F);
-            c.ring(at, axis, r * .96F, .012F, 0, TWO_PI, CORE, alpha);
-            c.line(from.lerp(at, .2), at, .03F, BLUSH, 0, alpha * .35F);
-        }
-        if (c.soft()) c.ring(at, axis, r, .09F, 0, TWO_PI, SHADOW, alpha * .2F);
+        FarHandShape.draw(c, FarHandShape.flat(at, axis, .16F + .4F * u).curl(.5F * (1 - u)), 1, alpha, 0, 0);
+        streaks(c, at, axis, .3F + (float) path.length() * .25F * u, .08F + .14F * u, alpha * .7F, 5);
     }
 
-    /** Pressure on a plane: three rings opening out from {@code at} as {@code u} goes 0 to 1, and a flash at first. */
+    /**
+     * Where something was pushed: the print of a hand in it, {@code radius} from the middle to the ends of its fingers, as {@code u} goes 0 to 1; and what
+     * was in the way, gone out from under it. Which hand and which way up is the place's own, so it's the same every frame.
+     */
     static void dent(Canvas c, Vec3 at, Vec3 normal, float radius, float u, float alpha) {
         if (alpha < .01F) return;
         Vec3 n = normal.lengthSqr() < 1e-5 ? UP : normal.normalize();
-        for (int i = 0; i < 3; i++) {
-            float k = clamp(u * 1.25F - i * .12F, 0, 1);
-            if (k <= 0) continue;
-            float r = radius * (.2F + .8F * k), a = alpha * (1 - k) * (1 - i * .22F);
-            if (c.glow()) {
-                c.ring(at, n, r, .08F + radius * .015F, 0, TWO_PI, DEEP, a * .4F);
-                c.ring(at, n, r, .035F + radius * .006F, 0, TWO_PI, ORCHID, a * .8F);
-                c.ring(at, n, r * .99F, .012F, 0, TWO_PI, CORE, a);
+        int spot = (int) Math.floor(at.x * 2) * 31 + (int) Math.floor(at.z * 2) * 17;
+        boolean level = Math.abs(n.y) > .8;
+        float lean = level ? hash(spot, 3) * TWO_PI : (hash(spot, 3) - .5F) * .9F;
+        Vec3 up = level ? new Vec3(cos(lean), 0, sin(lean)) : UP.scale(cos(lean)).add(n.cross(UP).normalize().scale(sin(lean)));
+        // In hard, a little too far, and then the ground has it back.
+        float in = smooth(0, .07F, u), over = 1 + .16F * (1 - smooth(.04F, .22F, u)), a = alpha * in * (1 - smooth(.4F, 1, u));
+        FarHandShape.print(c, at.add(n.scale(.012)), n, up, (spot & 1) == 0 ? 1 : -1, radius * .86F * over, a);
+        if (c.glow()) {
+            c.glow(at.add(n.scale(.05)), radius * .55F * (1 - smooth(0, .35F, u)), CORE, alpha * .7F);
+            Vec3 side = perpendicular(n), other = side.cross(n).normalize();
+            int count = minimal() ? 5 : 11;
+            float k = smooth(0, .6F, u), gone = alpha * (1 - smooth(.25F, .75F, u));
+            for (int i = 0; i < count; i++) {
+                float ang = (i + hash(spot, i + 11) * .8F) * TWO_PI / count, far = radius * (.75F + .55F * hash(spot, i + 23));
+                Vec3 out = side.scale(cos(ang)).add(other.scale(sin(ang)));
+                Vec3 tip = at.add(out.scale(far * (.5F + .75F * k))).add(n.scale(.06 + .1 * radius * k));
+                c.line(at.add(out.scale(far * (.45F + .55F * k * k))).add(n.scale(.04)), tip, .02F + .012F * radius, i % 3 == 0 ? CORE : BLUSH, 0, gone * .75F);
             }
-            if (c.soft()) c.ring(at, n, r, .12F + radius * .02F, 0, TWO_PI, SHADOW, a * .22F);
         }
-        if (c.glow()) c.glow(at.add(n.scale(.05)), radius * .55F * (1 - smooth(0, .35F, u)), CORE, alpha * .7F);
+    }
+    /** Prints all the way round, fingers outward, {@code r} out, one just after another: everything about them has been pushed off. */
+    static void prints(Canvas c, Vec3 at, float r, int count, float size, float u, float alpha, float turn) {
+        for (int i = 0; i < count; i++) {
+            float ang = turn + i * TWO_PI / count, own = Mth.clamp(u * 1.25F - .25F * hash(count, i), 0, 1);
+            if (own <= 0) continue;
+            Vec3 out = new Vec3(cos(ang), 0, sin(ang));
+            FarHandShape.print(c, at.add(out.scale(r * (.85F + .15F * smooth(0, .3F, own)))), UP, out, (i & 1) == 0 ? 1 : -1, size * (1.12F - .12F * smooth(0, .2F, own)), alpha * smooth(0, .08F, own) * (1 - smooth(.5F, 1, own)));
+        }
     }
 
     /** Air dragged after something fast: thin streaks behind {@code at}, against {@code motion}. */
@@ -273,13 +286,10 @@ final class KineticArt {
         float u = shoveTravel(t), life = a.piece().ticks, alpha = fade(t, life, 1, 8), size = Math.min(2.6F, 1 + 1.7F * u), stops = smooth(SHOVE_TRAVEL, SHOVE_TRAVEL + 4, t);
         Vec3 at = from.add(dir.scale(reach * u + stops * .5));
         hand(c, a, FarHandShape.flat(at, dir, size * (1 + .12F * stops)), 1, alpha * (1 - stops * .4F), 0);
-        int rings = minimal() ? 3 : 5;
-        for (int i = 1; i <= rings; i++) {
-            float along = i / (rings + 1F), k = smooth(along * SHOVE_TRAVEL, along * SHOVE_TRAVEL + 6, t);
-            if (k <= 0 || k >= 1 || !c.glow()) continue;
-            float r = (.35F + .5F * (1 + 1.7F * along)) * (.8F + .5F * k);
-            c.ring(from.add(dir.scale(reach * along)), dir, r, .06F, 0, TWO_PI, DEEP, alpha * (1 - k) * .4F);
-            c.ring(from.add(dir.scale(reach * along)), dir, r, .02F, 0, TWO_PI, BLUSH, alpha * (1 - k) * .8F);
+        // Where it's just been, it still is, nearly.
+        for (int i = 1; i <= (minimal() ? 1 : 3); i++) {
+            float along = i / 4F, k = smooth(along * SHOVE_TRAVEL, along * SHOVE_TRAVEL + 6, t);
+            if (k > 0 && k < 1) FarHandShape.draw(c, FarHandShape.flat(from.add(dir.scale(reach * along)), dir, 1 + 1.7F * along), 1, alpha * (1 - k) * .3F, 0, 0);
         }
         streaks(c, at, dir, 1.2F + 2 * u, size * .5F, alpha * (1 - stops), (int) (a.start() & 0xFFFF));
         if (t >= SHOVE_TRAVEL) dent(c, a.target(), dir.reverse(), size * .7F, smooth(SHOVE_TRAVEL, life, t), alpha);
@@ -294,7 +304,6 @@ final class KineticArt {
         hand(c, a, track(t, new FarHandShape.Key(0, 1, back.curl(.55F)), new FarHandShape.Key(2.5F, 2.5F, back.by(dir.scale(1.1 * size)).curl(0)), new FarHandShape.Key(10, 7, back.by(dir.scale(1.3 * size)).curl(.1F))), 1, alpha, .6F * (1 - smooth(0, 3, t)));
         Entity body = a.bound(c);
         if (body != null && body.isAlive() && body.getDeltaMovement().lengthSqr() > .02) streaks(c, middle(c, a), body.getDeltaMovement(), 2.5F, body.getBbWidth() * .7F + .2F, alpha, body.getId());
-        if (c.glow()) { float k = smooth(0, 6, t); c.ring(at.add(dir.scale(.4 + k)), dir, size * (.4F + .6F * k), .04F, 0, TWO_PI, BLUSH, alpha * (1 - k)); }
     }
     /** Something struck something: pressure on the struck face, a flash, and grit; a big one's a ring that bursts. */
     private static void impact(Canvas c, Active a, float t) {
@@ -337,7 +346,6 @@ final class KineticArt {
         float h = e == null ? a.scale() : e.getBbHeight(), w = e == null ? .6F : e.getBbWidth(), alpha = fade(t, a.piece().ticks, 1, 5), size = clamp(h * .3F, .35F, 1.1F);
         Vec3 at = middle(c, a).add(out.scale(w * .5 + .28)).add(side.scale(-w * .45)).add(0, h * .16, 0);
         hand(c, a, track(t, key(0, 1, at.add(side.scale(-.8 * size)), side, UP, .05, size), key(2, 2, at.add(side.scale(-.14 * size)), side, UP, .8, size), key(14, 8, at.add(side.scale(-.14 * size)).add(0, -.1, 0), side, UP, .85, size)), -1, alpha, smooth(1, 3, t));
-        if (t > 2 && c.glow()) c.ring(at, UP, .2F + .1F * smooth(2, 8, t), .03F, 0, TWO_PI, BLUSH, alpha * (1 - smooth(2, 8, t)));
     }
     /** One finger: it presses something, or beckons it, or it's somebody's shoulder. */
     private static void finger(Canvas c, Active a, float t) {
@@ -419,10 +427,9 @@ final class KineticArt {
         for (int i = 0; i < 3; i++) {
             float u = smooth(i * 2.5F, i * 2.5F + 13, t), b = alpha * (1 - u) * (1 - i * .25F);
             Vec3 ground = at.subtract(0, at.y - a.origin().y + .9, 0);
-            if (c.glow()) { c.ring(at, UP, r * (.15F + .95F * u), .16F, 0, TWO_PI, ORCHID, b * .6F); c.ring(at, UP, r * (.15F + .95F * u), .05F, 0, TWO_PI, CORE, b); }
-            if (c.soft()) c.ring(at, UP, r * (.15F + .95F * u), .3F, 0, TWO_PI, SHADOW, b * .25F);
             if (i == 0) for (int q = 0; q < 8 && !minimal(); q++) { float ang = q * TWO_PI / 8; grit(c, ground.add(cos(ang) * r * u, 0, sin(ang) * r * u), new Vec3(cos(ang), 1, sin(ang)), 1.1F, t, b, q * 7); }
         }
+        WindArt.gust(c, at.subtract(0, .85, 0), UP, r, t, a.seed() + 3);
         if (c.glow()) c.glow(at, 2.6F * (1 - smooth(0, 5, t)), CORE, .9F);
         Radiance.hoop(c, at, UP, r * (.2F + .9F * k), .5F, 0, TWO_PI, BLUSH, .8F * alpha * (1 - k), .4F, .4F, .3F);
     }
@@ -487,7 +494,6 @@ final class KineticArt {
         Vec3 press = at.subtract(dir.scale(e.getBbWidth() * .5 + .1 - .03 * sin(clock(c) * 1.1F)));
         // The heel of it on their chest and a thumb either side of nothing: it isn't even trying.
         hand(c, a, FarHandShape.flat(press, dir, size).curl(.14F), 1, alpha, .5F);
-        if (c.glow()) c.ring(at.add(dir.scale(e.getBbWidth() * .5 + .06)), dir, size * (.75F + .06F * sin(clock(c) * .4F)), .035F, 0, TWO_PI, BLUSH, alpha * .5F);
     }
     private static void roundUp(Canvas c, Active a, float t) {
         float r = a.scale(), alpha = held(a, t), clock = clock(c);
@@ -496,7 +502,7 @@ final class KineticArt {
             float breathe = .06F * sin(clock * .25F + s);
             hand(c, a, new Pose(a.origin().add(out.scale(r * .62 + breathe)).add(0, 1.1, 0), out.reverse(), new Vec3(-s * .15, .55, .8), .42F, 2.1F), s, alpha, .3F);
         }
-        if (c.glow()) c.ring(a.origin().add(0, .06, 0), UP, r * .72F, .05F, 0, TWO_PI, ORCHID, alpha * .4F);
+        if (c.soft()) c.disc(a.origin().add(0, .06, 0), UP, r * .8F, SHADOW, alpha * .3F, 0);
     }
     /** Up with them, or (2) down. */
     private static void pop(Canvas c, Active a, float t) {
@@ -528,7 +534,6 @@ final class KineticArt {
         boolean mine = e == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
         Vec3 f = KineticGeometry.ahead(e.getViewYRot(c.partial)), at = e.getPosition(c.partial).add(0, -.02 + .02 * sin(clock * .12F), 0).add(f.scale(.05));
         hand(c, a, new Pose(at, UP, f, .22F + .03F * sin(clock * .1F), 1.05F * Math.max(.7F, a.scale())), 1, alpha * (mine ? .7F : 1), .12F);
-        if (c.glow()) c.ring(at.subtract(0, .15, 0), UP, .75F, .03F, 0, TWO_PI, ORCHID, alpha * .3F);
     }
     private static void cushion(Canvas c, Active a, float t) {
         Entity e = a.bound(c);
@@ -658,8 +663,8 @@ final class KineticArt {
             if (t >= whole && t < whole + 8) streaks(c, up.subtract(0, 1, 0), UP, 3, .8F, 1 - smooth(whole + 4, whole + 8, t), a.seed() + s);
             if (t >= flung && t < flung + 8) streaks(c, up.add(side.scale(1.2)), side, 2.6F, .9F, 1 - smooth(flung + 4, flung + 8, t), a.seed() - s);
         }
-        if (t >= whole && t < whole + 16) { dent(c, at.add(0, .07, 0), UP, 6, smooth(whole, whole + 16, t), 1 - smooth(whole + 6, whole + 16, t)); grit(c, at.add(0, .1, 0), UP, 2.5F, t - whole, 1 - smooth(whole + 8, whole + 16, t), a.seed()); }
-        if (t >= flung && t < flung + 12) dent(c, at.add(0, 1, 0), UP, 8, smooth(flung, flung + 12, t), 1 - smooth(flung + 4, flung + 12, t));
+        if (t >= whole && t < whole + 16) { prints(c, at.add(0, .07, 0), 2.4F, 8, 1.05F, smooth(whole, whole + 16, t), 1, (float) Math.atan2(f.z, f.x)); grit(c, at.add(0, .1, 0), UP, 2.5F, t - whole, 1 - smooth(whole + 8, whole + 16, t), a.seed()); }
+        if (t >= flung && t < flung + 16) prints(c, at.add(0, .08, 0), 5.2F, 13, 1.5F, smooth(flung, flung + 16, t), 1, (float) Math.atan2(f.z, f.x));
     }
     /** And it's got one of its own under it. */
     private static void holds(Canvas c, Active a, Entity e, float t) {
@@ -686,7 +691,7 @@ final class KineticArt {
         float r = a.scale(), alpha = held(a, t), clock = clock(c);
         Vec3 at = a.origin(), out = flat(source(c, a, at.add(0, 0, 1)).subtract(at)), side = across(out);
         for (int s = -1; s <= 1; s += 2) hand(c, a, new Pose(at.add(side.scale(s * r * .5)).add(0, .35 + .1 * sin(clock * .1F + s), 0), UP.subtract(side.scale(s * .3)), out.reverse(), .2F, 2.9F), s, alpha * .8F, 0);
-        if (!c.solid()) { c.ring(at.add(0, .06, 0), UP, r, .08F, 0, TWO_PI, ORCHID, alpha * .5F); c.ring(at.add(0, .06, 0), UP, r, .025F, 0, TWO_PI, BLUSH, alpha * .7F); }
+        if (c.soft()) c.disc(at.add(0, .06, 0), UP, r, ORCHID, 0, alpha * .3F);
         // Whatever was lying about has got up as well.
         int n = minimal() ? 8 : 22;
         if (c.solid()) for (int i = 0; i < n; i++) {
@@ -868,7 +873,6 @@ final class KineticArt {
         Vec3 way = flat(e.getPosition(c.partial).subtract(a.target()));
         Vec3 at = e.getPosition(c.partial).add(0, e.getEyeHeight() + .08, 0).subtract(way.scale(e.getBbWidth() * .5 + .06 + .03 * sin(clock(c) * 1.3F)));
         hand(c, a, new Pose(at, way, UP.subtract(way.scale(.15)), .1F, .62F), 1, fade(t, lasts + 3, 1, 3), 0);
-        if (c.glow()) c.ring(at, way, .4F + .05F * sin(clock(c) * .9F), .03F, 0, TWO_PI, BLUSH, .4F * fade(t, lasts + 3, 1, 3));
     }
 
     // ---- Eight of them, and none
@@ -882,8 +886,8 @@ final class KineticArt {
             Vec3 out = UP.scale(Math.cos(ang)).add(r.scale(Math.sin(ang)));
             hand(c, a, new Pose(at.subtract(f.scale(.35)).add(out.scale(.3 + 1.05 * k)), f, out, .6F * (1 - k), .62F), ang > 0 ? 1 : -1, alpha * (1 - smooth(12, 24, t)), 0);
         }
-        if (c.glow()) { c.ring(at, f, .5F + 2.4F * k, .1F, 0, TWO_PI, BLUSH, alpha * (1 - k) * .9F); c.glow(at, 2 * (1 - smooth(0, 6, t)), CORE, .6F); }
-        dent(c, feet(c, a).add(0, .05, 0), UP, 2.6F, smooth(0, 16, t), alpha);
+        if (c.glow()) c.glow(at, 2 * (1 - smooth(0, 6, t)), CORE, .6F);
+        prints(c, feet(c, a).add(0, .05, 0), 1.75F, 8, .72F, smooth(0, 24, t), alpha, (float) Math.atan2(f.z, f.x));
     }
     /** A drop, from the nose. And then another. */
     private static void limp(Canvas c, Active a, float t) {

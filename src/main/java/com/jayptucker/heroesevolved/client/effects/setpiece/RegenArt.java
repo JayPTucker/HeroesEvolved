@@ -21,7 +21,7 @@ import static net.minecraft.util.Mth.*;
  * Regeneration's things, drawn by five rules. It's all matter: blood, bone, char, plate, barbs, and bile, and each one hits in its own
  * way, so you can tell what they're made of from the blow. Blood goes back in more than it comes out. A strand of it between two people
  * is always one of them paying for the other. New skin is the only soft colour there is, and it means it's shut. And a heart is two
- * rings on the ground, the second one smaller: never a trace, never a cross, never gold light. What's grown on a body itself is
+ * throws of drops off the ground, the second one smaller: never a trace, never a line drawn round it, never a cross, never gold light. What's grown on a body itself is
  * {@code client/GrowthLayer}'s, from the same boxes ({@link GrowthModel}).
  */
 final class RegenArt {
@@ -41,15 +41,51 @@ final class RegenArt {
     private static void halo(Canvas c, Vec3 p, float r, float[] col, float a) { if (a > .02F && c.glow()) c.glow(p, r * 1.3F, col, a * lerp(c.daylight, .5F, .3F)); }
     private static void spot(Canvas c, Vec3 p, float r, float[] col, float a) { if (a > .02F && c.soft()) c.disc(p, toward(c, p), r, col, a, a * .85F); }
 
-    /** Two rings over the ground, the second one after it and smaller: a heart. */
+    /**
+     * What a beat throws up, all the way round at {@code r}: heavy drops with a tail each, none of them the same size or quite
+     * where the next one is, up and over and down again by the time {@code u} is 1. Never a line drawn round something.
+     */
+    private static void crown(Canvas c, Vec3 at, Vec3 axis, float r, float u, float alpha, int seed, float[] col) {
+        if (c.solid() || u <= 0 || u >= 1 || alpha < .02F) return;
+        Vec3[] b = frame(axis);
+        int n = clamp(Math.round(7 + r * 5), 7, 30);
+        if (minimal()) n = (n + 1) / 2;
+        float gone = 1 - smooth(.55F, 1, u), high = Math.min(.55F, .12F + r * .12F);
+        for (int i = 0; i < n; i++) {
+            float g = (i + .8F * hash(seed, i)) / n * TWO_PI, far = r * (.78F + .34F * hash(seed, i + 40)), up = high * (.35F + .65F * hash(seed, i + 80)) * sin(u * PI);
+            float fat = (.035F + .05F * hash(seed, i + 120)) * Math.min(1.3F, .6F + r * .25F);
+            Vec3 way = b[0].scale(cos(g)).add(b[1].scale(sin(g))), head = at.add(way.scale(far)).add(axis.scale(up));
+            Vec3 tail = head.subtract(way.scale(fat * 5 * (1 - u))).subtract(axis.scale(high * .7 * (1 - 2 * u)));
+            if (c.soft()) { c.line(tail, head, fat * 1.5F, col, 0, alpha * gone); c.disc(head, toward(c, head), fat, col, alpha * gone, alpha * gone * .85F); }
+            else if (i % 3 == 0) c.glow(head, fat * 1.6F, BRIGHT, alpha * gone * .3F);
+        }
+    }
+    /** Something's cracked, across the way it was hit: bone-white, kinked, and no two of them as long. */
+    private static void fracture(Canvas c, Vec3 p, Vec3 axis, float r, float t, float alpha, int seed) {
+        if (c.solid() || alpha < .02F) return;
+        Vec3[] b = frame(axis);
+        float u = out(t / 4);
+        for (int i = 0; i < 7; i++) {
+            float g = (i + .7F * hash(seed, i)) / 7 * TWO_PI, l = r * (.55F + .6F * hash(seed, i + 9)) * u;
+            Vec3[] q = new Vec3[5]; float[] w = new float[5], al = new float[5];
+            for (int j = 0; j < 5; j++) {
+                float k = j / 4F, off = j == 0 || j == 4 ? 0 : (hash(seed + i * 5, j) - .5F) * .5F;
+                q[j] = p.add(b[0].scale(cos(g + off) * l * k)).add(b[1].scale(sin(g + off) * l * k));
+                w[j] = (.13F * (1 - k) + .012F) * r * (c.glow() ? .6F : 1); al[j] = alpha * (c.glow() ? .22F : .95F);
+            }
+            c.ribbon(q, w, i % 3 == 2 ? BLOOD : BONE, al);
+        }
+    }
+
+    /** Two of them over the ground, the second one after the first and smaller: a heart. */
     private static void thump(Canvas c, Vec3 at, float t, float reach, float[] col) {
         if (c.solid()) return;
         for (int i = 0; i < 2; i++) {
             float u = (t - i * 6) / 14;
             if (u <= 0 || u >= 1) continue;
             float r = reach * (i == 0 ? 1 : .72F) * out(u), a = 1 - u;
-            if (c.soft()) { c.ring(at.add(0, .06, 0), UP, r, .05F + .3F * a, 0, TWO_PI, col, .85F * a); c.ring(at.add(0, .07, 0), UP, r * .9F, .05F, 0, TWO_PI, BONE, .55F * a); }
-            else c.ring(at.add(0, .07, 0), UP, r, .1F, 0, TWO_PI, col, .35F * a);
+            if (c.soft()) c.ring(at.add(0, .06, 0), UP, r, .08F + .3F * a, 0, TWO_PI, col, .6F * a);
+            crown(c, at.add(0, .08, 0), UP, r, u, .9F, i * 31 + 5, col);
         }
     }
     /** Pieces of something thrown out along {@code way}, tumbling, and lying where they land until they're gone. */
@@ -85,9 +121,8 @@ final class RegenArt {
         float a = 1 - smooth(8, 16, t);
         if (t < 5) halo(c, p, .55F * r, kinds.isEmpty() ? BONE : GrowthModel.colour(kinds.getFirst()), 1 - t / 5);
         if (kinds.isEmpty() || kinds.contains(Growth.BONE)) {
-            // Its ring's across the blow, and jagged: something broke, and not all of it was theirs.
-            float u = out(t / 8), f = 1 - smooth(3, 12, t);
-            if (!c.solid()) c.ring(p, d, r * (.25F + .85F * u), .11F * f + .01F, 0, TWO_PI, BONE, f * (c.glow() ? .3F : .9F));
+            // Something broke, and not all of it was theirs.
+            fracture(c, p, d, r, t, 1 - smooth(3, 11, t), seed + (int) (p.x * 31));
             chips(c, p, d, t, 16, seed + 5, 1 << Growth.BONE.ordinal(), kinds.isEmpty() ? 5 : 11, .16F * r, .055F * r, p.y - 1.1);
         }
         for (Growth k : kinds) switch (k) {
@@ -177,9 +212,57 @@ final class RegenArt {
             spot(c, q, .055F * size, BLOOD, 1);
             if (c.soft()) c.line(was, q, .05F * size, BLOOD, 0, .8F);
         }
-        float up = (t - 6) / 9;
-        if (up > 0 && up < 1 && !c.solid()) c.ring(feet.add(0, .1 + 1.7 * size * up, 0), UP, .5F * size, .07F, 0, TWO_PI, LIFE, (1 - up) * (c.glow() ? .4F : .9F));
+        // The new skin comes in from the feet up, a bit at a time.
+        float up = (t - 6) / 11;
+        if (up > 0 && up < 1 && c.solid()) for (int i = 0; i < 18; i++) {
+            float own = up * 1.5F - .5F * hash(seed, i + 70), k = sin(clamp((own - i / 18F) * 3, 0, 1) * PI), g = i * 2.4F;
+            if (k > .05F) c.box(feet.add(cos(g) * .3 * size, (.12 + 1.6 * i / 18F) * size, sin(g) * .3 * size), .02F * size, .1F * k * size, .09F * k * size, -g, 0, 0, i % 4 == 0 ? BONE : LIFE, 1);
+        }
     }
+
+    /** When the heart of somebody who's waking goes: slow, and then not. */
+    private static final int[] WAKES = {2, 17, 28, 36, 42, 46};
+    /** Everything they've lost is still theirs. It runs out over the ground from under them in roots, and then it turns round: up out of the ground, and home, a beat at a time. */
+    private static void waking(Canvas c, Active a, Entity on, float t, float life) {
+        if (on == null) return;
+        boolean own = a.scale() > .9F;
+        Vec3 feet = on.getPosition(c.partial), chest = chest(on, c.partial);
+        float size = own ? 1 : .6F, full = smooth(0, life, t), dry = 1 - smooth(life - 8, life, t);
+        if (!own) { Vec3 from = a.target().add(0, 1.1, 0); float k = smooth(2, 12, t) * smooth(0, 3, life - t); strand(c, from, chest, t * .05F, .09F + .05F * full, k, .5F); drops(c, from, chest, t * .05F, 6, .09F, k, .5F); }
+        int n = own ? 11 : 6;
+        if (!c.solid()) for (int i = 0; i < n; i++) {
+            float g = (i + .6F * hash(31, i)) / n * TWO_PI, l = (2.1F + 2.3F * hash(32, i)) * size, shown = out((t - i * .6F) / (life * .6F)) * (.15F + .85F * dry);
+            if (shown < .03F) continue;
+            Vec3[] q = new Vec3[10]; float[] dark = new float[10], wet = new float[10], al = new float[10], lit = new float[10];
+            for (int j = 0; j < 10; j++) {
+                float u = j / 9F * shown, bend = (hash(33 + i, j / 3) - .5F) * .7F * u;
+                q[j] = feet.add(cos(g + bend) * l * u, .045 + .003 * i, sin(g + bend) * l * u);
+                float taper = 1 - j / 9F;
+                dark[j] = (.05F + .2F * taper) * size; wet[j] = dark[j] * .55F; al[j] = .92F; lit[j] = c.glow() ? .1F : 1;
+            }
+            if (c.soft()) c.ribbon(q, dark, CLOT, al);
+            c.ribbon(q, wet, c.glow() ? BRIGHT : BLOOD, lit);
+            // What's in it, on its way home.
+            for (int j = 0; j < 3; j++) { float u = 1 - frac(t * (.025F + .05F * full) + j / 3F + hash(34, i)); int k = Math.min(8, (int) (u * 9)); spot(c, q[k].lerp(q[k + 1], u * 9 - k).add(0, .04, 0), .065F * size, BRIGHT, smooth(4, 12, t)); }
+        }
+        // And up off the ground, and in.
+        for (int i = 0; i < (own ? 20 : 8); i++) {
+            float e = t - life * .22F - i * .9F, u = frac(e / 15);
+            if (e < 0 || e > (int) ((life - life * .22F - i * .9F) / 15) * 15) continue;
+            float g = i * 2.4F, r = (1.1F + 1.3F * hash(35, i)) * size;
+            Vec3 low = feet.add(cos(g) * r, .05, sin(g) * r), p = path(low, chest, u), was = path(low, chest, Math.max(0, u - .12F));
+            spot(c, p, (.05F + .05F * hash(36, i)) * size, i % 4 == 0 ? BRIGHT : BLOOD, smooth(0, .1F, u));
+            if (c.soft()) c.line(was, p, .07F * size, BLOOD, 0, .85F);
+        }
+        for (int i = 0; i < WAKES.length; i++) {
+            float e = t - WAKES[i];
+            if (e <= 0) break;
+            thump(c, feet, e, (1.1F + .4F * i) * size, BLOOD);
+            knit(c, feet, on.getBbHeight() / 1.8F, e, 40 + i, .7F);
+        }
+    }
+    /** Off the ground first, and then across. */
+    private static Vec3 path(Vec3 low, Vec3 in, float u) { float over = u * u * u; return new Vec3(lerp(over, low.x, in.x), lerp(1 - (1 - u) * (1 - u), low.y, in.y), lerp(over, low.z, in.z)); }
 
     static void draw(Canvas c, Active a, float t) {
         Vec3 at = a.origin(), end = a.target();
@@ -207,7 +290,6 @@ final class RegenArt {
                 Vec3 on = feet.add(0, .35, 0);
                 thump(c, feet, t, .9F + .2F * high, BLOOD);
                 for (int i = 0; i < 6; i++) { float g = i / 6F * TWO_PI, u = 1 - out(t / 8); if (u > 0 && t < 10) spot(c, on.add(cos(g) * u, .2 * u, sin(g) * u), .05F, BLOOD, 1); }
-                if (t < 6 && !c.solid()) c.ring(on, UP, .2F + .3F * out(t / 6), .05F, 0, TWO_PI, LIFE, 1 - t / 6);
             }
             case REGEN_BLOW -> blow(c, at, end.subtract(at), t, seed, size);
             case REGEN_STUCK -> {
@@ -220,6 +302,7 @@ final class RegenArt {
                 }
             }
             case REGEN_THUMP -> thump(c, feet, t, size, BLOOD);
+            case REGEN_WAKING -> waking(c, a, bound, t, life);
             case REGEN_KNIT -> knit(c, feet, size, t, a.entity(), Math.max(.6F, size));
             case REGEN_THROWN -> {
                 float u = t / Math.max(1, size);
@@ -244,7 +327,7 @@ final class RegenArt {
                     if (c.solid()) c.shard(p, p.add(v.scale(.4 * (1 - smooth(10, 17, e)))), .03F, 4, 0, i % 3 == 0 ? BONE : BARB, 1);
                     if (e < 9) spot(c, mid.add(v.scale(.2 + .2 * e)).add(0, -.02 * e * e, 0), .05F, i % 2 == 0 ? VENOM : BLOOD, 1 - e / 9);
                 }
-                if (t > 2 && t < 9 && !c.solid()) c.ring(mid, UP, .3F + .9F * out((t - 2) / 7), .08F, 0, TWO_PI, LIFE, 1 - (t - 2) / 7);
+                crown(c, mid, UP, .4F + .8F * out((t - 2) / 7), (t - 2) / 9, .9F, n, BLOOD);
             }
             case REGEN_LENT -> {
                 if (bound == null || SetPieceClient.superseded(a, Piece.REGEN_LENT, 0)) return;
@@ -321,7 +404,8 @@ final class RegenArt {
                 float u = out(t / 8);
                 chips(c, mid, UP.scale(.12), t, life, seed + 11, seed, minimal() ? 14 : 34, .075F * Math.min(size, 5) + .05F, .1F, at.y);
                 if (t < 6) halo(c, mid, .5F + .2F * size, kinds.isEmpty() ? BONE : GrowthModel.colour(kinds.getFirst()), 1 - t / 6);
-                if (c.soft() && t < 14) c.ring(at.add(0, .06, 0), UP, size * u, .5F * (1 - t / 14), 0, TWO_PI, BONE, .8F * (1 - t / 14));
+                if (c.soft() && t < 14) c.ring(at.add(0, .06, 0), UP, size * u, .6F * (1 - t / 14), 0, TWO_PI, rgb(0x9A8E7E), .5F * (1 - t / 14));
+                for (int i = 0; i < 9; i++) { float g = (i + .6F * hash(11, i)) / 9 * TWO_PI, l = size * (.5F + .5F * hash(12, i)) * u; gash(c, at.add(cos(g) * .3, .05, sin(g) * .3), at.add(cos(g) * l, .05, sin(g) * l), i, .1F, 1 - smooth(14, 26, t)); }
                 for (int i = 0; i < 8 && t < 14; i++) { float g = i / 8F * TWO_PI; Vec3 way = new Vec3(cos(g), .25, sin(g)); bleed(c, mid, way.scale(1.5), t, 2, i); }
                 for (Growth k : kinds) {
                     if (k == Growth.CHAR) for (int i = 0; i < 6; i++) { float g = i / 6F * TWO_PI; flame(c, at.add(cos(g) * size * .6 * u, 0, sin(g) * size * .6 * u), .8F, .5F, 1 - smooth(6, 18, t), i); }
@@ -441,19 +525,15 @@ final class RegenArt {
         }
     }
 
-    /** A heartbeat ring across {@code axis} that jumps twice (lub-dub) as it spreads, crimson going to gold. */
+    /** A heart, across {@code axis}: what it throws off jumps twice (lub-dub) and falls back, the second less than the first. */
     static void beat(Canvas c, Vec3 at, Vec3 axis, float radius, float t, float alpha) {
         if (alpha < 0.01F || t < 0) return;
         for (int i = 0; i < 2; i++) {
-            float k = clamp((t - i * 3) / 15, 0, 1);
+            float k = clamp((t - i * 4) / 15, 0, 1);
             if (k <= 0 || k >= 1) continue;
-            float r = radius * (1 - (1 - k) * (1 - k));
-            float[] col = mix(BRIGHT, LIFE, k);
-            if (c.soft()) c.ring(at, axis, r, 0.16F, 0, TWO_PI, BLOOD, alpha * (1 - k) * 0.35F);
-            if (c.glow()) {
-                c.ring(at, axis, r, 0.07F, 0, TWO_PI, col, alpha * (1 - k) * 0.9F);
-                c.ring(at, axis, r, 0.025F, 0, TWO_PI, CORE, alpha * (1 - k) * 0.6F);
-            }
+            float r = radius * (i == 0 ? 1 : .7F) * out(k);
+            if (c.soft() && radius > 1) c.ring(at, axis, r, .06F + .1F * radius * (1 - k), 0, TWO_PI, BLOOD, alpha * (1 - k) * .3F);
+            crown(c, at, axis, r, k, alpha, i * 31 + (int) (radius * 10), BLOOD);
         }
     }
 
@@ -469,7 +549,7 @@ final class RegenArt {
     /**
      * What the older short {@code REGEN_*} effects draw now (the kind's ordinal in the seed's high bits), in blood that
      * moves the wrong way: drawn back into the body, flowing along a strand to a friend, pushed out of a wound; with a
-     * heartbeat for every save and gold where life comes back.
+     * heartbeat for every save.
      */
     static void fx(Canvas c, Active a, float t) {
         var kinds = com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.values();
@@ -488,7 +568,7 @@ final class RegenArt {
                 if (c.glow()) c.glow(chest, .25F, LIFE, alpha * .35F);
             }
             case REGEN_MEND -> {
-                // Blood rushes back in from all round, a gold seam closes up the body from the feet, bones click home.
+                // Blood rushes back in from all round, and new skin closes up the body from the feet.
                 float alpha = fade(t, 24, 1, 8);
                 Vec3 chest = o.add(0, 1.1, 0);
                 int strands = minimal() ? 4 : 8;
@@ -499,17 +579,7 @@ final class RegenArt {
                     strand(c, from.lerp(chest, Math.max(0, pull - .45F)), head, clock * .4F + i, .045F, alpha * (1 - smooth(9, 13, t)), .15F);
                     drops(c, from, chest, pull, 1, .07F, alpha * (1 - smooth(9, 13, t)), .15F);
                 }
-                float rise = smooth(4, 16, t);
-                if (c.glow() && t > 4) {
-                    c.ring(o.add(0, .1 + 1.8 * rise, 0), UP, .5F - .1F * rise, .05F, 0, TWO_PI, LIFE, alpha * .8F * (1 - smooth(14, 20, t)));
-                    c.ring(o.add(0, .1 + 1.8 * rise, 0), UP, .5F - .1F * rise, .015F, 0, TWO_PI, CORE, alpha * (1 - smooth(14, 20, t)));
-                    for (int i = 0; i < 3; i++) {
-                        float at = 5 + i * 3;
-                        if (t > at && t < at + 3) c.glow(o.add((hash(seed, i + 9) - .5) * .5, .3 + 1.3 * hash(seed, i + 19), (hash(seed, i + 29) - .5) * .5),
-                                .2F, BONE, alpha * (1 - (t - at) / 3));
-                    }
-                    c.glow(chest, .7F * (1 - smooth(9, 14, t)) * smooth(7, 9, t), BRIGHT, alpha * .7F);
-                }
+                knit(c, o, 1, t - 3, seed, .4F);
                 beat(c, o.add(0, .06, 0), UP, .8F + Math.max(0, size) * .3F, t - 8, alpha);
             }
             case BLOOD_THREAD, REGEN_BOND -> {
@@ -521,18 +591,6 @@ final class RegenArt {
                 if (t > 6) {
                     if (c.glow()) c.glow(end, .45F * (1 - smooth(10, 16, t)), drawnIn ? BRIGHT : LIFE, alpha * .7F);
                     beat(c, end, UP, .45F, t - 6, alpha * .8F);
-                }
-            }
-            case HEALING_AURA -> {
-                float alpha = fade(t, 20, 2, 8), r = Math.max(1, size);
-                beat(c, o.add(0, .08, 0), UP, r, t, alpha);
-                if (c.glow()) {
-                    c.ring(o.add(0, .12, 0), UP, r * .4F, .03F, 0, TWO_PI, LIFE, alpha * .6F);
-                    for (int i = 0; i < (minimal() ? 4 : 10); i++) {
-                        double ang = hash(seed, i) * TWO_PI, rr = Math.sqrt(hash(seed, i + 40)) * r;
-                        float up = ((t * .05F) + hash(seed, i + 80)) % 1;
-                        c.glow(o.add(Math.cos(ang) * rr, .2 + 1.6 * up, Math.sin(ang) * rr), .07F, LIFE, alpha * .7F * sin(up * PI));
-                    }
                 }
             }
             case REGEN_EJECT -> {
@@ -555,8 +613,7 @@ final class RegenArt {
             }
             case REGEN_SECOND_LIFE -> {
                 float alpha = fade(t, 30, 2, 10), h = Math.max(1, size), climb = smooth(0, 14, t);
-                if (c.glow()) c.helix(o, h * climb, .55F, .45F, 2, clock * .05F, .03F, LIFE, alpha * .8F, 28);
-                if (c.soft()) c.helix(o.add(0, .05, 0), h * climb, .5F, .4F, 2, clock * .05F + PI, .05F, BLOOD, alpha * .7F, 28);
+                if (c.soft()) for (int i = 0; i < 2; i++) c.helix(o.add(0, .05, 0), h * climb, .55F, .42F, 1.8F, clock * .05F + i * PI, .09F, i == 0 ? BLOOD : LIFE, alpha * .9F, 30);
                 Vec3 chest = o.add(0, h * .6, 0);
                 beat(c, chest, UP, .7F, t - 10, alpha);
                 beat(c, chest, UP, .95F, t - 18, alpha * .8F);
@@ -629,10 +686,10 @@ final class RegenArt {
 
     /**
      * In Harm's Way ({@code regeneration/InHarmsWay}): the first sending draws her leap, a streak of blood thrown on an arc
-     * from where she stood to where she lands, and a heartbeat ring as she comes down between them and the enemy. While it
-     * lasts, a cord of blood runs from her chest to theirs, pulsing with her heart, a gold band round their chest says they
-     * are covered, and a ring on the ground round them marks how far she may go ({@code InHarmsWay.REACH}, the scale). Out
-     * of it, the cord goes thin and the ring burns bright. Re-sent every second; the newer sending takes its place.
+     * from where she stood to where she lands, and her heart as she comes down between them and the enemy. While it
+     * lasts, a cord of blood runs from her chest to theirs and once round them, pulsing with her heart, and drops of it lie on
+     * the ground all round to mark how far she may go ({@code InHarmsWay.REACH}, the scale). Out of it, the cord goes thin and
+     * the drops jump. Re-sent every second; the newer sending takes its place.
      */
     static void cover(Canvas c, Active a, float t) {
         if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.REGEN_COVER, a.start() + (long) t)) return;
@@ -652,18 +709,23 @@ final class RegenArt {
         boolean close = her != null && her.distanceTo(friend) <= reach;
         float hold = close ? 1 : .3F;
         if (her != null) strand(c, chest(her, c.partial), heart, clock * .3F, (.03F + .02F * pulse) * (close ? 1 : .5F), f * .75F * hold, .25F);
-        if (c.glow()) {
-            float r = Math.max(.45F, friend.getBbWidth() * .9F);
-            c.ring(heart, UP, r, .04F + .02F * pulse, 0, TWO_PI, LIFE, f * .55F * hold);
-            c.ring(heart, UP, r, .012F, 0, TWO_PI, CORE, f * .5F * hold);
-            c.ring(feet.add(0, .07, 0), UP, reach, .03F, 0, TWO_PI, BRIGHT, f * (close ? .22F : .6F));
+        // It goes once round them and lies against them: they're covered.
+        float round = Math.max(.42F, friend.getBbWidth() * .8F);
+        Vec3[] q = new Vec3[21]; float[] w = new float[21], al = new float[21];
+        for (int i = 0; i <= 20; i++) { float g = i / 20F * TWO_PI * 1.25F + clock * .05F; q[i] = heart.add(cos(g) * round, .16 - .32 * i / 20, sin(g) * round); w[i] = (.035F + .025F * pulse) * (1 - .5F * i / 20F); al[i] = f * hold * (c.glow() ? .2F : .9F); }
+        if (!c.solid()) c.ribbon(q, w, c.glow() ? BRIGHT : BLOOD, al);
+        // How far she may go: drops of it lying on the ground all round, and they jump when she's past them.
+        int n = clamp(Math.round(reach * 5), 12, 48);
+        for (int i = 0; i < n; i++) {
+            float g = (i + .5F * hash(41, i)) / n * TWO_PI, up = close ? 0 : .22F * pulse * hash(42, i);
+            Vec3 lies = feet.add(cos(g) * reach, .05 + up, sin(g) * reach);
+            if (c.soft()) c.disc(lies, close ? UP : toward(c, lies), .06F + .06F * hash(43, i), close ? CLOT : BLOOD, f * (close ? .6F : .95F), f * (close ? .4F : .8F));
         }
-        if (c.soft()) c.ring(feet.add(0, .05, 0), UP, reach, .14F, 0, TWO_PI, CLOT, f * .25F);
     }
 
     /**
-     * A blow meant for a friend, taken (In Harm's Way): where it would have landed on them, a gold flash and a ring on the
-     * plane facing her (it never lands); the wound torn out of them and drawn across in a cord of blood with beads running
+     * A blow meant for a friend, taken (In Harm's Way): where it would have landed on them it cracks, and shuts (it never
+     * lands); the wound torn out of them and drawn across in a cord of blood with beads running
      * ahead; then a gash opening across her chest, her heart answering, and the gash closing. Bigger for a bigger wound.
      */
     static void taken(Canvas c, Active a, float t) {
@@ -672,11 +734,8 @@ final class RegenArt {
         float life = a.piece().ticks, f = fade(t, life, 0, 6), wound = clamp(a.scale() / 10, .3F, 2);
         Vec3 axis = to.subtract(from);
         axis = axis.lengthSqr() < 1e-4 ? UP : axis.normalize();
-        // Spared: the blow's flash turns gold on them, a ring on its plane, a few beads thrown off toward her.
-        if (t < 8) {
-            float k = t / 8;
-            if (c.glow()) { c.glow(from, .7F * (1 - k), CORE, f); c.ring(from, axis, .3F + .6F * k, .05F, 0, TWO_PI, LIFE, f * (1 - k)); }
-        }
+        // Spared: it cracks there, across the way to her, and what comes out of it comes her way.
+        if (t < 8) { fracture(c, from.add(axis.scale(.3)), axis, .45F + .2F * wound, t, f * (1 - smooth(3, 8, t)), a.seed()); crown(c, from.add(axis.scale(.25)), axis, .35F + .2F * wound, t / 8, f, a.seed() + 3, BLOOD); }
         float pull = smooth(0, 5, t), gone = 1 - smooth(5, 9, t);
         strand(c, from.lerp(to, Math.max(0, pull - .55F)), from.lerp(to, pull), t * .2F, .05F + .03F * wound, f * gone, .12F);
         drops(c, from, to, pull * .95F, minimal() ? 2 : 4, .06F, f * gone, .12F);
@@ -724,8 +783,8 @@ final class RegenArt {
 
     /**
      * Can't Stop Me ({@code RegenUltimates.CantStopMe}): the gash the foe opens across her chest, closing from the edges
-     * in over the rest of it; a heartbeat ring and a flash of life-gold at every blow she lands (a wound closing); blood
-     * thrown out of the foe at each; a smear of it as she lifts the foe; and the slam's ring of blood and bone.
+     * in over the rest of it; her heart jumping at every blow she lands (a wound closing); blood
+     * thrown out of the foe at each; a smear of it as she lifts the foe; and the ground broken where she puts them.
      */
     static void brawl(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
@@ -748,7 +807,7 @@ final class RegenArt {
             if (t < walk + 10) drops(c, chest, chest.add(facing.scale(.6)).add(0, -1.2, 0), (t - walk) / 10F, 5, .05F, 1 - smooth(walk + 4, walk + 10, t), .1F);
             if (t >= closed && t < closed + 14) {
                 float k = smooth(closed, closed + 14, t);
-                if (c.glow()) c.glow(chest, .8F * (1 - k), LIFE, 1 - k);
+                if (c.glow()) c.glow(chest, .5F * (1 - k), BRIGHT, .6F * (1 - k));
                 beat(c, chest, facing, 1.4F, t - closed, 1);
             }
         }
@@ -761,29 +820,22 @@ final class RegenArt {
             if (her != null) {
                 Vec3 heart = her.getPosition(c.partial).add(0, 1.25, 0);
                 beat(c, heart, UP, .9F, age, f);
-                if (c.glow()) c.glow(heart, .45F * (1 - smooth(0, 6, age)), LIFE, f);
+                if (c.glow()) c.glow(heart, .4F * (1 - smooth(0, 6, age)), BRIGHT, .6F * f);
             }
         }
         if (t >= slam) {
             float age = t - slam, f = fade(age, a.piece().ticks - slam, 0, 14);
             Vec3 floor = (foe != null ? foe.getPosition(c.partial) : a.target()).add(0, .05, 0);
-            beat(c, floor, UP, 4.5F, age, f);
-            for (int i = 0; i < 8; i++) {
-                float ang = i * TWO_PI / 8 + hash(seed, i);
-                gash(c, floor, floor.add(Math.cos(ang) * (1.2 + 1.6 * smooth(0, 6, age)), 0, Math.sin(ang) * (1.2 + 1.6 * smooth(0, 6, age))), seed + i, .05F, f * .8F);
-                fan(c, floor.add(0, .3, 0), new Vec3(Math.cos(ang), .5, Math.sin(ang)), age, seed + 40 + i);
-            }
-            if (c.soft() && age < 10) for (int i = 0; i < 5; i++) {
-                float ang = i * TWO_PI / 5 + hash(seed, i + 60);
-                Vec3 p = floor.add(Math.cos(ang) * age * .2, .2 + age * .12 - .015 * age * age, Math.sin(ang) * age * .2);
-                c.shard(p, p.add(Math.cos(ang) * .2, .15, Math.sin(ang) * .2), .05F, 3, ang + age, BONE, f);
-            }
+            // Broken over the knee and into the ground: the ground goes the way a slam of theirs breaks it.
+            slam(c, floor, age, 3.8F, 1 << Growth.BONE.ordinal());
+            beat(c, floor, UP, 3.4F, age, f);
+            for (int i = 0; i < 8; i++) { float ang = i * TWO_PI / 8 + hash(seed, i); fan(c, floor.add(0, .3, 0), new Vec3(Math.cos(ang), .5, Math.sin(ang)), age, seed + 40 + i); }
         }
     }
 
     /**
-     * Unkillable, one second (re-sent each second; the second in the seed, -1 the burst): her veins lit gold under the
-     * skin, a heartbeat ring every second, blood beading and drawn back in; the burst is a ring of blood thrown out.
+     * Unkillable, one second (re-sent each second; the second in the seed, -1 the burst): the ground under them cracks a bit further
+     * with every beat, and blood that's knocked out of them hangs, turns round and goes back in; the burst throws it all out.
      */
     static void undying(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
@@ -792,7 +844,7 @@ final class RegenArt {
         int second = a.seed();
         if (second < 0) {
             float f = 1 - smooth(4, a.piece().ticks, t);
-            beat(c, feet.add(0, .06, 0), UP, 6, t, 1);
+            beat(c, feet.add(0, .06, 0), UP, 5, t, 1);
             for (int i = 0; i < 12; i++) {
                 float ang = i * TWO_PI / 12;
                 Vec3 dir = new Vec3(Math.cos(ang), .35, Math.sin(ang));
@@ -803,21 +855,28 @@ final class RegenArt {
         boolean last = second >= com.jayptucker.heroesevolved.regeneration.RegenUltimates.Unkillable.TICKS / 20 - 1;
         float f = Math.clamp(t / 2 + (second > 0 ? .5F : 0), 0, 1) * (last ? 1 - smooth(10, 22, t) : Math.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1));
         Vec3 heart = feet.add(0, 1.25, 0);
-        beat(c, heart, UP, 1.6F, t, f);
-        if (c.glow()) {
-            c.glow(heart, .35F + .1F * net.minecraft.util.Mth.sin(t * .6F), LIFE, f * .6F);
-            for (int i = 0; i < 6; i++) {
-                float ang = i * TWO_PI / 6 + second * .3F;
-                Vec3 tip = feet.add(Math.cos(ang) * .3, .3 + i * .22, Math.sin(ang) * .3);
-                c.line(heart, tip, .02F, LIFE, f * .6F, f * .2F);
-            }
+        // The ground takes the beat, and gives way a bit further each second they're still up.
+        float kick = Math.max(0, 1 - t / 7), wide = 1.1F + .12F * Math.min(second, 10);
+        beat(c, feet.add(0, .07, 0), UP, wide, t, f);
+        for (int i = 0; i < 9; i++) {
+            float ang = (i + .7F * hash(41, i)) / 9 * TWO_PI, l = wide * (.55F + .5F * hash(42, i)) * (.9F + .1F * kick);
+            gash(c, feet.add(cos(ang) * .25, .05, sin(ang) * .25), feet.add(cos(ang) * l, .05, sin(ang) * l), i, .06F + .05F * kick, .8F * f);
         }
+        // What's knocked out of them doesn't get far: it hangs, turns round, and goes back in.
+        for (int i = 0; i < (minimal() ? 6 : 14); i++) {
+            float ang = hash(second * 17 + 3, i) * TWO_PI, u = clamp((t - 3 * hash(second * 17 + 3, i + 20)) / 16, 0, 1), far = 1.15F * sin(u * PI) * (.6F + .6F * hash(second * 17 + 3, i + 40));
+            if (u <= 0 || u >= 1) continue;
+            Vec3 way = new Vec3(cos(ang), hash(second * 17 + 3, i + 60) * 1.3 - .5, sin(ang)), p = heart.add(way.scale(far)), was = heart.add(way.scale(Math.max(0, far - .22 * cos(u * PI))));
+            spot(c, p, .055F, BLOOD, f);
+            if (c.soft()) c.line(was, p, .06F, BLOOD, 0, .8F * f);
+        }
+        if (c.glow()) c.glow(heart, .3F + .25F * kick, BRIGHT, f * (.25F + .5F * kick));
         if (second == 0) beat(c, feet.add(0, .06, 0), UP, 3, t, 1);
     }
 
     /**
      * Lifeblood to one friend (bound to them; her id in the seed): a strand of blood from her open palm to them with
-     * beads running along it, a heartbeat ring on them as it arrives.
+     * beads running along it, going on up round them from the feet, and in.
      */
     static void lifeblood(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
@@ -825,22 +884,38 @@ final class RegenArt {
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 2, 12);
         Vec3 to = friend != null ? friend.getPosition(c.partial).add(0, h * .6, 0) : a.target().add(0, 1, 0);
         Vec3 from = her != null ? UltArt.hand(her, c.partial, 1, .55) : a.origin().add(0, 1.3, 0);
-        float reach = smooth(0, 10, t);
-        strand(c, from, from.lerp(to, reach), t * .05F, .05F, f, .35F);
-        drops(c, from, to, t * .04F, 4, .06F, f * reach, .35F);
-        if (t >= 10) beat(c, to, UP, 1.3F, t - 10, f);
+        float reach = smooth(0, 10, t), kick = Math.max(0, 1 - Math.floorMod(c.tick(), 20) / 6F), sag = .25F + .05F * (float) from.distanceTo(to);
+        // Thick as a wrist where it leaves, swelling with the heart that's pumping it, and a finer one wound round it.
+        strand(c, from, from.lerp(to, reach), t * .05F, .1F + .05F * kick, f, sag);
+        strand(c, from, from.lerp(to, reach), -t * .07F + 2, .04F, f * .9F, sag * .55F);
+        drops(c, from, to, t * .04F, 6, .1F, f * reach, sag);
+        // It goes on round them, up from the feet, and in.
+        if (t >= 9 && t < 34) {
+            float up = smooth(9, 22, t), in = smooth(20, 32, t), round = (friend != null ? friend.getBbWidth() : .6F) * (.95F - .5F * in);
+            Vec3 base = to.add(0, -h * .6, 0);
+            if (c.soft()) for (int i = 0; i < 2; i++) c.helix(base.add(0, .05, 0), h * up, round, round * .8F, 1.6F, i * PI + t * .12F, .1F * (1 - .6F * in), BLOOD, .95F * (1 - in) * f, 32);
+            if (c.glow()) c.helix(base.add(0, .05, 0), h * up, round, round * .8F, 1.6F, t * .12F, .03F, BRIGHT, .5F * (1 - in) * f, 32);
+        }
+        if (t >= 22) beat(c, to, UP, 1, t - 22, f);
     }
 
-    /** A friend held at their last heart by Lifeblood: a gold flash, a heartbeat and the ECG coming back. */
+    /** A friend held at their last heart by Lifeblood: what should've come out of them stops in the air, and goes back. */
     static void saved(Canvas c, Active a, float t) {
         net.minecraft.world.entity.Entity friend = a.bound(c);
         Vec3 feet = friend != null ? friend.getPosition(c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 0, 10);
         Vec3 chest = feet.add(0, h * .6, 0);
-        if (c.glow()) c.glow(chest, 1.2F * (1 - smooth(0, 8, t)), LIFE, f);
-        beat(c, chest, UP, 2, t, f);
-        Vec3 view = c.camera().subtract(chest).multiply(1, 0, 1);
-        Vec3 right = view.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : new Vec3(-view.z, 0, view.x).normalize();
+        // It should've come out of them. It stops, and goes back.
+        if (c.glow()) c.glow(chest, 1.2F * (1 - smooth(0, 8, t)), BRIGHT, .7F * f);
+        for (int i = 0; i < 16; i++) {
+            Vec3 way = shellPoint(chest, 1.7, 9, i).subtract(chest);
+            float out = sin(clamp(t / 16, 0, 1) * PI);
+            Vec3 p = chest.add(way.scale(out));
+            spot(c, p, .07F, BLOOD, f);
+            if (c.soft()) c.line(chest.add(way.scale(Math.max(0, out - .25))), p, .06F, BLOOD, 0, .8F * f);
+        }
+        if (t >= 14) knit(c, feet, h / 1.8F, t - 14, a.entity(), 1);
+        beat(c, feet.add(0, .07, 0), UP, 1.8F, t - 14, f);
     }
 
     // ------------------------------------------------------------------
@@ -850,10 +925,9 @@ final class RegenArt {
     private static final float[] SCORCH = rgb(0xFF8A3A);
 
     /**
-     * Ground Zero, the regenerator's half: a heartbeat as they seize the foe, a strand of blood from their chest to it while
-     * they hold on, and a heart monitor over their head racing as the heat climbs. In the blast they burn: cracks of fire
-     * all over the body and the monitor flat. Then the heart starts again, two beats and the trace jumping back, and a band
-     * of gold life climbs the body from the feet, closing the cracks behind it. Origin the ground under the foe, target the
+     * Ground Zero, the regenerator's half: their heart as they seize the foe, and a strand of blood from their chest to it
+     * while they hold on. In the blast they burn: cracks of fire all over the body. Then the heart starts again, two beats, and
+     * new skin climbs the body from the feet, closing the cracks behind it. Origin the ground under the foe, target the
      * regenerator's start, scale the foe's height, seed its id; the beats are GroundZero's.
      */
     static void zeroBody(Canvas c, Active a, float t) {
@@ -865,19 +939,12 @@ final class RegenArt {
         Vec3 feet = body.getPosition(c.partial), chest = feet.add(0, 1.1, 0), core = GroundZero.core(a.origin(), tall);
         Vec3 toFoe = core.subtract(chest).multiply(1, 0, 1);
         toFoe = toFoe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toFoe.normalize();
-        // The monitor faces the camera, so it is never seen edge-on.
-        Vec3 view = feet.subtract(c.camera()).multiply(1, 0, 1);
-        Vec3 right = (view.lengthSqr() < 1e-4 ? toFoe : view.normalize()).cross(UP).normalize();
         // The grip: a heartbeat toward the foe as they seize it, and a strand of blood holding on.
         if (t >= grab && t < land) {
             beat(c, chest, toFoe, .5F, t - grab, f * .8F);
             strand(c, chest, core, t * .3F, .06F, .55F * f, .1F);
         }
-        // The monitor over the head: racing as the heat climbs, flat in the blast, back with the heart.
-        float heat = smooth(grab, land, t);
-        float flat = t < land ? 0 : t < beatAt ? 1 : 1 - smooth(beatAt, beatAt + 5, t);
-        float phase = t < land ? t * (.05F + .1F * heat) : t * .05F;
-        // The burn: cracks of fire over the body, from critical until the gold band closes them.
+        // The burn: cracks of fire over the body, from critical until new skin closes them, from the feet up.
         if (t >= critical && c.glow()) {
             float burn = smooth(critical, land, t), band = smooth(beatAt, mended, t) * 2.0F;
             int n = minimal() ? 8 : 20;
@@ -890,15 +957,9 @@ final class RegenArt {
                 c.line(p, q, .05F, SCORCH, flick * burn * f, flick * burn * f * .5F);
             }
             if (t >= land && t < land + 6) c.glow(chest, 1.4F, SCORCH, .6F * (1 - (t - land) / 6));
-            // Gold life climbing the body.
-            if (band > 0 && band < 2) {
-                Vec3 at = feet.add(0, band, 0);
-                c.ring(at, UP, .45F, .06F, 0, TWO_PI, LIFE, .8F * f);
-                c.glow(at, .5F, LIFE, .4F * f);
-            }
         }
-        // The heart starting again: two beats from the chest, and a glow as they stand mended.
+        if (t >= beatAt) knit(c, feet, 1, (t - beatAt) * 17F / Math.max(1, mended - beatAt), seed, 1);
+        // The heart starting again: two beats from the chest.
         if (t >= beatAt) beat(c, chest, UP, .8F, t - beatAt, f);
-        if (t >= mended && t < mended + 5 && c.glow()) c.glow(chest, 1F, LIFE, .5F * (1 - (t - mended) / 5));
     }
 }

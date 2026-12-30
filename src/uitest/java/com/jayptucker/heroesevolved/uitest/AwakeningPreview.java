@@ -99,6 +99,7 @@ public final class AwakeningPreview {
             new Scene("cryokinesis", Danger.ALLY, "Your wolf is going down: everything round it freezes"),
             new Scene("sonic_resonance", Danger.ALLY, "Your wolf is going down: a circular blast"),
             new Scene("pyrokinesis", Danger.ALLY, "Your wolf is going down: a ring of fire round it"),
+            new Scene("regeneration", Danger.ALLY, "Your wolf is going down: your blood, in it"),
             // The new dangers.
             new Scene("telekinesis", Danger.BLAST, "A creeper is about to go off: thrown at the sky"),
             new Scene("cryokinesis", Danger.BLAST, "A creeper is about to go off: frozen, fuse run back"),

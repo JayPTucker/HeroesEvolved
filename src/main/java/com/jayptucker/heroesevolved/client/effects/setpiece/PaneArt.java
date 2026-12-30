@@ -206,6 +206,44 @@ final class PaneArt {
     private static Vec3 way(int i, int of) { float g = i * 2.4F + .4F, z = 1 - 2 * (i + .5F) / of, f = Mth.sqrt(1 - z * z); return new Vec3(cos(g) * f, z, sin(g) * f); }
     private static Vec3 turn(Vec3 d, Vec3 axis, float g) { Vec3 k = axis.normalize(); return d.scale(cos(g)).add(k.cross(d).scale(sin(g))).add(k.scale(k.dot(d) * (1 - cos(g)))); }
 
+    // ---- Waking up
+    /** It's round them already, and every piece of it shows only as it comes: found, and then no more than an edge. It won't hold still, and by the end it's cracking. */
+    private static void waking(Canvas c, Active a, Entity on, float t, float life) {
+        if (on == null) return;
+        boolean own = a.scale() > .9F;
+        Vec3 feet = on.getPosition(c.partial()), mid = feet.add(0, on.getBbHeight() * .55, 0);
+        int n = own ? 26 : 14;
+        float full = t / life, size = on.getBbHeight() / 1.8F, strain = smooth(life * .55F, life, t);
+        for (int i = 0; i < n; i++) {
+            int k = i * 11 % n;
+            float e = t - life * .72F * k / n;
+            if (e < 0) continue;
+            Vec3 d = way(i, n);
+            float r = size * (1.02F + .5F * full + .16F * sin(e * .8F) * (1 - smooth(0, 14, e)) + .06F * strain * sin(t * 2.3F + i * 1.7F)), found = 1 - smooth(2, 10, e);
+            boolean bad = i % 3 == 1 && hash(i, 4) < strain * 1.2F;
+            hex(c, mid.add(d.x * r * .92, d.y * r * 1.12, d.z * r * .92), d, size * (own ? .4F : .5F) * out(e / 3), bad ? CORAL : found > .4F ? EDGE : CLEAR, 1, bad ? .4F : .1F + .4F * found, i, bad ? .04F : .028F);
+            if (e < 5) halo(c, mid.add(d.scale(r)), .3F, CLEAR, 1 - e / 5);
+        }
+        // To whoever it's for, a pane at a time.
+        if (!own) {
+            Vec3 from = a.target().add(0, 1, 0), way = mid.subtract(from);
+            double far = way.length() - 1.4;
+            int m = Mth.clamp((int) (far / 1.1), 0, 16);
+            way = way.normalize();
+            for (int i = 0; i < m; i++) { float e = t - life * .6F * i / m; if (e > 0) hex(c, from.add(way.scale(.9 + i * 1.1)), way, .34F * out(e / 3), e < 5 ? EDGE : CLEAR, 1, .08F + .35F * (1 - smooth(0, 6, e)), i, .026F); }
+        }
+    }
+    /** And then all of it, outward, as far as it goes. */
+    private static void awake(Canvas c, Vec3 p, float t, float reach) {
+        bang(c, p, t, reach);
+        float a = 1 - smooth(10, 27, t);
+        for (int i = 0; i < 26; i++) {
+            Vec3 d = way(i, 26);
+            double far = 1.5 + reach * (.55 + .4 * hash(i, 6)) * out(t / 11);
+            hex(c, p.add(d.x * far, d.y * far * .7 - .0045 * t * t, d.z * far), turn(d, new Vec3(hash(i, 1) - .5, 1, hash(i, 2) - .5), t * (i % 2 == 0 ? .16F : -.13F)), .42F * (1 - .3F * t / 28), i % 3 == 0 ? CORAL : EDGE, a, .42F, i, .035F);
+        }
+    }
+
     // ---- The pieces
     static void draw(Canvas c, Active a, float t) {
         if (c.solid() && a.piece() != Piece.FORCE_MITT) return;
@@ -213,6 +251,8 @@ final class PaneArt {
         float s = a.scale();
         switch (a.piece()) {
             case FORCE_BUBBLE -> bubble(c, a, t);
+            case FORCE_WAKING -> waking(c, a, a.bound(c), t, a.piece().ticks);
+            case FORCE_AWAKE -> awake(c, o.add(0, 1, 0), t, s);
             case FORCE_FOUND -> { Entity e = a.bound(c); if (!SetPieceClient.superseded(a, Piece.FORCE_FOUND, c.level.getGameTime()) && !SetPieceClient.superseded(a, Piece.FORCE_SHATTER, c.level.getGameTime()))
                 ball(c, e == null ? o : ForceGeometry.bubbleCentre(e).add(e.getPosition(c.partial()).subtract(e.position())), s * 1.08F, 1 - smooth(18, 24, t), (float) (to.y - o.y), to.y - o.y > .97, false, 0, UP); }
             case FORCE_SHATTER -> { Vec3 p = to.subtract(o).lengthSqr() < 1e-4 ? o : o.lerp(to, .5); for (int i = 0; i < 24; i++) { Vec3 d = way(i, 24); hex(c, p.add(d.scale((s > 30 ? 1.2F : s) + .09 * t)).add(0, -.004 * t * t, 0), d, .15F, i % 3 != 0 ? EDGE : CORAL, 1 - t / 18, .4F, t * .2F, .02F); } halo(c, p, 1, CLEAR, 1 - t / 6); }

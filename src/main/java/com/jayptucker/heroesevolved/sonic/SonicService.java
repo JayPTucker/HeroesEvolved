@@ -140,7 +140,8 @@ public final class SonicService {
             if (target instanceof LivingEntity living && !awakening) hit(player, living, 3 + powerLevel);
             push(target, away.scale(awakening ? 1.1 : .85).add(0, .25, 0));
         }
-        AbilityEffects.send(level, Kind.SONIC_BURST, player.position(), player.getEyePosition(), radius);
+        // An awakening's is drawn by its own piece (intro/Wakes).
+        if (!awakening) AbilityEffects.send(level, Kind.SONIC_BURST, player.position(), player.getEyePosition(), radius);
         voice(player, true);
     }
 

@@ -361,12 +361,13 @@ public final class SpeedArt {
         if (c.soft()) {
             // The funnel's skin: see-through, streaked in spirals that wind up it as it turns.
             final float h0 = height, cut = collapse;
-            float twist = built * 0.35F;
+            float twist = built * 0.35F, h1 = built * TURNS + PI / arms(wake), arms = arms(wake);
             c.revolve(o, height, u -> wall(u * h0, h0, ring, s), skin,
                     (sky ? .38F : water ? .5F : storm ? .7F : .55F) * f,
                     (theta, u) -> smooth(cut * 1.15F - 0.1F, cut * 1.15F + 0.05F, u)
-                            * (0.45F + 0.55F * Mth.abs(sin(theta * 3 - u * 9 + twist))) * (0.6F + 0.4F * u));
-            int layers = storm ? 20 : wake ? 10 : 16;
+                            * (0.45F + 0.55F * Mth.abs(sin(sky ? (theta + u * WINDS - h1) * arms * .5F : theta * 3 - u * 9 + twist))) * (0.6F + 0.4F * u));
+            if (sky) wound(c, o, height, ring, s, built, seed, wake, f, collapse);
+            int layers = sky ? 0 : storm ? 20 : 16;
             for (int i = 0; i < layers; i++) {
                 float u = (i + 0.5F) / layers, h = u * height;
                 float gate = smooth(collapse * 1.15F - 0.1F, collapse * 1.15F + 0.05F, u);
@@ -377,18 +378,18 @@ public final class SpeedArt {
                 float spin = built * (0.5F - 0.32F * u) + i * 0.7F;
                 CloudMesh.Shade shade = Shades.smoke(c, water ? mix(SPOUT_WATER, SPOUT_SPRAY, Mth.clamp(u * 1.6F, 0, 1))
                         : storm ? mix(SUPERCELL_DUST, SUPERCELL_FUNNEL, Mth.clamp(u * 1.4F, 0, 1))
-                        : mix(DUST_DARK, sky ? TEMPEST_CLOUD : CLOUD, Mth.clamp(u * 1.3F, 0, 1)), 0);
+                        : mix(DUST_DARK, CLOUD, Mth.clamp(u * 1.3F, 0, 1)), 0);
                 for (int j = 0; j < n; j++) {
                     float ang = j * TWO_PI / n + spin + hash(seed + i, j) * 0.5F;
-                    float sz = (0.5F + wall * 0.2F) * (0.8F + hash(seed + i, j + 20) * 0.45F) * (wake ? 0.55F : 1);
+                    float sz = (0.5F + wall * 0.2F) * (0.8F + hash(seed + i, j + 20) * 0.45F);
                     float rr = wall + (hash(seed + i, j + 40) - 0.3F) * sz * 0.6F;
                     float y = h + (hash(seed + i, j + 60) - 0.5F) * height / layers * 1.1F;
                     c.cloud(o.add(cos(ang) * rr, y, sin(ang) * rr), sz * 1.15F, sz * 0.6F, sz * 1.15F, i * 7 + j, ang,
-                            sky || water ? alpha * .72F : alpha, shade);
+                            water ? alpha * .72F : alpha, shade);
                 }
             }
             for (int k = 0; k < (storm ? 22 : wake ? 8 : 16); k++)
-                wallStreak(c, o, height, ring, s, built, seed, k, 0.3F * f, collapse, Math.min(1, s * 1.5F));
+                wallStreak(c, o, height, ring, s, built, seed, k, 0.3F * f, collapse, Math.min(1, s * 1.5F), sky ? -1 : 1);
             if (collapse < 0.5F) {
                 // The dust skirt where it feeds at the ground: a storm's is wide and brown.
                 CloudMesh.Shade dust = Shades.smoke(c, water ? SPOUT_SPRAY : storm ? SUPERCELL_DUST : DUST, 0);
@@ -434,6 +435,32 @@ public final class SpeedArt {
         }
     }
 
+    /** How far round a band of a flyer's funnel leans back from its foot to its lip, and how far it turns a tick. */
+    private static final float WINDS = 3.4F, TURNS = 0.3F;
+    private static int arms(boolean wake) { return wake ? 4 : 5; }
+
+    /**
+     * A flyer's funnel is wind wound up, so its cloud lies in bands that climb the wall and lean back against the turn, with thin
+     * air between them. Rings of puffs, one over another, came out as separate boulders with the sky showing round each.
+     */
+    private static void wound(Canvas c, Vec3 o, float height, float ring, float s, float built, int seed, boolean wake, float f, float collapse) {
+        int arms = arms(wake), steps = wake ? 15 : 26;
+        CloudMesh.Shade[] shades = new CloudMesh.Shade[6];
+        for (int i = 0; i < shades.length; i++) shades[i] = Shades.smoke(c, mix(DUST_DARK, TEMPEST_CLOUD, Mth.clamp(i / 3F, 0, 1)), 0);
+        for (int arm = 0; arm < arms; arm++) for (int i = 0; i < steps; i++) {
+            // Each puff climbs its own band, so the cloud is drawn up it as it goes round.
+            float u = (i + built * 0.045F) % steps / steps, h = u * height;
+            float gate = smooth(collapse * 1.15F - 0.1F, collapse * 1.15F + 0.05F, u) * smooth(0, 0.06F, u) * smooth(1, 0.9F, u);
+            float alpha = 0.34F * f * gate;
+            if (alpha < 0.01F) continue;
+            int id = arm * 40 + i;
+            float wall = wall(h, height, ring, s), ang = arm * TWO_PI / arms + built * TURNS - u * WINDS + (hash(seed, id) - 0.5F) * 0.22F;
+            float sz = (0.62F + wall * 0.24F) * (0.85F + hash(seed, id + 700) * 0.35F) * (wake ? 0.62F : 1);
+            c.cloud(o.add(cos(ang) * wall, h, sin(ang) * wall), sz * 1.2F, Math.max(sz * 0.62F, height / steps * 0.8F), sz * 1.2F, id, ang, alpha,
+                    shades[Math.min(shades.length - 1, (int) (u * shades.length))]);
+        }
+    }
+
     /** The funnel's wall {@code h} up, for the shared shape drawn {@code s} times its size. */
     private static float wall(float h, float height, float ring, float s) {
         return TornadoShape.radius(h / s, height / s, ring) * s;
@@ -441,14 +468,15 @@ public final class SpeedArt {
 
     /** A pale streak spiralling up the funnel wall. */
     private static void wallStreak(Canvas c, Vec3 o, float height, float ring, float s, float built, int seed, int k, float alpha, float collapse,
-                                   float width) {
+                                   float width, float lean) {
+        // One turn for the whole streak: turned faster at its foot than its head, it wound itself up tight over a few seconds.
         float u0 = hash(seed, k + 500) * 0.6F, a0 = hash(seed, k + 520) * TWO_PI;
         int n = 16;
         double[] x = new double[n + 1], y = new double[n + 1], z = new double[n + 1];
         float[] a = new float[n + 1], w = new float[n + 1];
         for (int i = 0; i <= n; i++) {
             float q = i / (float) n, u = u0 + q * 0.4F, h = u * height;
-            float wall = wall(h, height, ring, s) * 0.96F, ang = a0 + q * 2.5F + built * (0.5F - 0.3F * u);
+            float wall = wall(h, height, ring, s) * 0.96F, ang = a0 + q * 2.5F * lean + built * (0.5F - 0.3F * (u0 + 0.2F));
             x[i] = o.x + cos(ang) * wall; y[i] = o.y + h; z[i] = o.z + sin(ang) * wall;
             a[i] = u < collapse ? 0 : alpha * sin(q * PI); w[i] = (0.35F + wall * 0.04F) * width;
         }
@@ -614,8 +642,8 @@ public final class SpeedArt {
         Vec3[] basis = basis(dir);
         float open = 1 - (1 - Math.min(1, t / 4)) * (1 - Math.min(1, t / 4)) * (1 - Math.min(1, t / 4));
         if (c.soft()) {
-            c.ring(o, dir, (0.25F + 0.7F * open) * s, 0.12F * s, 0, TWO_PI, WIND, 0.6F * f);
-            c.ring(o.add(dir.scale(0.5 * open)), dir, (0.15F + 0.45F * open) * s, 0.08F * s, 0, TWO_PI, WIND, 0.4F * f);
+            TowArt.torn(c, o, dir, (0.25F + 0.7F * open) * s, 0.12F * s, WIND, 0.6F * f, 62);
+            TowArt.torn(c, o.add(dir.scale(0.5 * open)), dir, (0.15F + 0.45F * open) * s, 0.08F * s, WIND, 0.4F * f, 63);
             float length = 2.6F * s * (0.4F + 0.6F * open);
             for (int k = 0; k < 2; k++) {
                 int n = 14;
@@ -903,8 +931,8 @@ public final class SpeedArt {
         float k = smooth(0, 6, t);
         if (c.glow()) {
             if (t < 3) c.glow(at, .7F * h, HOT, .9F * (1 - t / 3));
-            c.ring(at, axis, .2F + .9F * k * h, .06F, 0, TWO_PI, GOLD, f * (1 - k));
-            c.ring(at, axis, .15F + .7F * k * h, .025F, 0, TWO_PI, HOT, f * (1 - k));
+            TowArt.torn(c, at, axis, .2F + .9F * k * h, .06F, GOLD, f * (1 - k), 60);
+            TowArt.torn(c, at, axis, .15F + .7F * k * h, .025F, HOT, f * (1 - k), 61);
             for (int i = 0; i < 8; i++) {
                 float ang = hash(a.seed() + 50, i) * TWO_PI;
                 Vec3 up = Math.abs(axis.y) > .9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
@@ -999,7 +1027,7 @@ public final class SpeedArt {
             if (ahead > 0 && b < 0) for (int j = 0; j < 3; j++) {
                 float ph = ((time * 0.06F + j / 3F) % 1);
                 Vec3 p = at.add(0, 1.2, 0).add(dir.scale(1 + 7 * (1 - ph)));
-                c.ring(p, dir, 1.4F + 1.4F * ph, 0.12F, 0, TWO_PI, j % 2 == 0 ? CYAN : VIOLET, 0.35F * ahead * sin(ph * PI));
+                TowArt.torn(c, p, dir, 1.4F + 1.4F * ph, 0.12F, j % 2 == 0 ? CYAN : VIOLET, 0.35F * ahead * sin(ph * PI), 59);
             }
         }
         if (b >= 0) breach(c, s, at, dir, side, b, time);
@@ -1163,8 +1191,8 @@ public final class SpeedArt {
             float k = smooth(jab, jab + 6, t), f = 1 - k;
             Vec3 face = foeAt.add(0, fh * .85, 0);
             c.glow(face, .8F * f, HOT, f);
-            c.ring(face, facing, .2F + 1.1F * k, .06F, 0, TWO_PI, GOLD, f);
-            c.ring(face, facing, .15F + .8F * k, .025F, 0, TWO_PI, HOT, f);
+            TowArt.torn(c, face, facing, .2F + 1.1F * k, .06F, GOLD, f, 29);
+            TowArt.torn(c, face, facing, .15F + .8F * k, .025F, HOT, f, 30);
         }
         // Slowed time round the foe: a faint amber bubble and sand that hangs in the air, barely falling.
         float slow = UltArt.window(t, jab, SpeedUltimates.AroundTheWorld.UPPER + 2, 4, 6);
@@ -1197,7 +1225,7 @@ public final class SpeedArt {
         if (boom > 0) {
             float k = smooth(arrive, arrive + 10, t);
             if (c.glow()) for (int i = 0; i < 4; i++)
-                c.ring(front.add(0, 1, 0).subtract(facing.scale(i * .8 * k)), facing, (.6F + i * .5F) * (.4F + k), .05F, 0, TWO_PI, i < 2 ? HOT : WIND, boom * (.9F - i * .15F));
+                TowArt.torn(c, front.add(0, 1, 0).subtract(facing.scale(i * .8 * k)), facing, (.6F + i * .5F) * (.4F + k), .05F, i < 2 ? HOT : WIND, boom * (.9F - i * .15F), 63);
             if (c.soft()) for (int i = 0; i < 8; i++) {
                 float ang = i * TWO_PI / 8 + hash(seed, i + 300);
                 Vec3 p = front.add(cos(ang) * (.6 + 2.4 * k), .3 + .2 * k, sin(ang) * (.6 + 2.4 * k));
@@ -1226,7 +1254,7 @@ public final class SpeedArt {
             float k = smooth(upper, upper + 6, t);
             Vec3 chin = base.add(0, fh * .8 + SpeedUltimates.AroundTheWorld.height(Math.min(t, upper + 1)), 0);
             c.glow(chin, 1.2F * (1 - k), HOT, up);
-            c.ring(chin, UP, .3F + 1.6F * k, .07F, 0, TWO_PI, GOLD, up * (1 - k));
+            TowArt.torn(c, chin, UP, .3F + 1.6F * k, .07F, GOLD, up * (1 - k), 92);
             triple(c, new Vec3[]{base.add(0, .2, 0), foeAt.add(0, fh * .5, 0)}, .16F, up * .8F);
         }
         // The climb: a spiral trail of lightning run up the air round the foe's column, after the runner.
@@ -1325,8 +1353,8 @@ public final class SpeedArt {
         }
         if (c.glow()) {
             float ring = smooth(0, 10, age), gone = 1 - smooth(4, 16, age);
-            c.ring(floor.add(0, .1, 0), UP, .5F + 6F * ring, .25F, 0, TWO_PI, AMBER, gone * .35F);
-            c.ring(floor.add(0, .1, 0), UP, .5F + 6F * ring, .08F, 0, TWO_PI, HOT, gone);
+            TowArt.torn(c, floor.add(0, .1, 0), UP, .5F + 6F * ring, .25F, AMBER, gone * .35F, 94);
+            TowArt.torn(c, floor.add(0, .1, 0), UP, .5F + 6F * ring, .08F, HOT, gone, 95);
             c.glow(at.add(0, .6, 0), 2.5F * (1 - smooth(0, 5, age)), HOT, 1 - smooth(0, 5, age));
             // Two scorched skid marks where the runner came down.
             Vec3 s = UltArt.side(facing).scale(.18);
@@ -1353,8 +1381,8 @@ public final class SpeedArt {
         float f = Mth.clamp(t / 2, 0, 1) * (last ? 1 - smooth(10, 22, t) : Mth.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1));
         float beat = smooth(0, 10, t);
         if (c.glow()) {
-            c.ring(feet.add(0, .06, 0), UP, .4F + 3.4F * beat, .14F, 0, TWO_PI, AMBER, f * .3F * (1 - beat));
-            c.ring(feet.add(0, .06, 0), UP, .4F + 3.4F * beat, .04F, 0, TWO_PI, HOT, f * (1 - beat));
+            TowArt.torn(c, feet.add(0, .06, 0), UP, .4F + 3.4F * beat, .14F, AMBER, f * .3F * (1 - beat), 25);
+            TowArt.torn(c, feet.add(0, .06, 0), UP, .4F + 3.4F * beat, .04F, HOT, f * (1 - beat), 26);
             int motes = UltArt.minimal() ? 6 : 18;
             for (int i = 0; i < motes; i++) {
                 float ang = hash(second * 7 + 3, i) * TWO_PI, r = .8F + hash(i, 40) * 1.8F;
@@ -1373,8 +1401,8 @@ public final class SpeedArt {
                 float wob = (float) Math.sin(clock * (2.4F + t * .25F) + k * 2.1F) * .07F * shiver;
                 Vec3 at = feet.add(wob, y, -wob * .6);
                 float r = .42F + .04F * k + Math.abs(wob);
-                c.ring(at, UP, r, .09F, 0, TWO_PI, AMBER, .25F * shiver * f);
-                c.ring(at, UP, r, .025F, 0, TWO_PI, HOT, .7F * shiver * f);
+                TowArt.torn(c, at, UP, r, .09F, AMBER, .25F * shiver * f, 45);
+                TowArt.torn(c, at, UP, r, .025F, HOT, .7F * shiver * f, 46);
             }
             c.glow(feet.add(0, 1.1, 0), .9F + .3F * shiver, GOLD, .25F * shiver);
         }
@@ -1385,8 +1413,8 @@ public final class SpeedArt {
             float yaw = body instanceof net.minecraft.world.entity.LivingEntity living ? living.yBodyRot * Mth.DEG_TO_RAD : 0;
             if (c.glow()) {
                 c.glow(feet.add(0, 1.1, 0), 1.6F * (1 - smooth(0, 4, burst)), HOT, 1 - smooth(0, 4, burst));
-                c.ring(feet.add(0, .08, 0), UP, .5F + 4.5F * k, .18F, 0, TWO_PI, AMBER, .35F * gone);
-                c.ring(feet.add(0, .08, 0), UP, .5F + 4.5F * k, .05F, 0, TWO_PI, HOT, gone);
+                TowArt.torn(c, feet.add(0, .08, 0), UP, .5F + 4.5F * k, .18F, AMBER, .35F * gone, 57);
+                TowArt.torn(c, feet.add(0, .08, 0), UP, .5F + 4.5F * k, .05F, HOT, gone, 58);
             }
             for (int i = 0; i < SpeedUltimates.BetweenHeartbeats.ILLUSIONS; i++) {
                 float ang = yaw + PI / 2 + i * TWO_PI / SpeedUltimates.BetweenHeartbeats.ILLUSIONS;
@@ -1429,7 +1457,7 @@ public final class SpeedArt {
                 if (t >= 3) {
                     float r = smooth(3, 10, t);
                     Vec3 axis = to.subtract(from).normalize();
-                    c.ring(to, axis, .2F + .8F * r, .04F, 0, TWO_PI, HOT, f * (1 - r));
+                    TowArt.torn(c, to, axis, .2F + .8F * r, .04F, HOT, f * (1 - r), 4);
                 }
             }
         }
@@ -1500,8 +1528,8 @@ public final class SpeedArt {
             Vec3 face = to.add(0, h * .5, 0).add(dir.scale(.4)), back = dir.reverse();
             if (c.glow()) {
                 if (t < 4) c.glow(face, .9F * h, HOT, .9F * (1 - t / 4));
-                c.ring(face, back, .2F + 1.1F * k * h, .07F, 0, TWO_PI, GOLD, f * (1 - k));
-                c.ring(face, back, .15F + .8F * k * h, .03F, 0, TWO_PI, HOT, f * (1 - k));
+                TowArt.torn(c, face, back, .2F + 1.1F * k * h, .07F, GOLD, f * (1 - k), 75);
+                TowArt.torn(c, face, back, .15F + .8F * k * h, .03F, HOT, f * (1 - k), 76);
             }
             if (c.soft())
                 for (int i = 0; i < 7; i++) {
@@ -1520,7 +1548,7 @@ public final class SpeedArt {
         } else {
             if (c.glow()) {
                 if (t < 3) c.glow(to.add(0, h * .5, 0), .7F * h, HOT, .8F * (1 - t / 3));
-                c.ring(to.add(0, .06, 0), UP, .3F + 1.6F * k, .08F, 0, TWO_PI, GOLD, .8F * f * (1 - k));
+                TowArt.torn(c, to.add(0, .06, 0), UP, .3F + 1.6F * k, .08F, GOLD, .8F * f * (1 - k), 95);
             }
             if (c.soft())
                 for (int i = 0; i < 4; i++) {
@@ -1571,8 +1599,8 @@ public final class SpeedArt {
                 float k = smooth(i * 1.5F, i * 1.5F + 6, t);
                 if (k <= 0 || k >= 1) continue;
                 Vec3 o = at.add(axis.scale(.15 * i));
-                c.ring(o, axis, .2F + (.8F + .25F * i) * k * h, .06F, 0, TWO_PI, GOLD, f * (1 - k));
-                c.ring(o, axis, .15F + (.6F + .2F * i) * k * h, .025F, 0, TWO_PI, HOT, f * (1 - k));
+                TowArt.torn(c, o, axis, .2F + (.8F + .25F * i) * k * h, .06F, GOLD, f * (1 - k), 49);
+                TowArt.torn(c, o, axis, .15F + (.6F + .2F * i) * k * h, .025F, HOT, f * (1 - k), 50);
             }
             float k = smooth(0, 6, t);
             for (int i = 0; i < 6 + 3 * n; i++) {
@@ -1652,7 +1680,7 @@ public final class SpeedArt {
             if (c.glow()) {
                 float k = smooth(0, 8, t);
                 if (t < 4) c.glow(to.add(0, h * .5, 0), .6F * h, HOT, .7F * (1 - t / 4));
-                c.ring(to.add(0, .06, 0), UP, .3F + 1.2F * k, .06F, 0, TWO_PI, GOLD, .8F * f * (1 - k));
+                TowArt.torn(c, to.add(0, .06, 0), UP, .3F + 1.2F * k, .06F, GOLD, .8F * f * (1 - k), 33);
             }
         }
     }
@@ -1707,8 +1735,8 @@ public final class SpeedArt {
                 if (since >= 0 && since < 6) {
                     float g = smooth(0, 6, since);
                     Vec3 face = chest.subtract(dir.scale(width * .5 + .05));
-                    c.ring(face, dir, .2F + .7F * g, .05F, 0, TWO_PI, GOLD, (1 - g) * f);
-                    c.ring(face, dir, .15F + .55F * g, .02F, 0, TWO_PI, HOT, (1 - g) * f);
+                    TowArt.torn(c, face, dir, .2F + .7F * g, .05F, GOLD, (1 - g) * f, 88);
+                    TowArt.torn(c, face, dir, .15F + .55F * g, .02F, HOT, (1 - g) * f, 89);
                     if (since < 2) c.glow(face, .3F + .1F * k, HOT, (1 - since / 2) * f);
                 }
             }
@@ -1716,8 +1744,8 @@ public final class SpeedArt {
         // All six at once: a ring of gold out along the ground, and a flash.
         if (t >= land && t < land + 14) {
             float g = smooth(0, 12, t - land);
-            c.ring(foe.add(0, .06, 0), UP, .6F + 4F * g, .1F * (1 - g) + .02F, 0, TWO_PI, GOLD, (1 - g) * f);
-            c.ring(foe.add(0, .07, 0), UP, .5F + 3.4F * g, .03F, 0, TWO_PI, HOT, (1 - g) * f);
+            TowArt.torn(c, foe.add(0, .06, 0), UP, .6F + 4F * g, .1F * (1 - g) + .02F, GOLD, (1 - g) * f, 0);
+            TowArt.torn(c, foe.add(0, .07, 0), UP, .5F + 3.4F * g, .03F, HOT, (1 - g) * f, 1);
             if (t < land + 3) c.glow(chest, 1.2F * (1 - (t - land) / 3) + .2F, HOT, f * (1 - (t - land) / 3));
             int n = 10;
             for (int s = 0; s < n; s++) {
