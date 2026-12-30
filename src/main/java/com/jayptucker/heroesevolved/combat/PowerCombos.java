@@ -792,10 +792,18 @@ public final class PowerCombos {
      * crash mid-move can't leave them floating: the mark is cleared, with the gravity, when they log in.
      */
     public static void hover(ServerPlayer player, boolean on) {
-        player.setNoGravity(on);
-        if (on) player.getPersistentData().putBoolean(FLOATING, true);
-        else player.getPersistentData().remove(FLOATING);
+        // Lent, so that whoever writes down how they were (a carry, a ride) doesn't write them down as weightless, and give them that back for good.
+        if (on) {
+            player.getPersistentData().putBoolean(FLOATING, true);
+            com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(player);
+        } else {
+            player.getPersistentData().remove(FLOATING);
+            com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(player);
+        }
     }
+
+    /** They are held up by a move of their own: somebody else's hold on them ending doesn't end that. */
+    public static boolean hovering(Entity e) { return e instanceof ServerPlayer && e.getPersistentData().getBoolean(FLOATING); }
 
     /** A job {@code ticks} from now, for what a move leaves behind after it ends (blocks put back). */
     public static void later(MinecraftServer server, int ticks, Runnable job) {
@@ -981,7 +989,7 @@ public final class PowerCombos {
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.getPersistentData().getBoolean(FLOATING)) hover(player, false);
+        if (player.getPersistentData().getBoolean(FLOATING)) { hover(player, false); player.setNoGravity(false); }
         sync(player, true);
     }
 

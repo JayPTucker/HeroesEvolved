@@ -523,6 +523,8 @@ takes about a minute and a half, and runs in the full suite.
 <!-- from the five new powers together -->
 - **A field outlives the test that made it.** `lightningChargesAMachineItLandsOn` failed only on GitHub, where a sweep's Blackout ran
   just before it: its pulse was still over the plot. Whatever needs a working machine calls `GridDisruption.clear()` first.
+  A storm stays for a minute too, and hides the sun. A test that lets any power loose ends with `NewHero.fair(level)`,
+  which clears both.
 - **The plot next door is still there.** Two tests passed alone and failed only in the whole suite, and in both the power was
   right: a village test's bell stood within 64 blocks, so The Whole House rightly refused to lift a house "in a village"
   (`HeavyFixture.leaveTheVillage`), and somebody's blocks hung over the plot, so there truly was no sun on it

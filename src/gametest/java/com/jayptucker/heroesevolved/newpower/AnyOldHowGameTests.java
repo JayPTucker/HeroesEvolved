@@ -126,8 +126,8 @@ public final class AnyOldHowGameTests {
         hero.finish(LASTS + settles(power), () -> {
             // The server does this for everybody on it; a test's hero isn't on it.
             com.jayptucker.heroesevolved.time.PlayerTimeSlow.update(p);
-            // Nor does a pulse end with the keys: it would stop the next test's machines.
-            com.jayptucker.heroesevolved.grid.GridDisruption.clear();
+            // Nor does a pulse or a storm end with the keys: it would stop the next test's machines, or hide its sun.
+            NewHero.fair(p.serverLevel());
             String last = power.getPath() + "/" + seed + " (last: " + String.join(", ", did) + ")";
             List<String> wrong = new ArrayList<>();
             for (Casts.Cast c : Casts.all(Casts.Cast.class)) if (c.p == p && !DRAWINGS.contains(c.getClass().getSimpleName())) wrong.add(c.getClass().getSimpleName() + " still going, " + c.age + " ticks in");

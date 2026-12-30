@@ -227,6 +227,12 @@ public final class PairSweepGameTests {
 
         ResourceLocation power(int who) { return powers[who]; }
 
+        /** Never quite dead: a chicken's shape has four points of health, and it's how they are after the end that is asked about. */
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public void survives(LivingDamageEvent.Pre event) {
+            for (NewHero hero : heroes) if (event.getEntity() == hero.p) event.setNewDamage(Math.min(event.getNewDamage(), Math.max(0, hero.p.getHealth() - 1)));
+        }
+
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public void hurt(LivingDamageEvent.Post event) {
             for (int i = 0; i < 2; i++) if (event.getEntity() == heroes[i].p) {
@@ -264,7 +270,8 @@ public final class PairSweepGameTests {
             if (Captives.of(t) != null) wrong.add(who + " is still held: " + Captives.of(t).how + ", by " + (Captives.of(t).owner == heroes[0].p ? power(0) : power(1)).getPath() + ", for " + (Captives.of(t).until - level.getGameTime()) + " more ticks");
             if (com.jayptucker.heroesevolved.cryo.Stills.holding(t) != null) wrong.add(who + " is still kept in the cold");
             if (t.isNoGravity()) wrong.add(who + " has no weight");
-            if (t.isInvisible()) wrong.add(who + " is unseen");
+            // (The game works out whether an effect hides them on their next tick, and nobody ticks these.)
+            if (t.isInvisible() && (!(t instanceof ServerPlayer p) || p.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY) || com.jayptucker.heroesevolved.invisibility.InvisibilityService.isFaded(p))) wrong.add(who + " is unseen");
             if (t.isInvulnerable()) wrong.add(who + " can't be hurt");
             if (t.noPhysics) wrong.add(who + " goes through walls");
             if (t.isPassenger()) wrong.add(who + " rides " + t.getVehicle());
@@ -277,14 +284,14 @@ public final class PairSweepGameTests {
             for (var effect : t.getActiveEffects()) effect.getEffect().value().createModifiers(effect.getAmplifier(), (attribute, m) -> effects.add(m.id()));
             for (var a : List.of(Attributes.MOVEMENT_SPEED, Attributes.GRAVITY, Attributes.JUMP_STRENGTH, Attributes.STEP_HEIGHT, Attributes.KNOCKBACK_RESISTANCE, Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.SAFE_FALL_DISTANCE)) {
                 var held = t.getAttribute(a);
-                if (held != null) for (var m : held.getModifiers()) if (!effects.contains(m.id()) && !m.id().getPath().contains("armor") && !m.id().getPath().contains("effect") && !m.id().getPath().contains("spawn") && !m.id().getPath().contains("baby")) wrong.add(who + " keeps " + a.unwrapKey().orElseThrow().location().getPath() + " " + m.id());
+                if (held != null) for (var m : held.getModifiers()) if (!effects.contains(m.id()) && !(t.isSprinting() && m.id().getPath().equals("sprinting")) && !m.id().getPath().contains("armor") && !m.id().getPath().contains("effect") && !m.id().getPath().contains("spawn") && !m.id().getPath().contains("baby")) wrong.add(who + " keeps " + a.unwrapKey().orElseThrow().location().getPath() + " " + m.id());
             }
         }
 
         void tidy() {
             NeoForge.EVENT_BUS.unregister(this);
             for (NewHero hero : heroes) if (hero != null) hero.clean();
-            com.jayptucker.heroesevolved.grid.GridDisruption.clear();
+            NewHero.fair(level);
             for (Entity e : level.getEntitiesOfClass(Entity.class, reach())) if (!stood.contains(e) && !(e instanceof ServerPlayer)) e.discard();
             // Ground still up in the air comes back now: later, it would come back into the next pair's test.
             for (BlockPos at : before.keySet()) com.jayptucker.heroesevolved.cryo.TemporaryBlocks.restore(level, at, null);

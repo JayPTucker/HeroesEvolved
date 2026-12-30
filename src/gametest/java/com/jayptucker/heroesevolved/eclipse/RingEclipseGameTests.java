@@ -244,6 +244,9 @@ public final class RingEclipseGameTests {
         try {
             clear(server);
             level.setDayTime(6000);
+            // Rain hides the sun, and a storm somebody called in another test may still be going.
+            level.setWeatherParameters(6000, 0, false, false);
+            level.setRainLevel(0);
             look(player, EclipseGlasses.sun(level, 0));
             h.assertTrue(!EclipseGlasses.exposed(player), "On any other day the sun is only the sun");
             EclipseService.start(server);

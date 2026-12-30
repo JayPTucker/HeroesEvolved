@@ -72,4 +72,25 @@ public final class LentGameTests {
         hero.clean();
         h.succeed();
     }
+
+    /** Somebody hanging in the air for a move of their own, picked up by a flyer: the carry wrote them down as weightless, and gave them that back for good. */
+    @GameTest(template = "rewind_empty", batch = "lent.hover")
+    public static void whoeverIsCarriedOutOfAHoverHasTheirWeightAfter(GameTestHelper h) {
+        NewHero hero = new NewHero(h, NewPowers.AURORA, 10, true), other = new NewHero(h, NewPowers.SUNBORN, 10, true);
+        try {
+            other.p.setPos(hero.p.position().add(0, 0, 2));
+            hero.ally(other);
+            com.jayptucker.heroesevolved.combat.PowerCombos.hover(other.p, true);
+            h.assertTrue(other.p.isNoGravity(), "Hanging in the air");
+            Lent.WEIGHT.take(other.p); Lent.WEIGHT.back(other.p);
+            h.assertTrue(other.p.isNoGravity(), "Somebody else's hold on them came and went, and they hang there still");
+            h.assertTrue(com.jayptucker.heroesevolved.entity.EntityCarryService.pickUp(hero.p, other.p), "Picked up out of it");
+            com.jayptucker.heroesevolved.combat.PowerCombos.hover(other.p, false);
+            com.jayptucker.heroesevolved.entity.EntityCarryService.tick(hero.p);
+            h.assertTrue(other.p.isNoGravity(), "The move is over, and they are still being carried");
+            com.jayptucker.heroesevolved.entity.EntityCarryService.release(hero.p);
+            h.assertTrue(!other.p.isNoGravity(), "Let go, they weigh what they did");
+            h.succeed();
+        } finally { com.jayptucker.heroesevolved.entity.EntityCarryService.release(hero.p); other.clean(); hero.clean(); }
+    }
 }

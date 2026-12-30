@@ -140,7 +140,7 @@ public final class CryoRideService {
         CryoCastEffects.spray(p, p.position().add(ride.direction.scale(.85)).add(0, -.06, 0), .62F);
         // The kick-off: a ring of frost under the skates and the ribbon's first plan running ahead.
         AbilityEffects.send(ride.level, Kind.CRYO_RIDE_LAND, p.position(), p.position().add(ride.direction), .6F);
-        p.setNoGravity(true); p.resetFallDistance();
+        com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(p); p.resetFallDistance();
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, .8F, 1.1F);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .7F, 1.6F);
         sync(p);
@@ -508,7 +508,7 @@ public final class CryoRideService {
     public static void stop(ServerPlayer p, boolean safe) {
         Ride r = RIDES.remove(p.getUUID());
         if (r == null) return;
-        p.setNoGravity(r.priorNoGravity);
+        if (!r.priorNoGravity) com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(p);
         p.setDeltaMovement(p.getDeltaMovement().multiply(.4, r.leaping ? .4 : 1, .4));
         p.connection.send(new ClientboundSetEntityMotionPacket(p));
         p.resetFallDistance();

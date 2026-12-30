@@ -218,4 +218,11 @@ public final class NewHero {
         if (team != null) { h.getLevel().getScoreboard().removePlayerTeam(team); team = null; }
         if (h.getLevel().getEntity(p.getUUID()) == p) h.getLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
     }
+
+    /** What a power does to the whole world outlasts the test that did it (a storm goes on for a minute, a pulse stops machines): both are over now. */
+    public static void fair(net.minecraft.server.level.ServerLevel level) {
+        com.jayptucker.heroesevolved.grid.GridDisruption.clear();
+        level.setWeatherParameters(6000, 0, false, false);
+        level.setRainLevel(0); level.setThunderLevel(0);
+    }
 }

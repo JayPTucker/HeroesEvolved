@@ -36,7 +36,7 @@ public enum Lent {
     /** It has it again, if it was a move that took it. */
     public void back(Entity e) {
         int left = taken(e);
-        if ((left & bit()) == 0) return;
+        if ((left & bit()) == 0 || this == WEIGHT && com.jayptucker.heroesevolved.combat.PowerCombos.hovering(e)) return;
         set(e, false);
         if ((left &= ~bit()) == 0) e.getPersistentData().remove(KEY); else e.getPersistentData().putInt(KEY, left);
     }
