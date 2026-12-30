@@ -117,6 +117,23 @@ public final class PyroTreeGameTests {
         hero.finish(2, () -> {});
     }
 
+    /** Two side by side, one dark and one burning, once set each other off without end: the server ran out of stack. */
+    @GameTest(template = "rewind_empty", batch = "pyro.tree.wildfire.once", timeoutTicks = 60)
+    public static void wildfireLeavesWhoeverWentDarkForTheNextBreath(GameTestHelper h) {
+        NewHero hero = hero(h, 30, "wildfire");
+        Pillager one = hero.foe(0, 5, true), beside = hero.foe(1.4, 5, true), alone = hero.foe(-10, 5, true);
+        hero.check(() -> {
+            dark(hero, one, alone);
+            light(hero, beside);
+            Embers.open(hero.p, alone);
+            Embers.open(hero.p, one);
+            near(hero, hurt(one), hurt(alone), "It bursts once");
+            hero.ok(one.isOnFire() && !Embers.dark(hero.p, one), "It is alight again");
+            hero.ok(Embers.dark(hero.p, beside) && hurt(beside) < hurt(one), "The one it put out is waiting: " + hurt(beside) + " against " + hurt(one));
+        });
+        hero.finish(2, () -> {});
+    }
+
     // ---- Blue Flame
 
     @GameTest(template = "rewind_empty", batch = "pyro.tree.stoke", timeoutTicks = 60)

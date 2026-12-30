@@ -498,7 +498,8 @@ Three of these stay in the suite (December 29, 2026), and cost a minute:
 ## Two powers at once
 
 `newpower/PairSweepGameTests` makes a test for every two of the ten new powers, as friends (`newpower.pair.shade.with.entropy`)
-and as enemies (`.against.`), and for each of the sixteen remade ones with the next of them and with one of the new ten. Both know their whole tree; every core move on every press, every active skill and all three Supers
+and as enemies (`.against.`), for each of the sixteen remade ones with the next of them and with one of the new ten, and for every
+power with itself. Both know their whole tree; every core move on every press, every active skill and all three Supers
 of both are dealt out in turn, one on top of another, at six armoured foes and at each other, with a shot in the air now and
 then. Then both lose their powers. Nothing about any one move is checked, only that nothing broke: no crash, no friend hurt by
 a friend, and every body as free as it was found (no hold, no missing weight, mind or voice, no attribute left behind). It
@@ -506,9 +507,12 @@ takes about a minute and a half, and runs in the full suite.
 
 - **Some pairs, or many deals.** `HEROES_PAIRS='.*shade.*' HEROES_PAIRS_TIMES=5 py -3 tools/test.py PairSweepGameTests` plays
   only the pairs whose name matches, five times, each dealt another way. `tools/test.py` can't pick a made test by its name.
-  `HEROES_PAIRS_EVERY=1` makes every two of all twenty-six (650, about 15 minutes), for after a change to something they all share.
+  `HEROES_PAIRS_EVERY=1` makes every two of all twenty-six (702, about 16 minutes), for after a change to something they all share.
 - **A test's players are not ticked by the world,** so an effect on one never runs down: `free` leaves out what an active effect
   does. And the arena's edge isn't ticking unless it is asked for (`LoadedGround.hold`): a mob thrown there kept its cold for ever.
+- **Some of it is chance** (creatures, and the world's own dice), so a pair that crashed on GitHub may pass here: play that one sixty
+  times (`HEROES_PAIRS_TIMES=60`, 4 s each). A crash's verdict lists the mod's own lines in the stack, each once: for a stack that
+  overflowed, that is the loop.
 - **Each pair logs one line,** `PAIR <name>: cast …, refused …, harm …, left …, blocks …`. Read it as well as the verdict:
   `blocks {air>stone at …}` and `left {…}` are what the two of them left lying about. ` for now` is a hole or a block that is
   still going to be put back.
@@ -517,6 +521,8 @@ takes about a minute and a half, and runs in the full suite.
 ## Arenas and mobs
 
 <!-- from the five new powers together -->
+- **A field outlives the test that made it.** `lightningChargesAMachineItLandsOn` failed only on GitHub, where a sweep's Blackout ran
+  just before it: its pulse was still over the plot. Whatever needs a working machine calls `GridDisruption.clear()` first.
 - **The plot next door is still there.** Two tests passed alone and failed only in the whole suite, and in both the power was
   right: a village test's bell stood within 64 blocks, so The Whole House rightly refused to lift a house "in a village"
   (`HeavyFixture.leaveTheVillage`), and somebody's blocks hung over the plot, so there truly was no sun on it

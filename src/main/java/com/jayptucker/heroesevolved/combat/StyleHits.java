@@ -25,6 +25,11 @@ import java.util.List;
  */
 public final class StyleHits {
     private static int depth;
+    /** One blow may set off another (a guard that gives it back, a death that bursts), but no further than this: two answers to each other never end by themselves. */
+    private static final int ANSWERS = 32;
+    private static int cut;
+    /** How often that has happened since the game started: any at all is a bug in whatever answered (the sweeps ask). */
+    public static int cut() { return cut; }
 
     private StyleHits() {}
 
@@ -90,6 +95,11 @@ public final class StyleHits {
 
     public static void hurt(LivingEntity target, DamageSource source, float damage) {
         if (!target.isAlive()) return;
+        if (depth >= ANSWERS) {
+            // The loop is in this stack: said once, for whoever reads the log.
+            if (cut++ == 0) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Two blows kept answering each other, and were stopped", new IllegalStateException("answered " + ANSWERS + " deep"));
+            return;
+        }
         depth++;
         try {
             target.invulnerableTime = 0;

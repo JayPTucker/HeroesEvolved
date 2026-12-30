@@ -27,7 +27,8 @@ are [pyrokinesis-rework.md](../../pyrokinesis-rework.md). It is still an **old w
 | Pictures | `tools/new-powers-preview.init.gradle -Ppower=pyrokinesis`, scenes in `uitest/PyroScenes`; flight on real keys in `pyro-preview.init.gradle` |
 | Tests | `pyro/PyroMovesGameTests`, `PyroTreeGameTests`, `PyroGameTests`, `gifted/RemadeMovesGameTests` |
 
-- **A chain is worked out from who is dark, a link at a time, each body once,** so it always ends. A burst also drags the air out
+- **A chain is worked out from who is dark, a link at a time, each body once,** so it always ends. What follows it (Wildfire) lights only
+  those who aren't dark: lighting whoever the last burst had just put out opened them, in a new chain, without end. A burst also drags the air out
   of whoever is burning near, which is why they go dark instead of bursting on the same tick.
 - **Death is heard twice, in order.** Skills that act when a dark foe dies (`PyroNodes.died`, HIGH) must run before
   `PyroEvents.death` (NORMAL) makes `Embers` forget it. At LOW the skill found nothing and failed silently.

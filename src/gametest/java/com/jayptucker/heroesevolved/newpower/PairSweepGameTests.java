@@ -71,9 +71,9 @@ public final class PairSweepGameTests {
         List<ResourceLocation> all = new ArrayList<>(NewPowers.all());
         int young = all.size();
         all.addAll(OLD);
-        for (int time = 0; time < TIMES; time++) for (int i = 0; i < all.size(); i++) for (int j = i + 1; j < all.size(); j++) for (boolean friends : new boolean[] {true, false}) {
-            // Every two of the new world's; of the old world's, each with the next and with one of the new ones, unless every two is asked for.
-            if (j >= young && !EVERY && !(i >= young ? j == i + 1 : i == (j - young) % young)) continue;
+        for (int time = 0; time < TIMES; time++) for (int i = 0; i < all.size(); i++) for (int j = i; j < all.size(); j++) for (boolean friends : new boolean[] {true, false}) {
+            // Two of the same, always: they answer each other with the same answers. Every two of the new world's; of the old world's, each with the next and with one of the new ones, unless every two is asked for.
+            if (j > i && j >= young && !EVERY && !(i >= young ? j == i + 1 : i == (j - young) % young)) continue;
             ResourceLocation a = all.get(i), b = all.get(j);
             String name = "newpower.pair." + a.getPath() + (friends ? ".with." : ".against.") + b.getPath() + (time == 0 ? "" : "." + time);
             int seed = i * 31 + j + time * 1009;
@@ -96,6 +96,7 @@ public final class PairSweepGameTests {
         final Vec3[] home = new Vec3[2];
         final ResourceLocation[] powers;
         final List<Entity> stood;
+        final int cut = com.jayptucker.heroesevolved.combat.StyleHits.cut();
         int cast;
 
         Pair(GameTestHelper h, ResourceLocation a, ResourceLocation b, boolean friends, int seed, String name) {
@@ -237,6 +238,7 @@ public final class PairSweepGameTests {
 
         void judge() {
             List<String> wrong = new ArrayList<>();
+            if (com.jayptucker.heroesevolved.combat.StyleHits.cut() > cut) wrong.add("two blows kept answering each other (the first time is in the log, with its stack)");
             for (int i = 0; i < 2; i++) for (Map.Entry<String, Integer> e : harm.entrySet()) if (friends && e.getKey().startsWith(power(i).getPath() + " by the other")) wrong.add("friends hurt each other: " + e);
             for (int i = 0; i < foes.size(); i++) free("foe " + i, foes.get(i), wrong);
             for (int i = 0; i < 2; i++) free(power(i).getPath() + "'s own body", heroes[i].p, wrong);
@@ -282,6 +284,7 @@ public final class PairSweepGameTests {
         void tidy() {
             NeoForge.EVENT_BUS.unregister(this);
             for (NewHero hero : heroes) if (hero != null) hero.clean();
+            com.jayptucker.heroesevolved.grid.GridDisruption.clear();
             for (Entity e : level.getEntitiesOfClass(Entity.class, reach())) if (!stood.contains(e) && !(e instanceof ServerPlayer)) e.discard();
             // Ground still up in the air comes back now: later, it would come back into the next pair's test.
             for (BlockPos at : before.keySet()) com.jayptucker.heroesevolved.cryo.TemporaryBlocks.restore(level, at, null);

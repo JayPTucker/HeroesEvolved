@@ -280,6 +280,24 @@ public final class HeavyweightGameTests {
         });
     }
 
+    /** Two of them, both with their hands open: a catch is answered once, and the answer isn't caught (they caught each other's until the server ran out of stack). */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.both.catch", timeoutTicks = 60)
+    public static void aCatchIsAnsweredOnce(GameTestHelper h) {
+        NewHero hero = HeavyFixture.hero(h, 30, true, "whatever_youve_got"), other = HeavyFixture.hero(h, 30, true, "whatever_youve_got");
+        hero.pvp();
+        String[] wrong = new String[1];
+        hero.after(2, () -> {
+            other.p.setPos(hero.p.position().add(0, 0, 2));
+            hero.look(Casts.centre(other.p)); other.look(Casts.centre(hero.p));
+            for (NewHero n : new NewHero[] {hero, other}) { n.p.setHealth(n.p.getMaxHealth()); Casts.start(new GotIt.Ready(n.p)); }
+            try { com.jayptucker.heroesevolved.combat.StyleHits.hurt(other.p, hero.p, 4); }
+            catch (StackOverflowError endless) { wrong[0] = "They caught each other's without end"; }
+            if (wrong[0] == null && (hero.p.getHealth() < hero.p.getMaxHealth() || other.p.getHealth() >= other.p.getMaxHealth()))
+                wrong[0] = "Whoever caught it is unhurt and whoever struck pays for it: " + hero.p.getHealth() + ", " + other.p.getHealth();
+        });
+        hero.finish(4, () -> { other.clean(); hero.ok(wrong[0] == null, wrong[0]); });
+    }
+
     // ---- The other moves
 
     /** A leap ends in a dent that throws everyone near; the more they weigh, the harder. */

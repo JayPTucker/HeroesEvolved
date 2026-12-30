@@ -144,6 +144,11 @@ a player only saw their shot come out of the wrong seam. So every new one goes i
   vanilla's goals. Three of ours did something then and stopped the server, or could have: a twister that counted who it had spared,
   whoever carries somebody letting go of them, and a pack told to forget who hit it in the middle of asking who hit it. Collect
   first and act after, or leave it for the tick (`TornadoWind.storm`, `EntityCarryService.holding`, `InvisibilityService.search`).
+- **An answer must not be answerable.** Two Heavyweights with their hands open caught each other's answer to a catch until the
+  server ran out of stack (`GotIt.Ready.answering`), and a burst that lit everybody still standing opened whoever it had just put
+  out, whose burst lit the first again (`Embers.ended`). So a counter's own blow can't be countered, and the end of a chain leaves
+  alone whatever could start it again. `StyleHits.hurt` stops 32 blows deep whatever happens, which saves the server and not the
+  fight. A power is played against itself in the sweep too: a mirror match, or a mimic, is where the same answer meets itself.
 - **Losing a power ends everything of it,** Supers and Signatures too (`ExpansionSkills.forget` calls `Signatures.forget`).
 
 Another power joins by adding its class beside these and its ids to `Together.ALL`.

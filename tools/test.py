@@ -688,6 +688,24 @@ def grep(path, pattern, after=0, limit=10, width=300):
     return out[:limit]
 
 
+def our_frames(log, limit=24):
+    """The mod's own lines of the first crash's stack in this log, each once: the first dozen lines are often only the game's."""
+    frames, inside = [], False
+    with open(log, encoding="utf-8", errors="replace") as lines:
+        for line in lines:
+            if not inside:
+                inside = "Minecraft Crash Report" in line
+                continue
+            if "A detailed walkthrough" in line:
+                break
+            frame = re.search(r"heroesevolved@[^/]*/com\.jayptucker\.heroesevolved\.([\w.$]+)\(([\w$]+\.java:\d+)\)", line)
+            if frame and f"{frame[1]} ({frame[2]})" not in frames:
+                frames.append(f"{frame[1]} ({frame[2]})")
+                if len(frames) == limit:
+                    break
+    return frames
+
+
 def what_broke(done, minutes):
     """Why there is no verdict: compile errors, a crash, or Gradle's own failure."""
     print("BROKEN: the run gave no verdict." if not done.timed_out else f"BROKEN: timed out after {minutes:g} min (server stopped).")
@@ -714,6 +732,11 @@ def what_broke(done, minutes):
             or grep(log.parent.parent / "game-output.txt", r"Exception in thread|Error occurred|Could not|FATAL", after=8, limit=16)
         for line in crash:
             print("  " + line)
+        ours = our_frames(log)
+        if ours:
+            print("  Our own code in it, each line once (a stack that overflowed is these going round):")
+            for line in ours:
+                print("    " + line)
         if part and part["run"] is not None:
             print(f"  {len(part['pass']) + len(part['fail'])} of its {part['run']} tests had finished"
                   + (f", {len(part['fail'])} of them failed" if part["fail"] else "") + ". The last batch it began: "

@@ -238,8 +238,9 @@ public final class Embers {
     private static void ended(Chain chain) {
         CHAINS.remove(chain);
         if (!PyroMoves.has(chain.owner, "wildfire")) return;
-        // The last of them sets whoever is still standing alight again. Breathe in.
-        for (LivingEntity t : chain.standing) if (t.isAlive() && t.level() == chain.level) PyroService.kindle(chain.owner, t, 5);
+        // The last of them sets whoever is still standing alight again. Breathe in. But whoever it put out is waiting for the
+        // next breath: a kindling opens the dark, and two side by side would set each other off without end.
+        for (LivingEntity t : new java.util.LinkedHashSet<>(chain.standing)) if (t.isAlive() && t.level() == chain.level && dark(t) == null) PyroService.kindle(chain.owner, t, 5);
     }
 
     /**

@@ -98,6 +98,8 @@ final class GotIt {
             return false;
         }
         private void finish() { if (everything && caught > 0) throwBack(p); }
+        /** A catch is being answered: two of them with their hands open would catch each other's answers without end. */
+        private static boolean answering;
         /** A blow with somebody behind it: they are what is caught. */
         boolean blow(LivingEntity by) {
             caught++;
@@ -108,7 +110,11 @@ final class GotIt {
             shake(p, at, 6, .4F, 5);
             EvolutionTrials.advance(p, NewPowers.HEAVYWEIGHT);
             if (!everything && Load.refuses(p, by, false) == null && Load.fits(p, Weighing.of(by))) Load.take(p, by, false);
-            else { strike(p, by, damage(p, 3), dir, Load.weight(p)); Casts.hurl(p, by, dir.scale(.9 * HeavyweightService.shove(Load.weight(p))).add(0, .25, 0), damage(p, 2)); }
+            else {
+                answering = true;
+                try { strike(p, by, damage(p, 3), dir, Load.weight(p)); } finally { answering = false; }
+                Casts.hurl(p, by, dir.scale(.9 * HeavyweightService.shove(Load.weight(p))).add(0, .25, 0), damage(p, 2));
+            }
             if (!everything) stop();
             return true;
         }
@@ -294,7 +300,7 @@ final class GotIt {
     /** A blow or a shot that is about to land on {@code p}: true if their hands were open for it. */
     static boolean catches(ServerPlayer p, DamageSource source) {
         Ready ready = Casts.running(p, Ready.class);
-        if (ready == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        if (ready == null || Ready.answering || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (source.getDirectEntity() instanceof Projectile shot) return hold(p, shot) && !ready.everything ? stopped(ready) : true;
         Entity by = source.getEntity();
         return by != null && by == source.getDirectEntity() && by instanceof LivingEntity t && Casts.foe(p, t) && t.distanceTo(p) < 5 && !source.is(DamageTypeTags.IS_EXPLOSION) && ready.blow(t);
