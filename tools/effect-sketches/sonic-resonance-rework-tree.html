@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonic Resonance rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Sonic Resonance, a power in a Minecraft mod: still water with three strings over it, a ripple for every skill, and you in the middle, singing">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b10;--panel:#0f161d;--line:#273944;--ink:#eef3f5;--dim:#a9bac2;--hi:#ec94a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#060a0e}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0b1117;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#f7ecc9}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#17232c;border:1px solid #3a5362;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Sonic Resonance's skill tree</h1>
+<p>The same compass in the power's own art: still water at night with three strings stretched over it, and a ripple for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to sing. Every skill you’ve learned sings back, and it lights up where they cross. <a href="sonic-resonance-rework.html">Sonic Resonance's effect sketches</a> · <a href="sonic-resonance-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Sonic Resonance's skill tree drawn as still water seen from above, where each skill learned is a ripple on one of three strings, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Sing</button></div>
+<div id="count"></div>
+<h2>Sonic Resonance's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Sing. Your ring goes out over the water, and each skill you've learned answers when it gets there. Watch where they cross.</li>
+<li><b>At your throat</b> there's a ring for each note you can keep going: two, three from Level 10, four at 20.</li>
+<li><b>Rose, blue and bell</b> mean what they mean in a fight: your voice, a note you've left, and where they cross.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a ripple</span>
+<b>Active</b><span>a ripple with a string through it</span>
+<b>Signature</b><span>a very big one, with five crossings standing in it</span>
+<b>Evolution</b><span>half a ripple ("or"): only one half ever sounds</span>
+<b>Capstone</b><span>a big one, with a ring of small ones round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'harmonist', name: 'Harmonist', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'carto', name: 'Echo Cartographer', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'breaker', name: 'Resonant Breaker', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('breaker', 1, 'Braced Voice', 'Passive', 'You have this now. Sneak just before you cry, and it doesn\'t push you back. It pushes them instead, 6 blocks'),
+    N('breaker', 3, 'Focused Shriek', 'Active', 'You have this now. The whole voice through one point, 40 blocks. If they\'re in a ring when it lands, that\'s a crossing'),
+    N('breaker', 6, 'Feedback Loop', 'Passive', 'You have this now. Cry through your own wall, and it comes out the other side as two notes'),
+    N('breaker', 10, 'Duet', 'Evolution', 'Canary Cry evolves: one breath, two notes, 6 blocks apart. So they cross as soon as they land', 'cry'),
+    N('breaker', 10, 'High C', 'Evolution', 'Canary Cry evolves: one thin note that goes 40 blocks, through everybody in the way, and hangs at the far end', 'cry'),
+    N('breaker', 10, 'Round', 'Evolution', 'Resonant Note evolves: when a note\'s finished, it starts again, once, 2 seconds later', 'note'),
+    N('breaker', 10, 'Bell Jar', 'Evolution', 'Resonant Note evolves: its rings stop at 5 blocks and come back. So one note crosses itself', 'note'),
+    N('breaker', 10, 'Standing Wave', 'Signature', 'You have this one now, and it stays: a column of sound, 6 blocks wide, that pulls in everybody in it once a second and breaks on the fifth beat. What\'s new is that for those 5 seconds every crossing inside it stays exactly where it is.'),
+    N('breaker', 14, 'Da Capo', 'Evolution', 'Crescendo evolves: the notes aren\'t used up. They go on, from the beginning', 'crescendo'),
+    N('breaker', 14, 'Full Choir', 'Evolution', 'Crescendo evolves: every friend within 16 blocks is a note as well', 'crescendo'),
+    N('breaker', 14, 'Shake to Dust', 'Passive', 'Arrows and bullets that meet a crossing don\'t just stop. They come to bits'),
+    N('breaker', 18, 'Resonant Breaker', 'Capstone', 'You have this now. A crossing breaks stone, dirt and wood, armour\'s worth half in it, and three at once stuns for a second'),
+    N('carto', 1, 'Perfect Pitch', 'Passive', 'You have this now. Whoever a ring touches shows through walls for 2 seconds'),
+    N('carto', 3, 'Echo Map', 'Active', 'You have this now. A hand to the ear, and one sweep. Ore within 12 blocks shines, for you and nobody else'),
+    N('carto', 6, 'Slapback', 'Active', 'You have this now. One hard note that bounces off four walls. It leaves a ring at every bounce'),
+    N('carto', 10, 'Good Ear', 'Evolution', 'Listen evolves: whatever you\'ve listened to for 2 seconds, a crossing hits half as hard again', 'listen'),
+    N('carto', 10, 'Pass It Round', 'Evolution', 'Listen evolves: your friends see everything that you hear', 'listen'),
+    N('carto', 10, 'Deep Echo', 'Passive', 'You have this now. Echo Map reaches 20 blocks, and every foe it sweeps past has a ring sent out from where they stand'),
+    N('carto', 14, 'Dissonant Wave', 'Active', 'You have this now. A howl, 8 blocks round you. For 4 seconds none of them can tell which noise is you'),
+    N('carto', 14, 'Own Goal', 'Passive', 'They make a noise when they swing, shoot or shout. For you, that\'s a ring, and it crosses yours'),
+    N('carto', 18, 'Cartographer', 'Capstone', 'You have this now. Every creature within 32 blocks shows its outline, all the time, and nothing unseen stays that way'),
+    N('harmonist', 1, 'Sympathetic Strings', 'Passive', 'You have this now. Friends\' shots go through your wall, and come out half as fast and half as hard again'),
+    N('harmonist', 3, 'Resonant Guard', 'Active', 'You have this now. Arms crossed, a low hum. For 5 seconds shots go round you, and every one sends out a ring'),
+    N('harmonist', 6, 'Sustain', 'Passive', 'You have this now. Your notes last 12 seconds, not 8, while a friend\'s within 12 blocks of them'),
+    N('harmonist', 10, 'Sing Along', 'Passive', 'When a friend hits somebody who\'s in one of your rings, that\'s a crossing'),
+    N('harmonist', 10, 'Counterpoint', 'Active', 'You have this now. Hum for 2 seconds. The first blow on you, or a friend within 5 blocks, doesn\'t land. Your note answers it'),
+    N('harmonist', 14, 'Echo', 'Evolution', 'Wall of Sound evolves: a ring that reaches the wall comes back off it, twice as hard', 'wall'),
+    N('harmonist', 14, 'In the Round', 'Evolution', 'Wall of Sound evolves: it goes all the way round you, and it moves when you do', 'wall'),
+    N('harmonist', 14, 'Quiet Zone', 'Active', 'You have this now. A finger to the lips. For 10 seconds, 6 blocks across, nobody hears anything, and monsters forget who they were after'),
+    N('harmonist', 18, 'Harmonist', 'Capstone', 'You have this now. Every crossing mends whichever of your friends is nearest to it, half a heart'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Sonic Resonance</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Canary Cry and Listen at 1, Resonant Note at 3, Wall of Sound at 6, Crescendo at 10. So does the sung jump.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // rose is your voice, low blue is a note you've left, bell is where they cross: the colours of the power itself
+  const WHITE = [255, 255, 255], ROSE = [233, 137, 155], BLUE = [95, 158, 194], BELL = [247, 236, 201], NIGHT = [7, 11, 16], WATER = [18, 38, 52], SHEEN = [44, 84, 104], IDLE = [96, 128, 144];
+  const SIZE = { Passive: 12.5, Active: 13.5, Evolution: 13.5, Signature: 21, Capstone: 16 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const k01 = x => Math.max(0, Math.min(1, x)), half = n => NODES.find(m => m.fork === n.fork) === n ? 0 : 1;
+
+  // ---- sing. A ring goes out from you, and every skill you've learned answers when it gets there
+  let struck = -99; const SPEED = 0.62, LIFE = 2.1;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nobody to answer you yet.'; show(picked); return; } struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const since = n => now - struck - Math.hypot(n.x - cx, n.y - cy) / (R * SPEED), rad = e => R * 0.03 + e * R * 0.17;
+  const pluck = e => struck < 0 || e < 0 ? 0 : Math.exp(-2.2 * e);
+
+  // ---- the water, at night, from above. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const E = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.3); E.addColorStop(0, css(mix(WATER, SHEEN, 0.5))); E.addColorStop(0.5, css(WATER)); E.addColorStop(1, css(NIGHT, 0)); g.fillStyle = E; g.fillRect(0, 0, W, H);
+    g.lineCap = 'round'; for (let i = 0; i < 420; i++) { const x = hash(i, 1) * W, y = hash(i, 2) * H, q = Math.hypot(x - cx, y - cy) / R, L = R * (0.012 + 0.035 * hash(i, 3)), a = 0.3 * (1 - smooth(0.5, 1.4, q)) * hash(i, 5); if (a < 0.02) continue; g.strokeStyle = css(hash(i, 4) > 0.85 ? BELL : SHEEN, a); g.lineWidth = 0.7 + hash(i, 6); g.beginPath(); g.moveTo(x - L, y); g.quadraticCurveTo(x, y + L * 0.22 * (hash(i, 7) - 0.5), x + L, y); g.stroke(); }
+    const V = g.createRadialGradient(cx, cy, R * 0.5, cx, cy, Math.max(W, H) * 0.74); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.92)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** A string for each branch, stretched over the water. It only sounds as far out as you've learned. */
+  function trail(b, t) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.13, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)) + R * 0.03; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = css(IDLE, 0.4); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(...on(b, r0, 0)); ctx.lineTo(...on(b, end, 0)); ctx.stroke(); if (far < r0 + 4) return;
+    const p = pluck(now - struck - 0.25), A = R * (0.006 + 0.022 * p), m = 60, hum = reduce ? 0.7 : Math.sin(t * (9 + b.ang)); const line = k => { ctx.beginPath(); for (let i = 0; i <= m; i++) { const u = i / m; ctx[i ? 'lineTo' : 'moveTo'](...on(b, r0 + (far - r0) * u, k * A * Math.sin(u * Math.PI * 3) * Math.min(1, u * 8))); } };
+    line(1); ctx.strokeStyle = css(BLUE, 0.35); ctx.lineWidth = 1.2; ctx.stroke(); line(-1); ctx.stroke(); line(hum); ctx.strokeStyle = css(BLUE, 0.35); ctx.lineWidth = 6; ctx.stroke(); line(hum); ctx.strokeStyle = css(mix(mix(BLUE, WHITE, 0.35), ROSE, p)); ctx.lineWidth = 2.2; ctx.stroke();
+  }
+  /** What ties a node to its string: a thinner one. */
+  function spur(n, z) { const A = on(BR[n.b], n.r, 0), L = lit(n); ctx.lineCap = 'round'; ctx.strokeStyle = css(IDLE, 0.4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(n.x, n.y); ctx.stroke(); if (L > 0.01) { ctx.strokeStyle = css(mix(BLUE, WHITE, 0.25), 0.95); ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(A[0] + (n.x - A[0]) * L, A[1] + (n.y - A[1]) * L); ctx.stroke(); } }
+  /** The rings that answer you, and a light wherever two of them meet. */
+  function answers() {
+    const e0 = now - struck; if (e0 > 6) return; const r0 = e0 * R * SPEED; if (r0 < R * 1.35) { ctx.strokeStyle = css(ROSE, 0.9 * (1 - r0 / (R * 1.4))); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r0, 0, TAU); ctx.stroke(); ctx.strokeStyle = css(ROSE, 0.35 * (1 - r0 / (R * 1.4))); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx, cy, Math.max(0, r0 - R * 0.03), 0, TAU); ctx.stroke(); }
+    const L = all().map(n => ({ n, e: since(n) })).filter(q => q.e > 0 && q.e < LIFE).map(q => ({ x: q.n.x, y: q.n.y, r: rad(q.e), a: 1 - q.e / LIFE }));
+    for (const q of L) { ctx.strokeStyle = css(BLUE, 0.8 * q.a); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.stroke(); ctx.strokeStyle = css(BLUE, 0.3 * q.a); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 0.82, 0, TAU); ctx.stroke(); }
+    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = L[i], B = L[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy); if (d < 1 || d > A.r + B.r || d < Math.abs(A.r - B.r)) continue; const x = (d * d + A.r * A.r - B.r * B.r) / (2 * d), h = Math.sqrt(Math.max(0, A.r * A.r - x * x)), al = Math.min(A.a, B.a); for (const s of [1, -1]) { const X = A.x + dx / d * x - s * dy / d * h, Y = A.y + dy / d * x + s * dx / d * h, q = R * 0.022 * (0.5 + al); star(X, Y, q, al); } }
+  }
+  function star(x, y, s, a) { ctx.fillStyle = css(BELL, 0.95 * a); ctx.beginPath(); for (let i = 0; i < 8; i++) { const g = i / 8 * TAU, r = i % 2 ? s * 0.22 : s; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(g) * r, y + Math.sin(g) * r); } ctx.closePath(); ctx.fill(); }
+  /** The middle: you from above, with your head back, and a ring at your throat for each note. */
+  function middle(t) {
+    const r = R * 0.105, e = now - struck, k = lv >= 20 ? 4 : lv >= 10 ? 3 : 2, s = win(e, 0, 0.9);
+    const G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.9); G.addColorStop(0, css(mix(SHEEN, ROSE, 0.25 + 0.5 * s), 0.95)); G.addColorStop(0.6, css(WATER, 0.8)); G.addColorStop(1, css(WATER, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 1.9, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(reduce ? 0 : 0.05 * Math.sin(t * 0.7)); const box = (x, y, w, h, c, a = 0) => { ctx.save(); ctx.translate(x * r, y * r); ctx.rotate(a); ctx.fillStyle = css(NIGHT, 0.5); ctx.beginPath(); ctx.roundRect(-w * r / 2 - 1.2, -h * r / 2 - 1.2, w * r + 2.4, h * r + 2.4, r * 0.05); ctx.fill(); ctx.fillStyle = css(c); ctx.beginPath(); ctx.roundRect(-w * r / 2, -h * r / 2, w * r, h * r, r * 0.04); ctx.fill(); ctx.restore(); };
+    for (const q of [-1, 1]) { box(q * 0.17, 0.24, 0.2, 0.36, [24, 26, 34]); box(q * (0.52 + 0.1 * s), -0.02 - 0.05 * s, 0.18, 0.56, [170, 122, 94], q * (0.55 + 0.5 * s)); }
+    box(0, 0, 0.82, 0.32, [30, 34, 48]); for (let i = 0; i < k; i++) { const g = t * (0.8 + 0.2 * i) + i * 2; ctx.strokeStyle = css(i % 2 ? BLUE : ROSE, 0.95); ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.ellipse(0.03 * r * Math.cos(g), -0.02 * r + 0.03 * r * Math.sin(g), r * (0.34 + 0.11 * i) * (1 + 0.06 * s), r * (0.31 + 0.11 * i) * (1 + 0.06 * s), g * 0.3, 0, TAU); ctx.stroke(); }
+    box(0, -0.02, 0.38, 0.38, [74, 48, 34]); if (s > 0.02) box(0, -0.18, 0.3, 0.12 * s, [196, 146, 118]); ctx.restore();
+  }
+  const win = (e, a, b) => e < a || e > b ? 0 : smooth(a, a + 0.12, e) * (1 - smooth(b - 0.4, b, e));
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b, t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    answers(); for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z); middle(t);
+  }
+  /** One skill: a ripple, stood still. side: which half of it an evolution is. */
+  function ripple(n, s, side, c, a, wob) {
+    const ang = BR[n.b].ang, evo = n.kind === 'Evolution', from = evo ? ang + (side ? Math.PI : 0) : 0, to = evo ? from + Math.PI : TAU, off = evo ? (side ? -0.3 : 0.3) * s : 0, x = n.x - Math.sin(ang) * off, y = n.y + Math.cos(ang) * off;
+    const arc = (r, w, al) => { ctx.strokeStyle = css(c, al * a); ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, from, to); ctx.stroke(); }; ctx.lineCap = 'round';
+    arc(s, 0.2 * s, 1); arc(s * (0.62 + wob), 0.11 * s, 0.75); if (n.kind !== 'Active') { ctx.fillStyle = css(c, a); ctx.beginPath(); ctx.arc(x, y, s * 0.24, from, to); ctx.fill(); }
+    if (n.kind === 'Active') { const m = 14; for (const q of [1, -1]) { ctx.strokeStyle = css(c, a); ctx.lineWidth = 0.12 * s; ctx.beginPath(); for (let i = 0; i <= m; i++) { const u = i / m; ctx[i ? 'lineTo' : 'moveTo'](x + q * Math.sin(u * Math.PI) * s * (0.24 + wob), y - s * 1.35 + 2.7 * s * u); } ctx.stroke(); } }
+    if (n.kind === 'Signature') { arc(s * 1.35, 0.09 * s, 0.8); for (let i = 0; i < 5; i++) { const g = i / 5 * TAU - Math.PI / 2; star(x + Math.cos(g) * s * 1.0, y + Math.sin(g) * s * 1.0, s * 0.36, a); } }
+    if (n.kind === 'Capstone') { for (let i = 0; i < 9; i++) { const g = i / 9 * TAU + (reduce ? 0 : now * 0.15), q = s * 1.62; ctx.strokeStyle = css(c, a); ctx.lineWidth = 0.1 * s; ctx.beginPath(); ctx.arc(x + Math.cos(g) * q, y + Math.sin(g) * q, s * 0.2, 0, TAU); ctx.stroke(); } }
+  }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), x = n.x, y = n.y, p = pluck(since(n)), side = n.kind === 'Evolution' ? half(n) : 0;
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(ROSE, 0.4)); g.addColorStop(1, css(ROSE, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    ctx.fillStyle = css(mix(WATER, NIGHT, 0.55), 0.9); ctx.beginPath(); ctx.arc(x, y, s * 1.4, 0, TAU); ctx.fill();
+    if (L < 0.99) ripple(n, s * 0.8, side, mix(NIGHT, IDLE, far ? 0.6 : 0.95), 1 - L, 0);
+    if (L > 0.01) { const T = Math.max(p, 1 - smooth(0.3, 1, L)), C = n.kind === 'Signature' || n.kind === 'Capstone' ? mix(BELL, ROSE, T) : mix(mix(BLUE, WHITE, 0.3), ROSE, T), q = s * (0.6 + 0.4 * L) * (1 + 0.16 * p); const G = ctx.createRadialGradient(x, y, 0, x, y, q * 2.7); G.addColorStop(0, css(C, 0.26 + 0.35 * T)); G.addColorStop(1, css(C, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(x, y, q * 2.7, 0, TAU); ctx.fill(); ripple(n, q, side, C, 1, reduce ? 0 : 0.07 * Math.sin(t * 5 + n.x)); }
+    // you could have this one now: it's calling
+    if (open) { for (const k of [0, 0.5]) { const u = reduce ? 0.4 : (t * 0.5 + k + n.x * 0.01) % 1; ctx.strokeStyle = css(ROSE, 0.95 * (1 - u)); ctx.lineWidth = 1.8 * z; ctx.beginPath(); ctx.arc(x, y, s * (1.25 + 0.95 * u), 0, TAU); ctx.stroke(); } }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,13,18,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(8,13,18,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Shake to Dust': 'up', 'Full Choir': 'up', 'Da Capo': 'down', Round: 'down', 'In the Round': 'down', 'Sing Along': 'up', Counterpoint: 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#eef4f6' : !why(n) ? '#f2a3b2' : lv < n.lv ? 'rgba(150,172,184,0.95)' : 'rgba(196,212,220,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(150,172,184,0.95)' : '#ffffff'), dim: 'rgba(196,212,220,0.98)', steps: 'rgba(196,212,220,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Braced Voice', 'Perfect Pitch', 'Sympathetic Strings', 'Focused Shriek', 'Echo Map', 'Resonant Guard', 'Feedback Loop', 'Duet', 'Bell Jar', 'Standing Wave']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

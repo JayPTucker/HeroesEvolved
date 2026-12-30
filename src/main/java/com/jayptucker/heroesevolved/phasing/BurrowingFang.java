@@ -74,7 +74,7 @@ public final class BurrowingFang {
 
     /** The foes {@code p} feels and would send fangs after now: the one in sight first, then the nearest, up to the count. */
     public static List<LivingEntity> prey(ServerPlayer p) {
-        boolean metal = SkillTreeService.has(p, DensitySkills.METAL);
+        boolean metal = SkillTreeService.has(p, GeoNodes.METAL);
         Predicate<LivingEntity> felt = t -> ExpansionSkills.hostile(p, t) && standing(t)
                 && Math.abs(t.getY() - p.getY()) <= 8 && t.position().subtract(p.position()).horizontalDistance() <= FANG_REACH
                 && EarthGeometry.earthUnder(t.level(), t.position(), metal) != null;
@@ -95,7 +95,7 @@ public final class BurrowingFang {
         return !t.level().getBlockState(below).getCollisionShape(t.level(), below).isEmpty();
     }
 
-    /** The press: a stamp, and the fangs leave the feet one after another. False, and free, with nobody to send them at. */
+    /** The press: a stamp, and the fangs leave the nearest holes (or the feet) one after another. False, and free, with nobody to send them at. */
     static boolean cast(ServerPlayer p, int tier) {
         if (DensityService.sinking(p)) { p.displayClientMessage(Component.translatable("density.heroesevolved.underground"), true); return false; }
         BlockState ground = DensityService.footing(p);
@@ -105,7 +105,13 @@ public final class BurrowingFang {
         DensityService.track(p);
         float rooted = DensityService.rooted(p);
         Vec3 feet = p.position();
-        for (int i = 0; i < prey.size(); i++) FANGS.add(new Fang(p, prey.get(i), feet, i * FANG_EVERY, tier, rooted));
+        for (int i = 0; i < prey.size(); i++) {
+            // Out of whichever hole of theirs is nearest to it; from under their own feet with none open.
+            LivingEntity t = prey.get(i);
+            Vec3 from = Pits.open(p).stream().map(Pits.Pit::middle).filter(m -> Math.abs(m.y - p.getY()) < 8)
+                    .min(Comparator.comparingDouble(m -> m.distanceToSqr(t.position()))).orElse(feet);
+            FANGS.add(new Fang(p, t, from, i * FANG_EVERY, tier, rooted));
+        }
         // The stamp sends them down; the bender feels who they hunt.
         ArmPosePayload.show(p, ArmPose.EARTH_STOMP, 12);
         EarthGeometry.show(p.serverLevel(), Piece.EARTH_STOMP, feet, feet, (float) FANG_REACH, null, ground);
@@ -175,7 +181,7 @@ public final class BurrowingFang {
         // The first fang to burst: the bender's palms come up with it.
         if (FANGS.stream().noneMatch(o -> o != f && o.owner == f.owner && o.burst >= 0)) ArmPosePayload.show(f.owner, ArmPose.EARTH_RAISE, 10);
         EarthGeometry.show(f.level, Piece.EARTH_FANG, ground, ground.add(0, 1, 0), f.struck ? 1 : .6F, null, block);
-        Stones.dust(f.level, block, ground.add(0, .2, 0), f.struck ? 14 : 8, .4);
+        GeoMoves.dust(f.level, block, ground.add(0, .2, 0), f.struck ? 14 : 8, .4);
         f.level.playSound(null, BlockPos.containing(ground), SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.PLAYERS, 1.2F, .5F);
         f.level.playSound(null, BlockPos.containing(ground), SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1, f.struck ? .6F : .8F);
     }

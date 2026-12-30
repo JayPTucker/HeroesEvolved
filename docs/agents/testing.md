@@ -83,7 +83,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Area | `py -3 tools/test.py ...` |
 | --- | --- |
 | Admin protection, permissions, dormant assignments, offline edits | `admin` |
-| Power Amplification, skill trees, classes, balance, combos | `amplify skills PowerComboGameTests` |
+| Skill trees, classes, balance, combos | `skills PowerComboGameTests` |
 | The Super meter, Ultimates | `SuperMeterGameTests UltimateGameTests` |
 | Who powers may target | `CombatTargetGameTests` |
 | Fighting styles | `FightingStylesGameTests` |
@@ -391,9 +391,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Moving a `FakePlayer` in tests.** Its connection ignores teleports and motion payloads, so call `absMoveTo` (or
   `setPos`) as well, as `FlightRescue.drive` does. A `FakePlayer` refuses to ride anything,
   so anyone a test carries must be a real `ServerPlayer` on an `EmbeddedChannel` (`RescueGameTests.carriable`).
-<!-- from Quake -->
+<!-- from hurting a test player -->
 - **Test players keep three seconds of spawn protection** even when `isInvulnerableTo` is overridden: `ServerPlayer.hurt`
-  checks `spawnInvulnerableTime` itself. Zero it by reflection (`QuakeReworkGameTests.pressureSkin...`). Skeleton arrows
+  checks `spawnInvulnerableTime` itself. Zero it by reflection. Skeleton arrows
   also scale to nothing on the test server's difficulty; use an ownerless shot.
 <!-- from Shapeshifting -->
 - **Testing what a FakePlayer can't feel.** A game-test FakePlayer is invulnerable, so no damage event ever reaches it.
@@ -444,7 +444,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 <!-- from Sonic Resonance -->
 - **A FakePlayer never lands.** A test singer that isn't in the level is still ticked by the service's own server
   tick, but `onGround()` never comes true, so Sonic Dive lands on its `DIVE_MAX` timeout (as Fission Leap's slam
-  does). Tests that need skill nodes set `SKILL_TREES` directly (`SonicGameTests.learn`).
+  does). Tests that need skill nodes set `SKILL_TREES` directly.
 <!-- from Shapeshifting -->
 - **Operators in game tests.** The game-test server's `PlayerList.op` grants level 0. Add a
   `ServerOpListEntry(profile, 4, false)` to `getOps()` yourself, and remove it afterwards.
@@ -456,14 +456,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **PvP is off on the game-test server**, so player-on-player damage never lands. Test the rule itself, as the shield
   test calls `NuclearShields.brace` and Vibe's tests call `desync`. `setPvpAllowed(true)` does flip what
   `isPvpAllowed` answers, though, and **must be put back** (read it first, restore it in every clean-up path): with
-  PvP off every other player is a friend (`StyleOps.isFriend`), so `AbsorptionGameTests` leaving it on once failed 21
-  ally tests (Amplification, Vibe visions, rescues, perils) that only ran after it in the full suite.
-  `AbsorptionSkillGameTests` then did the same again (15 failures, each passing alone): switch it on through one helper
-  that remembers the old value (its `pvpOn`) and put it back in the shared clean-up (its `tidy`).
+  PvP off every other player is a friend (`StyleOps.isFriend`), so one test class leaving it on once failed 21
+  ally tests (Vibe visions, rescues, perils) that only ran after it in the full suite, and another did the same again:
+  switch it on through one helper that remembers the old value and puts it back in the shared clean-up (`NewHero.pvp`).
 - **Tests that check a charged cost** must work it out with `AbilityRanks.energy`, not read the balance table
   ([kit-design.md](kit-design.md), "Stamina: how it is built"). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
   the unlock check uses `getPowerLevel`, and tests set it with `setPowerLevel`.
-<!-- from Between Heartbeats and the Amplification passives, November 2026 -->
+<!-- from Between Heartbeats and the passives of a power since taken out, November 2026 -->
 - **A mob's blow on a player scales with difficulty.** `mobAttack` is changed by `Player.hurt` before any of our hooks
   see it, so an exact number from it depends on the test world. Use `generic()` (no attacker) for an exact check, or
   compare two equal blows (Grounded's test: a powered foe's 10 lands at four fifths of a plain foe's 10).
@@ -485,10 +484,22 @@ What found faults that reading three times had not (the sweep of December 28, 20
   one move, never more capstones than the level holds, and every node bought at least once.
 - **Every block with every tool:** a block a player can hold has to come back with some tool.
 
+Three of these stay in the suite (December 29, 2026), and cost a minute:
+
+- **`newpower/AnyOldHowGameTests`:** for every power on the kit, 400 ticks of any key, any way, at anything, Supers and all, with
+  foes and a friend about. Then the power is taken away, and nothing of it may be left: no cast, no hold, no attribute, no weight,
+  mind or voice missing, no saved flag. Twice each, by seed; the second time there is somebody else to fight. It found a server
+  crash the first day (a pack hit by somebody unseen).
+- **`newpower/Wire`:** a `NewHero` made as a real player sends every packet through its codec: written, read back, written again,
+  and the two compared. Single-player never does any of that, so a payload that can't be read only fails on a server.
+- **`uitest/AnyOldHowPreview`:** the same keys in a real client (`tools/anyhow-preview.init.gradle -Ppowers=a,b -Pseed=2`), for
+  what only drawing can break: the run fails if a piece failed to draw.
+
 ## Two powers at once
 
-`newpower/PairSweepGameTests` makes a test for every two of the ten powers, as friends (`newpower.pair.shade.with.entropy`) and
-as enemies (`.against.`). Both know their whole tree; every core move on every press, every active skill and all three Supers
+`newpower/PairSweepGameTests` makes a test for every two of the ten new powers, as friends (`newpower.pair.shade.with.entropy`)
+and as enemies (`.against.`), for each of the sixteen remade ones with the next of them and with one of the new ten, and for every
+power with itself. Both know their whole tree; every core move on every press, every active skill and all three Supers
 of both are dealt out in turn, one on top of another, at six armoured foes and at each other, with a shot in the air now and
 then. Then both lose their powers. Nothing about any one move is checked, only that nothing broke: no crash, no friend hurt by
 a friend, and every body as free as it was found (no hold, no missing weight, mind or voice, no attribute left behind). It
@@ -496,6 +507,12 @@ takes about a minute and a half, and runs in the full suite.
 
 - **Some pairs, or many deals.** `HEROES_PAIRS='.*shade.*' HEROES_PAIRS_TIMES=5 py -3 tools/test.py PairSweepGameTests` plays
   only the pairs whose name matches, five times, each dealt another way. `tools/test.py` can't pick a made test by its name.
+  `HEROES_PAIRS_EVERY=1` makes every two of all twenty-six (702, about 16 minutes), for after a change to something they all share.
+- **A test's players are not ticked by the world,** so an effect on one never runs down: `free` leaves out what an active effect
+  does. And the arena's edge isn't ticking unless it is asked for (`LoadedGround.hold`): a mob thrown there kept its cold for ever.
+- **Some of it is chance** (creatures, and the world's own dice), so a pair that crashed on GitHub may pass here: play that one sixty
+  times (`HEROES_PAIRS_TIMES=60`, 4 s each). A crash's verdict lists the mod's own lines in the stack, each once: for a stack that
+  overflowed, that is the loop.
 - **Each pair logs one line,** `PAIR <name>: cast …, refused …, harm …, left …, blocks …`. Read it as well as the verdict:
   `blocks {air>stone at …}` and `left {…}` are what the two of them left lying about. ` for now` is a hole or a block that is
   still going to be put back.
@@ -504,6 +521,10 @@ takes about a minute and a half, and runs in the full suite.
 ## Arenas and mobs
 
 <!-- from the five new powers together -->
+- **A field outlives the test that made it.** `lightningChargesAMachineItLandsOn` failed only on GitHub, where a sweep's Blackout ran
+  just before it: its pulse was still over the plot. Whatever needs a working machine calls `GridDisruption.clear()` first.
+  A storm stays for a minute too, and hides the sun. A test that lets any power loose ends with `NewHero.fair(level)`,
+  which clears both.
 - **The plot next door is still there.** Two tests passed alone and failed only in the whole suite, and in both the power was
   right: a village test's bell stood within 64 blocks, so The Whole House rightly refused to lift a house "in a village"
   (`HeavyFixture.leaveTheVillage`), and somebody's blocks hung over the plot, so there truly was no sun on it
@@ -674,7 +695,6 @@ takes about a minute and a half, and runs in the full suite.
 | Gifted mobs, raids and moves | `GiftedMobGameTests` (`GiftedMob.land`, `Renegades.hurry`) |
 | Power combos | `PowerComboGameTests` |
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
-| One generated test per power from a table | `AmplificationGameTests.BOOSTED` (a `@GameTestGenerator`; see [powers/amplification.md](powers/amplification.md)) |
-| A real player that area searches can find | `AmplificationGameTests.findable` (`addNewPlayer`, then `removePlayerImmediately`) |
+| A real player that area searches can find | `new NewHero(h, power, level, true)` (`addNewPlayer`, then `removePlayerImmediately`) |
 | A scene of the new world's story, start to end | `ShipGameTests.Aboard`, `NoonGameTests.Story`: a list of steps, each tried every tick until it says yes, and one `close` that puts the world back |
 | Something that needs a custom dimension | the game-test server loads only the vanilla dimensions, so anything that has to open one of ours refuses there. Plant the state it would leave (a map entry, a saved-data record) and test what reads it |

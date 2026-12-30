@@ -6,7 +6,7 @@ import net.minecraft.util.FastColor.ARGB32;
  * The hero menu's colours, taken from the power the player holds: the same colour as their stamina bar
  * ({@link PowerUiColors#fill}), worked into a dark backdrop, readable headings, tinted buttons, panels and tree
  * wires. Every page of the menu (and its Settings tab) draws from one of these, so a Cryokinetic's book is ice blue
- * and an Amplifier's is red. {@link #CLASSIC} is the gold book a player without a power sees.
+ * and a Pyrokinetic's is ember orange. {@link #CLASSIC} is the gold book a player without a power sees.
  *
  * <p>Colours that mean something on every page (Offense red, Support green, a warning, a team's own colour) stay
  * fixed and are not part of the theme.

@@ -61,22 +61,14 @@ public final class Dampening {
     // The question
     // ------------------------------------------------------------------
 
-    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, an absorber's hand, the Haitian's necklace or another's Eclipse armour. Server side for fields. */
-    public static boolean dampened(Entity entity) { return dampened(entity, null); }
-
-    /**
-     * The same, except that a quiet {@code except} laid on it themself (a round they fired, an absorber's Nullify or
-     * Lingering Grip) doesn't count for them: an absorber can still draw out a power they silenced.
-     */
-    public static boolean dampened(Entity entity, @Nullable Entity except) {
-        if (entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED)
-                && (except == null || STRUCK_BY.get(living) != except)) return true;
-        return hushed(entity);
+    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, the Haitian's necklace or another's Eclipse armour. Server side for fields. */
+    public static boolean dampened(Entity entity) {
+        return entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED) || hushed(entity);
     }
 
     /**
      * The same, leaving out a round out of a gun: what is asked of a power no gun can switch off (Sylar stopping bullets,
-     * {@code story/sylar/SylarProjectiles}). A field, or a power that silences by touch, still counts.
+     * {@code story/sylar/SylarProjectiles}). A field, still counts.
      */
     public static boolean dampenedPastRounds(Entity entity) {
         return entity instanceof LivingEntity living && struck(living) && !BY_ROUND.contains(living) || hushed(entity);
@@ -88,8 +80,6 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.company.SuppressorField.suppresses(entity)) return true;
         // The Shanti strain at its worst: the power won't answer until the cure.
         if (com.jayptucker.heroesevolved.formula.ShantiService.silenced(entity)) return true;
-        // Someone drew it out of them (Power Absorption): it answers again when it is given back.
-        if (com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(entity)) return true;
         // The Haitian's necklace, worn: a quiet sixteen blocks round the wearer, the wearer's own power included.
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
         // Eclipse armour's Totality: every power round the wearer but the wearer's own.
@@ -167,8 +157,8 @@ public final class Dampening {
     }
 
     /**
-     * {@code target}'s power goes quiet for {@code ticks}, as a dampener round leaves it (a round calls this; so do the
-     * moves that silence by touch: Power Absorption's Nullify and Lingering Grip). A second quiet refreshes the time; it
+     * {@code target}'s power goes quiet for {@code ticks}, as a dampener round leaves it (a round calls this; so does
+     * whatever else silences them). A second quiet refreshes the time; it
      * doesn't add to it. Draws the dampened mark, but no hit of its own: the caller draws that. Returns the ticks.
      */
     public static int quiet(@Nullable LivingEntity attacker, LivingEntity target, int ticks) {

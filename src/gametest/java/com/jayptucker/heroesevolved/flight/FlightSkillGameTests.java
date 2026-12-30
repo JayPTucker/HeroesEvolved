@@ -36,24 +36,21 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /** Learned Flight skills are distinct combat, support and traversal mechanics, including their upgrades. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FlightSkillGameTests {
-    private static final String RESCUE = "flight_0_1", SANCTUARY = "flight_sky_catch",
-            ROLL = "flight_1_1", JETSTREAM = "flight_tailwind", LANCE = "flight_2_1", CLAP = "flight_thunderclap";
-    /** December 2026: the actives in the places of Safe Harbor, Vector Control and Rising Pressure (now rank rewards). */
+    private static final String RESCUE = "flight_0_1",
+            ROLL = "flight_1_1", JETSTREAM = "flight_tailwind", LANCE = "flight_2_1";
     private static final String WINDBREAK = Windbreak.NODE, CUTBACK = Cutback.NODE, SHEAR = WindShear.NODE;
-    private static final Set<String> ACTIVES = Set.of(RESCUE, SANCTUARY, ROLL, JETSTREAM, LANCE, CLAP, WINDBREAK, CUTBACK, SHEAR);
+    private static final Set<String> ACTIVES = Set.of(RESCUE, ROLL, JETSTREAM, LANCE, WINDBREAK, CUTBACK, SHEAR);
 
     private static ServerPlayer player(GameTestHelper h) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "flight-skills")) {
@@ -84,16 +81,9 @@ public final class FlightSkillGameTests {
                 new SkillTreeData.Build(5, ids, Map.of(), 6)));
     }
 
-    /** A rank reward's move used to Rank III, which is how its reward is earned now (it can't be bought). */
-    private static void rank(ServerPlayer p, String move) {
-        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
-                .withUses(ModAbilities.FLIGHT_ID.getPath(), move, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
-    }
-
     private static void cleanup(ServerPlayer p, Entity... targets) {
         PowerRules.rewinding(p, false);
         FlightSkillService.forget(p);
-        FlightSkillPassives.forget(p);
         DiveBombService.forget(p);
         FlightService.stopForPowerRemoval(p);
         FlightService.forgetCruise(p);
@@ -154,53 +144,18 @@ public final class FlightSkillGameTests {
             h.getLevel().setBlock(center.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
     }
 
-    @GameTest(template = "rewind_empty", batch = "flight.skills_persistence")
-    public static void allEighteenNodesCanBePurchasedByBranchAndKeepSavedActionIds(GameTestHelper h) {
-        var nodes = SkillCatalog.nodes("flight").stream().filter(n -> !n.signature()).toList();
-        h.assertTrue(nodes.size() == 18 && nodes.stream().filter(SkillCatalog.Node::active)
-                        .map(SkillCatalog.Node::id).collect(Collectors.toSet()).equals(ACTIVES),
-                "The tree keeps eighteen nodes: the six existing loadout IDs and the three actives of December 2026");
-        for (int branch = 0; branch < 3; branch++) {
-            ServerPlayer p = player(h);
-            try {
-                com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-                // A whole branch ends in its capstone, which opens at Power Level 18.
-                com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 18);
-                int slot = 0;
-                for (var node : nodes) {
-                    if (node.branch() != branch) continue;
-                    if (node.innate()) {
-                        h.assertTrue(!SkillTreeService.purchase(p, node.id()), "An innate node is never bought: " + node.id());
-                        continue;
-                    }
-                    h.assertTrue(SkillTreeService.purchase(p, node.id()), "A complete single-branch build must remain purchasable: " + node.id());
-                    if (node.active()) h.assertTrue(SkillTreeService.equip(p, AbilitySlot.values()[slot++], node.id()), "Purchased actions must equip");
-                }
-                var before = p.getData(ModDataAttachments.SKILL_TREES);
-                var encoded = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, before).getOrThrow();
-                var restored = SkillTreeData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
-                h.assertTrue(before.equals(restored), "The reworked purchases and keys must survive save/load");
-                p.setData(ModDataAttachments.SKILL_TREES, restored);
-                for (var entry : restored.build(ModAbilities.FLIGHT_ID.toString()).slots().entrySet())
-                    h.assertTrue(SkillTreeService.actions(p, ModAbilities.FLIGHT_ID).get(AbilitySlot.valueOf(entry.getKey()))
-                            .definition().id().getPath().equals(entry.getValue()), "Existing saved active IDs must resolve after the rework");
-            } finally { cleanup(p); }
-        }
-        h.succeed();
-    }
-
     @GameTest(template = "rewind_empty", batch = "flight.skills_rejection")
     public static void missingRescueAndGroundTargetsDoNotSpendStamina(GameTestHelper h) {
         ServerPlayer p = player(h); learn(p);
         try {
-            for (String id : new String[]{RESCUE, SANCTUARY, LANCE}) {
+            for (String id : new String[]{RESCUE, LANCE}) {
                 h.assertTrue(SkillTreeService.equip(p, AbilitySlot.PRIMARY, id), "The learned test action must equip");
                 int before = PlayerEnergyService.getEnergy(p);
                 h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.CANNOT_USE,
                         "A missing friend or ground point must reject before payment: " + id);
                 h.assertTrue(PlayerEnergyService.getEnergy(p) == before, "Rejected actions cannot spend stamina");
             }
-            h.assertTrue(!FlightSkillService.canUse(p, "flight_unknown") && !FlightSkillService.canUse(p, "quake_0_1"),
+            h.assertTrue(!FlightSkillService.canUse(p, "flight_unknown") && !FlightSkillService.canUse(p, "phasing_0_1"),
                     "Unknown and foreign action IDs must not activate Flight skill state");
             h.succeed();
         } finally { cleanup(p); }
@@ -219,36 +174,12 @@ public final class FlightSkillGameTests {
                     "Rescue Rush must close on the visible teammate rather than a nearer hostile");
             h.assertTrue(friend.hasEffect(MobEffects.SLOW_FALLING) && friend.hasEffect(MobEffects.ABSORPTION),
                     "The rescued friend receives real landing protection and temporary extra health");
+            for (int i = 0; i < 3; i++) com.jayptucker.heroesevolved.newpower.Casts.tick(p.getServer());
             h.assertTrue(friend.getDeltaMovement().y >= .5 && p.getDeltaMovement().y >= .5,
                     "Tandem Lift adds an upward launch to the rescuer and the rescued friend");
-            h.assertTrue(FlightDynamicsService.momentum(p) >= 15 && enemy.getDeltaMovement().equals(Vec3.ZERO),
-                    "A successful upgraded rescue banks Momentum without affecting a hostile bystander");
+            h.assertTrue(enemy.getDeltaMovement().equals(Vec3.ZERO), "A rescue leaves a hostile bystander alone");
             h.succeed();
         } finally { p.getScoreboard().removePlayerTeam(team); cleanup(p, friend, enemy); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.sanctuary")
-    public static void sanctuaryHealsOnceAndDeflectsOnlyHostileShots(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p); rank(p, SANCTUARY); // Safe Harbor: Wind Sanctuary's Rank III reward
-        Vec3 center = ground(h, p);
-        LivingEntity friend = target(h, center.add(1, 0, 0)); friend.setHealth(10);
-        LivingEntity enemy = target(h, center.add(-1, 0, 0));
-        var team = team(p, friend);
-        Arrow hostile = arrow(h, enemy, center.add(0, 1, 3), new Vec3(0, 0, -1));
-        Arrow friendly = arrow(h, p, center.add(1, 1, 3), new Vec3(0, 0, -1));
-        try {
-            cast(h, p, SANCTUARY); tick(p, 6);
-            h.assertTrue(friend.getHealth() == 12 && friend.hasEffect(MobEffects.DAMAGE_RESISTANCE)
-                            && friend.hasEffect(MobEffects.SLOW_FALLING),
-                    "Safe Harbor heals each friend once and gives the sanctuary's defensive buffs");
-            h.assertTrue(hostile.getDeltaMovement().z > 0 && hostile.getDeltaMovement().length() < 1,
-                    "A hostile shot entering the sanctuary is bent outward and loses speed");
-            h.assertTrue(friendly.getDeltaMovement().z == -1 && friendly.getOwner() == p,
-                    "Friendly projectiles must pass through their own sanctuary unchanged");
-            friend.setHealth(10); tick(p, 24);
-            h.assertTrue(friend.getHealth() == 10, "Repeated field ticks must not turn Safe Harbor into unlimited healing");
-            h.succeed();
-        } finally { p.getScoreboard().removePlayerTeam(team); clearGround(h, center); cleanup(p, friend, enemy, hostile, friendly); }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.barrel_roll")
@@ -268,8 +199,6 @@ public final class FlightSkillGameTests {
             h.assertTrue(hostile.getDeltaMovement().z > 0,
                     "The roll deflects an incoming hostile shot");
             h.assertTrue(friendly.getDeltaMovement().z == -1, "The roll must leave the caster's own shots alone");
-            h.assertTrue(FlightDynamicsService.momentum(p) == 15,
-                    "The first real projectile deflection rewards the pilot");
             tick(p, 16);
             h.assertTrue(!FlightSkillService.isRolling(p), "The roll must end instead of retaining forced movement indefinitely");
             CooldownService.clearAll(p);
@@ -508,7 +437,7 @@ public final class FlightSkillGameTests {
         ServerPlayer p = player(h);
         ServerPlayer other = player(h);
         other.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty()
-                .assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
+                .assignDormant(ModAbilities.PHASING_ID).unlock(ModAbilities.PHASING_ID));
         try {
             double full = PlayerEnergyService.getStamina(p);
             h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.CANNOT_USE && !FlightService.hasActiveSession(p),
@@ -565,8 +494,8 @@ public final class FlightSkillGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.jetstream")
-    public static void jetstreamBuffsFriendsPushesFoesAndStopsAtAWall(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_jetstream"); FlightService.toggleFlight(p);
+    public static void jetstreamCarriesFriendsPushesFoesAndStopsAtAWall(GameTestHelper h) {
+        ServerPlayer p = player(h); learn(p); FlightService.toggleFlight(p);
         LivingEntity friend = target(h, p.position().add(0, 0, 2));
         LivingEntity enemy = target(h, p.position().add(0, 0, 3));
         LivingEntity behind = target(h, p.position().add(0, 0, 7));
@@ -576,14 +505,10 @@ public final class FlightSkillGameTests {
             h.getLevel().setBlock(wall.offset(x, y, 0), Blocks.STONE.defaultBlockState(), 3);
         try {
             cast(h, p, JETSTREAM); tick(p, 6);
-            h.assertTrue(friend.hasEffect(MobEffects.MOVEMENT_SPEED) && friend.hasEffect(MobEffects.JUMP),
-                    "A friend riding the stream receives temporary traversal buffs");
+            h.assertTrue(friend.getDeltaMovement().horizontalDistance() > .5,
+                    "A friend in the stream is carried along it");
             h.assertTrue(enemy.getDeltaMovement().z > 0, "The same current pushes foes along its direction");
             h.assertTrue(behind.getDeltaMovement().equals(Vec3.ZERO), "The wind lane must not continue through solid cover");
-            double granted = FlightDynamicsService.momentum(p);
-            h.assertTrue(granted >= 20, "Draft Rider rewards a real teammate entering the lane");
-            tick(p, 30);
-            h.assertTrue(FlightDynamicsService.momentum(p) == granted, "A teammate remaining in the lane awards its Momentum once per cast");
             h.succeed();
         } finally {
             p.getScoreboard().removePlayerTeam(team); cleanup(p, friend, enemy, behind);
@@ -593,8 +518,8 @@ public final class FlightSkillGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.thermal")
-    public static void thermalLanceWarnsThenLiftsAndRisingPressureRepeats(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p); rank(p, LANCE); // Rising Pressure: Thermal Lance's Rank III reward
+    public static void thermalLanceWarnsThenLifts(GameTestHelper h) {
+        ServerPlayer p = player(h); learn(p);
         Vec3 center = ground(h, p);
         LivingEntity enemy = target(h, center);
         try {
@@ -604,126 +529,27 @@ public final class FlightSkillGameTests {
             tick(p, 2);
             h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() && enemy.getDeltaMovement().y > .5,
                     "The first thermal pulse damages and launches a foe");
-            // Move the actual hitbox between pulses; leaving a stationary test mob at the mark hides range bugs.
-            for (int i = 0; i < 7; i++) {
-                enemy.move(MoverType.SELF, enemy.getDeltaMovement());
-                enemy.setDeltaMovement(enemy.getDeltaMovement().add(0, -.08, 0).scale(.98));
-                tick(p, 1);
-            }
-            h.assertTrue(enemy.getY() - center.y > 3.5,
-                    "The first lift must have carried the foe above the old ground-centered sphere before pulse two");
-            enemy.move(MoverType.SELF, enemy.getDeltaMovement());
-            enemy.setDeltaMovement(enemy.getDeltaMovement().add(0, -.08, 0).scale(.98));
-            double beforeSecondPulse = enemy.getDeltaMovement().y;
-            enemy.invulnerableTime = 0;
-            tick(p, 1);
-            h.assertTrue(enemy.getDeltaMovement().y > .9 && enemy.getDeltaMovement().y > beforeSecondPulse + .3,
-                    "Rising Pressure reaches the launched foe in the vertical column and renews its upward lift eight ticks later");
             h.succeed();
         } finally { clearGround(h, center); cleanup(p, enemy); }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.thermal_ride")
     public static void flyingCasterCanRideThermalOncePerCast(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p); rank(p, LANCE); // Rising Pressure: Thermal Lance's Rank III reward
+        ServerPlayer p = player(h); learn(p);
         Vec3 center = ground(h, p);
         try {
             FlightService.toggleFlight(p);
             cast(h, p, LANCE);
             p.setPos(center.add(0, 2, 0));
             tick(p, 8);
-            h.assertTrue(p.getDeltaMovement().y > .8 && FlightDynamicsService.momentum(p) == 20,
-                    "A pilot inside their own column should lift and bank Momentum");
+            h.assertTrue(p.getDeltaMovement().y > .8,
+                    "A pilot inside their own column goes up with it");
             p.setDeltaMovement(Vec3.ZERO);
             tick(p, 8);
-            h.assertTrue(p.getDeltaMovement().equals(Vec3.ZERO) && FlightDynamicsService.momentum(p) == 20,
-                    "Rising Pressure cannot repeatedly boost the caster or award extra Momentum");
+            h.assertTrue(p.getDeltaMovement().y < .8,
+                    "Once a cast: it doesn't throw them up again");
             h.succeed();
         } finally { clearGround(h, center); cleanup(p); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.vacuum")
-    public static void vacuumClapPullsBeforeItsBurstAndShiftCancelsIt(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_wider_clap");
-        LivingEntity enemy = target(h, p.position().add(0, 0, 7.5));
-        Arrow shot = arrow(h, enemy, p.position().add(0, 1, 2), new Vec3(0, 0, -1));
-        try {
-            FlightService.toggleFlight(p);
-            FlightDynamicsService.addMomentum(p, 55);
-            cast(h, p, CLAP); tick(p, 3);
-            h.assertTrue(enemy.getHealth() == enemy.getMaxHealth() && enemy.getDeltaMovement().z < 0,
-                    "Eye of Storm extends Vacuum Clap's gathering pull without dealing its burst early");
-            h.assertTrue(shot.getDeltaMovement().length() < 1, "Eye of Storm brakes incoming hostile projectiles during the gather");
-            h.assertTrue(action(CLAP).deactivate(context(p)), "Shift + Vacuum Clap can cancel its wind-up");
-            h.assertTrue(FlightDynamicsService.momentum(p) == 55, "An aborted gather keeps the reserve");
-            enemy.setDeltaMovement(Vec3.ZERO); tick(p, 12);
-            h.assertTrue(enemy.getHealth() == enemy.getMaxHealth(), "A canceled clap never executes its delayed burst");
-            cast(h, p, CLAP); tick(p, 10);
-            h.assertTrue(FlightDynamicsService.momentum(p) == 0, "The committed pressure wave spends the reserve");
-            h.assertTrue(enemy.getHealth() < enemy.getMaxHealth() && enemy.getDeltaMovement().z > 0,
-                    "Finishing the gather changes the pull into a damaging outward pressure wave");
-            h.succeed();
-        } finally { cleanup(p, enemy, shot); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.slipstream_echo")
-    public static void chargedSkyburstLeavesAUsableSlipstreamEcho(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_pressure_front"); FlightService.toggleFlight(p);
-        LivingEntity friend = target(h, p.position().add(0, 0, 4));
-        var team = team(p, friend);
-        try {
-            FlightSkillService.onSkyburst(p, p.position(), new Vec3(0, 0, 1), 49); tick(p, 6);
-            h.assertTrue(!friend.hasEffect(MobEffects.MOVEMENT_SPEED), "A weak burst does not leave a free wind lane");
-            FlightSkillService.onSkyburst(p, p.position(), new Vec3(0, 0, 1), 60); tick(p, 6);
-            h.assertTrue(friend.hasEffect(MobEffects.MOVEMENT_SPEED), "Spending enough Momentum leaves a current another player can ride");
-            h.succeed();
-        } finally { p.getScoreboard().removePlayerTeam(team); cleanup(p, friend); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.sonic_bloom")
-    public static void sonicBloomIsDelayedHalfStrengthAndCannotScheduleItself(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_sound_barrier");
-        LivingEntity enemy = target(h, p.position().add(0, 0, 2));
-        try {
-            FlightSkillService.onMeteorImpact(p, p.position(), 5, 8); tick(p, 11);
-            h.assertTrue(enemy.getHealth() == enemy.getMaxHealth(), "Sonic Bloom leaves a readable delay after the original impact");
-            tick(p, 1);
-            h.assertTrue(Math.abs(enemy.getMaxHealth() - enemy.getHealth() - 4) < .1,
-                    "The echo applies half the supplied impact damage");
-            enemy.setHealth(enemy.getMaxHealth()); enemy.invulnerableTime = 0; tick(p, 30);
-            h.assertTrue(enemy.getHealth() == enemy.getMaxHealth(), "The echo must not schedule another echo recursively");
-            h.succeed();
-        } finally { cleanup(p, enemy); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.aerodynamic_upgrades")
-    public static void ramAirBuildsMoreMomentumAndVectorControlChargesFaster(GameTestHelper h) {
-        ServerPlayer baseline = player(h); learn(baseline);
-        ServerPlayer upgraded = player(h); learn(upgraded, "flight_1_0"); rank(upgraded, "flight_launch"); // Vector Control: Skyburst's
-        try {
-            for (ServerPlayer p : new ServerPlayer[]{baseline, upgraded}) {
-                FlightService.toggleFlight(p); FlightService.setForwardInput(p, true); FlightService.changeSpeed(p, 1);
-                for (int i = 0; i < 40; i++) {
-                    p.setPos(p.position().add(0, 0, 1)); p.setDeltaMovement(new Vec3(0, 0, 1));
-                    FlightDynamicsService.tick(p);
-                }
-            }
-            h.assertTrue(FlightDynamicsService.momentum(upgraded) > FlightDynamicsService.momentum(baseline) * 1.25,
-                    "Ram Air must improve Momentum earned from the same actual flight, rather than a generic damage bonus");
-            FlightDynamicsService.consumeMomentum(baseline); FlightDynamicsService.consumeMomentum(upgraded);
-            // The simulated cruise moves both fake players beyond the template's loaded chunks.
-            h.getLevel().getChunkAt(baseline.blockPosition());
-            h.getLevel().getChunkAt(baseline.blockPosition().south(12));
-            for (ServerPlayer p : new ServerPlayer[]{baseline, upgraded}) {
-                FlightDynamicsService.pressSkyburst(p);
-                for (int i = 0; i < 18; i++) FlightDynamicsService.tick(p);
-                FlightDynamicsService.releaseSkyburst(p);
-            }
-            h.assertTrue(upgraded.getDeltaMovement().length() > baseline.getDeltaMovement().length() + .4,
-                    "Vector Control reaches a stronger Skyburst in the same eighteen-tick hold" + FlightReworkGameTests.why(baseline)
-                            + FlightReworkGameTests.why(upgraded));
-            h.succeed();
-        } finally { cleanup(baseline); cleanup(upgraded); }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.fall_upgrades")
@@ -744,13 +570,12 @@ public final class FlightSkillGameTests {
                     "A short landing must not consume Last Second Save's cooldown");
             var emergency = new LivingFallEvent(teammate, 25, 1);
             FlightSkillPassives.handleFall(emergency);
-            h.assertTrue(emergency.getDamageMultiplier() == 0 && teammate.hasEffect(MobEffects.SLOW_FALLING)
-                            && FlightDynamicsService.momentum(p) == 25,
-                    "Last Second Save prevents a heavy fall and banks its one-time rescue Momentum");
+            h.assertTrue(emergency.getDamageMultiplier() == 0 && teammate.hasEffect(MobEffects.SLOW_FALLING),
+                    "Last Second Save prevents a heavy fall ");
             h.assertTrue(CooldownService.isOnCooldown(p, FlightSkillPassives.LAST_SECOND_SAVE), "The rescue starts its real cooldown");
             var recovering = new LivingFallEvent(teammate, 25, 1);
             FlightSkillPassives.handleFall(recovering);
-            h.assertTrue(recovering.getDamageMultiplier() == .5F && FlightDynamicsService.momentum(p) == 25,
+            h.assertTrue(recovering.getDamageMultiplier() == .5F,
                     "During cooldown only Featherlight's large-fall reduction remains; the rescue cannot fire twice");
             EclipseService.beginTotality(p.getServer());
             var suppressed = new LivingFallEvent(teammate, 8, 1);
@@ -765,55 +590,4 @@ public final class FlightSkillGameTests {
         }
     }
 
-    @GameTest(template = "rewind_empty", batch = "flight.pressure_tap")
-    public static void pressureTapRewardsAnActualAirbornePunchButNotAttributedPowerDamage(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_2_0"); FlightService.toggleFlight(p);
-        LivingEntity enemy = target(h, p.position().add(0, 0, 2));
-        try {
-            enemy.hurt(p.damageSources().playerAttack(p), 2);
-            h.assertTrue(FlightDynamicsService.momentum(p) == 0,
-                    "Power damage attributed to the flier must not manufacture melee Momentum");
-            enemy.invulnerableTime = 0;
-            FlightSkillPassives.onAttack(new AttackEntityEvent(p, enemy));
-            enemy.hurt(p.damageSources().playerAttack(p), 2);
-            h.assertTrue(FlightDynamicsService.momentum(p) == 5,
-                    "A real airborne attack followed by actual damage banks Pressure Tap Momentum");
-            enemy.invulnerableTime = 0;
-            FlightSkillPassives.onAttack(new AttackEntityEvent(p, enemy));
-            enemy.hurt(p.damageSources().playerAttack(p), 2);
-            h.assertTrue(FlightDynamicsService.momentum(p) == 5,
-                    "Multiple hits inside the short Pressure Tap cooldown cannot stack free Momentum");
-            h.succeed();
-        } finally { cleanup(p, enemy); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "flight.skills_cleanup")
-    public static void incapacitationAndRespecializingClearFieldsChannelsAndQueuedEchoes(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_sound_barrier"); FlightService.toggleFlight(p);
-        LivingEntity friend = target(h, p.position().add(0, 0, 3));
-        LivingEntity enemy = target(h, p.position().add(0, 0, 4));
-        var team = team(p, friend);
-        try {
-            cast(h, p, JETSTREAM); tick(p, 6);
-            h.assertTrue(friend.hasEffect(MobEffects.MOVEMENT_SPEED)
-                            && friend.getEffect(MobEffects.MOVEMENT_SPEED).getDuration() < 100,
-                    "Wind buffs must have a short real expiry instead of lasting indefinitely");
-            PowerRules.rewinding(p, true); FlightSkillService.tick(p); PowerRules.rewinding(p, false);
-            friend.removeAllEffects(); friend.setDeltaMovement(Vec3.ZERO); tick(p, 12);
-            h.assertTrue(!friend.hasEffect(MobEffects.MOVEMENT_SPEED) && friend.getDeltaMovement().equals(Vec3.ZERO),
-                    "Ending incapacitation cannot resurrect a removed wind field");
-            cast(h, p, JETSTREAM); tick(p, 6);
-            FlightSkillService.onMeteorImpact(p, p.position(), 5, 8);
-            cast(h, p, CLAP);
-            h.assertTrue(FlightSkillService.isChanneling(p) && friend.hasEffect(MobEffects.MOVEMENT_SPEED),
-                    "The respecialization fixture contains a placed field, held channel and queued echo");
-            h.assertTrue(SkillTreeService.respecialize(p), "A player out of combat can respecialize their learned Flight skills");
-            friend.removeAllEffects(); friend.setDeltaMovement(Vec3.ZERO); enemy.setDeltaMovement(Vec3.ZERO);
-            tick(p, 30);
-            h.assertTrue(!FlightSkillService.isChanneling(p) && !friend.hasEffect(MobEffects.MOVEMENT_SPEED)
-                            && enemy.getHealth() == enemy.getMaxHealth() && enemy.getDeltaMovement().equals(Vec3.ZERO),
-                    "Respecializing must cancel existing fields, held attacks and future Sonic Bloom damage immediately");
-            h.succeed();
-        } finally { p.getScoreboard().removePlayerTeam(team); cleanup(p, friend, enemy); }
-    }
 }

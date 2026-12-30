@@ -70,8 +70,6 @@ public final class PlayerProgressionService {
         );
 
         rememberSkillLevel(player);
-        // An empath's channeled set earns the same Mastery (mirrored, not split): it levels on its own half curve.
-        com.jayptucker.heroesevolved.mimicry.MimicSets.mirror(player, amount);
 
         return updatedData;
     }

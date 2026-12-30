@@ -10,10 +10,8 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
-import com.jayptucker.heroesevolved.quake.QuakeService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
-import com.jayptucker.heroesevolved.telepathy.TelepathyService;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.Connection;
@@ -53,6 +51,12 @@ public final class CryoGameTests {
     /** Lightning that has left the hand is still its owner's: they have to have the power. */
     private static void electric(ServerPlayer player) {
         var id = com.jayptucker.heroesevolved.ability.registry.ModAbilities.ELECTROKINESIS_ID;
+        player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
+                com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(id).unlock(id));
+    }
+
+    private static void kinetic(ServerPlayer player) {
+        var id = com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID;
         player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
                 com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(id).unlock(id));
     }
@@ -105,13 +109,13 @@ public final class CryoGameTests {
         player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.flashFreezeHoldsThroughContactDamageThenShatters")
-    public static void flashFreezeHoldsThroughContactDamageThenShatters(GameTestHelper helper) {
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.aFrozenBodyHoldsUntilSomethingHitsIt")
+    public static void aFrozenBodyHoldsUntilSomethingHitsIt(GameTestHelper helper) {
         ServerPlayer player = player(helper, 15);
         Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 9));
         aim(player, cow);
-        helper.assertTrue(CryoService.flashFreeze(player, 1), "Flash Freeze must reach nine blocks (old reach was six)");
-        helper.assertTrue(CryoService.isFrozen(cow), "Its own initial damage must not shatter the freeze");
+        helper.assertTrue(CryoService.freezeSolid(cow, 100, player), "It freezes");
+        helper.assertTrue(CryoService.isFrozen(cow), "And stays frozen");
         Vec3 position = cow.position();
         helper.runAfterDelay(25, () -> {
             try {
@@ -172,50 +176,6 @@ public final class CryoGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "CryoGameTests.frostBoltReachesThirtyBlocksButStopsAtWalls")
-    public static void frostBoltReachesThirtyBlocksButStopsAtWalls(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 35);
-        Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 30));
-        cow.setNoAi(true);
-        try {
-            aim(player, cow);
-            CryoService.frostBolt(player, 1);
-            helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && cow.getTicksFrozen() >= 95,
-                    "Frost Bolt must damage and chill beyond its old twenty-block limit");
-            BlockPos wall = player.blockPosition().offset(0, 0, 10);
-            for (int y = 0; y < 3; y++) helper.getLevel().setBlock(wall.above(y), Blocks.STONE.defaultBlockState(), 3);
-            helper.assertTrue(Targeting.livingEntityInSight(player, 20, entity -> entity == cow) == null,
-                    "Longer reach must still stop at solid walls");
-            helper.assertTrue(CryoService.onFrozenHit(cow, 2, true) == 2, "Cold damage must not gain shatter damage");
-            for (int y = 0; y < 3; y++) helper.getLevel().removeBlock(wall.above(y), false);
-            helper.succeed();
-        } finally { remove(player, cow); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "CryoGameTests.blizzardFreezesWithoutItsPulsesShatteringTargets")
-    public static void blizzardFreezesWithoutItsPulsesShatteringTargets(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 45);
-        register(player);
-        Cow inside = target(helper, EntityType.COW, player.position().add(3, 0, 0));
-        Cow outside = target(helper, EntityType.COW, player.position().add(21, 0, 0));
-        inside.setNoAi(true);
-        outside.setNoAi(true);
-        CryoService.blizzard(player, 1);
-        helper.runAfterDelay(65, () -> {
-            try {
-                helper.assertTrue(CryoService.isFrozen(inside), "Storm must hold a fully chilled mob through later damage pulses");
-                helper.assertTrue(inside.getHealth() >= inside.getMaxHealth() - 4,
-                        "Sixty-five storm ticks must deal at most four one-damage pulses, without shatter bonuses");
-                helper.assertTrue(!CryoService.isFrozen(outside) && outside.getTicksFrozen() == 0,
-                        "Storm must stop beyond its expanded twenty-block radius");
-                CryoService.stopAll(player);
-                helper.assertTrue(!CryoService.hasBlizzard(player) && !CryoService.isFrozen(inside),
-                        "Stopping a storm must clear its fog state and owned freezes");
-                helper.succeed();
-            } finally { remove(player, inside, outside); }
-        });
-    }
-
     @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "CryoGameTests.frozenVillagersKeepTelepathyStoryProgress")
     public static void frozenVillagersKeepTelepathyStoryProgress(GameTestHelper helper) {
         ServerPlayer player = player(helper, 55);
@@ -248,13 +208,13 @@ public final class CryoGameTests {
         }).thenExecute(() -> { try {
             CryoService.freezeSolid(first, 80, player);
             aim(player, first);
-            helper.assertTrue(TelepathyService.readMind(player, 1), "Telepathy must reach thirty blocks and read a frozen villager");
+            helper.assertTrue(com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP), "Telepathy must reach thirty blocks and read a frozen villager");
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 1, "Reading must reveal the first story memory");
-            TelepathyService.readMind(player, 1);
+            com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP);
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 1, "One mind must not duplicate story progress");
             first.discard();
             aim(player, second);
-            TelepathyService.readMind(player, 1);
+            com.jayptucker.heroesevolved.telepathy.TelepathyMoves.press(player, com.jayptucker.heroesevolved.telepathy.TelepathyMoves.Move.READ, com.jayptucker.heroesevolved.newpower.Press.TAP);
             helper.assertTrue(player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS) == 2, "A new mind must advance the existing story");
         } finally { cleanup.run(); }
         }).thenSucceed();
@@ -281,12 +241,6 @@ public final class CryoGameTests {
                     "Wait for the distant target's chunk to become accessible before checking power range");
         }).thenExecute(() -> {
             try {
-            cow.setPos(player.position().add(0, 0, 12));
-            aim(player, cow);
-            QuakeService.shockwave(player, 1);
-            helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "Level one Quake must hit twelve blocks away (old range eight)");
-            cow.setHealth(cow.getMaxHealth());
-            cow.invulnerableTime = 0;
             cow.setPos(player.position().add(0, 0, 24));
             aim(player, cow);
             electric(player);
@@ -303,9 +257,17 @@ public final class CryoGameTests {
             cow.setPos(player.position().add(0, 0, 12));
             cow.setDeltaMovement(Vec3.ZERO);
             aim(player, cow);
-            TelekinesisService.push(player, 1);
-            // The shove lands as the drawn palm reaches the cow, a few ticks out.
-            for (int i = 0; i <= com.jayptucker.heroesevolved.telekinesis.KineticGeometry.SHOVE_TRAVEL; i++) TelekinesisService.tick(player.getServer());
+            kinetic(player);
+            helper.assertTrue(com.jayptucker.heroesevolved.telekinesis.KineticMoves.press(player, com.jayptucker.heroesevolved.telekinesis.KineticMoves.Move.SHOVE,
+                    com.jayptucker.heroesevolved.newpower.Press.TAP), "An open palm");
+            } catch (RuntimeException e) {
+                remove(player, cow);
+                for (var chunk : forced) helper.getLevel().setChunkForced(chunk.x, chunk.z, false);
+                throw e;
+            }
+        // The shove lands as the drawn palm reaches the cow, a few ticks out.
+        }).thenExecuteAfter(com.jayptucker.heroesevolved.telekinesis.KineticGeometry.SHOVE_TRAVEL + 1, () -> {
+            try {
             helper.assertTrue(cow.getDeltaMovement().length() > 0.5, "Telekinetic Push must reach twelve blocks (old range eight)");
             cow.setHealth(cow.getMaxHealth());
             cow.invulnerableTime = 0;
@@ -336,10 +298,11 @@ public final class CryoGameTests {
         Cow cow = target(helper, EntityType.COW, player.position().add(0, 0, 28));
         cow.setNoAi(true);
         aim(player, cow);
-        helper.assertTrue(TelekinesisService.grip(player, 1), "Grip must acquire a target twenty-eight blocks away");
+        kinetic(player);
+        helper.assertTrue(TelekinesisService.grip(player), "Grip must acquire a target twenty-eight blocks away");
         helper.runAfterDelay(3, () -> {
             try {
-                helper.assertTrue(TelekinesisService.isGripping(player), "Newly reachable targets must survive the former twenty-four-block maintenance cap");
+                helper.assertTrue(TelekinesisService.isHeld(cow), "Newly reachable targets must survive the former twenty-four-block maintenance cap");
                 helper.succeed();
             } finally { remove(player, cow); }
         });
@@ -386,27 +349,6 @@ public final class CryoGameTests {
             remove(player);
         }
     }
-    @GameTest(template = "rewind_empty", batch = "cryo.large_dome")
-    public static void blizzardImmediatelyFreezesPassiveAndHostileMobsInLargeDome(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(3, 95, 2));
-        LoadedGround.hold(helper, at, at.offset(18, 0, 0), at.offset(0, 0, 18), at.offset(20, 0, 0), at.offset(21, 0, 0));
-        ServerPlayer player = player(helper, 95);
-        Cow passive = target(helper, EntityType.COW, player.position().add(18, 0, 0));
-        Creeper hostile = target(helper, EntityType.CREEPER, player.position().add(0, 0, 18));
-        Villager edge = target(helper, EntityType.VILLAGER, player.position().add(20, 0, 0));
-        Cow outside = target(helper, EntityType.COW, player.position().add(21, 0, 0));
-        Cow above = target(helper, EntityType.COW, player.position().add(0, 21, 0));
-        try {
-            CryoService.blizzard(player, 1);
-            helper.assertTrue(CryoService.isFrozen(passive) && CryoService.isFrozen(hostile) && CryoService.isFrozen(edge),
-                    "Activation must freeze passive, hostile and boundary mobs immediately beyond the old radius");
-            helper.assertTrue(!CryoService.isFrozen(outside) && !CryoService.isFrozen(above) && !CryoService.isFrozen(player),
-                    "The caster and targets beyond the dome must remain unfrozen");
-            helper.assertTrue(!passive.isNoAi(), "Freezing cannot persist a NoAI flag");
-            helper.succeed();
-        } finally { remove(player, passive, hostile, edge, outside, above); }
-    }
-
     @GameTest(template = "rewind_empty", timeoutTicks = 70, batch = "cryo.reversible_surface")
     public static void surfaceFrostRestoresWaterAndPropertiesWithoutLosingContainersOrEdits(GameTestHelper helper) {
         ServerPlayer player = player(helper, 105);

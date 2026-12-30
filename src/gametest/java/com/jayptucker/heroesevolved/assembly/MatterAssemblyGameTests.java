@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.ability.service.*;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.mojang.authlib.GameProfile;
@@ -25,12 +26,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -63,7 +62,7 @@ public final class MatterAssemblyGameTests {
         p.setNoGravity(true); p.setYRot(0); p.setXRot(0); p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.MATTER_ASSEMBLY_ID).unlock(ModAbilities.MATTER_ASSEMBLY_ID));
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.MATTER_ASSEMBLY_ID));
-        PlayerProgressionService.setLevel(p, 5); PlayerEnergyService.restore(p, 999);
+        PlayerProgressionService.setPowerLevel(p, 20); PlayerEnergyService.restore(p, 999);
         for (int slot = 0; material > 0; slot++) { int amount = Math.min(64, material); p.getInventory().setItem(slot, new ItemStack(Items.COBBLESTONE, amount)); material -= amount; }
         h.getLevel().addNewPlayer(p); return p;
     }
@@ -72,82 +71,6 @@ public final class MatterAssemblyGameTests {
     private static Mob target(GameTestHelper h, ServerPlayer p, double z) {
         Mob mob = EntityType.PILLAGER.create(h.getLevel()); mob.setNoAi(true); mob.setNoGravity(true); mob.setPersistenceRequired();
         mob.setPos(p.position().add(0, 0, z)); mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100); mob.setHealth(100); h.getLevel().addFreshEntity(mob); return mob;
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.no_material")
-    public static void anEmptyInventoryStillBuildsAndPaysInStamina(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
-        try {
-            int energy = PlayerEnergyService.getEnergy(p);
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.SUCCESS, "Matter comes from the ground: no blocks needed");
-            h.assertTrue(PlayerEnergyService.getEnergy(p) < energy && CooldownService.isOnCooldown(p, id("matter_assembly_barricade")), "It is paid for in stamina and cooldown");
-            h.assertTrue(MatterAssemblyService.pendingCells(p) + MatterAssemblyService.cells(p).size() == 6, "The panel is on its way, cell by cell"); h.succeed();
-        } finally { cleanup(p); }
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.material")
-    public static void assemblyNeverTouchesTheInventory(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
-        try {
-            p.getInventory().setItem(0, new ItemStack(Items.DIAMOND_BLOCK, 64));
-            p.getInventory().setItem(1, new ItemStack(Items.COBBLESTONE, 64));
-            ItemStack named = new ItemStack(Items.STONE, 64); named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("keep me"));
-            p.getInventory().setItem(2, named);
-            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance") && MatterAssemblyService.activate(context(p), "barricade"), "Shards and shapes are drawn from the world");
-            h.assertTrue(p.getInventory().getItem(0).getCount() == 64 && p.getInventory().getItem(1).getCount() == 64 && named.getCount() == 64,
-                    "Not one block is taken from the inventory"); h.succeed();
-        } finally { cleanup(p); }
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.cover")
-    public static void panelSnapsTogetherWithCollisionCostsMatterAndNeverReturnsLoot(GameTestHelper h) {
-        ServerPlayer p = player(h, 40);
-        Matter.fill(p); int full = Matter.capacity(p);
-        h.assertTrue(MatterAssemblyService.activate(context(p), "barricade"), "A panel starts folding together");
-        h.assertTrue(MatterAssemblyService.cells(p).isEmpty() && MatterAssemblyService.pendingCells(p) == 6, "Nothing lands before the blueprint");
-        h.runAfterDelay(AssemblyGeometry.PANEL_DELAY + 7, () -> { try {
-            var cells = MatterAssemblyService.cells(p);
-            h.assertTrue(cells.size() == 6 && MatterAssemblyService.pendingCells(p) == 0, "One cell a tick, six in all: " + cells.size());
-            h.assertTrue(Matter.of(p) == full - 6 && AssemblyMaterials.count(p) == 40, "One Matter a cell, and no input blocks spent");
-            BlockPos cell = cells.getFirst(); h.assertTrue(!h.getLevel().getBlockState(cell).getCollisionShape(h.getLevel(), cell).isEmpty(), "The panel has real collision");
-            int drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(cell).inflate(3)).size();
-            h.getLevel().destroyBlock(cell, true, p);
-            h.assertTrue(h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(cell).inflate(3)).size() == drops, "Mining a construct has no loot table");
-            MatterAssemblyService.dismantle(p);
-            h.assertTrue(cells.stream().allMatch(pos -> h.getLevel().getBlockState(pos).isAir()) && AssemblyMaterials.count(p) == 40, "Taking it apart restores air and makes no items");
-            h.assertTrue(Matter.of(p) == full - 1, "The five standing cells' Matter came home; the mined one is lost (" + Matter.of(p) + ")");
-            h.succeed();
-        } finally { cleanup(p); } });
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.short", timeoutTicks = 120)
-    public static void shortOfMatterAConstructBuildsAsFarAsItCanThenMatterRegrows(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
-        Matter.fill(p);
-        while (Matter.of(p) > 3) Matter.take(p);
-        h.assertTrue(MatterAssemblyService.activate(context(p), "barricade"), "Three Matter still starts a panel");
-        h.runAfterDelay(AssemblyGeometry.PANEL_DELAY + 7, () -> {
-            h.assertTrue(MatterAssemblyService.cells(p).size() == 3 && Matter.of(p) == 0, "The panel stops where the Matter runs out: " + MatterAssemblyService.cells(p).size());
-            h.assertFalse(MatterAssemblyService.activate(context(p), "cage"), "A Launch Pad needs its four Matter");
-            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "Shard Lance costs no Matter: the kit never locks");
-        });
-        h.runAfterDelay(AssemblyGeometry.PANEL_DELAY + 7 + Matter.REGROW_PAUSE + Matter.REGROW_TICKS * 3 + 2, () -> {
-            try { h.assertTrue(Matter.of(p) >= 2, "Matter regrows once you stop building (" + Matter.of(p) + ")"); h.succeed(); }
-            finally { cleanup(p); }
-        });
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.panels")
-    public static void aFourthPanelTakesTheOldestApartAndItsMatterComesHome(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
-        Matter.fill(p); int full = Matter.capacity(p);
-        try {
-            for (int i = 0; i < 4; i++) {
-                p.setYRot(-60 + i * 40); p.setXRot(0);
-                h.assertTrue(MatterAssemblyService.activate(context(p), "barricade"), "Panel " + (i + 1) + " builds");
-            }
-            h.assertTrue(MatterAssemblyService.panels(p) == AssemblyGeometry.PANELS, "You keep three panels");
-        } catch (RuntimeException | AssertionError e) { cleanup(p); throw e; }
-        h.runAfterDelay(AssemblyGeometry.PANEL_DELAY + 8, () -> { try {
-            h.assertTrue(MatterAssemblyService.cells(p).size() == 18 && Matter.of(p) == full - 18,
-                    "The oldest was taken apart before it landed (" + MatterAssemblyService.cells(p).size() + " cells, " + Matter.of(p) + " Matter)");
-            h.succeed();
-        } finally { cleanup(p); } });
     }
     @GameTest(template="cryo_rework_arena", batch="matter.protection")
     public static void cancelledPlaceHooksRefundOnlyReservationAndLeaveNoLease(GameTestHelper h) {
@@ -164,7 +87,7 @@ public final class MatterAssemblyGameTests {
         ServerPlayer p = player(h, 20); BlockPos pos = p.blockPosition().offset(3, 0, 0);
         try {
             p.setGameMode(GameType.ADVENTURE);
-            h.assertTrue(!MatterAssemblyService.activate(context(p), "barricade") && MatterAssemblyService.pendingCells(p) == 0 && AssemblyMaterials.count(p) == 20, "Adventure mode cannot queue a later unprotected wall");
+            h.assertTrue(!AssemblyMoves.canUse(context(p), AssemblyMoves.Move.PLATE) && Builds.pending(p) == 0 && AssemblyMaterials.count(p) == 20, "Adventure mode cannot queue a later unprotected wall");
             p.setGameMode(GameType.SURVIVAL); h.getLevel().setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
             h.assertTrue(!AssemblyTerrain.get(h.getLevel()).place(p, pos, 20) && h.getLevel().getBlockEntity(pos) != null && AssemblyMaterials.count(p) == 20, "Containers and all non-air terrain remain untouched"); h.succeed();
         } finally { cleanup(p); }
@@ -219,11 +142,11 @@ public final class MatterAssemblyGameTests {
     public static void paidShardTravelsFortyBlocksAndHitsARealEnemy(GameTestHelper h) {
         ServerPlayer p = player(h, 9); Mob enemy = target(h, p, 40);
         h.runAfterDelay(2, () -> {
-            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance") && AssemblyMaterials.count(p) == 9, "The lance tears its Shard from the ground, not the inventory");
+            h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP) && AssemblyMaterials.count(p) == 9, "The lance tears its Shard from the ground, not the inventory");
             h.assertTrue(enemy.getHealth() == 100, "Ranged damage is not instantaneous");
         });
         h.runAfterDelay(24, () -> {
-            try { h.assertTrue(enemy.getHealth() < 100 && MatterAssemblyService.shardCount(p) == 0, "Swept shard collision reaches forty blocks and terminates at impact"); h.succeed(); }
+            try { h.assertTrue(enemy.getHealth() < 100 && Shards.count(p) == 0, "Swept shard collision reaches forty blocks and terminates at impact"); h.succeed(); }
             finally { enemy.discard(); cleanup(p); }
         });
     }
@@ -233,7 +156,7 @@ public final class MatterAssemblyGameTests {
         var board = p.getScoreboard(); var team = board.addPlayerTeam("matter-" + UUID.randomUUID().toString().substring(0, 8));
         board.addPlayerToTeam(p.getScoreboardName(), team); board.addPlayerToTeam(friend.getScoreboardName(), team);
         BlockPos barrier = BlockPos.containing(p.getEyePosition().add(0, 0, 8)); h.getLevel().setBlock(barrier, Blocks.STONE.defaultBlockState(), 3);
-        h.runAfterDelay(2, () -> h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "Lance launches toward cover"));
+        h.runAfterDelay(2, () -> h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "Lance launches toward cover"));
         h.runAfterDelay(10, () -> {
             try { h.assertTrue(friend.getHealth() == 100 && enemy.getHealth() == 100, "Friends are not colliders and solid cover stops hostile damage"); h.succeed(); }
             finally { board.removePlayerTeam(team); friend.discard(); enemy.discard(); cleanup(p); }
@@ -242,21 +165,20 @@ public final class MatterAssemblyGameTests {
     @GameTest(template="cryo_rework_arena", batch="matter.runtime")
     public static void losingAuthorizationStopsQueuedConstructionAndInFlightShards(GameTestHelper h) {
         ServerPlayer p = player(h, 128);
-        h.assertTrue(MatterAssemblyService.activate(context(p), "causeway") && MatterAssemblyService.activate(context(p), "shard_lance"), "Both paid jobs begin");
+        h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.PLATE, Press.AIR) && AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "Both paid jobs begin");
         int material = AssemblyMaterials.count(p); p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
         h.runAfterDelay(3, () -> {
-            try { h.assertTrue(MatterAssemblyService.pendingCells(p) == 0 && MatterAssemblyService.shardCount(p) == 0 && AssemblyMaterials.count(p) == material, "Revoked power cannot finish building or keep attacking"); h.succeed(); }
+            try { h.assertTrue(Builds.pending(p) == 0 && Shards.count(p) == 0 && AssemblyMaterials.count(p) == material, "Revoked power cannot finish building or keep attacking"); h.succeed(); }
             finally { cleanup(p); }
         });
     }
     @GameTest(template="cryo_rework_arena", batch="matter.service_gates")
-    public static void directServiceCannotBypassOptionalPurchasesCoreTiersOrRewindLock(GameTestHelper h) {
+    public static void directServiceCannotBypassOptionalPurchasesOrRewindLock(GameTestHelper h) {
         ServerPlayer p = player(h, 64);
         try {
             h.assertTrue(!MatterAssemblyService.activate(context(p), "switchback") && MatterAssemblyService.cells(p).isEmpty(), "Unlearned optional mechanics cannot bypass loadout validation through direct calls");
-            h.assertTrue(!MatterAssemblyService.activate(new AbilityUseContext(p, ModAbilities.MATTER_ASSEMBLY_ID, 1, false), "cathedral"), "Low-tier core context cannot access Cathedral");
             PowerRules.rewinding(p, true);
-            h.assertTrue(!MatterAssemblyService.activate(context(p), "shard_lance") && AssemblyMaterials.count(p) == 64, "Rewind immobilization blocks projectiles before material payment"); h.succeed();
+            h.assertTrue(!AssemblyMoves.canUse(context(p), AssemblyMoves.Move.BLADE) && AssemblyMaterials.count(p) == 64, "Rewind immobilization blocks projectiles before material payment"); h.succeed();
         } finally { cleanup(p); }
     }
     @GameTest(template="cryo_rework_arena", batch="matter.pvp")
@@ -264,10 +186,10 @@ public final class MatterAssemblyGameTests {
         ServerPlayer p = player(h, 32), other = player(h, 0); other.setPos(p.position().add(0, 0, 10));
         boolean previous = p.server.isPvpAllowed(); p.server.setPvpAllowed(false);
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
+        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_scattershot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         h.runAfterDelay(2, () -> {
             h.assertTrue(!MatterAssemblyService.activate(context(p), "kaleidoscope"), "Disabled server PvP excludes a player from Kaleidoscope");
-            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "A projectile may still launch at world targets");
+            h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "A projectile may still launch at world targets");
         });
         h.runAfterDelay(10, () -> {
             try { h.assertTrue(other.getHealth() == other.getMaxHealth(), "A disabled-PvP player is never damaged by the swept Shard"); h.succeed(); }
@@ -278,10 +200,10 @@ public final class MatterAssemblyGameTests {
     public static void learnedBankShotUsesOwnedWallAsARealReflectionSurface(GameTestHelper h) {
         ServerPlayer p = player(h, 32); Mob enemy = target(h, p, -5);
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot"), "Bank Shot is learned from the tree");
+        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_scattershot") && SkillTreeService.purchase(p, "matter_assembly_bank_shot"), "Bank Shot is learned from the tree");
         BlockPos mirror = BlockPos.containing(p.getEyePosition().add(0, 0, 6));
         h.assertTrue(AssemblyTerrain.get(h.getLevel()).place(p, mirror, 200), "A paid wall facet is available as the bank surface");
-        h.runAfterDelay(2, () -> h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "The lance is deliberately fired away from its target"));
+        h.runAfterDelay(2, () -> h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "The lance is deliberately fired away from its target"));
         h.runAfterDelay(14, () -> {
             try { h.assertTrue(enemy.getHealth() < 100 && h.getLevel().getBlockState(mirror).is(AssemblyBlocks.MATTER.get()), "An intact owned facet reflects the live projectile into the enemy behind the caster"); h.succeed(); }
             finally { enemy.discard(); cleanup(p); }
@@ -292,47 +214,21 @@ public final class MatterAssemblyGameTests {
         ServerPlayer p = player(h, 0); Mob enemy = target(h, p, -5);
         BlockPos mirror = BlockPos.containing(p.getEyePosition().add(0, 0, 6));
         h.assertTrue(AssemblyTerrain.get(h.getLevel()).place(p, mirror, 200), "A crystal facet stands ahead");
-        h.runAfterDelay(2, () -> h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "The lance is fired away from its target"));
+        h.runAfterDelay(2, () -> h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "The lance is fired away from its target"));
         h.runAfterDelay(14, () -> {
             try {
-                float expected = (8 + 5 * 1.2F) * AssemblyGeometry.bounced(1, false);
+                float expected = AssemblyMoves.shard(p) * AssemblyGeometry.bounced(1, false);
                 h.assertTrue(Math.abs((100 - enemy.getHealth()) - expected) < .6F,
                         "Without Bank Shot it still ricochets once, a quarter harder (" + (100 - enemy.getHealth()) + " vs " + expected + ")");
                 h.succeed();
             } finally { enemy.discard(); cleanup(p); }
         });
     }
-    @GameTest(template="cryo_rework_arena", batch="matter.pad")
-    public static void aLaunchPadThrowsFriendsAlongAndFoesUpAirborne(GameTestHelper h) {
-        ServerPlayer p = player(h, 0); Matter.fill(p);
-        p.setXRot(80);
-        try {
-            h.assertTrue(MatterAssemblyService.activate(context(p), "cage"), "A pad is laid where she looks");
-            h.assertTrue(MatterAssemblyService.pads(p) == 1 && Matter.of(p) == Matter.capacity(p) - AssemblyGeometry.PAD_MATTER, "It holds four Matter");
-        } catch (RuntimeException | AssertionError e) { cleanup(p); throw e; }
-        // Whatever lies under her gaze: put a foe and a friend on the plate.
-        var hit = h.getLevel().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), p.getEyePosition().add(p.getLookAngle().scale(20)),
-                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
-        Vec3 plate = hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? hit.getLocation() : p.getEyePosition().add(p.getLookAngle().scale(AssemblyGeometry.PAD_AIR));
-        var foe = EntityType.ZOMBIE.create(h.getLevel()); foe.setPos(plate); foe.setNoAi(true); h.getLevel().addFreshEntity(foe);
-        ServerPlayer friend = player(h, 0); friend.setPos(plate.add(.4, 0, .4));
-        h.runAfterDelay(3, () -> {
-            try {
-                h.assertTrue(MatterAssemblyService.airborne(foe), "A foe over the pad is thrown up and counts as airborne");
-                h.assertTrue(friend.getDeltaMovement().y > .8 && Math.abs(friend.getDeltaMovement().z) > .5, "A friend is thrown up and along the way she faced: " + friend.getDeltaMovement());
-                friend.causeFallDamage(12, 1, friend.damageSources().fall());
-                h.assertTrue(friend.getHealth() == friend.getMaxHealth(), "A friend it threw lands without fall damage");
-                MatterAssemblyService.dismantle(p);
-                h.assertTrue(MatterAssemblyService.pads(p) == 0 && Matter.of(p) == Matter.capacity(p), "Taken apart, its Matter comes home");
-                h.succeed();
-            } finally { foe.discard(); cleanup(friend); cleanup(p); }
-        });
-    }
     @GameTest(template="cryo_rework_arena", batch="matter.kaleidoscope")
     public static void kaleidoscopeRingsAFoeInMirrorsOpenToTheSky(GameTestHelper h) {
         ServerPlayer p = player(h, 0); Matter.fill(p); Mob enemy = target(h, p, 6);
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
+        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_scattershot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         try {
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
             h.assertTrue(MatterAssemblyService.activate(context(p), "kaleidoscope"), "The mirrors snap shut round the foe she aims at");
@@ -353,7 +249,7 @@ public final class MatterAssemblyGameTests {
         // Standing off-centre, its body reaches into two of the ring's cells: a cell is never placed on a body.
         enemy.setPos(floor.add(.35, 0, -.3));
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
+        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_scattershot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         int closed = (int) Math.ceil(AssemblyGeometry.kaleidoArrival(16)) + 2;
         try {
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
@@ -368,10 +264,10 @@ public final class MatterAssemblyGameTests {
         h.runAfterDelay(closed, () -> { try {
             h.assertTrue(MatterAssemblyService.cells(p).size() == 16, "Every mirror landed: no gap to walk out of (" + MatterAssemblyService.cells(p).size() + ")");
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
-            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "A Shard is thrown straight at the mirrors from the side");
+            h.assertTrue(AssemblyMoves.press(p, AssemblyMoves.Move.BLADE, Press.TAP), "A Shard is thrown straight at the mirrors from the side");
         } catch (RuntimeException | AssertionError e) { enemy.discard(); cleanup(p); throw e; } });
         h.runAfterDelay(closed + 14, () -> { try {
-            float expected = (8 + 5 * 1.2F) * AssemblyGeometry.bounced(AssemblyGeometry.KALEIDO_RATTLE, true);
+            float expected = AssemblyMoves.shard(p) * AssemblyGeometry.bounced(AssemblyGeometry.KALEIDO_RATTLE, false);
             h.assertTrue(Math.abs((100 - enemy.getHealth()) - expected) < .6F,
                     "Caught by the mirrors, it rattles round three times and strikes the foe inside (" + (100 - enemy.getHealth()) + " vs " + expected + ")");
             h.succeed();
@@ -385,7 +281,7 @@ public final class MatterAssemblyGameTests {
         h.assertTrue(MatterAssemblyService.activate(context(p), "drawbridge"), "A twenty-block crossing begins");
         h.runAfterDelay(3, () -> {
             try {
-                var cells = MatterAssemblyService.cells(p); h.assertTrue(cells.size() == 20 && AssemblyMaterials.count(p) == 64, "Crossing has twenty cells, drawn from the ground");
+                var cells = MatterAssemblyService.cells(p); h.assertTrue(cells.size() == 30 && AssemblyMaterials.count(p) == 64, "Twenty across and five posts a side, from no blocks of theirs: " + cells.size());
                 h.assertTrue(MatterAssemblyService.activate(context(p), "drawbridge"), "Second activation retracts its own crossing");
                 h.assertTrue(cells.stream().allMatch(pos -> h.getLevel().getBlockState(pos).isAir()) && AssemblyMaterials.count(p) == 64, "Retraction produces no permanent items"); h.succeed();
             } finally { cleanup(p); }
@@ -395,7 +291,7 @@ public final class MatterAssemblyGameTests {
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         // Second Foundation is a capstone: it opens at Power Level 18.
         com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 18);
-        for (String skill : List.of("threshold", "shelter", "breakaway", "cradle", "pressure_valve", "second_foundation"))
+        for (String skill : List.of("pressure_valve", "second_foundation"))
             h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_" + skill), "Refuge capstone prerequisite is purchased: " + skill);
     }
     @GameTest(template="cryo_rework_arena", batch="matter.armored_foundation")
@@ -424,29 +320,4 @@ public final class MatterAssemblyGameTests {
         });
     }
 
-    @GameTest(template="cryo_rework_arena", batch="matter.skywalk", timeoutTicks=40)
-    public static void skywalkCatchesAStepOnAir(GameTestHelper h) {
-        ServerPlayer p = player(h, 0);
-        try {
-            // High over the arena, nothing underfoot.
-            p.setPos(p.position().add(0, 12, 0));
-            BlockPos below = BlockPos.containing(p.getX(), p.getBoundingBox().minY - 0.2, p.getZ());
-            h.assertTrue(h.getLevel().getBlockState(below).isAir(), "There is air underfoot");
-            h.assertTrue(MatterAssemblyService.activate(context(p), "causeway"), "Skywalk starts");
-            h.assertTrue(h.getLevel().getBlockState(below).is(AssemblyBlocks.MATTER.get()), "Matter catches the step at once");
-            h.assertTrue(MatterAssemblyService.cells(p).size() == 3, "A three-wide plate across the path, nothing more: " + MatterAssemblyService.cells(p).size());
-            h.assertTrue(!MatterAssemblyService.activate(context(p), "causeway"), "One Skywalk at a time"); h.succeed();
-        } finally { cleanup(p); }
-    }
-    @GameTest(template="cryo_rework_arena", batch="matter.sentinels", timeoutTicks=80)
-    public static void sentinelEngineRaisesThreeTurretsThatShootEnemies(GameTestHelper h) {
-        ServerPlayer p = player(h, 0); Mob enemy = target(h, p, 10);
-        h.runAfterDelay(2, () -> h.assertTrue(MatterAssemblyService.activate(context(p), "cathedral"), "Sentinel Engine starts"));
-        h.runAfterDelay(50, () -> {
-            try {
-                h.assertTrue(MatterAssemblyService.cells(p).size() == 6, "Three two-cell turrets, not a fortress: " + MatterAssemblyService.cells(p).size());
-                h.assertTrue(enemy.getHealth() < 100, "The turrets found the enemy and shot it"); h.succeed();
-            } finally { enemy.discard(); cleanup(p); }
-        });
-    }
 }

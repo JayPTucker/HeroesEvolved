@@ -33,6 +33,11 @@ public final class ModBlocks {
             () -> new FrostConstructBlock(BlockBehaviour.Properties.of().strength(.8F).sound(SoundType.GLASS)
                     .noOcclusion().noLootTable()));
 
+    /** Stone that's had too much let down into it ({@code radiation/GlowingSlagBlock}). It never cools. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.radiation.GlowingSlagBlock> GLOWING_SLAG = BLOCKS.register("glowing_slag",
+            () -> new com.jayptucker.heroesevolved.radiation.GlowingSlagBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.COBBLESTONE)
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_ORANGE).lightLevel(state -> 15)));
+
     /** Veins form between Y -64 and 0, so most generate in deepslate; the stone variant appears near Y 0. */
     public static final DeferredBlock<DropExperienceBlock> HELIXITE_ORE = BLOCKS.register("helixite_ore",
             () -> new DropExperienceBlock(UniformInt.of(4, 8), BlockBehaviour.Properties.ofFullCopy(Blocks.DIAMOND_ORE)

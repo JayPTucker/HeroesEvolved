@@ -43,9 +43,8 @@ import java.util.UUID;
  * Absolute Zero (Cryokinesis, Winterbinder signature): Killer Frost's trick, done as cold rather than violence. The
  * caster raises both palms and, for a second and a half, draws the warmth out of everything round them: an ember leaves
  * every foe in reach and runs along a thread to the palms while frost creeps over it, fires near them go out, and the
- * foes slow to a crawl. Then the palms close: every drained foe freezes solid at once, a frost wave races out over the
- * ground, and the heat comes back to the caster as stamina. A frozen foe shatters for more when struck (Crystal Prison's
- * rule). Bosses are too big to freeze; they take the cold as damage.
+ * foes slow to a crawl. Then the palms close: every drained foe stops at once with what it was doing still in it (a
+ * {@link Still}, however many there are), a frost wave races out over the ground, and the heat comes back as stamina. Bosses are too big to freeze; they take the cold as damage.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class AbsoluteZero {
@@ -123,7 +122,9 @@ public final class AbsoluteZero {
         for (LivingEntity foe : draw.foes) {
             if (!foe.isAlive() || foe.level() != level || foe.distanceToSqr(player) > (RADIUS + 4) * (RADIUS + 4)) continue;
             CryoService.coldHit(player, foe, damage);
-            if (!foe.getType().is(Tags.EntityTypes.BOSSES) && CryoService.freezeSolid(foe, FREEZE, player)) frozen++;
+            // Each keeps what it was doing, however many there are. A player's hands go numb; a boss only takes the cold.
+            if (!foe.isAlive() || foe.getType().is(Tags.EntityTypes.BOSSES)) continue;
+            if (Stills.foe(player, foe, true, FREEZE) != null || foe instanceof ServerPlayer) frozen++;
             SetPiecePayload.sendSeeded(level, Piece.CRYO_FX, foe.position(), foe.getEyePosition(), Math.max(1, foe.getBbWidth() * 1.6F),
                     null, 0, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.CRYO_FREEZE.ordinal() << 16 | (foe.getId() & 0xFFFF));
         }

@@ -174,4 +174,60 @@ public final class ForceGeometry {
     public static float mineDamage(int tier, double distance) {
         return (float) ((5 + tier) * (1 - 0.35 * Mth.clamp(distance / MINE_RADIUS, 0, 1)));
     }
+
+    // ------------------------------------------------------------------ panes, which can't break until they've been found
+
+    /** A pane held up, and one that's been left standing, and how long it stands. */
+    public static final double PANE = 2.4, PANE_HIGH = 2.3, WIDE = 1.5;
+    public static final int PANE_TICKS = 120, WALL_TICKS = 400, RUN_TICKS = 30, BRIDGE_TICKS = 200, STEP_TICKS = 60, SLIDE_TICKS = 60;
+    /** The wall that waits: seven wide and four high. */
+    public static final double WALL = 7, WALL_UP = 4;
+    /** What of it there is to find at {@code tier}. */
+    public static float most(int tier) { return 14 + 6 * tier; }
+    /** Force Push: how far a thrown pane goes, and how fast; what it does; how far a wall shoved at a run goes. */
+    public static final double PLATE = 20, FAR_PLATE = 32, PLATE_SPEED = 1.9, SHOVE = 12, SHOVE_SPEED = 1.1, SHOVE_WIDE = 3.2, QUIET_REACH = 12;
+    public static double plate(int tier) { return 4 + 1.1 * tier; }
+    /** One slid under them: how high, how fast it goes up, and how long it holds them there. */
+    public static final double LIFT = 4, LIFT_WIDE = 3, LIFT_RANGE = 16;
+    public static final int LIFT_UP = 12, LIFT_TICKS = 40;
+    /** A bubble: how long round a foe, round a player, and round what nothing holds for long; and how long before it takes the same player again. */
+    public static final int BUBBLE_TICKS = 80, PLAYER_TICKS = 40, BOSS_TICKS = 20, AGAIN = 160;
+    /** Force Nova: how far each of them goes off, and one by itself; and the pull before it. */
+    public static final double BURST = 5, ALONE = 7, PULL = 16;
+    public static final int PULL_TICKS = 16;
+    public static double nova(int tier) { return 8 + 1.6 * tier; }
+    /** The ring they can't get out of. */
+    public static final double CAGE = 3.2;
+    public static final int CAGE_PANES = 6, CAGE_EVERY = 3, CAGE_TICKS = 120;
+
+    /** Across and up on a pane that faces {@code n}. */
+    public static Vec3[] frame(Vec3 n) {
+        if (Math.abs(n.y) > .93) return new Vec3[] {new Vec3(1, 0, 0), new Vec3(0, 0, 1)};
+        Vec3 across = new Vec3(0, 1, 0).cross(n).normalize();
+        return new Vec3[] {across, n.cross(across).normalize()};
+    }
+    /** Where the line from {@code a} to {@code b} goes through a pane, across and up from its middle (z is how far along the line), or null. */
+    public static Vec3 meets(Vec3 at, Vec3 n, double width, double height, double slack, Vec3 a, Vec3 b) {
+        double da = a.subtract(at).dot(n), db = b.subtract(at).dot(n);
+        if (da * db > 0 || Math.abs(da - db) < 1e-6) return null;
+        double k = da / (da - db);
+        Vec3 hit = a.lerp(b, k).subtract(at);
+        Vec3[] f = frame(n);
+        double u = hit.dot(f[0]), v = hit.dot(f[1]);
+        return Math.abs(u) > width / 2 + slack || Math.abs(v) > height / 2 + slack ? null : new Vec3(u, v, k);
+    }
+    /** Where a pane that goes about with somebody is: in front of the hand, ahead of a runner, under their feet, or over their head. */
+    public static Vec3 carriedAt(Pane.Kind kind, net.minecraft.world.entity.LivingEntity e, float partial) {
+        Vec3 feet = e.getPosition(partial);
+        return switch (kind) {
+            case LENS -> e.getEyePosition(partial).add(0, -.25, 0).add(e.getViewVector(partial).scale(SHIELD_DISTANCE));
+            case RUN -> feet.add(0, 1.15, 0).add(level(e, partial).scale(1.3));
+            case UMBRELLA -> feet.add(0, e.getBbHeight() + .9, 0);
+            default -> feet.add(0, .03, 0);
+        };
+    }
+    public static Vec3 carriedWay(Pane.Kind kind, net.minecraft.world.entity.LivingEntity e, float partial) { return kind == Pane.Kind.RUN ? level(e, partial) : e.getViewVector(partial); }
+    private static Vec3 level(net.minecraft.world.entity.LivingEntity e, float partial) { return Vec3.directionFromRotation(0, e.getViewYRot(partial)); }
+    /** How high one that lifts has got by {@code age}. */
+    public static double lifted(double age) { double k = Mth.clamp(age / LIFT_UP, 0, 1); return LIFT * k * k * (3 - 2 * k); }
 }

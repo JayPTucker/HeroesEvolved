@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cryokinesis rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Cryokinesis, an ice power in a Minecraft mod: a frozen lake seen from above at night with three long blade cuts that grow as you learn, each skill a block of clear ice with a coral streak of motion held in it, and you in the middle, who can break them all and catch them again">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b11;--panel:#0f171f;--line:#2b3f4e;--ink:#eef5f8;--dim:#a9bac6;--hi:#8fd4ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#060b11}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0a1118;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffb3a2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#172733;border:1px solid #3b586b;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Cryokinesis's skill tree</h1>
+<p>The same compass in the power's own art: a frozen lake at night, with three long cuts from your blades that grow as you learn, and a block of ice for every skill, with something still moving in it. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to break the lot, and again to catch it all. <a href="cryokinesis-rework.html">Cryokinesis's effect sketches</a> · <a href="cryokinesis-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Cryokinesis's skill tree drawn as a frozen lake at night, where each skill learned is a block of ice with a coral streak of motion in it, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Break, or catch</button></div>
+<div id="count"></div>
+<h2>Cryokinesis's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Every skill you've learned is a moment that's been stopped. Break them, and it all goes on, outward, nearest first. Catch it, and it's back in the ice.</li>
+<li><b>The bands on your sleeves</b> are how many of them you can hold in a fight: three, five from Level 10, seven at 20. There's coral in each that's in use.</li>
+<li><b>Rime, deep ice, coral</b> mean what they mean in a fight: cold on its way, something held, and the motion that's still in there.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a square block</span>
+<b>Active</b><span>a square one, on its corner</span>
+<b>Signature</b><span>a six-sided one, with a star in it</span>
+<b>Evolution</b><span>half a cracked block ("or"): only one half ever freezes</span>
+<b>Capstone</b><span>a block on a block</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'glacier', name: 'Glacier', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'winter', name: 'Winterbinder', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'sculptor', name: 'Sculptor', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('sculptor', 1, 'Architectural Memory', 'Passive', 'You have this now. What sticks in your wall stays there as long as the wall does. Break the wall, and it all goes back out the front'),
+    N('sculptor', 3, 'Crystal Lance', 'Active', 'You have this now. A spear of ice, 40 blocks. It takes the first foe it hits along with it, and pins them to what\'s behind'),
+    N('sculptor', 6, 'Fracture Lines', 'Passive', 'You have this now. Break one piece of your ice and the crack runs to the next, up to 5 blocks away, half a second later'),
+    N('sculptor', 10, 'Black Ice', 'Evolution', 'Ice Blast evolves: what you catch goes on sliding in its block, the way it was going, until it meets something', 'blast'),
+    N('sculptor', 10, 'Deep Freeze', 'Evolution', 'Ice Blast evolves: it all keeps for twice as long', 'blast'),
+    N('sculptor', 10, 'Frost Wheel', 'Active', 'You have this now. A wheel of ice goes out 16 blocks and comes back. It picks up every still on the way, and lays them down in front of you'),
+    N('sculptor', 14, 'Halfpipe', 'Evolution', 'Glacial Sculpt evolves: the wall curls over at the top. Whatever runs into it goes up, over, and back the way it came', 'sculpt'),
+    N('sculptor', 14, 'Glass House', 'Evolution', 'Glacial Sculpt evolves: the ice is clear. You see through it, and your side\'s shots go through it. Theirs stick', 'sculpt'),
+    N('sculptor', 14, 'Rime Loom', 'Active', 'You have this now. A road of ice, growing where you look. A still that\'s put on it slides along to the far end, corners and all'),
+    N('sculptor', 18, 'Suspension Stitch', 'Capstone', 'You have this now. The line\'s yours to bend. Look, and it curves. What you let go follows it, round corners and up into the air'),
+    N('glacier', 1, 'Sure Footing', 'Passive', 'You have this now. You\'re quicker on your own ice, and you don\'t lose speed in the turns'),
+    N('glacier', 3, 'Frost Armor', 'Active', 'You have this now. Six plates turn round you. Each one stops a blow, and keeps it. Press again, and all six blows go out the way you look'),
+    N('glacier', 6, 'Cold Wake', 'Passive', 'You have this now. The ice you leave behind stays for 4 seconds. A foe who steps on it can\'t stop'),
+    N('glacier', 10, 'Cold Storage', 'Passive', 'A shove that would\'ve thrown you doesn\'t. It\'s in a block by your foot instead, and it\'s yours. Once every 8 seconds'),
+    N('glacier', 10, 'Stillheart Cocoon', 'Active', 'You have this now. You, or a friend, shut in ice for up to 3 seconds. It takes four fifths of what hits it. Press again to open it, and what it took goes out as cold'),
+    N('glacier', 14, 'Figure Eight', 'Evolution', 'Glacier Ride evolves: close a loop, and everyone inside it sticks', 'ride'),
+    N('glacier', 14, 'Follow the Leader', 'Evolution', 'Glacier Ride evolves: a friend who steps on your ice goes as fast as you do, right behind you', 'ride'),
+    N('glacier', 14, 'Floe Step', 'Active', 'You have this now. Floes to jump off, three in a row. Each one keeps your jump. Whoever steps on it next, goes up'),
+    N('glacier', 18, 'Second Spring', 'Capstone', 'You have this now. Stillheart keeps how you were. Whoever comes out of it has the health they went in with, if that was more, and 3 hearts besides'),
+    N('winter', 1, 'Hoarfrost', 'Passive', 'You have this now. The stream takes one second to stop a foe, not a second and a half'),
+    N('winter', 3, 'Icicles', 'Passive', 'The ice is yours too. When a still breaks, the shards go with it, and scratch everyone within 3 blocks'),
+    N('winter', 6, 'Brittle Constellation', 'Active', 'You have this now. Four of them share a star. Break one, and what was in it goes through all four'),
+    N('winter', 10, 'Ricochet', 'Evolution', 'Crystal Prison evolves: a thing you\'ve let go breaks the next still it hits, and that one goes the way it was pointing', 'prison'),
+    N('winter', 10, 'Double Take', 'Evolution', 'Crystal Prison evolves: it does what it was doing twice. The second time\'s half as hard', 'prison'),
+    N('winter', 10, 'Absolute Zero', 'Signature', 'You have this one now, and it stays: a second and a half to draw the warmth out of everyone within 12 blocks, and then they stop for 3 seconds. What\'s new is that each of them keeps what it was doing, and you\'ve got those 3 seconds to turn them to face each other.'),
+    N('winter', 10, 'Echoing Fracture', 'Passive', 'You have this now. When a still breaks, everyone within 4 blocks slows for a second, so the next one\'s easier to catch'),
+    N('winter', 10, 'Snowblind', 'Evolution', 'Whiteout evolves: nobody in the snow can see out. They hit whoever\'s nearest', 'white'),
+    N('winter', 10, 'Snowed In', 'Evolution', 'Whiteout evolves: every shot that comes into the snow stops, turns round, and points back out', 'white'),
+    N('winter', 14, 'Not My Fault', 'Passive', 'A blow you let go still counts as theirs. Whoever it hits turns round and goes for them'),
+    N('winter', 18, 'Shattered Sky', 'Capstone', 'You have this now. Break three or more at once, and it all goes up together. Two seconds later it comes down as one, where you\'re looking, 5 blocks wide'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Cryokinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Ice Blast and Crystal Prison at 1, Glacial Sculpt at 3, Glacier Ride at 6, Whiteout at 10. So does running over water.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // rime is cold on its way, deep ice has something in it, and coral is the motion that's still in there: the colours of the power itself
+  const RIME = [233, 246, 251], ICE = [111, 191, 224], DEEP = [43, 127, 168], CORAL = [255, 114, 89], HOT = [255, 208, 188], NIGHT = [6, 11, 17], LAKE = [20, 40, 56], SNOW = [186, 204, 216];
+  const SIZE = { Passive: 9.5, Active: 10, Evolution: 10, Signature: 15, Capstone: 14 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const trace = (g, P, dx = 0, dy = 0) => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + dx, p[1] + dy)); g.closePath(); };
+  /** The outline of a node's ice round 0,0, by its kind. */
+  function shapeOf(n, s) {
+    const poly = (k, r, a0) => Array.from({ length: k }, (_, i) => { const a = a0 + i / k * TAU; return [Math.cos(a) * r, Math.sin(a) * r]; });
+    if (n.kind === 'Active') return poly(4, s * 1.4, 0);
+    if (n.kind === 'Evolution') { const w = s * 0.62, h = s * 1.12, k = NODES.find(m => m.fork === n.fork) === n ? 1 : -1, v = sideways(BR[n.b]), P = [[-w, -h], [w, -h * 0.75], [w * 0.55, -h * 0.1], [w, h * 0.35], [w * 0.7, h], [-w, h]].map(([x, y]) => [x * k, y]); return v ? P.map(([x, y]) => [y, x]) : P; }
+    if (n.kind === 'Signature') return poly(6, s * 1.2, Math.PI / 6);
+    const q = s * (n.kind === 'Capstone' ? 1.05 : 0.95); return [[-q, -q], [q, -q], [q, q], [-q, q]];
+  }
+  /** The motion that's in there: a streak from x,y along g, sharp at its front end. */
+  function streak(x, y, g, L, w, a) {
+    if (a < 0.02) return; ctx.save(); ctx.translate(x, y); ctx.rotate(g); const G = ctx.createLinearGradient(-L / 2, 0, L / 2, 0); G.addColorStop(0, css(CORAL, 0)); G.addColorStop(0.35, css(CORAL, 0.85 * a)); G.addColorStop(1, css(CORAL, a));
+    const H0 = ctx.createRadialGradient(L * 0.25, 0, 0, L * 0.25, 0, L * 0.6); H0.addColorStop(0, css(CORAL, 0.32 * a)); H0.addColorStop(1, css(CORAL, 0)); ctx.fillStyle = H0; ctx.fillRect(-L, -L, L * 2, L * 2);
+    ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(-L / 2, 0); ctx.lineTo(L * 0.2, -w); ctx.lineTo(L / 2, 0); ctx.lineTo(L * 0.2, w); ctx.fill(); ctx.fillStyle = css(HOT, 0.85 * a); ctx.beginPath(); ctx.moveTo(-L * 0.1, 0); ctx.lineTo(L * 0.22, -w * 0.35); ctx.lineTo(L * 0.44, 0); ctx.lineTo(L * 0.22, w * 0.35); ctx.fill(); ctx.restore();
+  }
+  /** A block of clear ice of that shape, standing on the lake, with whatever goes inside it drawn between its back and its front. */
+  function block(x, y, P, h, k, s, inside) {
+    ctx.save(); ctx.globalAlpha = k; const E = Math.max(1, s * 0.1);
+    trace(ctx, P.map(p => [p[0] * 1.12, p[1] * 1.12]), x, y + s * 0.12); ctx.fillStyle = css(NIGHT, 0.55); ctx.fill(); trace(ctx, P, x, y); ctx.fillStyle = css(DEEP, 0.75); ctx.fill(); ctx.strokeStyle = css(RIME, 0.35); ctx.lineWidth = E * 0.7; ctx.stroke();
+    if (inside) inside();
+    for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], d = Math.abs(a[0] - b[0]) / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), front = b[0] < a[0]; ctx.fillStyle = css(mix(DEEP, ICE, front ? 0.35 + 0.5 * d : 0.1), front ? 0.4 : 0.22); ctx.beginPath(); ctx.moveTo(x + a[0], y + a[1]); ctx.lineTo(x + b[0], y + b[1]); ctx.lineTo(x + b[0], y + b[1] - h); ctx.lineTo(x + a[0], y + a[1] - h); ctx.fill(); if (front || a[0] === Math.max(...P.map(p => p[0]))) { ctx.strokeStyle = css(RIME, 0.75); ctx.lineWidth = E * 0.7; ctx.beginPath(); ctx.moveTo(x + a[0], y + a[1]); ctx.lineTo(x + a[0], y + a[1] - h); ctx.stroke(); } }
+    trace(ctx, P, x, y - h); ctx.fillStyle = css(mix(ICE, RIME, 0.25), 0.28); ctx.fill(); ctx.strokeStyle = css(RIME, 0.95); ctx.lineWidth = E; ctx.stroke(); ctx.restore();
+  }
+  /** It breaks all at once: slabs that fly out, spin and lie where they land. */
+  function shards(x, y, s, e, seed, back) {
+    if (e < 0) return; const k = 1 - (1 - Math.min(1, e / 0.5)) ** 3, q = k * (1 - back), a = 0.95 * (1 - back * 0.4); if (q < 0.01) return;
+    for (let i = 0; i < 9; i++) { const g = (i + 0.7 * hash(seed, i)) / 9 * TAU, r = s * (0.5 + 1.5 * hash(seed, i + 9)) * q, z = s * (0.2 + 0.24 * hash(seed, i + 20)), X = x + Math.cos(g) * r, Y = y + Math.sin(g) * r - s * 1.6 * Math.sin(Math.min(1, e / 0.5) * Math.PI) * hash(seed, i + 5) * (1 - back); ctx.save(); ctx.translate(X, Y); ctx.rotate(hash(seed, i + 3) * TAU + 5 * q); trace(ctx, [[-z, -z * 0.5], [z * 0.7, -z * 0.7], [z, z * 0.3], [-z * 0.4, z * 0.7]]); ctx.fillStyle = css(mix(ICE, RIME, 0.2 + 0.6 * hash(i, seed)), 0.75 * a); ctx.fill(); ctx.strokeStyle = css(RIME, a); ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+    if (e < 0.5 && !back) { ctx.strokeStyle = css(RIME, 0.8 * (1 - e / 0.5)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, s * (1 + 3 * k), 0, TAU); ctx.stroke(); }
+  }
+
+  // ---- all of it held, or all let go. Breaking runs out from the middle, so the nearest goes first
+  let gone = false, struck = -99; const SPEED = 1.5;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing here to break.'; show(picked); return; } gone = !gone; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  /** Seconds since the crack, or the breath, reached a node. */
+  const since = n => now - struck - Math.hypot(n.x - cx, n.y - cy) / (R * SPEED) - 0.1;
+
+  // ---- the lake: blocks of dark ice at night with old cracks in them, and snow on the bank, drawn once
+  let GROUND = null; const bow = (b, r) => Math.sin((r / R - 0.1) * 7.2 + b.ang) * R * 0.02 * smooth(R * 0.1, R * 0.26, r);
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), q = bow(b, r) + o; return [cx + ca * r - sa * q, cy + sa * r + ca * q]; };
+  const edge = (b, o, r0, r1) => { ctx.beginPath(); for (let r = r0, i = 0; ; r = Math.min(r1, r + R * 0.02), i++) { ctx[i ? 'lineTo' : 'moveTo'](...on(b, r, o)); if (r >= r1) break; } };
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const T = Math.max(20, R * 0.086), ox = ((cx - T / 2) % T) - T, oy = ((cy - T / 2) % T) - T; for (let i = 0; ox + i * T < W; i++) for (let j = 0; oy + j * T < H; j++) { const x = ox + i * T, y = oy + j * T, v = hash(i, j), d = Math.min(1, Math.hypot(x - cx, y - cy) / (R * 1.5)), bank = Math.max(Math.abs(x + T / 2 - cx) / (W / 2), Math.max(cy - y - T / 2, 0) / cy, (y + T / 2 - cy) / (H - cy)) > 0.955 - 0.05 * hash(i, j + 9), c = bank ? mix(SNOW, NIGHT, 0.72 + 0.08 * v) : mix(mix(LAKE, DEEP, 0.12 * v), NIGHT, 0.25 + 0.42 * d); g.fillStyle = css(c); g.fillRect(x + 0.4, y + 0.4, T - 0.8, T - 0.8); if (bank) { g.fillStyle = css(mix(c, RIME, 0.16)); g.fillRect(x + 0.4, y + 0.4, T - 0.8, 2); } else { g.strokeStyle = css(RIME, 0.05 + 0.05 * v); g.lineWidth = 1; for (let k = 0; k < 2; k++) { const p = hash(i * 3 + k, j) * T, q = hash(i, j * 3 + k) * T; g.beginPath(); g.moveTo(x + p, y + q); g.lineTo(x + Math.min(T, p + T * 0.3), y + Math.max(0, q - T * 0.3)); g.stroke(); } } }
+    for (let i = 0; i < 9; i++) { let x = cx + (hash(i, 1) - 0.5) * W * 0.85, y = hash(i, 2) * H, a = hash(i, 3) * TAU; g.strokeStyle = css(RIME, 0.1); g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { a += (hash(i, k + 7) - 0.5) * 1.3; x += Math.cos(a) * R * 0.05; y += Math.sin(a) * R * 0.05; g.lineTo(x, y); } g.stroke(); }
+    for (const b of BRS) { const far = out(b, b.k[b.k.length - 1]); g.strokeStyle = css(RIME, 0.2); g.lineWidth = 1.2; g.setLineDash([R * 0.012, R * 0.014]); g.beginPath(); for (let r = R * 0.1, i = 0; r < far; r += R * 0.02, i++) g[i ? 'lineTo' : 'moveTo'](...on(b, r, 0)); g.stroke(); g.setLineDash([]); }
+  }
+  /** A branch that's open: two long cuts from your blades, and rime along their edges. */
+  function track(b) {
+    const far = topAt[b.id], r0 = R * 0.09, w = R * 0.013; if (far < R * 0.13) return; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    edge(b, 0, r0, far); ctx.strokeStyle = css(ICE, 0.16); ctx.lineWidth = w * 5; ctx.stroke(); for (const o of [-w, w]) { edge(b, o, r0, far); ctx.strokeStyle = css(DEEP, 0.9); ctx.lineWidth = Math.max(3, R * 0.009); ctx.stroke(); ctx.strokeStyle = css(RIME, 0.9); ctx.lineWidth = Math.max(1.2, R * 0.0035); ctx.stroke(); }
+    const e = now - struck, f = R * 0.1 + e * R * SPEED; if (e < 1.4 && f < far) { edge(b, 0, Math.max(r0, f - R * 0.12), f); ctx.strokeStyle = css(RIME); ctx.lineWidth = gone ? 3 : w * 4; ctx.globalAlpha = gone ? 1 : 0.6; ctx.stroke(); ctx.globalAlpha = 1; } ctx.lineCap = 'butt';
+  }
+  /** The middle: you from above, on your own ice, arms out, with a band of rime on them for each one you can hold. Coral in each that's in use. */
+  const bands = () => (lv >= 20 ? 7 : lv >= 10 ? 5 : 3);
+  function middle() {
+    const r = R * 0.108, n = bands(), held = gone ? 0 : Math.min(n, all().length), e = now - struck, k = gone ? smooth(0, 0.12, e) * (1 - smooth(0.5, 0.9, e)) : smooth(0, 0.2, e) * (1 - smooth(0.7, 1.1, e));
+    ctx.fillStyle = css(mix(ICE, RIME, 0.4), 0.2); ctx.beginPath(); ctx.arc(cx, cy, r * 1.08, 0, TAU); ctx.fill(); ctx.strokeStyle = css(RIME, 0.9); ctx.lineWidth = Math.max(1.5, r * 0.04); ctx.stroke(); ctx.strokeStyle = css(RIME, 0.35); ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, TAU); ctx.stroke();
+    ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = css([26, 34, 46]); ctx.beginPath(); ctx.roundRect(-r * 0.4, -r * 0.17, r * 0.8, r * 0.34, r * 0.06); ctx.fill();
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(s * r * 0.34, 0); ctx.rotate(s * (gone ? 0.75 * k : -0.18 - 1 * k)); ctx.fillStyle = css([150, 108, 82]); ctx.fillRect(s > 0 ? 0 : -r * 0.78, -r * 0.1, r * 0.78, r * 0.2); for (let i = 0; i < n; i++) { const x = s * r * (0.68 - i * 0.095), w = r * 0.06; ctx.fillStyle = css(i < held ? DEEP : RIME); ctx.fillRect(x - w / 2, -r * 0.14, w, r * 0.28); if (i < held) { ctx.fillStyle = css(CORAL); ctx.fillRect(x - w * 0.28, -r * 0.15, w * 0.56, r * 0.3); } } ctx.restore(); }
+    ctx.fillStyle = css([74, 48, 34]); ctx.beginPath(); ctx.roundRect(-r * 0.2, -r * 0.2, r * 0.4, r * 0.4, r * 0.04); ctx.fill(); ctx.restore();
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const b of BRS) track(b);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    middle();
+    const e = now - struck; if (e < 1.5) { ctx.strokeStyle = css(gone ? RIME : ICE, 0.5 * (1 - e / 1.5)); ctx.lineWidth = gone ? 2 : R * 0.03; ctx.beginPath(); ctx.arc(cx, cy, R * 0.1 + e * R * SPEED, 0, TAU); ctx.stroke(); }
+  }
+  /** What ties a node to its branch: one more cut of the blade, curving off it. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), A = on(b, n.r - R * 0.055, 0), ca = Math.cos(b.ang), sa = Math.sin(b.ang), M = [A[0] + ca * R * 0.05, A[1] + sa * R * 0.05], run = u => { ctx.beginPath(); for (let i = 0; i <= 12; i++) { const v = i / 12 * u, x = (1 - v) ** 2 * A[0] + 2 * v * (1 - v) * M[0] + v * v * n.x, y = (1 - v) ** 2 * A[1] + 2 * v * (1 - v) * M[1] + v * v * n.y; ctx[i ? 'lineTo' : 'moveTo'](x, y); } ctx.stroke(); }; ctx.strokeStyle = css(RIME, 0.16); ctx.lineWidth = 1.2; run(1); if (L > 0.01) { ctx.strokeStyle = css(DEEP, 0.9); ctx.lineWidth = 4.5 * z; run(L); ctx.strokeStyle = css(RIME, 0.9); ctx.lineWidth = 1.6 * z; run(L); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), P = shapeOf(n, s), big = n.kind === 'Capstone' || n.kind === 'Signature', b = BR[n.b], e = since(n), back = gone ? 0 : smooth(0, 0.4, e), whole = gone ? (e > 0 ? 0 : 1) : e > 0 ? smooth(0.15, 0.5, e) : 0;
+    if (hover === n) { const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, s * 4); g.addColorStop(0, css(ICE, 0.5)); g.addColorStop(1, css(ICE, 0)); ctx.fillStyle = g; ctx.fillRect(n.x - s * 4, n.y - s * 4, s * 8, s * 8); }
+    if (L < 0.99) { trace(ctx, P, n.x, n.y); ctx.fillStyle = css(far ? mix(LAKE, NIGHT, 0.5) : mix(LAKE, DEEP, 0.4)); ctx.fill(); ctx.strokeStyle = css(far ? mix(SNOW, NIGHT, 0.55) : mix(SNOW, NIGHT, 0.25)); ctx.lineWidth = 1.5 * z; ctx.stroke(); }
+    if (L > 0.01) {
+      const h = s * (big ? 1.3 : 0.95), g = b.ang, len = s * (big ? 3.2 : 2.5), q = whole * L;
+      if (q < 1 && L > 0.5) { trace(ctx, P, n.x, n.y); ctx.fillStyle = css(DEEP, 0.35); ctx.fill(); ctx.strokeStyle = css(RIME, 0.5); ctx.lineWidth = 1.2 * z; ctx.stroke(); shards(n.x, n.y, s * (big ? 1.25 : 1), gone ? e : 9, n.x + n.y, back); }
+      const m = gone ? (e < 0 ? 0 : e) : e < 0 ? 9 : Math.max(0, 0.45 - e) * 1.6, fly = m * R * 0.75, a = 1 - smooth(0.1, 0.5, m), S = () => streak(n.x + Math.cos(g) * fly, n.y - h * 0.5 + Math.sin(g) * fly, g, len * (1 + Math.min(1.4, m * 5)), s * 0.24, L * a);
+      if (q > 0.02) { block(n.x, n.y, P.map(p => [p[0] * (0.5 + 0.5 * q), p[1] * (0.5 + 0.5 * q)]), h * q, Math.min(1, q * 1.5), s, S); if (n.kind === 'Capstone') block(n.x, n.y - h * q, P.map(p => [p[0] * 0.5 * q, p[1] * 0.5 * q]), s * 0.6 * q, Math.min(1, q * 1.5), s); if (n.kind === 'Signature') { ctx.strokeStyle = css(RIME, 0.9 * q); ctx.lineWidth = Math.max(1, s * 0.07); for (let i = 0; i < 6; i++) { const u = i / 6 * TAU, X = n.x, Y = n.y - h * q; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(u) * s * 0.8, Y + Math.sin(u) * s * 0.8); for (const v of [-0.6, 0.6]) { ctx.moveTo(X + Math.cos(u) * s * 0.48, Y + Math.sin(u) * s * 0.48); ctx.lineTo(X + Math.cos(u) * s * 0.48 + Math.cos(u + v) * s * 0.26, Y + Math.sin(u) * s * 0.48 + Math.sin(u + v) * s * 0.26); } ctx.stroke(); } } streak(n.x + Math.cos(g) * fly, n.y - h * 0.5 + Math.sin(g) * fly, g, len * (1 + Math.min(1.4, m * 5)), s * 0.17, 0.6 * L * a); }
+      else S();
+    }
+    // you could catch this one now: rime runs round its edge
+    if (open) { trace(ctx, P.map(p => [p[0] * 1.42, p[1] * 1.42]), n.x, n.y); ctx.setLineDash([s * 0.9, s * 0.55]); ctx.lineDashOffset = reduce ? 0 : -t * s * 1.3; ctx.strokeStyle = css(RIME, reduce ? 0.9 : 0.7 + 0.3 * Math.sin(t * 3 + n.x)); ctx.lineWidth = 2 * z; ctx.stroke(); ctx.setLineDash([]); }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(5,9,15,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(5,9,15,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? (n.of > 4 ? (n.i % 2 || n.kind === 'Signature' ? 'down' : 'up') : null) : n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : Math.abs(n.o) < 1 ? (n.b === 'glacier' ? 'down' : 'up') : n.name === 'Stillheart Cocoon' ? -1 : n.b === 'glacier' || n.lv === 10 ? 1 : -1),
+      colour: n => (has(n) ? '#f2f9fc' : !why(n) ? '#a5e2f7' : lv < n.lv ? 'rgba(148,166,178,0.95)' : 'rgba(190,206,216,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(148,166,178,0.95)' : '#ffffff'), dim: 'rgba(190,206,216,0.98)', steps: 'rgba(190,206,216,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Architectural Memory', 'Crystal Lance', 'Frost Wheel', 'Sure Footing', 'Frost Armor', 'Hoarfrost', 'Icicles', 'Brittle Constellation', 'Ricochet', 'Absolute Zero']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

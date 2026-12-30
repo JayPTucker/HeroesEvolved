@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.pyro.Embers;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -52,7 +53,7 @@ public final class PyroEvents {
             // Meredith's weakness mirrors Tracy's: the opposite element hurts more.
             if (event.getSource().is(DamageTypeTags.IS_FREEZING) || CryoService.isApplyingColdDamage()) {
                 event.setAmount(event.getAmount() * 1.5F);
-                PyroService.quench(victim);
+                Embers.out(victim);
             }
         }
 
@@ -64,9 +65,9 @@ public final class PyroEvents {
                 && PyroService.isPyrokinetic(attacker)
                 && PlayerProgressionService.getLevel(attacker) >= BURNING_TOUCH_LEVEL) {
             LivingEntity target = event.getEntity();
-            if (!PyroService.hostile(attacker, target)) return;
-            target.igniteForSeconds(PyroService.isBlue(attacker) ? 5 : 3);
-            PyroService.addHeat(attacker, 4);
+            // Whoever is dark is only stoked by a plain blow: a sword is not a way in for the air.
+            if (!PyroService.hostile(attacker, target) || com.jayptucker.heroesevolved.pyro.Embers.dark(target) != null) return;
+            PyroService.kindle(attacker, target, 4);
         }
     }
 
@@ -74,17 +75,20 @@ public final class PyroEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0
                 || !PyroService.isPyrokinetic(player)) return;
-        // Standing in fire or lava refuels; rain and water quench and tire.
+        // Standing in fire or lava refuels; water puts out what they hold, and tires.
         boolean inFire = player.isInLava() || player.level().getBlockStates(player.getBoundingBox().deflate(0.001))
                 .anyMatch(state -> state.is(BlockTags.FIRE));
         if (inFire) {
             PlayerEnergyService.restore(player, 3);
-            if (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "pyrokinesis_2_0")) PyroService.addHeat(player, 5);
+            if (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "pyrokinesis_2_0")) {
+                PlayerEnergyService.restore(player, 4);
+                com.jayptucker.heroesevolved.pyro.Breaths.BREATHS.breathe(player);
+            }
         }
-        if (player.isInWaterRainOrBubble() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(player)) {
-            PyroService.quench(player);
-            // A drain, not a spend: a spend's 1.5 s pause outlasts this 1 s toll, so recovery never ran in rain at all
-            // (Trello #212). Now rain takes 2 a second off what recovery brings.
+        if (player.isInWaterOrBubble() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(player)) {
+            Embers.out(player);
+            // A drain, not a spend: a spend's 1.5 s pause outlasts this 1 s toll, so recovery never ran at all
+            // (Trello #212). Now water takes 2 a second off what recovery brings.
             PlayerEnergyService.drain(player, Math.min(2, PlayerEnergyService.getStamina(player)));
         }
     }
@@ -92,7 +96,7 @@ public final class PyroEvents {
     @SubscribeEvent
     public static void fall(LivingFallEvent event) {
         // A jet step's or backflip's landing is cushioned by combat/FightingStyles.
-        if (event.getEntity() instanceof ServerPlayer player && PyroService.cushion(player)) event.setDamageMultiplier(0);
+        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.combat.StyleMotion.cushioned(player)) event.setDamageMultiplier(0);
     }
 
     @SubscribeEvent

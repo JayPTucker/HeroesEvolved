@@ -9,7 +9,7 @@ Every power sounds like itself. Each one has a small palette of original, synthe
 | --- | --- |
 | **Cast** | Most presses: a core move, a skill-tree active. |
 | **Heavy** | An ultimate (the fifth key), a class Ultimate, a signature move, Earthquake, Dive Bomb, Lightspeed. Louder, and heard further away. |
-| **Charge** | The press that starts a wind-up: Cinder Spear, Inferno, Skyburst, Critical Mass, Cyclone, Sunfall, Crescendo, Supercharge, Red Lightning. Letting go plays the move itself. |
+| **Charge** | The press that starts a wind-up: Cinder Spear, Inferno, Skyburst, Critical Mass, Cyclone, Sunfall, Crescendo. Letting go plays the move itself. |
 | **Impact** | Where a power's blow lands on someone, and the free second press of a two-stage move (a slam, a crush, a shatter). |
 | **End** | Letting go of something held, or dismissing it with Shift. |
 | **Strike / Dodge** | Fighting-style blows and dodges, for the ten powers that fight hand to hand. |
@@ -24,10 +24,9 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Hydrokinesis | swishes, bubbles, splashes, a crashing wave, a whip's wet crack |
 | Invisibility | a beating glass chord, force-field thuds and booms |
 | Matter Assembly | ratchets and clicks locking into a heavy clunk |
-| Empathic Mimicry | a sung chord with echoes (an Echo also sounds like the power it borrows); taking a set is a soft amethyst chime and a faint heartbeat (14 dB under the old take; a keep from Level 10 is 7 dB under) |
+| Empathic Mimicry | a sung chord with echoes (what you copy sounds like the power it came from); learning somebody's power is a soft amethyst chime and a faint heartbeat (14 dB under the old take; one you chose, from Level 10, is 7 dB under) |
 | Geokinesis | the phasing-era cues (flanged whooshes and very dense thuds) under each move's own stone, gravel and deepslate sounds; to be re-voiced as grinding rock |
 | Pyrokinesis | fire whooshes, roars, crackle, flame jets |
-| Quake | thumps, rumbling, grinding and cracking rock |
 | Induced Radioactivity | a Geiger counter over a reactor hum |
 | Regeneration | heartbeats under a warm chord, wet blows |
 | Shapeshifting | rippling plates, a brass clank, a growl when the body changes |
@@ -47,15 +46,13 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Entropy | a dry creak and a hiss of dust: old hinges, rust flaking, wood going soft, and a low sag before anything falls |
 | Duplication | paper and voices of its own: a page turned, pages riffling, a pack of them slapped flat, and one more pair of feet landing than there should be |
 | Mirage | heat over a road: one airy note and the same note a little late, wavering against each other; two bare palms, once, and the weight of something real landing under them; a lie found out goes like a breath let go |
-| Power Amplification | an amplifier's growl driven into distortion, a rising power-up whine as Supercharge or Red Lightning builds, overloaded (bit-crushed) red crackle, and a stuttering power-down |
-| Power Absorption | suction: noise that swells toward you and cuts off as if swallowed, over a low hum of voices sliding down into the chest; a grip closing is a muffled thump with a short wet catch; letting a power go breathes out and rises. A taken power's moves sound like that power |
 
 ## Rules
 
 - **Most powers layer their cue over a move's existing sounds.** Space-Time, Sonic Resonance and Vibe already had
   hand-made sounds, so for them a cue plays only when a move makes no sound of its own.
 - **Stealthy moves are quiet to others.** Fade, Vanishing Touch, Vanishing Squad, Read Mind,
-  Suggestion, Mind Link, Far Hearing, Memory Walk, Read the Vibe and the Not Here Ultimate play their cue to you alone.
+  Take, Give, Mind Link, Far Hearing, Memory Walk, Read the Vibe and the Not Here Ultimate play their cue to you alone.
   Surgical Fracture with Surgical Silence plays none.
 - **Impacts don't spam.** A target rings at most every half second, an area blow plays once, and damage over time
   (a dose, a burn) makes no impact sound. A plain punch or a weapon sounds like a punch or a weapon, not the power.

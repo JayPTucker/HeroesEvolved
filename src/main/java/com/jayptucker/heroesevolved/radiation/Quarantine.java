@@ -37,14 +37,11 @@ import static com.jayptucker.heroesevolved.radiation.RadiationGeometry.QUARANTIN
 import static com.jayptucker.heroesevolved.radiation.RadiationGeometry.QUARANTINE_WINDUP;
 
 /**
- * Quarantine (Fallout, December 2026, in Second Leap's old place): the caster points at the ground up to
- * {@link RadiationGeometry#QUARANTINE_RANGE} blocks away. A green ring {@link RadiationGeometry#QUARANTINE_RADIUS} blocks
- * round marks it at once (the spot fixed at the press) and fills over {@link RadiationGeometry#QUARANTINE_WINDUP} ticks;
- * then it closes into a fence of sickly light {@link RadiationGeometry#FENCE_HEIGHT} blocks tall that stands for
- * {@link RadiationGeometry#QUARANTINE_TICKS} ticks, and the ground inside is contaminated (so Half-Life and Catastrophe
- * read it). Each foe's side is taken when it closes: a foe that tries to cross, in or out, is put back on its side and
- * thrown away from the fence, burned for 2 + tier / 2 the first time. A boss is burned but walks through. The kit's only
- * way to hold foes in a place, or keep them out of one; the caster and friends cross freely.
+ * Quarantine: they point at the ground up to {@link RadiationGeometry#QUARANTINE_RANGE} blocks away, and a ring marks it at once. It fills
+ * over {@link RadiationGeometry#QUARANTINE_WINDUP} ticks and closes into a fence that stands {@link RadiationGeometry#QUARANTINE_TICKS},
+ * with hot ground inside it (so Half-Life and Catastrophe know about it). Each foe's side is taken when it closes: whoever tries to cross,
+ * in or out, is put back where they were and thrown off it, burned the first time. A boss is burned, and walks through. The caster and
+ * their friends cross as they like. Nobody in it gets out, and they're all in there together: that's what the dose is for.
  */
 public final class Quarantine {
     /** How far outside the ring a foe is still watched (one tick's walk past the fence is caught). */
@@ -83,9 +80,9 @@ public final class Quarantine {
         FENCES.put(p.getUUID(), new Fence(p, tier, center, level.getGameTime()));
         // The telegraph: the ring is marked now and fills exactly as the fence closes.
         SetPiecePayload.send(level, Piece.RAD_QUARANTINE_MARK, center, center.add(0, 1, 0), (float) QUARANTINE_RADIUS, null);
-        SetPiecePayload.send(level, Piece.RAD_LANCE, RadiationService.hand(p), center.add(0, .1, 0), .5F, null);
+        SetPiecePayload.send(level, Piece.RAD_RAY, RadiationGeometry.hand(p, 1), center.add(0, .1, 0), .12F, p);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.6F);
-        ArmPosePayload.show(p, ArmPose.RAD_POINT, 10);
+        ArmPosePayload.show(p, ArmPose.RAD_FINGER, 10);
         MasteryService.markPowerUse(p, ModAbilities.RADIATION_ID);
         return true;
     }
@@ -139,8 +136,8 @@ public final class Quarantine {
             Boolean side = fence.sides.putIfAbsent(t.getUUID(), in);
             if (side == null || side == in) continue;
             if (fence.burned.add(t.getUUID())) {
-                Signatures.hit(t, PowerDamage.of(p), (2 + fence.tier / 2F) * RadiationService.multiplier(p));
-                t.igniteForSeconds(2);
+                Vents.hurt(p, t, RadiationGeometry.worth(Core.in(p), RadiationMoves.level(p)) * .6);
+                RadiationSickness.give(t, p, 2);
             }
             Vec3 out = t.position().subtract(fence.center).multiply(1, 0, 1);
             out = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();

@@ -549,7 +549,7 @@ final class StoryShots {
         LevelFiveShot() { super("34-level-five", 120, 6000); }
 
         @Override void stage(ServerPlayer p) {
-            TrailerPreview.grant(p, ModAbilities.QUAKE_ID, null, 10);
+            TrailerPreview.grant(p, ModAbilities.PHASING_ID, null, 10);
             SylarStory.wake(p);
             LevelFive.descend(p);
         }
@@ -575,7 +575,7 @@ final class StoryShots {
         Collection() { super("36-collection", 130, 6000); }
 
         @Override void stage(ServerPlayer p) {
-            TrailerPreview.grant(p, ModAbilities.QUAKE_ID, null, 10);
+            TrailerPreview.grant(p, ModAbilities.PHASING_ID, null, 10);
             CollectionArena.open(p);
         }
 
@@ -613,7 +613,7 @@ final class StoryShots {
         Stinger() { super("44-stinger", 80, 6000); }
 
         @Override void stage(ServerPlayer p) {
-            TrailerPreview.grant(p, ModAbilities.QUAKE_ID, null, 10);
+            TrailerPreview.grant(p, ModAbilities.PHASING_ID, null, 10);
             CollectionArena.open(p);
         }
 

@@ -6,7 +6,7 @@
     py -3 tools/pose-audit.py --all        every gesture
     py -3 tools/pose-audit.py --check      fail on a gesture nothing shows, or one with no pose or first-person hands
     py -3 tools/pose-audit.py --names SPEED_ WIND_   just their names, comma-separated (for -Pgestures=)
-    py -3 tools/pose-audit.py --powers [quake]       what is left to rework: every gesture each power shows, from its
+    py -3 tools/pose-audit.py --powers [phasing]       what is left to rework: every gesture each power shows, from its
                                                      own code, its techniques, its awakening and the old pose table,
                                                      split into on the rig, whole body only and arms only, with the
                                                      ones it shares and any counter that shows no gesture at all
@@ -37,8 +37,8 @@ GESTURES = JAVA / "motion/Gestures.java"
 BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
-          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java",
-           "AbsorbPoses.java", "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
+          ("PowerArmPoses.java", "KineticPoses.java", "MimicPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "ConjurePoses.java",
+           "CutPoses.java", "UndonePoses.java", "TriesPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
            "ShadePoses.java",
@@ -46,7 +46,7 @@ POSERS = [JAVA / "client" / name for name in
            "EntropyPoses.java",
            "DuplicationPoses.java",
            "MiragePoses.java",
-           "ElectroPoses.java", "VibePoses.java", "TimePoses.java",
+           "ElectroPoses.java", "PyroPoses.java", "HydroPoses.java", "CryoPoses.java", "FlightPoses.java", "VibePoses.java", "TimePoses.java",
            "RebornPoses.java",
            "TrueBluePoses.java", "RelicPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
@@ -138,9 +138,13 @@ def audit():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
 
-    # Heavyweight's and Mirage's are scores: poses on a timeline, each begun with score(GESTURE, ...).
-    for poser in ("HeavyweightPoses.java", "MiragePoses.java"):
-        for name in re.findall(r"(?:\bscore\(|pose == )((?:HEAVY|MIRAGE)_[A-Z_]+)", code(JAVA / "client" / poser)):
+    # Heavyweight's, Mirage's, Flight's, Induced Radioactivity's, Invisibility's, Regeneration's, Shapeshifting's, Sonic Resonance's, Superspeed's, Telepathy's, Matter Assembly's and Telekinesis's are scores: poses on a timeline, each begun with score(GESTURE, ...) or act(GESTURE, ...).
+    for poser in ("HeavyweightPoses.java", "MiragePoses.java", "FlightPoses.java", "RadiationPoses.java", "ForcePoses.java", "RegenPoses.java", "ShapePoses.java", "SonicPoses.java", "SpeedPoses.java", "TelepathyPoses.java", "AssemblyPoses.java", "KineticPoses.java", "MimicPoses.java"):
+        for name in re.findall(r"(?:\bscore\(|\bact\(|\bother\(SHIFT_[A-Z]+, |\bSCORES\.put\(|pose == )((?:HEAVY|MIRAGE|FLIGHT|RAD|FORCE|OPTICAL|REGEN|SHIFT|SONIC|SPEED|TELE|MIND|MATTER|FAR|MIMIC)_[A-Z_]+)", code(JAVA / "client" / poser)):
+            info[name].update(arms=True, legs=True)
+    # Telepathy's leans are one score, three times over.
+    for name in names:
+        if name.startswith("MIND_LEAN_"):
             info[name].update(arms=True, legs=True)
 
     # Chapter One's three at the tracker are one reach, with the other hand, or with both: told apart by ifs, not cases.
@@ -225,12 +229,12 @@ def problems(names, info):
 
 # A power's id (as skill_trees.json and PowerIntroService name it), its name, and its packages.
 POWERS = {
-    "quake": ("Quake", ["quake"]), "sonic_resonance": ("Sonic Resonance", ["sonic"]),
+    "sonic_resonance": ("Sonic Resonance", ["sonic"]),
     "superspeed": ("Superspeed", ["speed"]), "flight": ("Flight", ["flight"]),
     "regeneration": ("Regeneration", ["regeneration"]), "telekinesis": ("Telekinesis", ["telekinesis"]),
     "vibe": ("Vibe", ["vibe"]), "telepathy": ("Telepathy", ["telepathy"]),
     "space_time_manipulation": ("Space-Time", ["time"]), "shapeshifting": ("Shapeshifting", ["shapeshift"]),
-    "power_amplification": ("Power Amplification", ["amplify"]), "empathic_mimicry": ("Empathic Mimicry", ["mimicry"]),
+    "empathic_mimicry": ("Empathic Mimicry", ["mimicry"]),
     "radiation": ("Induced Radioactivity", ["radiation"]), "matter_assembly": ("Matter Assembly", ["assembly"]),
     "invisibility": ("Invisibility", ["invisibility"]), "phasing": ("Geokinesis", ["phasing"]),
     "cryokinesis": ("Cryokinesis", ["cryo"]), "electrokinesis": ("Electrokinesis", ["electro"]),
@@ -244,8 +248,6 @@ POWERS = {
     "duplication": ("Duplication", ["duplication"]),
     "mirage": ("Mirage", ["mirage"]),
 }
-# The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
-ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}
 
 
 def kind(gesture):
@@ -284,20 +286,9 @@ def powers(names, info, only=None, mode="report"):
                 for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", body):
                     if g in known:
                         used[power][g].add("technique")
-    # Class skills: each `case "power" ->` in SkillActionService (Electrokinesis's Arc Lance was missed without this).
-    skills = code(JAVA / "skills/SkillActionService.java")
-    for label in re.finditer(r'case "([a-z_]+)"\s*->\s*', skills):
-        if label.group(1) in POWERS:
-            for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", skills[label.end():case_end(skills, label.end())]):
-                if g in known:
-                    used[label.group(1)][g].add("class skill")
     for power, g in re.findall(r'Map\.entry\("([a-z_]+)", new Spec\([^;]*?ArmPose\.([A-Z_]+)',
                                code(JAVA / "intro/PowerIntroService.java")):
         used[power][g].add("awakening")
-    for action, g in re.findall(r'Map\.entry\("([a-z_]+)", new Pose\(ArmPose\.([A-Z_]+)', code(JAVA / "effects/ArmPoseActions.java")):
-        for prefix, power in ACTION_PREFIXES.items():
-            if action.startswith(prefix):
-                used[power][g].add("old pose table")
     sharers = defaultdict(set)
     for power, gestures in used.items():
         for g in gestures:

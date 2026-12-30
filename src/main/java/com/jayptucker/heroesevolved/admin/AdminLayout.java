@@ -57,7 +57,7 @@ public final class AdminLayout {
     public enum Part {
         POWER("Power", "give power, remove power, dormant, assignment, move power to another player, share, two players with the same power"),
         LEVEL("Level", "power level, mastery, awaken, reset progress, fresh day"),
-        SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry sets, copied sets"),
+        SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry, who they've met, meet somebody, forget"),
         TRAVEL("Health & items", "inventory, open inventory, take items, baubles, curios, armor, heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
         BODY("Body", "formula, shanti strain, infect, cure, awakening"),
         JOURNAL("Journal", "objectives, complete all, quests, tips, civilian journal, radio, team"),
@@ -362,18 +362,17 @@ public final class AdminLayout {
             new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));
 
     private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
-    private static final Act TAKEN = act("Give back taken power", Action.ABSORPTION_RETURN, Needs.PLAYER, "Power Absorption: if this player holds someone's power, it goes back to them; if someone holds theirs, it comes back to them. The Player page shows who holds what, under Body.");
     private static List<Place> anywhere(String before) {
         return List.of(row(before + "ultimate", "ultimate"), row(before + "combo", "combo"), row(before + "timefields", "timefields"), row(before + "otherself", "otherself"),
-                own(before + "taken", "Taken powers").with(TAKEN), own(before + "relics", "Relics").with(RELICS));
+                own(before + "relics", "Relics").with(RELICS));
     }
     private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS",
-            java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("beats", "beats")), anywhere("").subList(2, 6).stream()).toList()));
+            java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("cores", "cores"), row("panes", "panes"), row("growths", "growths"), row("parts", "parts"), row("notes", "notes"), row("wakes", "wakes"), row("thoughts", "thoughts"), row("machines", "machines"), row("far_hands", "far_hands"), row("mimic", "mimic"), row("embers", "embers"), row("heights", "heights"), row("holes", "holes"), row("stills", "stills"), row("tides", "tides"), row("beats", "beats")), anywhere("").subList(2, 5).stream()).toList()));
     private static final List<Group> NEW_POWERS = List.of(
             new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
             new Group("FIGHTING", anywhere("new_").subList(0, 2)),
             new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"), row("selves", "selves"), row("mirage", "mirage"),
-                    anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4), anywhere("new_").get(5))));
+                    anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4))));
 
     private static List<Group> server(String before, String events) {
         return List.of(
@@ -492,7 +491,7 @@ public final class AdminLayout {
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("guynorman", ""), Map.entry("flare", ""),
             Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
             Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
-            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),
+            Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("embers", "Put them all out"), Map.entry("cores", "Cool everybody"), Map.entry("panes", "Take them all down"), Map.entry("growths", "Shed everything grown"), Map.entry("parts", "Give them their own back"), Map.entry("notes", "Stop all of them"), Map.entry("wakes", "Put everybody down"), Map.entry("machines", "Take it all apart"), Map.entry("far_hands", "Empty every far hand"), Map.entry("mimic", "Only themselves again"), Map.entry("thoughts", "Give everybody their own mind back"), Map.entry("holes", "Put them all back"), Map.entry("stills", "Melt all of it"), Map.entry("heights", "Let go of every twister"), Map.entry("tides", "Call it all home"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),
             Map.entry("clouds", "Fill every hole"), Map.entry("foretold", "Forget every painting"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
             Map.entry("town", "Forgive everyone"), Map.entry("mayor", "Close open thanks"));
     /** The names above, for the test that reads them. */
@@ -536,8 +535,7 @@ public final class AdminLayout {
             case RESET_PROGRESS -> who + " goes back to Power Level 1, and their Mastery to nothing.";
             case RESET_LOADOUT -> who + "'s ability keys go back to their defaults. How they had them set is lost.";
             case RESET_RANKS -> "Every move of " + who + "'s power goes back to Rank I.";
-            case MIMIC_SET_RESET -> "This copied set goes back to Set Level 1: its Mastery, its tree and its class are lost.";
-            case MIMIC_SET_RESET_TREE -> "This copied set's skills and class come off. The points come back to spend; its Set Level stays.";
+            case MIMIC_FORGET -> who + " forgets this power, and that they ever met anybody with it.";
             case RESET_FORMULA -> who + "'s Formula history is wiped: their tolerance, the wait between doses, and their place in the blood order.";
             case SHANTI_WORSEN -> who + "'s strain moves on. After its last stage their power is lost for good, if this server allows it.";
             case RESET_RELICS -> "Hiro's sword, the Haitian's necklace and the Ship's Compass can be found again. If the ones that came out still exist, there will be two.";

@@ -93,7 +93,7 @@ public final class SealKnot extends Monster implements BossLocks.Lockable {
         if (lock() == null) return;
         fight.spires.busy(player);
         float share = key.strong() ? BossLocks.STRONG_AIMED : BossLocks.GOOD_AIMED;
-        if (com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) share *= BossLocks.SURGED;
+        if (com.jayptucker.heroesevolved.combat.Supercharge.surged(player)) share *= BossLocks.SURGED;
         Vec3 from = player.getEyePosition().add(player.getLookAngle().scale(.6)).add(0, -.25, 0);
         SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.END_SEAL_KEY, from, aimPoint(), 1, this, 0,
                 key.role().ordinal() | (key.strong() ? 1 << 5 : 0));

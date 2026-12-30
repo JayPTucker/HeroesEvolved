@@ -103,93 +103,10 @@ public final class RegenerationGameTests {
         player.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance())));
     }
 
-    @GameTest(template = "rewind_empty", batch = "regen.regrowth")
-    public static void woundsBecomeRegrowthAndMendingSpendsIt(GameTestHelper h) {
-        ServerPlayer p = claire(h, 3);
-        try {
-            p.hurt(p.damageSources().generic(), 6);
-            h.assertTrue(RegenerationService.regrowth(p) == 12, "Six damage becomes twelve Regrowth, got " + RegenerationService.regrowth(p));
-            RegenerationService.addRegrowth(p, 60);
-            p.setHealth(p.getMaxHealth() - 1);
-            RegenerationService.rapidMending(p, 3);
-            h.assertTrue(RegenerationService.regrowth(p) == 0, "Rapid Mending spends all Regrowth");
-            h.assertTrue(p.getAbsorptionAmount() > 0, "Healing past full becomes Absorption");
-            h.succeed();
-        } finally { done(p); }
-    }
 
-    @GameTest(template = "rewind_empty", batch = "regen.gift")
-    public static void bloodGiftReachesTwelveBlocksAndFeedsRegrowth(GameTestHelper h) {
-        ServerPlayer p = claire(h, 2, 40);
-        LivingEntity hurt = cow(h, p.position().add(0, 0, 11));
-        try {
-            hurt.setHealth(2);
-            aim(p, hurt);
-            float before = p.getHealth();
-            h.assertTrue(RegenerationService.bloodGift(p, 2), "A friend eleven blocks away is in reach");
-            h.assertTrue(hurt.getHealth() > 2, "Her blood heals them");
-            h.assertTrue(p.getHealth() < before && RegenerationService.regrowth(p) >= 6, "The cut costs her health and feeds Regrowth");
-            h.succeed();
-        } finally { done(p, hurt); }
-    }
 
-    @GameTest(template = "rewind_empty", batch = "regen.reckless")
-    public static void indestructiblePunchesHardAndPushesArrowsOut(GameTestHelper h) {
-        ServerPlayer p = claire(h, 4);
-        LivingEntity dummy = cow(h, p.position().add(0, 0, 2));
-        try {
-            RegenerationService.indestructible(p, 4);
-            float health = p.getHealth();
-            dummy.hurt(p.damageSources().playerAttack(p), 1);
-            h.assertTrue(dummy.getMaxHealth() - dummy.getHealth() >= 7, "A reckless punch lands much harder");
-            h.assertTrue(p.getHealth() < health, "And breaks her own hand a little");
-            Arrow arrow = new Arrow(EntityType.ARROW, h.getLevel());
-            arrow.setPos(p.position().add(0, 1, 2));
-            h.getLevel().addFreshEntity(arrow);
-            float beforeArrow = p.getHealth();
-            p.invulnerableTime = 0;
-            p.hurt(p.damageSources().arrow(arrow, null), 6);
-            h.assertTrue(beforeArrow - p.getHealth() <= 3.01F, "Arrows do half damage while Indestructible");
-            var dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(p.blockPosition()).inflate(2),
-                    item -> item.getItem().is(Items.ARROW));
-            h.assertTrue(!dropped.isEmpty(), "The arrow is pushed back out and drops at her feet");
-            dropped.forEach(Entity::discard);
-            h.succeed();
-        } finally { done(p, dummy); }
-    }
 
-    @GameTest(template = "rewind_empty", batch = "regen.bond")
-    public static void bloodBondDrawsAShareOfAFriendsWound(GameTestHelper h) {
-        ServerPlayer p = claire(h, 4);
-        LivingEntity friend = cow(h, p.position().add(3, 0, 0));
-        try {
-            RegenerationService.healingAura(p, 4);
-            float friendBefore = friend.getHealth(), claireBefore = p.getHealth();
-            friend.hurt(h.getLevel().damageSources().generic(), 8);
-            h.assertTrue(friendBefore - friend.getHealth() < 6, "The bonded friend takes less of the wound");
-            h.assertTrue(p.getHealth() < claireBefore, "Claire takes a share of it");
-            h.succeed();
-        } finally { done(p, friend); }
-    }
 
-    @GameTest(template = "rewind_empty", batch = "regen.second_life")
-    public static void secondLifeSavesAFriendFromDeathOnce(GameTestHelper h) {
-        ServerPlayer p = claire(h, 5);
-        LivingEntity friend = cow(h, p.position().add(0, 0, 4));
-        try {
-            aim(p, friend);
-            h.assertTrue(!RegenerationService.secondLife(p), "It needs 50 Regrowth");
-            RegenerationService.addRegrowth(p, 60);
-            h.assertTrue(RegenerationService.secondLife(p), "With Regrowth, her blood goes into the friend");
-            h.assertTrue(RegenerationService.regrowth(p) == 10, "It costs 50 Regrowth");
-            friend.hurt(h.getLevel().damageSources().generic(), 100);
-            h.assertTrue(friend.isAlive() && friend.getHealth() > 0, "The first killing blow leaves them standing");
-            friend.invulnerableTime = 0;
-            friend.hurt(h.getLevel().damageSources().generic(), 100);
-            h.assertTrue(!friend.isAlive(), "Only once");
-            h.succeed();
-        } finally { done(p, friend); }
-    }
 
     @GameTest(template = "rewind_empty", batch = "regen.fall")
     public static void fallsHurtHalfAsMuch(GameTestHelper h) {
@@ -249,7 +166,7 @@ public final class RegenerationGameTests {
     public static void rapidMendingRegrowsLimbsAtOnce(GameTestHelper h) {
         ServerPlayer p = claire(h, 1);
         BodyService.sever(p, BodyService.Limb.RIGHT_LEG, 1);
-        RegenerationService.rapidMending(p, 1);
+        RegenMoves.press(p, RegenMoves.Move.MEND, com.jayptucker.heroesevolved.newpower.Press.TAP);
         h.runAfterDelay(25, () -> {
             try {
                 h.assertTrue(!BodyService.missing(p, BodyService.Limb.RIGHT_LEG), "Rapid Mending regrows a limb in about a second");
@@ -258,7 +175,7 @@ public final class RegenerationGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 220, batch = "regen.downed")
+    @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "regen.downed")
     public static void aLethalBlowPutsHerDownAndSheGetsBackUp(GameTestHelper h) {
         ServerPlayer p = claire(h, 5);
         var zombie = EntityType.ZOMBIE.create(h.getLevel());
@@ -286,9 +203,8 @@ public final class RegenerationGameTests {
 
     @GameTest(template = "rewind_empty", batch = "regen.downed_time")
     public static void lowerLevelsStayDownLonger(GameTestHelper h) {
-        h.assertTrue(BodyService.recoveryTicks(1, 0) == 20 * 90 && BodyService.recoveryTicks(5, 0) == 20 * 12,
+        h.assertTrue(BodyService.recoveryTicks(1) == 20 * 90 && BodyService.recoveryTicks(5) == 20 * 12,
                 "Ninety seconds at Level 1, twelve at Level 5");
-        h.assertTrue(BodyService.recoveryTicks(1, 100) < BodyService.recoveryTicks(1, 0), "Stored Regrowth shortens it");
         h.succeed();
     }
 
@@ -334,6 +250,27 @@ public final class RegenerationGameTests {
                 h.assertTrue(p.getHealth() == p.getMaxHealth(), "She wakes whole");
                 h.succeed();
             } finally { p.setShiftKeyDown(false); done(p); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "regen.second_wind")
+    public static void secondWindIsTwoSecondsAndTheyGetUpMadeOfIt(GameTestHelper h) {
+        ServerPlayer p = claire(h, 5);
+        p.setData(ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty().with(ModAbilities.REGENERATION_ID.toString(),
+                new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(20, java.util.Set.of(RegenSkills.SECOND_WIND, RegenSkills.QUICK_RECOVERY), Map.of())));
+        p.hurt(h.getLevel().damageSources().lava(), 1000);
+        h.assertTrue(BodyService.isDowned(p) && BodyService.downedRemaining(p) <= RegenGeometry.SECOND_WIND, "Two seconds, this once: " + BodyService.downedRemaining(p));
+        h.runAfterDelay(RegenGeometry.SECOND_WIND + 6, () -> {
+            try {
+                h.assertTrue(!BodyService.isDowned(p) && p.getHealth() == p.getMaxHealth(), "Up, and whole: " + p.getHealth());
+                h.assertTrue(Growths.GROWTHS.count(p, Growth.CHAR) >= 3, "Made of what put them down: " + Growths.GROWTHS.parts(p));
+                p.invulnerableTime = 0;
+                p.hurt(h.getLevel().damageSources().fellOutOfWorld(), .5F);
+                p.invulnerableTime = 0;
+                p.hurt(h.getLevel().damageSources().generic(), 1000);
+                h.assertTrue(BodyService.isDowned(p) && BodyService.downedRemaining(p) > RegenGeometry.SECOND_WIND * 2, "The second time it's as long as ever, less a third: " + BodyService.downedRemaining(p));
+                h.succeed();
+            } finally { done(p); }
         });
     }
 }

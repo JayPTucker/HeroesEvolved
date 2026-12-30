@@ -107,8 +107,11 @@ public final class BodyService {
     }
 
     public static boolean canUseHand(ServerPlayer player, InteractionHand hand) {
-        return !missing(player, arm(player, hand)) && !isDowned(player);
+        return !isDowned(player) && (!missing(player, arm(player, hand)) || raw(player, arm(player, hand)));
     }
+
+    /** Raw Bone: once the bone's out it's a hand again, whatever isn't on it yet. */
+    static boolean raw(ServerPlayer player, Limb limb) { return progress(player, limb) >= 0 && RegenSkills.has(player, RegenSkills.RAW_BONE); }
 
     /** How long a limb takes to grow back: 12 seconds at Level 1 down to 4 at Level 5. */
     public static int growTicks(int powerLevel) {
@@ -147,21 +150,20 @@ public final class BodyService {
         if (limb == null || body.limbs.containsKey(limb)) return false;
         long now = player.serverLevel().getGameTime();
         int grow = growTicks(powerLevel);
-        // Stored Regrowth makes the limb come back faster.
-        if (RegenerationService.spendRegrowth(player, 10) == 10) grow = (int) (grow * 0.6F);
         long start = now + STUMP_TICKS;
         if (body.downed()) start = Math.max(start, body.downedUntil - 20 - grow);
         body.limbs.put(limb, new Wound(start, grow));
         torn(player, limb);
+        RegenHidden.dropped(player, limb);
         player.displayClientMessage(Component.literal(limb.arm() ? "Your arm is gone. It will grow back." : "Your leg is gone. It will grow back.")
                 .withStyle(ChatFormatting.RED), true);
         return true;
     }
 
     /**
-     * No Holding Back: she breaks her own arm on a blow. It goes the way a severed limb does (a stump, then bone, muscle
-     * and skin), but on a fixed clock, {@code stump} ticks and then {@code grow}, whatever her Level, and it spends no
-     * Regrowth. Returns false if the limb is already gone or she is down.
+     * One of their own that they've broken, thrown or left behind. It goes the way a severed limb does (a stump, then bone,
+     * muscle and skin), but on a fixed clock, {@code stump} ticks and then {@code grow}, whatever their Level. Returns false
+     * if the limb is already gone or they're down.
      */
     public static boolean shatter(ServerPlayer player, Limb limb, int stump, int grow) {
         Body body = body(player);
@@ -180,6 +182,7 @@ public final class BodyService {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
         if (limb.arm() && !canUseHand(player, InteractionHand.MAIN_HAND)) player.stopUsingItem();
+        Growths.GROWTHS.lost(player, limb);
         handicaps(player);
         sync(player);
     }
@@ -235,10 +238,10 @@ public final class BodyService {
         return body == null || !body.downed() ? 0 : (int) Math.max(0, body.downedUntil - player.serverLevel().getGameTime());
     }
 
-    /** How long she stays down: 90 seconds at Level 1, 12 at Level 5. Stored Regrowth cuts up to 40% off. */
-    public static int recoveryTicks(int powerLevel, int regrowth) {
+    /** How long they stay down: 90 seconds at Level 1, 12 at the end. */
+    public static int recoveryTicks(int powerLevel) {
         int seconds = switch (Math.clamp(powerLevel, 1, 5)) { case 1 -> 90; case 2 -> 60; case 3 -> 40; case 4 -> 25; default -> 12; };
-        return (int) (20 * seconds * (1 - 0.4F * Math.clamp(regrowth, 0, 100) / 100F));
+        return 20 * seconds;
     }
 
     /** The only things that still kill her: the void and /kill, Sylar, and a body drained of its blood. */
@@ -253,15 +256,20 @@ public final class BodyService {
         if (trulyKills(player, source)) return false;
         Body body = body(player);
         if (body.downed()) { player.setHealth(1.0F); return true; }
-        int regrowth = RegenerationService.regrowth(player);
-        int ticks = RegenSkills.recovery(player, recoveryTicks(powerLevel, regrowth));
-        RegenerationService.spendRegrowth(player, regrowth);
+        int ticks = Recovery.goingDown(player, powerLevel, source);
         down(player, ticks);
         RegenerationService.bleed(player, 12);
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_DEATH, SoundSource.PLAYERS, 1.0F, 1.0F);
         player.sendSystemMessage(Component.literal("You're down. Your body is already repairing itself. ("
                 + ticks / 20 + "s)").withStyle(ChatFormatting.DARK_RED));
         return true;
+    }
+
+    /** Down for somebody else ({@link Recovery#martyr}). */
+    static void lay(ServerPlayer player, int ticks) {
+        down(player, ticks);
+        RegenerationService.bleed(player, 12);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_DEATH, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     private static void down(ServerPlayer player, int ticks) {
@@ -281,7 +289,7 @@ public final class BodyService {
         for (Wound wound : body.limbs.values()) wound.growStart = Math.max(wound.growStart, body.downedUntil - 20 - wound.growTicks);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
-        if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(DOWN_SPEED, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(DOWN_SPEED, RegenSkills.has(player, RegenSkills.NOT_DEAD_YET) ? -.8 : -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         if (jump != null) jump.addOrUpdateTransientModifier(new AttributeModifier(DOWN_JUMP, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         forgetHer(player);
         ScreenTintPayload.send(player, 0x90200000, ticks, ScreenTintPayload.Style.HOLD);
@@ -297,7 +305,7 @@ public final class BodyService {
         }
     }
 
-    /** Shock Therapy (Power Amplification) jolts a downed body back up at once. Returns whether it was down. */
+    /** Jolts a downed body back up at once ({@code electro/ElectroNodes}, {@code Lives}). Returns whether it was down. */
     public static boolean revive(ServerPlayer player) {
         if (!isDowned(player)) return false;
         standUp(player, false);
@@ -324,10 +332,10 @@ public final class BodyService {
         } else {
             moveToSafety(player);
             player.setHealth(Math.max(player.getHealth(), 6.0F));
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 1, false, false, true));
             player.sendSystemMessage(Component.literal("You gasp back to life.").withStyle(ChatFormatting.DARK_RED));
             com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.REGENERATION_ID);
-            RegenSkills.stoodUp(player);
+            Recovery.stoodUp(player);
         }
         player.clearFire();
         player.setAirSupply(player.getMaxAirSupply());
@@ -415,6 +423,7 @@ public final class BodyService {
         player.clearFire();
         player.setHealth(Math.max(1.0F, player.getHealth()));
         if (now % 40 == 0) forgetHer(player);
+        Recovery.lying(player, now);
         // Hold Shift to give up and wake at home, so nobody is ever stuck.
         boolean holding = player.isShiftKeyDown() || now - body.giveUpPressed <= 2;
         if (now - body.downedAt >= GIVE_UP_AFTER && holding) {

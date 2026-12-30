@@ -36,7 +36,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Wind Arms (Shift + the Cyclone key): spin both arms so fast they become two funnels of wind, for as long as
+ * Wind Arms ({@link Arms} has the key's other presses): held, spin both arms so fast they become two funnels of wind, for as long as
  * the key is held (up to three seconds).
  * <ul>
  *   <li>Look ahead and the funnels blow everything in front of you away: creatures, dropped items, primed TNT and
@@ -54,7 +54,7 @@ import java.util.UUID;
  * </ul>
  */
 public final class SpeedWindArms {
-    public static final int MAX_TICKS = 60, ENERGY = 12, COOLDOWN = 80;
+    public static final int MAX_TICKS = 60;
     public static final double REACH = 14, LIFT = 7;
     /** Looking further down than this (the look's y) points the funnels at the ground. */
     static final double DOWN = -.7;
@@ -62,7 +62,7 @@ public final class SpeedWindArms {
     private static final class Arms {
         final ServerPlayer player;
         final long start;
-        boolean lifted;
+        boolean lifted, down;
         /** Shots already turned, so a trident (which keeps its thrower) isn't caught again every tick. */
         final Set<UUID> turned = new HashSet<>();
         Arms(ServerPlayer p, long start) { player = p; this.start = start; }
@@ -93,12 +93,15 @@ public final class SpeedWindArms {
         return rel.subtract(look.scale(along)).length() <= width(along) + extra ? along : -1;
     }
 
-    public static boolean start(ServerPlayer p) {
+    public static boolean start(ServerPlayer p) { return start(p, false); }
+    /** {@code down}: started in the air, they point at the ground wherever the eyes are, till they're back on it. */
+    public static boolean start(ServerPlayer p, boolean down) {
         if (active(p) || p.isPassenger() || p.isSpectator()) return false;
-        ARMS.put(p.getUUID(), new Arms(p, now(p)));
-        // Both modes on the Cyclone key share the balance table's wind upkeep.
+        Arms arms = new Arms(p, now(p));
+        arms.down = down;
+        ARMS.put(p.getUUID(), arms);
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(p, "speed_wind_arms",
-                com.jayptucker.heroesevolved.ability.PowerBalance.drain("speed_cyclone", 4), false, () -> stop(p));
+                com.jayptucker.heroesevolved.ability.PowerBalance.drain("speed_lightspeed", 4), false, () -> stop(p));
         ArmPosePayload.show(p, ArmPose.WIND_ARMS, MAX_TICKS + 5);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BREEZE_CHARGE, SoundSource.PLAYERS, .8F, 1.4F);
         blow(p, ARMS.get(p.getUUID()), 0);
@@ -127,7 +130,8 @@ public final class SpeedWindArms {
     private static void blow(ServerPlayer p, Arms a, long age) {
         ServerLevel level = p.serverLevel();
         Vec3 look = p.getLookAngle();
-        if (look.y < DOWN) lift(p, a);
+        if (a.down && p.onGround() && age > 6) a.down = false;
+        if (look.y < DOWN || a.down) lift(p, a);
         else push(p, look);
         if (age % 10 == 0)
             SetPiecePayload.send(level, Piece.SPEED_ARMS, p.position(), p.position().add(look), 1, p);
@@ -185,6 +189,9 @@ public final class SpeedWindArms {
             if (e instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
         }
         if (p.isOnFire()) p.clearFire();
+        // Fair Wind: at their backs, for friends.
+        if (p.tickCount % 5 == 0 && SpeedMoves.has(p, SpeedSkills.FAIR_WIND)) for (LivingEntity f : com.jayptucker.heroesevolved.newpower.Casts.friends(p, eye, REACH, false))
+            if (inFunnel(eye, look, f.getBoundingBox().getCenter(), .6) >= 0) SpeedSkills.fair(p, f);
     }
 
     /** Explosives that aren't shots: primed TNT and a TNT minecart. (Fireballs, skulls and rounds are shots.) */
@@ -214,13 +221,21 @@ public final class SpeedWindArms {
             ServerPlayer p = a.player;
             if (p.serverLevel() != level || a.turned.contains(shot.getUUID()) || !blowable(p, shot)) continue;
             Vec3 look = p.getLookAngle();
-            if (look.y < DOWN) continue;
+            if (look.y < DOWN || a.down) continue;
             Vec3 eye = p.getEyePosition();
             // A shot coming from behind meets your back before it meets your hands.
             if (from.subtract(eye).dot(look) < 0) continue;
             if (from.distanceTo(eye) > REACH + 3 + from.distanceTo(to)) continue;
             Vec3 at = meets(eye, look, from, to);
             if (at == null) continue;
+            // Good Hands: not turned round. Caught, every one, and it's in their wake till they stop.
+            if (SpeedMoves.has(p, SpeedSkills.GOOD_HANDS)) {
+                a.turned.add(shot.getUUID());
+                shot.setPos(at); shot.setDeltaMovement(Vec3.ZERO); shot.hurtMarked = true;
+                if (Wake.of(p).take(shot, false) == null) shot.discard();
+                SpeedMoves.sound(p, at, SoundEvents.ITEM_PICKUP, .7F, .7F);
+                return true;
+            }
             turn(level, a, shot, from, at, look);
             return true;
         }

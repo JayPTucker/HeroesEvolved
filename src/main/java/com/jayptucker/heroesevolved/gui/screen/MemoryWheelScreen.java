@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.network.MimicChoicePayload;
 import com.jayptucker.heroesevolved.network.MimicMemoryPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,14 +26,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Empathic Mimicry's memory wheel: every power the empath carries, around the cursor. The set they are near sits at
- * the top; kept sets follow, then the empty places still to fill, then the Level that opens the next. Hold the memory
- * key, flick toward a set and let go to channel it. Right-click a kept set (or an empty place) to keep the set you are
- * near there instead, which is how a full memory takes someone new; Shift + right-click a kept set to let it go. Each
- * set shows its power, the face (or kind) of whoever it came from, its Set Level, and a rim in that power's colour.
+ * Empathic Mimicry's memory wheel: you in the middle, and everybody you remember round you. Whoever you're near sits at
+ * the top; the ones you've kept follow, then the empty places still to fill, then the Level that opens the next. Hold the memory
+ * key, flick toward somebody and let go to be them; let go in the middle to be yourself. Right-click one you've kept (or an empty place) to
+ * keep whoever you're near there instead, which is how a full memory takes someone new; Shift + right-click to let one go. Each
+ * shows their power, the face (or kind) of whoever it came from, and a rim in that power's colour.
  * From Level 10 the wheel also lists everyone with a power within 20 blocks: release on one to keep theirs by choice.
- * From Level 15 it lists the sets you have levelled to Set Level 6 that you no longer carry: release on one to recall
- * it without its owner, once a day.
+ * Opened by I Remember You ({@link #remembering}), it's everybody you ever learned from instead, and a click chooses.
  */
 public final class MemoryWheelScreen extends Screen {
     private static final int INNER = 38, OUTER = 104;
@@ -50,12 +48,16 @@ public final class MemoryWheelScreen extends Screen {
     private final List<Place> places = new ArrayList<>();
     private final MimicMemoryPayload memory;
     private boolean done;
-    /** Set by the preview fixture: stays open with this place hovered. */
+    /** Everybody they ever met is on it, for I Remember You: no key is down, so it stays until they click. */
+    private final boolean remembering;
+    /** Set by the preview fixture: stays open with this place hovered, or the middle (-2). */
     private int pinned = -1;
 
     public MemoryWheelScreen() {
         super(Component.translatable("screen.heroesevolved.memory_wheel"));
         memory = ClientMimicMemory.get();
+        remembering = memory.others().stream().anyMatch(MimicMemoryPayload.Other::recall);
+        if (remembering) { for (MimicMemoryPayload.Other other : memory.others()) places.add(new Place(null, -1, null, false, other)); return; }
         if (near() == null) places.add(new Place(null, -1, "Stand near someone with a power"));
         for (int i = 0; i < memory.slots().size(); i++) places.add(new Place(memory.slots().get(i), i, null));
         int kept = (int) memory.slots().stream().filter(MimicMemoryPayload.Slot::kept).count();
@@ -64,7 +66,7 @@ public final class MemoryWheelScreen extends Screen {
                     : "Touch someone to keep their power", true));
         int next = com.jayptucker.heroesevolved.mimicry.MimicryService.nextKeepLevel(memory.level());
         if (next > 0) places.add(new Place(null, -1, (memory.capacity() == 0 ? "Keep a power at Level " : "Keep another at Level ") + next));
-        // Level 10: whoever is near, to keep by choice; Level 15: levelled sets to recall without their owner.
+        // Level 10: whoever is near, to keep by choice.
         for (MimicMemoryPayload.Other other : memory.others()) places.add(new Place(null, -1, null, false, other));
     }
 
@@ -85,17 +87,9 @@ public final class MemoryWheelScreen extends Screen {
                 .anyMatch(a -> a.unlocked() && a.abilityId().getPath().equals("empathic_mimicry"));
     }
 
-    /** A tap of the memory key: channel the next set carried. */
-    public static void stepNext() {
-        MimicMemoryPayload memory = ClientMimicMemory.get();
-        if (memory.slots().size() < 2) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) mc.player.displayClientMessage(Component.translatable("mimicry.heroesevolved.empty"), true);
-            return;
-        }
-        PacketDistributor.sendToServer(new MimicChoicePayload(Math.floorMod(memory.selected() + 1, memory.slots().size()),
-                MimicChoicePayload.CHANNEL));
-    }
+    /** A tap of the memory key: between you, and whoever you were last. */
+    public static void swap() { PacketDistributor.sendToServer(new MimicChoicePayload(0, MimicChoicePayload.SWAP)); }
+    private boolean yourself() { return memory.being().isEmpty(); }
 
     @Override public boolean isPauseScreen() { return false; }
 
@@ -106,8 +100,8 @@ public final class MemoryWheelScreen extends Screen {
 
     private int hovered(double mouseX, double mouseY) {
         int n = places.size();
-        double dx = mouseX - width / 2.0, dy = mouseY - height / 2.0;
-        if (dx * dx + dy * dy < INNER * INNER * .5) return -1;
+        double dx = mouseX - width / 2.0, dy = mouseY - middleY();
+        if (n == 0 || dx * dx + dy * dy < INNER * INNER * .5) return -1;
         double angle = Math.atan2(dy, dx) + Math.PI / 2 + Math.PI / n;
         angle = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         return Math.min(n - 1, (int) (angle / (Math.PI * 2 / n)));
@@ -116,9 +110,9 @@ public final class MemoryWheelScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        int cx = width / 2, cy = height / 2, n = places.size();
-        int hover = pinned >= 0 ? pinned : hovered(mouseX, mouseY);
-        double span = Math.PI * 2 / n;
+        int cx = width / 2, cy = middleY(), n = places.size();
+        int hover = pinned == -2 ? -1 : pinned >= 0 ? pinned : hovered(mouseX, mouseY);
+        double span = Math.PI * 2 / Math.max(1, n);
         float pulse = .5F + .5F * Mth.sin((minecraft.level == null ? 0 : minecraft.level.getGameTime() % 24000 + partialTick) * .2F);
 
         Matrix4f pose = graphics.pose().last().pose();
@@ -126,7 +120,7 @@ public final class MemoryWheelScreen extends Screen {
         for (int i = 0; i < n; i++) {
             Place place = places.get(i);
             double from = -Math.PI / 2 - span / 2 + i * span + .03, to = from + span - .06;
-            boolean filled = place.slot != null || place.other != null, selected = place.slot != null && place.index == memory.selected();
+            boolean filled = place.slot != null || place.other != null, selected = place.slot != null && place.index == memory.selected() && !memory.lentOn();
             int grow = i == hover && filled ? 6 : 0;
             sector(buffer, pose, cx, cy, INNER, OUTER + grow, from, to, !filled ? EMPTY : i == hover ? HOVER : SEGMENT);
             if (filled) {
@@ -138,7 +132,10 @@ public final class MemoryWheelScreen extends Screen {
                 if (selected) sector(buffer, pose, cx, cy, INNER, INNER + 3, from, to, 0xFF000000 | 0xE8C27A);
             }
         }
-        sector(buffer, pose, cx, cy, INNER - 4, INNER - 1, 0, Math.PI * 2, 0x90E8C27A);
+        // You, in the middle: ringed as they are, and it beats while you're nobody else.
+        boolean mine = yourself(), middle = hover < 0;
+        if (middle) sector(buffer, pose, cx, cy, 0, INNER - 4, 0, Math.PI * 2, 0x60403018);
+        sector(buffer, pose, cx, cy, INNER - (mine ? 6 : 4), INNER - 1, 0, Math.PI * 2, (mine ? (int) (170 + 85 * pulse) : middle ? 230 : 144) << 24 | 0xE8C27A);
         graphics.flush();
 
         for (int i = 0; i < n; i++) {
@@ -148,7 +145,7 @@ public final class MemoryWheelScreen extends Screen {
             int x = cx + (int) Math.round(Math.cos(mid) * radius), y = cy + (int) Math.round(Math.sin(mid) * radius);
             if (place.other != null) {
                 graphics.renderItem(PowerIcons.emblem(place.other.power()), x - 8, y - 14);
-                centred(graphics, place.other.recall() ? "Recall" : "Pick", x, y + 4, place.other.recall() ? 0xFFB8A0FF : GOLD);
+                centred(graphics, place.other.recall() ? "Be them" : "Pick", x, y + 4, GOLD);
                 continue;
             }
             if (place.slot == null) {
@@ -165,11 +162,8 @@ public final class MemoryWheelScreen extends Screen {
             if (place.other != null) {
                 MimicMemoryPayload.Other other = place.other;
                 centred(graphics, Component.translatable("ability.heroesevolved." + other.power()).getString(), cx, cy - 18, TEXT);
-                centred(graphics, other.recall() ? "from memory" : "from " + (other.name().isEmpty() ? "someone" : other.name()), cx, cy - 7, MUTED);
-                centred(graphics, "Set Level " + other.setLevel(), cx, cy + 4, GOLD);
-                if (!other.recall()) hint(graphics, "Release: keep their power", cx, cy + 15, GOLD);
-                else if (memory.recallReady()) hint(graphics, "Release: recall it (once a day)", cx, cy + 15, 0xFFB8A0FF);
-                else centred(graphics, "Recalled today already", cx, cy + 15, MUTED);
+                centred(graphics, other.recall() ? "from a long time ago" : "from " + (other.name().isEmpty() ? "someone" : other.name()), cx, cy - 7, MUTED);
+                hint(graphics, other.recall() ? "Click: be them for 30 seconds" : "Release: keep their power", cx, cy + 6, GOLD);
             } else if (place.slot == null) {
                 if (place.room && near() != null) hint(graphics, place.empty, cx, cy - 4, GOLD);
                 else centred(graphics, place.empty, cx, cy - 4, MUTED);
@@ -178,25 +172,40 @@ public final class MemoryWheelScreen extends Screen {
                 centred(graphics, Component.translatable("ability.heroesevolved." + slot.power()).getString(), cx, cy - 18, TEXT);
                 String from = slot.name().isEmpty() ? "a memory" : slot.name();
                 centred(graphics, "from " + from, cx, cy - 7, MUTED);
-                centred(graphics, (slot.kept() ? "Kept" : "Near you") + "  ·  Set Level " + slot.setLevel(), cx, cy + 4, GOLD);
+                centred(graphics, slot.kept() ? "Kept" : "Near you", cx, cy + 4, GOLD);
                 int line = cy + 15;
-                if (place.index == memory.selected()) { centred(graphics, "Channeling", cx, line, 0xFFFFD27A); line += 11; }
+                if (place.index == memory.selected()) { centred(graphics, "You're them now", cx, line, 0xFFFFD27A); line += 11; }
                 if (slot.kept()) {
                     // A full memory takes someone new only in place of a set the empath chooses.
                     if (near() != null) { hint(graphics, "Right-click: keep " + powerName(near()) + " here", cx, line, GOLD); line += 11; }
                     hint(graphics, near() != null ? "Shift + right-click: let go" : "Right-click: let go", cx, line, 0xFFB8A898);
                 }
             }
+        } else if (remembering) {
+            centred(graphics, "Who do you", cx, cy - 8, TEXT);
+            centred(graphics, "remember?", cx, cy + 2, TEXT);
         } else {
-            centred(graphics, "Release to", cx, cy - 8, MUTED);
-            centred(graphics, "keep channeling", cx, cy + 2, MUTED);
+            if (minecraft.player != null) PlayerFaceRenderer.draw(graphics, minecraft.player.getSkin(), cx - 8, cy - 16, 16);
+            centred(graphics, "You", cx, cy + 3, TEXT);
+            centred(graphics, mine ? "That's who you are" : "Release", cx, cy + 14, mine ? MUTED : GOLD);
         }
-        int kept = (int) memory.slots().stream().filter(MimicMemoryPayload.Slot::kept).count();
-        String footer = "Level " + memory.level() + (memory.capacity() > 0 ? "  ·  Kept " + kept + " of " + memory.capacity()
-                + ", and whoever you're near" : "  ·  One power at a time: whoever you're near");
-        centred(graphics, footer, cx, cy + OUTER + 14, TEXT);
-        centred(graphics, "Release to channel  ·  tap the key to step to the next", cx, cy + OUTER + 26, MUTED);
+        int under = cy + OUTER + 10;
+        for (var line : footer()) { graphics.drawString(font, line.getSecond(), (width - font.width(line.getSecond())) / 2, under, line.getFirst(), true); under += 10; }
     }
+    /** What's written under the wheel, on as many lines as it takes, and what colour each is. */
+    private List<com.mojang.datafixers.util.Pair<Integer, net.minecraft.util.FormattedCharSequence>> footer() {
+        MimicMemoryPayload memory = ClientMimicMemory.get();
+        List<com.mojang.datafixers.util.Pair<Integer, net.minecraft.util.FormattedCharSequence>> all = new ArrayList<>();
+        java.util.function.BiConsumer<String, Integer> says = (text, color) -> font.split(Component.literal(text), width - 20).forEach(line -> all.add(com.mojang.datafixers.util.Pair.of(color, line)));
+        if (remembering) { says.accept("Click somebody to be them for 30 seconds, once a day", TEXT); return all; }
+        int kept = (int) memory.slots().stream().filter(MimicMemoryPayload.Slot::kept).count();
+        says.accept("Level " + memory.level() + (memory.capacity() > 0 ? "  ·  Kept " + kept + " of " + memory.capacity()
+                + ", and whoever you're near" : "  ·  One power at a time: whoever you're near"), TEXT);
+        says.accept("Release to be them  ·  the middle is you  ·  tap the key to go between the two", MUTED);
+        return all;
+    }
+    /** Where the middle of the wheel is: the middle of the screen, or as far up as it takes for what's under it to fit. */
+    private int middleY() { return Math.max(OUTER + 6, Math.min(height / 2, height - OUTER - 12 - 10 * footer().size())); }
 
     /** Who a set came from: their face if they are a player this client knows, otherwise a mark for what they are. */
     private void face(GuiGraphics graphics, MimicMemoryPayload.Slot slot, int x, int y) {
@@ -252,6 +261,11 @@ public final class MemoryWheelScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int index = hovered(mouseX, mouseY);
+        if (remembering) {
+            if (index >= 0) { done = true; PacketDistributor.sendToServer(new MimicChoicePayload(0, MimicChoicePayload.RECALL, places.get(index).other.power())); }
+            onClose();
+            return true;
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && index >= 0) {
             Place place = places.get(index);
             int action = -1;
@@ -271,7 +285,7 @@ public final class MemoryWheelScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (ModKeyMappings.MEMORY_WHEEL.matches(keyCode, scanCode)) {
+        if (!remembering && ModKeyMappings.MEMORY_WHEEL.matches(keyCode, scanCode)) {
             finish(mouseX(), mouseY());
             return true;
         }
@@ -280,7 +294,7 @@ public final class MemoryWheelScreen extends Screen {
 
     @Override
     public void tick() {
-        if (pinned < 0 && !keyDown()) finish(mouseX(), mouseY());
+        if (pinned == -1 && !remembering && !keyDown()) finish(mouseX(), mouseY());
     }
 
     private void finish(double mouseX, double mouseY) {
@@ -289,12 +303,10 @@ public final class MemoryWheelScreen extends Screen {
         int index = hovered(mouseX, mouseY);
         if (index >= 0) {
             Place place = places.get(index);
-            if (place.other != null && (!place.other.recall() || memory.recallReady()))
-                PacketDistributor.sendToServer(new MimicChoicePayload(0, place.other.recall() ? MimicChoicePayload.RECALL : MimicChoicePayload.PICK,
-                        place.other.recall() ? place.other.power() : place.other.origin()));
-            else if (place.slot != null && place.index != memory.selected())
+            if (place.other != null) PacketDistributor.sendToServer(new MimicChoicePayload(0, MimicChoicePayload.PICK, place.other.origin()));
+            else if (place.slot != null && (place.index != memory.selected() || memory.lentOn()))
                 PacketDistributor.sendToServer(new MimicChoicePayload(place.index, MimicChoicePayload.CHANNEL));
-        }
+        } else if (!yourself()) PacketDistributor.sendToServer(new MimicChoicePayload(0, MimicChoicePayload.YOURSELF));
         onClose();
     }
 

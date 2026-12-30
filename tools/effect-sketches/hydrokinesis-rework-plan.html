@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrokinesis plan</title>
+<meta name="claude:search" content="The design plan for a rework of Hydrokinesis, a water power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, a signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#5cc3e0;--mark:#d9f3f4;--edge:#1c5a70;--deep:#0a2430}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone throws a body of water past two monsters. It lies in a pool behind them. Then it comes home, straight through both."></canvas>
+<div>
+<h1>Hydrokinesis</h1>
+<p>You have one body of water, and it's always somewhere. Call it home, and it comes through everyone in between.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="hydrokinesis-rework.html">Watch the effect sketches</a> · <a href="hydrokinesis-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-one-body-of-water">The idea</a><a href="#out-and-home">Out and home</a><a href="#how-it-plays-send-step-round-call">How it plays</a><a href="#high-tide-the-overcharge">High Tide</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-waterbending">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-one-body-of-water">
+<h2>The idea: one body of water <a class="watch" href="hydrokinesis-rework.html#home">Watch it</a></h2>
+<p>Before, your water was a number round your waist, and every move came out of your hand. So it could have been any element at all.</p>
+<p>Now you have <b>one body of water, about the size of a cow, and it's always somewhere.</b> Everybody can see where. Throw it, and that's where it is now: over there, behind them. <b>Every move starts from the water, not from you.</b> And whenever you like, you can call it home. It comes in a straight line, through everyone in between.</p>
+<ul><li><b>What it is for:</b> fighting from two places at once. You win by having somebody stand between you and it.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>River blue</b> is your water. <b>Deep</b> is where it's lying still and waiting. <b>Foam</b> is the edge that hits.</li><li><b>Its shapes</b> are thick and glassy: a mound, a rope, a wave with a lip on it. You could pick it up in your arms.</li><li><b>Element:</b> place. The water is only how you get to be somewhere you're not.</li><li><b>Never</b> a glow, and never a spray of blue dots. If it hits you, you see the front of it coming.</li></ul>
+</section>
+<section class="part" id="out-and-home">
+<h2>Out, and home</h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>It stays where you leave it.</b> Round your waist, lying in a puddle, or standing up as a wall.</li><li><b>The next move starts there.</b> A whip cracks out of the puddle. A wave stands up out of it. So every move is two moves: what it does, and where it leaves your water.</li><li><b>Call it, and it comes home.</b> The ground between you darkens for half a second, then it comes, and it soaks and hits everyone on that line once. It goes round corners and under doors, but not through walls.</li><li><b>While it's away, your waist is bare.</b> You can't strike with water, and nothing softens a blow. Everyone can see that too.</li><li><b>32 blocks is as far as it goes.</b> Walk further, and it gets up and comes after you by itself.</li><li><b>Soaked,</b> as now. Soaked foes slip, can't burn, freeze easily, and are a gift to anyone with lightning.</li><li><b>It's fair to be hit by.</b> Your water can't hide. It ripples when it's lying in wait, the wet line shows where it's about to go, and a step to the side is enough. Fire dries it by one size. Ice stops it where it is for 3 seconds.</li><li><b>A boss</b> isn't carried or knocked down. Each trip counts as one hit.</li></ul>
+</section>
+<section class="part" id="how-it-plays-send-step-round-call">
+<h2>How it plays: send, step round, call <a class="watch" href="hydrokinesis-rework.html#size">Watch it</a></h2>
+<ol><li><b>Send it.</b> Any move will do. It doesn't have to hit.</li><li><b>Step round,</b> until they're in the middle. Or let them do that for you, by chasing you.</li><li><b>Call.</b> Then do it again from the other side.</li></ol>
+<p><b>The size of the water is the gauge.</b> There's nothing to count, and no bar.</p>
+<table class="stack"><thead><tr><th>Size</th><th>When</th><th>What it means</th></tr></thead><tbody>
+<tr><td><b>A dog</b></td><td>No water within 24 blocks, or something has dried it</td><td>Hits a third less hard, and reaches 6 blocks</td></tr>
+<tr><td><b>A cow</b></td><td>Most of the time. A bottle or a bucket brings it back to this at once</td><td>The numbers on this page</td></tr>
+<tr><td><b>A small whale</b></td><td>In rain, in a river, by the sea</td><td>Half as wide again, and carries twice as many</td></tr>
+</tbody></table>
+<p>It never runs out, and it never locks a key.</p>
+</section>
+<section class="part" id="high-tide-the-overcharge">
+<h2>High Tide (the overcharge) <a class="watch" href="hydrokinesis-rework.html#high">Watch it</a></h2>
+<p>Let your water drink until it's a whale, or hold out until you've hit ten foes on the way home. Then press Water Whip and Call the Tide together.</p>
+<ul><li><b>For 8 seconds it's everywhere at once.</b> The ground for 16 blocks round shines wet, and every move can start from any of it: a whip from behind, a wall from below, eight arms from eight places.</li><li><b>The price is low tide.</b> All of it goes out. You've no water for 4 seconds, and one more for each you stayed past 8. Then it drips back, a dog first.</li><li><b>Somebody can bring it back.</b> A friend who empties a bucket or a bottle over you ends it there and then.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="hydrokinesis-rework.html#waist">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Hydrokinesis looks</th></tr></thead><tbody>
+<tr><td>1</td><td>One rope of water round your waist, and wet cuffs</td></tr>
+<tr><td>10</td><td>Two, crossing. When it's away it stands up a little, and faces you</td></tr>
+<tr><td>20</td><td>Three, and small fish swim in it, made of the same water. When you stand still, it comes and lies at your feet</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Four keep their names. Wave Rider becomes Call the Tide, and riding is one of its presses. Each move changes with how you press it.</p>
+<section class="move"><h3>Water Whip <small>Level 1</small> <a class="watch" href="hydrokinesis-rework.html#whip">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It cracks from the water at whatever you look at, up to 10 blocks from it. That's where it lies now</dd></div><div><dt>Hold</dt><dd>It takes hold, and drags them back to where the water was</dd></div><div><dt>In the air</dt><dd>It loops round you and flings you over to where it is</dd></div><div><dt>Sprinting</dt><dd>It swings all the way round you, wide and low, and ends at your waist</dd></div><div><dt>Sneaking</dt><dd>It lies down flat, wherever you look. The first foe to step in it goes over</dd></div><div><dt>Right after a dodge</dt><dd>It cracks from behind the one who swung at you</dd></div></dl></section>
+<section class="move"><h3>Call the Tide <small>Level 1</small> <a class="watch" href="hydrokinesis-rework.html#tide">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Home, straight, through everyone</dd></div><div><dt>Hold</dt><dd>It comes slowly, as a swell, and pushes them all in front of it</dd></div><div><dt>In the air</dt><dd>It comes up under you, and you land in it</dd></div><div><dt>Sprinting</dt><dd>It meets you as you run, and you ride it, as now</dd></div><div><dt>Sneaking</dt><dd>It goes to a friend instead, and washes them: fire, poison, the lot</dd></div><div><dt>Right after a dodge</dt><dd>It comes home between the attacker's legs, and takes them with it</dd></div></dl></section>
+<section class="move"><h3>Crashing Wave <small>Level 3</small> <a class="watch" href="hydrokinesis-rework.html#wave">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It stands up and rolls the way you point, for 16 blocks</dd></div><div><dt>Hold</dt><dd>It climbs for as long as you hold it, up to 5 blocks high. Let go, and it breaks</dd></div><div><dt>In the air</dt><dd>It breaks straight down, in a ring</dd></div><div><dt>Sprinting</dt><dd>You're on top of it</dd></div><div><dt>Sneaking</dt><dd>It stays where it is: a wall. Shots sink into it</dd></div><div><dt>Right after a dodge</dt><dd>It goes through you, not over you, and takes them away</dd></div></dl></section>
+<section class="move"><h3>Octopus Form <small>Level 6</small> <a class="watch" href="hydrokinesis-rework.html#octopus">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Eight arms come up out of the water, wherever that is, and swat for 5 seconds</dd></div><div><dt>Hold</dt><dd>You wear it, as now: arms all round you, and blows land a third softer</dd></div><div><dt>In the air</dt><dd>Arms catch you and put you down</dd></div><div><dt>Sprinting</dt><dd>You run on eight legs of water, up walls 3 blocks high and over gaps</dd></div><div><dt>Sneaking</dt><dd>Two long arms fetch and carry: a friend, a boat, whatever's lying about</dd></div><div><dt>Right after a dodge</dt><dd>Every arm at once, at the one who missed</dd></div></dl></section>
+<section class="move"><h3>Maelstrom <small>Level 10</small> <a class="watch" href="hydrokinesis-rework.html#maelstrom">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It starts to turn, and pulls in everyone within 7 blocks</dd></div><div><dt>Hold</dt><dd>It stands up into the waterspout, as now, and goes where you look</dd></div><div><dt>In the air</dt><dd>You're at the top of it</dd></div><div><dt>Sprinting</dt><dd>It walks the way you run</dd></div><div><dt>Sneaking</dt><dd>A quiet pool. Friends who stand in it mend</dd></div><div><dt>Right after a dodge</dt><dd>Only the one who swung goes under, up to the neck, for 3 seconds</dd></div></dl></section>
+<ul><li><b>Friends</b> are never hit. It goes round them, and puts out any fire on them as it passes.</li><li><b>Real water</b> isn't used up and isn't placed. Your water puts out fires and hardens lava, as now, where you may build.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-waterbending">
+<h2>Movement and fighting: Waterbending <a class="watch" href="hydrokinesis-rework.html#bending">Watch it</a></h2>
+<p>Waterbending stays, on the shared engine, and its body motion is held to 2.0's standard. It gains the rule: <b>one, two, three is out, round, home.</b></p>
+<ul><li><b>Three strikes:</b> a <b>lash</b> that goes past them; a <b>backhand</b> that curls it round behind them; then both hands draw back to the hip and it comes home through them, and freezes as it does. Those are the <b>Ice Daggers.</b> The Water Wheel stays: crouch, and it goes once round you.</li><li><b>With the water away,</b> your blows are thrown by the water, if it's within 5 blocks of the foe. If it isn't, you've only got your hands.</li><li><b>The dodge is Flow Step,</b> as now, and Geyser Vault backwards. You leave the water where you stood.</li><li><b>The counter:</b> it's standing where you were, and they're about to swing through it. Your next click brings it home.</li><li><b>At rest</b> you never quite stop. Your weight goes from one foot to the other, and the water goes round the other way.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The send</b></td><td>From the back foot, through the hips, off the ends of the fingers. The arm is the last thing to go, and trails after</td></tr>
+<tr><td><b>The call</b></td><td>Both hands reach out low, close, and draw in to the hip as you sink. You lean away from what's coming</td></tr>
+<tr><td><b>The lift</b></td><td>Knees first. Palms up from the floor as if there were a table on them, and up on your toes at the end</td></tr>
+<tr><td><b>The catch</b></td><td>The water arrives and you give with it: half a turn, one step back, and it's round you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="hydrokinesis-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Hydrokinesis.</p>
+<ul><li><b>Tow (Level 1).</b> Hold Movement and press forward. The water goes ahead and takes you with it, low over the ground, for 12 blocks. If it's away already, it takes you to where it is, up to 32. This is the one that takes practice.</li><li><b>Riding (Level 1),</b> as Wave Rider does now: for as long as you've stamina, faster on real water.</li><li><b>At home in it (Level 1).</b> In a river or the sea there's nothing to throw. You swim as fast as a boat, breathe, and go up waterfalls.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="hydrokinesis-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Water Whip</td><td><b>Fork:</b> the end of it splits, and finds two more</td><td><b>Knot:</b> it ties them to the puddle. For 4 seconds they can't get more than 4 blocks from it</td></tr>
+<tr><td>10</td><td>Call the Tide</td><td><b>All Aboard:</b> whoever it hits comes home with it, and is put down in front of you</td><td><b>Overshoot:</b> it doesn't stop at you. It goes on past, as far again, through whoever's behind</td></tr>
+<tr><td>14</td><td>Crashing Wave</td><td><b>Seventh Wave:</b> when it breaks it rolls back again, the way it came</td><td><b>Breakwater:</b> the wall stands for 20 seconds, and you can use half your water meanwhile</td></tr>
+<tr><td>14</td><td>Octopus Form</td><td><b>Suckers:</b> an arm that hits holds on, three foes at a time</td><td><b>Ink:</b> the water goes black. Whoever's in it can't see out</td></tr>
+<tr><td>14</td><td>Maelstrom</td><td><b>Deep End:</b> the floor goes. Foes sink to the waist, and wade</td><td><b>Plughole:</b> it ends all at once, and everyone comes up somewhere else: wherever you're looking</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="hydrokinesis-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones the power has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Tides (out and home)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Undertow</b></td><td>Passive</td><td>Now, on the rule: coming home, it pulls everyone within 3 blocks into its path</td></tr>
+<tr><td>3</td><td><b>Riptide</b></td><td>Passive</td><td>Now, on the rule: whoever a wave picks up goes all the way with it, and is put down hard</td></tr>
+<tr><td>6</td><td><b>Geyser</b></td><td>Active</td><td>Now, on the rule: your water goes into the ground where it is, and comes up under any foe you can see</td></tr>
+<tr><td>10</td><td><b>Fork / Knot</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Leviathan</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>10</td><td><b>Brine Edge</b></td><td>Passive</td><td>Now: daggers freeze a Soaked foe for a second. The next blow on it counts twice</td></tr>
+<tr><td>14</td><td><b>Gathering Way</b></td><td>Passive</td><td>Each foe it goes through makes it hit the next a fifth harder, up to double</td></tr>
+<tr><td>14</td><td><b>Seventh Wave / Breakwater</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Tsunami Heart</b></td><td>Capstone</td><td>Now, on the rule: when it's been through five foes on one trip, it doesn't lie down. It stands up behind you as tall as a house, and goes back</td></tr>
+</tbody></table>
+<h3>Currents (getting about, and water you leave standing)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Slipstream</b></td><td>Passive</td><td>Now, on the rule: the way it went stays wet for 6 seconds. You and your friends run a third faster along it. Foes slip</td></tr>
+<tr><td>3</td><td><b>Return Current</b></td><td>Passive</td><td>Now, on the rule: shots that sink into your water come home with it, out of the front, point first</td></tr>
+<tr><td>6</td><td><b>Water Spout</b></td><td>Active</td><td>Now: ride a pillar of it, up to 8 blocks high</td></tr>
+<tr><td>10</td><td><b>Child of the Sea</b></td><td>Passive</td><td>Now, on the rule: standing in a river or the sea, all of it within 16 blocks counts as your water. Any move can start anywhere in it</td></tr>
+<tr><td>10</td><td><b>All Aboard / Overshoot</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Change Places</b></td><td>Active</td><td>You go to water, and come together where yours was. It's left standing where you were, in your shape, and the next blow hits that</td></tr>
+<tr><td>14</td><td><b>Suckers / Ink</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Endless Tide</b></td><td>Capstone</td><td>You have two. One can stay at home while the other's away, or you can call both at once</td></tr>
+</tbody></table>
+<h3>Healing (friends, and yourself)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Sea's Blessing</b></td><td>Passive</td><td>Now, on the rule: standing in your own water mends you, and washes off one harmful effect a second</td></tr>
+<tr><td>3</td><td><b>Healing Water</b></td><td>Active</td><td>Now, on the rule: it goes to a friend, mends them, and stays round their waist until you call it. The next blow on them lands a third softer</td></tr>
+<tr><td>6</td><td><b>Soothing Tide</b></td><td>Passive</td><td>Now, on the rule: on its way home it mends every friend it goes through</td></tr>
+<tr><td>10</td><td><b>Water Skin</b></td><td>Passive</td><td>Now, on the rule: while it's at home, one blow in every 8 seconds lands on the water first, and is halved</td></tr>
+<tr><td>14</td><td><b>Rain Call</b></td><td>Active</td><td>Now: 20 seconds of rain, 10 blocks across. Your water is a small whale for all of it</td></tr>
+<tr><td>14</td><td><b>Deep End / Plughole</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Spirit Water</b></td><td>Capstone</td><td>Now, on the rule: fall while your water's at home, and it closes over you. You stand up with 4 hearts, and it's gone for 20 seconds. Once every 10 minutes</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="hydrokinesis-rework.html#leviathan">Watch it</a></h2>
+<ul><li><b>Leviathan (Level 10, Tides).</b> You have this one now, and it stays: a serpent of water that strikes three times, with a ring filling where each strike will land. <b>What's new:</b> it's your water, so it rises wherever that is, and wherever its third strike lands is where your water lies afterwards. Call it during a strike and it lets go, and comes home as a serpent, mouth open.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="hydrokinesis-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Riptide Barrel</b></td><td>You ride in, and the lip curls over them. Round and round inside, out on a geyser, wrapped in two whips, and into the whirlpool</td></tr>
+<tr><td>Defense</td><td><b>Undertow Dome</b></td><td>For 12 seconds your water is a dome, 6 blocks across. Shots sink in it, foes who wade in are swept out, and everyone inside mends</td></tr>
+<tr><td>Support</td><td><b>Monsoon</b></td><td>15 seconds of rain over 14 blocks. Friends mend, foes are Soaked, and twice a spring comes up under every friend</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="hydrokinesis-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Something in the Water</b></td><td>Throw a splash potion into it</td><td>On its next trip, everyone it goes through gets a dose, friend or foe</td></tr>
+<tr><td><b>Bottled</b></td><td>Use an empty bottle on it, and hand the bottle to a friend</td><td>Wherever they throw it, that's where your water is</td></tr>
+<tr><td><b>Under the Door</b></td><td>Send it at a shut door</td><td>It goes under, and opens it from the other side</td></tr>
+<tr><td><b>Skipping Stone</b></td><td>Crack a whip low across a pond</td><td>It skips five times, and hits something each time</td></tr>
+<tr><td><b>Gone Fishing</b></td><td>Leave it in a river for a minute</td><td>It comes home with a fish</td></tr>
+<tr><td><b>Fire Brigade</b></td><td>Put out ten fires on one trip</td><td>For a minute, it goes to any fire near you by itself</td></tr>
+<tr><td><b>Two Rivers Meet</b></td><td>Two people with Hydrokinesis let theirs touch</td><td>It's one, twice the size, and either of you can call it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="hydrokinesis-rework.html#friends">Watch it</a></h2>
+<p>Live Water, its combo with Electrokinesis, stays as it is, and so does everything the old powers already do to each other. Two are new:</p>
+<ul><li><b>With Electrokinesis: Live Wire.</b> A friend's lightning into your water runs to everyone it's touching, and all the way along the wet line it left.</li><li><b>With Cryokinesis: Hold That.</b> A friend can freeze your water where it stands. A wave becomes a wall for 20 seconds, or a ramp. Call it, and it breaks and comes home as ice.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Rivers, rain and the sea: a small whale</td><td>Deserts, and deep under the ground: a dog</td></tr>
+<tr><td>Slopes: it goes twice as far downhill</td><td>Uphill: half as far</td></tr>
+<tr><td>Open ground: a clear line home</td><td>Corridors with doors and corners: it goes round, so it's slow</td></tr>
+<tr><td>Buckets and bottles, as now</td><td>The Nether: a dog, and it boils if it's away from you for 5 seconds. Then you wait 10 for another</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Hydrokinesis there is now</b></td><td>There, water comes out of your hand. Here it's a thing with a place, and the place is what you play with</td></tr>
+<tr><td><b>Telekinesis</b></td><td>That moves other people's things. This is one thing of your own, and it always has to be somewhere</td></tr>
+<tr><td><b>Cryokinesis's rework</b></td><td>Ice keeps what a foe was doing. Water takes the foe somewhere else</td></tr>
+<tr><td><b>Pyrokinesis's rework</b></td><td>That's about when. This is about where</td></tr>
+<tr><td><b>Geokinesis's rework</b></td><td>Stone leaves a hole behind, and there can be many. There's only ever one of these, and it comes when it's called</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Soaked and all it does. Riding, the waterspout and the worn Octopus Form. Buckets and bottles. Breathing and swimming in water. The dodges. Live Water. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Every move starts from the water. The five core moves get six presses each. The strikes are out, round, home. The skills marked "now" are fitted to the rule. The Nether makes it weak, not useless</td></tr>
+<tr><td><b>Goes into something else</b></td><td>The count of 0 to 100 is the size of the water. Wave Rider is a press of Call the Tide. Tide Wall is Crashing Wave with sneak</td></tr>
+<tr><td><b>Goes</b></td><td>Pressure Jet. It came out of your palms, and pushing things away is what a wave is for</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back to spend again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>These were choices. Any of them can still be changed.</p>
+<ol><li><b>Far from water it shrinks. It never stops.</b> A power that only works by a river is a power you leave at home.</li><li><b>The Nether makes it weak, not useless,</b> as rain now does to Pyrokinesis. Today nothing works there at all.</li><li><b>Your bare waist is the price.</b> Without it, nobody would ever bring the water home. So there's no blow-softening and no water strikes while it's away.</li><li><b>One hit a trip, for each foe.</b> Otherwise walking in circles and calling would be all anyone did.</li><li><b>Spirit Water waits 10 minutes, not 5,</b> and only works with your water at home. The same terms as Pillar of Flame.</li><li><b>Geyser stays, Pressure Jet goes.</b> On the round-one sheet I'd dropped both. But a geyser is water going somewhere, which is the whole idea.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="hydrokinesis-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 82}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

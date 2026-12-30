@@ -53,8 +53,8 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class UltimateGameTests {
     private static final List<String> POWERS = List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
-            "flight", "quake", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
-            "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
+            "flight", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
+            "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "phasing", "radiation", 
             "aurora", "sunborn", "worldwalking",
             "heavyweight",
             "shade",

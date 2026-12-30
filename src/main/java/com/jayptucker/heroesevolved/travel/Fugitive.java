@@ -170,7 +170,7 @@ public final class Fugitive extends Party {
         if (id.contains("regeneration")) return "I cut my hand to the bone, and it closed while I watched";
         if (id.contains("invisibility")) return "I looked in the mirror and nobody was there";
         if (id.contains("sonic")) return "I shouted, and every window in the street broke";
-        if (id.contains("quake") || id.contains("phasing")) return "I stamped my foot and the ground answered";
+        if (id.contains("phasing")) return "I stamped my foot and the ground answered";
         if (id.contains("shape")) return "I caught my reflection, and it was my brother's face";
         if (id.contains("time")) return "the clock stopped when I held my breath";
         if (id.contains("vibe")) return "I saw a fire two days before it happened";

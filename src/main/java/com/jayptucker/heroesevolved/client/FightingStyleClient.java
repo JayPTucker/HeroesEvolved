@@ -31,11 +31,12 @@ import java.util.Set;
 public final class FightingStyleClient {
     /** The powers with a fighting style (see combat/FightingStyles). */
     private static final Set<ResourceLocation> STYLED = Set.of(ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
-            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
+            ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.CRYOKINESIS_ID,
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
             ModAbilities.VIBE_ID, ModAbilities.AURORA_ID, ModAbilities.SUNBORN_ID, ModAbilities.WORLDWALKING_ID, ModAbilities.REDSHIFT_ID,
             ModAbilities.HEAVYWEIGHT_ID,
             ModAbilities.SHADE_ID,
+            ModAbilities.SONIC_RESONANCE_ID,
             ModAbilities.OVERGROWTH_ID,
             ModAbilities.ENTROPY_ID,
             ModAbilities.DUPLICATION_ID,
@@ -51,10 +52,8 @@ public final class FightingStyleClient {
         if (ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked() && STYLED.contains(a.abilityId())))
             return true;
         // An empath fights with the style of whatever power they are channeling.
-        var memory = com.jayptucker.heroesevolved.network.ClientMimicMemory.get();
-        if (memory.selected() < 0 || memory.selected() >= memory.slots().size()) return false;
         // The memory sends a power's path alone (its namespace is always the mod's).
-        String path = memory.slots().get(memory.selected()).power();
+        String path = com.jayptucker.heroesevolved.network.ClientMimicMemory.get().being();
         return STYLED.stream().anyMatch(id -> id.getPath().equals(path));
     }
 

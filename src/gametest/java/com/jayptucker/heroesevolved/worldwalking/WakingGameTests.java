@@ -316,7 +316,7 @@ public final class WakingGameTests {
             // Nobody had Space-Time. Three marked: the other three of the main four are enough, and whoever struck has them. Four: one of the marked who is there.
             Choices.clearAll(server);
             data.bearer(null, "");
-            has(time.p, ModAbilities.QUAKE_ID);
+            has(time.p, ModAbilities.PHASING_ID);
             PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
             for (int i = 0; i < 2; i++) Choices.mark(server, new UUID(41, i), true);
             Choices.mark(server, other.p.getUUID(), true);

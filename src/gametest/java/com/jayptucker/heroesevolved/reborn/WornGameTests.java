@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.reborn;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
-import com.jayptucker.heroesevolved.absorption.AbsorptionGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.WornOutPayload;
@@ -26,7 +26,7 @@ public final class WornGameTests {
     /** A third of their stamina for a day and two thirds for the next, back half as fast; it is kept with the world, and then it is over. */
     @GameTest(template = "rewind_empty", batch = "reborn.worn", timeoutTicks = 60)
     public static void twoDaysOfIt(GameTestHelper h) {
-        ServerPlayer p = AbsorptionGameTests.player(h, "worn-out"), q = AbsorptionGameTests.player(h, "worn-not");
+        ServerPlayer p = TestPlayers.player(h, "worn-out"), q = TestPlayers.player(h, "worn-not");
         RebornData data = RebornData.get(p.server);
         try {
             for (ServerPlayer one : List.of(p, q)) one.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());

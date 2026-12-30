@@ -78,28 +78,24 @@ public final class PowerIntroService {
 
     private record Spec(int chargeTicks, int releaseTicks, int color, ArmPose pose, Kind charge, Kind release) {}
     private static final Map<String, Spec> SPECS = Map.ofEntries(
-            Map.entry("quake", new Spec(com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED, 40, 0xB1E9FA, ArmPose.QUAKE_AWAKEN, Kind.QUAKE_AWAKEN_CHARGE, Kind.QUAKE_AWAKEN_RELEASE)),
             // Flight and Superspeed charge fast: someone is going down, and their release is a rescue.
             Map.entry("flight", new Spec(com.jayptucker.heroesevolved.flight.FlightMotion.AWAKENED, 30, 0xF6F4EC, ArmPose.FLIGHT_AWAKEN, Kind.FLIGHT_AWAKEN_CHARGE, Kind.FLIGHT_AWAKEN_RELEASE)),
             Map.entry("electrokinesis", new Spec(com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, 40, 0x60B5FF, ArmPose.ELECTRO_AWAKEN, Kind.ELECTRIC_AWAKEN_CHARGE, Kind.ELECTRIC_AWAKEN_RELEASE)),
-            Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
-            // Telepathy shares the psychic visuals, tinted toward a softer violet.
-            Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, null, null)),
+            Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, null, null)),
             Map.entry("cryokinesis", new Spec(com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED, 50, 0xBFEFFF, ArmPose.CRYO_AWAKEN, Kind.CRYO_AWAKEN_CHARGE, Kind.CRYO_AWAKEN_RELEASE)),
             Map.entry("radiation", new Spec(com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED, RADIATION_RECOVERY_TICKS, 0xFF781C, ArmPose.RAD_AWAKEN, null, null)),
-            Map.entry("sonic_resonance", new Spec(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED, 35, 0xE5CB78, ArmPose.SONIC_AWAKEN, Kind.SONIC_SENSE, Kind.SONIC_BURST)),
+            Map.entry("sonic_resonance", new Spec(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED, 35, 0xE5CB78, ArmPose.SONIC_AWAKEN, null, null)),
             Map.entry("superspeed", new Spec(com.jayptucker.heroesevolved.speed.SpeedMotion.AWAKENED, 20, 0xFFBE45, ArmPose.SPEED_AWAKEN, Kind.SPEED_BURST, Kind.SPEED_VORTEX)),
-            Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, Kind.REGEN_AWAKEN_CHARGE, Kind.REGEN_AWAKEN_RELEASE)),
+            Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, null, null)),
             Map.entry("pyrokinesis", new Spec(com.jayptucker.heroesevolved.pyro.PyroMotion.AWAKENED, 40, 0xFF8A2A, ArmPose.FIRE_AWAKEN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
-            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
+            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, null, null)),
             Map.entry("phasing", new Spec(com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED, 40, 0x5FA36A, ArmPose.EARTH_AWAKEN, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
-            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
-            Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
+            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, null, null)),
+            Map.entry("matter_assembly", new Spec(com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED, 40, 0xE7B771, ArmPose.MATTER_AWAKEN, Kind.MATTER_WEAVE, null)),
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED, 25, 0x8FCFC6, ArmPose.SHIFT_AWAKEN, null, null)),
             Map.entry("hydrokinesis", new Spec(com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED, 30, 0x3CC2D6, ArmPose.WATER_AWAKEN, null, null)),
-            Map.entry("power_amplification", new Spec(com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED, 25, 0xE0263A, ArmPose.AMP_AWAKEN, null, null)),
-            Map.entry("power_absorption", new Spec(com.jayptucker.heroesevolved.absorption.AbsorbMotion.AWAKENED, 30, 0x9E1B32, ArmPose.ABSORB_AWAKEN, null, null)),
             Map.entry("aurora", new Spec(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED, 30, 0x4CFFA0, ArmPose.AURORA_AWAKEN, null, null)),
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
             Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED,
@@ -156,6 +152,8 @@ public final class PowerIntroService {
         boolean rescued;
         /** The camera's frame: where the owner stood and the flat way they faced as the charge began ({@link AwakeningCamera}). */
         Vec3 frame, facing;
+        /** Which side of them the view goes round by: 1 their right, -1 their left. */
+        int side = 1;
         /** One that stages its own ({@link AwakeningScenes}); told who this is as its charge begins. */
         AwakeningScene.Who who;
         int age;
@@ -293,19 +291,24 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
                         com.jayptucker.heroesevolved.styles.Piece.VIBE_AWAKEN, player.position(), ward.position(), 1, player);
             }
-            if (spec.charge != null && age % 4 == 0) {
+            if (age == 1) Wakes.gather(acts, player, session.ally() && session.wardHere() ? session.ward : null);
+            if (age == 1 && acts.equals("telekinesis")) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, player, 1);
+            if (age == 1 && acts.equals("empathic_mimicry"))
+                com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
+                        com.jayptucker.heroesevolved.styles.Piece.MIMIC_WAKE, player.position(), player.getEyePosition(), 1, player);
+            if (age == 1 && acts.equals("matter_assembly"))
+                com.jayptucker.heroesevolved.network.SetPiecePayload.send(player.serverLevel(),
+                        com.jayptucker.heroesevolved.styles.Piece.MATTER_WAKE, player.position(), player.getEyePosition(), 1, player);
+            else if (spec.charge != null && age % 4 == 0 && !acts.equals("matter_assembly")) {
                 AbilityEffects.send(player.serverLevel(), spec.charge, player.position(), player.getEyePosition(),
                         age / (double) spec.chargeTicks);
             }
             if (age % 10 == 0) ArmPosePayload.show(player, spec.pose, 14);
             seize(session, age);
-            if (acts.equals("quake") && age % 12 == 0)
-                CameraShakePayload.sendAround(player.serverLevel(), player.position(), 18, age / 150.0F, 12);
             if (acts.equals("regeneration") && age % 6 == 0) player.heal(0.75F);
             if (acts.equals("telepathy")) chargeTelepathy(session, age);
             if (acts.equals("cryokinesis")) chargeCryokinesis(session, age);
             if (acts.equals("radiation")) chargeRadiation(session, age);
-            if (acts.equals("empathic_mimicry") && age % 10 == 0) chargeMimicry(session);
             if (session.scene() != null) session.scene().charge(session.who, age);
             if (spec.charge != null && session.ally() && session.wardHere()) WardRelease.charge(acts, player, session.ward,
                     age, spec.charge);
@@ -342,7 +345,7 @@ public final class PowerIntroService {
         int beat = Math.max(4, Math.round(12 - 8 * build));
         if (age % beat == 0)
             player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.7F + 0.3F * build, 0.8F + 0.6F * build);
-        if (age % 10 == 0 && !path.equals("quake"))
+        if (age % 10 == 0)
             CameraShakePayload.sendAround(player.serverLevel(), player.position(), 6, 0.15F + 0.45F * build, 12);
         if (session.peril != null && age % 20 == 0)
             ScreenTintPayload.send(player, 0x50B00000, 16, ScreenTintPayload.Style.VIGNETTE);
@@ -396,12 +399,15 @@ public final class PowerIntroService {
             };
             session.who = AwakeningCamera.seen(session.who, shot);
             shot.apply(session.who).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
-        } else session.facing = AwakeningCamera.charge(player, session.spec.chargeTicks);
+        } else {
+            session.facing = AwakeningCamera.facing(player);
+            session.side = AwakeningCamera.side(player, side -> AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks, side));
+            AwakeningCamera.charge(session.frame, session.facing, session.spec.chargeTicks, session.side).send(player, session.spec.chargeTicks + AwakeningCamera.CHARGE_HOLD);
+        }
         if (acts.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.begin(player); return; }
         if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
         if (acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, true);
         SoundEvent sound = switch (acts) {
-            case "quake" -> SoundEvents.WARDEN_SONIC_CHARGE;
             case "electrokinesis" -> SoundEvents.BEACON_POWER_SELECT;
             case "telekinesis" -> SoundEvents.BEACON_ACTIVATE;
             case "regeneration" -> SoundEvents.TOTEM_USE;
@@ -414,8 +420,6 @@ public final class PowerIntroService {
             case "empathic_mimicry" -> SoundEvents.ENCHANTMENT_TABLE_USE;
             case "vibe" -> SoundEvents.AMETHYST_BLOCK_RESONATE;
             case "hydrokinesis" -> SoundEvents.CONDUIT_ACTIVATE;
-            case "power_amplification" -> SoundEvents.BEACON_ACTIVATE;
-            case "power_absorption" -> SoundEvents.WARDEN_HEARTBEAT;
             case "shapeshifting" -> SoundEvents.ILLUSIONER_MIRROR_MOVE;
             case "matter_assembly" -> SoundEvents.DEEPSLATE_PLACE;
             case "aurora" -> SoundEvents.CONDUIT_ACTIVATE;
@@ -459,7 +463,7 @@ public final class PowerIntroService {
                 MimicryService.name(imprint.power()), imprint.name().isEmpty()
                         ? Component.translatable("mimicry.heroesevolved.someone") : Component.literal(imprint.name()))
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-        AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD, player.getEyePosition(), player.getEyePosition().add(0, 2, 0), 1.5);
+        com.jayptucker.heroesevolved.mimicry.MimicVisuals.shift(player, imprint.power());
         sound(player, SoundEvents.EVOKER_CAST_SPELL, 1.4F, 1.1F);
         if (path.equals("time_manipulation")) {
             // Time stops round the one in danger, and the Odessa vision follows when it starts again.
@@ -505,9 +509,8 @@ public final class PowerIntroService {
         camera(session, ward);
         if (session.spec.release != null && !acts.equals("radiation"))
             AbilityEffects.send(player.serverLevel(), session.spec.release, player.position(), player.getEyePosition(),
-                    acts.equals("quake") ? Crater.QUAKE_RADIUS
-                            : acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS
-                            : acts.equals("sonic_resonance") ? SONIC_REACH : 8);
+                    acts.equals("cryokinesis") ? ColdDomeService.AWAKENING_RADIUS : 8);
+        Wakes.goes(acts, player, player);
         if (!acts.equals("radiation"))
             ScreenTintPayload.send(player, 0x55000000 | session.spec.color, 18, ScreenTintPayload.Style.FLASH);
         // Awakenings come at the brink of losing a fight; each release gets its owner back up
@@ -518,17 +521,6 @@ public final class PowerIntroService {
             SOFT_LANDINGS.put(session.ward.getUUID(), 20 * 30);
         }
         switch (acts) {
-            case "quake" -> {
-                // The fracture would take the ground from under an ally standing in it; theirs gets a fault line instead.
-                if (!ward || session.ward.distanceToSqr(player) > 14 * 14)
-                    session.blast = Crater.quake(player.blockPosition());
-                // The same held gesture: it carries on into its release instead of starting again.
-                ArmPosePayload.show(player, ArmPose.QUAKE_AWAKEN, 40);
-                sound(player, SoundEvents.WARDEN_SONIC_BOOM, 2.2F, 0.55F);
-                sound(player, SoundEvents.GENERIC_EXPLODE.value(), 2.4F, 0.5F);
-                CameraShakePayload.sendAround(player.serverLevel(), player.position(), 36, 1.0F, 40);
-                repelEnemies(player, 12, 9, 1.7);
-            }
             case "flight" -> {
                 // The take-off blows a crater out of the ground and everything near it back, then the flyer swoops to
                 // whoever is going down and climbs away with them at Skyburst speed (or alone, away from it all).
@@ -553,6 +545,7 @@ public final class PowerIntroService {
                         entity -> entity.isAlive() && (entity instanceof Mob || entity instanceof ItemEntity
                                 || entity instanceof net.minecraft.world.entity.item.PrimedTnt)
                                 && entity.distanceToSqr(player) <= KINETIC_REACH * KINETIC_REACH && !entity.isPassenger()));
+                for (Entity entity : session.lifted) com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(player.serverLevel(), player, entity, 28);
                 sound(player, SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.55F);
             }
             case "regeneration" -> {
@@ -652,14 +645,6 @@ public final class PowerIntroService {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.hydro.HydroService.awaken(player, saved, Danger.threats(player, saved, 10));
             }
-            case "power_amplification" -> {
-                LivingEntity saved = ward ? session.ward : player;
-                com.jayptucker.heroesevolved.amplify.AmpService.awaken(player, saved, Danger.threats(player, saved, 10));
-            }
-            case "power_absorption" -> {
-                LivingEntity saved = ward ? session.ward : player;
-                com.jayptucker.heroesevolved.absorption.AbsorptionSkills.awaken(player, saved, Danger.threats(player, saved, 10));
-            }
             default -> {
                 if (session.scene() != null) {
                     // The same held gesture: it carries on into its release instead of starting again.
@@ -679,8 +664,8 @@ public final class PowerIntroService {
     /** How far each release reaches, which its wide shot frames (capped, so the far edge of a cold dome is enough). */
     static double reach(String power) {
         return switch (power) {
-            case "quake", "telepathy" -> 12;
-            case "electrokinesis", "hydrokinesis", "power_amplification" -> 10;
+            case "telepathy" -> 12;
+            case "electrokinesis", "hydrokinesis" -> 10;
             case "telekinesis" -> 16;
             // Out past the awakening's cold dome, or the view stands in its whiteout.
             case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.ColdDomeService.AWAKENING_RADIUS;
@@ -731,7 +716,7 @@ public final class PowerIntroService {
                 Ultimates.Cam own = session.scene() == null ? null : session.scene().releasing(session.who, hold);
                 if (own == AwakeningScene.NONE) return;
                 if (own != null) own.send(player, session.spec.releaseTicks);
-                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold, session.who == null ? 1 : session.who.side());
+                else AwakeningCamera.release(player, session.frame, session.facing, ward ? session.ward : null, reach(session.acts), hold, session.who == null ? session.side : session.who.side());
             }
         }
     }
@@ -769,8 +754,6 @@ public final class PowerIntroService {
                         Vec3 across = entity.position().subtract(session.releaseOrigin).cross(new Vec3(0, 1, 0)).normalize();
                         velocity(entity, across.scale(0.08).add(0, tick < 14 ? 0.13 : 0.03, 0));
                         entity.fallDistance = 0;
-                        if (tick % 8 == 0) AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_BIND,
-                                entity.position(), entity.position().add(0, 1, 0), Math.max(0.6, entity.getBbWidth()));
                     }
                     if (tick % 7 == 0) debris(player, tick * 0.8);
                 }
@@ -783,17 +766,16 @@ public final class PowerIntroService {
                         if (entity instanceof LivingEntity living && threats.contains(living)) {
                             velocity(entity, away.scale(1.9).add(0, 0.55, 0));
                             living.hurt(PowerDamage.of(player), 5);
+                            com.jayptucker.heroesevolved.telekinesis.KineticMoves.shoves(player.serverLevel(), player, living);
                         } else {
                             velocity(entity, away.scale(0.65).add(0, 0.15, 0));
                             if (entity instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100));
                         }
                     }
-                    AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_PUSH, session.releaseOrigin,
-                            session.releaseOrigin.add(0, 1, 0), KINETIC_REACH);
                 }
             }
             case "regeneration" -> {
-                if (tick % 12 == 0) AbilityEffects.at(player, Kind.HEALING_AURA, 5);
+                if (tick > 0 && tick % 12 == 0) Wakes.beats(player);
             }
             case "telepathy" -> {
                 // Stray thoughts drift past as the new sense settles.
@@ -885,8 +867,6 @@ public final class PowerIntroService {
         }
         // Every mind that was on them turns on the others instead; a player, or one left with no one to turn on, runs.
         WardRelease.shout(player, player, threats(player, 12));
-        AbilityEffects.send(player.serverLevel(), Kind.PSYCHIC_PUSH, player.position(),
-                player.position().add(0, 1, 0), 12);
         sound(player, SoundEvents.EVOKER_PREPARE_ATTACK, 1.5F, 0.8F);
         sound(player, SoundEvents.BEACON_ACTIVATE, 1.2F, 0.7F);
     }
@@ -1021,18 +1001,9 @@ public final class PowerIntroService {
     }
 
     // ------------------------------------------------------------------
-    // Empathic Mimicry: a thread to every heartbeat nearby, then (with
-    // nothing to copy) the fight's own strength turned around.
+    // Empathic Mimicry: whoever's near, one after another, and then
+    // (with nothing to copy) the fight's own strength turned around.
     // ------------------------------------------------------------------
-
-    private static void chargeMimicry(Session session) {
-        ServerPlayer player = session.player;
-        player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(12),
-                        other -> other != player && other.isAlive() && other.distanceToSqr(player) <= 144)
-                .stream().limit(8)
-                .forEach(other -> AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD,
-                        player.getEyePosition(), other.getEyePosition(), 1));
-    }
 
     /** No power near and none felt before: the first thing it learns is the fight itself. */
     private static void releaseMimicry(Session session) {
@@ -1040,10 +1011,10 @@ public final class PowerIntroService {
         ArmPosePayload.show(player, ArmPose.MIMIC_AWAKEN, 30);
         MimicryService.awaken(player);
         // Their strength drains into you.
+        int order = 0;
         for (LivingEntity threat : threats(player, 8)) {
             threat.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1));
-            AbilityEffects.send(player.serverLevel(), Kind.PROPHECY_THREAD, threat.getEyePosition(),
-                    player.getEyePosition(), 1);
+            com.jayptucker.heroesevolved.mimicry.MimicVisuals.drains(player, threat, Math.min(4, ++order));
             Vec3 away = threat.position().subtract(player.position()).multiply(1, 0, 1).normalize();
             velocity(threat, away.scale(0.8).add(0, 0.3, 0));
         }

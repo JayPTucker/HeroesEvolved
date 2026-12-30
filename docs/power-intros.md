@@ -14,7 +14,7 @@ the power's own way. "Threats" below are monsters near the ward, anything target
 the ward or the owner, and whoever last hurt either of them, another player included.
 
 **One kill line.** Where a release "cuts down the weak" (Superspeed's lap, Hydrokinesis's
-wave, Quake's crush, Electrokinesis's chain), anything with less than 30 health left
+wave, Electrokinesis's chain), anything with less than 30 health left
 (absorption counted) dies outright; anything tougher, any boss and any player takes the
 release's normal blow instead (`Danger.LETHAL`, `Danger.strike`).
 
@@ -75,7 +75,7 @@ After the power's own release, the danger itself is answered (`intro/PerilReleas
 | Danger | How it ends |
 | --- | --- |
 | A blast | Telekinesis throws creepers and TNT at the sky. Cryokinesis locks creepers in ice with their fuse run back and snuffs TNT. Sonic Resonance screams them too far away to matter. Geokinesis slams a shell of rock up round them to take the blast. Superspeed and Flight carry the ward out and let it go off behind them. Every other power runs the creepers' fuses back and shoves TNT clear with time added. |
-| A fall | Telekinesis holds them and lets them down slowly. Cryokinesis lays powder snow where they were going to land, Hydrokinesis a pool, Matter Assembly a copper platform under their feet. Flight swoops in and carries them. |
+| A fall | Telekinesis holds them and lets them down slowly. Cryokinesis lays powder snow where they were going to land, Hydrokinesis a pool, Matter Assembly a floor of plates under their feet. Flight swoops in and carries them. |
 | Fire | Cryokinesis and Hydrokinesis turn the lava within four blocks to obsidian (cobblestone where it flowed), put out the fire, and stand the ward on top. Pyrokinesis gives a minute of fire immunity ("it does not burn you") and lifts them out of lava; Regeneration gives ten seconds of it. |
 | Drowning | Hydrokinesis gives water breathing and Dolphin's Grace and carries them up; Regeneration a breath and ten seconds of water breathing. |
 
@@ -90,7 +90,7 @@ its camera and its captions. A copied Radiation burns its whole thirty seconds a
 48-block crater; a copied Space-Time stops time and opens the Odessa vision. The copy follows
 the same limits as the real thing: no Radiation or Shapeshifting for an ally, no Flight under a
 roof, no Hydrokinesis away from water (it takes the next power that fits). The empath is left
-attuned to the power they copied. A copy has no surge, and with nothing to copy the empath's
+being whoever they copied. A copy has no surge, and with nothing to copy the empath's
 own release plays (their attackers' strength drains into them).
 
 ## After the burst: the surge
@@ -100,15 +100,12 @@ a blast, a fall, fire or water), it keeps fighting through its owner for about f
 once the intro ends (`intro/Surge`). The owner only watches: their body turns to each attacker
 in turn, the edges of sight pulse red, and the power's own moves come out.
 
-- **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis, Quake,
+- **Powers with a fighting style** (Pyrokinesis, Electrokinesis, Hydrokinesis,
   Cryokinesis, Geokinesis, Invisibility, Telekinesis) lunge across to the nearest
   attacker within 24 blocks and throw that style's real combo at them (whatever is in your hand), three strikes, then turn
-  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, Pressure
-  Palm, the Ice Skater, Tiger and Crane, Force Palm, the Puppeteer.
-- **The rest fire their own kit**, one move at each attacker in turn: Sonic Resonance four
-  tapped Cries, Telepathy a Nightmare and two Suggestions (planted for you, no menu: each
-  attacker is told to Leave and walks away), Matter Assembly three Shard Lances and
-  a Cage, Shapeshifting a Decoy and a Reflection.
+  to the next: firebending's jabs and kicks, a boxer's sparks, waterbending's whips, the Ice Skater, Tiger and Crane, Force Palm, a slap from a hand that isn't there, a Changeling's paw, claw and hoof, a singer's clap, stamp and shout, a builder's hammer, saw and spanner.
+- **The rest fire their own kit**, one move at each attacker in turn: Telepathy takes what one
+  of them's thinking and gives it to the next, twice over.
 - Stamina is topped up while it lasts, and nothing is paid or put on cooldown. When it lets go,
   an action-bar line says so and control comes back. Superspeed, Flight and Vibe (whose releases
   carry the ward out), Regeneration (whose Reckless Brawler pays in blood, right after the heal), Radiation, Empathic Mimicry and Space-Time have no surge.
@@ -132,7 +129,8 @@ is skipped. Logging out during the stop ends it; the vision then waits for the n
 
 The ward is shielded from the moment the power wakes until two seconds after its
 release (or rescue) ends, and gets one cushioned fall. While the power charges,
-a thread runs from the owner to the ward so everyone can see who it is for. The
+something of the power runs from the owner to the ward so everyone can see who it is for: a cord of blood, a long
+string trembling, a row of panes, dots along the ground, or, for a power with nothing of its own, a gold thread. The
 release caption changes to a rescue line (`intro.heroesevolved.<power>.rescue`).
 
 ## Rescues
@@ -140,8 +138,8 @@ release caption changes to a rescue line (`intro.heroesevolved.<power>.rescue`).
 **Superspeed** answers allies up to 48 blocks away. Its charge is short (under a
 second). Then, in the space of a breath, the runner is everywhere at once, the way its
 Support Ultimate (Rescue Run) is. Their body vanishes, a gold arc runs out from where they
-stand to each one they reach and back, and they reappear on the spot in a gust that throws
-anyone close back (`intro/SpeedRelay`):
+stand to each one they reach and back, and they reappear on the spot. Then the air that was following them
+arrives, and throws anyone close back (`intro/SpeedRelay`):
 
 - **For an ally going down** (they come first, then up to seven more allies within 32 blocks),
   each is fetched to the runner's side (never into a wall), healed 11, cleansed, and given
@@ -191,17 +189,14 @@ across to an ally ward (`intro/WardRelease`):
 | Radiation | Doesn't wake for an ally. Alone, its thirty-second heat burns anything attacking a nearby ally (3 every half second, and a dose). |
 | Sonic Resonance | A circular blast round them throws everything within fourteen blocks back and turns incoming shots around; every mob in it reels (Nausea). |
 | Pyrokinesis | The ring of fire rises round the ward instead. |
-| Quake | The ground heaves under their attackers and crushes them: anything under the kill line dies, the rest take 9 and are thrown. The owner's terrain fracture is skipped if the ward stands within fourteen blocks of it. |
 | Electrokinesis | Lightning leaves the owner's hands, leaps through every one of their attackers in turn (anything under the kill line dies, the rest take 8) and comes back to the hands. Visual lightning: nothing catches fire. |
 | Hydrokinesis | A geyser's mark under each of their attackers, and the geysers a moment later throw them into the air (6 damage). |
 | Vibe | A breach opens flat in the ground under them, and they drop through it and out of another overhead, beside the owner. Whatever was hunting them loses them. |
 | Shapeshifting | Doesn't wake for an ally. |
 | Worldwalking | Doesn't wake for an ally. |
-| Power Amplification | A hand on their shoulder: their own power overcharges with no backlash, and the owner's charge fills. |
-| Power Absorption | A thread is torn from each of their attackers into the owner's heart (4, weakened and slowed for four seconds); the owner heals 2 for each (8 at most). |
-| Telekinesis | Their attackers are flung away and the ward is lifted out and brought to the owner. |
+| Telekinesis | A palm goes into each of their attackers and doesn't stop. Another goes in underneath the ward, and brings them over to you. |
 | Regeneration | The ward is healed in full and cleansed. |
-| Matter Assembly | Attackers are shoved back, then a copper lattice rises round the ward for eight seconds. |
+| Matter Assembly | Attackers are shoved back, then plates go up round the ward, a course at a time, for eight seconds. |
 | Time Manipulation | Time stops round the ward first (above); they are shielded through the stop and the whole vision, and on a completed return they get the second wind again and the monsters round them fall a heartbeat behind. |
 
 ## The new world's powers
@@ -231,27 +226,24 @@ All of them answer a lost fight and a blast only: none can do anything about a f
 | Power | Charge | Release |
 | --- | --- | --- |
 | Superspeed | Under a second of golden sparks while every threat slows to a crawl. | The relay above: every ally fetched to your side and patched up, or, alone, a lap that cuts down everything weak that was attacking you. |
-| Invisibility | Two seconds of the owner's outline dissolving into violet and silver strips. | A shattering optic burst. The owner fades for five seconds, every threat targeting them loses them, a burst of force shoves everything within six blocks away (3 damage), and they get Speed II to slip away. |
+| Invisibility | Two seconds of six-sided panes showing one at a time all round them, each found and then no more than an edge. They press outward and shake, and by the end some are cracking. | Every pane goes at once, straight out, in pieces. The owner fades for five seconds, every threat targeting them loses them, a burst of force shoves everything within six blocks away (3 damage), and they get Speed II to slip away. |
 | Geokinesis | Two seconds of the ground humming, cracks creeping out from the feet. | Twelve rocks tear up out of the ground round them and hover in a ring, held up by a jade seam; then they drop low and drive their palms out, and every rock flies out at once to twelve blocks, throwing everything in that reach back with them, unhurt. |
 | Empathic Mimicry | Two and a half seconds of gold threads to every heartbeat nearby. | It takes the shape of the nearest power, or the last one felt, and plays that power's awakening (above). With nothing to copy, threats within eight blocks are weakened and pushed back while their strength drains into the owner (Strength I). |
-| Telepathy | Three seconds of growing whispers while nearby minds light up. | Every mind within 24 blocks glows; every mob within twelve attacking them turns on the nearest of the others, and players (or a mob with nobody to turn on) are frightened off. |
+| Telepathy | Three seconds of everybody else's thoughts: they come in along the ground and through the air from further and further off, more each time, and go round and round their head while nearby minds light up. | The thoughts go back out, lit, into every head there is. Every mind within 24 blocks glows; every mob within twelve attacking them turns on the nearest of the others, and players (or a mob with nobody to turn on) are frightened off. |
 | Cryokinesis | Three seconds of frost creeping outward and snow settling. | A crown of ice spikes and the large awakening cold dome freezes everything around the owner. |
 | Radiation | Thirty seconds of uncontrolled heat, during which the owner is shielded and the air around them is lethal. | A nuclear shockwave; the ground stays radioactive. |
-| Sonic Resonance | Two seconds of vibrating air. | A full-strength circular burst that throws everything within fourteen blocks back and turns incoming shots; every threat in it reels (Nausea), and those within eight take 6 damage. |
+| Sonic Resonance | Two seconds of humming they can't hear themselves doing: ring after ring over the ground, each closer behind the last, and strings standing up round them that nobody has touched. | Six notes let go at once, and the air breaks everywhere two of their rings cross. It throws everything within fourteen blocks back and turns incoming shots; every threat in it reels (Nausea), and those within eight take 6 damage. |
 | Pyrokinesis | Two and a half seconds of smoke and heat. | A ring of fire bursts outward, real fire catching in rings at five and eight blocks, burning threats within eight for 14 and throwing them back. |
-| Quake | Three seconds of increasing tremor, inward pressure rings, and energy gathering around both hands. | A spherical terrain fracture advances to twelve blocks over two seconds, with three pressure fronts, radial streaks, block fragments, debris, a sonic boom and camera shake. Its blocks are gone, not dropped. |
 | Flight | One second of wind gathering underfoot and spiralling up the body (only under open sky). | The take-off above: a crater blown out of the ground, everything near thrown back, and a straight climb away at Skyburst speed (with the ward, after a swoop and a Skyhook carry), ending in real flight. |
 | Electrokinesis | Two and a half seconds of electrical arcs feeding a rotating blue/white corona. | A central lightning strike, then three follow-up strikes a beat apart on the nearest threats (6 damage each), then the discharge: expanding rings that throw back and hurt everything within ten blocks. Visual lightning: nothing catches fire. |
-| Telekinesis | Two seconds of inward motes and a concentrating violet field. | Mobs, loose items and primed TNT within twenty blocks float up, then everything is pushed outward: threats are hurled hard (5 damage), everything else is set aside with a brief slow fall. |
-| Regeneration | Two and a half seconds of wounds healing amid red-to-gold particles. | Full health, harmful-status removal, extinguished fire, and a healing bloom reaching non-hostile living entities within eight blocks. |
+| Telekinesis | Two palms press themselves into the grass beside them, and push. They come up out of nothing, turn over, and have a look at themselves. The hand they hold up, one of those holds up too, a beat behind. | They throw both arms up, and so do the hands, as big as doors. Everything within twenty blocks comes off the ground with one of its own under it: mobs, loose items, lit TNT. Then it's all put outward. Whoever was after them goes hard (5 damage); everybody else is set aside with a brief slow fall, and the two of them come and wait at their shoulders. |
+| Regeneration | Two and a half seconds: the blood they've lost runs out over the ground in roots, turns round, lifts off the ground and goes back in, a beat of the heart at a time and faster each beat, and new skin closes from the feet up. | Full health, harmful-status removal, extinguished fire, and a burst of everything a body can grow. Its heartbeat runs out over the ground and heals non-hostile living entities within eight blocks. |
 | Time Manipulation | In a danger awakening, eight seconds of stopped time first (above). Then a vision of Odessa on the Last Day, played in two acts. The owner is shielded while the city is prepared. | The Last Day's ending held still: walk up to Sylar (the world blurs from ten blocks) and press the Combo key to grab his sword; time spins back to Ted's side, where you send Peter for the man under the rubble, reach for Ted and are burned back, and his wave throws you off your feet; a few blocks before the blast reaches you time stops, everything (you and your friends as ghosts) runs back to the beginning, Sylar's hand on Ted, and Sylar throws you out. See `time-manipulation-intro.md`. On a completed return home the owner gets the second wind, and nearby monsters lose their target and are left a heartbeat behind (heavily slowed and weakened for five seconds). |
-| Matter Assembly | Amber construction lines and fragments assemble around the owner's hands. | A recoil pulse shoves threats back, then a copper lattice rises round the owner for eight seconds. Matter is filled. Paid construction starts with the actual ability keys. |
+| Matter Assembly | Pieces come out of nothing and into the owner's hands. They nearly fit, twice, and the third time they lock, all of them at once, over their head. | A recoil pulse shoves threats back, then a room of plates goes up round the owner for eight seconds. Matter is filled. Paid construction starts with the actual ability keys. |
 | Hydrokinesis | A second and a half of a whirlpool opening at the feet (only with water within 48 blocks). | Three columns of water spiral up round them and break outward as one wave to ten blocks: everything it reaches is thrown back and soaked, and anything under the kill line drowns. |
 | Vibe | A little over a second of two breaches tearing open either side of them. | A breach opens flat in the ground under them; they drop through it and out of another overhead, at the first safe spot 16 to 28 blocks away from the threats, which lose them. |
-| Shapeshifting | A little over a second of the skin refusing to sit still (alone only). | They ripple into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |
-| Power Absorption | A second and a half bent over the heart while every power near pulls at it (a heartbeat). | The owner pulls back: a thread is torn from every threat within ten blocks into their heart, 4 damage, weakened and slowed for four seconds, and the owner heals 2 for each (8 at most). |
+| Shapeshifting | A little over a second of the skin refusing to sit still (alone only): a wolf's jaws, a shell, a spider's legs push up out of them and go back in, with bits of clay coming away. | One of everything runs off in all directions, and they turn into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |
 | Worldwalking | Their heart stops, and everything within 24 blocks stops with it, without a sound. For three seconds the nine pieces of Hiro's blade come out of their chest and hang where the blade would be. They pull together, and can't join. | Still apart, they go once round them and opens a seam onto the last bed they slept in, in the old world. They go to it with a hand out, and it slams shut before they get there. The shards holding it split, and the splinters go through every monster within 24 blocks (people, pets, golems and quiet animals are let be). Then the heart goes on: all of those die at once (a boss takes 18 instead). |
-| Power Amplification | A little over a second of red sparks building in both hands. | Red sparks burst out of both hands: every threat within ten blocks is shoved, stunned for two seconds and takes 4; the owner's charge is filled. |
 
 Each new composition has its own charge and release particle kinds. Primary
 cues remain visible on Minimal particles; richer filaments, motes and layered
@@ -281,23 +273,6 @@ as their eyes blink open and shut and their head slowly steadies. Controls, pose
 the previous camera mode return when recovery ends or the intro is interrupted.
 See [Induced Radioactivity](induced-radioactivity.md#awakening-and-stress).
 
-## Quake terrain behaviour
-
-This is actual block destruction, not a cosmetic explosion. The advancing sphere
-processes at most 768 candidate positions per server tick and does not load new
-chunks. It breaks ordinary blocks without dropping them (a container's contents
-still spill, so nothing anyone kept is lost) and leaves a small footing below the
-owner. Flight's take-off crater (`intro/Crater`, the same class) is small and does
-drop its blocks. Blocks with negative destroy speed,
-fluids, spawn protection, world borders, and canceled NeoForge block-break events
-are respected. Direct destruction is limited to twelve blocks. Normal neighbour
-updates, unsupported blocks and flowing fluids can react afterward.
-
-The city and Temporal Snapshot dimensions do not permit this terrain fracture.
-Destruction goes through the normal world block API, so existing Time Rewind
-journals can record it. Intros do not charge a new activation cost; Flight Skyburst
-enters the existing flight session, with its normal subsequent flight upkeep.
-
 ## Verification
 
 ```text
@@ -310,7 +285,7 @@ The isolated server suite includes the dangers (`PerilGameTests`: a creeper abou
 running an ally out, a speedster watching their own awakening from outside (the charge's camera path, then the
 run's, starting where the first ends and staying on the gust) and the view coming home when it is cut short, a flyer carrying one into the sky, Flight staying asleep under a
 roof, and allies out of reach or still standing going unanswered), first-grant and dormant-unlock routing,
-duplicate callback handling, Quake charge timing, actual stone destruction,
+duplicate callback handling, Geokinesis charge timing, the ground left whole,
 radius limits, bedrock, footing, canceled block breaks, persisted history,
 one-time regrants, interrupted charges, regeneration and nearby healing, real
 Flight Skyburst, non-burning cinematic lightning, and actual telekinetic item

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shapeshifting plan</title>
+<meta name="claude:search" content="The design plan for a rework of Shapeshifting, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#e39a78;--mark:#ecdcae;--edge:#7d5038;--deep:#17120b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Somebody&#x27;s arm turns into an iron golem&#x27;s for as long as a punch takes, and then their legs turn into a horse&#x27;s for as long as a kick does. The rest of them never changes."></canvas>
+<div>
+<h1>Shapeshifting</h1>
+<p>You never have to change all of you.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="shapeshifting-rework.html">Watch the effect sketches</a> · <a href="shapeshifting-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-you-never-have-to-change-all-of-you">The idea</a><a href="#clay-seam-horn">Clay, seam, horn</a><a href="#how-it-plays-the-right-part-for-the-job">How it plays</a><a href="#menagerie-the-overcharge">Menagerie</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-changeling-style">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-you-never-have-to-change-all-of-you">
+<h2>The idea: you never have to change all of you <a class="watch" href="shapeshifting-rework.html#home">Watch it</a></h2>
+<p>Today you can be nearly anything. A cow, a creeper, a block, the person standing next to you. The disguise is the best there is, and people get suspicious in just the right way. But when the fight starts you turn back, or you use one attack, and the other three moves belong to a trickster.</p>
+<p>Now one rule says otherwise. <b>You never have to change all of you.</b> An iron golem's arm, on the end of your shoulder. A horse's back legs, for as long as a kick takes. Your own face, still smiling.</p>
+<ul><li><b>What it is for:</b> always having the right thing for the job, if you've met enough creatures.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Clay</b> is a part changing. <b>Seam,</b> dark and red-brown, is where it joins on to you. <b>Horn,</b> pale and hard, is done, and dangerous.</li><li><b>Its shapes</b> are real animals' parts, in their own colours, a bit too big for you. Small plates roll down the limb, and the new one has grown out behind them.</li><li><b>Element:</b> beasts.</li><li><b>Never</b> a puff of smoke, never a flash that hides the change, never slime between shapes. You see it happen, every time.</li></ul>
+</section>
+<section class="part" id="clay-seam-horn">
+<h2>Clay, seam, horn <a class="watch" href="shapeshifting-rework.html#grown">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>Each key is a part of you:</b> an arm, your legs, your hide, your head. And then there's the whole of you.</p>
+<ul><li><b>You choose what goes on each key,</b> from everything you've learned, on the wheel. The first time you wake up with this you already know four: a wolf, a rabbit, a turtle and a goat. So every key works from the start.</li><li><b>A part does what it did for them.</b> There are twelve kinds, and every creature in the game, or in another mod, gives you the ones it has.</li><li><b>Fresh is best.</b> For 1 second after it's grown, a part hits half as hard again. So keep changing.</li><li><b>Two parts from one creature,</b> and its kind take you for a cousin. They won't start on you.</li><li><b>Three from one creature, and you're wearing it.</b> You get its size and its nature, the good and the bad. A zombie burns at dawn.</li></ul>
+<table class="stack"><thead><tr><th>Key</th><th>Three kinds</th><th>Who has them, for a start</th></tr></thead><tbody>
+<tr><td><b>Arm</b></td><td><b>Club</b> throws. <b>Claw</b> cuts, and gets past a shield. <b>Tentacle</b> reaches 8 blocks, and pulls</td><td>Iron golem, ravager. Bear, wolf, cat. Squid, and long-armed things</td></tr>
+<tr><td><b>Legs</b></td><td><b>Springs</b> jump. <b>Hooves</b> run, and kick. <b>Climbers</b> go up walls</td><td>Rabbit, goat, frog. Horse, llama, hoglin. Spider</td></tr>
+<tr><td><b>Hide</b></td><td><b>Shell</b> shuts. <b>Spines</b> prick. <b>Jelly</b> bounces</td><td>Turtle, armadillo. Pufferfish, guardian. Slime, magma cube</td></tr>
+<tr><td><b>Head</b></td><td><b>Jaws</b> hold on. <b>Horns</b> ram. <b>Ears</b> find things</td><td>Wolf, hoglin. Goat, ravager. Bat, warden, fox</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-the-right-part-for-the-job">
+<h2>How it plays: the right part for the job <a class="watch" href="shapeshifting-rework.html#wheel">Watch it</a></h2>
+<ol><li><b>Go and meet things.</b> Touch a cow, watch a goat for a second. Every one you've learned is something you can do.</li><li><b>Look at who's in front of you.</b> A shield wants a claw. A crowd wants spines. A ledge wants a goat.</li><li><b>Change, and hit, in one go.</b> Fresh, it's worth half as much again. Then change something else.</li><li><b>Or don't fight at all.</b> Two parts of a pig, and nobody in the field looks up.</li></ol>
+<p>What beats you: knowing only four animals, someone you can't get close to, and whatever your third part of a creature is afraid of.</p>
+</section>
+<section class="part" id="menagerie-the-overcharge">
+<h2>Menagerie (the overcharge) <a class="watch" href="shapeshifting-rework.html#menagerie">Watch it</a></h2>
+<p>Press Morph and Arm together.</p>
+<ul><li><b>For 8 seconds every press uses a different creature's part,</b> the best you know for whoever's in front of you. Every one is fresh.</li><li><b>The price:</b> then you can't think what shape you were. You're a chicken, for 4 seconds, and one more for each you stayed past 8. You can run, and you can flap.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="shapeshifting-rework.html#body">Watch it</a></h2>
+<p>What you can wear at once is the thing everybody can see.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Shapeshifting looks</th></tr></thead><tbody>
+<tr><td>1</td><td>One part at a time. The seam shows: it's a bit crooked, and the colours don't match</td></tr>
+<tr><td>10</td><td>Two. The seam's neat, and the part moves like it's always been there</td></tr>
+<tr><td>20</td><td>Three, and there's no seam unless somebody looks for it. That's when you can wear a creature without being it</td></tr>
+</tbody></table>
+<p><b>At any Level, Morph changes all of you,</b> as it does now.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Morph stays where it is, and everything about disguise stays with it. The other four are parts. Shapes open by Level as they do today: farm animals first, then monsters, then people, then the big ones.</p>
+<section class="move"><h3>Morph <small>Level 1</small> <a class="watch" href="shapeshifting-rework.html#morph">Watch it</a></h3><dl><div><dt>Tap</dt><dd>All of you, as now. Look at it for a second, and you're it</dd></div><div><dt>Hold</dt><dd>The block you're looking at. Keep still, and you're part of the wall</dd></div><div><dt>In the air</dt><dd>The best thing you know with wings. If there isn't one, something soft</dd></div><div><dt>Sprinting</dt><dd>Whatever you were last, without breaking stride</dd></div><div><dt>Sneaking</dt><dd>The wheel, as now. This is where you choose your parts as well</dd></div><div><dt>Right after a dodge</dt><dd>You're it. It's face to face with itself, and it can't think for 2 seconds</dd></div></dl></section>
+<section class="move"><h3>Arm <small>Level 1</small> <a class="watch" href="shapeshifting-rework.html#arm">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One blow with it, and it's gone. A club throws, a claw cuts, a tentacle pulls</dd></div><div><dt>Hold</dt><dd>Keep it on. Every punch is its punch, and it digs</dd></div><div><dt>In the air</dt><dd>It reaches, and catches the edge, up to 8 blocks away</dd></div><div><dt>Sprinting</dt><dd>A backhand, as you go by. You don't slow down</dd></div><div><dt>Sneaking</dt><dd>A small, clever hand: open an iron door, or take what a monster's holding</dd></div><div><dt>Right after a dodge</dt><dd>It's still swinging. You've got it by the wrist, and over it goes</dd></div></dl></section>
+<section class="move"><h3>Legs <small>Level 3</small> <a class="watch" href="shapeshifting-rework.html#legs">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One leap, 8 blocks, over whatever's in the way</dd></div><div><dt>Hold</dt><dd>Keep them. Springs jump three high, hooves run like a horse, climbers go up walls</dd></div><div><dt>In the air</dt><dd>A cat's. You land on your feet, and it doesn't hurt</dd></div><div><dt>Sprinting</dt><dd>Four of them. You gallop for 4 seconds, and nobody stands in the way</dd></div><div><dt>Sneaking</dt><dd>Paws. Nothing hears you, and plates and tripwires don't feel you</dd></div><div><dt>Right after a dodge</dt><dd>Both hooves, backwards. They go 6 blocks</dd></div></dl></section>
+<section class="move"><h3>Hide <small>Level 6</small> <a class="watch" href="shapeshifting-rework.html#hide">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Shut, for one blow. Whatever it was, it bounces off</dd></div><div><dt>Hold</dt><dd>Keep it on. It takes a third off everything, and does its own trick</dd></div><div><dt>In the air</dt><dd>Jelly. You bounce, and so does whoever you land on</dd></div><div><dt>Sprinting</dt><dd>Spines. Run straight through them</dd></div><div><dt>Sneaking</dt><dd>The skin of what you're standing on. Nothing sees you from more than 8 blocks</dd></div><div><dt>Right after a dodge</dt><dd>Step right out of it. They're still hitting the empty one</dd></div></dl></section>
+<section class="move"><h3>Head <small>Level 10</small> <a class="watch" href="shapeshifting-rework.html#head">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Bite, butt or spit</dd></div><div><dt>Hold</dt><dd>Keep its nose, its ears or its gills. You know what's hurt, and what's moving, and you can breathe what it breathes</dd></div><div><dt>In the air</dt><dd>Straight down, horns first</dd></div><div><dt>Sprinting</dt><dd>Ram. The further you ran, the further they go</dd></div><div><dt>Sneaking</dt><dd>Its voice. Call its own kind over, or send them off</dd></div><div><dt>Right after a dodge</dt><dd>Everyone near sees what they're most afraid of. They run for 3 seconds</dd></div></dl></section>
+<ul><li><b>When you're all of something,</b> the Arm key is its own attack, as Instinct is now. All of those stay.</li><li><b>The other keys still work.</b> A wolf can have an iron arm. It's just that nobody will believe it's a wolf.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-changeling-style">
+<h2>Movement and fighting: Changeling style <a class="watch" href="shapeshifting-rework.html#style">Watch it</a></h2>
+<p>A new one. <b>Every strike in it is a different animal.</b></p>
+<ul><li><b>Three strikes:</b> the <b>paw,</b> a fast slap that turns their head. The <b>claw,</b> down across them. The <b>hoof,</b> which puts them on their back. Then your hands are your own again.</li><li><b>Low,</b> it's the <b>tail:</b> you spin, and it takes their feet away.</li><li><b>The dodge is Go Small.</b> You're a cat, for half a second, and you go straight between their legs.</li><li><b>The counter is Come Up Big.</b> You were small, right behind them. Now you're a bear.</li><li><b>At rest</b> you never quite fit. One shoulder sits high, and an ear twitches that you hadn't got a moment ago.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The shrug</b></td><td>A part's about to change. That shoulder or hip rolls, and the head turns to look at it</td></tr>
+<tr><td><b>The heft</b></td><td>It's too heavy for you, and the whole of you goes with it: hips first, the other arm out wide</td></tr>
+<tr><td><b>The tuck</b></td><td>Everything in: knees up, chin down, as small as you'll go</td></tr>
+<tr><td><b>The fit</b></td><td>Afterwards. Foot to foot, a roll of the neck, trying it on</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="shapeshifting-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Shapeshifting. <b>Where you can go depends on who you've met.</b></p>
+<ul><li><b>Springs, hooves, paws (Level 3).</b> Hold Legs, and they stay. Three blocks up, as fast as a horse, or without a sound.</li><li><b>Climbers (Level 6).</b> A spider's legs, all eight. Walls are floors, and cobwebs don't hold you.</li><li><b>Fins and wings (Level 10).</b> Under water, legs turn into a tail without being asked. And something that flies will flap, slowly, for as long as your stamina lasts.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="shapeshifting-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Morph</td><td><b>At a Glance:</b> no waiting. One look, from 12 blocks away, and you're it</td><td><b>Mixed Company:</b> friends beside you change as well, into the same thing, for 20 seconds</td></tr>
+<tr><td>10</td><td>Arm</td><td><b>Two Left Arms:</b> both of them change, and the second blow follows the first</td><td><b>Long Arm:</b> it reaches 12 blocks, and brings back whatever it hits</td></tr>
+<tr><td>10</td><td>Legs</td><td><b>Eight of Them:</b> they stay on their feet whatever hits you, and each one that lands on somebody pins them</td><td><b>Giddy-up:</b> you can carry a friend, and you gallop for as long as they're on</td></tr>
+<tr><td>14</td><td>Hide</td><td><b>Hedgehog:</b> shut, and roll. You go through everybody until you hit a wall</td><td><b>Room for Two:</b> it shuts round the friend beside you as well</td></tr>
+<tr><td>14</td><td>Head</td><td><b>Two Heads:</b> one bites, and the other one's already got somebody else</td><td><b>Loud Mouth:</b> its voice works on anything. They come when they're called, for 4 seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="shapeshifting-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Shapeshifting has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Beast (parts that fight)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Ambush Shift</b></td><td>Passive</td><td>Now, on the rule: a part's fresh for 2 seconds, not 1. In the air, or behind them, it's fresh until it's used</td></tr>
+<tr><td>3</td><td><b>Feral Hand</b></td><td>Active</td><td>Now: claw, then horn, then jaws, out of the same hand, one for each press</td></tr>
+<tr><td>6</td><td><b>Natural Weapons</b></td><td>Passive</td><td>Now, on the rule: hit somebody with three different parts, one after another, and the third costs nothing and knocks them flat</td></tr>
+<tr><td>10</td><td><b>Two Left Arms / Long Arm</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Eight of Them / Giddy-up</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Apex Form</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Hedgehog / Room for Two</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Chimera</b></td><td>Passive</td><td>Now, on the rule: wear parts from different creatures at once, and each one does the others' trick as well</td></tr>
+<tr><td>18</td><td><b>Pack Leader</b></td><td>Capstone</td><td>Now, on the rule: whatever you're wearing a part of joins in. Wolves, bears, horses, spiders: anything near you, on whoever you strike</td></tr>
+</tbody></table>
+<h3>Mask (being somebody else)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Blend In</b></td><td>Passive</td><td>Now: Suspicion rises a third slower, and falls twice as fast. Hunters lose you after 1 second out of sight, not 2</td></tr>
+<tr><td>3</td><td><b>Shed</b></td><td>Active</td><td>Now: slip out of a grab, a web or a hold. They've got your empty skin, and you're 3 blocks back</td></tr>
+<tr><td>6</td><td><b>Borrowed Face</b></td><td>Active</td><td>Now: touch it, and swap looks for 8 seconds. Its own kind turn on it</td></tr>
+<tr><td>10</td><td><b>At a Glance / Mixed Company</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Perfect Copy</b></td><td>Passive</td><td>Now: in a person's shape, your armour and what you're holding don't show</td></tr>
+<tr><td>14</td><td><b>Doppelganger</b></td><td>Active</td><td>Now: a copy of your shape walks on ahead for 8 seconds, and everything that's hunting you goes after it</td></tr>
+<tr><td>14</td><td><b>Social Engineering</b></td><td>Passive</td><td>Now: take a person's shape, and their pets come to you at once, and mind you for 30 seconds</td></tr>
+<tr><td>18</td><td><b>Faceless</b></td><td>Capstone</td><td>Now: with three or more of your shape's kind around you, Suspicion can't rise, and shots from further than 4 blocks miss you</td></tr>
+</tbody></table>
+<h3>Naturalist (who you've met)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Field Notes</b></td><td>Passive</td><td>The first time you learn a creature, it mends 3 hearts, and you know where the nearest one you haven't met is</td></tr>
+<tr><td>3</td><td><b>Lend a Paw</b></td><td>Active</td><td>A friend gets one of your parts, for 20 seconds. It works for them as it works for you</td></tr>
+<tr><td>6</td><td><b>Second Skin</b></td><td>Passive</td><td>Now: it takes half your health in one blow to knock you out of a shape, not a third</td></tr>
+<tr><td>10</td><td><b>Acquired Taste</b></td><td>Passive</td><td>Wear its head, and you can eat what it eats. Grass, bones, raw fish: it all mends you</td></tr>
+<tr><td>10</td><td><b>Pecking Order</b></td><td>Active</td><td>Now: throw a handful of plates, 10 blocks. They come out a chicken, for 5 seconds</td></tr>
+<tr><td>14</td><td><b>Two Heads / Loud Mouth</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Birds of a Feather</b></td><td>Passive</td><td>Know three things that fly, and your arms are wings whenever you want them: three flaps from anywhere, and a glide</td></tr>
+<tr><td>18</td><td><b>Trophy Room</b></td><td>Capstone</td><td>Beat a boss, and you may wear one part of it. One at a time, and it never makes you the boss</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="shapeshifting-rework.html#signature">Watch it</a></h2>
+<p><b>Apex Form (Level 10, Beast).</b> You have this one now, and it stays: two and a half times the size, for 12 seconds, with a boss's health, and a slam that throws everyone within 5 blocks.</p>
+<p><b>What's new:</b> it's not one creature made bigger. <b>It's all four of your parts at once,</b> the ones on your keys, on one great beast that nobody's ever seen before. A golem's arms, a goat's horns, a turtle's back and a spider's legs. So everybody's is different.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="shapeshifting-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Apex Predator</b></td><td>As now: you close up, and you're a ravager. Pin, maul, toss, and down. What's new is that each of the four is a different animal, from the ones on your keys</td></tr>
+<tr><td>Defense</td><td><b>Living Fortress</b></td><td>As now: 12 seconds in plates from head to foot, blows at less than half, and anyone who strikes you cuts themselves. What's new is that friends can stand behind it</td></tr>
+<tr><td>Support</td><td><b>Many Faces</b></td><td>As now: four of you walk off, and everything hunting you goes after them. What's new is that they aren't you. They're four different animals, and each friend within 12 blocks gets a part from one, for 12 seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="shapeshifting-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Good Dog</b></td><td>Be a wolf, and sit, until a friend gives you a bone</td><td>From then on, sit beside anyone, and you both mend</td></tr>
+<tr><td><b>Watched Pot</b></td><td>Be a block for a whole night</td><td>Now you can move while nobody's looking. If they look, you're a block</td></tr>
+<tr><td><b>Free Range</b></td><td>Be a chicken for a whole day</td><td>You lay one. It goes off when it's thrown</td></tr>
+<tr><td><b>Milk Round</b></td><td>Be a cow, and let a friend milk you</td><td>It clears whatever's wrong with them, any time you're a cow</td></tr>
+<tr><td><b>Eight Left</b></td><td>Be a cat, and fall 60 blocks</td><td>You always land on your feet, in any shape, and it never hurts</td></tr>
+<tr><td><b>Taste of Your Own</b></td><td>Beat a creature with its own attack, in its own shape</td><td>Its kind follow you for a minute</td></tr>
+<tr><td><b>Blank</b></td><td>Take ten shapes in a minute, and then your own</td><td>For a while you've no face at all. Nothing that reads people can read you, for 5 minutes</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="shapeshifting-rework.html#friends">Watch it</a></h2>
+<p><b>Worst Fear</b> with Telepathy stays. Two are new:</p>
+<ul><li><b>With Pyrokinesis: Here Be Dragons.</b> You've got the wings, the neck and the teeth. They've got the fire. You breathe it, in a line 12 blocks long, for 5 seconds.</li><li><b>With Hydrokinesis: Something in the Water.</b> Their water's in the air, and you're in it, with a fin. You come out of it wherever they bend it, mouth first, and go back in.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Everywhere you've been, and everything you've met</td><td>Your first day, and four animals</td></tr>
+<tr><td>A mixed crowd: a part for each of them</td><td>One foe that nothing you know is any good against</td></tr>
+<tr><td>Fields, herds, villages: somewhere to be one of many</td><td>An empty room</td></tr>
+<tr><td>Animals you've beaten, for the big parts</td><td>Fire, water or daylight, if your three parts mind it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Shapeshifting there is now</b></td><td>There, you're one thing or the other. Here, you're a bit of everything, and the change is the blow</td></tr>
+<tr><td><b>Regeneration's rework</b></td><td>That's done to you, and it's your own bone. This, you choose, and you borrowed it</td></tr>
+<tr><td><b>Empathic Mimicry</b></td><td>That borrows powers. This never does. Wear a gifted person's face, and it's only a face</td></tr>
+<tr><td><b>Mirage, Invisibility</b></td><td>Those are about what's seen. This is really there, and it really hits</td></tr>
+<tr><td><b>Heavyweight</b></td><td>That's how much you weigh. This is what you're made of</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Every bit of the disguise. Morph, studying and touching, the library, coats and colours, the wheel, block forms, sitting, people's faces and names, speaking as them with every safeguard, Suspicion, the clues, the gifts and weaknesses of whole shapes, and every Instinct. The awakening, the trial and Worst Fear</td></tr>
+<tr><td><b>Changes</b></td><td>Four of the five keys are parts of you. Instinct is the Arm key when you're all of something. The skills marked "now" are fitted to the rule. Apex Form is made of your own four parts</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Decoy is Hide right after a dodge, Reflection is Morph right after a dodge, and Nightmare is Head right after a dodge. Quick Change is Morph on the run, Empty Skin is Hide, Hybrid is the rule itself, and Practised Manner is in Blend In</td></tr>
+<tr><td><b>Goes</b></td><td>Nothing it can do</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level, their keys and their whole library, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>There are twelve kinds of part, not one for every animal.</b> Each has one job, so you can always tell what's coming. The colours and the coat are the real creature's, so a white bear's claw isn't a brown bear's.</li><li><b>Morph stays at Level 1, and stays free to change back.</b> Nobody loses their disguise to get a big arm.</li><li><b>Parts from other mods work by themselves.</b> They go by size, legs, and how it fights, the way shapes do now.</li><li><b>A part never carries a power,</b> or an item, or a boss's special attack. It's a limb.</li><li><b>In a fight between players,</b> a small, clever hand never takes from them, and what frightens them only turns their view for half a second. Nobody can take your screen away.</li><li><b>Parts give you away.</b> Show one where its own kind can see, and Suspicion goes up as it does now for a move your shape couldn't make.</li><li><b>The chicken can't be killed for the first 2 seconds.</b> It's a price, not a punishment.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="shapeshifting-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 14, "still": 31}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

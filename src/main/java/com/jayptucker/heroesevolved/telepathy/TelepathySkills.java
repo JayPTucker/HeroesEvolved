@@ -58,33 +58,37 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.telepathy.TelepathyGeometry.*;
 
 /**
- * Telepathy's skill tree, built around the kit (Mind Threads, Strain, possession, illusions) rather than stat bonuses.
- * Three branches:
+ * Telepathy's skill tree. Every node is something the rule does, and none is a share off a price. Three branches:
  * <ul>
- *   <li><b>Puppet Master</b> (the voice that commands): Whispered Orders, Drop It, Strings Attached, Persuasion →
- *   Own Worst Enemy → Eden's Voice.</li>
- *   <li><b>Mind Reader</b> (listening): Open Book, Far Hearing, Eavesdropper, Memory Walk → Saw It Coming → Lost in
- *   Thought.</li>
- *   <li><b>Dreamweaver</b> (minds together, false worlds): Shared Burden, Dream Double, Waking Fright, Hive Link →
- *   Daydream → Mind Network.</li>
+ *   <li><b>Puppet Master</b> (telling them what to do): Whispered Orders, Drop It, Persuasion, Puppeteer, Own Worst Enemy, Eden's Voice,
+ *   and how a thought is taken, given and let go of (Clean Sweep or Carbon Copy, Catching or Fixed Idea, Two Hats or Old Habits).</li>
+ *   <li><b>Mind Reader</b> (knowing): Open Book, Far Hearing, Memory Walk, Eavesdropper, Saw It Coming, Tip of the Tongue, Lost in
+ *   Thought, and how they look (Skim or Between the Lines).</li>
+ *   <li><b>Hive Mind</b> (their friends): Shared Burden, Daydream, Hive Link, Common Knowledge, Penny for Them, Waking Fright, Mind
+ *   Network, and what a link carries (Chain of Thought or Look Out).</li>
  * </ul>
- * Silver Tongue, Deep Read and Shared Senses are the Rank III rewards of Persuasion, Memory Walk and Hive Link
- * (December 2026): {@link #has} still answers them, from the move's uses. Own Worst Enemy, Saw It Coming and Daydream
- * took their places, each in its own class ({@link OwnWorstEnemy}, {@link SawItComing}, {@link Daydream}).
- * Far Hearing, Hive Link and Mind Network carry real voices over Simple Voice Chat ({@link MindVoiceRoutes},
- * {@link MindVoice}). Node ids are kept from the older tree, so purchases and prerequisites carry over.
+ * Silver Tongue, Deep Read and Shared Senses are the Rank III rewards of Persuasion, Memory Walk and Hive Link: {@link #has} answers
+ * them from the move's uses. Own Worst Enemy, Saw It Coming and Daydream each have a class of their own. Far Hearing, Hive Link and Mind
+ * Network carry real voices over Simple Voice Chat ({@link MindVoiceRoutes}, {@link MindVoice}). Node ids are kept from the older tree,
+ * so purchases carry over.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TelepathySkills {
-    public static final String WHISPERED_ORDERS = "telepathy_0_0", DROP_IT = "telepathy_0_1", STRINGS_ATTACHED = "telepathy_0_2",
+    public static final String WHISPERED_ORDERS = "telepathy_0_0", DROP_IT = "telepathy_0_1",
             PERSUASION = "telepathy_persuasion", SILVER_TONGUE = "telepathy_silver_tongue", EDENS_VOICE = "telepathy_edens_voice",
             OPEN_BOOK = "telepathy_1_0", FAR_HEARING = "telepathy_1_1", EAVESDROPPER = "telepathy_1_2",
             MEMORY_WALK = "telepathy_memory_walk", DEEP_READ = "telepathy_deep_read", LOST_IN_THOUGHT = "telepathy_dreamweaver",
-            SHARED_BURDEN = "telepathy_2_0", DREAM_DOUBLE = "telepathy_2_1", WAKING_FRIGHT = "telepathy_2_2",
+            SHARED_BURDEN = "telepathy_2_0", WAKING_FRIGHT = "telepathy_2_2",
             HIVE_LINK = "telepathy_hive_link", SHARED_SENSES = "telepathy_shared_senses", MIND_NETWORK = "telepathy_mind_network";
     /** The actives that took the places of Silver Tongue, Deep Read and Shared Senses (December 2026). */
     public static final String OWN_WORST_ENEMY = "telepathy_own_worst_enemy", SAW_IT_COMING = "telepathy_saw_it_coming",
             DAYDREAM = "telepathy_daydream";
+
+    /** Which way each move goes (two to a pair), and what taking, reading and being linked bring with them. */
+    public static final String CLEAN_SWEEP = "telepathy_clean_sweep", CARBON_COPY = "telepathy_carbon_copy", CATCHING = "telepathy_catching",
+            FIXED_IDEA = "telepathy_fixed_idea", SKIM = "telepathy_skim", BETWEEN_THE_LINES = "telepathy_between_the_lines",
+            CHAIN = "telepathy_chain_of_thought", LOOK_OUT = "telepathy_look_out", TWO_HATS = "telepathy_two_hats", OLD_HABITS = "telepathy_old_habits",
+            TIP = "telepathy_tip_of_the_tongue", COMMON_KNOWLEDGE = "telepathy_common_knowledge", PENNY = "telepathy_penny_for_them";
 
     /** A player whose hands won't obey ({@code hands}: no attacks or items at all) or who can't bring themselves to strike {@code by}. */
     private record Compulsion(UUID by, long until, boolean hands) {}
@@ -98,6 +102,18 @@ public final class TelepathySkills {
         final Map<UUID, Long> lastHeard = new HashMap<>();
         Listening(ServerPlayer player, long until, double range) { this.player = player; this.until = until; this.range = range; }
     }
+    /** A thought in a friend's hands: the next one of them they hit has it. */
+    private record Lent(ServerPlayer owner, Thought thought, long until) {}
+    /** Whoever swung at them once, and can't hit any of them for a bit. */
+    private record Watched(ServerPlayer by, long until) {}
+    private static final Map<UUID, Lent> LENT = new HashMap<>();
+    private static final Map<UUID, Watched> WATCHED = new HashMap<>();
+    /** When each of them last called out. */
+    private static final Map<UUID, Long> CALLED = new HashMap<>();
+    /** How long a friend can hang on to one, how often they can call out, how far off a chest somebody knows of can be. */
+    static final int LEND = 400, CALLS = 200;
+    static final double KNOWS_OF = 24;
+
     /** A group of linked minds: a Hive Link (with halos and senses) or Hive Mind's brief one (voices only). */
     private record Hive(UUID owner, Set<UUID> members, long until, boolean full) {}
 
@@ -145,31 +161,37 @@ public final class TelepathySkills {
     // The three branch actives
     // ------------------------------------------------------------------
 
-    public static boolean canUse(AbilityUseContext c, int branch) {
-        if (!PowerRules.canAct(c.player())) return false;
-        return branch != 0 || dropTarget(c.player()) != null;
+    /** Every key in the tree, each asked for by what it does. */
+    public static com.jayptucker.heroesevolved.ability.AbilityAction action(com.jayptucker.heroesevolved.skills.SkillCatalog.Node node) {
+        String what = node.mechanic().isEmpty() ? node.id().equals(DROP_IT) ? "drop_it" : "far_hearing" : node.mechanic();
+        return com.jayptucker.heroesevolved.ability.SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
+                .canUse(c -> canUse(c, what)).activate(c -> activate(c, what)).followUp(c -> followUp(c, what)).build();
     }
-
-    public static boolean skill(AbilityUseContext c, int branch) {
+    public static boolean canUse(AbilityUseContext c, String what) {
         ServerPlayer p = c.player();
-        return switch (branch) {
-            case 0 -> dropIt(p);
-            case 1 -> farHearing(p);
-            default -> dreamDouble(p);
+        if (!PowerRules.canAct(p) || PossessionService.occupied(p)) return false;
+        if (Thoughts.THOUGHTS.spent(p)) return TelepathyMoves.refuse(p, "telepathy.heroesevolved.too_loud");
+        return switch (what) {
+            case "drop_it" -> dropTarget(p) != null || TelepathyMoves.refuse(p, "technique.heroesevolved.drop_it.none");
+            case "far_hearing" -> true;
+            default -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, what);
         };
     }
-
-    /** A second press is free: it stops Far Hearing. */
-    public static boolean followUp(AbilityUseContext c, int branch) {
-        if (branch != 1 || !listening(c.player())) return false;
-        stopListening(c.player(), true);
-        return true;
+    public static boolean activate(AbilityUseContext c, String what) {
+        return switch (what) {
+            case "drop_it" -> dropIt(c.player());
+            case "far_hearing" -> farHearing(c.player());
+            default -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, what);
+        };
     }
-
-    /** Second presses, checked before cooldown and stamina: Far Hearing's stop, and Own Worst Enemy's next blows. */
-    public static boolean followUp(AbilityUseContext c, int branch, String mechanic) {
-        if (mechanic.isEmpty()) return followUp(c, branch);
-        return mechanic.equals("own_worst_enemy") && OwnWorstEnemy.next(c.player(), c.abilityLevel());
+    /** A second press, free: Far Hearing stops, and Own Worst Enemy goes on. */
+    public static boolean followUp(AbilityUseContext c, String what) {
+        ServerPlayer p = c.player();
+        return switch (what) {
+            case "far_hearing" -> { if (!listening(p)) yield false; stopListening(p, true); yield true; }
+            case "own_worst_enemy" -> OwnWorstEnemy.next(p, c.abilityLevel());
+            default -> false;
+        };
     }
 
     static LivingEntity dropTarget(ServerPlayer p) {
@@ -179,7 +201,7 @@ public final class TelepathySkills {
 
     /**
      * Drop It: two fingers and one word pushed into a mind up to 20 blocks away. A mob forgets its target and can't attack
-     * or shoot for four seconds (a mob you hold a 60+ thread to drops what it holds); a player's hands won't obey for two.
+     * or shoot for four seconds (one with nothing in its head lets go of what it's holding); a player's hands won't obey for two.
      */
     static boolean dropIt(ServerPlayer p) {
         LivingEntity t = dropTarget(p);
@@ -201,12 +223,11 @@ public final class TelepathySkills {
             DISARMED.put(mob.getUUID(), now + (boss(mob) ? DISARM_TICKS / 4 : DISARM_TICKS));
             if (mob instanceof Creeper creeper) creeper.setSwellDir(-1);
             ItemStack held = mob.getMainHandItem();
-            if (!boss(mob) && !held.isEmpty() && TelepathyFocus.focus(p, mob) >= 60) {
+            if (!boss(mob) && !held.isEmpty() && Minds.blank(mob)) {
                 mob.spawnAtLocation(held.copy());
                 mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             }
         }
-        TelepathyFocus.strain(p, 6);
         show(level, Piece.TELE_COMMAND, hand(p, 1, .55), t.getEyePosition(), 1, p);
         ArmPosePayload.show(p, ArmPose.TELE_COMMAND, 14);
         sound(level, t.getEyePosition(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8F, 1.7F);
@@ -265,19 +286,6 @@ public final class TelepathySkills {
             p.displayClientMessage(Component.translatable("technique.heroesevolved.far_hearing.end"), true);
     }
 
-    /** Dream Double: the hands weave while the telepath picks what the victim sees (the illusion itself is {@link IllusionService}). */
-    static boolean dreamDouble(ServerPlayer p) {
-        if (!IllusionService.open(p)) return false;
-        ArmPosePayload.show(p, ArmPose.TELE_WEAVE, 30);
-        return true;
-    }
-
-    /** The illusion is chosen and planted: the telepath sees threads spin from their hands into the victim's head. */
-    static void wove(ServerPlayer p, ServerPlayer victim) {
-        ArmPosePayload.show(p, ArmPose.TELE_WEAVE, 20);
-        showTo(p, Piece.TELE_WEAVE, hand(p, 1, .45), victim.getEyePosition(), 1, victim, 0);
-    }
-
     // ------------------------------------------------------------------
     // The techniques (Persuasion, Memory Walk, Hive Link; Own Worst Enemy, Saw It Coming and Daydream in their classes)
     // ------------------------------------------------------------------
@@ -303,16 +311,14 @@ public final class TelepathySkills {
 
     /**
      * Persuasion: speak softly into a mind for two seconds (one with Silver Tongue); if it stays in your sight it's won
-     * over. A mind you hold a 60+ thread to turns at once; with Eden's Voice every mind you hold a thread to hears you too.
+     * over. A mind with nothing in it agrees at once.
      */
     static boolean persuasion(ServerPlayer p) {
-        boolean silver = has(p, SILVER_TONGUE), eden = has(p, EDENS_VOICE);
+        boolean silver = has(p, SILVER_TONGUE);
         double range = silver ? PERSUADE_LONG : PERSUADE_RANGE;
         List<LivingEntity> minds = new ArrayList<>();
         LivingEntity aimed = Targeting.livingEntityInSight(p, range, t -> persuadable(p, t));
         if (aimed != null) minds.add(aimed);
-        if (eden) for (LivingEntity t : TelepathyFocus.targets(p))
-            if (minds.size() < 5 && !minds.contains(t) && persuadable(p, t) && p.hasLineOfSight(t) && t.distanceTo(p) <= range * 2) minds.add(t);
         if (minds.isEmpty()) {
             p.displayClientMessage(Component.translatable("technique.heroesevolved.persuasion.none"), true);
             return false;
@@ -320,7 +326,7 @@ public final class TelepathySkills {
         int ticks = silver ? PERSUADE_QUICK : PERSUADE_TICKS;
         List<LivingEntity> slow = new ArrayList<>();
         for (LivingEntity t : minds) {
-            if (TelepathyFocus.focus(p, t) >= 60) win(p, t);
+            if (Minds.blank(t)) win(p, t);
             else slow.add(t);
         }
         if (!slow.isEmpty()) {
@@ -345,19 +351,18 @@ public final class TelepathySkills {
         long now = now(p);
         ServerLevel level = p.serverLevel();
         if (t instanceof Villager villager) {
-            p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 1200, 0));
+            p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 1200, 0, false, false, true));
             sound(level, villager.getEyePosition(), SoundEvents.VILLAGER_CELEBRATE, 1, 1.1F);
         } else if (t instanceof Mob mob) {
             persuade(p, mob, PERSUADED_TICKS);
         } else if (t instanceof ServerPlayer other) {
             int ticks = has(p, EDENS_VOICE) ? 200 : 120;
             COMPELLED.put(other.getUUID(), new Compulsion(p.getUUID(), now + ticks, false));
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 0));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 0, false, false, true));
             other.displayClientMessage(Component.translatable("technique.heroesevolved.persuasion.compelled", p.getName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
-        TelepathyFocus.deepen(p, t, 20, 100);
-        TelepathyFocus.strain(p, 6);
+        Reads.read(p, t, Reads.DEEP);
         show(level, Piece.TELE_WON, t.getEyePosition(), t.getEyePosition(), 1, t);
         p.displayClientMessage(Component.translatable("technique.heroesevolved.persuasion.won", t.getName()), true);
         sound(level, t.getEyePosition(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.2F);
@@ -370,12 +375,6 @@ public final class TelepathySkills {
     }
 
     public static boolean persuaded(LivingEntity mob) { return PERSUADED.containsKey(mob.getUUID()); }
-
-    /** Whose side a persuaded mob is on, or null. */
-    public static ServerPlayer persuadedBy(LivingEntity mob) {
-        Persuaded persuaded = PERSUADED.get(mob.getUUID());
-        return persuaded == null ? null : persuaded.owner;
-    }
 
     /**
      * Memory Walk: touch a mind up to 24 blocks away and walk back through its last thirty seconds (a minute with Deep
@@ -404,7 +403,7 @@ public final class TelepathySkills {
                     ? Component.translatable("technique.heroesevolved.memory_walk.calm", target.getName()).withStyle(ChatFormatting.LIGHT_PURPLE)
                     : Component.translatable("technique.heroesevolved.memory_walk.remembers", target.getName(), String.join(", ", hurts))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
-            if (deep) TelepathyFocus.deepen(p, target, 40, 40);
+            Reads.read(p, target, deep ? Reads.ALL_THE_WAY : Reads.DEEP);
             if (has(p, LOST_IN_THOUGHT) && StyleOps.isFoe(p, target)) lose(p, target, walked);
             show(level, Piece.TELE_RECALL, from, target.getEyePosition(), 1, target);
         } else {
@@ -457,7 +456,7 @@ public final class TelepathySkills {
         return sent + 1;
     }
 
-    /** Lost in Thought: an enemy relives what was walked. A mob wanders back along its own memory; a player is lost in it. */
+    /** Lost in Thought: there's nothing left in there. A mob goes back the way it came, looking for it; a player is lost in it. */
     static void lose(ServerPlayer p, LivingEntity t, List<MindMemory.Moment> walked) {
         if (t instanceof Mob mob && !boss(mob)) {
             List<Vec3> back = new ArrayList<>();
@@ -465,7 +464,7 @@ public final class TelepathySkills {
             mob.setTarget(null);
             LOST.put(mob.getUUID(), new Lost(mob, back, now(p) + LOST_MOB_TICKS));
         } else if (t instanceof ServerPlayer other) {
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LOST_PLAYER_TICKS, 1));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, LOST_PLAYER_TICKS, 1, false, false, true));
             ScreenTintPayload.send(other, 0x60A080E0, LOST_PLAYER_TICKS, ScreenTintPayload.Style.VIGNETTE);
             other.displayClientMessage(Component.translatable("technique.heroesevolved.lost_in_thought").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         } else return;
@@ -473,6 +472,8 @@ public final class TelepathySkills {
     }
 
     public static boolean lost(LivingEntity mob) { return LOST.containsKey(mob.getUUID()); }
+    /** A blow brings it back. */
+    static boolean found(LivingEntity mob) { return LOST.remove(mob.getUUID()) != null; }
 
     /** Friends who'd join a link: teammates, or anyone crouching to volunteer. */
     private static List<ServerPlayer> willing(ServerPlayer p, double range) {
@@ -482,7 +483,7 @@ public final class TelepathySkills {
     }
 
     /**
-     * Hive Link: up to six willing friends within 24 blocks, for two minutes. Linked minds hear each other's voices from
+     * Hive Link: up to six willing friends within 24 blocks, for ten minutes. Linked minds hear each other's voices from
      * anywhere, even another dimension, and see each other through walls; a friend below a third of their health flares.
      */
     static boolean hiveLink(ServerPlayer p) {
@@ -497,9 +498,9 @@ public final class TelepathySkills {
         // A mind belongs to one Hive Link at a time.
         for (UUID id : members) HIVES.values().forEach(h -> { if (!h.owner.equals(p.getUUID())) h.members.remove(id); });
         HIVES.put(p.getUUID(), new Hive(p.getUUID(), members, now(p) + HIVE_TICKS, true));
+        for (ServerPlayer f : friends) show(p.serverLevel(), Piece.TELE_HIVE_LINK, p.getEyePosition(), f.getEyePosition(), 1, f);
         String names = String.join(", ", friends.stream().map(f -> f.getName().getString()).toList());
         for (ServerPlayer member : members(p.server, HIVES.get(p.getUUID()))) {
-            if (member != p) show(p.serverLevel(), Piece.TELE_HIVE_LINK, p.getEyePosition(), member.getEyePosition(), 1, member);
             member.displayClientMessage(Component.translatable("technique.heroesevolved.hive_link.linked",
                     member == p ? names : p.getName().getString()).withStyle(ChatFormatting.LIGHT_PURPLE), true);
             ScreenTintPayload.send(member, 0x40A070FF, 20, ScreenTintPayload.Style.VIGNETTE);
@@ -546,51 +547,111 @@ public final class TelepathySkills {
     // Passives read by the core
     // ------------------------------------------------------------------
 
-    /** Whispered Orders: a Suggestion to a threaded mind lasts twice as long, and deepens the thread. */
-    public static int suggestionTicks(ServerPlayer p, LivingEntity mob, int ticks) {
-        if (!has(p, WHISPERED_ORDERS) || TelepathyFocus.focus(p, mob) < 30) return ticks;
-        TelepathyFocus.deepen(p, mob, 20, 100);
-        return ticks * 2;
-    }
+    /** Whispered Orders: whatever is put in a mind they've read stays twice as long, an order of their own too. */
+    public static int suggestionTicks(ServerPlayer p, LivingEntity mob, int ticks) { return has(p, WHISPERED_ORDERS) && Reads.has(p, mob) ? ticks * 2 : ticks; }
 
     /** How near a friend has to stand for Shared Burden without a link. */
     public static final double BURDEN_REACH = 8;
 
-    /**
-     * Shared Burden: Strain eases twice as fast, and builds half as fast, while you're linked with a friend or one stands
-     * within {@link #BURDEN_REACH} blocks (1.3: the nearness, so it works from the first Strain at Level 3 instead of
-     * waiting for Mind Link at 6).
-     */
-    public static boolean sharesBurden(ServerPlayer p) {
-        return has(p, SHARED_BURDEN) && (TelepathyService.hasLink(p) || inHive(p) || friendNear(p));
-    }
+    /** Shared Burden: a friend near enough, or linked, carries one for them. */
+    public static boolean sharesBurden(ServerPlayer p) { return has(p, SHARED_BURDEN) && (TelepathyService.hasLink(p) || inHive(p) || friendNear(p)); }
 
     private static boolean friendNear(ServerPlayer p) {
         return !p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(BURDEN_REACH),
                 o -> o != p && o.isAlive() && !o.isSpectator() && com.jayptucker.heroesevolved.team.Allies.allied(p, o)).isEmpty();
     }
 
-    /** Strings Attached: a body let go after possession stays on your side for a while. */
+    /** Old Habits: a body let go of carries on without them for a while. */
     static void released(ServerPlayer owner, LivingEntity body) {
-        if (!has(owner, STRINGS_ATTACHED) || !body.isAlive()) return;
+        if (!has(owner, OLD_HABITS) || !body.isAlive()) return;
         if (body instanceof Mob mob && !boss(mob)) persuade(owner, mob, STRINGS_TICKS);
         else if (body instanceof ServerPlayer other) {
             COMPELLED.put(other.getUUID(), new Compulsion(owner.getUUID(), now(owner) + 60, false));
-            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
+            other.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
         } else return;
         show(owner.serverLevel(), Piece.TELE_WON, body.getEyePosition(), body.getEyePosition(), 1, body);
     }
 
-    /** Waking Fright: a mind that walks into or touches one of your illusions panics and is Shaken. */
-    static void fright(ServerPlayer caster, ServerPlayer victim, Vec3 illusion) {
-        if (!has(caster, WAKING_FRIGHT) || !victim.isAlive()) return;
-        Vec3 away = victim.position().subtract(illusion).multiply(1, 0, 1);
-        if (away.lengthSqr() < 1e-4) away = victim.getLookAngle().multiply(-1, 0, -1);
-        StyleOps.push(victim, away.normalize().scale(0.9).add(0, 0.35, 0));
-        victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
-        SHAKEN.put(victim.getUUID(), new Shaken(caster.getUUID(), now(caster) + SHAKEN_TICKS));
-        show(victim.serverLevel(), Piece.TELE_FRIGHT, victim.getEyePosition(), illusion, 1, victim);
-        sound(victim.serverLevel(), victim.getEyePosition(), SoundEvents.PHANTOM_BITE, 0.7F, 0.6F);
+    /** Waking Fright: hit while there was nothing in its head, it wakes up Shaken. */
+    static void shake(ServerPlayer by, LivingEntity t) {
+        if (!has(by, WAKING_FRIGHT) || !t.isAlive()) return;
+        SHAKEN.put(t.getUUID(), new Shaken(by.getUUID(), now(by) + SHAKEN_TICKS));
+        show(by.serverLevel(), Piece.TELE_FRIGHT, t.getEyePosition(), by.getEyePosition(), 1, t);
+        sound(by.serverLevel(), t.getEyePosition(), SoundEvents.PHANTOM_BITE, 0.7F, 0.6F);
+    }
+
+    // ---- What a link carries
+
+    /** Whether they'd hear each other: a Mind Link, a Hive Link, or One Mind. */
+    public static boolean linkedWith(ServerPlayer a, ServerPlayer b) {
+        if (a == b) return true;
+        UUID x = a.getUUID(), y = b.getUUID();
+        if (TelepathyService.linkedWith(x, y)) return true;
+        for (Hive h : HIVES.values()) if (h.members.contains(x) && h.members.contains(y)) return true;
+        for (Hive h : STYLE_HIVES.values()) if (h.members.contains(x) && h.members.contains(y)) return true;
+        return false;
+    }
+    /** Whether {@code friend} can be handed one of their thoughts to give away: a Chain of Thought, or One Mind. */
+    static boolean lends(ServerPlayer p, ServerPlayer friend) {
+        return friend != p && (has(p, CHAIN) && linkedWith(p, friend) || TelepathyUltimates.oneMind(p, friend));
+    }
+    static void lend(ServerPlayer p, ServerPlayer friend, Thought th) {
+        LENT.put(friend.getUUID(), new Lent(p, th, now(p) + LEND));
+        ArmPosePayload.show(p, ArmPose.MIND_GIVE, 13);
+        TelepathyMoves.shows(friend, th);
+        TelepathyMoves.say(friend, "telepathy.heroesevolved.lent", th.kind().title());
+        TelepathyMoves.say(p, "telepathy.heroesevolved.lent_to", friend.getDisplayName());
+        TelepathyMoves.sound(p, friend.getEyePosition(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.4F);
+    }
+    static boolean lent(ServerPlayer friend) { return LENT.get(friend.getUUID()) instanceof Lent l && now(friend) < l.until; }
+    /** A friend's blow, once it has landed: what they were handed goes in with it. */
+    private static void passOn(ServerPlayer friend, LivingEntity t) {
+        Lent l = LENT.get(friend.getUUID());
+        if (l == null) return;
+        if (now(friend) >= l.until || l.owner.isRemoved()) { LENT.remove(friend.getUUID()); return; }
+        if (Minds.refusal(l.owner, t, l.thought) != null) return;
+        LENT.remove(friend.getUUID());
+        Gives.put(l.owner, t, l.thought, Minds.THINKS, false, friend.getEyePosition());
+    }
+
+    /** Tip of the Tongue: where the nearest chest nobody has opened is, or where its friends are. */
+    static void tip(ServerPlayer p, LivingEntity t) {
+        ServerLevel level = p.serverLevel();
+        net.minecraft.core.BlockPos best = null;
+        double near = KNOWS_OF * KNOWS_OF;
+        int x = t.blockPosition().getX() >> 4, z = t.blockPosition().getZ() >> 4;
+        for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+            if (!level.hasChunk(x + i, z + j)) continue;
+            for (var e : level.getChunk(x + i, z + j).getBlockEntities().entrySet())
+                if (e.getValue() instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box && box.getLootTable() != null && e.getKey().distToCenterSqr(t.position()) < near) {
+                    near = e.getKey().distToCenterSqr(t.position()); best = e.getKey();
+                }
+        }
+        if (best != null) {
+            showTo(p, Piece.MIND_TIP, Vec3.atCenterOf(best), t.getEyePosition(), 1, null, 0);
+            TelepathyMoves.say(p, "telepathy.heroesevolved.tip_chest", Math.round(Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(best)))), bearing(p, Vec3.atCenterOf(best)));
+            return;
+        }
+        int n = 0;
+        for (Mob kin : level.getEntitiesOfClass(Mob.class, t.getBoundingBox().inflate(40, 20, 40), m -> m != t && m.isAlive() && (m.getType() == t.getType() || m.getTarget() != null && m.getTarget() == p)))
+            if (n++ < 6) { PrivateGlow.glow(p, kin, 100); showTo(p, Piece.MIND_TIP, kin.getEyePosition(), t.getEyePosition(), .6, kin, 0); }
+    }
+
+    /** They saw that coming, and so did everybody on their side: {@code t} can't hit any of them for {@code ticks}. */
+    static void watch(ServerPlayer p, LivingEntity t, int ticks) { WATCHED.put(t.getUUID(), new Watched(p, now(p) + ticks)); }
+    /** Whether a blow at {@code victim} is one somebody saw coming: by whom, or null. */
+    private static ServerPlayer calls(LivingEntity victim, LivingEntity by) {
+        Watched w = WATCHED.get(by.getUUID());
+        if (w != null && by.level().getGameTime() < w.until && (victim == w.by || com.jayptucker.heroesevolved.team.Allies.allied(w.by, victim))) return w.by;
+        if (!(victim instanceof ServerPlayer friend) || friend.getServer() == null) return null;
+        for (ServerPlayer p : friend.serverLevel().players()) {
+            if (p == friend || !has(p, LOOK_OUT) || !p.isAlive() || !PowerRules.canAct(p) || !linkedWith(p, friend) || now(p) - CALLED.getOrDefault(p.getUUID(), -1000L) < CALLS) continue;
+            CALLED.put(p.getUUID(), now(p));
+            TelepathyMoves.say(friend, "telepathy.heroesevolved.look_out", p.getDisplayName());
+            TelepathyMoves.say(p, "telepathy.heroesevolved.look_out_on", friend.getDisplayName());
+            return p;
+        }
+        return null;
     }
 
     public static boolean shaken(LivingEntity t) { return SHAKEN.containsKey(t.getUUID()); }
@@ -601,7 +662,7 @@ public final class TelepathySkills {
 
     /**
      * Shift + Mind Link: the inner voice on or off. With it on, a telepath's voice goes only into the minds they reach
-     * (a Mind Link, a Hive Link, Mind Network's threads), however near or far, distorted like a thought, and nobody in the
+     * (a Mind Link, a Hive Link, whoever Mind Network has read), however near or far, distorted like a thought, and nobody in the
      * room hears it. It needs someone to reach; without a link, the press falls through to an ordinary Mind Link.
      */
     public static boolean toggleInnerVoice(ServerPlayer p) {
@@ -622,7 +683,7 @@ public final class TelepathySkills {
 
     /**
      * Whose voice goes only into the minds they reach this tick: telepaths with their inner voice on, and anyone with a
-     * mind to reach (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they thread) who holds
+     * mind to reach (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they've read) who holds
      * Shift while they talk. Speaking telepathically was heard out loud by everyone nearby too, unless the telepath
      * found Shift + Mind Link; a linked friend had no way at all (Trello, December 2026).
      */
@@ -642,13 +703,13 @@ public final class TelepathySkills {
         return p.isShiftKeyDown() && p.isAlive() && !p.isSpectator();
     }
 
-    /** Every mind a telepath's voice can reach: their Mind Link, their Hive Link, and Mind Network's threaded players. */
+    /** Every mind a telepath's voice can reach: their Mind Link, their Hive Link, and any player Mind Network has read. */
     static List<ServerPlayer> reach(ServerPlayer p) {
         Set<ServerPlayer> minds = new LinkedHashSet<>();
         for (List<ServerPlayer> group : TelepathyService.linkGroups(p.server)) if (group.contains(p)) minds.addAll(group);
         minds.addAll(hiveOf(p));
         if (has(p, MIND_NETWORK))
-            for (LivingEntity t : TelepathyFocus.threads(p, PROJECT_FOCUS)) if (t instanceof ServerPlayer sp) minds.add(sp);
+            for (LivingEntity t : Reads.of(p, Reads.READ)) if (t instanceof ServerPlayer sp) minds.add(sp);
         minds.remove(p);
         return List.copyOf(minds);
     }
@@ -662,6 +723,8 @@ public final class TelepathySkills {
         DISARMED.values().removeIf(until -> until <= now);
         COMPELLED.values().removeIf(c -> c.until <= now);
         SHAKEN.values().removeIf(s -> s.until <= now);
+        LENT.values().removeIf(l -> l.until <= now);
+        WATCHED.values().removeIf(w -> w.until <= now);
         MindMemory.tick(server);
         tickPersuading(now);
         tickPersuaded(now);
@@ -768,7 +831,7 @@ public final class TelepathySkills {
                 double d = voice.distanceTo(eye);
                 showTo(p, Piece.TELE_VOICE, eye, voice, 1 + Math.clamp(d / l.range, 0, 1) * 10, p, 0);
                 PrivateGlow.glow(p, speaker, 14);
-                if (eavesdrop && MindVoiceRoutes.facing(look, voice.subtract(eye).normalize())) TelepathyFocus.deepen(p, speaker, 4, 30);
+                if (eavesdrop && MindVoiceRoutes.facing(look, voice.subtract(eye).normalize())) Reads.read(p, speaker, Reads.READ);
                 // Ten seconds of being listened to, and the speaker feels it (once a session).
                 int heard = l.heard.merge(id, 1, Integer::sum);
                 if (heard >= 20 && l.warned.add(id) && !StyleOps.isFriend(p, speaker))
@@ -851,7 +914,7 @@ public final class TelepathySkills {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (!has(p, MIND_NETWORK) || !PowerRules.canAct(p)) continue;
             List<ServerPlayer> minds = new ArrayList<>();
-            for (LivingEntity t : TelepathyFocus.threads(p, PROJECT_FOCUS)) if (t instanceof ServerPlayer sp && sp != p) minds.add(sp);
+            for (LivingEntity t : Reads.of(p, Reads.READ)) if (t instanceof ServerPlayer sp && sp != p) minds.add(sp);
             if (!minds.isEmpty()) projections.put(p, minds);
         }
         // The inner voice ends when there's nobody left to hear it, or the telepath can't use their power.
@@ -936,6 +999,15 @@ public final class TelepathySkills {
     public static void damage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         var source = event.getSource().getEntity();
+        if (source instanceof LivingEntity attacker && attacker != victim && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            ServerPlayer told = calls(victim, attacker);
+            if (told != null) {
+                event.setCanceled(true);
+                show(told.serverLevel(), Piece.MIND_WATCH, victim.getEyePosition(), attacker.getEyePosition(), .8, victim);
+                sound(told.serverLevel(), victim.getEyePosition(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.7F);
+                return;
+            }
+        }
         if (source instanceof LivingEntity attacker) {
             if (disarmed(attacker)) { event.setCanceled(true); return; }
             Persuaded persuaded = PERSUADED.get(attacker.getUUID());
@@ -943,14 +1015,13 @@ public final class TelepathySkills {
             if (attacker instanceof ServerPlayer p && refused(p, victim.getUUID())) { event.setCanceled(true); return; }
         }
         if (source instanceof ServerPlayer p) {
-            // Open Book: you know where a mind you've read will move.
-            if (has(p, OPEN_BOOK)) {
-                int focus = TelepathyFocus.focus(p, victim);
-                if (focus >= 60) event.setAmount(event.getAmount() * 1.4F);
-                else if (focus >= 30) event.setAmount(event.getAmount() * 1.2F);
+            // Open Book: you know where a mind you've read will move, and you've got what one of them was thinking.
+            if (has(p, OPEN_BOOK) && victim != p) {
+                if (Thoughts.from(p, victim)) event.setAmount(event.getAmount() * 1.4F);
+                else if (Reads.has(p, victim)) event.setAmount(event.getAmount() * 1.2F);
             }
             Shaken shaken = SHAKEN.get(victim.getUUID());
-            if (shaken != null && shaken.by.equals(p.getUUID())) {
+            if (shaken != null && (shaken.by.equals(p.getUUID()) || p.serverLevel().getPlayerByUUID(shaken.by) instanceof ServerPlayer by && com.jayptucker.heroesevolved.team.Allies.allied(by, p))) {
                 SHAKEN.remove(victim.getUUID());
                 event.setAmount(event.getAmount() + SHAKEN_DAMAGE);
             }
@@ -958,7 +1029,13 @@ public final class TelepathySkills {
     }
 
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post event) {
-        if (event.getNewDamage() > 0) MindMemory.hurt(event.getEntity(), event.getSource().getEntity());
+        if (event.getNewDamage() <= 0) return;
+        MindMemory.hurt(event.getEntity(), event.getSource().getEntity());
+        if (event.getEntity() instanceof ServerPlayer p) Thoughts.knocked(p, event.getNewDamage());
+        if (event.getSource().getDirectEntity() instanceof ServerPlayer friend && event.getEntity().isAlive()) {
+            if (!LENT.isEmpty()) passOn(friend, event.getEntity());
+            TelepathyUltimates.shares(friend, event.getEntity());
+        }
     }
 
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) { clear(); }
@@ -967,8 +1044,8 @@ public final class TelepathySkills {
     // Deep reading: a player's power, what they carry, what they've said
     // ------------------------------------------------------------------
 
-    /** Focus at which reading a player shows their power; and how deep, at what tier and how near, Mind's Eye needs. */
-    public static final int REVEAL_FOCUS = 60, EYE_FOCUS = 100, EYE_TIER = 4;
+    /** At what tier, and how near, Mind's Eye works; and they've to have been read all the way. */
+    public static final int EYE_TIER = 4;
     public static final double EYE_RANGE = 48;
     /** How many lines of a player's public chat are remembered, and for how long. */
     private static final int SAID_LINES = 20;
@@ -983,7 +1060,7 @@ public final class TelepathySkills {
                 .filter(entry -> entry.getValue().isUnlocked()).map(Map.Entry::getKey);
     }
 
-    /** Read deep enough ({@link #REVEAL_FOCUS}), a player's mind gives up the power that has woken in it. */
+    /** Read deep enough ({@link Reads#DEEP}), a player's mind gives up the power that has woken in it. */
     static void revealPower(ServerPlayer p, ServerPlayer target) {
         var power = sensedPower(target);
         p.sendSystemMessage(power.map(id -> Component.translatable("technique.heroesevolved.read_mind.power", target.getName(),
@@ -1007,9 +1084,9 @@ public final class TelepathySkills {
     }
 
     /**
-     * Mind's Eye (Shift + Read Mind, tier 4): look through the eyes of a player you've read all the way (100 Focus, within
-     * 48 blocks). Their inventory opens for you to see, never to touch, and what they've said lately comes back to you.
-     * They feel someone sifting through their memories. It costs Strain, not stamina.
+     * Mind's Eye (Shift + Read Mind, tier 4): look through the eyes of a player you've read all the way (within 48
+     * blocks). Their inventory opens for you to see, never to touch, and what they've said lately comes back to you.
+     * They feel someone sifting through their memories.
      */
     public static boolean mindsEye(ServerPlayer p, int tier) {
         ServerPlayer target = eyeTarget(p);
@@ -1018,15 +1095,14 @@ public final class TelepathySkills {
             p.displayClientMessage(Component.translatable("technique.heroesevolved.minds_eye.tier"), true);
             return false;
         }
-        if (TelepathyFocus.focus(p, target) < EYE_FOCUS) {
+        if (Reads.depth(p, target) < Reads.ALL_THE_WAY) {
             p.displayClientMessage(Component.translatable("technique.heroesevolved.minds_eye.shallow", target.getName()), true);
             return false;
         }
         p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, viewer) -> MindsEyeMenu.open(id, inventory, p, target),
                 Component.translatable("technique.heroesevolved.minds_eye.title", target.getName())));
         recall(p, target);
-        TelepathyFocus.strain(p, 10);
-        ArmPosePayload.show(p, ArmPose.TELE_MEMORY, 22);
+        ArmPosePayload.show(p, ArmPose.MIND_EYE, 22);
         show(p.serverLevel(), Piece.TELE_RECALL, hand(p, 1, .5), target.getEyePosition(), 1, target);
         long now = now(p);
         Long last = SIFTED.get(target.getUUID());
@@ -1042,7 +1118,7 @@ public final class TelepathySkills {
         if (Targeting.livingEntityInSight(p, EYE_RANGE, t -> t instanceof ServerPlayer && t != p && !t.isSpectator()) instanceof ServerPlayer aimed)
             return aimed;
         ServerPlayer best = null;
-        for (LivingEntity t : TelepathyFocus.threads(p, EYE_FOCUS))
+        for (LivingEntity t : Reads.of(p, Reads.ALL_THE_WAY))
             if (t instanceof ServerPlayer sp && sp != p && !sp.isSpectator() && sp.distanceToSqr(p) <= EYE_RANGE * EYE_RANGE) best = sp;
         return best;
     }
@@ -1075,7 +1151,7 @@ public final class TelepathySkills {
         PERSUADED.values().removeIf(x -> x.owner == p);
         COMPELLED.remove(id);
         COMPELLED.values().removeIf(c -> c.by.equals(id));
-        SHAKEN.remove(id);
+        SHAKEN.remove(id); LENT.remove(id); LENT.values().removeIf(l -> l.owner == p); WATCHED.values().removeIf(w -> w.by == p); CALLED.remove(id);
         MindVoiceRoutes.drain(id);
         OwnWorstEnemy.forget(p);
         SawItComing.forget(p);
@@ -1100,7 +1176,7 @@ public final class TelepathySkills {
     public static void clear() {
         DISARMED.clear(); COMPELLED.clear(); PERSUADING.clear(); PERSUADED.clear(); LISTENING.clear(); LOST.clear();
         SHAKEN.clear(); HIVES.clear(); STYLE_HIVES.clear(); PROJECTED.clear(); WHISPERED.clear(); INNER.clear();
-        SAID.clear(); SIFTED.clear();
+        SAID.clear(); SIFTED.clear(); LENT.clear(); WATCHED.clear(); CALLED.clear();
         MindMemory.clear();
         MindVoiceRoutes.clear();
     }

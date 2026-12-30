@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invisibility plan</title>
+<meta name="claude:search" content="The design plan for a rework of Invisibility, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#8fb4e8;--mark:#f28c6a;--edge:#3f5878;--deep:#0f151e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone fades to a thin white outline. Monsters come at them, and an arrow stops dead in the air on a wall that nobody had seen, leaving a small blue patch of six-sided tiles where it hit."></canvas>
+<div>
+<h1>Invisibility</h1>
+<p>Nothing you make can break until it's been seen. That goes for you, too.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="invisibility-rework.html">Watch the effect sketches</a> · <a href="invisibility-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-it-can-t-break-until-it-s-been-seen">The idea</a><a href="#unseen-found-broken">Unseen, found, broken</a><a href="#how-it-plays-early-quiet-somewhere-else">How it plays</a><a href="#nobody-here-the-overcharge">Nobody Here</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-force-palm-style">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-it-can-t-break-until-it-s-been-seen">
+<h2>The idea: it can't break until it's been seen <a class="watch" href="invisibility-rework.html#home">Watch it</a></h2>
+<p>Today it's two powers on one bar. One of them hides. The other one builds things: shields, bridges, bubbles, mines and domes. Both are good. Nothing says why they're the same person.</p>
+<p>Now one rule does. <b>Nothing you make can break until it's been seen. That goes for you, too.</b> You and everything you put down start out unseen. An arrow stops in mid-air, and leaves a small bright patch there. Now they know where the wall is, and now they can break it.</p>
+<ul><li><b>What it is for:</b> getting there first. Protecting somebody who never finds out. One careful plan.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Clear,</b> a pale, cold white, is what only you and your friends can see. <b>Edge blue</b> is what's been found. <b>Coral</b> is a crack: the next one breaks it.</li><li><b>Its shapes</b> are flat panes with six sides, and things built out of them. You never see a pane. You see the place where something hit it.</li><li><b>Element:</b> what isn't there.</li><li><b>Never</b> smoke, never a shimmer for show, never glass that looks like glass. And never a copy of you.</li></ul>
+</section>
+<section class="part" id="unseen-found-broken">
+<h2>Unseen, found, broken <a class="watch" href="invisibility-rework.html#found">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Everything starts clear.</b> Foes can't see it, and they walk into it. You see a thin outline, and so do your friends.</li><li><b>What hits it shows it.</b> Every blow, arrow and splash leaves a bright patch, as big as it was hard. The pane takes all of the blow and gives nothing.</li><li><b>When all of it's been found, it cracks.</b> The next blow breaks it. A pane has 14 to find, and 6 more for each tier of your Level, which is as much as your shield takes now.</li><li><b>Leave it alone, and it's forgotten.</b> After 3 seconds with nobody touching it, it starts to clear again. It takes 5 seconds to go from all the way found to nothing.</li><li><b>You're the same.</b> While you're faded, what hits you shows you, and hurts you half as much. Running shows you a little, and hitting somebody shows you a lot. When all of you's been found, you're standing there, and it's 3 seconds before you can go again.</li><li><b>They never saw it coming.</b> Hit somebody with a thing that nobody's found yet, and it lands half as hard again.</li></ul>
+<p>Friends walk through your panes, and shoot through them. Foes don't.</p>
+</section>
+<section class="part" id="how-it-plays-early-quiet-somewhere-else">
+<h2>How it plays: early, quiet, somewhere else</h2>
+<ol><li><b>Early.</b> Put it where they're going to be, before they know there's a fight.</li><li><b>Quiet.</b> Say nothing. Let them find out with their nose.</li><li><b>Once.</b> You get one hit out of nowhere. Make it a good one.</li><li><b>Somewhere else.</b> Go away for a few seconds, and it's all as good as new.</li></ol>
+<p>What beats you: rain, dust and water, anybody who hits a lot of small blows all over the place, and a handful of sand.</p>
+</section>
+<section class="part" id="nobody-here-the-overcharge">
+<h2>Nobody Here (the overcharge) <a class="watch" href="invisibility-rework.html#nobody">Watch it</a></h2>
+<p>Press Fade and Lens Shield together.</p>
+<ul><li><b>For 8 seconds nothing you make can be found,</b> whatever hits it. And nor can you.</li><li><b>The price:</b> then everybody sees you. You shine, right through walls, for 4 seconds, and one more for each you stayed past 8. You can't hide, and everything you put down in that time is found already.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="invisibility-rework.html#panes">Watch it</a></h2>
+<p>Your panes go round you, close to your skin, when you aren't using them. Each one you put down is one that isn't there any more. So you can always count what you've got left.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Invisibility looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three panes, turning slowly round you. That's how many you can have standing</td></tr>
+<tr><td>10</td><td>Four. They lie along your forearms and shoulders, like the plates of a suit</td></tr>
+<tr><td>20</td><td>Six. They fit together with no gaps. What's behind you shows through at the joins</td></tr>
+</tbody></table>
+<p>Foes never see them. If they can, they've found you.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Yourself, a wall, a shove, a ball, and all of it at once. Force Push gets a key of its own at Level 3. The Bubble comes at 6 and the Force Nova at 10, in step with the other powers. Force Bridge and Force Barrier are ways to press Lens Shield now.</p>
+<section class="move"><h3>Fade <small>Level 1</small> <a class="watch" href="invisibility-rework.html#fade">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Gone. Press it again, and you're back</dd></div><div><dt>Hold</dt><dd>Everyone within 3 blocks comes with you</dd></div><div><dt>In the air</dt><dd>Gone all the way down, and you land without a sound</dd></div><div><dt>Sprinting</dt><dd>A smear. They know you're somewhere about there, and they swing behind you</dd></div><div><dt>Sneaking</dt><dd>Hide a thing: a chest, a door, a cart, a trap</dd></div><div><dt>Right after a dodge</dt><dd>They hit where you were. They'll go on looking there for 2 seconds</dd></div></dl></section>
+<section class="move"><h3>Lens Shield <small>Level 1</small> <a class="watch" href="invisibility-rework.html#lens">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A pane in front of you, for 6 seconds. Nobody knows</dd></div><div><dt>Hold</dt><dd>It follows your aim until you let go</dd></div><div><dt>In the air</dt><dd>A step under your foot. Keep going, and you've left a bridge behind you</dd></div><div><dt>Sprinting</dt><dd>You run behind it, and it knocks them flat</dd></div><div><dt>Sneaking</dt><dd>Leave it there: 7 wide, 4 high, for 20 seconds. It waits</dd></div><div><dt>Right after a dodge</dt><dd>Their fist finds it</dd></div></dl></section>
+<section class="move"><h3>Force Push <small>Level 3</small> <a class="watch" href="invisibility-rework.html#push">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Throw a pane, flat, like a plate. It only shows when it hits</dd></div><div><dt>Hold</dt><dd>Slide one under them, and lift. They can't see what they're standing on</dd></div><div><dt>In the air</dt><dd>Down, and you bounce</dd></div><div><dt>Sprinting</dt><dd>Both hands, on the run. The whole wall goes</dd></div><div><dt>Sneaking</dt><dd>A slow, quiet push: a door, a lamp, somebody off a ledge</dd></div><div><dt>Right after a dodge</dt><dd>Every blow your pane took, handed back at once</dd></div></dl></section>
+<section class="move"><h3>Bubble <small>Level 6</small> <a class="watch" href="invisibility-rework.html#bubble">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Round a foe, for 4 seconds. They can't see what's holding them</dd></div><div><dt>Hold</dt><dd>Close it</dd></div><div><dt>In the air</dt><dd>Round yourself as you fall. You bounce</dd></div><div><dt>Sprinting</dt><dd>Get in, and roll it over them</dd></div><div><dt>Sneaking</dt><dd>Round a friend, who may never know</dd></div><div><dt>Right after a dodge</dt><dd>Round the fist. They can't swing it for 4 seconds</dd></div></dl></section>
+<section class="move"><h3>Force Nova <small>Level 10</small> <a class="watch" href="invisibility-rework.html#nova">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Everything you've made goes off at once, from nowhere</dd></div><div><dt>Hold</dt><dd>One pane after another, all round them, until there's no way out</dd></div><div><dt>In the air</dt><dd>It opens over you like a parachute</dd></div><div><dt>Sprinting</dt><dd>It goes with you, all the way round</dd></div><div><dt>Sneaking</dt><dd>It all goes clear again, good as new</dd></div><div><dt>Right after a dodge</dt><dd>Only the pane they touched. In their face</dd></div></dl></section>
+<ul><li><b>A pane is a pane.</b> A shield, a step, a plate and a wall all count as one of yours. A bubble counts as one as well.</li><li><b>A blast inside a bubble</b> stays in the bubble. So do lit TNT and a friend who's melting down, as they do now.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-force-palm-style">
+<h2>Movement and fighting: Force Palm style <a class="watch" href="invisibility-rework.html#style">Watch it</a></h2>
+<p>It stays. <b>Now you're hitting them with something they can't see.</b></p>
+<ul><li><b>Three strikes:</b> the <b>jab,</b> with a small pane in front of your knuckles; the <b>fan,</b> the back of the other hand, and three panes go with it; and the <b>slam,</b> both palms, and it's as wide as a door. From a clear start, the first one lands half as hard again.</li><li><b>Low,</b> it's a pane along the ground, at the height of a shin.</li><li><b>The dodge is the Shield Slide,</b> as now. You slide off sideways behind a pane, and it stays where you were.</li><li><b>The counter is Sore Hand.</b> Their fist meets something. It's hurt them, and now it shows. Their next blow is half as hard.</li><li><b>At rest</b> you stand a little to one side of wherever people look, and keep very still.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The hold</b></td><td>One flat palm, arm not quite straight. It gives a little each time something hits</td></tr>
+<tr><td><b>The press</b></td><td>From the back foot, through the hip, slow, as if the air were heavy</td></tr>
+<tr><td><b>The fold</b></td><td>Everything drawn in and turned edge-on, until there's nothing left to see</td></tr>
+<tr><td><b>Nothing</b></td><td>You don't move at all. That's a pose too, and it's the hardest one</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="invisibility-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Invisibility.</p>
+<ul><li><b>Steps on nothing (Level 1).</b> Lens Shield in the air is a step. Each takes the place of the last one, so you can go as far as your stamina does.</li><li><b>A bridge for everyone (Level 3).</b> Keep going, and they stay: 12 blocks, 3 wide, for 10 seconds. Look up and it's stairs.</li><li><b>The quiet way (Level 6).</b> Faded and creeping, you cost next to nothing, and nothing hears you, not even through the floor.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="invisibility-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Fade</td><td><b>Long Vanish:</b> stand still, and you'll never be found, however long it is</td><td><b>Room for More:</b> it takes everyone within 8 blocks, up to five of them</td></tr>
+<tr><td>10</td><td>Lens Shield</td><td><b>Wide Lens:</b> half as wide again, and it curves round both sides of you</td><td><b>Rebound:</b> what it stops goes back to whoever sent it</td></tr>
+<tr><td>10</td><td>Force Push</td><td><b>Skipping Lens:</b> it goes on to the next one, and the next, up to four, and comes home</td><td><b>Hard Push:</b> it doesn't stop at the first. It takes all of them, for 32 blocks</td></tr>
+<tr><td>14</td><td>Bubble</td><td><b>Kinetic Shell:</b> four at once. They're smaller, and they close together</td><td><b>Pressure Chain:</b> close it, and it bursts on everybody round it</td></tr>
+<tr><td>14</td><td>Force Nova</td><td><b>Implosion:</b> first it pulls them all in, and onto your panes</td><td><b>Shrapnel:</b> each pane goes off as five pieces, and each piece finds somebody else</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="invisibility-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Invisibility has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Aegis (things that hold)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>What Was That?</b></td><td>Passive</td><td>The first blow a clear pane takes doesn't show at all</td></tr>
+<tr><td>3</td><td><b>Force Disc</b></td><td>Active</td><td>Now, on the rule: a pane under your own feet that goes where you look, for 8 seconds. It's one of yours, so it has to be found before they can break it</td></tr>
+<tr><td>6</td><td><b>Safety Net</b></td><td>Passive</td><td>Now: you, or a friend, fall 6 blocks, and there's a pane there. Once every 10 seconds</td></tr>
+<tr><td>10</td><td><b>Wide Lens / Rebound</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Skipping Lens / Hard Push</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Bastion</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Kinetic Shell / Pressure Chain</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>House of Glass</b></td><td>Passive</td><td>Panes that touch are one pane. What hits one is spread over all of them</td></tr>
+<tr><td>18</td><td><b>There All Along</b></td><td>Capstone</td><td>A friend within 16 blocks is about to go down, and there's a pane there. Nobody saw you do it. Once a minute</td></tr>
+</tbody></table>
+<h3>Veil (things nobody sees)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Quiet Light</b></td><td>Passive</td><td>Now, on the rule: walking doesn't show you, and running shows you half as much</td></tr>
+<tr><td>3</td><td><b>Vanishing Touch</b></td><td>Active</td><td>Now, on the rule: point at a friend, a pet or a thing, and it's gone for 20 seconds. It has to be found, the same as you</td></tr>
+<tr><td>6</td><td><b>Blindfold</b></td><td>Active</td><td>Now: for 6 seconds, one foe can't see you, or anyone with you. Press again, and you're standing behind them</td></tr>
+<tr><td>10</td><td><b>Long Vanish / Room for More</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Unseen Force</b></td><td>Passive</td><td>Now, on the rule: what you do from a clear start doesn't show you</td></tr>
+<tr><td>14</td><td><b>Vanishing Squad</b></td><td>Active</td><td>Now: everyone on your side within 8 blocks, gone, for 10 seconds</td></tr>
+<tr><td>14</td><td><b>Dry</b></td><td>Passive</td><td>Rain goes round you. So do snow, sand and dust. They don't show you any more, or anything you've made</td></tr>
+<tr><td>18</td><td><b>Never Here</b></td><td>Capstone</td><td>Finish somebody before you've been found, and they go as quietly as you came. Nobody near turns round, and you're as good as new</td></tr>
+</tbody></table>
+<h3>Pressure (things that hit)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Pinpoint</b></td><td>Active</td><td>Now, on the rule: a bead of it, the size of a pea, 24 blocks. It pops them into the air</td></tr>
+<tr><td>3</td><td><b>Pressure Mine</b></td><td>Active</td><td>Now, on the rule: a knot of it in the ground. It's clear, so it can't be shot, and it can't be dug up until it's been found</td></tr>
+<tr><td>6</td><td><b>Shin High</b></td><td>Passive</td><td>Anybody who runs into something of yours that they can't see goes flat on their face</td></tr>
+<tr><td>10</td><td><b>Squeeze</b></td><td>Active</td><td>A pane on each side of them. Then they come together</td></tr>
+<tr><td>10</td><td><b>Take It Outside</b></td><td>Passive</td><td>Now, on the rule: a blast that goes off in your bubble stays in there. You've got 5 seconds to throw it at somebody</td></tr>
+<tr><td>14</td><td><b>Implosion / Shrapnel</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Not a Sound</b></td><td>Active</td><td>A bubble round their head, for 5 seconds. They can't hear, they can't shout for help, and nobody hears them</td></tr>
+<tr><td>18</td><td><b>On Edge</b></td><td>Capstone</td><td>Every pane you've got turns sideways, and goes through whoever it's nearest to</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="invisibility-rework.html#signature">Watch it</a></h2>
+<p><b>Bastion (Level 10, Aegis).</b> You have this one now, and it stays: a dome of force, 6 blocks all round you, for 6 seconds. Arrows go back out, foes are shoved out, and friends under it take half. Then it bursts.</p>
+<p><b>What's new:</b> it follows the rule, so nobody knows it's there. Every arrow that comes off it finds one more piece. <b>When it bursts, it's every piece they didn't find that hits them.</b> Leave it alone, and it's the worst thing you could have done.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="invisibility-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Crush Box</b></td><td>As now: six panes round one foe. You slam it, fling it, drop it, and close it. What's new is that nobody else can see the box. They only see somebody being thrown about by nothing</td></tr>
+<tr><td>Defense</td><td><b>Mirror Skin</b></td><td>As now: 12 seconds in a shell that fits, and every shot goes back. What's new is that it takes a lot of finding: all of you, from top to toe. When it's over, you're clear</td></tr>
+<tr><td>Support</td><td><b>Vanishing Act</b></td><td>As now: every friend within 14 blocks is gone, in a bubble of their own, for 12 seconds. While nobody's found a bubble, whoever's in it can't be hurt</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="invisibility-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Knock Knock</b></td><td>Leave a pane in a doorway, and let somebody walk into it</td><td>They sit down, and they drop whatever they're holding</td></tr>
+<tr><td><b>Mind the Gap</b></td><td>Lay a pane over a drop, wait until somebody's on it, and take it away</td><td>They fall, and it's twice as hard as it should be</td></tr>
+<tr><td><b>Goldfish</b></td><td>Put a bubble round yourself, under water</td><td>It's full of air. It'll take you down as far as you like, for a minute</td></tr>
+<tr><td><b>Umbrella</b></td><td>Lift a pane over your head, in the rain</td><td>It follows you about. Nobody under it gets wet, and nobody under it's found</td></tr>
+<tr><td><b>Magnifying Glass</b></td><td>Hold a pane still over dry grass, at noon</td><td>It sets fire to it. It'll light a furnace as well</td></tr>
+<tr><td><b>Snow Globe</b></td><td>Put a bubble round a foe in the snow, and roll it</td><td>It snows in there. They're blind, and slow, and rather pretty</td></tr>
+<tr><td><b>Right Behind You</b></td><td>Stand faded within 2 blocks of a foe for 10 seconds, and don't touch them</td><td>They get cold, and look round. From then on your first blow, from behind and unseen, is worth double</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="invisibility-rework.html#friends">Watch it</a></h2>
+<p>Its two combos stay: <b>Echo Chamber</b> with Sonic Resonance, and <b>Containment</b> with Induced Radioactivity. Two are new:</p>
+<ul><li><b>With Superspeed: Racetrack.</b> Lay your panes up into the sky, and a runner can run on them, faster than on the ground. Nobody knows where it goes but the two of you.</li><li><b>With Hydrokinesis: Fish Tank.</b> Their water in your bubble, with somebody in it. They float. They can't swing, and it doesn't matter who can see them.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Time to get ready, and nobody looking</td><td>Being jumped on</td></tr>
+<tr><td>Doorways, corridors, ledges</td><td>Open ground, with foes on every side</td></tr>
+<tr><td>Big slow blows: one patch, however hard</td><td>Many small ones, all over</td></tr>
+<tr><td>Dry, still air</td><td>Rain, snow, dust and water. They find it for them</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Invisibility there is now</b></td><td>There, the hiding and the walls are two powers. Here, a wall's only as strong as it's well hidden</td></tr>
+<tr><td><b>Shade</b></td><td>That's somewhere else: down in the shadow, which anybody can see. You're right here</td></tr>
+<tr><td><b>Mirage</b></td><td>That shows them something that isn't there. This doesn't show them something that is</td></tr>
+<tr><td><b>Matter Assembly</b></td><td>Its things are bright, and they fit together and do jobs. These stand on their own, and say nothing</td></tr>
+<tr><td><b>Telekinesis</b></td><td>That takes hold of what's there already. This puts something in the way</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>All of its force fields: shield, bridge, barrier, disc, bubble, mine and dome. The Fade, with friends and pets. Hiding things. Holding in a blast, or a meltdown. Force Palm, the awakening and both combos</td></tr>
+<tr><td><b>Changes</b></td><td>Everything you make starts out clear, and has to be found before it breaks. Exposure is that same rule, on you. The five core moves get six presses each. The panes you've got left go round you, where you can count them. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Force Barrier is Lens Shield, sneaking, and Force Bridge is Lens Shield in the air. Skipping Lens, Hard Push, Wide Lens, Rebound, Kinetic Shell, Pressure Chain and Implosion are evolutions. Unseen Constructs is the rule itself: everybody has it</td></tr>
+<tr><td><b>Goes</b></td><td>Nothing it can do</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>It isn't unbreakable.</b> A pane takes as much as your shield takes today, and then one blow more. What's new is that you can get it all back by being left alone.</li><li><b>Friends see everything you make.</b> Otherwise the first person to walk off your bridge is on your side.</li><li><b>Another player always has a way.</b> Snowballs, buckets, sand and rain all find it. So does walking slowly with your hands out. And a pane they've walked into shows them where it is.</li><li><b>The first hit is half as hard again, and only the first.</b> Then it's been found. It never adds to a Super.</li><li><b>A bubble round a player lasts 2 seconds,</b> not 4, and you can't put the same one in another for 8. The same goes for the fist and the head. Bosses shrug off all three in 1.</li><li><b>Bubbled friends can still move and hit.</b> It goes where they go.</li><li><b>You can't hide what isn't yours.</b> Vanishing a chest needs you to be allowed to open it.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="invisibility-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 48}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

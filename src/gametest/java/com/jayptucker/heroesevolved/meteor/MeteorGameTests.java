@@ -802,12 +802,11 @@ public final class MeteorGameTests {
                 if (approach == 0) helper.assertTrue(d / (t.arrive() - t.wind()) <= 3.9, "A rising caster climbs at a speed the client follows: " + d + " " + t);
             }
         // Fourteen Offense Supers have a meteor version; the powers that get everyone out instead have none.
-        java.util.Set<String> without = java.util.Set.of("superspeed", "telepathy", "vibe", "regeneration", "empathic_mimicry", "power_amplification",
-                "power_absorption");
+        java.util.Set<String> without = java.util.Set.of("superspeed", "telepathy", "vibe", "regeneration", "empathic_mimicry");
         int versions = 0;
-        for (String path : java.util.List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis", "flight", "quake",
+        for (String path : java.util.List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis", "flight",
                 "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility", "empathic_mimicry",
-                "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption"))
+                "matter_assembly", "vibe", "shapeshifting", "phasing", "radiation"))
             for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.styles(path)) {
                 if (!"offense".equals(node.role())) continue;
                 MeteorStrikes.Style style = MeteorStrikes.of(node.mechanic());
@@ -818,7 +817,7 @@ public final class MeteorGameTests {
                     versions++;
                 }
             }
-        helper.assertTrue(versions == MeteorStrikes.all().size() && versions == 14, "Fourteen, and no version without its Super: " + versions);
+        helper.assertTrue(versions == MeteorStrikes.all().size() && versions == 13, "Thirteen, and no version without its Super: " + versions);
         helper.succeed();
     }
 
@@ -920,15 +919,17 @@ public final class MeteorGameTests {
         withBody(helper, m, all, body -> {
             try {
                 Vec3 middle = body.getBoundingBox().getCenter();
-                face(mover, middle, new Vec3(-140, 0, 0));
+                // From up out of the way: 90 blocks along the ground goes through the barrier box round some other test's plot.
+                Vec3 up = new Vec3(-1, 3, 0).normalize();
+                face(mover, middle, up.scale(140));
                 helper.assertTrue(MeteorGrips.target(mover) == null, "140 blocks off is out of the far hand's reach");
-                face(mover, middle, new Vec3(-90, 0, 0));
+                face(mover, middle, up.scale(90));
                 float whole = m.health();
                 com.jayptucker.heroesevolved.combat.BossLocks.used(mover, ModAbilities.TELEKINESIS_ID, "test", 20);
                 helper.assertTrue(m.health() < whole, "An aimed move 90 blocks off breaks a piece off: " + whole + " -> " + m.health());
                 helper.assertTrue(MeteorGrips.target(mover) == m && MeteorGrips.take(mover), "and the far hand closes on it from 90 blocks off");
                 helper.assertTrue(MeteorGrips.release(mover), "Let go");
-                face(empath, middle, new Vec3(-90, 0, 3));
+                face(empath, middle, up.scale(90).add(0, 0, 3));
                 helper.assertTrue(MeteorGrips.target(empath) == null, "An empath with nothing channeled has no far hand");
                 com.jayptucker.heroesevolved.mimicry.MimicryService.remember(empath, ModAbilities.TELEKINESIS_ID, 5);
                 helper.assertTrue(MeteorGrips.target(empath) == m && MeteorGrips.take(empath), "Channeling Telekinesis, an empath grips it too");
@@ -1010,21 +1011,21 @@ public final class MeteorGameTests {
         }
     }
 
-    /** Quake braces the ground: used inside its ring just as it lands, the harm is halved and the crater shallower. */
+    /** Geokinesis braces the ground: used inside its ring just as it lands, the harm is halved and the crater shallower. */
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "meteor.brace")
-    public static void aQuakeUserBracesTheGroundAsItLands(GameTestHelper helper) {
+    public static void aGeokineticBracesTheGroundAsItLands(GameTestHelper helper) {
         Vec3 land = floor(helper, 0, 0);
         Pig close = pig(helper, floor(helper, 1.5, 0));
-        ServerPlayer quake = player(helper, floor(helper, -3, 0), ModAbilities.QUAKE_ID);
+        ServerPlayer earth = player(helper, floor(helper, -3, 0), ModAbilities.PHASING_ID);
         Meteor m = Meteors.drop(helper.getLevel(), land, false, 40, 0.5, null);
         try {
             helper.assertTrue(Meteors.bracer(m) == null, "Standing in its ring is not bracing");
-        } catch (RuntimeException | AssertionError e) { cleanup(m, close, quake); throw e; }
+        } catch (RuntimeException | AssertionError e) { cleanup(m, close, earth); throw e; }
         helper.runAfterDelay(32, () -> {
             try {
-                com.jayptucker.heroesevolved.combat.BossLocks.markUsed(quake);
-                helper.assertTrue(Meteors.bracer(m) == quake, "Using their power inside its ring as it comes braces it");
-            } catch (RuntimeException | AssertionError e) { cleanup(m, close, quake); throw e; }
+                com.jayptucker.heroesevolved.combat.BossLocks.markUsed(earth);
+                helper.assertTrue(Meteors.bracer(m) == earth, "Using their power inside its ring as it comes braces it");
+            } catch (RuntimeException | AssertionError e) { cleanup(m, close, earth); throw e; }
         });
         helper.runAfterDelay(50, () -> {
             try {
@@ -1037,7 +1038,7 @@ public final class MeteorGameTests {
                 helper.assertTrue(close.isAlive() && took > expect - 0.5 && took < expect + 1.5,
                         "and it hurts half as much: " + took + " (braced " + expect + ", unbraced " + expect / MeteorGeometry.BRACED + ")");
                 helper.succeed();
-            } finally { cleanup(null, close, quake); }
+            } finally { cleanup(null, close, earth); }
         });
     }
 

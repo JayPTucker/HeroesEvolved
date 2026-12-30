@@ -6,12 +6,10 @@ import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.AbilityProgress;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.ProgressionCalculator;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
-import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -158,16 +156,14 @@ public final class PlayerPowerSyncService {
         ResourceLocation id = action.definition().id();
         int unlockTier = entry.node() != null ? entry.node().level() : action.definition().unlockLevel();
         int energy = com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, power, action,
-                com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, power,
-                        com.jayptucker.heroesevolved.ability.PowerBalance.energy(id, action.energyCost(preview))));
+                com.jayptucker.heroesevolved.ability.PowerBalance.energy(id, action.energyCost(preview)));
         int cooldown = com.jayptucker.heroesevolved.ability.service.AbilityRanks.cooldown(player, power, action,
-                com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, power,
-                        com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(id, action.cooldownTicks(preview))));
+                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(id, action.cooldownTicks(preview)));
         int uses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(player, power, action);
         var recovery = action.recovery(preview, cooldown);
         // An Echo shows the copied ability it would perform (its name and its icon).
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);
-        // An Echo whose copied move the channeled set hasn't reached: locked, at the Set Level it opens at.
+        // Somebody else's move that isn't open to them yet: locked, at the Level it opens for whoever's it is.
         int setLock = com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action);
         int alternateCooldown = 0;
         long alternateCooldownEnd = 0;
@@ -211,7 +207,7 @@ public final class PlayerPowerSyncService {
         ResourceLocation actionId = action.definition().id();
         int level = PlayerProgressionService.getLevel(player);
         int unlockLevel = action.definition().unlockLevel();
-        boolean unlocked = action.definition().isUnlockedAt(level + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))
+        boolean unlocked = action.definition().isUnlockedAt(level)
                 && com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action) == 0;
 
         AbilityUseContext preview = previewContext(player, false);
@@ -222,8 +218,8 @@ public final class PlayerPowerSyncService {
                 unlocked,
                 action.recovery(preview, 0).until(),
                 unlockLevel,
-                com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, preview.abilityId(), action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, preview.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(preview)))),
-                com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, preview.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(preview)))
+                com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, preview.abilityId(), action, com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(preview))),
+                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(preview))
         ));
     }
 

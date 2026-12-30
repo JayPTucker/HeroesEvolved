@@ -77,23 +77,9 @@ public final class AbilityEffectRenderer {
         }
 
         switch (effect.kind()) {
-            case QUAKE_BEAM -> {
-                double length = origin.distanceTo(target);
-                int rings = Math.clamp((int) Math.ceil(length / 3.5D), 1, detail ? 16 : 6);
-                for (int i = 0; i < rings; i++) {
-                    double distance = length * (i + .5) / rings;
-                    float radius = (float) (0.23D + distance * 0.065D);
-                    add(new PowerParticle(level, ARC, origin.add(direction.scale(distance)), direction,
-                            radius * .65F, radius * 1.3F, 10, i / 3, QUAKE, .5F)
-                            .arc(i * 2.4F, .045F, 4.8F, .045F));
-                }
-                if (detail) {
-                    burst(level, target, direction.reverse(), QUAKE, density / 2, 0.12F);
-                }
-            }
             case QUAKE_IMPACT -> {
                 Vec3 center = origin.add(0, 0.12D, 0);
-                // QuakeService advances damage at 0.8 blocks/tick from radius 0.5.
+                // The blow travels at 0.8 blocks/tick from radius 0.5.
                 int duration = Math.max(1, (int) Math.ceil((size - 0.5F) / 0.8F));
                 ring(level, center, UP, 0.5F, size, duration, 0, QUAKE, 0.8F);
                 if (detail) {
@@ -108,18 +94,6 @@ public final class AbilityEffectRenderer {
                     ring(level, origin.add(0, 0.3D, 0), UP, 0.15F, size * 0.75F,
                             20, 3, 0xE8FAFF, 0.32F);
                     DetailedAbilityEffects.faults(level, origin.add(0, .08, 0), size * .65F, 6);
-                }
-            }
-            case TREMOR_SCAN -> {
-                ring(level, origin.add(0, 0.08D, 0), UP, 0.3F, size, 36, 0, 0x58C8EE, 0.6F);
-                if (detail) {
-                    ring(level, origin.add(0, 0.11D, 0), UP, 0.3F, size, 36, 5, QUAKE, 0.35F);
-                }
-            }
-            case QUAKE_PLUNGE -> {
-                ring(level, origin.add(0, 0.4D, 0), UP, 0.7F, 1.5F, 9, 0, QUAKE, 0.5F);
-                if (detail) {
-                    helix(level, origin, 0.5F, 1.6F, QUAKE, density / 2, 10);
                 }
             }
             case PSYCHIC_PUSH -> {

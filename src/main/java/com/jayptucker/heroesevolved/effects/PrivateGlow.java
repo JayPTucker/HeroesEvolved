@@ -54,6 +54,9 @@ public final class PrivateGlow {
         sendFlags(viewer, entity, true);
     }
 
+    /** For the tests: whether {@code entity} shows for {@code viewer}. */
+    public static boolean shows(ServerPlayer viewer, Entity entity) { return GLOWS.containsKey(new Key(viewer.getUUID(), entity.getId())); }
+
     /** {@code viewer} started tracking {@code entity} again and was sent its real flags: send the glow again this tick. */
     public static void tracked(ServerPlayer viewer, Entity entity) {
         Glow glow = GLOWS.get(new Key(viewer.getUUID(), entity.getId()));

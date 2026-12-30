@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.cryo;
 
-import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -110,6 +109,8 @@ public final class CryoRideService {
     public static int ribbonCells(ServerPlayer p) { Ride r = RIDES.get(p.getUUID()); return r == null ? 0 : r.cells.size(); }
     /** The rider's momentum, 0 to 1. */
     public static double glide(ServerPlayer p) { Ride r = RIDES.get(p.getUUID()); return r == null ? 0 : r.glide; }
+    /** Off at a run: all the momentum there is, from the first push. */
+    static void full(ServerPlayer p) { Ride r = RIDES.get(p.getUUID()); if (r != null) { r.glide = 1; sync(p); } }
     public static boolean isLeaping(ServerPlayer p) { Ride r = RIDES.get(p.getUUID()); return r != null && r.leaping; }
     private static boolean authorized(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower()
@@ -139,7 +140,7 @@ public final class CryoRideService {
         CryoCastEffects.spray(p, p.position().add(ride.direction.scale(.85)).add(0, -.06, 0), .62F);
         // The kick-off: a ring of frost under the skates and the ribbon's first plan running ahead.
         AbilityEffects.send(ride.level, Kind.CRYO_RIDE_LAND, p.position(), p.position().add(ride.direction), .6F);
-        p.setNoGravity(true); p.resetFallDistance();
+        com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(p); p.resetFallDistance();
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, .8F, 1.1F);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .7F, 1.6F);
         sync(p);
@@ -219,7 +220,7 @@ public final class CryoRideService {
     private static boolean platform(Ride r, BlockPos flat, int surface) {
         BlockPos center = CryoBridge.atHeight(flat, surface);
         if (!cell(r, center, surface)) return false;
-        if (SkillTreeService.has(r.player, "cryokinesis_double_weave")) {
+        if (SkillTreeService.has(r.player, CryoNodes.LEADER)) {
             Vec3 centerSpray = r.freshIce;
             Direction side = CryoBridge.side(r.direction);
             widen(r, center.relative(side), surface);
@@ -346,11 +347,7 @@ public final class CryoRideService {
             r.freshIce = null;
         }
         ram(r, velocity);
-        if (r.age % 10 == 0 && travel > .08 && SkillTreeService.has(p, "cryokinesis_1_2")) {
-            for (LivingEntity enemy : r.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(2.5),
-                    e -> ExpansionSkills.hostile(p, e) && Targeting.reachSqr(e, p) < 6.25 && p.hasLineOfSight(e)).stream().limit(12).toList())
-                CryoService.chill(enemy, 20, p);
-        }
+        if (travel > .08 && !r.leaping) CryoNodes.trail(p, r.direction);
         if (r.age % 5 == 0) sync(p);
     }
 
@@ -511,7 +508,7 @@ public final class CryoRideService {
     public static void stop(ServerPlayer p, boolean safe) {
         Ride r = RIDES.remove(p.getUUID());
         if (r == null) return;
-        p.setNoGravity(r.priorNoGravity);
+        if (!r.priorNoGravity) com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(p);
         p.setDeltaMovement(p.getDeltaMovement().multiply(.4, r.leaping ? .4 : 1, .4));
         p.connection.send(new ClientboundSetEntityMotionPacket(p));
         p.resetFallDistance();

@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Invisibility's three Ultimates, all force fields; {@code ForceArt} draws them from these beats. */
+/** Invisibility's three Ultimates, on the rule: nothing of theirs shows until it's been found. {@code ForceArt} draws them from these beats. */
 public final class ForceUltimates {
     private ForceUltimates() {}
 
@@ -38,7 +38,8 @@ public final class ForceUltimates {
     /**
      * Six panes of force snap shut round the foe, a box, and lift it. The box is slammed into the ground, flung left,
      * flung right and dropped again, each blow a flash across a pane; then it closes in on itself, stress cracks running
-     * dark across every face, until she opens her hand and it bursts into a storm of shards.
+     * across every face, until the hand opens and it bursts. Nobody but the caster's friends can see the box: the rest see somebody
+     * being thrown about by nothing.
      */
     public static final class CrushBox extends Run {
         public static final int SHUT = 10, SLAM = 16, SLAMS = 4, EVERY = 10, SQUEEZE = 58, BURST = 82, TICKS = 110;
@@ -64,7 +65,7 @@ public final class ForceUltimates {
             face(foeCentre());
             cue();
             pose(ArmPose.FORCE_BUILD, SHUT + 2);
-            piece(Piece.FORCE_ULT_BOX, origin, base, foe.getBbHeight());
+            ForceFieldService.show(player, Piece.FORCE_ULT_BOX, origin, base, foe.getBbHeight(), foe, true);
             sound(foeCentre(), SoundEvents.BEACON_ACTIVATE, 1.2F, 1.4F);
             double d = Math.sqrt(base.subtract(origin).horizontalDistanceSqr());
             cinema(cam()
@@ -86,7 +87,7 @@ public final class ForceUltimates {
                 Vec3 to = slamAt(n);
                 float k = Math.min(1, step / 4F);
                 place(from.lerp(to, k * k));
-                if (step == 0) pose(n % 2 == 0 ? ArmPose.FORCE_PUSH : ArmPose.FORCE_CRUSH, 6);
+                if (step == 0) pose(n % 2 == 0 ? ArmPose.FORCE_THROW : ArmPose.FORCE_FAN, 6);
                 if (step == 4) {
                     hit(foe, 2.5F);
                     PowerCombos.flinch(foe);
@@ -102,7 +103,7 @@ public final class ForceUltimates {
             }
             if (age > SQUEEZE && age < BURST && age % 6 == 0) sound(foeCentre(), SoundEvents.GLASS_HIT, .8F, .5F + (age - SQUEEZE) * .02F);
             if (age == BURST) {
-                pose(ArmPose.FORCE_NOVA, 10);
+                pose(ArmPose.FORCE_GOES, 14);
                 hit(foe, 12);
                 for (LivingEntity t : others(foeAt(), 5)) { hit(t, 6); shove(t, foeAt(), 1.2, .4); }
                 sound(foeCentre(), SoundEvents.GLASS_BREAK, 2, .7F);
@@ -114,32 +115,37 @@ public final class ForceUltimates {
     }
 
     // ------------------------------------------------------------------
-    // Defense: Aegis
+    // Defense: Mirror Skin
     // ------------------------------------------------------------------
 
     /**
-     * A skin-tight shell of force for twelve seconds, a lens circling it. Every shot that reaches it is turned straight
-     * back at whoever fired it (TaCZ rounds too); blows that get through are less than half as hard, and whoever struck
-     * is thrown back by a ripple. When it ends, the shell sheds as a ring.
+     * A shell that fits, for twelve seconds. Every shot goes straight back at whoever sent it (TaCZ rounds too); a blow's less than half
+     * as hard, whoever struck it is thrown back, and it finds a bit of the shell. It takes a lot of finding. Once all of it has been, the
+     * next one breaks it; and however it ends, they're clear.
      */
     public static final class Aegis extends Run implements Ultimates.Deflecting {
         public static final int TICKS = 240, INTRO = 22;
+        /** How long they're gone for when it's over. */
+        public static final int CLEAR = 100;
+        /** How many times as much of it there is to find as there is of a pane. */
+        public static final float PIECES = 3;
         private final Map<UUID, Integer> rippled = new HashMap<>();
+        private final Found found = new Found(ForceMoves.most(player) * PIECES);
 
         public Aegis(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "refraction_cloak", null); }
 
-        @Override protected int length() { return TICKS; }
+        @Override protected int length() { return found.broken() ? Math.min(TICKS, age) : TICKS; }
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.FORCE_SHIELD, 22);
+            pose(ArmPose.FORCE_FOLD, 16);
             heroShot(INTRO, .5);
-            piece(Piece.FORCE_ULT_AEGIS, player.position(), player.position(), 1, player, 0);
+            shell(0);
             sound(player.position(), SoundEvents.BEACON_ACTIVATE, 1, 1.6F);
         }
 
         @Override protected void beat(int age) {
-            if (age % 20 == 0 && age < TICKS) piece(Piece.FORCE_ULT_AEGIS, player.position(), player.position(), 1, player, age / 20);
+            if (age % 20 == 0 && age < TICKS) shell(age / 20);
             Vec3 body = player.getBoundingBox().getCenter();
             for (Projectile shot : shots(body, 4)) {
                 Vec3 v = shot.getDeltaMovement();
@@ -151,6 +157,14 @@ public final class ForceUltimates {
                 piece(Piece.FORCE_RIPPLE, shot.position(), body, .6F, null, 0);
                 sound(shot.position(), SoundEvents.AMETHYST_BLOCK_HIT, .8F, 1.8F);
             }
+        }
+
+        /** Theirs see all of it. Anybody else sees what they've found. */
+        private void shell(int second) {
+            ForceFieldService.unseen(player, Piece.FORCE_ULT_AEGIS, player, player.position(), player.position(), 1, second, true);
+            double share = found.share(Panes.now(player));
+            Vec3 mid = player.getBoundingBox().getCenter();
+            if (share >= .01) ForceFieldService.unseen(player, Piece.FORCE_FOUND, player, mid, mid.add(0, share, 0), 1.05F, player.getId(), false);
         }
 
         @Override public boolean deflects(LivingEntity body) { return body == player; }
@@ -165,6 +179,8 @@ public final class ForceUltimates {
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
             if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
             if (event.getSource().getDirectEntity() instanceof Projectile) { event.setCanceled(true); return; }
+            Panes.blow(player, found, event.getAmount(), 0, 0);
+            shell(age / 20);
             event.setAmount(event.getAmount() * .4F);
             if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != player && StyleOps.isFoe(player, attacker)) {
                 int last = rippled.getOrDefault(attacker.getUUID(), -100);
@@ -180,6 +196,8 @@ public final class ForceUltimates {
             piece(Piece.FORCE_ULT_AEGIS, at, at, 1, player, -1);
             for (LivingEntity t : StyleOps.foes(player, at, 5)) shove(t, at, 1, .3);
             sound(at, SoundEvents.GLASS_BREAK, 1, 1.6F);
+            InvisibilityService.fade(player, CLEAR, false);
+            InvisibilityService.forgetFound(player);
         }
     }
 
@@ -188,8 +206,9 @@ public final class ForceUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Every friend within fourteen blocks is wrapped in a bubble of force and bent out of sight for twelve seconds. Each
-     * bubble takes ten points of harm before it breaks; foes near when it begins are dazzled blind.
+     * Every friend within fourteen blocks is gone, each in a bubble of their own, for twelve seconds. While nobody's found a bubble
+     * whoever's in it can't be hurt: the first blow only finds it. After that it takes ten points before it breaks, and left alone
+     * it's forgotten, and starts again. Foes near when it begins can't see a thing.
      * <p>
      * The hiding is the power's own (Trello, November 2026: a potion of invisibility let mobs keep hunting them, and
      * the bubbles were drawn for everyone): players get a Fade and anything else is hidden, so hunters lose them, and
@@ -200,6 +219,7 @@ public final class ForceUltimates {
         public static final double RANGE = 14;
         public static final float BUBBLE = 10;
         private final Map<LivingEntity, Float> bubbles = new HashMap<>();
+        private final Map<LivingEntity, Found> found = new HashMap<>();
 
         public VanishingAct(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "prism_haze", null); }
 
@@ -207,10 +227,11 @@ public final class ForceUltimates {
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.FORCE_BUBBLE, 22);
+            pose(ArmPose.FORCE_GOES, 18);
             heroShot(INTRO, 1);
             for (LivingEntity f : friends(RANGE)) {
                 bubbles.put(f, BUBBLE);
+                found.put(f, new Found(BUBBLE));
                 if (f instanceof ServerPlayer friend) InvisibilityService.fade(friend, TICKS, false);
                 else InvisibilityService.hide(f, TICKS);
                 unseenPiece(Piece.FORCE_ULT_BUBBLE, f, 0);
@@ -225,18 +246,28 @@ public final class ForceUltimates {
                     unseenPiece(Piece.FORCE_ULT_BUBBLE, e.getKey(), age / 60);
         }
 
-        /** A bubble drawn only for the caster's friends: to anyone else the hidden are simply gone. */
+        /** Drawn for the caster's friends: to anybody else there's nothing there, or only what they've found of it. */
         private void unseenPiece(Piece piece, LivingEntity f, int seed) {
-            var payload = new com.jayptucker.heroesevolved.network.SetPiecePayload(piece.ordinal(), f.position(), f.position(),
-                    f.getBbHeight(), f.getId(), seed, 0);
-            for (ServerPlayer viewer : player.serverLevel().players())
-                if (ForceFieldService.friend(player, viewer) && viewer.distanceToSqr(f) < 128 * 128)
-                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, payload);
+            ForceFieldService.unseen(player, piece, f, f.position(), f.position(), f.getBbHeight(), seed, true);
+            double share = found.get(f).share(Panes.now(player));
+            Vec3 c = ForceGeometry.bubbleCentre(f);
+            if (share >= .01) ForceFieldService.unseen(player, Piece.FORCE_FOUND, f, c, c.add(0, share, 0), (float) ForceGeometry.bubbleRadius(f), f.getId(), false);
         }
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
             Float left = bubbles.get(victim);
             if (left == null || left <= 0 || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            Found f = found.get(victim);
+            boolean clear = f.clear(Panes.now(player));
+            Panes.find(player, f, Math.max(2, event.getAmount()), 0, 0);
+            if (clear) {
+                // They didn't know it was there, and it doesn't matter how hard they hit it.
+                bubbles.put(victim, BUBBLE);
+                sound(victim.position(), SoundEvents.AMETHYST_BLOCK_HIT, 1, 1.3F);
+                unseenPiece(Piece.FORCE_ULT_BUBBLE, victim, age / 60);
+                event.setCanceled(true);
+                return;
+            }
             float taken = Math.min(left, event.getAmount());
             bubbles.put(victim, left - taken);
             event.setAmount(event.getAmount() - taken);

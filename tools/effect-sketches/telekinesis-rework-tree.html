@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telekinesis rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Telekinesis, a power in a Minecraft mod: a rug on a dark floor seen from above, a hand for every skill, and yours in the middle, about to throw them all a coin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0910;--panel:#1a121f;--line:#49305a;--ink:#f8f0fa;--dim:#c8b4d0;--hi:#e2a9ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a070d}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#130d17;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#f6ecd8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2a1c33;border:1px solid #6a4a7a;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Telekinesis's skill tree</h1>
+<p>The same compass in the power's own art: a rug on a dark floor, seen from above, with a hand on it for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to throw the coin. It goes along every branch, from hand to hand, and back again. <a href="telekinesis-rework.html">Telekinesis's effect sketches</a> · <a href="telekinesis-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Telekinesis's skill tree drawn as hands on a rug seen from above, where each skill learned is a fist that opens, with something in it"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Pass it round</button></div>
+<div id="count"></div>
+<h2>Telekinesis's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Pass it round. The coin goes from your hand to the first one that's open, and it's caught, and thrown to the next, right to the end and back.</li>
+<li><b>A closed hand</b> is one you haven't got yet. It opens when you learn it, and you can see what's in it.</li>
+<li><b>In the middle</b> is yours. It has a finger for each of your five moves. They come at Levels 1, 1, 3, 6 and 10.</li>
+<li><b>Orchid, plum and bone</b> mean what they mean in a fight: the hand, its grip, and where something's going to land.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a hand</span>
+<b>Active</b><span>one with a ring round it</span>
+<b>Signature</b><span>a very big one, in the ring where it lands</span>
+<b>Evolution</b><span>one of a pair ("or"): you only get one of the two</span>
+<b>Capstone</b><span>two of them, together</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'levitation', name: 'Levitation', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'fine', name: 'Fine Hands', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'collision', name: 'Collision', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('collision', 1, 'Flick', 'Active', 'You have this now. One finger, 32 blocks off. In the head, it\'s half as hard again, and they reel'),
+    N('collision', 3, 'Carom', 'Passive', 'You have this now. Whoever you throw at a wall comes off it, at whoever\'s nearest'),
+    N('collision', 6, 'Round Up', 'Active', 'You have this now. Both hands cup a spot, and drag everybody near it into a knot. It\'s easier to clap a knot'),
+    N('collision', 10, 'Bowling', 'Evolution', 'Shove evolves: whatever you throw knocks down everybody it touches, for 70% of its own blow. This is one you have now', 'shove'),
+    N('collision', 10, 'On a String', 'Evolution', 'Shove evolves: whatever you throw comes back to your hand. Whoever, as well', 'shove'),
+    N('collision', 10, 'Thunderclap', 'Evolution', 'Clap evolves: everybody within 5 blocks of where they meet is knocked over by the noise', 'clap'),
+    N('collision', 10, 'Round of Applause', 'Evolution', 'Clap evolves: press again, and again. Three claps, and each one\'s half as hard again', 'clap'),
+    N('collision', 10, 'Skyfall', 'Signature', 'You have this one now, and it stays: up they go, 16 blocks, and then down. What\'s new is your other hand. Put something under them. An anvil, or a cactus, or their friend.'),
+    N('collision', 14, 'Hot Potato', 'Evolution', 'Juggle evolves: if one of them\'s on fire, they all are. The same goes for poison, and for anything else', 'juggle'),
+    N('collision', 14, 'Plate Spinner', 'Evolution', 'Juggle evolves: once it\'s all going round, one hand can manage. You\'ve the other one free', 'juggle'),
+    N('collision', 14, 'Spike', 'Active', 'You have this now. Everyone who\'s off the ground, for whatever reason, comes down at once, and hard'),
+    N('collision', 18, 'Anything’s a Hammer', 'Capstone', 'What you\'re holding hits as hard as it\'s heavy. A cow\'s twice an axe. An anvil\'s worse than you\'d think'),
+    N('fine', 1, 'Light Fingers', 'Passive', 'You have this now. Grip can go into a chest you\'re allowed in, and bring one thing out. You see it fly'),
+    N('fine', 3, 'Pin', 'Active', 'You have this now. A palm drives one foe back to the wall, and holds them there for 3 seconds'),
+    N('fine', 6, 'Pickpocket', 'Active', 'You have this now. Both hands go in, and have what\'s in both of theirs. The sword and the shield'),
+    N('fine', 10, 'Long Arm', 'Evolution', 'Grip evolves: it reaches 48 blocks, and round corners, for anything you\'ve seen in the last 5 seconds', 'grip'),
+    N('fine', 10, 'White Knuckles', 'Evolution', 'Grip evolves: nothing makes it let go, and whoever\'s in it is squeezed, 2 damage a second', 'grip'),
+    N('fine', 10, 'Hold That', 'Active', 'Leave a hand somewhere, with what it\'s got, for 20 seconds. A torch stays up. A sword stays on guard. A shield stays with a friend'),
+    N('fine', 14, 'Busy Hands', 'Passive', 'An empty hand helps. Give it a pick and it mines beside you. Give it a hoe and it does the next row'),
+    N('fine', 14, 'Hands Up', 'Active', 'Everybody within 10 blocks puts both hands up, for 3 seconds. They can\'t hit anyone like that'),
+    N('fine', 18, 'Lend a Hand', 'Capstone', 'Give one of your two to a friend, for 30 seconds. It does for them what it\'d do for you, and you\'ve one left'),
+    N('levitation', 1, 'Soft Landing', 'Passive', 'You have this now. Once every 20 seconds, an empty hand\'s under you, or a friend, at the end of a fall'),
+    N('levitation', 3, 'Vector Step', 'Active', 'You have this now. Your own hand throws you. In the air, press again, and the other one does'),
+    N('levitation', 6, 'Still Air', 'Passive', 'You have this now. While you\'re off the ground, shots that reach you stop, up to six, and go round you'),
+    N('levitation', 10, 'Up You Get', 'Active', 'You have this now. Every friend within 6 blocks goes up 6 blocks, stays there for 8 seconds, and comes down like a feather'),
+    N('levitation', 10, 'Catch Me', 'Active', 'One hand throws a friend to wherever you look. The other\'s already there'),
+    N('levitation', 14, 'Butterfingers', 'Evolution', 'Catch evolves: it catches big things as well. Fireballs, potions, lit TNT, and spiders that jump', 'catch'),
+    N('levitation', 14, 'With Interest', 'Evolution', 'Catch evolves: whatever you send back hits half as hard again, and never misses whoever fired it', 'catch'),
+    N('levitation', 14, 'Weightless', 'Active', 'For 5 seconds everybody within 8 blocks is an inch off the ground. Your side can steer. Theirs can only run on the spot'),
+    N('levitation', 18, 'Look, No Hands', 'Capstone', 'Levitating doesn\'t take a hand any more. Neither does the boat'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Telekinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Grip and Shove at 1, Clap at 3, Catch at 6, Juggle at 10. So do Hand over Hand and Levitate.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // orchid is the hand, plum is its grip, bone is what's in it: the colours of the power itself
+  const PI = Math.PI, WHITE = [255, 255, 255], ORC = [201, 139, 214], PALE = [243, 214, 250], BONE = [246, 236, 216], PLUM = [92, 38, 98], DARK = [34, 19, 40], NIGHT = [13, 9, 16], IDLE = [140, 116, 148];
+  const SIZE = { Passive: 14, Active: 14.5, Evolution: 14.5, Signature: 21, Capstone: 17 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const k01 = x => Math.max(0, Math.min(1, x)), arcL = (x, y, r, a, b, m = 12, k = 1) => Array.from({ length: m + 1 }, (_, i) => { const g = a + (b - a) * i / m; return [x + Math.cos(g) * r, y + Math.sin(g) * r * k]; }), rot = (P, a, o = [0, 0]) => P.map(([x, y]) => { const u = x - o[0], v = y - o[1]; return [o[0] + u * Math.cos(a) - v * Math.sin(a), o[1] + u * Math.sin(a) + v * Math.cos(a)]; }), box = (x, y, w, h) => [[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h], [x - w, y - h]], zig = (x, y0, y1, w, n) => Array.from({ length: n + 1 }, (_, i) => [x + (i % 2 ? w : -w), y0 + (y1 - y0) * i / n]), ring = (x, y, r) => arcL(x, y, r, 0, TAU, 14), dart = (a, x, y, l) => rot([[x - l, y], [x + l, y]], a, [x, y]);
+  // each does what it does when k goes to 1
+  const man = (x, y, up = 0) => [[ring(x, y + 0.3, 0.12), 0.1], [[[x, y + 0.16], [x, y - 0.14]], 0.1], [[[x - 0.24, y + (up ? 0.4 : -0.08)], [x, y + 0.08], [x + 0.24, y + (up ? 0.4 : -0.08)]], 0.08], [[[x - 0.16, y - 0.46], [x, y - 0.14], [x + 0.16, y - 0.46]], 0.08]], arrow = (x0, y0, x1, y1, h = 0.2, w = 0.1) => { const a = Math.atan2(y1 - y0, x1 - x0); return [[[[x0, y0], [x1, y1]], w], [[[x1 - h * Math.cos(a - 0.6), y1 - h * Math.sin(a - 0.6)], [x1, y1], [x1 - h * Math.cos(a + 0.6), y1 - h * Math.sin(a + 0.6)]], w]]; };
+  const PIC = {
+    flick: k => [[[[-0.6, -0.3], [-0.2, -0.3], [0.05 + 0.2 * k, 0.02 + 0.2 * k]], 0.15], [ring(0.36 + 0.2 * k, 0.2 + 0.2 * k, 0.17), 0.12]],
+    carom: k => [[[[0.5, -0.55], [0.5, 0.55]], 0.13], [[[-0.5, 0.4], [0.38, 0.06], [-0.2 - 0.3 * k, -0.3 - 0.1 * k]], 0.09]],
+    hug: k => [[arcL(-0.1 + 0.1 * k, 0, 0.52 - 0.12 * k, PI * 0.62, PI * 1.38, 10), 0.13], [arcL(0.1 - 0.1 * k, 0, 0.52 - 0.12 * k, -PI * 0.38, PI * 0.38, 10), 0.13], [ring(-0.09, 0.07, 0.08), 0.1], [ring(0.1, 0.02, 0.08), 0.1], [ring(-0.02, -0.14, 0.08), 0.1]],
+    bowl: k => [[ring(-0.32 + 0.3 * k, -0.18, 0.24), 0.13], ...[0.2, 0.4, 0.6].map((x, i) => [rot([[x, -0.42], [x, 0.3]], -k * (0.5 + 0.2 * i), [x, -0.42]), 0.12])],
+    string: k => [[ring(0.38 - 0.4 * k, 0.24, 0.18), 0.12], [[[-0.55, -0.4], [-0.35, -0.05], [-0.1, -0.2], [0.22 - 0.4 * k, 0.14]], 0.06]],
+    thunder: k => [[[[-0.1 + 0.05 * k, -0.4], [-0.1 + 0.05 * k, 0.4]], 0.13], [[[0.1 - 0.05 * k, -0.4], [0.1 - 0.05 * k, 0.4]], 0.13], [arcL(0, 0, 0.5 + 0.15 * k, -0.7, 0.7, 8), 0.08], [arcL(0, 0, 0.5 + 0.15 * k, PI - 0.7, PI + 0.7, 8), 0.08]],
+    clap3: k => [0, 1, 2].map(i => [[[-0.42 + 0.34 * i, -0.2 - 0.12 * i], [-0.42 + 0.34 * i, 0.2 + 0.12 * i + 0.1 * k]], 0.1 + 0.05 * i]),
+    drop: k => [...arrow(0, 0.58 - 0.3 * k, 0, -0.16 - 0.14 * k, 0.26, 0.14), [arcL(0, -0.42, 0.52, 0, TAU, 18, 0.32), 0.08]],
+    fire: k => [[[[0, 0.58 + 0.1 * k], [0.34, 0.08], [0.3, -0.34], [0, -0.52], [-0.3, -0.34], [-0.3, 0.02], [-0.12, 0.16], [0, 0.58 + 0.1 * k]], 0.11], [[[0, -0.42], [0.08, -0.1], [0, 0.08]], 0.08]],
+    plate: k => [[[[0, -0.6], [0, 0.2]], 0.09], [rot([[-0.5, 0.26], [0.5, 0.26]], 0.25 * Math.sin(k * 9), [0, 0.24]), 0.14], [arcL(0, 0.42, 0.22, 0.4, PI - 0.4, 8, 0.5), 0.07]],
+    spike: k => [-0.4, 0, 0.4].flatMap(x => arrow(x, 0.5 - 0.2 * k, x, -0.24 - 0.14 * k, 0.17, 0.1)).concat([[[[-0.6, -0.5], [0.6, -0.5]], 0.1]]),
+    hammer: k => [[rot([[0, -0.6], [0, 0.3]], -0.9 * k, [0, -0.6]), 0.12], [rot([[-0.34, 0.3], [0.34, 0.3]], -0.9 * k, [0, -0.6]), 0.3]],
+    chest: k => [[box(0, -0.2, 0.46, 0.24), 0.1], [rot([[-0.46, 0.08], [-0.46, 0.34], [0.46, 0.34], [0.46, 0.08]], 0.6 * k, [-0.46, 0.08]), 0.1], [[[0, 0.02], [0, -0.12]], 0.1]],
+    pin: k => [[[[0, 0.02], [0, -0.58 - 0.05 * k]], 0.07], [[[-0.3, 0.02], [0.3, 0.02]], 0.12], [box(0, 0.32, 0.17, 0.2), 0.12]],
+    both: k => [[[[-0.5 - 0.1 * k, -0.5], [-0.06 - 0.1 * k, 0.5]], 0.1], [[[-0.52 - 0.1 * k, -0.18], [-0.24 - 0.1 * k, -0.32]], 0.1], [[[0.1 + 0.1 * k, 0.4], [0.54 + 0.1 * k, 0.4], [0.54 + 0.1 * k, -0.1], [0.32 + 0.1 * k, -0.46], [0.1 + 0.1 * k, -0.1], [0.1 + 0.1 * k, 0.4]], 0.1]],
+    corner: k => [[box(-0.12, 0.02, 0.2, 0.46), 0.08], [[[-0.62, -0.62], [0.3, -0.62], [0.3, 0.1 + 0.25 * k], [0.52, 0.3 + 0.2 * k]], 0.12]],
+    squeeze: k => [[ring(0, 0, 0.26 - 0.08 * k), 0.12], ...[0, 1, 2, 3].map(i => { const a = i * PI / 2 + PI / 4, q = 0.62 - 0.14 * k; return [[[q * Math.cos(a), q * Math.sin(a)], [(q - 0.22) * Math.cos(a), (q - 0.22) * Math.sin(a)]], 0.13]; })],
+    torch: k => [[[[0, -0.55], [0, 0.1]], 0.15], [[[0, 0.62 + 0.1 * k], [0.2, 0.3], [0, 0.14], [-0.2, 0.3], [0, 0.62 + 0.1 * k]], 0.09], [[[-0.4, -0.55], [0.4, -0.55]], 0.07]],
+    pick: k => [[rot([[0, -0.6], [0, 0.42]], -0.5 + 0.8 * k, [0, -0.5]), 0.11], [rot(arcL(0, -0.1, 0.56, PI * 0.24, PI * 0.76, 10), -0.5 + 0.8 * k, [0, -0.5]), 0.13]],
+    handsup: k => man(0, 0.02 + 0.06 * k, 1),
+    lend: k => [[ring(-0.2 - 0.08 * k, 0, 0.28), 0.11], [ring(0.2 + 0.08 * k, 0, 0.28), 0.11]],
+    soft: k => [[arcL(0, 0.2 - 0.16 * k, 0.52, PI + 0.3, TAU - 0.3, 10), 0.13], ...arrow(0, 0.62, 0, 0.04 - 0.1 * k, 0.2, 0.09)],
+    step: k => [0, 1, 2].map(i => [[[-0.5 + 0.34 * i + 0.1 * k, -0.4], [-0.2 + 0.34 * i + 0.1 * k, 0], [-0.5 + 0.34 * i + 0.1 * k, 0.4]], 0.12]),
+    still: k => [[ring(0, 0, 0.5), 0.07], ...arrow(-0.3, 0.1 * k, 0.3, -0.1 * k, 0.18, 0.1)],
+    lift: k => [...man(-0.18, 0.08 + 0.14 * k), ...arrow(0.36, -0.42, 0.36, 0.34 + 0.2 * k, 0.2, 0.1), [[[-0.48, -0.52 + 0.14 * k], [0.12, -0.52 + 0.14 * k]], 0.1]],
+    toss: k => [[arcL(0, -0.34, 0.5, 0.2, PI - 0.2, 12, 1.4), 0.07], [ring(0.5 * Math.cos(PI - 0.4 - 2.3 * k), -0.34 + 0.7 * Math.sin(PI - 0.4 - 2.3 * k), 0.13), 0.14], [arcL(0.46, -0.3, 0.2, PI, TAU, 8), 0.1]],
+    glove: k => [[ring(0, 0.2 - 0.16 * k, 0.26), 0.13], [arcL(0, 0.04, 0.56, PI + 0.35, TAU - 0.35, 12), 0.12]],
+    back: k => [[arcL(0.1, 0, 0.34, -PI / 2, PI / 2, 10), 0.13], ...arrow(0.1, 0.34, -0.42 - 0.12 * k, 0.34, 0.24, 0.14), [[[0.1, -0.34], [-0.3, -0.34]], 0.07]],
+    hover: k => [...man(0, 0.16 + 0.08 * k), [[[-0.5, -0.56], [-0.16, -0.56]], 0.07], [[[0.16, -0.56], [0.5, -0.56]], 0.07]],
+    boat: k => [[[[-0.55, 0.05 + 0.12 * k], [-0.34, -0.28 + 0.12 * k], [0.34, -0.28 + 0.12 * k], [0.55, 0.05 + 0.12 * k], [-0.55, 0.05 + 0.12 * k]], 0.12], [ring(0, 0.34 + 0.12 * k, 0.12), 0.1], [[[-0.3, -0.56], [0.3, -0.56]], 0.05]],
+  };
+  const DOES = { 'Flick': 'flick', 'Carom': 'carom', 'Round Up': 'hug', 'Bowling': 'bowl', 'On a String': 'string', 'Thunderclap': 'thunder', 'Round of Applause': 'clap3', 'Skyfall': 'drop', 'Hot Potato': 'fire', 'Plate Spinner': 'plate', 'Spike': 'spike', 'Anything’s a Hammer': 'hammer', 'Light Fingers': 'chest', 'Pin': 'pin', 'Pickpocket': 'both', 'Long Arm': 'corner', 'White Knuckles': 'squeeze', 'Hold That': 'torch', 'Busy Hands': 'pick', 'Hands Up': 'handsup', 'Lend a Hand': 'lend', 'Soft Landing': 'soft', 'Vector Step': 'step', 'Still Air': 'still', 'Up You Get': 'lift', 'Catch Me': 'toss', 'Butterfingers': 'glove', 'With Interest': 'back', 'Weightless': 'hover', 'Look, No Hands': 'boat' };
+
+  // ---- pass it round. A coin goes out from the middle, along every branch from hand to hand, and back
+  let struck = -99; const OUT = 2.6, DONE = 6.2;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nobody to throw it to yet.'; show(picked); return; } struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const goes = n => 0.35 + OUT * n.r / R + (n.of > 1 ? 0.1 : 0), back = n => DONE - 0.7 - 1.7 * n.r / R;
+  /** How far this one's gone off, and how long since it was set going. */
+  function off(n) { const e = now - struck; if (reduce || e < 0 || e > DONE) return [0, 99]; const f = s => e < s ? 0 : e < s + 0.12 ? (e - s) / 0.12 : 1 - smooth(s + 0.35, s + 1, e), a = goes(n), b = back(n); return [Math.max(f(a), 0.7 * f(b)), e < a ? 99 : e < b ? e - a : e - b]; }
+  /** How far everything's turned: always a little, and a lot while it's going. */
+  function turned(t) { if (reduce) return 0.2; const e = now - struck; if (e < 0 || e > DONE) return t * 0.12; return t * 0.12 + 5 * smooth(0, 1.4, e) + 4 * smooth(1, DONE, e); }
+
+  // ---- a dark floor with a rug on it, seen from above. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H); struck = -99;
+    const pw = Math.max(40, R * 0.16); for (let x = 0, j = 0; x < W; x += pw, j++) for (let y = -pw * 4 * hash(j, 2), i = 0; y < H; y += pw * 4, i++) { g.fillStyle = css(mix([26, 17, 27], [36, 24, 36], hash(j, i + 3)), 0.95); g.fillRect(x, y, pw - 1.5, pw * 4 - 1.5); }
+    const Q = [[1.3, PLUM, 0.34], [1.24, NIGHT, 0.35], [1.2, PLUM, 0.42], [0.9, ORC, 0.05], [0.62, ORC, 0.05], [0.36, ORC, 0.07]]; for (const [k, c, a] of Q) { g.fillStyle = css(c, a); g.beginPath(); g.ellipse(cx, cy, Math.min(R * k, W * 0.485 * k / 1.3), Math.min(R * k, H * 0.485 * k / 1.3), 0, 0, TAU); g.fill(); }
+    for (const k of [1.27, 1.06]) { g.setLineDash(k > 1.2 ? [3, 5] : [10, 8]); g.strokeStyle = css(PALE, k > 1.2 ? 0.3 : 0.12); g.lineWidth = 1.4; g.beginPath(); g.ellipse(cx, cy, Math.min(R * k, W * 0.485 * k / 1.3), Math.min(R * k, H * 0.485 * k / 1.3), 0, 0, TAU); g.stroke(); } g.setLineDash([]);
+    const V = g.createRadialGradient(cx, cy, R * 0.4, cx, cy, Math.max(W, H) * 0.72); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.86)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** What each branch runs along: a row of knocks, a thread, or a row of rings going up. */
+  function trail(b, t) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.17, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const line = (P, col, al, w) => { ctx.strokeStyle = css(col, al); ctx.lineWidth = w; ctx.beginPath(); P.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...on(b, ...p))); ctx.stroke(); };
+    const run = (to, real) => {
+      if (to < r0 + 4) return; const c1 = real ? ORC : IDLE, al = real ? 0.95 : 0.4, w = real ? 2.4 : 1.1, mv = reduce ? 0 : t * R * 0.02;
+      if (b.id === 'collision') { const g = R * 0.036, h = R * 0.014; for (let r = r0 + (real ? mv % g : 0); r < to; r += g) { line([[r, -h], [r + g * 0.4, 0], [r, h]], c1, al, w); } line([[r0, 0], [to, 0]], real ? PLUM : IDLE, al * 0.8, w * (real ? 2 : 1)); }
+      else if (b.id === 'fine') { const P = [], Q = []; for (let r = r0; r <= to; r += 4) { const a = r / R * 26 - (real ? mv * 0.08 : 0); P.push([r, R * 0.011 * Math.sin(a)]); Q.push([r, -R * 0.011 * Math.sin(a)]); } if (P.length > 1) { line(Q, real ? PLUM : IDLE, al, w * 1.3); line(P, real ? PALE : IDLE, al, w * 0.8); } }
+      else { const g = R * 0.042; for (let r = r0 + (real ? mv % g : 0); r < to; r += g) { const p = on(b, r, 0); ctx.strokeStyle = css(c1, al * (real ? 0.6 + 0.4 * Math.sin(r / R * 20 - t * 2) : 1)); ctx.lineWidth = w * 0.8; ctx.beginPath(); ctx.ellipse(p[0], p[1], R * 0.016, R * 0.007, 0, 0, TAU); ctx.stroke(); } }
+    };
+    run(end, 0); run(far, 1);
+  }
+  /** The coin, wherever it's got to. */
+  function coins() {
+    const e = now - struck, z = Math.max(0.7, Math.min(1.25, R / 340)); if (reduce || e < 0 || e > DONE) return;
+    for (const b of BRS) { const far = topAt[b.id] ?? 0; for (const [r, on1] of [[(e - 0.35) / OUT * R, 1], [(DONE - 0.7 - e) / 1.7 * R, e > DONE - 2.6]]) { if (!on1 || r < R * 0.05 || r > far) continue; const L = NODES.filter(n => n.b === b.id && has(n)).sort((x, y) => x.r - y.r); let a = { r: 0, x: cx, y: cy }, c = a; for (const n of L) { if (n.r <= r) a = n; else { c = n; break; } c = n; } const u = c.r > a.r ? k01((r - a.r) / (c.r - a.r)) : 0, h = Math.sin(PI * u), x = a.x + (c.x - a.x) * u, y = a.y + (c.y - a.y) * u, s = 7 * z * (1 + 0.9 * h); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + 6 * h, y + 16 * h * z, s, s * 0.8, 0, 0, TAU); ctx.fill(); const G = ctx.createRadialGradient(x, y, 0, x, y, s * 3); G.addColorStop(0, css(BONE, 0.7)); G.addColorStop(1, css(BONE, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(x, y, s * 3, 0, TAU); ctx.fill(); const w = 0.25 + 0.75 * Math.abs(Math.cos(e * 11)); ctx.fillStyle = css(BONE); ctx.beginPath(); ctx.ellipse(x, y, s * w, s, 0.3, 0, TAU); ctx.fill(); } }
+  }
+  /** The bit of thread that ties a hand to its branch. */
+  function spur(n, z) { const A = on(BR[n.b], n.r, 0), L = lit(n); ctx.lineCap = 'round'; ctx.strokeStyle = css(IDLE, 0.45); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(n.x, n.y); ctx.stroke(); ctx.setLineDash([]); if (L > 0.01) { const B = [A[0] + (n.x - A[0]) * L, A[1] + (n.y - A[1]) * L]; ctx.strokeStyle = css(PLUM, 0.95); ctx.lineWidth = 4 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.strokeStyle = css(PALE, 0.9); ctx.lineWidth = 1.2 * z; ctx.stroke(); } }
+  function picture(k, x, y, s, c, a, go) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [P, w] of PIC[k](go)) { ctx.strokeStyle = css(c, a); ctx.lineWidth = Math.max(0.8, w * s * 1.2); ctx.beginPath(); P.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](x + q[0] * s, y - q[1] * s)); ctx.stroke(); } }
+  /** A hand, palm up, seen from above. s: half its palm, a: the way its fingers point, k: 0 a fist to 1 open. o: fill, line, dash, side, fingers (how open each is). */
+  function hand(x, y, s, a, k, o) {
+    const T = (u, v) => [x + (u * Math.cos(a) - v * Math.sin(a)) * s, y + (u * Math.sin(a) + v * Math.cos(a)) * s], q = o.side || 1, F = [[-0.69, 0.74], [-0.23, 0.92], [0.23, 0.88], [0.69, 0.62]], fk = i => o.fingers ? o.fingers[i] : k; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const slab = (u0, v0, u1, v1, w, fill, al = 1) => { const L = Math.hypot(u1 - u0, v1 - v0) || 0.001, nx = -(v1 - v0) / L * w, ny = (u1 - u0) / L * w; ctx.beginPath(); [[u0 + nx, v0 + ny], [u1 + nx, v1 + ny], [u1 - nx, v1 - ny], [u0 - nx, v0 - ny]].forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...T(...p))); ctx.closePath(); if (fill) { ctx.fillStyle = css(fill, al); ctx.fill(); } ctx.strokeStyle = css(o.line, o.la ?? 1); ctx.lineWidth = o.w || 1.3; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]); };
+    F.forEach(([v, l], i) => { const e = fk(i); if (e > 0.3) { slab(0.92, v * q, 0.92 + l * e, v * q * (1 + 0.14 * e), 0.2, o.fc ? o.fc[i] : o.fill, o.fa ?? 1); } });
+    { const e = o.fingers ? o.fingers[4] : k; if (e > 0.3) slab(-0.25, -0.86 * q, -0.25 + 0.75 * e, (-0.86 - 0.62 * e) * q, 0.2, o.fc ? o.fc[4] : o.fill, o.fa ?? 1); }
+    ctx.beginPath(); [[-0.86, -0.8], [0.8, -0.94], [0.95, 0], [0.8, 0.94], [-0.86, 0.8]].forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...T(p[0], p[1] * q))); ctx.closePath(); ctx.fillStyle = css(o.fill, o.fa ?? 1); ctx.fill(); ctx.strokeStyle = css(o.line, o.la ?? 1); ctx.lineWidth = o.w || 1.3; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(); ctx.setLineDash([]);
+    if (o.over) F.forEach(([v], i) => { const e = fk(i); if (e <= 0.3) slab(0.98, v * q, 0.3, v * q * 0.92, 0.2, o.fill, o.fa ?? 1); });
+  }
+  /** Yours, in the middle. It has a finger for every core move you've got by now. */
+  function middle(t) {
+    const r = R * 0.082, e = now - struck, b = !reduce && e > 0 && e < DONE ? Math.max(smooth(0, 0.15, e) * (1 - smooth(0.3, 0.7, e)), smooth(DONE - 0.8, DONE - 0.6, e) * (1 - smooth(DONE - 0.4, DONE, e))) : 0, G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 3.4); G.addColorStop(0, css(ORC, 0.34 + 0.3 * b)); G.addColorStop(1, css(ORC, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 3.4, 0, TAU); ctx.fill();
+    const LV = [1, 3, 6, 10, 1], wv = i => reduce ? 1 : 0.92 + 0.08 * Math.sin(t * 1.4 - i * 0.7), f = LV.map((L, i) => (lv >= L ? 1 : 0.55) * wv(i)); hand(cx + 3, cy + r * 0.45 + 6, r, -PI / 2, 1, { fill: [0, 0, 0], line: [0, 0, 0], la: 0, fa: 0.35, fingers: f }); hand(cx, cy + r * 0.45, r, -PI / 2, 1, { fill: mix(PLUM, ORC, 0.35 + 0.3 * b), line: PALE, w: 1.8, fingers: f, fc: LV.map(L => lv >= L ? ORC : DARK) });
+    if (e < 0.35 || e > DONE - 0.7 || reduce) { ctx.fillStyle = css(BONE); ctx.beginPath(); ctx.arc(cx, cy + r * 0.45, r * 0.3, 0, TAU); ctx.fill(); ctx.strokeStyle = css(PLUM, 0.6); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(cx, cy + r * 0.45, r * 0.19, 0, TAU); ctx.stroke(); }
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b, t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    middle(t); for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z); coins();
+  }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, big = n.kind === 'Signature', [go] = L > 0.5 ? off(n) : [0, 99], s0 = sizeOf(n) * 0.86, x = n.x, y = n.y, got = L > 0.02, s = s0 * (got && L < 1 ? 0.7 + 0.3 * k01(L * 1.6) + 0.18 * Math.sin(k01(L) * PI) : 1) * (1 + 0.1 * go), ang = BR[n.b].ang, side = Math.abs(n.o) > 1 ? Math.sign(n.o) : NODES.indexOf(n) % 2 ? 1 : -1;
+    if (hover === n || got) { const q = s * (hover === n ? 3.6 : 2.6 + go), g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, css(mix(ORC, BONE, go * 0.6), hover === n ? 0.42 : (0.22 + 0.35 * go) * L)); g.addColorStop(1, css(ORC, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.fill(); }
+    // the signature's got a ring round it, where it's going to land
+    if (big) for (const [r, a] of [[1.9 - 0.25 * go, 1], [2.25, 0.5]]) { ctx.strokeStyle = css(got ? BONE : IDLE, (got ? 0.95 : 0.5) * a); ctx.lineWidth = got ? 2 : 1.2; if (a < 1) ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(x, y, s * r, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    const k = got ? k01(L * 1.4) * (1 - 0.75 * go) : 0, idle = reduce || !got ? 0 : 0.05 * Math.sin(t * 1.1 + NODES.indexOf(n)), O = got ? { fill: mix(PLUM, ORC, 0.12 + 0.3 * go), line: PALE, w: 1.5, over: go > 0.8 } : { fill: DARK, fa: 0.96, line: IDLE, la: far ? 0.5 : 0.95, w: 1.2, dash: [s * 0.3, s * 0.2] };
+    // the last of a branch is a pair of them
+    if (n.kind === 'Capstone') hand(x - Math.sin(ang) * s * 0.42, y + Math.cos(ang) * s * 0.42 + s * 0.2, s, ang + 0.35, got ? 1 : 0.35, { ...O, side: -side });
+    if (got) hand(x + 2, y + 4, s, ang + idle, k, { fill: [0, 0, 0], fa: 0.35, line: [0, 0, 0], la: 0, side });
+    hand(x, y, s, ang + idle, got ? k : 0.35, { ...O, side }); picture(DOES[n.name], x, y, s * 0.92, got ? mix(BONE, WHITE, 0.4 * go) : IDLE, got ? 1 : far ? 0.4 : 0.75, go);
+    if (n.kind === 'Active') { ctx.strokeStyle = css(got ? ORC : IDLE, got ? 0.95 : 0.55); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, s * 1.42, ang + 0.75, ang - 0.75 + TAU); ctx.stroke(); }
+    // you could have this one now: something's tapping at it
+    if (open) { const u = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3 + x * 0.01); ctx.strokeStyle = css(PALE, 0.35 + 0.6 * u); ctx.lineWidth = 1.7 * z; const r = s * (1.62 + 0.1 * u); for (let i = 0; i < 4; i++) { const g = i * PI / 2 + PI / 4; ctx.beginPath(); ctx.arc(x, y, r, g - 0.32, g + 0.32); ctx.stroke(); } }
+  }
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(13,9,16,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(13,9,16,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Round Up': 'down', 'Thunderclap': 'down', 'Spike': 'up', 'Plate Spinner': 'up', 'Hot Potato': 'down', 'With Interest': 'up', 'Butterfingers': 'up', 'Weightless': 'down', 'Up You Get': 'up', 'Catch Me': 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#f8f0fa' : !why(n) ? '#f3d6fa' : lv < n.lv ? 'rgba(176,154,186,0.95)' : 'rgba(224,206,232,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(176,154,186,0.95)' : '#ffffff'), dim: 'rgba(224,206,232,0.98)', steps: 'rgba(224,206,232,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Flick', 'Carom', 'Light Fingers', 'Pin', 'Soft Landing', 'Vector Step', 'Round Up', 'Skyfall', 'Bowling', 'Hold That']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

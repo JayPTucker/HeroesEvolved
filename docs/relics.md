@@ -52,7 +52,7 @@ While you wear it:
 - **Every power within 16 blocks of you is quiet,** as in a dampener's field that walks with you: yours, your
   friends' and your foes' alike, players and gifted creatures. No ability answers; trying says *The Haitian's necklace
   keeps your power quiet* (you) or *Someone near you wears the Haitian's necklace* (anyone else in reach). Nothing can
-  copy or take a quiet power either (a Mimic, an absorber).
+  copy or take a quiet power either (a Mimic).
 - **The keys at the top left grey out** for every player it reaches, as they do for any dampening (a dampener's field
   or round, a Suppressor, cuffs, the Eclipse).
 - **No telepath can find your mind.** Mind reading, possession and every other reach into a mind looks past you.

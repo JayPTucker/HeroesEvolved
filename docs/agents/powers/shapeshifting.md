@@ -4,9 +4,62 @@ Forms, the body, Instinct, tricks, Suspicion and the tree (`shapeshift/`, `Morph
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`shapeshift/ShapeMotion`,
-`ShapeArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+## The rework of December 28, 2026 (read this first)
+
+The power was made again on 2.0's kit: one rule (**you never have to change all of you**), with four keys that are a part of the body and
+one that is all of it, six presses a move, a fighting style of its own, hidden techniques and a compass tree. The design and its reasons are
+[shapeshifting-rework.md](../../shapeshifting-rework.md). Action and node ids were kept. It is still an **old world power**
+([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists it, and it climbs to Level 20 with three branches (Beast, Mask, Naturalist).
+**Everything about being all of something is as it was** (`ShapeshiftService`, forms, blocks, chat, Suspicion, traits, Instinct): the notes
+under "Reusable patterns" are about that, and still hold.
+
+| What | Where |
+| --- | --- |
+| **The rule:** twelve kinds of part, and which a creature gives | `shapeshift/PartKind` (`of(entity, slot)`: vanilla by name, then by the body, so another mod's creatures have parts too) |
+| What's on them, for how long, how fresh, what three of one creature means | `shapeshift/Parts` (a `Reserve`; `flash`, `keep`, `lend`, `size`, `grown`, and the flags the drawing needs) |
+| Every number | `PartGeometry` |
+| What each key has on it | `Bestiary` (the library with parts; a boss only with Trophy Room), chosen on `gui/screen/FormWheelScreen` |
+| The five moves by press | `ShapeMoves.press` to `WholeMoves`, `ArmMoves` (all of something: `ShapeshiftInstinct`), `LegMoves`, `HideMoves`, `HeadMoves` |
+| What a part does to what else happens (hides, quiet, cobwebs, kin) | `PartEvents` |
+| The tree, hidden techniques, two friends | `ShapeshiftSkills`, `FeralHand`, `PeckingOrder`, `Followers` (Pack Leader), `ShapeHidden`, `Partners` |
+| The style, the Ultimates | `ChangelingStyle`, `ShapeUltimates` |
+| Who sees which parts on whom | `SeenParts`, `PartsPayload` |
+| Drawing | `client/PartModel` (the boxes), `client/CoatTiles` (a creature's own colours, taken from its texture once), `client/PartLayer` (on a player, and in first person), `setpiece/PartArt` (what a part does); `ShapeArt`, `ShapeInstinctArt` and `ShapeTrickArt` still draw the whole change |
+| The body | `ShapeMotion` (waist, neck), `client/ShapePoses` (arms, legs) |
+| Tree page, admin | `gui/ShapeCompass`, `ShapeAdmin` (row "Parts") |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=shapeshifting`, scenes in `uitest/ShapeScenes` |
+| Tests | `ShapeReworkGameTests`, `ShapeFriendsGameTests`, and the older `Shapeshift*GameTests` for the whole change |
+
+- **Ask `Parts`, never add a second list of what's changed.** A move that shows a creature's part calls `flash` (it goes by itself) or `keep`
+  (upkeep a second, and it goes when they can't pay). Freshness, room at each Level, two of a kind and three of a kind all follow.
+- **`Parts.PARTS.tick` runs from `ShapeshiftService.serverTick`.** It wasn't called at first: parts grew, never shrank, and cost nothing to
+  keep, and every test that looked straight after the press passed. A test for anything that ends must wait for the end.
+- **A part has a creature's colours, not its model.** `CoatTiles` reads the creature's texture once and gives twelve tiles of it to boxes of
+  our own, so a white bear's claw is white and another mod's beast has parts nobody drew.
+- **Everything they do ends Go Small first** (`Parts.grown`, from `ShapeMoves.press` on a press after a dodge, and from Come Up Big). Without it
+  a cat threw somebody over its shoulder.
+- **A blow marks what it hits with splinters, not a ring.** `PartArt.crown` stands horn up round the place. The first build drew a wide thin
+  ring across the blow: from the side it was a hairline three blocks tall, and in first person it covered the screen.
+- **What comes down is drawn on the ground under it** (`StyleOps.ground`), not at its own position: at the tick a throw ends, the server still
+  has the thrown body a block up.
+- **The Head key's fright can't take the same creature twice in 12 seconds** (`ShapeshiftTricks`). It follows any dodge now, not a five-minute
+  wait, and one player could keep a crowd running for ever.
+- **The two friend moves are found, not announced:** `Partners` looks for a friend sneaking behind them (Pyrokinesis), or for a friend's water
+  within reach while they sneak (`Hydro`'s own body of water: they ride wherever it is, and never move it).
+- **Never hold a skin's `VertexConsumer` while a part is being drawn.** `FirstPersonArmEvents.renderArm` asked for the skin's buffer, then let
+  `PartLayer.firstPersonArm` draw, and the game crashed with "Not building!" the first time an arm changed: asking the same buffer source for
+  another render type ends the first. Ask for the skin's buffer after everything else has drawn.
+- **A player who hasn't moved for three ticks may only be waiting for the network.** The hedgehog's Roll stopped after half a second because
+  movement packets arrive in bunches. It ends on a wall it can find (`noCollision` a step ahead) or after 12 still ticks.
+- **A quick strike mustn't knock its foe out of the next one's reach.** Vanilla's knock-back sent them four blocks off after the first paw.
+  `ChangelingStyle.land` puts a small shove in its place, and `step` closes in.
+- **`Suspicion` rises for a part its own kind can see,** unless that part is what the shape has anyway.
+
+### How their body moves
+
+Somebody trying on clothes that aren't theirs. Four families: the shrug (that shoulder or hip rolls, and the head turns to look at it), the
+heft (it's too heavy, and the whole of them goes with it: hips first, the other arm out wide), the tuck (knees up, chin down, as small as
+they'll go) and the fit (afterwards: foot to foot, a roll of the neck). They never pose: something's always a little off.
 
 ## Reusable patterns from Shapeshifting
 
@@ -22,7 +75,8 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   stat a form gives needs the same question: what does it do for free, held all day?
 
 - **The kit and where it lives.**
-  - **Keys:** Morph (study, the form wheel, revert), Instinct (each form's own attack), Decoy, Reflection and Nightmare.
+  - **Keys:** Morph (study, the form wheel, revert) and Instinct (each form's own attack: the Arm key, when they're all of something). Decoy,
+    Reflection and Nightmare are now what Hide, Morph and Head do right after a dodge; their code is still `ShapeshiftTricks`.
   - **Classes and their jobs:**
     - `ShapeshiftService`: forms, the body, kin and the shape history.
     - `ShapeshiftForms`: level bands, sizes, kin and the body a form gives.
@@ -33,7 +87,7 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
       turned creatures, and the awakening.
     - `ShapeshiftSuspicion`: Suspicion, exposure and the readers who see through a disguise.
     - `ShapeshiftChat`: speaking as someone.
-    - `ShapeshiftSkills`: the 18-node tree, Apex Form and the three classes.
+    - `ShapeshiftSkills`: the tree and Apex Form.
   - **Tests:** `ShapeshiftGameTests`, `ShapeshiftTricksGameTests` and `ShapeshiftSkillsGameTests`.
 
 - **A power still being built.** Put it in `ModAbilities.IN_DEVELOPMENT` (empty now; the new world's powers are kept out
@@ -144,21 +198,17 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   - **Routing:** a line in `SkillCatalog.Node.action` routes the tree to the power's own class. The classes are
     Ultimates: three rows in `combat/UltimateTable` and a `<Power>Ultimates` class ([ultimates.md](../ultimates.md)).
   - **Bookkeeping:**
-    - an entry in `SkillTreeService.bonus`'s no-stat-bonus list, and a `forget` call where that class handles a respec;
+    - a `forget` call where `SkillTreeService` handles a respec;
     - an entry in `EvolutionTrials`;
     - a `case` in `PowerIntroService`'s release for the awakening.
   - **Names:** must match `en_us.json`; check with `python tools/verify-skill-content.py`.
 - **Every Ultimate must cast alone.** `UltimateGameTests` casts each one with only a pillager near (and no friends), so
   a Support Ultimate must also help its caster.
-- **A short history of shapes.** `ShapeshiftService` remembers the last eight shapes worn (`previous`, `history`,
-  `lastCreature`) and when each change happened (`lastChange`). Quick Change, Hybrid, Chimera and Ambush Shift
-  all read it; record it wherever a form starts or ends (`morph` and `end` both call `remember`).
-- **Borrowing gifts without a shape.** Hybrid's traits come back from `ShapeshiftService.traits(player)` when no shape
-  is worn, so every damage and fire hook that already asks about traits works for it unchanged. Its own tick calls
-  `ShapeshiftTraitService.tick`. Gifts a client draws (wall climbing, the glowing senses) are left out: the client
-  only knows worn shapes.
-- **A bonus for one move.** Ambush Shift sets `ShapeshiftInstinct.bonus` around `perform` in `use`, and `hit` multiplies
-  by it, so the first Instinct after a change hits harder without every move knowing.
+- **The shape before this one.** `ShapeshiftService.previous` (for Quick Change) and `lastChange` are written by `remember`, which `morph` and `end`
+  both call. Call it wherever a form starts or ends.
+- **A bonus for one move.** The first Instinct soon after a change hits half as hard again (`ShapeshiftSkills.ambush`, from
+  `ShapeshiftService.lastChange`; Ambush Shift gives it longer). It sets `ShapeshiftInstinct.bonus` around `perform`, and `hit` multiplies by it,
+  so no move has to know.
 - **Suspicion on the HUD.** `SuspicionPayload` (server to the wearer, only when the value moves a point or reaches 0)
   feeds `gui/SuspicionHudOverlay`, an almond eye under the crosshair that fills brass and flashes red past 70.
   Exposure locks Morph (`ShapeshiftSuspicion.locked`, checked in `study` and `morph`) and bursts the shape off with
@@ -190,8 +240,8 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
 - **Block forms (Trello #219, December 2026).** A block is a third kind of `ShapeshiftForm`: type
   `EntityType.FALLING_BLOCK` (its 0.98 cube is the hitbox `MorphBodies` gives) plus an `Optional<BlockState>`, keyed
   `block:<id>`, saved with `NbtUtils.writeBlockState` and sent as a block-state id. Ask `isBlock()`/`creature()`, never
-  `!person()`, wherever "a creature's shape" is meant (Hybrid's `lastCreature`, Chimera, Apex Form, Pack Leader, the
-  Evolved trial all were `!person()` and had to change). The rules live in `shapeshift/ShapeshiftBlocks` (which blocks,
+  `!person()`, wherever "a creature's shape" is meant (Apex Form, Pack Leader and the Evolved trial
+  were `!person()` and had to change). The rules live in `shapeshift/ShapeshiftBlocks` (which blocks,
   the body, stillness); the drawing in `client/BlockFormClient`.
   - **Studying:** Morph with no creature in sight clips for a block (`ShapeshiftBlocks.inSight`); `Study` carries a
     `BlockPos` and the state, and `SHIFT_STUDY` with nothing bound draws the scan over a 1×1 cube at the piece's target.
@@ -221,22 +271,11 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   `SimpleAction.Builder`) supplies the actual end and duration; `ShapeshiftService.recovery` includes exposure and
   wheel settling, and `ShapeshiftInstinct.recovery` reads the current form. Sync after a wheel choice or exposure.
 
-## Three actives in place of three passives (December 2026)
+## Feral Hand and Pecking Order
 
-Hollow Crowd, Apex and Long Con are the Rank III rewards of Decoy, Morph and Morph (the recipe is
-[1.0-powers.md](../1.0-powers.md), "More actives"); `ShapeshiftSkills.decoyLife`, `healthBonus`, `drainPeriod` and
-`personReach` still ask `has(player, id)` and `RankPerks` answers. Their slots hold three actives, each its own class
-reading `ShapeshiftGeometry`'s `SKIN_*`, `FERAL_*` and `PECK_*`, routed in `ShapeshiftSkills.action` (Feral Hand's
-free presses are that action's own `followUp`, so `SkillCatalog`'s chain needs no branch), forgotten in
-`ShapeshiftSkills.forget` and cleared on `ServerStoppingEvent`. Drawn by `client/effects/setpiece/ShapeSkillArt`
-(`SHIFT_SKIN`, `SHIFT_SKIN_SLIP`, `SHIFT_FERAL`, `SHIFT_PECK`); poses reuse `SHIFT_GUARD`, `SHIFT_SHED`, `SHIFT_LUNGE`,
-`SHIFT_SLAM` and `SHIFT_TOUCH`. All three raise Suspicion as Decoy does. Tests: `ShapeshiftActivesGameTests`.
+Both came from 1.0's last tree and stayed in this one, each its own class on `PartGeometry` and `ShapeshiftGeometry`'s `FERAL_*` and `PECK_*`,
+forgotten in `ShapeshiftSkills.forget`. Tests: `ShapeshiftActivesGameTests`. (Empty Skin went: it is Hide right after a dodge.)
 
-- **`shapeshift/EmptySkin`** (Infiltrator): `LivingIncomingDamageEvent` at HIGH cancels the next enemy blow or shot in
-  `SKIN_TICKS` (never one that `BYPASSES_INVULNERABILITY`, and only from a foe `ShapeshiftInstinct.hostile` allows, so
-  PvP holds). It still calls `ShapeshiftTricks.struck`, so Reflection answers a blow that found only skin. The step
-  out is behind the attacker (its back, else either side, each checked with `SpaceTimeService.safe` on
-  `StyleOps.ground`), or `SKIN_ASIDE` swept sideways when the attacker is past `SKIN_BEHIND_REACH`.
 - **`shapeshift/FeralHand`** (Beast): claw, horn, jaw on `Signatures.hit` (it clears hurt time, so a quick press lands)
   with `mobAttack(player)`; the horn uses `ShapeshiftInstinct.knock`, the jaw Slowness VII for `FERAL_HOLD`; neither on
   a `Signatures.boss`. The drawing's scale (1, 2, 3) names the strike. Apex Form now requires it.
@@ -248,6 +287,3 @@ free presses are that action's own `followUp`, so `SkillCatalog`'s chain needs n
   tracking handler leave a pecked creature's chicken alone, and the peck ending gives back a Borrowed Face it still
   wears. Players are never changed (their own client would disagree about their body), only confused.
   `SHIFT_PECK` is seeded with the caster's id (`SetPiecePayload.sendSeeded`) so the plates leave the hand they see.
-- **Bootstrap trap:** `tools/rank-reward.py` writes the new node without `level`; `SkillCatalog` then defaults row 2 or
-  3 to tier 4 and the tree fails to load ("Invalid skill tree"), so the balance dump can't run before
-  `balance.py` sets it. Set the row's `LANE_LEVELS` value on the new node first (balance.py writes the same).

@@ -59,7 +59,7 @@ import java.util.function.Consumer;
  * far hand holding a great meteor back and steering it (from the side and in first person), a sonic blow setting it
  * ringing, a firebender's leaving it white-hot and a cryokinetic's shattering it in steam, three Supers' meteor versions
  * (Rising Sun's climb, flip and axe kick; Glacier Fall's lance on a falling star; Wrecking Hand's two great hands, then
- * Ten Past Ten's clock breaking what is left), a Quake user bracing the ground as a falling star lands, and a force field
+ * Ten Past Ten's clock breaking what is left), a Geokinetic bracing the ground as a falling star lands, and a force field
  * covering two villagers from its blast. Each scene checks its numbers. Run with
  * {@code ./gradlew runClient --init-script tools/meteor-answers-preview.init.gradle}; shots land in
  * {@code build/meteor-answers-preview/screenshots/}.
@@ -319,14 +319,14 @@ public final class MeteorAnswersPreview {
             });
             case 416 -> super_(mc, ModAbilities.TIME_MANIPULATION_ID, "hour_hand", true, t, "clock",
                     new int[][] {{8, 0}, {1, 3}}, new String[] {"19-clock", "20-clock-break"});
-            // ---- Quake braces the ground ----
+            // ---- Geokinesis braces the ground ----
             case 490 -> {
                 aim = 0;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 server(mc, "brace", p -> {
                     Meteors.cancelAll();
                     mc.execute(SetPieceClient::clear);
-                    power(p, ModAbilities.QUAKE_ID);
+                    power(p, ModAbilities.PHASING_ID);
                     Vec3 land = new Vec3(760.5, -60, 40.5);
                     star = Meteors.drop(p.serverLevel(), land, false, 40, Math.PI * 0.5, null);
                     move(p, land.add(-5, 0, 0), -90, 10);
@@ -340,7 +340,7 @@ public final class MeteorAnswersPreview {
             case 536 -> shot("21-brace-b");
             case 550 -> {
                 Impact impact = Impact.last();
-                PreviewQuiet.check(P, impact != null && impact.braced(), "the Quake user braced the landing: "
+                PreviewQuiet.check(P, impact != null && impact.braced(), "the Geokinetic braced the landing: "
                         + (impact == null ? null : impact.describe()));
             }
             // ---- A force field covers two villagers ----

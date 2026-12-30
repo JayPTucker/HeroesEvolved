@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Shared fire shapes and anchors for gameplay and rendering. */
 public final class PyroGeometry {
     public static final double BREATH_SLOPE = .51;
-    public static final int STORM_WARNING = 12, COLLAPSE_WARNING = 8, SUN_FLIGHT = 9, MINE_WARNING = 8;
+    public static final int STORM_WARNING = 12, SUN_FLIGHT = 9, MINE_WARNING = 8;
     public static final float BLUE_SCALE = 32;
 
     private PyroGeometry() {}
@@ -40,57 +40,62 @@ public final class PyroGeometry {
     public static final float BLAZING = 2;
 
     // ------------------------------------------------------------------
-    // The tree's actives of December 2026 (pyro/Flashover, SearingGlare, Wingbeat)
+    // Fire needs air (pyro/Embers): dark, blue, out, and the burst
     // ------------------------------------------------------------------
 
-    /** Flashover: how far it finds burning foes, how many it marks, and each ring's radius. */
-    public static final double FLASHOVER_RANGE = 16, FLASHOVER_RADIUS = 2;
-    /**
-     * Flashover's warning, in ticks: the arms sweep open on it ({@code PyroMotion.SWEPT}) and every ring bursts on it.
-     * The ember thrown from the hand reaches its ring by {@code FLASHOVER_THROWN}.
-     */
-    public static final int FLASHOVER_SPOTS = 8, FLASHOVER_WARNING = 12, FLASHOVER_BURN_BONUS = 4, FLASHOVER_BURN = 3;
-    public static final float FLASHOVER_THROWN = 4;
+    /** How long a dark foe keeps: its cracks turn blue at {@code BLUE}, and it is out at {@code OUT}. White Heat's are the second two. */
+    public static final int BLUE = 60, OUT = 100, WHITE_BLUE = 40, WHITE_OUT = 160, BOSS_OUT = 40, COAL_OUT = 1200;
+    /** A backdraft's radius, how far it drags air in from (Flashpoint: further), and the ticks between two links of a chain. */
+    public static final double BURST_RADIUS = 2, DRAG = 5, DRAG_FAR = 8;
+    public static final int LINK = 10;
+    /** What a fist sets alight burns three seconds, and its burst is a third of a spear's. */
+    public static final int FIST_FIRE = 60;
+    public static final double FIST_BURST = .33, FIST_REACH = .8;
+    /** A burst throws its owner when they're this near it: about six blocks, ten when they jump as it goes off. */
+    public static final double THROWN_FROM = 4, THROW = .78, THROW_JUMPED = 1.05;
+    /** A player who has gone dark pats it out by sneaking still for this long. */
+    public static final int PAT_OUT = 20;
 
-    /** Searing Glare: its reach, the cone's half-angle in degrees, and how squarely a foe must face you (a dot). */
-    public static final double GLARE_REACH = 12, GLARE_HALF_ANGLE = 55, GLARE_FACING = .2;
-    /**
-     * Searing Glare's windup (cupped palms feeding a point of fire, then thrown open {@code GLARE_OPEN} ticks before the
-     * flash), how long a creature stays lost (a boss {@code GLARE_BOSS}), and its burn in seconds.
-     */
-    public static final int GLARE_WINDUP = 8, GLARE_OPEN = 2, GLARE_LOST = 60, GLARE_BOSS = 20, GLARE_BURN = 2;
+    /** Bars in the ribs: how many fires a pyrokinetic of {@code level} can hold dark. */
+    public static int ribs(int level) { return level >= 20 ? 7 : level >= 10 ? 5 : 3; }
 
-    /** Wingbeat: the first beat's lift and forward push, the second's, the ring's radius, Pillar of Flame's extra lift. */
-    public static final double WING_LIFT = .95, WING_PUSH = .3, WING_AGAIN_LIFT = .7, WING_AGAIN_PUSH = .6, WING_RADIUS = 3.5,
-            WING_PILLAR = 1.2;
+    /** What a burst does to the one it comes out of: 5, and a little for each second of burning that was put out. */
+    public static double burst(int fireTicks) { return 5 + .6 * Math.min(6, Math.max(0, fireTicks) / 20.0); }
+
+    /** Runaway: how long until it is out by itself, and the shortest anyone is Out of Puff. A friend beside them this long ends it. */
+    public static final int RUNAWAY_LONGEST = 320, PUFFED = 40, BREATH_BACK = 20;
+
+    // ---- The five moves
+
+    /** Cinder Spear: how far a bolt flies in a tick, how long it is drawn, and how much one can grow. */
+    public static final double BOLT_SPEED = 16;
+    public static final int FORGE = 24, SNATCH = 24;
+    /** Dragon's Breath: a puff's reach (Long Draught's), the cone's from the first to the last, and the breath in. */
+    public static final double PUFF = 6, LONG_PUFF = 24, CONE = 6, CONE_LONGEST = 10, INHALE = 10, INHALE_ROUND = 8;
+    public static final int BREATH_LONGEST = 100, INHALE_TICKS = 14, INHALE_LONGEST = 60;
+    /** Firestorm: the ring, the ring climbed into walls, how long it stands, when the air inside runs short; the hoop. */
+    public static final double RING = 2, WALLS = 3.2, HOOP = 1.1;
+    public static final int RING_STANDS = 110, AIRLESS = 40, LID = 8, HOOP_ROLLS = 44;
+    /** Sunfall: the small sun, the charged one, how far it drinks fire from, the black sun's reach and how long it hangs. */
+    public static final double SUN = 4, SUN_GROWN = 8, DRINKS = 16, BLACK_SUN = 6;
+    public static final int SUN_CHARGE = 50, BLACK_HANGS = 90, BLACK_STAYS = 100;
+    /** The seed of a piece whose fire is dark (a sun, a bird, a mine). */
+    public static final int DARK = 1;
+
+    /** Flashover: how far it finds burning foes, how many, and how long after they go dark they open. */
+    public static final double FLASHOVER_RANGE = 16;
+    public static final int FLASHOVER_SPOTS = 8, FLASHOVER_WARNING = 12;
+
+    /** Wingbeat: the first beat's lift and forward push, the second's, the ring's radius. */
+    public static final double WING_LIFT = .95, WING_PUSH = .3, WING_AGAIN_LIFT = .7, WING_AGAIN_PUSH = .6, WING_RADIUS = 3.5;
+
     /**
      * Wingbeat's ring bursts {@code WING_WARNING} ticks after the beat; the drift (and the second beat's window) lasts
      * {@code WING_DRIFT}; the ground is looked for up to {@code WING_GROUND} blocks below; the burn is in seconds.
      */
     public static final int WING_WARNING = 8, WING_DRIFT = 50, WING_GROUND = 6, WING_BURN = 3;
 
-    /** A Flashover ring: 2 + tier, plus a point for each second the foe had left to burn, up to four. */
-    public static float flashoverDamage(int tier, int fireTicks) {
-        return 2 + tier + Math.min(FLASHOVER_BURN_BONUS, Math.max(0, fireTicks) / 20);
-    }
-
-    public static float glareDamage(int tier) { return 2 + .5F * tier; }
-
     public static float wingDamage(int tier) { return 2 + .5F * tier; }
-
-    /** Whether {@code point} lies in Searing Glare's cone from {@code origin} along {@code aim} (a unit vector). */
-    public static boolean inGlare(Vec3 origin, Vec3 aim, Vec3 point, double slack) {
-        Vec3 delta = point.subtract(origin);
-        double distance = delta.length();
-        if (distance > GLARE_REACH + slack) return false;
-        return distance < 1 || delta.scale(1 / distance).dot(aim) >= Math.cos(Math.toRadians(GLARE_HALF_ANGLE));
-    }
-
-    /** Whether a creature whose eyes are at {@code eye}, looking along {@code look}, faces {@code light}. */
-    public static boolean facing(Vec3 eye, Vec3 look, Vec3 light) {
-        Vec3 toward = light.subtract(eye);
-        return toward.lengthSqr() < 1e-4 || look.normalize().dot(toward.normalize()) > GLARE_FACING;
-    }
 
     /** A hand reaching along the look: {@code main} for the main arm, otherwise the other one. */
     public static Vec3 hand(Player player, float partial, boolean main) {

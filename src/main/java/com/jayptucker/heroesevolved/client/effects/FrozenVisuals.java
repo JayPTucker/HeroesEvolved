@@ -66,7 +66,8 @@ public final class FrozenVisuals {
     }
     @SubscribeEvent public static void render(RenderLivingEvent.Post<?, ?> event) {
         Entity entity = event.getEntity();
-        if (!frozen(entity)) return;
+        // One with a moment in it has ice of its own (StillArt).
+        if (!frozen(entity) || com.jayptucker.heroesevolved.client.ClientStills.holding(entity.getId()) != null) return;
         PoseStack.Pose pose = event.getPoseStack().last();
         VertexConsumer ice = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(ICE));
         float rx = (float) (entity.getBoundingBox().getXsize() * 0.57 + 0.12);

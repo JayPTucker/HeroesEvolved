@@ -1,0 +1,103 @@
+{
+  "name": "Superspeed",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Whatever you run past comes with you.",
+  "search": "The design plan for a rework of Superspeed, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Somebody runs past three foes, and all three are pulled off their feet and follow. The runner stops, and they don't.",
+  "play": {
+    "id": "home",
+    "from": 60,
+    "still": 86
+  },
+  "colours": {
+    "main": "#f6ca50",
+    "mark": "#e3eaee",
+    "edge": "#5c5030",
+    "deep": "#12110a"
+  },
+  "sketch": {
+    "The idea: whatever you run past comes with you": "home",
+    "Gold, grey, red": "pull",
+    "Can't Stop (the overcharge)": "over",
+    "A body that grows": "body",
+    "Movement and fighting: Blur Boxing": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Perception": "perception",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Accelerate": "accelerate",
+    "Blitz": "blitz",
+    "Full Stop": "stop",
+    "Wind Arms": "arms",
+    "Cyclone": "cyclone"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-whatever-you-run-past-comes-with-you"
+    ],
+    [
+      "Gold, grey, red",
+      "gold-grey-red"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-the-long-way-round"
+    ],
+    [
+      "Can’t Stop",
+      "can-t-stop-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-blur-boxing"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Perception",
+      "perception"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

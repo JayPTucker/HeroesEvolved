@@ -194,22 +194,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue timeFieldRadius;
         public final ModConfigSpec.DoubleValue timeFieldPerceptionRadius;
         public final ModConfigSpec.EnumValue<com.jayptucker.heroesevolved.time.TimeFlow.Catches> timeFieldsCatchPlayers;
-        public final ModConfigSpec.IntValue quakeShockwaveEnergyCost;
-        public final ModConfigSpec.IntValue quakeShockwaveCooldownTicks;
-        public final ModConfigSpec.IntValue quakeSlamEnergyCost;
-        public final ModConfigSpec.IntValue quakeSlamCooldownTicks;
-        public final ModConfigSpec.IntValue quakeTremorSenseEnergyCost;
-        public final ModConfigSpec.IntValue quakeTremorSenseCooldownTicks;
-        public final ModConfigSpec.IntValue quakeEarthquakeEnergyCost;
-        public final ModConfigSpec.IntValue quakeEarthquakeCooldownTicks;
-        public final ModConfigSpec.IntValue quakeEarthquakeDurationSeconds;
-        public final ModConfigSpec.DoubleValue quakeEarthquakeRadius;
-        public final ModConfigSpec.BooleanValue quakeShattersFragileBlocks;
-        public final ModConfigSpec.BooleanValue quakeBreaksBlocks;
         public final ModConfigSpec.BooleanValue trueBlueBreaksBlocks;
-        public final ModConfigSpec.IntValue quakeBlastEnergyCost;
-        public final ModConfigSpec.IntValue quakeBlastDrainPerSecond;
-        public final ModConfigSpec.IntValue quakeBlastCooldownTicks;
         public final ModConfigSpec.IntValue flightDiveEnergyCost;
         public final ModConfigSpec.IntValue flightDiveCooldownTicks;
         /** Rewind is a once-in-a-while power: a full tank of stamina and a long recovery, shorter at Level 5. */
@@ -243,15 +228,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue cryoSpikesCooldownTicks;
         public final ModConfigSpec.IntValue cryoBlizzardEnergyCost;
         public final ModConfigSpec.IntValue cryoBlizzardCooldownTicks;
-        public final ModConfigSpec.IntValue radiationTouchEnergyCost;
-        public final ModConfigSpec.IntValue radiationTouchCooldownTicks;
-        public final ModConfigSpec.IntValue radiationPulseEnergyCost;
-        public final ModConfigSpec.IntValue radiationPulseCooldownTicks;
-        public final ModConfigSpec.IntValue radiationEmpEnergyCost;
-        public final ModConfigSpec.IntValue radiationEmpCooldownTicks;
-        public final ModConfigSpec.IntValue radiationBeamEnergyCost;
-        public final ModConfigSpec.IntValue radiationBeamCooldownTicks;
-        public final ModConfigSpec.IntValue radiationDetonationEnergyCost;
         public final ModConfigSpec.IntValue radiationDetonationCooldownTicks;
         // Hazards: meltdowns, friction and the suits that keep them off
         public final ModConfigSpec.BooleanValue meltdownHazards;
@@ -269,9 +245,6 @@ public final class HeroesEvolvedConfig {
                 hydroOctopusEnergyCost, hydroOctopusCooldownTicks, hydroRiderEnergyCost, hydroRiderCooldownTicks,
                 hydroMaelstromEnergyCost, hydroMaelstromCooldownTicks;
         public final ModConfigSpec.IntValue hydroStrikeEnergyCost, hydroFlourishEnergyCost, hydroDodgeEnergyCost, hydroDodgeCooldownTicks;
-        public final ModConfigSpec.IntValue ampSuperchargeEnergyCost, ampSuperchargeCooldownTicks, ampLightningEnergyCost,
-                ampLightningCooldownTicks, ampShockEnergyCost, ampShockCooldownTicks, ampJumpstartEnergyCost,
-                ampJumpstartCooldownTicks, ampThousandEnergyCost, ampThousandCooldownTicks;
         public final ModConfigSpec.IntValue styleStrikeEnergyCost, styleFlourishEnergyCost, styleDodgeEnergyCost, styleDodgeCooldownTicks;
         public final ModConfigSpec.BooleanValue pyroWorldFire;
         public final ModConfigSpec.BooleanValue gridAffectMachines, gridAffectCreate, gridAffectCarriedItems;
@@ -1001,64 +974,6 @@ public final class HeroesEvolvedConfig {
 
                 builder.pop();
 
-                builder.push("quake");
-
-                quakeShockwaveEnergyCost = builder
-                        .comment("Energy consumed by a Quake Shockwave.")
-                        .defineInRange("shockwaveEnergyCost", 15, 0, 1_000);
-
-                quakeShockwaveCooldownTicks = builder
-                        .comment("Cooldown in ticks after a Quake Shockwave.")
-                        .defineInRange("shockwaveCooldownTicks", 30, 0, 20 * 60 * 10);
-
-                quakeSlamEnergyCost = builder
-                        .comment("Energy consumed by Seismic Slam.")
-                        .defineInRange("slamEnergyCost", 35, 0, 1_000);
-
-                quakeSlamCooldownTicks = builder
-                        .comment("Cooldown in ticks after Seismic Slam.")
-                        .defineInRange("slamCooldownTicks", 20 * 6, 0, 20 * 60 * 10);
-
-                quakeTremorSenseEnergyCost = builder
-                        .comment("Energy consumed by Tremor Sense.")
-                        .defineInRange("tremorSenseEnergyCost", 30, 0, 1_000);
-
-                quakeTremorSenseCooldownTicks = builder
-                        .comment("Cooldown in ticks after Tremor Sense.")
-                        .defineInRange("tremorSenseCooldownTicks", 20 * 30, 0, 20 * 60 * 10);
-
-                quakeEarthquakeEnergyCost = builder
-                        .comment("Energy consumed by Earthquake.")
-                        .defineInRange("earthquakeEnergyCost", 120, 0, 1_000);
-
-                quakeEarthquakeCooldownTicks = builder
-                        .comment("Cooldown in ticks after Earthquake.")
-                        .defineInRange("earthquakeCooldownTicks", 20 * 120, 0, 20 * 60 * 30);
-
-                quakeEarthquakeDurationSeconds = builder
-                        .comment("Seconds an Earthquake keeps shaking before its aftershock.")
-                        .defineInRange("earthquakeDurationSeconds", 8, 1, 60);
-
-                quakeEarthquakeRadius = builder
-                        .comment("Radius, in blocks, of an Earthquake.")
-                        .defineInRange("earthquakeRadius", 16.0D, 4.0D, 48.0D);
-
-                quakeShattersFragileBlocks = builder
-                        .comment("Whether Quake powers shatter glass, glass panes and ice. Respects claim/protection mods.")
-                        .define("shattersFragileBlocks", true);
-
-                quakeBreaksBlocks = builder
-                        .comment("Whether held Quake powers (Quake Blast, and Earthquake's fissures) slowly crack and break the blocks they work on. Never bedrock or other unbreakable blocks; respects claim/protection mods and spawn protection.")
-                        .define("breaksBlocks", true);
-
-                quakeBlastEnergyCost = energy(builder, "quakeBlast", 10);
-                quakeBlastDrainPerSecond = builder
-                        .comment("Energy drained every second while Quake Blast is held.")
-                        .defineInRange("quakeBlastDrainPerSecond", 8, 0, 1_000);
-                quakeBlastCooldownTicks = cooldown(builder, "quakeBlast", 30);
-
-                builder.pop();
-
                 builder.push("fifthAbilities");
                 flightDiveEnergyCost = energy(builder, "flightDiveBomb", 35);
                 flightDiveCooldownTicks = cooldown(builder, "flightDiveBomb", 20 * 8);
@@ -1115,16 +1030,7 @@ public final class HeroesEvolvedConfig {
                 builder.pop();
 
                 builder.push("radiation");
-                radiationTouchEnergyCost = energy(builder, "radiantTouch", 15);
-                radiationTouchCooldownTicks = cooldown(builder, "radiantTouch", 20);
-                radiationPulseEnergyCost = energy(builder, "radiationPulse", 30);
-                radiationPulseCooldownTicks = cooldown(builder, "radiationPulse", 20 * 8);
-                radiationEmpEnergyCost = energy(builder, "emp", 30);
-                radiationEmpCooldownTicks = cooldown(builder, "emp", 20 * 20);
-                radiationBeamEnergyCost = energy(builder, "meltdownBeam", 25);
-                radiationBeamCooldownTicks = cooldown(builder, "meltdownBeam", 20 * 6);
-                radiationDetonationEnergyCost = energy(builder, "explodingMan", 140);
-                radiationDetonationCooldownTicks = cooldown(builder, "explodingMan", 20 * 600);
+                radiationDetonationCooldownTicks = cooldown(builder, "meltdown", 20 * 300);
                 builder.pop();
 
                 builder.push("hazards");
@@ -1176,20 +1082,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);
                 builder.pop();
 
-                builder.push("powerAmplification");
-                ampSuperchargeEnergyCost = energy(builder, "supercharge", 12);
-                ampSuperchargeCooldownTicks = cooldown(builder, "supercharge", 20 * 4);
-                ampLightningEnergyCost = energy(builder, "redLightning", 8);
-                ampLightningCooldownTicks = cooldown(builder, "redLightning", 16);
-                ampShockEnergyCost = energy(builder, "shockTherapy", 14);
-                ampShockCooldownTicks = cooldown(builder, "shockTherapy", 20 * 6);
-                ampJumpstartEnergyCost = energy(builder, "jumpstart", 16);
-                ampJumpstartCooldownTicks = cooldown(builder, "jumpstart", 20 * 5);
-                ampThousandEnergyCost = energy(builder, "aThousandTimes", 85);
-                ampThousandCooldownTicks = cooldown(builder, "aThousandTimes", 20 * 70);
-                builder.pop();
-
-                builder.comment("The fighting styles of Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility",
+                builder.comment("The fighting styles of Superspeed, Cryokinesis, Geokinesis, Regeneration, Invisibility",
                         "and Telekinesis (left-click with an empty hand; Movement (Left Alt) + a direction to dodge).").push("fightingStyles");
                 styleStrikeEnergyCost = builder.comment("Stamina for one lead or rear strike.")
                         .defineInRange("strikeEnergyCost", 2, 0, 100);

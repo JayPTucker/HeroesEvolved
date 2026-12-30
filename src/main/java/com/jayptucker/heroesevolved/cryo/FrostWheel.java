@@ -40,7 +40,7 @@ import java.util.UUID;
  */
 public final class FrostWheel {
     /** Forged on the palm until this tick after the press, then thrown (the lance pose's throw). */
-    public static final int FORGE = CryoCombatSkills.LANCE_FORGED;
+    public static final int FORGE = 12;
     /** How far it flies out, and its speeds out and home, in blocks a tick. */
     public static final double RANGE = 16, OUT_SPEED = 1.3, BACK_SPEED = 1.5;
     /** How close to a body the spinning rim cuts it. */
@@ -54,7 +54,7 @@ public final class FrostWheel {
     private enum Phase { FORGING, OUT, BACK }
     private static final class Run {
         final ServerPlayer owner; final ServerLevel level; final int tier, seed; final long began;
-        final Set<UUID> outbound = new HashSet<>(), homebound = new HashSet<>();
+        final List<Still> load = new java.util.ArrayList<>(); final Set<UUID> outbound = new HashSet<>(), homebound = new HashSet<>();
         Phase phase = Phase.FORGING; Vec3 pos = Vec3.ZERO, dir = Vec3.ZERO; double travelled; long thrownAt;
         Run(ServerPlayer owner, int tier) {
             this.owner = owner; level = owner.serverLevel(); this.tier = Math.clamp(tier, 1, 5);
@@ -109,7 +109,7 @@ public final class FrostWheel {
         for (Run run : List.copyOf(RUNS.values())) {
             if (run.level.getServer() != server || RUNS.get(run.owner.getUUID()) != run) continue;
             ServerPlayer owner = run.owner;
-            boolean present = owner.isAlive() && !owner.isRemoved() && owner.level() == run.level && CryoKitService.authorized(owner);
+            boolean present = owner.isAlive() && !owner.isRemoved() && owner.level() == run.level && CryoMoves.authorized(owner);
             if (run.phase == Phase.FORGING) {
                 if (!present || !PowerRules.canAct(owner)) { forget(owner); continue; }
                 if (run.level.getGameTime() - run.began < FORGE) continue;
@@ -164,13 +164,38 @@ public final class FrostWheel {
         run.pos = to;
         if (!arrives) return;
         RUNS.remove(run.owner.getUUID(), run);
+        setDown(run);
         SetPiecePayload.sendSeeded(run.level, Piece.CRYO_WHEEL, hand, hand.add(run.owner.getLookAngle()), CAUGHT, run.owner, 0, run.seed);
         ArmPosePayload.show(run.owner, ArmPose.CRYO_JAB, 8);
         run.level.playSound(null, run.owner.blockPosition(), SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.PLAYERS, .8F, 1.4F);
     }
 
+    /** Whatever of theirs is in the ice on the way comes along with it, and is set down in front of them when it is home. */
+    private static void gather(Run run, Vec3 from, Vec3 to) {
+        AABB sweep = new AABB(from, to).inflate(1.2);
+        for (Still s : Stills.of(run.owner)) {
+            if (s.kind == Still.Kind.SPEED || s.kind == Still.Kind.FALL) continue;
+            if (!run.load.contains(s) && s.box().intersects(sweep)) { s.wall = null; s.slide = Vec3.ZERO; run.load.add(s); }
+        }
+        run.load.removeIf(s -> !Stills.all().contains(s));
+        for (Still s : run.load) { Stills.put(s, to.subtract(0, s.height * .5, 0)); Stills.turn(s, s.way); }
+    }
+    private static void setDown(Run run) {
+        ServerPlayer p = run.owner;
+        Vec3 fwd = CryoMoves.forward(p), right = com.jayptucker.heroesevolved.combat.StyleHits.right(fwd);
+        int n = run.load.size();
+        for (int i = 0; i < n; i++) {
+            Still s = run.load.get(i);
+            Vec3 at = p.position().add(fwd.scale(2.6)).add(right.scale((i - (n - 1) / 2.0) * 1.5));
+            Stills.put(s, s.kind == Still.Kind.SHOT ? at.add(0, 1.2, 0) : at);
+            Stills.turn(s, fwd);
+        }
+        run.load.clear();
+    }
+
     /** Cuts every foe the rim passes between {@code from} and {@code to} that this pass hasn't cut yet. */
     private static void cuts(Run run, Vec3 from, Vec3 to, Set<UUID> struck) {
+        gather(run, from, to);
         AABB sweep = new AABB(from, to).inflate(CUT_RADIUS + 1);
         int cut = 0;
         for (LivingEntity foe : run.level.getEntitiesOfClass(LivingEntity.class, sweep,
@@ -188,6 +213,7 @@ public final class FrostWheel {
     private static void strike(Run run, LivingEntity foe, Vec3 wheel, Vec3 travel) {
         float damage = damage(run.tier);
         foe.invulnerableTime = 0;
+        if (Stills.holding(foe) != null) return;
         if (CryoService.isFrozen(foe)) CryoService.shatterHit(run.owner, foe, damage);
         else {
             CryoService.coldHit(run.owner, foe, damage);

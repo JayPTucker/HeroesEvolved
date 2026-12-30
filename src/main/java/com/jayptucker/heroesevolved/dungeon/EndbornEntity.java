@@ -573,8 +573,9 @@ public class EndbornEntity extends Monster {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(Items.WATER_BUCKET)) return super.mobInteract(player, hand);
         if (!level().isClientSide) {
-            HydroService.soak(this, 200);
+            // The blow first: a pyrokinetic's own sets light to what it hits, and would steam the water straight off again.
             hurt(damageSources().playerAttack(player), 4);
+            HydroService.soak(this, 200);
             playSound(SoundEvents.GENERIC_SPLASH, 1, 1);
             player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
         }

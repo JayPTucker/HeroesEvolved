@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:thorns",
+    "minecraft:cactus",
+    "minecraft:sweet_berry_bush",
+    "minecraft:stalagmite",
+    "minecraft:falling_stalactite",
+    "minecraft:sting"
+  ]
+}

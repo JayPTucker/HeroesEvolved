@@ -45,7 +45,7 @@ public final class SylarDrainGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.drain", timeoutTicks = 1500)
     public static void heWaitsForTheirTimeAndForThemToBeAloneThenDrainsThemToSixOnce(GameTestHelper helper) {
         quietReset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "drain-fast");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "drain-fast");
         ServerPlayer friend = player(helper, ModAbilities.PYROKINESIS_ID, 7, "drain-friend");
         var server = helper.getLevel().getServer();
         SylarData data;
@@ -149,7 +149,7 @@ public final class SylarDrainGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.drain_meddle", timeoutTicks = 1200)
     public static void anyoneWhoGetsInHisWayIsThrownBackAndGetsItAllBack(GameTestHelper helper) {
         quietReset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "drain-held");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "drain-held");
         var server = helper.getLevel().getServer();
         ServerPlayer[] meddler = new ServerPlayer[1];
         SylarData data;
@@ -210,7 +210,7 @@ public final class SylarDrainGameTests {
     @GameTest(template = "rewind_empty", batch = "sylar.drain_off", timeoutTicks = 200)
     public static void callingItOffTakesNothingAndBeatenHeNeverComes(GameTestHelper helper) {
         quietReset(helper);
-        ServerPlayer player = player(helper, ModAbilities.QUAKE_ID, 4, "drain-off");
+        ServerPlayer player = player(helper, ModAbilities.PHASING_ID, 4, "drain-off");
         var server = helper.getLevel().getServer();
         try {
             SylarData data = wake(helper, player);

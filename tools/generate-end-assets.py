@@ -44,7 +44,6 @@ texts={
  'won':'He is gone into the dark he opened, and the light he carried with him. The dark is still pulling.',
 }
 read={
- 'quake':'The ground was never still. You simply learned to hear where it wanted to break.',
  'flight':'You think in open sky. Let us see how much room that leaves you.',
  'electrokinesis':'Every bright path has another end. I can see yours.',
  'telekinesis':'You reach without touching. So do I.',
@@ -63,7 +62,6 @@ read={
  'vibe':'A world can split along a very fine line. Here is mine.',
  'shapeshifting':'So many faces, all choosing the same direction.',
  'hydrokinesis':'Water remembers the path around an obstacle. I will give it several.',
- 'power_amplification':'You make everything more. Let us discover where more ends.',
 }
 texts.update({'read.'+k:v for k,v in read.items()})
 for key,value in texts.items():lang['endgame.heroesevolved.'+key]=value

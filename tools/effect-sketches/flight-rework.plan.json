@@ -1,0 +1,94 @@
+{
+  "name": "Flight",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Climb, and you're saving. Fold your arms and fall, and whatever you hit, you hit with all of it.",
+  "search": "The design plan for a rework of Flight, a flying power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone climbs until three monsters are small underneath them. They fold their arms, fall, land on one with both feet, and what's left of their speed carries them back up.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 74
+  },
+  "colours": {
+    "main": "#f2b84b",
+    "mark": "#b9c8dd",
+    "edge": "#46546a",
+    "deep": "#141a24"
+  },
+  "sketch": {
+    "The idea: height is speed": "home",
+    "Climb, fold, spend": "spend",
+    "Terminal (the overcharge)": "terminal",
+    "A body that grows": "ribbons",
+    "Movement and fighting: Talon style": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Free Flight": "fly",
+    "Skyburst": "burst",
+    "Meteor Drop": "drop",
+    "Skyhook": "hook",
+    "Tempest": "tempest"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-height-is-speed"
+    ],
+    [
+      "Climb, fold, spend",
+      "climb-fold-spend"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-up-choose-down-away"
+    ],
+    [
+      "Terminal",
+      "terminal-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-talon-style"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

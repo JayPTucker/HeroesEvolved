@@ -1,89 +1,71 @@
 package com.jayptucker.heroesevolved.invisibility;
 
+import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
+import com.jayptucker.heroesevolved.ability.SimpleAction;
+import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Invisibility's skill tree, built around the kit rather than stat bonuses. Three branches:
- * <ul>
- *   <li><b>Veil</b> (unseen people and things): Quiet Light, Vanishing Touch, Unseen Constructs, Vanishing Squad →
- *   Blindfold → Unseen Force.</li>
- *   <li><b>Aegis</b> (shields and things to stand on): Wide Lens, Force Barrier, Safety Net, Force Disc →
- *   Skipping Lens → Rebound.</li>
- *   <li><b>Pressure</b> (blasts and containment): Hard Push, Pinpoint, Pressure Mine, Kinetic Shell → Pressure Chain →
- *   Implosion.</li>
- * </ul>
- * Node ids are kept from the older trees, so purchases and prerequisites carry over. Since December 2026 Long Vanish,
- * Steady Disc and Tight Seal are Rank III rewards of Vanishing Squad, Force Disc and Bubble (earned by use, asked for
- * with {@link #has} as before), and Blindfold, Skipping Lens and Pressure Mine hold their places on the tree.
+ * Invisibility's skill tree: three branches, each open from the start. <b>Aegis</b>, things that hold; <b>Veil</b>, things nobody sees;
+ * <b>Pressure</b>, things that hit. Ids are the older trees' wherever a skill is still what it was.
  */
 public final class InvisibilitySkills {
-    // Veil
-    public static final String QUIET_LIGHT = "invisibility_0_0", UNSEEN_CONSTRUCTS = "invisibility_0_2",
-            VANISHING_SQUAD = "invisibility_smoke_and_mirrors", LONG_VANISH = "invisibility_lingering_mirage",
-            BLINDFOLD = "invisibility_blindfold", UNSEEN_FORCE = "invisibility_assassin";
     // Aegis
-    public static final String WIDE_LENS = "invisibility_1_0", SAFETY_NET = "invisibility_1_2",
-            FORCE_DISC = "invisibility_pickpocket", STEADY_DISC = "invisibility_light_fingers",
-            SKIPPING_LENS = "invisibility_skipping_lens", REBOUND = "invisibility_phantom";
+    public static final String WHAT_WAS_THAT = "invisibility_what_was_that", FORCE_DISC = "invisibility_pickpocket", SAFETY_NET = "invisibility_1_2",
+            WIDE_LENS = "invisibility_1_0", REBOUND = "invisibility_phantom", SKIPPING_LENS = "invisibility_skipping_lens", HARD_PUSH = "invisibility_2_0",
+            KINETIC_SHELL = "invisibility_cloak_field", PRESSURE_CHAIN = "invisibility_wider_cloak", HOUSE_OF_GLASS = "invisibility_house_of_glass",
+            THERE_ALL_ALONG = "invisibility_there_all_along";
+    // Veil
+    public static final String QUIET_LIGHT = "invisibility_0_0", VANISHING_TOUCH = "invisibility_0_1", BLINDFOLD = "invisibility_blindfold",
+            LONG_VANISH = "invisibility_lingering_mirage", ROOM_FOR_MORE = "invisibility_room_for_more", UNSEEN_FORCE = "invisibility_assassin",
+            VANISHING_SQUAD = "invisibility_smoke_and_mirrors", DRY = "invisibility_dry", NEVER_HERE = "invisibility_never_here";
     // Pressure
-    public static final String HARD_PUSH = "invisibility_2_0", TIGHT_SEAL = "invisibility_2_2",
-            PRESSURE_MINE = "invisibility_pressure_mine", KINETIC_SHELL = "invisibility_cloak_field",
-            PRESSURE_CHAIN = "invisibility_wider_cloak", IMPLOSION = "invisibility_claudes_lesson";
+    public static final String PRESSURE_MINE = "invisibility_pressure_mine", SHIN_HIGH = "invisibility_shin_high", OUTSIDE = "invisibility_2_2",
+            SQUEEZE = "invisibility_squeeze", IMPLOSION = "invisibility_claudes_lesson", SHRAPNEL = "invisibility_shrapnel",
+            NOT_A_SOUND = "invisibility_not_a_sound", ON_EDGE = "invisibility_on_edge";
 
     private InvisibilitySkills() {}
 
     public static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
 
-    /** The three branch actives: Vanishing Touch, Force Barrier and Pinpoint. */
-    public static boolean canUse(AbilityUseContext c, int branch) { return !c.player().isSpectator(); }
-
-    public static boolean skill(AbilityUseContext c, int branch) {
-        ServerPlayer p = c.player();
-        return switch (branch) {
-            case 0 -> InvisibilityService.vanishingTouch(p);
-            case 1 -> ForceFieldService.barrier(p);
-            case 2 -> ForceFieldService.pinpoint(p);
-            default -> false;
-        };
+    /** A node's own key, by what it's called. */
+    public static AbilityAction action(SkillCatalog.Node node) {
+        String what = node.id().substring("invisibility_".length());
+        return SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
+                .canUse(c -> !c.player().isSpectator() && canUse(c.player(), what))
+                .activate(c -> activate(c.player(), what))
+                .followUp(c -> followUp(c, what)).build();
     }
-
-    /**
-     * The named techniques: Vanishing Squad, Force Disc and Kinetic Shell, and the three of December 2026, Blindfold,
-     * Skipping Lens and Pressure Mine (each in its own class).
-     */
-    public static boolean technique(AbilityUseContext c, String mechanic) {
-        ServerPlayer p = c.player();
-        return switch (mechanic) {
+    static boolean activate(ServerPlayer p, String what) {
+        return switch (what) {
+            case "0_1" -> InvisibilityService.vanishingTouch(p);
+            case "2_1" -> ForceFieldService.pinpoint(p);
             case "smoke_and_mirrors" -> InvisibilityService.vanishingSquad(p);
             case "pickpocket" -> ForceFieldService.disc(p);
-            case "cloak_field" -> ForceFieldService.kineticShell(p);
             case "blindfold" -> Blindfold.cast(p);
-            case "skipping_lens" -> SkippingLens.cast(p);
             case "pressure_mine" -> PressureMine.plant(p);
+            case "squeeze" -> ForceSkills.squeeze(p);
+            case "not_a_sound" -> ForceSkills.hush(p);
+            case "on_edge" -> ForceSkills.onEdge(p);
             default -> false;
         };
     }
-
     /** Whether a technique can be cast now (asked before its stamina is taken). */
     public static boolean canUse(ServerPlayer p, String mechanic) {
         return switch (mechanic) {
             case "blindfold" -> Blindfold.canUse(p);
-            case "skipping_lens" -> SkippingLens.canUse(p);
             case "pressure_mine" -> PressureMine.canUse(p);
-            default -> true;
+            default -> ForceSkills.canUse(p, mechanic);
         };
     }
-
-    /**
-     * Second presses, checked before cooldown and stamina: Blindfold steps you into the blind foe's blind spot; a
-     * Pressure Mine down is lit.
-     */
+    /** Second presses, before cooldown and stamina: into the blind one's blind spot; the mine's lit; off the disc. */
     public static boolean followUp(AbilityUseContext c, String mechanic) {
         return switch (mechanic) {
             case "blindfold" -> Blindfold.step(c.player());
             case "pressure_mine" -> PressureMine.detonate(c.player());
+            case "pickpocket" -> ForceFieldService.endDisc(c.player());
             default -> false;
         };
     }

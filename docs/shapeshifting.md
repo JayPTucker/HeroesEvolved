@@ -1,81 +1,217 @@
 # Shapeshifting
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](shapeshifting-rework.md). What every move costs is in
+[stamina-balance.md](stamina-balance.md), and how far each reaches is in [projectile-ranges.md](projectile-ranges.md).
 
-> **Status: phases 1 to 6 of 7 built (November 2026).** Every part of the power is in: Morph, the look, people's
-> shapes and chat, each form's traits and Instinct, Decoy, Reflection, Nightmare, Suspicion and its clues, and (phase
-> 6) the skill tree, signature, classes, Evolved trial and awakening. Phase 7 is polish. The numbers are starting
-> points for playtesting. Open questions are at the end.
->
-> Shapeshifting left `ModAbilities.IN_DEVELOPMENT` when its tree and classes landed, so the Eclipse, the Formula,
-> gifted villagers and retired-power swaps can now hand it out. Give it with `/heroesevolved power give @s
-> shapeshifting`. It is checked by `ShapeshiftGameTests`, `ShapeshiftTricksGameTests` and `ShapeshiftSkillsGameTests`.
->
-> **What works now:**
-> - **Morph:** press while looking at a creature within 6 blocks to study it for a second and take its shape.
->   Press while looking at nothing to change back (free).
-> - **Blocks (Level 3):** with no creature in sight, Morph studies the block you look at and you become it. Hold
->   still for three seconds and you set into place, looking exactly like that block; see [Block forms](#block-forms).
-> - **The form wheel:** Shift + Morph opens a wheel of every remembered shape, each drawn as a small turning model.
->   Click one to take it at once (no study), click the centre to go back to your own body, or press Escape.
-> - **Touch:** right-click a creature or a person with an empty hand to learn their shape without taking it. The
->   click still does what it normally does, so a villager still opens its trades.
-> - **People (Level 6):** study or touch another player to learn their face. You get their skin and name tag and
->   a plain player's body, but your own armour and held items still show. Any player you can see can be copied,
->   operators and players in creative too (a form copies the look, never their rights). Players in spectator mode
->   can't be aimed at, and you can't copy yourself. Remembered faces keep their skin through death and logging out.
-> - **Speaking as them:** see [Speaking as someone else](#speaking-as-someone-else).
-> - **The look:** see [Look and feel](#look-and-feel); what is built is marked there.
-> - **Traits:** every trait and weakness in the [Traits table](#what-a-form-gives-you) works, from a spider's
->   wall climbing and a wolf's nose to a zombie burning in daylight and an enderman hurt by water.
-> - **Hands:** forms without hands can't use items, place blocks or open containers. They dig at the bare-hand
->   rate and fight with the form's own blow.
-> - **Instinct (Level 3):** the second key is your form's own attack, as in the [Instinct table](#core-abilities).
->   It is Lunge in your own body and Familiar in a person's. Each move pays its own stamina and keeps its own
->   cooldown, so switching forms never waits on another form's attack. The HUD counts down the current form's
->   recovery, and Morph shows its actual exposure lock or settling time. Every move is drawn in the plate language.
-> - **Decoy (Level 6), Reflection (Level 10), Nightmare (Level 15):** as in the [core abilities](#core-abilities).
->   - **Decoy:** the shell is a real body, so mobs really chase it and hit it. It wears your shape (your own face
->     if you wear none), with a seam split down its back, the one clue it is empty.
->   - **Nightmare:** each player sees their own version. A foe sees a warden rear up and roar where you stand;
->     anyone else sees only the plates rising round you.
->   - **Confused and frightened:** a creature the Decoy or Reflection confuses, or a Nightmare frightens, can't pick
->     a target and its blows land on nothing; a frightened one also runs.
-> - **Suspicion:** the eye under your crosshair fills as you draw notice, as described in
->   [Blending in](#blending-in). In a person's shape, "your kind" is any other player who can see you.
-> - **Clues:** all of those listed under [Clues anyone can check](#clues-anyone-can-check) work, with Sound Sight's
->   clue as described there.
-> - **Skills and classes:** see [Skills](#skills-eighteen-nodes) and [Class abilities](#class-abilities). Decoy,
->   Reflection, Nightmare, Empty Skin, Feral Hand and Pecking Order raise Suspicion when your kind sees them; the
->   tree's other skills and the classes don't yet.
-> - **Already here:** a dampener round, a Suppressor or an Eclipse drops the form at once.
+## The idea: you never have to change all of you
 
-Shapeshifting is the infiltration power. In *Heroes* it belongs to James Martin, and later Sylar. You study a creature or a person, ripple
-into their shape, and walk among their kind. Mobs of your form's kind leave you alone, and you take their
-body: its size, strength, speed and weaknesses. Bigger and deadlier forms open at higher levels. Wearing
-another player's face lets you speak as them in chat, with safeguards (see [Speaking as someone else](#speaking-as-someone-else)).
+You can be nearly anything: a cow, a creeper, a block, the person standing next to you. That's all here still, and it starts at
+[Being all of something](#being-all-of-something). But **you never have to change all of you.** An iron golem's arm, on the end of your
+shoulder. A horse's back legs, for as long as a kick takes. Your own face, still smiling.
 
-The transformation is the power's signature. A wave of small overlapping plates rolls up the body, and the
-new shape grows into place behind it.
+**Each key is a part of you:** an arm, your legs, your hide, your head. And then there's the whole of you.
 
-Power ID: `shapeshifting`. Package `shapeshift/`, art in `client/effects/setpiece/ShapeArt`.
+- **You choose what goes on each key,** from everything you've learned, on the wheel (Sneak and Morph). Click one of the four places, then
+  a creature. The first time you wake up with this you know four: a wolf, a rabbit, a turtle and a goat. So every key works from the start.
+- **A part does what it did for them.** There are twelve kinds, and every creature in the game, or in another mod, gives you the ones it has.
+- **Fresh is best.** For a second after it's grown, a part hits half as hard again. So keep changing.
+- **Two parts from one creature,** and its kind take you for a cousin. They won't start on you.
+- **Three from one creature, and you're wearing it.** You get its size and its nature, the good and the bad. A zombie burns at dawn.
 
-## How you move
+| Key | Three kinds | Who has them, for a start |
+| --- | --- | --- |
+| **Arm** | **Club** throws. **Claw** cuts, and gets past a shield. **Tentacle** reaches 8 blocks, and pulls | Iron golem, ravager, zombie. Bear, wolf, cat. Squid, enderman |
+| **Legs** | **Springs** jump. **Hooves** run, and kick. **Climbers** go up walls | Rabbit, goat, frog, cat. Horse, cow, pig. Spider |
+| **Hide** | **Shell** shuts. **Spines** prick. **Jelly** bounces | Turtle, armadillo. Pufferfish, guardian. Slime, magma cube |
+| **Head** | **Jaws** hold on. **Horns** ram. **Ears** find things | Wolf, hoglin. Goat, cow, ravager. Bat, rabbit, warden |
 
-Your body never quite fits. At rest one shoulder sits a little high and your weight leans on one hip. When you change,
-you curl up, one shoulder rising before the other, then unroll through the new shape, and for a moment afterwards you
-try the new weight from foot to foot. You curl in behind your forearms when the plates lock on, rear up crooked as a
-nightmare takes you, and throw your spine after an arm that lengthens. Your awakening curls you round a hand at your
-temple until the change takes, then opens you up and leaves you rocking on your new feet.
+A part comes in the creature's own colours, with a dark red seam where it joins on to you. Everybody can see it, and in first person it's
+your own arm. Parts are drawn over armour.
 
-## The rules
+## How it plays: the right part for the job
 
-### Forms
+1. **Go and meet things.** Right-click a cow with an empty hand, or watch a goat for a second. Every one you've learned is something you can do.
+2. **Look at who's in front of you.** A shield wants a claw. A crowd wants spines. A ledge wants a goat.
+3. **Change, and hit, in one go.** Fresh, it's worth half as much again. Then change something else.
+4. **Or don't fight at all.** Two parts of a pig, and nobody in the field looks up.
+
+What beats you: knowing only four animals, someone you can't get close to, and whatever your third part of a creature is afraid of.
+
+## Menagerie (the overcharge)
+
+Land eight fresh blows, and your seams glow. Then press Morph and Arm together.
+
+- **For 8 seconds every press uses a different creature's part,** the best you know for whoever's in front of you. Every one is fresh.
+- **The price:** then you can't think what shape you were. You're a chicken, for 4 seconds, and one more for each you stayed past 8. You can
+  run, and you can flap. Nothing can hurt the chicken for its first 2 seconds.
+
+## A body that grows
+
+| Level | What you can wear at once |
+| --- | --- |
+| 1 | One part. The seam shows: it's a bit crooked, and the colours don't match |
+| 10 | Two. The seam's neat |
+| 20 | Three, and there's no seam unless somebody looks for it. That's when you can wear a creature without being it |
+
+**At any Level, Morph changes all of you.**
+
+## The five core moves
+
+Each reads how you pressed it.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Morph** | All of you. Look at a creature or a person for a second, and you're it. Look at nothing, and you're yourself again, for free | The block you're looking at. Keep still, and you're part of the wall | The best thing you know with wings. If there isn't one, something soft | Whatever you were last, without breaking stride | The wheel | You're it. It's face to face with itself, and it can't think for 2 seconds |
+| 1 | **Arm** | One blow with it, and it's gone. A club throws, a claw cuts, a tentacle pulls | Keep it on. Every punch is its punch, and it digs | It reaches, and catches the edge, up to 8 blocks away | A backhand, as you go by. You don't slow down | A small, clever hand: open an iron door, or take what a monster's holding | You've got it by the wrist, and over it goes |
+| 3 | **Legs** | One leap, 8 blocks, over whatever's in the way | Keep them. Springs jump three high, hooves run like a horse, climbers go up walls | A cat's. You land on your feet, and it doesn't hurt | Four of them. You gallop for 4 seconds, and nobody stands in the way | Paws, for 10 seconds. Nothing hears you, and plates and tripwires don't feel you | Both hooves, backwards. They go 6 blocks |
+| 6 | **Hide** | Shut, for one blow. Whatever it was, it bounces off | Keep it on. It takes a third off everything, and does its own trick | Jelly. You bounce, and so does whoever you land on | Spines. Run straight through them | The skin of what you're standing on. Nothing sees you from more than 8 blocks | Step right out of it. They're still hitting the empty one |
+| 10 | **Head** | Bite, butt or shriek | Keep its nose, its ears or its gills. You know what's hurt, and what's moving, and you can breathe what it breathes | Straight down, horns first | Ram. The further you ran, the further they go | Its voice. Call its own kind over, or send them off | Everyone near sees what they're most afraid of. They run for 3 seconds, and won't fall for it again for 12 |
+
+- **When you're all of something,** the Arm key is that creature's own attack ([the list](#its-own-attack)).
+- **The other keys still work.** A wolf can have an iron arm. It's just that nobody will believe it's a wolf.
+- **Keeping a part on** costs a little stamina every second.
+- **A clever hand never takes from a player,** and what frightens a player only turns their view for half a second.
+- **A part never carries a power,** an item, or a boss's special attack. It's a limb.
+
+## Changeling: the fighting style
+
+Every strike in it is a different animal.
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Paw** | Attack | A fast slap that turns their head |
+| **Claw** | Attack again | Down across them |
+| **Hoof** | Attack a third time | They're on their back, and your hands are your own again |
+| **Tail** | Crouch and attack | You spin, and it takes their feet away |
+| **Go Small** | Movement and a direction | You're a cat, for half a second, and you go straight between their legs |
+| **Come Up Big** | Attack right after a dodge | You were small, right behind them. Now you're a bear |
+
+With a part kept on your arm, each strike is that arm's. `fightingStyleStrikes` and `fightingStyleDodges` in the client config switch
+the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+Outside the tree, for everyone with Shapeshifting. **Where you can go depends on who you've met.**
+
+- **Springs, hooves, paws (Level 3).** Hold Legs, and they stay. Three blocks up, as fast as a horse, or without a sound.
+- **Climbers (Level 6).** A spider's legs, all eight. Walls are floors, and cobwebs don't hold you.
+- **Fins and wings (Level 10).** Under water, legs turn into a tail without being asked. And something that flies will flap, slowly, for as
+  long as your stamina lasts.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
+| --- | --- | --- | --- |
+| 10 | Morph | **At a Glance:** no waiting. One look, from 12 blocks away, and you're it | **Mixed Company:** friends within 4 blocks change as well, into the same thing, for 20 seconds |
+| 10 | Arm | **Two Left Arms:** both of them change, and the second blow follows the first | **Long Arm:** it reaches 12 blocks, whatever sort it is, and brings back whoever it hits |
+| 10 | Legs | **Eight of Them:** whoever you come down on is pinned for a second and a half, and nothing knocks you off your feet | **Giddy-up:** a friend beside you climbs on when you gallop, and you don't stop until they get off |
+| 14 | Hide | **Hedgehog:** shut, and roll. You go through everybody until there's a wall | **Room for Two:** it shuts round the friend beside you as well |
+| 14 | Head | **Two Heads:** one bites, and the other one's already got somebody else | **Loud Mouth:** its voice works on anything. They come when they're called, for 4 seconds |
+
+## Skill tree
+
+All three open from Level 1. Capstones open at Level 18, and a build holds one (two once Evolved, at 20). Any earlier skill in the same
+branch opens the next. What each costs is in [stamina-balance.md](stamina-balance.md).
+
+### Beast (parts that fight)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Ambush Shift** | Passive | A part's fresh for 2 seconds, not 1. In the air, or behind them, it's fresh until it's used |
+| 3 | **Feral Hand** | Active | Your hand's a claw. Press again within 2 seconds and it's a horn, which throws them back. Again, and it's a jaw, and it holds them for a second. A boss is struck, but never thrown or held |
+| 6 | **Natural Weapons** | Passive | Hit with three different parts, one after another. The third costs nothing, and puts them on the ground |
+| 10 | **Two Left Arms / Long Arm** | Evolution | See above |
+| 10 | **Eight of Them / Giddy-up** | Evolution | See above |
+| 10 | **Apex Form** | Signature | [Below](#signature-apex-form) |
+| 14 | **Hedgehog / Room for Two** | Evolution | See above |
+| 14 | **Chimera** | Passive | Wear parts from different creatures at once, and a blow with one does the others' tricks as well |
+| 18 | **Pack Leader** | Capstone | Whatever you're wearing a part of joins in. Wolves, bears, horses, spiders: anything within 16 blocks, on whoever you strike |
+
+### Mask (being somebody else)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Blend In** | Passive | Suspicion rises a third slower, and falls twice as fast. Hunters lose you after 1 second out of sight, not 2 |
+| 3 | **Shed** | Active | Slip out of a grab, a web or a hold. They've got your empty skin, and you're 3 blocks back |
+| 6 | **Borrowed Face** | Active | Touch a creature, and swap looks for 8 seconds. Its own kind turn on it |
+| 10 | **At a Glance / Mixed Company** | Evolution | See above |
+| 10 | **Perfect Copy** | Passive | In a person's shape, your armour and what you're holding don't show |
+| 14 | **Doppelganger** | Active | A copy of your shape walks on ahead for 8 seconds, and everything that's hunting you goes after it |
+| 14 | **Social Engineering** | Passive | Take a person's shape, and their pets come to you at once, and mind you for 30 seconds |
+| 18 | **Faceless** | Capstone | With three or more of your shape's kind around you, Suspicion can't rise, and shots from further than 4 blocks miss you |
+
+### Naturalist (who you've met)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Field Notes** | Passive | The first time you learn a creature, it mends 3 hearts, and you know where the nearest one you haven't met is |
+| 3 | **Lend a Paw** | Active | A friend within 12 blocks gets the last part you grew, for 20 seconds. It works for them as it works for you |
+| 6 | **Second Skin** | Passive | It takes half your health in one blow to knock you out of a shape, not a third |
+| 10 | **Acquired Taste** | Passive | Wear its head, and you can eat what it eats. Grass, bones, raw fish: it all mends you |
+| 10 | **Pecking Order** | Active | Throw a handful of plates, 10 blocks. They come out a chicken, for 5 seconds. A person or a boss is only confused, for a second or two |
+| 14 | **Two Heads / Loud Mouth** | Evolution | See above |
+| 14 | **Birds of a Feather** | Passive | Know three things that fly, and Legs in the air is wings. Three flaps, and a glide |
+| 18 | **Trophy Room** | Capstone | Beat a boss, and you may wear one part of it. One at a time, and it never makes you the boss |
+
+Somebody who had the old tree keeps their Level, their keys and every creature they'd learned, and gets every skill point back.
+
+## Signature: Apex Form
+
+Two and a half times the size, for 12 seconds, with a boss's health and twice its strength, and a slam that throws everyone within 5 blocks.
+It isn't one creature made bigger. **It's all four of your parts at once,** the ones on your keys, on one great beast that nobody's ever seen
+before. A golem's arm, a goat's horns, a turtle's back and a spider's legs. So everybody's is different.
+
+## Classes and Ultimates
+
+Each class's ability is an **Ultimate** on a long wait ([classes.md](classes.md) has how they work).
+
+| Class | Ultimate | What it does |
+| --- | --- | --- |
+| Offense | **Apex Predator** | You close up, and you're something with four legs and far too many teeth. Pin, maul, toss, and down, and each of the four is a different animal, from the parts on your keys. 24 damage to them, and 5 to everyone near where they land |
+| Defense | **Living Fortress** | For 12 seconds you're plates from head to foot. Blows land at less than half, nothing knocks you down, and anyone who strikes you cuts themselves. Friends within 3 blocks are standing behind it too |
+| Support | **Many Faces** | Four of you walk off, and everything that's hunting you or a friend goes after them. They're four different animals, and each friend within 12 blocks gets a part from one, for 12 seconds, and mends while they've got it |
+
+**Evolved trial:** spend 30 minutes in total in disguise among your shape's own kind (within 8 blocks of one). Time in a person's shape
+doesn't count.
+
+**Awakening:** the owner ripples into the nearest threat's shape. Every threat loses the owner and turns on the nearest of its own kind for
+five seconds. A threat with none of its kind near stands confused. It wakes only to save its owner, never for an ally.
+
+## Hidden techniques
+
+Found by experimenting, not bought. Found once, they're yours for good.
+
+| Technique | How it's found | What it does |
+| --- | --- | --- |
+| **Good Dog** | Be a wolf, and sit, until a friend gives you a bone | From then on, sit beside anyone, and you both mend |
+| **Watched Pot** | Be a block for a whole night | Now you can run about as one while nobody's looking, and nothing notices. When somebody does, stand still, and you're a block at once |
+| **Free Range** | Be a chicken for a whole day, all told | You lay one. It goes off when it's thrown |
+| **Milk Round** | Be a cow, and let a friend milk you | It clears whatever's wrong with them, any time you're a cow |
+| **Eight Left** | Be a cat, and fall 60 blocks | You always land on your feet, in any shape, and it never hurts |
+| **Taste of Your Own** | Beat a creature with its own attack, in its own shape | Its kind follow you for a minute |
+| **Blank** | Take ten shapes in a minute, and then your own | For a while you've no face at all. Nothing that reads people can read you, for 5 minutes |
+
+## With a friend
+
+- **Here Be Dragons (Pyrokinesis).** Have somebody else's head on, and a friend with Pyrokinesis sneaks with a hand on your back. You've got
+  the wings, the neck and the teeth, and they've got the fire. You breathe it, in a line 12 blocks long, for 5 seconds.
+- **Something in the Water (Hydrokinesis).** Their water's in the air, and you sneak right up to it. You're in it, with a fin. You go wherever
+  they bend it, and come out of it at whoever it passes, mouth first. Stop sneaking to get out. 8 seconds is as long as you can hold your breath.
+- **Worst Fear (Telepathy).** A [power combo](power-combos.md): when a foe within 8 blocks of you both glows gold, one of you presses **C** on
+  it and the other presses **C** within 8 seconds. The telepath pulls what the foe fears most out of its mind and sends it to you. You become
+  it on the spot, and pounce. The foe runs and can't fight for six seconds (a boss never runs), and you turn back into yourself.
+
+The first two can happen again after 30 seconds.
+
+## Being all of something
+
+### Shapes
 
 A **form** is a shape you have learned: an entity type plus, for a player, their name and skin. You learn a
-form by **studying** it, either by touching it with an empty hand or by watching it for a moment (see Morph
-below). Learned forms go into your **library**, saved in `Player.PERSISTED_NBT_TAG` so they survive death.
+form by **studying** it, either by touching it with an empty hand or by watching it for a moment (see [Morph](#the-five-core-moves)). Learned forms go into your **library**, saved in `Player.PERSISTED_NBT_TAG` so they survive death.
 The library holds 3 forms, plus 2 per tier, up to 15 when Evolved. When it is full, learning a new form
 forgets the oldest one you haven't used. An empath with Shapeshifting copied has a library too: its size goes by their
 own Power Level, and it keeps its forms while they channel another set.
@@ -151,10 +287,33 @@ form's own blow and break blocks at the bare-hand rate.
 forms. Small and human-sized forms cost nothing to hold. Large forms drain 1 stamina a second and boss forms
 3, so a giant form never lasts long. Past an empty bar a large form [over-exertion](stamina-balance.md#over-exertion)s; you revert when your body gives out.
 
+### Its own attack
+
+All of something, and the Arm key is its own attack. Each keeps its own wait, so changing shape never waits on another shape's. Anything not
+listed strikes at its own strength.
+
+| Form | Instinct |
+| --- | --- |
+| Zombie | **Grab**: hold a target in place for two seconds |
+| Skeleton | **Bone Shot**: an arrow with no bow or ammo |
+| Spider | **Web Spit**: a cobweb that fades after five seconds |
+| Creeper | **Detonate**: a blast that drops you back into your own body. It only breaks blocks with mobGriefing on *and* Volatile learned. |
+| Enderman | **Blink**: up to 12 blocks, swept |
+| Blaze | **Three Fireballs** |
+| Wolf | **Pounce** |
+| Horse | **Buck**, or carry a friend: they can ride you |
+| Iron golem | **Fling**: throws the target into the air |
+| Ravager | **Charge and Roar** |
+| Witch | **Hex Flask**: a slowness splash |
+| Evoker | **Fangs** in a line |
+| Warden | **Sonic Boom**: goes through walls, 10 + tier |
+| Elder guardian | **Gaze**: a beam that leaves mining fatigue |
+| Wither | **Skulls**, which wither |
+| Player | **Familiar**: for ten seconds that player's tamed pets obey you and their teammates' defences treat you as them |
+
 ### Block forms
 
-From Power Level 3 you can become a block (Trello #219). Look at a block within 6 blocks, with no creature in your
-sight, and press Morph: the plates scan the block's cube for a second, then close over you, and you are that block.
+From Power Level 3 you can become a block. Look at a block within 6 blocks, and hold Morph: the plates scan the block's cube for a second, then close over you, and you are that block.
 
 - **Which blocks:** whole, solid, opaque cubes with nothing inside them: stone, dirt, grass, planks, logs, wool, ores,
   bricks and the like. Glass, leaves, slabs, stairs, torches, chests, furnaces and bedrock can't be worn ("%s can't be
@@ -184,14 +343,13 @@ Mobs ignore you while you wear the shape of their kind:
 - **Kin groups.** Every zombie variant treats you as one of them if you are any zombie, and the same goes for
   skeleton variants, raiders (illagers and witches) and piglins. Players treated as villagers are also
   ignored by raiders, but iron golems defend you.
-- **The hook.** This runs in `LivingChangeTargetEvent`, the same hook as Invisibility's `target` handler.
 - **No mid-fight escapes.** A mob already fighting you keeps fighting unless you change shape out of its sight.
   Breaking line of sight for two seconds is enough (Blend In shortens this).
 
 **Suspicion** is a meter from 0 to 100 that you see as an eye filling on the HUD. These raise it:
 
 - attacking a creature of your form's kind (+40);
-- using a move your form couldn't make, such as a skill or an Ultimate, where your kind can see you (+25);
+- using a move your shape couldn't make, or a part it hasn't got, where your kind can see you (+25);
 - hurting anything while your kind can see you (+15);
 - in a player form, a telepath or Vibe reading you (to 100 at once).
 
@@ -199,17 +357,16 @@ It falls by 5 a second while none of your kind can see you.
 
 At 100 you are **exposed**: the plates shed and you drop back into your own body (`SHIFT_EXPOSED`). You glow
 for five seconds, every mob of that kind within 16 blocks targets you, and Morph is locked for ten seconds.
-A single blow worth more than 30% of your max health also breaks the form, so hitting a shapeshifter hard
+A single blow worth more than 30% of your max health (half of it, with Second Skin) also breaks the form, so hitting a shapeshifter hard
 always works.
 
 ### Clues anyone can check
 
-The roadmap asks for disguises that leave a mystery players can solve, so every disguise leaves clues:
+Every disguise leaves clues:
 
 - **The player list never lies.** A copied player's name still appears only once in the Tab list, and so
   does yours.
-- **Your voice is still yours.** Simple Voice Chat carries your own voice until you learn Familiar Voice
-  (which hides your voice rather than imitating theirs).
+- **Your voice is still yours.** Simple Voice Chat carries your own.
 - **Gear.** In a player form, your own armour and held items show until you learn Perfect Copy.
 - **Animals notice.** Tamed wolves and cats growl and stare at a disguised player within 8 blocks.
 - **Powers that see through it:**
@@ -221,38 +378,7 @@ The roadmap asks for disguises that leave a mystery players can solve, so every 
   (`Dampening.dampened`, checked each tick).
 - **Death messages** name the real killer.
 
-## Core abilities
-
-| Slot | Level | Ability | In play |
-| --- | --- | --- | --- |
-| 1 | 1 | **Morph** | Look at a creature or player within 6 blocks and press: you study it for one second (the target sees plates ripple across its own outline), then ripple into its form. Press while looking at nothing to return to your own body. Shift + press opens the **form wheel** to pick a remembered form. Touching a creature with an empty hand teaches its form instantly. |
-| 2 | 3 | **Instinct** | Your form's own attack (see the table below). In your own body it is **Lunge**: your arm lengthens into a reaching strike, 4 blocks, 6 + tier. |
-| 3 | 6 | **Decoy** | Shed an empty shell of your current shape where you stand. It holds for six seconds and draws every mob that was hunting you. When it is hit it bursts into plates, and the first mob to hit it is left confused for two seconds. |
-| 4 | 10 | **Reflection** | Within three seconds of being hit, become your attacker. Mobs of its kind nearby forget you, and the attacker staggers for a second, face to face with itself. |
-| 5 | 15 | **Nightmare** | For one breath, each enemy within 12 blocks sees the thing it fears most: a creeper sees a cat, a skeleton a wolf, a villager a zombie, a player a warden. Each viewer gets their own private piece, so everyone sees something different. Enemies are frightened for five seconds: they run and can't attack. Then you return to the form you had. |
-
-Instinct for each form (any mob not listed falls back to a melee strike at its own attack damage):
-
-| Form | Instinct |
-| --- | --- |
-| Zombie | **Grab**: hold a target in place for two seconds |
-| Skeleton | **Bone Shot**: an arrow with no bow or ammo |
-| Spider | **Web Spit**: a cobweb that fades after five seconds |
-| Creeper | **Detonate**: a blast that drops you back into your own body. It only breaks blocks with mobGriefing on *and* Volatile learned. |
-| Enderman | **Blink**: up to 12 blocks, swept |
-| Blaze | **Three Fireballs** |
-| Wolf | **Pounce** |
-| Horse | **Buck**, or carry a friend: they can ride you |
-| Iron golem | **Fling**: throws the target into the air |
-| Ravager | **Charge and Roar** |
-| Witch | **Hex Flask**: a slowness splash |
-| Evoker | **Fangs** in a line |
-| Warden | **Sonic Boom**: goes through walls, 10 + tier |
-| Elder guardian | **Gaze**: a beam that leaves mining fatigue |
-| Wither | **Skulls**, which wither |
-| Player | **Familiar**: for ten seconds that player's tamed pets obey you and their teammates' defences treat you as them |
-
-## Speaking as someone else
+### Speaking as someone else
 
 In a player form, what you type in public chat appears under that player's name. This is the power's most
 fun trick and its easiest one to abuse, so it has firm limits:
@@ -266,18 +392,16 @@ fun trick and its easiest one to abuse, so it has firm limits:
   operators, and a telepath who has read you get a small mark. Hovering over the name shows "Spoken by
   `<real name>`."
 - **Everything is logged.** The server log records each line with the real sender.
-- **Admins can switch it off.** The server config `shapeshiftChatImpersonation` turns it off on a server.
+- **Admins can switch it off.** The server config `shapeshifting.chatImpersonation` turns it off on a server.
   Player forms still work; chat then uses your real name.
 
-**Built in phase 3** (`shapeshift/ShapeshiftChat`). `ServerChatEvent` is cancelled and the line is sent again
-to each player as a system message styled like chat, because signed chat can't carry another player's name.
 What each viewer sees:
 
 - **Everyone:** `<Name> message`, with the copied player's name. Hovering the name shows the copied player, as
   ordinary chat does, and clicking it starts a `/tell` to them.
 - **The copied player:** the same line ending in a grey "(not you)". At most every ten seconds a notice on their
   action bar says "Someone is speaking in your shape". If they own Telepathy, it says who.
-- **Operators, and a telepath with a thread on the speaker's mind:** a brass `*` after the name. Hovering it
+- **Operators, and a telepath who has read the speaker:** a brass `*` after the name. Hovering it
   shows "Spoken by `<real name>`".
 - **The speaker:** the same `*`, showing "You spoke as `<name>`".
 
@@ -291,198 +415,15 @@ Other details:
   tag.
 - The Tab list is untouched. Death messages name the real player.
 
-## Skills (eighteen nodes)
+## How it looks
 
-The tree has three branches: Infiltrator, Beast and Identity. As in the other reworks, each passive changes a core
-move where it already decides something (`shapeshift/ShapeshiftSkills`), and Shapeshifting is on
-`SkillTreeService.bonus`'s no-stat-bonus list. Each branch has three active skills (positions 1 and 4, and the
-December 2026 active at 3, or 2 in Beast); 5 is the capstone.
+- **A part changing.** Small plates the colour of clay roll down the limb, and the new one has grown out behind them. It takes a third of a
+  second, and the blow lands as it arrives. It goes the same way.
+- **All of you.** A wave of the same plates climbs you from the feet and shuts at the crown. Then they lift, tear loose and drop away, and the
+  new shape is left standing. A normal change takes 18 ticks, and one to or from a big body takes 26.
+- **How you move.** A shoulder or a hip rolls first, and you look at it. If it's too heavy for you, the whole of you goes with it. You tuck in
+  small, and afterwards you go from foot to foot, trying it on.
+- **Studying.** A thin thread runs from your eye to the creature, and a band of plates scans up it twice. Only you and the creature (if it's
+  a player) see this.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Natural Weapons opens at Level 3 with Instinct.
-
-**Rank rewards.** Hollow Crowd, Apex and Long Con are no longer on the tree (December 2026): each only made one move
-bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three new
-actives: Empty Skin, Feral Hand and Pecking Order. A save that had bought one gets its point back. The move's card says
-what its Rank III brings, and chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Hollow Crowd** | Decoy | Your Decoys stand for twelve seconds, and their burst confuses every foe within four blocks, not just the striker. |
-| **Apex** | Morph | Every shape's health cap rises by 20, and large and boss shapes cost half as much stamina to hold. |
-| **Long Con** | Morph | You can study a person from 12 blocks away, not 6. |
-
-**Infiltrator: never be noticed.**
-- **Blend In** (root): Suspicion rises 30% slower, and hunters lose you after one second out of sight instead of two.
-- **Quick Change** (active): switch at once to the shape you wore before this one (or your own body), with no study.
-  Every mob hunting you loses you as you change.
-- **Second Skin** (mastery): a blow must be worth half your form's health to break it, not 30%. Whoever you reflect is
-  set upon by its own kind for five seconds.
-- **Empty Skin** (active, 20 stamina, 14 s): for a second and a half your skin hangs loose, a hull of plates standing
-  off your body. The next blow or shot an enemy lands strikes only that empty skin: it bursts and caves in where you
-  stood, the attacker is confused for two seconds (a boss for one), every creature hunting you loses you, and you step
-  out behind the attacker, facing it (from a shot fired from more than eight blocks off, three blocks aside instead).
-  Nothing that ignores armour and invulnerability (the void, /kill) is fooled. Reflection still answers the blow.
-- **Shed** (active): slip out of a zombie's grab, a cobweb, Slowness or a mount. You leave a Decoy where you stood and
-  step three blocks back.
-- **Faceless** (capstone): among three or more of your shape's kind, Suspicion can't rise, and shots from farther than
-  four blocks miss you.
-
-**Beast: fight in the shapes you take.**
-- **Natural Weapons** (root): Instinct costs 30% less stamina, and Lunge reaches two blocks farther.
-- **Hybrid** (active): keep your own body for twenty seconds but take the gifts of the last creature you wore: its
-  fire immunity, its flight, its breath under water, its slow fall. It never takes a weakness, or wall climbing and
-  the glowing senses, which only a client draws.
-- **Feral Hand** (active, 24 stamina, 10 s): your hand becomes a beast's. It rakes the enemy you aim at, up to four
-  blocks away, with three brass talons. **Press again** within two seconds (free) to gore it with a horn that throws
-  it back, and again to bite with a jaw that holds it for a second (slowed to a stop). Each strike deals 2 + half a
-  point per level. A boss is struck but never thrown or held. If the first foe falls or leaves your reach, the next
-  press strikes whoever you aim at.
-- **Ambush Shift**: the first Instinct within two seconds of changing shape hits 50% harder. In mid-air, studying takes
-  no time at all.
-- **Chimera** (active): for twenty seconds your Instinct is the attack of the shape you wore before this one.
-- **Pack Leader** (capstone): in a creature's shape, every wolf near you joins in on whatever you strike, and as a
-  raider so does every raider.
-- **Signature, Apex Form** (tier 4, 3 points, under Feral Hand): grow to two and a half times your shape's size for twelve
-  seconds, with a boss's health (up to 100) and twice its strength. Your Instinct becomes a ground slam that throws
-  everything within five blocks (10 + 2 per tier). The growth uses the player's `SCALE` attribute, so it reaches every
-  client by itself.
-
-**Identity: become a particular person.**
-- **Perfect Copy** (root): in a person's shape, your own armour and what you hold no longer show.
-- **Borrowed Face** (active): touch a creature and swap looks for eight seconds. You take its shape (free), it wears
-  yours (drawn as your double on every client), and its own kind turn on it.
-- **Practised Manner** (mastery): in a person's shape, people watching you raise Suspicion half as fast, and it fades
-  twice as fast.
-- **Pecking Order** (active, 23 stamina, 16 s): throw a handful of plates from your hand at the enemy you aim at, up
-  to ten blocks away. A ring tightens round it as they fly; as they land they close over it and it comes out a
-  chicken. For five seconds it can't attack or pick a target (it keeps its own size, so it can still be struck where
-  it stands), and Jade names it a chicken. Any hurt bursts the plates off and it is itself again. A player is never
-  changed, only confused for two seconds, and a boss for one.
-- **Doppelganger** (active): a copy of your shape walks on ahead for eight seconds. Every mob hunting you follows it
-  instead, and it bursts on the first blow.
-- **Social Engineering** (capstone): taking a person's shape calls their pets to you at once (Familiar), and Familiar
-  lasts thirty seconds.
-
-**What changed from the first draft:**
-- **Familiar Voice** (masking your voice chat) became Practised Manner. Masking would mean rebroadcasting audio from
-  Simple Voice Chat's own thread, which can't safely look up who is near. Your voice is still a clue.
-- **Perfect Copy** hides your gear rather than copying the other person's, since their gear isn't known once they log
-  off.
-- **The Doppelganger** walks but doesn't speak. **Shed** frees you from what the server can see holding you, not
-  from other powers' holds.
-- **Chimera** became an active skill and **Pack Leader** the capstone, so each branch had two actives.
-- **December 2026:** Hollow Crowd, Apex and Long Con became Rank III rewards of Decoy and Morph, and Empty Skin,
-  Feral Hand and Pecking Order took their places, so each branch has three actives.
-
-## Class abilities
-
-Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md) for how they work):
-
-| Class | Ultimate |
-| --- | --- |
-| Offense | **Apex Predator**: plates close over you and open on a ravager (a wolf where a ravager won't fit). It pins the foe in front of you, mauls it, tosses it and brings it down, then bursts into plates and you step out. 24 damage, and 5 to everyone near the landing. The foe is held the whole time. |
-| Defense | **Living Fortress**: for 12 seconds you wear plates of your own making from head to foot: blows land at less than half, nothing knocks you down, and anyone who strikes you cuts themselves on the edges. The plates burst off as it ends. |
-| Support | **Many Faces**: four copies of you walk off in four directions, and everything hunting you or a friend within 20 blocks goes after a copy instead. For 12 seconds friends within 12 blocks mend and move quicker. |
-
-**Evolved trial:** spend 30 minutes in total in disguise among your shape's own kind (within 8 blocks of one). Time in
-a person's shape doesn't count.
-
-**Awakening:** the owner ripples into the nearest threat's shape. Every threat loses the owner and turns on the
-nearest of its own kind for five seconds; a threat with none of its kind near stands confused. It wakes only to save
-its owner, never for an ally.
-
-## Power combos
-
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Worst Fear** | Telepathy | The telepath pulls what the foe fears most out of its mind and sends it to you. You become it on the spot (free, with no plates) and pounce; the foe runs and can't fight for six seconds (a boss never runs), and you turn back into yourself. |
-
-## Look and feel
-
-- **The change.** The shell follows the body's outline: legs, hips, shoulders, neck and head for an upright body,
-  a low mound for a beast. Its plates are curved, pointed scales, slate on the face and brass on the back, darker
-  where they tuck under the row above and paler where they turn from your eye. They unfurl at a brass seam that
-  climbs the old body from the feet, each swinging down from brass to slate and snapping shut with a little
-  overshoot. When the seam passes the crown the shell clicks shut. A bristling wave then runs up it, catching the
-  light, as it bulges into the new body's size. Then a second seam climbs from the feet: the plates lift open
-  (brass showing), tear loose, tumble on their own axes and drop away, rattling, and the new shape is left standing.
-  A normal change takes 18 ticks; one to or from a big body takes 26. Going back to your own body runs the same
-  way from the head down.
-- **Your own change in first person.** The shell becomes a wider curtain round you that rises to just under your
-  eyes, so you see the brass backs of the plates close round you and then scatter outward.
-- **Studying.** Two fingers at the temple, the other arm folded under the elbow. A thin thread runs from your eye
-  to the creature, and a band of ghostly plates scans up it twice, leaving a faint shell where it has passed; as
-  the study ends the whole outline flashes brass. Only you and the creature (if it is a player) see this.
-- **Touching.** An open palm on the creature. Plates ripple out over it from your hand, flip and fade, with a
-  chime.
-- **The sweep.** As the plates start to climb, one palm is raised before the face and drawn down over it, in third
-  and first person.
-- **First person.** A humanoid form (zombie, skeleton, piglin…) shows its own bare arm instead of yours, and power
-  gestures are made with it. A form without hands shows nothing at all. Your own camera is inside the shell, so
-  you don't see the plates yourself.
-- **Particle settings.** Minimal uses fewer, larger plates; All adds a glint on each plate as it turns.
-
-- **Drawing the form.** `client/MorphClient` cancels `RenderPlayerEvent.Pre` for a morphed player, as
-  `UnseenClient` does. It draws a client-only stand-in entity of the form's type instead, copying the
-  limb swing, head and body yaw, crouch and ground state each frame (a sneaking wolf, cat or parrot sits, and a
-  creature ignores the player's crouch drop). Player forms draw a player model with
-  the copied skin, the way `SpeedAfterimages` draws a real skin. In first person, a form's own arm replaces
-  yours, and forms without hands show nothing.
-
-## How it is built
-
-- **State.** Each change sends one small `MorphStatePayload` (player id, form type, optional profile, phase
-  flags) to everyone tracking the player. Like `FlightVisualStatePayload`, nothing is sent each tick.
-  `ClientMorphState` stamps the game time so the ripple knows how far along it is.
-- **Classes.** In `shapeshift/`:
-  - `ShapeshiftService`: state, attributes, dimensions, revert.
-  - `ShapeshiftForms`: tiers, the classification of modded mobs, the trait table.
-  - `ShapeshiftSuspicion`
-  - `ShapeshiftChat`
-  - `ShapeshiftSkills`
-  - `ShapeshiftGeometry`: shared numbers, so the server and the art agree.
-
-  The ability itself is `ability/types/ShapeshiftingAbility`.
-- **Things to check while building:**
-  - `PowerRules.canAct` during an intro, and the Eclipse revert.
-  - `MimicryService.imprintOf` should show a shapeshifter's real power.
-  - `Danger.ally` and `StyleOps.isFriend` must use the real player, never the copied one.
-- **Build order:**
-  1. State, attributes, dimensions and being ignored by your kind, drawn with a plain stand-in mob.
-  2. Rendering, the ripple, poses and the form wheel. *(Built.)*
-  3. Player forms and chat with every safeguard. *(Built.)*
-  4. Instinct for each form.
-  5. Suspicion and the clues.
-  6. Tree, Ultimates, trial and awakening.
-  7. Tests and previews.
-- **Game tests** (`ShapeshiftGameTests`):
-  - Level gates for forms.
-  - Attribute modifiers are applied and removed on revert, death and dimension change.
-  - Health keeps its fraction.
-  - "No room" fails.
-  - Kin ignore you, and a mob already fighting you doesn't.
-  - Suspicion builds to exposure.
-  - A heavy blow breaks the form.
-  - Dampening forces a revert.
-  - Chat rules: never speaking as an operator, `/msg` uses the real name, the copied player is told, and the
-    config switch works. The test server never allows PvP, so call the rule directly.
-- **Previews:** `tools/shapeshift-preview.init.gradle` (`uitest/ShapeshiftPreview`, flag
-  `heroes.preview.shapeshift`) shoots the morph at five points of its ripple, every form tier, each piece and
-  pose, front, back and first person. `tools/block-morph-preview.init.gradle` (`uitest/BlockMorphPreview`) shoots
-  block forms: the study, walking, settling into a wall's gap and a field, a log by a log pile, waking and the wheel.
-
-## Open questions
-
-1. **Chat by default.** Should `shapeshiftChatImpersonation` default to on, or off with servers opting in?
-   This draft defaults to on.
-2. **The Ender Dragon.** Leave it out, or add a special smaller dragon form at Evolved?
-3. **Hostile forms in PvP.** With PvP off, should a player in a zombie form be fair game for other players?
-   This draft says no: it is still a player.
-4. **Breaking blocks in beast forms.** Bare-hand speed, or allow a few forms (ravager, wither) to break
-   blocks faster?
-
+The notes for coding agents are [here](agents/powers/shapeshifting.md).

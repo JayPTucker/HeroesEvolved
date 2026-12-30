@@ -38,10 +38,6 @@ final class UltimateTable {
         m.put("tempest_drill", com.jayptucker.heroesevolved.flight.FlightUltimates.OFFENSE);
         m.put("gale_wall", com.jayptucker.heroesevolved.flight.FlightUltimates.DEFENSE);
         m.put("formation_flight", com.jayptucker.heroesevolved.flight.FlightUltimates.SUPPORT);
-        // Quake
-        m.put("fissure_maw", com.jayptucker.heroesevolved.quake.QuakeUltimates.OFFENSE);
-        m.put("stone_rampart", com.jayptucker.heroesevolved.quake.QuakeUltimates.DEFENSE);
-        m.put("bedrock_stance", com.jayptucker.heroesevolved.quake.QuakeUltimates.SUPPORT);
         // Sonic Resonance
         m.put("resonance_cascade", com.jayptucker.heroesevolved.sonic.SonicUltimates.OFFENSE);
         m.put("silence_dome", com.jayptucker.heroesevolved.sonic.SonicUltimates.DEFENSE);
@@ -78,10 +74,6 @@ final class UltimateTable {
         m.put("vibe_crosswave", com.jayptucker.heroesevolved.vibe.VibeUltimates.OFFENSE);
         m.put("vibe_mirror", com.jayptucker.heroesevolved.vibe.VibeUltimates.DEFENSE);
         m.put("vibe_sanctuary", com.jayptucker.heroesevolved.vibe.VibeUltimates.SUPPORT);
-        // Power Amplification
-        m.put("amp_lightning_cannon", com.jayptucker.heroesevolved.amplify.AmpUltimates.OFFENSE);
-        m.put("amp_lights_back_on", com.jayptucker.heroesevolved.amplify.AmpUltimates.DEFENSE);
-        m.put("amp_got_your_back", com.jayptucker.heroesevolved.amplify.AmpUltimates.SUPPORT);
         // Shapeshifting
         m.put("shapeshifting_many_hands", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.OFFENSE);
         m.put("shapeshifting_plate_mail", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.DEFENSE);
@@ -90,10 +82,6 @@ final class UltimateTable {
         m.put("phase_eruption", com.jayptucker.heroesevolved.phasing.DensityUltimates.OFFENSE);
         m.put("dense_bulwark", com.jayptucker.heroesevolved.phasing.DensityUltimates.DEFENSE);
         m.put("phase_field", com.jayptucker.heroesevolved.phasing.DensityUltimates.SUPPORT);
-        // Power Absorption
-        m.put("absorb_hollow", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.OFFENSE);
-        m.put("absorb_drink", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.DEFENSE);
-        m.put("absorb_transfusion", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.SUPPORT);
         // Induced Radioactivity
         m.put("ground_zero", com.jayptucker.heroesevolved.radiation.RadiationUltimates.OFFENSE);
         m.put("containment_dome", com.jayptucker.heroesevolved.radiation.RadiationUltimates.DEFENSE);

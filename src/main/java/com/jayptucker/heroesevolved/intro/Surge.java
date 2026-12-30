@@ -29,24 +29,25 @@ import java.util.UUID;
  * The power isn't finished when the intro's burst is over. For about four seconds after a fight awakening it keeps
  * fighting through its owner, who only watches: the body turns to each attacker in turn and the power's own moves come
  * out at them. A power with a fighting style lunges in and throws its real combo (firebending's jabs and kicks, a
- * boxer's sparks, waterbending's whips); the rest fire their own kit, one move per attacker (Matter
- * Assembly's lances and a cage, Sonic Resonance's cries). Then it lets go, and the owner has their body back.
+ * boxer's sparks, waterbending's whips); the rest fire their own kit, one move per attacker (what
+ * a telepath takes out of one of them, and gives to the next). Then it lets go, and the owner has their body back.
  */
 public final class Surge {
     /** Powers that fight through a fighting style. Ranged styles strike from further off. */
     private static final Set<String> RANGED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "telekinesis", "sunborn");
-    private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "quake", "cryokinesis",
+    private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
             "phasing", "invisibility", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
             "overgrowth",
+            "shapeshifting",
+            "sonic_resonance",
+            "matter_assembly",
             "mirage");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
-            "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),
-            "telepathy", List.of(AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY),
-            "matter_assembly", List.of(AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.SECONDARY, AbilitySlot.QUATERNARY),
-            "shapeshifting", List.of(AbilitySlot.TERTIARY, AbilitySlot.QUATERNARY));
+            // What one of them was about to do, taken out, and given to the next.
+            "telepathy", List.of(AbilitySlot.SECONDARY, AbilitySlot.QUINARY, AbilitySlot.SECONDARY, AbilitySlot.QUINARY));
 
     private static final int STYLE_TICKS = 80, KIT_STEP = 14, SWITCH_EVERY = 3;
     private static final double SEEK = 24;
@@ -138,30 +139,14 @@ public final class Surge {
         face(owner, target);
         int beat = run.age % KIT_STEP;
         AbilityUseContext context = new AbilityUseContext(owner, run.power, 5, false);
-        if (run.path.equals("sonic_resonance")) {
-            // A tap of the Cry: a short, aimed scream at whoever is in front.
-            if (beat == 0) com.jayptucker.heroesevolved.sonic.SonicService.press(owner, 5);
-            if (beat == 3) {
-                com.jayptucker.heroesevolved.sonic.SonicService.release(owner);
-                advance(run);
-            }
-            return true;
-        }
         if (beat != 0) return true;
-        if (run.path.equals("telepathy") && moves.get(run.step) == AbilitySlot.SECONDARY) {
-            // A suggestion, planted without its menu (the owner only watches): the attacker turns and walks away.
-            if (target instanceof net.minecraft.world.entity.Mob mob)
-                com.jayptucker.heroesevolved.telepathy.SuggestionService.plant(owner, mob,
-                        com.jayptucker.heroesevolved.telepathy.SuggestionService.LEAVE);
-            com.jayptucker.heroesevolved.network.ArmPosePayload.show(owner, com.jayptucker.heroesevolved.ability.ArmPose.TELE_SUGGEST, 20);
-            advance(run);
-            return true;
-        }
         AbilityAction action = AbilityRegistry.ABILITIES.get(run.power).action(moves.get(run.step)).orElse(null);
         if (action != null) {
             PlayerEnergyService.restore(owner, 999);
             try {
-                if (action.canUse(context)) action.activate(context);
+                // A key means something else in mid-air, or at a run; nobody's pressing one here.
+                if (run.path.equals("telepathy")) com.jayptucker.heroesevolved.telepathy.TelepathyMoves.unbidden(owner, run.step % 2 == 1);
+                else if (action.canUse(context)) action.activate(context);
             } catch (RuntimeException failure) {
                 com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Awakening surge move failed for {}", run.path, failure);
             }

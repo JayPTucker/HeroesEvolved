@@ -134,23 +134,29 @@ public final class ClientKeyEvents {
     }
 
     private static long memoryDownSince = -1;
+    private static boolean remembering;
 
     /**
-     * Empathic Mimicry's memory wheel: held, it opens the wheel of remembered powers; tapped, it steps the channel
-     * to the next one.
+     * Empathic Mimicry's memory wheel: held, it opens the wheel of whoever they remember; tapped, it goes between them and whoever they were
+     * last. Anybody with a power lent them taps it to go between that and their own.
      */
     private static void handleMemoryKey(Minecraft minecraft) {
         boolean down = ModKeyMappings.MEMORY_WHEEL.isDown();
-        if (!com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen.isMimic()) { memoryDownSince = -1; return; }
+        boolean mimic = com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen.isMimic();
+        if (!mimic && com.jayptucker.heroesevolved.network.ClientMimicMemory.get().lent().isEmpty()) { memoryDownSince = -1; return; }
+        // I Remember You was pressed: everybody they ever met is on the wheel, so here it is. Esc puts it away, and holding the key brings it back.
+        boolean remembers = com.jayptucker.heroesevolved.network.ClientMimicMemory.get().others().stream().anyMatch(com.jayptucker.heroesevolved.network.MimicMemoryPayload.Other::recall);
+        if (remembers && !remembering && minecraft.screen == null) minecraft.setScreen(new com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen());
+        remembering = remembers;
         long now = minecraft.level.getGameTime();
         if (down && memoryDownSince < 0) {
             memoryDownSince = now;
-        } else if (down && now - memoryDownSince >= WHEEL_HOLD_TICKS) {
+        } else if (down && mimic && now - memoryDownSince >= WHEEL_HOLD_TICKS) {
             memoryDownSince = -1;
             minecraft.setScreen(new com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen());
         } else if (!down && memoryDownSince >= 0) {
             memoryDownSince = -1;
-            com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen.stepNext();
+            com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen.swap();
         }
     }
 
@@ -222,6 +228,8 @@ public final class ClientKeyEvents {
                         0, Loadout.BASE + AbilitySlot.PRIMARY.name(), true,
                         minecraft.options.keyShift.isDown()
                 ));
+                // And up again: a double tap is a tap, however long Jump is held after it (held, the key climbs).
+                PacketDistributor.sendToServer(new ActionInputPayload(0, Loadout.BASE + AbilitySlot.PRIMARY.name(), false, false));
 
                 predictTakeoff(minecraft);
 
@@ -271,7 +279,7 @@ public final class ClientKeyEvents {
     private static boolean hasAwakenedFlight() {
         if (hasNativeFlight()) return true;
         var player = Minecraft.getInstance().player;
-        // The server grants this flag only after a borrowed Flight (an empath's Echo, an absorber's Taken key) begins.
+        // The server grants this flag only after a borrowed Flight (an empath's Echo) begins.
         return player != null && ClientFlightVisualState.isFlightEnabled(player.getId())
                 && ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT);
     }
@@ -299,7 +307,7 @@ public final class ClientKeyEvents {
                     new ActionInputPayload(key, "", true, allowOverexertion)
             );
         } else if (!isDown && wasDown) {
-            // Held abilities (Quake Blast) end when the key is let go.
+            // Held abilities end when the key is let go.
             // Everything else simply ignores the release.
             PacketDistributor.sendToServer(
                     new ActionInputPayload(key, "", false, false)

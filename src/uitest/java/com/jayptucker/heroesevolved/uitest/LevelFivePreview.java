@@ -100,7 +100,7 @@ public final class LevelFivePreview {
             server(mc, p -> {
                 CryoChamberService.release(p);
                 p.setGameMode(GameType.SURVIVAL);
-                PlayerAbilityService.grantAbility(p, ModAbilities.QUAKE_ID);
+                PlayerAbilityService.grantAbility(p, ModAbilities.PHASING_ID);
                 PlayerProgressionService.setPowerLevel(p, 10);
                 PlayerPowerSyncService.sync(p);
                 p.removeAllEffects();

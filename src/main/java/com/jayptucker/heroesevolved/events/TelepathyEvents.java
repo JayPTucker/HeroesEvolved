@@ -95,7 +95,6 @@ public final class TelepathyEvents {
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.telepathy.PossessionService.clear();
-        com.jayptucker.heroesevolved.telepathy.IllusionService.clear();
     }
 
     private static boolean hasAwakenedTelepathy(ServerPlayer player) {

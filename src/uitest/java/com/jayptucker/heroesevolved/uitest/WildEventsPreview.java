@@ -239,8 +239,8 @@ public final class WildEventsPreview {
                 meadow(level, CAMP.getX(), CAMP.getZ(), 30, 260, 3);
                 Villager was = EntityType.VILLAGER.create(level);
                 was.moveTo(c);
-                GiftedVillagers.give(was, ModAbilities.QUAKE_ID);
-                Taken.Person person = Taken.add(level, was, ModAbilities.QUAKE_ID, new BlockPos(1300, -60, 160), "Elmwood");
+                GiftedVillagers.give(was, ModAbilities.PHASING_ID);
+                Taken.Person person = Taken.add(level, was, ModAbilities.PHASING_ID, new BlockPos(1300, -60, 160), "Elmwood");
                 camp = Camp.pitch(level, person, CAMP, new Vec3(1300, -60, 130));
                 System.out.println("WILD_PREVIEW camp " + (camp != null));
                 if (camp == null) PreviewQuiet.report("WILD_PREVIEW FAIL no camp");

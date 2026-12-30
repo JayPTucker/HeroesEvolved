@@ -115,7 +115,7 @@ public final class OverloadGameTests {
             helper.assertTrue(Overloads.start(neighbour, Storm.BLIZZARD, 400) != null && Overloads.all().size() >= 2,
                     "Two can overload at once");
             Overloads.cancel(neighbour);
-            helper.assertTrue(Storm.of(ModAbilities.FLIGHT_ID) == Storm.SUPERCELL && Storm.of(ModAbilities.QUAKE_ID) == null,
+            helper.assertTrue(Storm.of(ModAbilities.FLIGHT_ID) == Storm.SUPERCELL && Storm.of(ModAbilities.PHASING_ID) == null,
                     "Each storm belongs to one power; others have none");
         } catch (RuntimeException e) { cleanup(helper, List.of(), eye, neighbour); throw e; }
         helper.runAfterDelay(12, () -> {
@@ -419,22 +419,22 @@ public final class OverloadGameTests {
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "overload.wake")
     public static void aStormsGiftWakingGoodMayOverload(GameTestHelper helper) {
-        Villager v = villager(helper, sky(helper, 0, 0)), quake = villager(helper, sky(helper, 6, 0));
+        Villager v = villager(helper, sky(helper, 0, 0)), earth = villager(helper, sky(helper, 6, 0));
         double chance = HeroesEvolvedConfig.COMMON.overloadChance.get();
         HeroesEvolvedConfig.COMMON.overloadChance.set(1.0D);
         try {
             GiftedVillagers.give(v, ModAbilities.FLIGHT_ID);
-            GiftedVillagers.give(quake, ModAbilities.QUAKE_ID);
+            GiftedVillagers.give(earth, ModAbilities.PHASING_ID);
             helper.assertTrue(Renegades.awaken(v, false) == v, "The gift wakes");
             var o = Overloads.of(v);
             helper.assertTrue(o != null && o.storm() == Storm.SUPERCELL && !GiftedMobs.isGifted(v), "A flyer's overloads into a supercell");
-            Renegades.awaken(quake, false);
-            helper.assertTrue(!Overloads.critical(quake) && GiftedMobs.isGood(quake), "A power with no storm guards its village as before");
+            Renegades.awaken(earth, false);
+            helper.assertTrue(!Overloads.critical(earth) && GiftedMobs.isGood(earth), "A power with no storm guards its village as before");
             helper.succeed();
         } finally {
             HeroesEvolvedConfig.COMMON.overloadChance.set(chance);
-            GiftedMobs.cleanse(quake);
-            cleanup(helper, List.of(), v, quake);
+            GiftedMobs.cleanse(earth);
+            cleanup(helper, List.of(), v, earth);
         }
     }
 

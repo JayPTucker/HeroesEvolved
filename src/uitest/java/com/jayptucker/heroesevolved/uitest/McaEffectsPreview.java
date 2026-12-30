@@ -12,8 +12,8 @@ import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.jayptucker.heroesevolved.amplify.AmpHooks;
-import com.jayptucker.heroesevolved.amplify.AmpService;
+import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
@@ -223,15 +223,15 @@ public final class McaEffectsPreview {
             case 352 -> shot("2-vibe-echoes");
 
             // Stunned.
-            case 370 -> both(mc, "stunning", v -> AmpService.stun(v, 60));
+            case 370 -> both(mc, "stunning", v -> StyleHits.stun(v, 60));
             case 386 -> shot("3-stunned");
 
             // Gripped from afar: aim at the human and take hold.
             case 450 -> look(mc, RIGHT, 4.5, 1.0);
-            case 460 -> onServer(mc, p -> check("the human can be gripped", TelekinesisService.grip(p, 5)));
+            case 460 -> onServer(mc, p -> check("the human can be gripped", TelekinesisService.grip(p)));
             case 500 -> {
                 shot("4-gripped");
-                onServer(mc, TelekinesisService::cancelGrip);
+                onServer(mc, TelekinesisService::stopAll);
             }
 
             // Carried in both arms, seen from the front.
@@ -269,7 +269,7 @@ public final class McaEffectsPreview {
             case 672 -> onServer(mc, TimeStopService::stop);
 
             // Supercharged (a layer drawn over the renderer's own model), then irradiated.
-            case 690 -> both(mc, "supercharging", v -> AmpHooks.supercharge(v, false));
+            case 690 -> both(mc, "supercharging", v -> Supercharge.surge(v, 300));
             case 716 -> shot("8-supercharged");
             case 730 -> both(mc, "irradiating", v -> RadiationService.irradiate(v, 200));
             case 760 -> shot("9-irradiated");

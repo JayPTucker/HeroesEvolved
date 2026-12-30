@@ -83,7 +83,7 @@ What they share, and a new one needs:
   `ItemInHandLayer`, `FistsArmPoseMixin` drops vanilla's lifted `ITEM` arm), and in first person
   (`FistsFirstPersonMixin` draws vanilla's bare arm between strikes). `client/FistsClient` calls `itemUsed` as the fists
   come down, so the item rises back into view. The item never leaves its slot. Photograph it with
-  `fighting-preview.init.gradle -Pinput -Pheld=minecraft:torch -Ponly=quake`.
+  `fighting-preview.init.gradle -Pinput -Pheld=minecraft:torch -Ponly=cryokinesis`.
 - **A combo is three numbers.** The next step, the last strike's time and when the next is allowed (`Fighter`). A click
   within `COMBO_WINDOW` carries on; the client also throttles so mashing doesn't flood the server.
 - **A fighter waits on their own clock.** Gaps, combo windows, dodge cooldowns, loaded counters and every `StyleMotion`
@@ -95,7 +95,7 @@ What they share, and a new one needs:
   style's `counter(player, source)` for the first one. Never evade `BYPASSES_INVULNERABILITY`.
 - **Keep the owner, not their id.** Anything a style leaves behind (an afterimage, a seam) holds the `ServerPlayer`, not
   a UUID looked up in the player list: game-test players (and other mods' fake players) aren't in the list.
-- **Mimicry fights too.** `FightingStyles.of(player)` falls back to the style of the power an empath is channelling, and
+- **Mimicry fights too.** `FightingStyles.of(player)` is the style of whoever an empath is being (their own, `mimicry/SameAsYou`, when they're themselves), and
   `FightingStyles.fights(player, style)` is the ownership check every style uses, so a borrowed style works with no
   per-style code. The client's `FightingStyleClient` does the same with `ClientMimicMemory`.
 - **Strikes never place blocks.** Thrown many times a second they would grief; only the kit's casts change the world.

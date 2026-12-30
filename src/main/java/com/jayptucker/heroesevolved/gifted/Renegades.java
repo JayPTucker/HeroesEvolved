@@ -269,7 +269,7 @@ public final class Renegades {
     public static EntityType<? extends Raider> illager(ResourceLocation power) {
         String p = power.getPath();
         return switch (p) {
-            case "superspeed", "phasing", "regeneration", "quake", "shapeshifting" -> EntityType.VINDICATOR;
+            case "superspeed", "phasing", "regeneration", "shapeshifting" -> EntityType.VINDICATOR;
             case "telepathy", "invisibility", "time_manipulation", "empathic_mimicry", "vibe" -> EntityType.ILLUSIONER;
             default -> EntityType.PILLAGER;
         };

@@ -107,6 +107,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
         if (h != null && h.power.equals("duplication")) { DuplicationClient.gauges(h, gauges); return; }
         if (h != null && h.power.equals("mirage")) { shimmers(h, gauges); return; }
+        if (h != null && h.power.equals("pyrokinesis")) { ribs(h, gauges); return; }
         if (h != null && h.power.equals("electrokinesis")) { rungs(h, gauges); return; }
         if (h != null && h.power.equals("vibe")) { bands(h, gauges); return; }
         if (h != null && h.power.equals("time_manipulation")) { seconds(h, gauges); return; }
@@ -129,6 +130,19 @@ public final class SoarClient {
             int most = FlightSpeedControl.maximumStep(level()), step = Math.clamp(ClientFlightVisualState.speedStep(h.entity), 0, most);
             gauges.add(Gauge.ring(most == 0 ? 0 : step / (float) most, SUN).middle(Integer.toString(step)).label(h.flag(SunbornService.STREAK) ? "SUN WALK" : "FLIGHT").pips(most, step, SUN));
         }
+    }
+    private static final int EMBERS = 0xFFFF943D, AIR_IN = 0xFF68C5FF;
+    /** Pyrokinesis's: a pip for every bar of the ribs, lit while a fire of theirs is held dark, and how near Runaway is. */
+    private static void ribs(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.HEAT)) return;
+        int bars = Math.max(1, Math.round(h.capacity)), held = Math.clamp(Math.round(h.shown), 0, bars);
+        boolean ready = h.glow >= 1 && !h.surging() && !h.spent(), flash = HudGauges.flash();
+        int color = h.spent() ? SPENT : h.surging() ? flash && h.burning() ? 0xFFFFFFFF : AIR_IN : EMBERS;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : held / (float) bars, color).middle(h.surging() ? "∞" : Integer.toString(held)).pips(bars, h.surging() ? bars : held, color)
+                .label(h.spent() ? "OUT OF PUFF" : h.surging() ? h.burning() ? "END IT" : "RUNAWAY" : "HELD DARK", h.spent() ? SPENT : h.surging() ? AIR_IN : HudGauges.LABEL));
+        if (h.spent() || h.surging() || h.glowShown <= .02F) return;
+        int tint = ready && flash ? 0xFFFFFFFF : AIR_IN;
+        gauges.add(Gauge.ring(h.glowShown, tint).middle(ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label("RUNAWAY", ready ? tint : HudGauges.LABEL));
     }
     private static final int MOON = 0xFFF4EBCF, MIDNIGHT = 0xFF6E86F0;
     /** Shade's: a pip for every shadow, lit while it is home, and how near Turnabout is. */

@@ -21,20 +21,20 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
 
 - **`Allies.allied(a, b)`** is the friend/foe question: the same entity, the same owner (a pet stands for its
   owner by `OwnableEntity.getOwnerUUID()`), the same hero team, or vanilla `isAlliedTo` either way. `StyleOps.isFoe`
-  and `isFriend`, `FlightSkillService.isFriend`, `TelekinesisService.friendly`, `ExpansionSkills.hostile`,
-  `SkillActionService.hostile`, `SonicService.canHit`, `SpeedService.canHit`, `MatterAssemblyService.canHarm` and the
+  and `isFriend`, `FlightSkillService.isFriend`, `ExpansionSkills.hostile`,
+  `SonicService.canHit`, `SpeedService.canHit`, `MatterAssemblyService.canHarm` and the
   Space-Time aim all call it. Add a branch here; never write a second copy.
 - **`Allies.spares(caster, target)`** is for code that pushes, freezes, slows or pulls without dealing damage
   (vanilla only blocks damage): true for allies, and for any player when PvP is off or `canHarmPlayer` says no.
   Raw sites that use it: Cryo's Cold Dome, ice bolt and flash-freeze aims (they look past allies), ice spike, deep
-  freeze and blizzard; Geokinesis's `Earthworks.launch`; Quake's beam, area, shove and wave; Regeneration's aura and
+  freeze and blizzard; Geokinesis's `Earthworks.launch`; Regeneration's aura and
   fan against the undead.
 - **`Allies.shielded(a, b)`** is the harm question: `allied`, except between two players on one hero team whose Team
   PvP is on (`Allies.sparring`, from `TeamData.Team.friendlyFire`, saved as `pvp`; the mirror sets
   `setAllowFriendlyFire` from it). Every "may this hit them" helper asks it: `StyleOps.isFoe`, `ExpansionSkills.hostile`,
-  `SkillActionService.hostile`, `SonicService.canHit`, `SpeedService.canHit`, `MatterAssemblyService.canHarm`, the
+  `SonicService.canHit`, `SpeedService.canHit`, `MatterAssemblyService.canHarm`, the
   Space-Time aim, Flight's takeoff blast, hostile and deflection checks, Telekinesis's hostile and deflection checks, and
-  `Allies.spares`. Help (`StyleOps.isFriend`, `FlightSkillService.isFriend`, `TelekinesisService.friendly`) keeps
+  `Allies.spares`. Help (`StyleOps.isFriend`, `FlightSkillService.isFriend`) keeps
   asking `allied`, so heals and carries still reach a sparring teammate. Pets are never sparring. A new harm check asks
   `shielded`; a new help check asks `allied`.
 - **`StyleOps.isFriend` keeps the PvP-off rule:** any player is a friend unless both are on different teams.
@@ -43,7 +43,7 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
   each kept a copy, and they disagreed: armour stands soaked chain and homing slots for Electro, Pyro, Hydro and Flight
   (and AoE knocked the armour off displays), only Flight-based checks spared a carried body, and Shapeshifting's
   instinct skipped the PvP test. `FlightSkillService.hostile`, `StyleOps.isFoe`, `ExpansionSkills.hostile`,
-  `SkillActionService.hostile`, `SonicService.canHit`, `SpeedService.canHit`, `TelekinesisService.hostile` and
+  `SonicService.canHit`, `SpeedService.canHit`, `Casts.foe` and
   `ShapeshiftInstinct.hostile` are now this, narrowed where a power means it (Pyrokinesis, Hydrokinesis and the
   fighting styles also spare villagers; Telekinesis also needs `eligibleTarget`). A new foe test starts from it.
 
@@ -54,7 +54,7 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
   `Allies.spares` (or a helper that does) before acting.
 - **Heals go only to `bonded` targets.** Regeneration's aura once healed every player in range, enemies in PvP
   included; it now heals `entity == player || bonded(player, entity)`.
-- **Hazards are excepted on purpose.** Meltdown fields, nuclear fallout and Quake's explosive detonation are "nobody's
+- **Hazards are excepted on purpose.** Meltdown fields, nuclear fallout are "nobody's
   blow" and still hurt allies; the Guide and player doc say so.
 - **Capture a final copy for lambdas** after a team variable is reassigned (`TeamData.Team joined = team`).
 

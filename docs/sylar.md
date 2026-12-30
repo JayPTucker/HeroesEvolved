@@ -31,7 +31,7 @@ yours in a fight you are told: *He stops every bullet. Use your power, or a blad
 | The duel, the frozen city | Never by an opening: not even with his guard broken |
 | The Collection | While he reels, or lies beaten before Claire's gift draws him back up |
 | The End | While he reels, is on his knees with his guard broken, is falling out of the air, or is laughing over a suit he drained |
-| Any of them | Inside an Ability Dampener's **field** or the quiet round the Haitian's necklace, or while a **power** has silenced him (Power Absorption, Power Amplification's Burnout) |
+| Any of them | Inside an Ability Dampener's **field** or the quiet round the Haitian's necklace, or while a **power** has silenced him |
 
 A dampener round that lands in one of those openings still switches his gifts off for its 8 seconds, but never this: he
 stops the next one, so rounds can't be chained. Losing his grip (a stagger, a field) lets go of the rounds he is holding,
@@ -56,7 +56,7 @@ he talks, a line every seven seconds while you stay:
 
 | Visit | What he says |
 | --- | --- |
-| First | Who he is (Gabriel Gray, who fixed watches), and **something true about your power**: a real tip from its own page, such as Quake's "crouch between quakes" or Vibe's free aborted breach. Every power has one; no power gets "nothing in you yet" |
+| First | Who he is (Gabriel Gray, who fixed watches), and **something true about your power**: a real tip from its own page, such as Vibe's free aborted breach. Every power has one; no power gets "nothing in you yet" |
 | Later | A line of small talk, then the lever: two keys, the sign says, and the keys rusted away long ago |
 | Second to fourth | **What he wants, said plainly**, one piece a visit: to be more than the ordinary man his mother wanted him to be; the hunger (when he understands how something works, he has to have it, and every gift up there is a movement he hasn't opened yet); and his name, taken from a watch face |
 | Any | Each name crossed out since you last heard him, with its power, and what it means |
@@ -347,7 +347,7 @@ every fight, so whatever the last fight tore up, froze or broke is whole again.
 | 2 | Cryokinesis | Icefall |
 | 3, 7, 11 | empty | your power, if he takes it: Your Own |
 | 4 | Pyrokinesis | The Second Hand |
-| 5 | Quake | Fault Line |
+| 5 | Geokinesis | Fault Line |
 | 6 | Radiation (Sprague's), if he saw the light | The Light at 6:14 |
 | 8 | Sonic Resonance | Resonance |
 | 9 | Superspeed | Blur |
@@ -450,7 +450,6 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Cryokinesis | Chills and slows, never freezes him solid |
 | Geokinesis | Can't embed him |
 | Carrying, Singularity, Rift Fall | He can't be lifted; he feels 15% of a pull; Rift Fall slams him where he stands |
-| Power Amplification | Overcharge the Enemy stalls him for two seconds instead of sending his move wild |
 | Power combos | A big hit through his caps; he isn't held still for it |
 | Any area or block-breaking power | Breaks an open case as well as a fist does |
 | Everything else | Works at full strength, under the caps below |

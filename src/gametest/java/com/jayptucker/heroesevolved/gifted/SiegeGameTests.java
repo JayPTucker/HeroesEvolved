@@ -226,7 +226,7 @@ public final class SiegeGameTests {
 
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "gifted.siege.mind")
     public static void aTelepathReachesThemFromAfarAndFaster(GameTestHelper h) {
-        siege(h, ModAbilities.QUAKE_ID, s -> {
+        siege(h, ModAbilities.PHASING_ID, s -> {
             Mob r = s.renegade();
             // Both stand well past arm's reach, inside the arena (its walls would block the telepath's sight).
             ServerPlayer far = player(h, r.position().add(0, 0, 6), "Plain", null);

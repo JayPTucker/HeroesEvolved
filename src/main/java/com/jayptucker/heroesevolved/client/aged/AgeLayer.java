@@ -55,6 +55,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
             ScorchedSkin.draw(e, getParentModel(), getTextureLocation(e), pose, buffers, light);
             SearedArmor.soot(e, getParentModel(), getTextureLocation(e), pose, buffers, light);
         }
+        if (!e.isInvisible() && !AshBodies.busy() && !IrisLink.shadowPass()) DarkSkin.draw(e, getParentModel(), getTextureLocation(e), pose, buffers, light, partial, false);
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() && !(e instanceof AbstractClientPlayer && ClientReserves.get(e.getId(), "entropy") != null)) return;
         if (e.isInvisible() && !AshBodies.busy()) return;
         if (!AshBodies.busy() && e instanceof AbstractClientPlayer player && getParentModel() instanceof net.minecraft.client.model.HumanoidModel<?> body && ScrapBlade.shows(player)) {
@@ -69,6 +70,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     /** Over what it wears on top of its own skin, right after it is drawn ({@code mixin/AgedClothesMixin}). */
     public static void clothes(LivingEntity e, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         if (BurntBodies.busy()) { BurntBodies.worn(e, model, texture, -1, pose, buffers, light, true); return; }
+        if (!AshBodies.busy() && !IrisLink.shadowPass()) DarkSkin.draw(e, model, texture, pose, buffers, light, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false), true);
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() || IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.body(e, model, texture, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (id != null) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(id)), light, AshBodies.busy() ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(e, 0), -1);
@@ -83,7 +85,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     }
 
     /** Whether your own hands show anything, so vanilla's empty arm is drawn through us. */
-    public static boolean shows(AbstractClientPlayer player) { return ClientReserves.get(player.getId(), "entropy") != null || ClientAged.get(player.getId()) != null; }
+    public static boolean shows(AbstractClientPlayer player) { return ClientReserves.get(player.getId(), "entropy") != null || ClientAged.get(player.getId()) != null || DarkSkin.shows(player); }
 
     /** One of your own hands, its pose already set on {@code arm} and {@code pose} where it was drawn. */
     public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial) { firstPersonArm(pose, buffers, light, player, side, arm, partial, false); }
@@ -91,6 +93,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial, boolean resting) {
         if (side == player.getMainArm() && ScrapBlade.shows(player)) ScrapBlade.draw(player, pose, buffers, light, arm, side == HumanoidArm.RIGHT ? 1 : -1, partial, resting);
         if (!shows(player) || IrisLink.shadowPass() || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
+        DarkSkin.arm(player, renderer.getModel(), player.getSkin().texture(), arm, pose, buffers, light, partial);
         ResourceLocation id = AgedSkin.body(player, renderer.getModel(), player.getSkin().texture(), partial);
         if (id == null) return;
         var out = buffers.getBuffer(AgedSkin.type(id));

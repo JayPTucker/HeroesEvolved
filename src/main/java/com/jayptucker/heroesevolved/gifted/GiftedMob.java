@@ -552,6 +552,8 @@ public final class GiftedMob {
 
     /** Runs {@code move} at {@code target} from telegraph to landing in one go (tests, previews). */
     public void land(MobMoves.Move move, LivingEntity target) {
+        // Whoever's watching could do that.
+        com.jayptucker.heroesevolved.mimicry.Glimpses.did(mob, move);
         float p = strength();
         move.telegraph().run(this, level(), target, p);
         move.pulse().run(this, level(), target, p);
@@ -565,8 +567,8 @@ public final class GiftedMob {
         if (target == null) { cancelCast(false); return; }
         mob.getNavigation().stop();
         face(target);
-        // Supercharged by an amplifier: it casts twice as fast.
-        boolean surged = com.jayptucker.heroesevolved.amplify.Amplification.surged(mob);
+        // Supercharged: it casts twice as fast.
+        boolean surged = com.jayptucker.heroesevolved.combat.Supercharge.surged(mob);
         castTicks += surged ? 2 : 1;
         if (castTicks % 4 == 0 || surged && castTicks % 4 == 1) casting.pulse().run(this, level(), target, strength());
         if (castTicks < castWindup) return;
@@ -575,13 +577,13 @@ public final class GiftedMob {
         cooldowns.put(move.id(), now() + Math.round(move.cooldown() * gift.rarity().cooldown * (unbound ? .7F : 1)));
         readyAt = now() + Math.round((move.signature() ? 50 : 36) * gift.rarity().cooldown * (unbound ? .65F : 1) * (fight != null ? fight.rest() : 1));
         if (fight != null) fight.used(move, MobMoves.known(movePower(), gift.rarity(), unbound));
-        if ((!move.needsSight() || mob.hasLineOfSight(target)) && !com.jayptucker.heroesevolved.amplify.Amplification.misfire(mob)) {
+        if ((!move.needsSight() || mob.hasLineOfSight(target))) {
             try {
+                com.jayptucker.heroesevolved.mimicry.Glimpses.did(mob, move);
                 move.execute().run(this, level(), target, strength());
             } catch (RuntimeException e) {
                 com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Gifted move {} failed", move.id(), e);
             }
-            com.jayptucker.heroesevolved.amplify.Amplification.powerUsed(mob, move.signature());
         }
         if (move.signature()) spent(60);
         sync();

@@ -1,20 +1,15 @@
 package com.jayptucker.heroesevolved.speed;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.ComboStyle;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
-import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -22,6 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,225 +26,197 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Blur Boxing: a speedster's fists. Every jab is three blows too fast to see, landing from slightly different angles
- * with an afterimage at each; the finisher (Blitz) closes the gap in a streak of gold and stops square in front of the
- * target as the blow lands; crouching slides in under them (Skid Sweep). A blow evaded loads Too Slow: the next strike
- * is a barrage from afterimages circling the attacker.
+ * Blur Boxing: every blow's thrown on the way past, and they don't stand in front of anybody. The jabs, three in one click. The pass,
+ * right by its shoulder: it turns round to look, and it's coming along after them. The skid: they've stopped, and it hasn't. Low, it's
+ * under its legs. The dodge is the Skid Turn, a hand flat on the ground; a blow it beats is Too Slow, six back from six sides, and
+ * they're not there at the end of it.
  *
- * <p>The speedster never blinks out of a fight: every dodge is the body really moving, thrown at speed and braking.
- * Back is a Skid Stop: thrown backward, turning side-on and dropping to one knee, a hand dragging on the ground until
- * they slide to a halt. Left or right is a Skid Turn: a slide sideways, leaning away from it with the trailing hand flat
- * on the ground. Both use {@link StyleMotion#skid}, so most of the ground goes in the first few ticks and the rest is a
- * short slide; they kick up the ground's own dust at the hand and end in Superspeed's stop gust (skid marks behind,
- * dust billowing on).</p>
- *
- * <p>Drawn with Superspeed's own strokes (gold lanes, afterimages, shock rings), so it reads as the same power.</p>
+ * <p>The body really goes ({@link StyleMotion#skid}): nothing here teleports.</p>
  */
 public final class SpeedStyle extends ComboStyle {
     public static final SpeedStyle STYLE = new SpeedStyle();
-    /** A jab's reach and how many blows one click throws; the Blitz's reach and how far short of the foe it stops. */
-    public static final double JAB_REACH = 4.5, BLITZ_REACH = 9, BLITZ_STOP = 1.1;
-    public static final int JAB_BLOWS = 3, BARRAGE_BLOWS = 6;
+    /** How far the jabs reach, how far off the pass starts and how far on past it goes, and how far the skid's felt. */
+    public static final double JAB_REACH = 4.5, PASS_REACH = 7, PAST = 2.4, SKID_REACH = 4.2;
+    public static final int JAB_BLOWS = 3, BARRAGE_BLOWS = 6, PASS_TICKS = 5;
     /** Skids: the starting push (blocks a tick) and how long each runs. About 5 blocks sideways, 6.5 back, 8.5 back from level 2. */
     public static final double SIDE_PUSH = 1.8, BACK_PUSH = 2.1, LONG_BACK_PUSH = 2.4;
-    public static final int SIDE_TICKS = 9, BACK_TICKS = 10, LONG_BACK_TICKS = 12, BLITZ_TICKS = 6;
+    public static final int SIDE_TICKS = 9, BACK_TICKS = 10, LONG_BACK_TICKS = 12;
 
-    /** A skid in progress: where it started, which way it goes, and what is drawn at the hand. */
-    private static final class Skid {
-        final long start;
-        final int ticks;
-        final Vec3 direction;
-        final ArmPose pose;
-        final float strength;
-        Vec3 last;
-
-        Skid(long start, int ticks, Vec3 direction, ArmPose pose, float strength, Vec3 at) {
-            this.start = start; this.ticks = ticks; this.direction = direction; this.pose = pose; this.strength = strength; this.last = at;
-        }
-    }
-
-    private static final Map<UUID, Skid> SKIDS = new HashMap<>();
+    /** Ground being covered: where from, which way, and whether there's a mark on it at the end. */
+    private record Going(long start, int ticks, Vec3 way, Vec3 from, double mark) {}
+    private static final Map<UUID, Going> GOING = new HashMap<>();
+    /** Who they last went by, and which shoulder it was. */
+    private static final Map<UUID, UUID> PASSED = new HashMap<>();
 
     private SpeedStyle() { super(ModAbilities.SUPERSPEED_ID, "speed.heroesevolved.too_tired"); }
 
-    private static ServerLevel world(ServerPlayer p) { return p.serverLevel(); }
-
     @Override
     protected void throwMove(ServerPlayer p, Fighter f, Move move, int level, boolean loaded) {
-        switch (move) {
-            case LEAD, REAR -> {
-                LivingEntity marked = loaded ? f.marked() : null;
-                if (marked != null && marked.distanceToSqr(p) < 16 * 16) barrage(p, marked, level);
-                else jab(p, level, move == Move.REAR, loaded);
+        LivingEntity marked = loaded ? f.marked() : null;
+        striking = true;
+        try {
+            if (marked != null && move != Move.LOW && marked.distanceToSqr(p) < 16 * 16) { tooSlow(p, marked, level); return; }
+            switch (move) {
+                case LEAD -> jabs(p, level);
+                case REAR -> pass(p, level);
+                case FINISHER -> skid(p, level);
+                case LOW -> slide(p, level);
             }
-            case FINISHER -> blitz(p, level);
-            case LOW -> sweep(p, level);
-        }
+        } finally { striking = false; }
+    }
+    private static boolean striking;
+    /** One of their own blows is landing now: it carries what a punch thrown at a run does. */
+    public static boolean striking() { return striking; }
+    private static void go(ServerPlayer p, Vec3 way, double far, int ticks, double mark) {
+        double push = Math.min(3.8, far / StyleMotion.skidReach(ticks));
+        StyleMotion.skid(p, way.scale(push), ticks);
+        GOING.put(p.getUUID(), new Going(now(p), ticks, way, p.position(), mark));
     }
 
-    /** Three blows in one click, each from a slightly different angle, an afterimage left at every one. */
-    private void jab(ServerPlayer p, int level, boolean rear, boolean loaded) {
-        LivingEntity target = StyleHits.aimed(p, JAB_REACH, .55);
-        Vec3 fist = StyleHits.hand(p, 1, rear);
-        if (target != null) {
-            float each = (.3F + .09F * level) * (loaded ? 1.6F : 1);
-            for (int i = 0; i < JAB_BLOWS; i++) {
-                StyleHits.hurt(target, p.damageSources().playerAttack(p), each);
-                double angle = (i - 1) * .55;
-                Vec3 side = StyleHits.right(StyleHits.level(p)).scale(Math.sin(angle) * .7);
-                AbilityEffects.send(world(p), Kind.SPEED_IMPACT, p.getEyePosition().add(side), target.getEyePosition(), .55);
-            }
-            StyleHits.shove(target, StyleHits.level(p).scale(.25).add(0, .08, 0));
-            AbilityEffects.send(world(p), Kind.SPEED_ZIP, p.position(), p.position(), .6);
-            StyleHits.sound(p, target.position(), SoundEvents.PLAYER_ATTACK_STRONG, .6F, 1.7F);
-        } else {
-            AbilityEffects.send(world(p), Kind.SPEED_BURST, fist, fist.add(StyleHits.level(p)), .35);
-        }
-        pose(p, ArmPose.SPEED_FLURRY, 8);
+    /** Three from the one shoulder, too quick to see. */
+    private void jabs(ServerPlayer p, int level) {
+        LivingEntity t = StyleHits.aimed(p, JAB_REACH, .55);
+        Vec3 way = StyleHits.level(p), chest = StyleHits.chest(p).add(0, .2, 0);
+        pose(p, ArmPose.SPEED_JABS, 9);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .35F, 1.9F);
+        Vec3 side = StyleHits.right(way);
+        for (int i = 0; i < JAB_BLOWS; i++) {
+            Vec3 at = t == null ? chest.add(way.scale(1.5)) : t.getBoundingBox().getCenter().add(0, t.getBbHeight() * (.28 - .14 * i), 0);
+            SpeedMoves.show(p, Piece.WAKE_DASH, chest.add(side.scale(.3 - .3 * i)).add(way.scale(.5)), at.add(side.scale(.2 * (i - 1))), .3, null);
+        }
+        if (t == null) return;
+        float each = .3F + .09F * level;
+        for (int i = 0; i < JAB_BLOWS; i++) StyleHits.hurt(t, p.damageSources().playerAttack(p), each);
+        StyleHits.shove(t, way.scale(.2).add(0, .06, 0));
+        StyleHits.sound(p, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, .6F, 1.7F);
     }
 
-    /**
-     * Blitz: the gap closed in a streak of gold, the speedster skidding to a stop square in front of the target as the
-     * fist lands and drives them back. The body really travels (a {@link StyleMotion#skid}); nothing teleports, and they
-     * never end up behind the foe.
-     */
-    private void blitz(ServerPlayer p, int level) {
-        Vec3 forward = StyleHits.level(p);
-        LivingEntity target = StyleHits.aimed(p, BLITZ_REACH, .8);
-        Vec3 from = p.position();
-        Vec3 direction = forward;
-        double gap = 2.5;
-        if (target != null) {
-            Vec3 toward = target.position().subtract(from).multiply(1, 0, 1);
-            if (toward.lengthSqr() > 1e-4) direction = toward.normalize();
-            gap = toward.length() - target.getBbWidth() * .5 - BLITZ_STOP;
-        }
-        if (gap > .3) {
-            double push = Math.min(3.8, gap / StyleMotion.skidReach(BLITZ_TICKS));
-            StyleMotion.skid(p, direction.scale(push), BLITZ_TICKS);
-            Vec3 stop = from.add(direction.scale(push * StyleMotion.skidReach(BLITZ_TICKS)));
-            AbilityEffects.send(world(p), Kind.SPEED_TRAIL, from, stop, 1.4);
-            AbilityEffects.send(world(p), Kind.SPEED_ZIP, from, stop, 1.2);
-            SKIDS.put(p.getUUID(), new Skid(now(p), BLITZ_TICKS, direction, null, .45F, from));
-        }
-        if (target != null) {
-            StyleHits.hurt(p, target, .8F + .2F * level);
-            StyleHits.shove(target, direction.scale(.85).add(0, .35, 0));
-            AbilityEffects.send(world(p), Kind.SPEED_STRIKE, from, target.getBoundingBox().getCenter(), 1.1);
-            CameraShakePayload.sendAround(world(p), target.position(), 10, .14F, 4);
-        }
-        pose(p, ArmPose.SPEED_LUNGE, 10);
-        StyleHits.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, .7F, 1.6F);
+    /** By its shoulder and on past, and it comes along. */
+    private void pass(ServerPlayer p, int level) {
+        LivingEntity t = StyleHits.aimed(p, PASS_REACH, .8);
+        Vec3 way = StyleHits.level(p), from = p.position();
+        boolean left = now(p) / 3 % 2 == 0;
+        pose(p, left ? ArmPose.SPEED_PASS_LEFT : ArmPose.SPEED_PASS_RIGHT, 11);
+        StyleHits.sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .45F, 1.8F);
+        if (t == null) { go(p, way, 2.6, PASS_TICKS, 0); SpeedMoves.show(p, Piece.WAKE_DASH, from, from.add(way.scale(2.6)), .8, p); return; }
+        boolean big = Wake.heavy(t);
+        // To one side of it, and out behind it. Something too big to drag, they stop at its elbow.
+        Vec3 to = t.position().subtract(from).multiply(1, 0, 1);
+        Vec3 straight = to.lengthSqr() < 1e-4 ? way : to.normalize();
+        Vec3 by = StyleHits.right(straight).scale((left ? -1 : 1) * (t.getBbWidth() / 2 + .55));
+        Vec3 end = to.add(by).add(straight.scale(big ? .2 : PAST));
+        go(p, end.normalize(), end.length(), PASS_TICKS, 0);
+        SpeedMoves.show(p, Piece.WAKE_DASH, from, from.add(end), 1, p);
+        StyleHits.hurt(p, t, .95F + .22F * level);
+        StyleHits.sound(p, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, .8F, 1.5F);
+        PASSED.put(p.getUUID(), t.getUUID());
+        if (!t.isAlive()) return;
+        turn(t, from.add(end));
+        if (!big) { Wake w = Wake.of(p); w.seize(t, false); w.pace = Math.max(w.pace, .9); w.way = end.normalize(); }
+    }
+    /** It looks round, to see where they went. */
+    private static void turn(LivingEntity t, Vec3 at) {
+        if (!(t instanceof Mob m)) return;
+        Vec3 d = at.subtract(t.position());
+        float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90);
+        m.setYRot(yaw); m.setYHeadRot(yaw); m.setYBodyRot(yaw);
+        m.getNavigation().stop();
+    }
+
+    /** They've stopped, and it hasn't. */
+    private void skid(ServerPlayer p, int level) {
+        Vec3 way = StyleHits.level(p), at = p.position();
+        LivingEntity t = null;
+        Wake w = Wake.has(p);
+        UUID last = PASSED.remove(p.getUUID());
+        if (last != null && p.serverLevel().getEntity(last) instanceof LivingEntity e && e.isAlive() && e.distanceToSqr(p) < 8 * 8) t = e;
+        if (t == null) t = StyleHits.aimed(p, SKID_REACH + 2, .9);
+        pose(p, ArmPose.SPEED_SKID_BLOW, 13);
+        go(p, way, 1.5, 5, 1);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, 1.2F);
+        BlockState ground = p.level().getBlockState(BlockPos.containing(at.x, at.y - .2, at.z));
+        if (!ground.isAir()) p.level().playSound(null, p.blockPosition(), ground.getSoundType().getHitSound(), SoundSource.PLAYERS, 1, .6F);
+        SpeedMoves.show(p, Piece.WAKE_STOP, at.add(way), at.add(way.scale(5)), .6, p);
+        if (t == null) return;
+        // Whatever they've got behind them that isn't this one stays where it is: that's for the Full Stop.
+        if (w != null) w.let(t);
+        StyleHits.hurt(p, t, 1 + .2F * level);
+        if (t.isAlive()) { StyleHits.shove(t, way.scale(Casts.boss(t) ? .3 : 1.15).add(0, .32, 0)); SpeedMoves.show(p, Piece.WAKE_THROWN, SpeedMoves.middle(t), SpeedMoves.middle(t).add(way.scale(5)), .7, t); }
+        SpeedMoves.show(p, Piece.WAKE_HITS, SpeedMoves.middle(t), SpeedMoves.middle(t).add(way), .9, t);
+        CameraShakePayload.sendAround(p.serverLevel(), t.position(), 10, .12F, 4);
     }
 
-    /** Skid Sweep: a low slide forward that takes everyone's feet out round the speedster. */
-    private void sweep(ServerPlayer p, int level) {
-        Vec3 forward = StyleHits.level(p), from = p.position();
-        StyleMotion.dash(p, forward.scale(1.2), .05, 3, 6, false, false);
-        for (LivingEntity target : StyleHits.foes(p, from.add(forward.scale(1.5)), 3.4)) {
-            if (Math.abs(target.getY() - from.y) > 1.5) continue;
-            StyleHits.hurt(p, target, .6F + .2F * level);
-            StyleHits.shove(target, new Vec3(0, .45, 0).add(forward.scale(.2)));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2));
-        }
-        AbilityEffects.send(world(p), Kind.SPEED_TRAIL, from, from.add(forward.scale(3.6)), 1.6);
-        AbilityEffects.send(world(p), Kind.SPEED_BOOM, from.add(forward.scale(1.8)), from.add(forward.scale(2.8)), .9);
-        pose(p, ArmPose.SPEED_SLIDE, 12);
+    /** Under its legs, and it comes down in what they're pulling. */
+    private void slide(ServerPlayer p, int level) {
+        Vec3 way = StyleHits.level(p), from = p.position();
+        pose(p, ArmPose.SPEED_UNDER, 12);
+        go(p, way, 4.2, 6, 1);
+        SpeedMoves.show(p, Piece.WAKE_DASH, from, from.add(way.scale(4.2)), .7, p);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .9F, .8F);
-    }
-
-    /** Too Slow: a barrage of blows from afterimages circling the one who swung. */
-    private void barrage(ServerPlayer p, LivingEntity target, int level) {
-        Vec3 center = target.position();
-        for (int i = 0; i < BARRAGE_BLOWS; i++) {
-            double angle = i * Math.PI * 2 / BARRAGE_BLOWS;
-            Vec3 spot = center.add(Math.cos(angle) * 1.6, 0, Math.sin(angle) * 1.6);
-            StyleHits.hurt(target, p.damageSources().playerAttack(p), .18F + .06F * level);
-            AbilityEffects.send(world(p), Kind.SPEED_IMPACT, spot.add(0, 1.4, 0), target.getEyePosition(), .7);
+        int n = 0;
+        for (LivingEntity t : StyleHits.foes(p, from.add(way.scale(2.1)), 3.4)) {
+            Vec3 d = t.position().subtract(from);
+            if (Math.abs(d.y) > 1.5 || d.dot(way) < -.5 || Math.abs(d.dot(StyleHits.right(way))) > 1.6 + t.getBbWidth() / 2) continue;
+            StyleHits.hurt(p, t, .8F + .2F * level);
+            if (!t.isAlive()) continue;
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Casts.boss(t) ? 10 : 30, 2, false, false), p);
+            if (n < 3 && !Wake.heavy(t)) { Wake w = Wake.of(p); w.seize(t, false); w.pace = Math.max(w.pace, .7); w.way = way; }
+            else StyleHits.shove(t, new Vec3(0, .35, 0));
+            if (++n >= 5) break;
         }
-        AbilityEffects.send(world(p), Kind.SPEED_MIRAGE, center, center, 2);
-        StyleHits.shove(target, new Vec3(0, .55, 0));
-        pose(p, ArmPose.SPEED_FLURRY, 12);
-        StyleHits.sound(p, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1, 1.3F);
-        CameraShakePayload.sendAround(world(p), center, 10, .18F, 5);
     }
 
-    /**
-     * Skid Stop (back) and Skid Turn (left, right): thrown that way at speed, braking on a knee or a hand, sliding the
-     * last stretch to a halt. From level 2 the back skid is thrown harder and slides farther.
-     */
+    /** Six, from six sides, and then nobody. */
+    private void tooSlow(ServerPlayer p, LivingEntity t, int level) {
+        Vec3 c = t.position();
+        SpeedMoves.show(p, Piece.WAKE_ROUND, c, p.position(), 2, t);
+        for (int i = 0; i < BARRAGE_BLOWS; i++) StyleHits.hurt(t, p.damageSources().playerAttack(p), .18F + .06F * level);
+        if (t.isAlive()) { StyleHits.shove(t, new Vec3(0, .4, 0)); turn(t, c.subtract(p.position()).add(c)); }
+        pose(p, ArmPose.SPEED_ROUND, 12);
+        StyleHits.sound(p, c, SoundEvents.PLAYER_ATTACK_CRIT, 1, 1.3F);
+        CameraShakePayload.sendAround(p.serverLevel(), c, 10, .16F, 5);
+        // Back out of it, looking at it, and well out of its reach.
+        Vec3 away = p.position().subtract(c).multiply(1, 0, 1);
+        double far = 5.5 - away.length();
+        if (far > .5) go(p, away.lengthSqr() < 1e-4 ? StyleHits.level(p).reverse() : away.normalize(), far, 7, 1);
+    }
+
+    /** The Skid Turn: that way, at speed, and braking on one hand. Back's a knee, and it goes further from level 2. */
     @Override
     protected void dodgeMove(ServerPlayer p, Fighter f, Dodge dodge, Vec3 direction, boolean special, int level) {
-        Vec3 from = p.position();
         boolean back = dodge == Dodge.BACK;
-        double push = back ? special ? LONG_BACK_PUSH : BACK_PUSH : SIDE_PUSH;
         int ticks = back ? special ? LONG_BACK_TICKS : BACK_TICKS : SIDE_TICKS;
-        ArmPose pose = back ? ArmPose.SPEED_SKID_BACK : dodge == Dodge.LEFT ? ArmPose.SPEED_SKID_LEFT : ArmPose.SPEED_SKID_RIGHT;
-        StyleMotion.skid(p, direction.scale(push), ticks);
-        SKIDS.put(p.getUUID(), new Skid(now(p), ticks, direction, pose, back ? special ? .9F : .75F : .6F, from));
-        pose(p, pose, ticks + (back ? 8 : 6));
-        // The gold flash and an afterimage where they pushed off; the skid itself is drawn as it runs.
-        AbilityEffects.send(world(p), Kind.SPEED_DODGE, from, from, 1);
+        StyleMotion.skid(p, direction.scale(back ? special ? LONG_BACK_PUSH : BACK_PUSH : SIDE_PUSH), ticks);
+        GOING.put(p.getUUID(), new Going(now(p), ticks, direction, p.position(), back ? 1.3 : 1));
+        pose(p, back ? ArmPose.SPEED_SKID_BACK : dodge == Dodge.LEFT ? ArmPose.SPEED_SKID_LEFT : ArmPose.SPEED_SKID_RIGHT, ticks + (back ? 8 : 6));
+        SpeedMoves.show(p, Piece.WAKE_OFF, p.position(), p.position().add(direction), .6, p);
         StyleHits.sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .5F, 1.8F);
     }
 
-    /** The skid as it runs: a gold streak while it is fast, the ground's dust at the braking hand, the stop gust at the end. */
+    /** The mark they leave, a stretch at a time, and the ground's say in it at the end. */
     @Override
     protected void tickFighter(ServerPlayer p, Fighter f, long now) {
-        Skid skid = SKIDS.get(p.getUUID());
-        if (skid == null) return;
-        int age = (int) (now - skid.start);
+        Going g = GOING.get(p.getUUID());
+        if (g == null) return;
+        int age = (int) (now - g.start);
+        if (age < g.ticks - 1 && (age < 2 || StyleMotion.dashing(p))) return;
+        GOING.remove(p.getUUID());
+        if (g.mark <= 0 || !p.onGround()) return;
         Vec3 at = p.position();
-        ServerLevel level = world(p);
-        if (age > 0 && age <= 3 && at.distanceToSqr(skid.last) > .04)
-            AbilityEffects.send(level, Kind.SPEED_TRAIL, skid.last, at, .7);
-        if (age > 0 && skid.pose != null && p.onGround()) scrape(p, skid, at, age);
-        skid.last = at;
-        if (age > 0 && (age >= skid.ticks - 2 || !StyleMotion.dashing(p))) {
-            SKIDS.remove(p.getUUID());
-            // Superspeed's stop gust: skid marks behind, dust and air rushing on past.
-            SetPiecePayload.send(level, Piece.SPEED_GUST, at, at.add(skid.direction), skid.strength, null);
-            BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - .2, at.z));
-            if (!ground.isAir())
-                level.playSound(null, p.blockPosition(), ground.getSoundType().getHitSound(), SoundSource.PLAYERS, .9F, .7F);
-            StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .45F, .6F);
-        }
+        if (at.subtract(g.from).horizontalDistance() > 1.2) SpeedMoves.show(p, Piece.WAKE_SKID, g.from.lerp(at, .35), at, g.mark, null);
+        BlockState ground = p.level().getBlockState(BlockPos.containing(at.x, at.y - .2, at.z));
+        if (!ground.isAir()) p.level().playSound(null, p.blockPosition(), ground.getSoundType().getHitSound(), SoundSource.PLAYERS, .9F, .7F);
+        StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .45F, .6F);
     }
 
-    /** Dust and sparks thrown up where the hand (or the knee) drags along the ground. */
-    private static void scrape(ServerPlayer p, Skid skid, Vec3 at, int age) {
-        ServerLevel level = world(p);
-        BlockState ground = level.getBlockState(BlockPos.containing(at.x, at.y - .2, at.z));
-        if (ground.isAir() || age > skid.ticks) return;
-        Vec3 dir = skid.direction, side = new Vec3(-dir.z, 0, dir.x);
-        // Back: the lead hand on the ground in front (against the slide). Sideways: the trailing hand, out to that side.
-        Vec3 hand = skid.pose == ArmPose.SPEED_SKID_BACK ? at.subtract(dir.scale(.65)).add(side.scale(.2)) : at.subtract(dir.scale(.85));
-        float fast = 1 - age / (float) skid.ticks;
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), hand.x, at.y + .1, hand.z,
-                2 + Math.round(4 * fast), .12, .04, .12, .2);
-        if (fast > .4) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hand.x, at.y + .08, hand.z, 2, .08, .02, .08, .25);
-    }
-
-    @Override
-    public void forget(ServerPlayer player) {
-        super.forget(player);
-        SKIDS.remove(player.getUUID());
-    }
-
-    @Override
-    public void clear() {
-        super.clear();
-        SKIDS.clear();
-    }
-
+    /** They saw it coming. */
     @Override
     protected void onCounter(ServerPlayer p, Fighter f, DamageSource source) {
-        // The one coil before anything happens: she has seen it coming.
-        pose(p, ArmPose.SPEED_GUARD, 6);
-        AbilityEffects.send(world(p), Kind.SPEED_FOCUS, p.position(), p.getEyePosition(), 1);
+        pose(p, ArmPose.SPEED_TOO_SLOW, 10);
+        SpeedMoves.show(p, Piece.WAKE_LOOK, p.getEyePosition(), p.getEyePosition().add(StyleHits.level(p)), .6, p);
         StyleHits.sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, .6F, 1.9F);
         say(p, "speed.heroesevolved.too_slow");
     }
+    @Override public void forget(ServerPlayer p) { super.forget(p); GOING.remove(p.getUUID()); PASSED.remove(p.getUUID()); }
+    @Override public void clear() { super.clear(); GOING.clear(); PASSED.clear(); }
 }

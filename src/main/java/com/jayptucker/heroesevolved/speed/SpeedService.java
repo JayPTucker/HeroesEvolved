@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
+import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
@@ -35,23 +36,19 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 /**
- * Superspeed's running, after Daphne Millbrook ("when I run, the world stops") with the Flash's
- * golden lightning. Native, synced movement attributes for running; bounded swept paths for bursts.
+ * Superspeed's running: native, synced movement attributes for the run itself, and bounded swept paths for bursts.
  *
- * <p>Running builds <b>Momentum</b> (0 to 100). At 50 the body crackles with lightning, at 60 you
- * buffet whatever you run past, and at 100 you break the sound barrier. Momentum powers Blitz and
- * Lightspeed (see {@link SpeedKit}) and the charged strike.</p>
+ * <p>Running builds up (0 to 100): at 100 it breaks the sound barrier. What the run does to whoever's in the way is {@link Wake}'s:
+ * they come too. When it stops, by a key or by letting go at speed, they don't ({@link Stops}).</p>
  */
 public final class SpeedService {
-    /** Momentum at which the body crackles, enemies you pass are buffeted, and the sound barrier breaks. */
-    public static final int AURA_MOMENTUM = 50, BUFFET_MOMENTUM = 60, BARRIER_MOMENTUM = 100;
-    private static final Map<UUID, Long> BUFFETED = new HashMap<>();
+    /** How built up a run has to be to break the sound barrier. */
+    public static final int BARRIER_MOMENTUM = 100;
     public static final ResourceLocation STRIDE = ResourceLocation.fromNamespaceAndPath("heroesevolved", "speed_stride");
     public static final ResourceLocation ACCELERATING = ResourceLocation.fromNamespaceAndPath("heroesevolved", "speed_accelerating");
     public static final ResourceLocation WATER_RUN = ResourceLocation.fromNamespaceAndPath("heroesevolved", "speed_water_run");
     private static final ResourceLocation STEP = ResourceLocation.fromNamespaceAndPath("heroesevolved", "speed_step");
     private static final Map<UUID, Runner> RUNNERS = new HashMap<>();
-    private static final Map<UUID, Flurry> FLURRIES = new HashMap<>();
     private static final Map<UUID, Long> REFLEX = new HashMap<>(), DODGED = new HashMap<>();
     private static final class Runner {
         final ServerPlayer player;
@@ -72,8 +69,10 @@ public final class SpeedService {
         /** A skid stop the runner's client reported: until when it lasts, and when the next may start. */
         long skidUntil = Long.MIN_VALUE, skidReady;
         /** The fastest step of the last few ticks, fading: a sudden stop is measured against it. */
-        double peak, lastStep;
+        double peak, lastStep; int stalled;
         boolean barrier;
+        /** Flat out from nothing until then (Short Fuse); half the pace until then (something too big was in the way). */
+        long flatUntil = -1000, checkedUntil = -1000;
         double modifier = -1, distanceBank, speed;
         Vec3 heading = Vec3.ZERO;
         Runner(ServerPlayer p) {
@@ -81,7 +80,6 @@ public final class SpeedService {
             speedStep = maximumSpeedStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID));
         }
     }
-    private record Flurry(ServerPlayer player, LivingEntity target, int damage, long start) {}
     /** A blast queued until the end of the tick, so vanilla knockback cannot halve it; then a window for slamming into a wall. */
     private record Impact(ServerPlayer attacker, LivingEntity target, Vec3 push, float force, long until) {}
     private static final List<Impact> PENDING = new ArrayList<>();
@@ -105,6 +103,11 @@ public final class SpeedService {
     public static boolean active(ServerPlayer p) { return RUNNERS.containsKey(p.getUUID()); }
     public static boolean toggle(ServerPlayer p) {
         if (active(p)) { stop(p); return true; }
+        return begin(p);
+    }
+    /** Running, if they weren't. */
+    static boolean begin(ServerPlayer p) {
+        if (active(p)) return true;
         Runner r = new Runner(p);
         RUNNERS.put(p.getUUID(), r);
         syncMarker(p, ACCELERATING, true); quickHands(p, true);
@@ -125,6 +128,7 @@ public final class SpeedService {
     public static boolean stop(ServerPlayer p) {
         boolean active = RUNNERS.remove(p.getUUID()) != null;
         if (active) MomentumPayload.clear(p);
+        Runs.stopped(p);
         removeModifiers(p);
         syncMarker(p, ACCELERATING, false); syncMarker(p, WATER_RUN, false); quickHands(p, false);
         return active;
@@ -150,17 +154,6 @@ public final class SpeedService {
         return com.jayptucker.heroesevolved.team.Allies.foe(p, t);
     }
     public static LivingEntity target(ServerPlayer p, double baseRange) { return Targeting.livingEntityInSight(p, baseRange, t -> canHit(p, t)); }
-    public static boolean flurry(ServerPlayer p, int level) {
-        LivingEntity t = target(p, 6);
-        if (t == null || FLURRIES.containsKey(p.getUUID())) return false;
-        if (p.distanceToSqr(t) > 9) {
-            Vec3 delta = t.position().subtract(p.position());
-            Vec3 approach = swept(p, delta.normalize().scale(Math.max(0, delta.length() - 1.7)));
-            if (approach.distanceToSqr(t.position()) > 9) return false;
-            move(p, approach);
-        }
-        FLURRIES.put(p.getUUID(), new Flurry(p, t, 2 + level / 2, now(p))); cue(p); return true;
-    }
     /** Cyclone is the whirlwind now. */
     public static boolean hasWhirlwind(ServerPlayer p) { return SpeedKit.cycloning(p); }
     public static boolean dash(ServerPlayer p, int level) {
@@ -211,7 +204,7 @@ public final class SpeedService {
     }
     static void move(Entity entity, Vec3 point) {
         Vec3 from = entity.position();
-        if (entity instanceof ServerPlayer p) p.teleportTo(p.serverLevel(), point.x, point.y, point.z, p.getYRot(), p.getXRot());
+        if (entity instanceof ServerPlayer p) { p.teleportTo(p.serverLevel(), point.x, point.y, point.z, p.getYRot(), p.getXRot()); p.setPos(point); }
         else entity.teleportTo(point.x, point.y, point.z);
         // Horizontal speed is arrested; a burst does not erase an existing lethal fall.
         entity.setDeltaMovement(0, entity.getDeltaMovement().y, 0); entity.hurtMarked = true;
@@ -223,59 +216,6 @@ public final class SpeedService {
         }
         AbilityEffects.send((ServerLevel) entity.level(), Kind.SPEED_TRAIL, from, point, 1.5);
         AbilityEffects.send((ServerLevel) entity.level(), Kind.SPEED_BURST, point, point.add(0, 1, 0), 1.5);
-    }
-    private static LivingEntity passenger(ServerPlayer p) {
-        return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.5), t -> t != p && t.isAlive()
-                && !t.isPassenger() && !t.isSpectator() && !(t instanceof Enemy)
-                && Targeting.reachSqr(t, p) <= 2.25
-                && (!(t instanceof ServerPlayer other) || p.isAlliedTo(other) || other.isShiftKeyDown()))
-                .stream().min(Comparator.comparingDouble(t -> t.distanceToSqr(p))).orElse(null);
-    }
-    public static boolean canUseSkill(AbilityUseContext c, int branch) {
-        if (c.player().isPassenger()) return false;
-        return branch == 0 || (branch == 1 ? target(c.player(), 20) != null : passenger(c.player()) != null);
-    }
-    public static boolean skill(AbilityUseContext c, int branch) {
-        ServerPlayer p = c.player();
-        if (branch == 0) {
-            // Guard up, and the world narrows: rings close in at eye height round a still afterimage.
-            REFLEX.put(p.getUUID(), now(p) + 120);
-            AbilityEffects.send(p.serverLevel(), Kind.SPEED_FOCUS, p.position(), p.getEyePosition(), 1);
-            com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_GUARD, 24);
-            p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .7F, 1.8F);
-            cue(p); return true;
-        }
-        if (branch == 1) {
-            LivingEntity t = target(p, 20); if (t == null) return false;
-            Vec3 difference = t.position().subtract(p.position());
-            Vec3 destination = swept(p, difference.scale(Math.max(0, difference.length() - 1.6) / Math.max(.01, difference.length())));
-            if (destination.distanceToSqr(t.position()) > 9) return false;
-            Vec3 from = p.position();
-            move(p, destination);
-            if (canHit(p, t)) hit(p, t, 6 + c.abilityLevel());
-            // The rush strung out as afterimages, then the fist driven through: shock rings out the far side.
-            AbilityEffects.send(p.serverLevel(), Kind.SPEED_STRIKE, from, t.getBoundingBox().getCenter(), 1.2F);
-            com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_LUNGE, 10);
-            p.serverLevel().playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, .7F);
-            return true;
-        }
-        LivingEntity carried = passenger(p); if (carried == null) return false;
-        Vec3 direction = horizontal(p.getLookAngle()), origin = p.position(), destination = origin;
-        // Preserve the passenger's offset, and sweep both bodies before moving either one.
-        for (double distance = .25; distance <= 12; distance += .25) {
-            Vec3 offset = direction.scale(distance);
-            if (!safe(p, origin.add(offset)) || !safe(carried, carried.position().add(offset))) break;
-            destination = origin.add(offset);
-        }
-        if (origin.distanceToSqr(destination) < 1) return false;
-        Vec3 passengerDestination = carried.position().add(destination.subtract(origin));
-        Vec3 passengerOrigin = carried.position();
-        move(p, destination); move(carried, passengerDestination);
-        // One wake for two bodies: the runner's gold path and afterimages, the passenger's ribbon of pressed wind.
-        AbilityEffects.send(p.serverLevel(), Kind.SPEED_SLIPSTREAM, origin, destination, 1);
-        AbilityEffects.send(p.serverLevel(), Kind.SPEED_SLIPSTREAM, passengerOrigin, passengerDestination, 11);
-        com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_ESCORT, 12);
-        return true;
     }
     public static boolean dodge(ServerPlayer p, DamageSource source) {
         if (!(source.getDirectEntity() instanceof Projectile) || !awakened(p) || !PowerRules.canAct(p)
@@ -290,6 +230,8 @@ public final class SpeedService {
             move(p, destination); DODGED.put(p.getUUID(), now(p) + 20);
             // An afterimage stays where the shot was aimed; the runner is already beside it.
             AbilityEffects.send(p.serverLevel(), Kind.SPEED_DODGE, from, destination, 1);
+            // And what they've stepped round comes along.
+            if (source.getDirectEntity() instanceof Projectile shot && !shot.isRemoved()) { shot.setPos(from.add(0, 1, 0)); Wake.of(p).take(shot, false); }
             com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_GUARD, 10);
             return true;
         }
@@ -297,24 +239,15 @@ public final class SpeedService {
     }
     public static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        Sparks.SPARKS.tick(server);
         for (Runner r : List.copyOf(RUNNERS.values())) tickRunner(r.player);
-        for (Flurry f : List.copyOf(FLURRIES.values())) {
-            long age = now - f.start;
-            if (age >= 12 || !runs(f.player) || !PowerRules.canAct(f.player) || !f.target.isAlive()
-                    || f.target.level() != f.player.level() || !canHit(f.player, f.target)
-                    || f.player.distanceToSqr(f.target) > 36 || !f.player.hasLineOfSight(f.target)) {
-                FLURRIES.remove(f.player.getUUID()); continue;
-            }
-            if (age % 2 == 0) {
-                f.target.invulnerableTime = 0;
-                hit(f.player, f.target, f.damage * (f.target instanceof ServerPlayer ? .6F : 1));
-                AbilityEffects.send(f.player.serverLevel(), Kind.SPEED_IMPACT, f.player.getEyePosition(), f.target.getEyePosition(), 1);
-            }
-        }
         applyImpacts(now);
+        Wake.tickAll(now);
+        Stops.Flung.tickAll();
+        Stops.tickHung();
+        SpeedSkills.tick(now);
         SpeedKit.tick(server, now);
         SpeedOverrun.tick(server, now);
-        BUFFETED.values().removeIf(until -> until <= now);
         IMPACTED.values().removeIf(until -> until <= now); PUMMELED.values().removeIf(until -> until <= now);
         LAST_PUNCH.values().removeIf(at -> at + 40 <= now); CAUGHT.values().removeIf(until -> until <= now);
         REFLEX.values().removeIf(until -> until <= now); DODGED.values().removeIf(until -> until <= now);
@@ -338,6 +271,7 @@ public final class SpeedService {
         // Momentum all carry on up the wall (Momentum is held: it neither builds nor fades on the way up).
         boolean running = (p.isSprinting() || onWall) && !p.isShiftKeyDown();
         boolean redline = now(p) < r.redlineUntil;
+        if (now(p) < r.flatUntil) r.momentum = 100;
         if (onWall) r.lastMoving = now(p);
         else if (running && distance > .01 && distance < 64) r.momentum = Math.min(100, r.momentum + 3);
         // A tick with no step while still running is usually only the client's moves arriving unevenly
@@ -352,6 +286,8 @@ public final class SpeedService {
         // The lowest setting is 2x. The remaining settings keep the former tier-based speeds.
         double baseBoost = r.speedStep == 1 ? 1 : r.speedStep + 1;
         double amount = running ? baseBoost + (r.momentum / 25) * .5 + (redline ? 3 : 0) : 0;
+        // Everything behind them past what their sparks carry is a tenth off; quiet feet are half; something huge took the other half.
+        if (amount > 0) amount = (1 + amount) * Wake.drag(p) * (Runs.hushed(p) ? .5 : 1) * (now(p) < r.checkedUntil ? .5 : 1) - 1;
         if (r.modifier != amount) {
             removeModifiers(p);
             if (amount > 0) {
@@ -369,11 +305,6 @@ public final class SpeedService {
             MasteryService.awardEnergySpent(p, Math.max(0, before - PlayerEnergyService.getEnergy(p)));
         }
         if (onWall) wallSteps(p, r, redline);
-        else if (running && distance > .015 && distance < 25 && now(p) % 2 == 0) {
-            if (r.trailPrevious.distanceToSqr(p.position()) < 100)
-                AbilityEffects.send(p.serverLevel(), Kind.SPEED_TRAIL, r.trailPrevious, p.position(), redline ? 1.6 : 1);
-            r.trailPrevious = p.position();
-        } else if (!running || distance >= 25) r.trailPrevious = p.position();
         // Zero-value attribute markers synchronize eligibility without changing movement values.
         // Surface collision runs on both sides instead of repeatedly pushing the client upward. The marker says only who
         // may run on water (the surface itself still needs the sprint), so a swimmer has it before their sprint arrives.
@@ -407,27 +338,11 @@ public final class SpeedService {
 
     /** Extra step height while Accelerate is on (on top of vanilla's 0.6). */
     static final double STEP_UP = 1.0;
-    /** What fast running does on its own: lightning on the body, buffeted bystanders, the sound barrier, the trial. */
+    /** What fast running does on its own: the sound barrier, the trial. */
     private static void runFeats(ServerPlayer p, Runner r, double step) {
         long now = now(p);
         ServerLevel level = p.serverLevel();
-        if (r.momentum >= AURA_MOMENTUM && now % 3 == 0)
-            AbilityEffects.send(level, Kind.SPEED_AURA, p.position(), p.position().add(p.getDeltaMovement()), r.momentum / 100F);
-        if (r.momentum >= BUFFET_MOMENTUM) {
-            Vec3 heading = horizontal(p.position().subtract(r.previous));
-            for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.4), t -> canHit(p, t))) {
-                if (BUFFETED.getOrDefault(t.getUUID(), 0L) > now) continue;
-                BUFFETED.put(t.getUUID(), now + 20);
-                Vec3 away = t.position().subtract(p.position());
-                Vec3 side = new Vec3(-heading.z, 0, heading.x);
-                if (side.dot(away) < 0) side = side.reverse();
-                hit(p, t, t instanceof ServerPlayer ? 1 : 2);
-                t.setDeltaMovement(side.scale(0.9).add(heading.scale(0.4)).add(0, 0.3, 0)); t.hurtMarked = true;
-                if (t instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-                AbilityEffects.send(level, Kind.SPEED_IMPACT, p.getEyePosition(), t.getEyePosition(), 0.8);
-            }
-        }
-        if (r.momentum >= BARRIER_MOMENTUM && !r.barrier) {
+        if (r.momentum >= BARRIER_MOMENTUM && !r.barrier && !Runs.hushed(p)) {
             r.barrier = true;
             Vec3 heading = horizontal(p.position().subtract(r.previous));
             AbilityEffects.send(level, Kind.SPEED_BOOM, p.position().add(0, 1, 0), p.position().add(0, 1, 0).add(heading), 1.5);
@@ -467,8 +382,8 @@ public final class SpeedService {
         food.setExhaustion(Math.max(0, food.getExhaustionLevel() - (float) (.1 * step * (1 - runHunger(p)))));
     }
 
-    /** Speed (blocks a tick) a stop must come down from to throw a gust; Momentum it needs; how far the gust reaches. */
-    public static final double GUST_SPEED = .9, GUST_REACH = 4.5;
+    /** Speed (blocks a tick) a stop must come down from for what's behind to go on; how built up the run has to be. */
+    public static final double GUST_SPEED = .9;
     public static final int GUST_MOMENTUM = 40;
 
     /** Watches for a sudden stop: the step falling to a third of the recent pace in a tick or two. */
@@ -486,6 +401,9 @@ public final class SpeedService {
         double pace = (step + r.lastStep) / 2;
         r.lastStep = step;
         boolean stopped = pace < r.peak * .35 && step < r.peak * .35;
+        // Still holding the key: their own game's only been slow to say where they are, and what's behind them hasn't gone anywhere.
+        if (stopped && p.isSprinting() && ++r.stalled < 8) return;
+        r.stalled = 0;
         if (stopped && r.peak >= GUST_SPEED && r.runMomentum >= GUST_MOMENTUM && now(p) >= r.gustReady) {
             gust(p, r, r.peak);
             r.peak = 0;
@@ -495,8 +413,7 @@ public final class SpeedService {
         if (stopped && r.peak >= SKID_SPEED && now(p) <= r.skidUntil + 6 && now(p) >= r.gustReady) {
             r.gustReady = now(p) + 20;
             Vec3 heading = r.heading.lengthSqr() > 0 ? r.heading : horizontal(p.getLookAngle());
-            com.jayptucker.heroesevolved.network.SetPiecePayload.send(p.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.SPEED_GUST,
-                    p.position(), p.position().add(heading), (float) Math.clamp(r.peak * .25, .2, .45), null);
+            SpeedMoves.show(p, com.jayptucker.heroesevolved.styles.Piece.WAKE_STOP, p.position(), p.position().add(heading), Math.clamp(r.peak * .4, .3, .6), null);
             r.peak = 0;
             return;
         }
@@ -537,31 +454,18 @@ public final class SpeedService {
     }
 
     /**
-     * A sudden stop at speed: the air you were dragging along keeps going. It rolls on past you and shoves
-     * back whatever is close, hardest straight ahead; it does no harm.
+     * A sudden stop at speed, without the key: whatever they were dragging goes on, if not as hard as when they mean it. The marks and
+     * the dust are the same.
      */
     static void gust(ServerPlayer p, Runner r, double peak) {
         ServerLevel level = p.serverLevel();
         r.gustReady = now(p) + 20;
         Vec3 heading = r.heading.lengthSqr() > 0 ? r.heading : horizontal(p.getLookAngle());
         float strength = (float) Math.clamp((peak - GUST_SPEED) / 1.6 + .3, .3, 1);
-        for (Entity e : level.getEntities(p, p.getBoundingBox().inflate(GUST_REACH, 1.5, GUST_REACH),
-                e -> e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof LivingEntity l && canHit(p, l))) {
-            Vec3 rel = e.position().subtract(p.position()).multiply(1, 0, 1);
-            double d = rel.length();
-            if (d > GUST_REACH) continue;
-            Vec3 away = d < 1e-3 ? heading : rel.scale(1 / d);
-            double ahead = away.dot(heading);
-            double k = (1 - d / GUST_REACH) * (ahead > 0 ? .6 + .4 * ahead : .45) * strength;
-            Vec3 direction = horizontal(away.add(heading.scale(Math.max(0, ahead))));
-            if (!Double.isFinite(direction.x)) direction = heading;
-            double resist = e instanceof LivingEntity l ? Math.max(.2, 1 - l.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)) : 1;
-            Vec3 shove = direction.scale((.3 + .6 * k) * resist).add(0, (.18 + .15 * k) * resist, 0);
-            e.setDeltaMovement(shove); e.hurtMarked = true;
-            if (e instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
-        }
-        com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, com.jayptucker.heroesevolved.styles.Piece.SPEED_GUST,
-                p.position(), p.position().add(heading), strength, null);
+        // Nothing behind them: it's only the air that goes on, and it does no harm.
+        if (Stops.go(p, Wake.of(p), heading, peak, .75, 10, false) == 0)
+            for (LivingEntity t : SpeedMoves.foes(p, p.position().add(heading.scale(2.4)).add(0, 1, 0), 2.6)) StyleHits.shove(t, heading.scale(.45 + .5 * strength).add(0, .16, 0));
+        SpeedMoves.show(p, com.jayptucker.heroesevolved.styles.Piece.WAKE_STOP, p.position(), p.position().add(heading), .5 + .7 * strength, null);
         level.playSound(null, p.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, .6F + .5F * strength, 1.35F);
         level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .6F, .7F);
     }
@@ -571,6 +475,28 @@ public final class SpeedService {
         Runner r = RUNNERS.computeIfAbsent(p.getUUID(), id -> new Runner(p));
         gust(p, r, peak);
     }
+
+    /** They've stopped on purpose, and it's been dealt with: nothing's thrown again when their feet catch up. */
+    static void spent(ServerPlayer p) {
+        Runner r = RUNNERS.get(p.getUUID());
+        Wake w = Wake.has(p);
+        if (w != null) w.pace = 0;
+        if (r == null) return;
+        r.momentum = 0; r.runMomentum = 0; r.peak = 0; r.gustReady = now(p) + 20; r.flatUntil = -1000;
+    }
+    /** Braking: the stop's coming, so the feet slowing down isn't one. */
+    static void brake(ServerPlayer p) { Runner r = RUNNERS.get(p.getUUID()); if (r != null) { r.peak = 0; r.gustReady = now(p) + WakeGeometry.SKID + 10; } }
+    /** Gone somewhere all at once, on their own feet: that's not a runner stopping. */
+    static void dashed(ServerPlayer p) {
+        Runner r = RUNNERS.get(p.getUUID());
+        if (r != null) { r.peak = 0; r.gustReady = now(p) + 6; r.previous = p.position(); r.trailPrevious = p.position(); }
+    }
+    /** Flat out from nothing, for this long. */
+    static void flat(ServerPlayer p, int ticks) { Runner r = RUNNERS.get(p.getUUID()); if (r != null) { r.flatUntil = now(p) + ticks; r.momentum = 100; r.speedStep = maximumSpeedStep(p); } }
+    /** Something too big was in the way: half their pace, for a second. */
+    static void checkStride(ServerPlayer p) { Runner r = RUNNERS.get(p.getUUID()); if (r != null) { r.checkedUntil = now(p) + 20; r.momentum /= 2; } }
+    static void reflex(ServerPlayer p, int ticks) { REFLEX.put(p.getUUID(), now(p) + ticks); }
+    static List<ServerPlayer> runners() { return RUNNERS.values().stream().map(r -> r.player).toList(); }
 
     /** Running flat out: Accelerate on, sprinting, at least {@code momentum} Momentum, really covering {@code speed} blocks a tick. */
     public static boolean flatOut(ServerPlayer p, double speed, int momentum) {
@@ -670,7 +596,7 @@ public final class SpeedService {
     }
 
     /** The run up the wall as it goes: a gold streak up the face, a footfall every other tick (dust off the face and the
-     *  stone's own patter), and the lightning on the body at 50 Momentum. */
+     *  stone's own patter). */
     private static void wallSteps(ServerPlayer p, Runner r, boolean redline) {
         ServerLevel level = p.serverLevel();
         long now = now(p);
@@ -679,8 +605,6 @@ public final class SpeedService {
                 AbilityEffects.send(level, Kind.SPEED_TRAIL, r.trailPrevious, p.position(), redline ? 1.6 : 1);
             r.trailPrevious = p.position();
         }
-        if (r.momentum >= AURA_MOMENTUM && now % 3 == 0)
-            AbilityEffects.send(level, Kind.SPEED_AURA, p.position(), p.position().add(0, 1, 0), r.momentum / 100F);
         if (r.wallSteps++ % 2 != 0) return;
         Vec3 into = new Vec3(r.wall.getStepX(), 0, r.wall.getStepZ());
         Vec3 foot = p.position().add(into.scale(p.getBbWidth() / 2 + .05)).add(0, .3, 0);
@@ -728,14 +652,6 @@ public final class SpeedService {
     public static int maximumSpeedStep(ServerPlayer p) { return maximumSpeedStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID)); }
     /** Raises banked Momentum to at least {@code amount} while running (Late Thunder's reward); the runner's next tick tells the HUD. */
     public static void atLeastMomentum(ServerPlayer p, int amount) { Runner r = RUNNERS.get(p.getUUID()); if (r != null && r.momentum < amount) r.momentum = Math.min(100, amount); }
-    /** Spends all Momentum if at least {@code minimum} is banked; returns the amount spent, or 0. */
-    public static int spendMomentum(ServerPlayer p, int minimum) {
-        Runner r = RUNNERS.get(p.getUUID());
-        if (r == null || r.momentum < minimum) return 0;
-        int spent = r.momentum;
-        r.momentum = 0;
-        return spent;
-    }
     private static boolean powerHit;
 
     /** True while one of Superspeed's own abilities is dealing damage: the charged punch is for real punches only. */
@@ -748,22 +664,6 @@ public final class SpeedService {
         finally { powerHit = false; }
     }
 
-    /** Spends exactly {@code amount} Momentum if there is that much; true if it was spent. */
-    public static boolean drainMomentum(ServerPlayer p, int amount) {
-        Runner r = RUNNERS.get(p.getUUID());
-        if (r == null || r.momentum < amount) return false;
-        r.momentum -= amount;
-        return true;
-    }
-
-    public static float consumeImpact(ServerPlayer p, boolean pvp) {
-        Runner r = RUNNERS.get(p.getUUID());
-        if (r == null || r.momentum < 50 || !PowerRules.canAct(p)) return 0;
-        float damage = pvp ? 4 : 4 + r.momentum * .08F;
-        r.momentum = 0;
-        AbilityEffects.at(p, Kind.SPEED_BURST, 2);
-        return damage;
-    }
     /** Running speed in blocks per tick that starts to land as an impact, and the speed at which it is full. */
     static final double IMPACT_SPEED = .6, FULL_IMPACT_SPEED = 2;
 
@@ -794,7 +694,8 @@ public final class SpeedService {
         if (IMPACTED.getOrDefault(t.getUUID(), 0L) > now(p)) return 0;
         IMPACTED.put(t.getUUID(), now(p) + 10);
         PENDING.removeIf(i -> i.target == t);
-        PENDING.add(new Impact(p, t, push, force, now(p) + 15));
+        // With Kinetic Force it isn't knocked away: it falls in behind them.
+        if (!SpeedMoves.has(p, SpeedSkills.KINETIC) || Wake.heavy(t)) PENDING.add(new Impact(p, t, push, force, now(p) + 15));
         // Hitting something solid costs you some of your run.
         r.momentum = Math.max(0, r.momentum - 15);
 
@@ -864,7 +765,8 @@ public final class SpeedService {
      */
     public static float punch(ServerPlayer p, LivingEntity t, float amount) {
         boolean pvp = t instanceof ServerPlayer;
-        float total = amount + consumeImpact(p, pvp) + speedImpact(p, t);
+        float hard = speedImpact(p, t);
+        float total = amount + hard + SpeedSkills.punched(p, t, hard > 0);
         if (!SpeedMovement.accelerating(p)) return total;
         long now = now(p);
         boolean followUp = PUMMELED.getOrDefault(t.getUUID(), 0L) > now;
@@ -919,7 +821,7 @@ public final class SpeedService {
         else if (!enabled) attribute.removeModifier(id);
     }
     public static void forget(ServerPlayer p) {
-        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.forget(p); SpeedActives.forget(p);
+        stop(p); Wake.forget(p); Stops.forget(p); Runs.forget(p); SpeedHidden.forget(p); SpeedSkills.forget(p); Laps.over(p); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.forget(p); SpeedActives.forget(p);
         MomentumPayload.clear(p);
     }
 
@@ -928,9 +830,9 @@ public final class SpeedService {
      * fast enough runner can still go back into it (undoing the death, or back through the portal).
      */
     public static void interrupt(ServerPlayer p) {
-        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.interrupt(p); SpeedActives.forget(p);
+        stop(p); Wake.forget(p); Stops.forget(p); Runs.forget(p); SpeedHidden.forget(p); SpeedSkills.forget(p); Laps.over(p); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.interrupt(p); SpeedActives.forget(p);
         MomentumPayload.clear(p);
     }
-    public static void clear() { for (Runner r : List.copyOf(RUNNERS.values())) stop(r.player); FLURRIES.clear(); REFLEX.clear(); DODGED.clear(); BUFFETED.clear(); PENDING.clear(); SLAMS.clear(); IMPACTED.clear(); PUMMELED.clear(); LAST_PUNCH.clear(); CAUGHT.clear(); SpeedKit.clear(); SpeedOverrun.clear(); }
-    private static void cue(ServerPlayer p) { p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .7F, 1.4F); }
+    public static void clear() { for (Runner r : List.copyOf(RUNNERS.values())) stop(r.player); Wake.clearAll(); Stops.clear(); Runs.clear(); SpeedHidden.clear(); SpeedSkills.clear(); REFLEX.clear(); DODGED.clear(); PENDING.clear(); SLAMS.clear(); IMPACTED.clear(); PUMMELED.clear(); LAST_PUNCH.clear(); CAUGHT.clear(); SpeedKit.clear(); SpeedOverrun.clear(); }
+    static void cue(ServerPlayer p) { p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .7F, 1.4F); }
 }

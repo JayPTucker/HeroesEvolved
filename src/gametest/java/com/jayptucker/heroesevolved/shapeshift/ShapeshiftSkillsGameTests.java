@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.shapeshift;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridGameTests;
 import com.jayptucker.heroesevolved.progression.EvolutionTrials;
@@ -22,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Shapeshifting, phase 6: the tree's actives and passives, Apex Form, the class abilities, the trial and the awakening. */
+/** The tree's actives and passives for a whole shape, the trial and the awakening: what a part does is {@link ShapeReworkGameTests}'s. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ShapeshiftSkillsGameTests {
@@ -31,13 +30,6 @@ public final class ShapeshiftSkillsGameTests {
         p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.SHAPESHIFTING_ID.toString(),
                 new SkillTreeData.Build(28, Set.of(nodes), Map.of())));
         return p;
-    }
-
-    /** Uses enough of {@code moves} to reach Rank III, which brings their rank rewards (Hollow Crowd, Apex, Long Con). */
-    private static void ranked(ServerPlayer p, String... moves) {
-        for (String move : moves)
-            p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
-                    .withUses("shapeshifting", move, AbilityRanks.RANK_THREE));
     }
 
     private static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, int x, int z) {
@@ -54,14 +46,14 @@ public final class ShapeshiftSkillsGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "shapeshift.tree")
-    public static void theTreeHasEighteenNodesASignatureAndThreeClasses(GameTestHelper h) {
+    public static void theTreeHasThreeBranchesASignatureAndThreeClasses(GameTestHelper h) {
         var nodes = SkillCatalog.nodes("shapeshifting");
-        h.assertTrue(nodes.stream().filter(n -> !n.signature()).count() == 18, "Eighteen nodes");
-        h.assertTrue(nodes.stream().filter(n -> !n.signature() && n.active()).count() == 9, "Nine active skills");
+        for (int b = 0; b < 3; b++) { int branch = b; h.assertTrue(nodes.stream().filter(n -> n.branch() == branch).count() >= 9, "Branch " + SkillCatalog.branchName("shapeshifting", b) + " has nine or more"); }
+        h.assertTrue(nodes.stream().map(SkillCatalog.Node::branch).distinct().count() == 3, "Three branches");
         h.assertTrue(nodes.stream().filter(SkillCatalog.Node::signature).map(SkillCatalog.Node::id).toList().equals(List.of(ShapeshiftSkills.APEX_FORM)),
                 "Apex Form is the signature");
         h.assertTrue(SkillCatalog.styles("shapeshifting").stream().map(SkillCatalog.Node::id).toList().equals(List.of(
-                ShapeshiftSkills.MANY_HANDS, ShapeshiftSkills.PLATE_MAIL, ShapeshiftSkills.MASQUERADE)), "Offense, Defense, Support");
+                "shapeshifting_many_hands", "shapeshifting_plate_mail", "shapeshifting_masquerade")), "Offense, Defense, Support");
         for (var node : nodes) if (node.active()) h.assertTrue(node.action() != null, node.id() + " can be cast");
         h.assertTrue(EvolutionTrials.trial("shapeshifting").goal() == 1800, "The trial is thirty minutes among your kind");
         h.assertTrue(ModAbilities.rollable(ModAbilities.SHAPESHIFTING_ID), "With its tree and classes, the power can be handed out");
@@ -70,11 +62,11 @@ public final class ShapeshiftSkillsGameTests {
 
     @GameTest(template = "rewind_empty", batch = "shapeshift.tree")
     public static void quickChangeSwapsBackAndForth(GameTestHelper h) {
-        ServerPlayer p = shifter(h, 2, ShapeshiftSkills.QUICK_CHANGE);
+        ServerPlayer p = shifter(h, 2);
         try {
             h.assertTrue(!ShapeshiftSkills.quickChange(p), "Nothing to change back to yet");
             h.assertTrue(ShapeshiftService.morph(p, EntityType.ZOMBIE) && ShapeshiftService.morph(p, EntityType.COW), "A zombie, then a cow");
-            h.assertTrue(ShapeshiftSkills.quickChange(p) && ShapeshiftService.form(p) == EntityType.ZOMBIE, "Quick Change: the zombie again");
+            h.assertTrue(ShapeshiftSkills.quickChange(p) && ShapeshiftService.form(p) == EntityType.ZOMBIE, "Running: the zombie again");
             h.assertTrue(ShapeshiftSkills.quickChange(p) && ShapeshiftService.form(p) == EntityType.COW, "and back to the cow");
             h.assertTrue(ShapeshiftService.revert(p) && ShapeshiftSkills.quickChange(p) && ShapeshiftService.form(p) == EntityType.COW,
                     "From your own body it brings back the last shape");
@@ -82,41 +74,24 @@ public final class ShapeshiftSkillsGameTests {
         h.succeed();
     }
 
-    @GameTest(template = "rewind_empty", batch = "shapeshift.tree")
-    public static void hybridAndChimeraBorrowFromEarlierShapes(GameTestHelper h) {
-        ServerPlayer p = shifter(h, 3, ShapeshiftSkills.HYBRID, ShapeshiftSkills.CHIMERA);
-        try {
-            h.assertTrue(ShapeshiftService.morph(p, EntityType.CHICKEN) && ShapeshiftService.revert(p), "A chicken, then your own body");
-            h.assertTrue(ShapeshiftSkills.hybrid(p), "Hybrid");
-            h.assertTrue(ShapeshiftService.traits(p).contains(ShapeshiftTraits.Trait.SLOW_FALL), "Your own body falls like a chicken");
-            h.assertTrue(p.getAttributeValue(Attributes.GRAVITY) < .08 - 1.0E-4, "with lighter gravity");
-            h.assertTrue(ShapeshiftService.morph(p, EntityType.SPIDER) && ShapeshiftService.morph(p, EntityType.ZOMBIE), "A spider, then a zombie");
-            h.assertTrue(!ShapeshiftSkills.hybrid(p), "Hybrid needs your own body");
-            h.assertTrue(ShapeshiftSkills.chimera(p) && ShapeshiftInstinct.move(p) == InstinctMove.WEB, "Chimera: the zombie spits web");
-        } finally { ShapeshiftService.forget(p); }
-        h.succeed();
-    }
-
     @GameTest(template = "rewind_empty", batch = "shapeshift.apex")
-    public static void apexFormGrowsTheShapeAndSlams(GameTestHelper h) {
-        // Apex Form sits under Feral Hand; Apex itself is Morph's Rank III reward now.
+    public static void apexFormIsAllFourOfTheirPartsAtOnce(GameTestHelper h) {
         ServerPlayer p = shifter(h, 4, ShapeshiftSkills.FERAL_HAND, ShapeshiftSkills.APEX_FORM);
-        ranked(p, "shapeshift_morph");
         var pillager = mob(h, EntityType.PILLAGER, 3, 6);
         try {
-            h.assertTrue(!ShapeshiftSkills.apexForm(p), "Apex Form needs a creature's shape");
-            h.assertTrue(ShapeshiftService.morph(p, EntityType.ZOMBIE), "A zombie");
-            close(p.getMaxHealth(), 20, "A zombie's health (the Apex node lifts the cap, not the zombie)", h);
             float before = p.getMaxHealth();
-            h.assertTrue(ShapeshiftSkills.apexForm(p), "Apex Form");
+            h.assertTrue(Parts.PARTS.all(p).isEmpty(), "Nothing of anybody else's on them");
+            h.assertTrue(ShapeshiftSkills.apexForm(p) && ShapeshiftSkills.apex(p), "Apex Form, out of their own body");
+            h.assertTrue(Parts.PARTS.all(p).size() == 4, "All four at once, whatever there's room for: " + Parts.PARTS.all(p).size());
+            for (PartKind.Slot slot : PartKind.Slot.ALL) h.assertTrue(Parts.PARTS.worn(p, slot).form.type() == Bestiary.chosen(p, slot).type(), "The " + slot.key() + " is the one on its key");
             close(p.getScale(), ShapeshiftSkills.APEX_SCALE, "Two and a half times the size", h);
-            close(p.getBbHeight(), EntityType.ZOMBIE.getDimensions().height() * ShapeshiftSkills.APEX_SCALE, "and the hitbox grows with it", h);
             h.assertTrue(p.getMaxHealth() > before * 2, "with a boss's health");
-            h.assertTrue(ShapeshiftInstinct.move(p) == InstinctMove.SLAM, "Instinct becomes a slam");
+            h.assertTrue(ShapeshiftInstinct.move(p) == InstinctMove.SLAM, "Their attack becomes a slam");
             float hp = pillager.getHealth();
             h.assertTrue(ShapeshiftInstinct.perform(p, InstinctMove.SLAM) && pillager.getHealth() < hp, "that throws what is near");
-            h.assertTrue(ShapeshiftService.revert(p), "Back to your own body");
-            close(p.getScale(), 1, "Apex Form ends with the shape", h);
+            ShapeshiftSkills.endApex(p);
+            close(p.getScale(), 1, "and then it's over", h);
+            h.assertTrue(Parts.PARTS.all(p).isEmpty() && p.getMaxHealth() == before, "all of it");
         } finally { ShapeshiftService.forget(p); }
         h.succeed();
     }
@@ -161,23 +136,17 @@ public final class ShapeshiftSkillsGameTests {
     @GameTest(template = "rewind_empty", batch = "shapeshift.passives")
     public static void passivesChangeTheCoreWhereItDecides(GameTestHelper h) {
         ServerPlayer plain = shifter(h, 4);
-        ServerPlayer skilled = shifter(h, 4, ShapeshiftSkills.BLEND_IN, ShapeshiftSkills.SECOND_SKIN,
-                ShapeshiftSkills.NATURAL_WEAPONS, ShapeshiftSkills.AMBUSH, ShapeshiftSkills.PRACTISED, ShapeshiftSkills.SOCIAL);
-        // Hollow Crowd, Apex and Long Con are rank rewards now: Decoy's and Morph's Rank III.
-        ranked(skilled, "shapeshift_decoy", "shapeshift_morph");
+        ServerPlayer skilled = shifter(h, 4, ShapeshiftSkills.BLEND_IN, ShapeshiftSkills.SECOND_SKIN, ShapeshiftSkills.AMBUSH, ShapeshiftSkills.SOCIAL, ShapeshiftSkills.GLANCE);
         try {
-            close(ShapeshiftSkills.suspicionGain(plain, 40, false), 40, "Plain Suspicion", h);
-            close(ShapeshiftSkills.suspicionGain(skilled, 40, false), 28, "Blend In: 30% slower", h);
-            close(ShapeshiftSkills.suspicionGain(skilled, 40, true), 14, "and Practised Manner halves it again among people", h);
+            close(ShapeshiftSkills.suspicionGain(plain, 30, false), 30, "Plain Suspicion", h);
+            close(ShapeshiftSkills.suspicionGain(skilled, 30, false), 20, "Blend In: a third slower", h);
+            close(ShapeshiftSkills.decay(skilled, false), 2 * ShapeshiftSkills.decay(plain, false), "and it falls twice as fast", h);
+            h.assertTrue(ShapeshiftSkills.loseSight(skilled) * 2 == ShapeshiftSkills.loseSight(plain), "and hunters lose them in half the time");
             close(ShapeshiftSkills.heavyBlow(skilled), .5, "Second Skin: a blow must take half", h);
-            h.assertTrue(ShapeshiftSkills.decoyLife(skilled) == 2 * ShapeDecoy.LIFE, "Hollow Crowd: decoys stand twice as long");
-            h.assertTrue(ShapeshiftSkills.instinctCost(skilled, 20) == 14 && ShapeshiftSkills.instinctCost(plain, 20) == 20, "Natural Weapons: Instinct costs less");
-            close(ShapeshiftSkills.lungeReach(skilled), ShapeshiftGeometry.LUNGE_REACH + 2, "and Lunge reaches farther", h);
-            close(ShapeshiftSkills.personReach(skilled), 12, "Long Con: people from 12 blocks", h);
-            h.assertTrue(ShapeshiftSkills.familiarTicks(skilled) == 600, "Social Engineering: Familiar lasts thirty seconds");
+            close(ShapeshiftSkills.studyReach(skilled), 12, "At a Glance: from twelve blocks", h);
+            h.assertTrue(ShapeshiftSkills.familiarTicks(skilled) == 600, "Social Engineering: thirty seconds");
             h.assertTrue(ShapeshiftService.morph(skilled, EntityType.IRON_GOLEM), "An iron golem");
-            close(skilled.getMaxHealth(), 80, "Apex: the health cap rises by 20", h);
-            close(ShapeshiftSkills.ambush(skilled), 1.5, "Ambush Shift: the first Instinct after a change hits harder", h);
+            close(ShapeshiftSkills.ambush(skilled), 1.5, "The first attack after a change hits harder", h);
             close(ShapeshiftSkills.ambush(skilled), 1, "and only the first", h);
         } finally { ShapeshiftService.forget(plain); ShapeshiftService.forget(skilled); }
         h.succeed();

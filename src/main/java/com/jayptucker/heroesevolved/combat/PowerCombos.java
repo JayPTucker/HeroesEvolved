@@ -1,8 +1,8 @@
 package com.jayptucker.heroesevolved.combat;
 
+import com.jayptucker.heroesevolved.newpower.Lent;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
-import com.jayptucker.heroesevolved.ability.service.Elements;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -240,11 +240,9 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.Earthfall.COMBO,
             com.jayptucker.heroesevolved.combo.EchoChamber.COMBO,
             com.jayptucker.heroesevolved.combo.Containment.COMBO,
-            com.jayptucker.heroesevolved.combo.WarHorn.COMBO,
             com.jayptucker.heroesevolved.combo.GroundZero.COMBO,
             com.jayptucker.heroesevolved.combo.BottledSun.COMBO,
-            com.jayptucker.heroesevolved.combo.WorstFear.COMBO,
-            com.jayptucker.heroesevolved.combo.Overclock.COMBO);
+            com.jayptucker.heroesevolved.combo.WorstFear.COMBO);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();
@@ -265,13 +263,13 @@ public final class PowerCombos {
         return null;
     }
 
-    /** Whether this player wields {@code power} now: their own, or one an empath channels or an absorber holds. */
+    /** Whether this player wields {@code power} now: their own, or one an empath channels. */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
         return PlayerProgressionService.getPowerLevel(player) >= UNLOCK_LEVEL && holds(player, power);
     }
     /** {@link #wields}, whatever their Power Level: for what the story teaches two people sooner ({@code reborn/ColdRoom.teaches}). */
     public static boolean holds(ServerPlayer player, ResourceLocation power) {
-        if (com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player) && !PowerRules.canAct(player)) return false;
+        if (com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player) && !PowerRules.canAct(player)) return false;
         return FightingStyles.wields(player, power);
     }
 
@@ -503,7 +501,6 @@ public final class PowerCombos {
         // The first press: a foe in reach with a partner near it.
         if (!(aimed instanceof LivingEntity target) || !near(player, target, SLACK) || !comboable(player, target)
                 || !sees(player, target)) return false;
-        if (snuffed(player)) return false;
         List<ServerPlayer> partners = partnersNear(player, target);
         if (partners.isEmpty()) {
             player.displayClientMessage(Component.translatable("combo.heroesevolved.alone").withStyle(ChatFormatting.GRAY), true);
@@ -548,21 +545,10 @@ public final class PowerCombos {
                 && ready(invite.starter) && near(invite.starter, invite.target, SLACK + 4);
     }
 
-    private static boolean snuffed(ServerPlayer player) {
-        for (Combo c : COMBOS) for (ResourceLocation power : List.of(c.first(), c.second()))
-            if (wields(player, power) && Elements.snuffed(player, power)) {
-                Elements.fizzle(player, power, false);
-                player.displayClientMessage(Elements.reason(power), true);
-                return true;
-            }
-        return false;
-    }
-
     /** The second press: both pay, and the combo starts. */
     private static boolean join(Invite invite, ServerPlayer joiner) {
         Match m = match(invite.starter, joiner);
         if (m == null) return false;
-        if (snuffed(joiner)) return false;
         int cost = cost(m.combo());
         // Too tired to pay: the joiner is turned away and the window stays open for another partner (a tired press
         // closing it let one player shut every window near them); a starter who can no longer pay closes it.
@@ -639,8 +625,7 @@ public final class PowerCombos {
         }
         // The foe's own mind is switched off for the move (it can't turn, swing or wander), unless it fights on (a boss).
         if (run.held && target instanceof Mob mob && !mob.isNoAi()) {
-            mob.setNoAi(true);
-            mob.getPersistentData().putBoolean(HELD, true);
+            Lent.WILL.take(mob);
             run.aiOff = true;
         }
         for (ServerPlayer p : run.players()) {
@@ -807,10 +792,18 @@ public final class PowerCombos {
      * crash mid-move can't leave them floating: the mark is cleared, with the gravity, when they log in.
      */
     public static void hover(ServerPlayer player, boolean on) {
-        player.setNoGravity(on);
-        if (on) player.getPersistentData().putBoolean(FLOATING, true);
-        else player.getPersistentData().remove(FLOATING);
+        // Lent, so that whoever writes down how they were (a carry, a ride) doesn't write them down as weightless, and give them that back for good.
+        if (on) {
+            player.getPersistentData().putBoolean(FLOATING, true);
+            com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(player);
+        } else {
+            player.getPersistentData().remove(FLOATING);
+            com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(player);
+        }
     }
+
+    /** They are held up by a move of their own: somebody else's hold on them ending doesn't end that. */
+    public static boolean hovering(Entity e) { return e instanceof ServerPlayer && e.getPersistentData().getBoolean(FLOATING); }
 
     /** A job {@code ticks} from now, for what a move leaves behind after it ends (blocks put back). */
     public static void later(MinecraftServer server, int ticks, Runnable job) {
@@ -926,10 +919,7 @@ public final class PowerCombos {
     private static void restoreAi(Run run) {
         if (!run.aiOff) return;
         run.aiOff = false;
-        if (run.target instanceof Mob mob) {
-            mob.setNoAi(false);
-            mob.getPersistentData().remove(HELD);
-        }
+        if (run.target instanceof Mob mob) Lent.WILL.back(mob);
     }
 
     /**
@@ -966,7 +956,7 @@ public final class PowerCombos {
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) return;
         var data = mob.getPersistentData();
-        // The finishers' old mark too, for a mob saved mid-finisher before combos replaced them.
+        // Lent gives a mob saved mid-combo its mind back now. These are the marks from before it, and from the finishers before that.
         if (!data.getBoolean(HELD) && !data.getBoolean("heroesevolved_finisher_held")) return;
         if (playing(mob) != null) return;
         data.remove(HELD);
@@ -999,7 +989,7 @@ public final class PowerCombos {
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.getPersistentData().getBoolean(FLOATING)) hover(player, false);
+        if (player.getPersistentData().getBoolean(FLOATING)) { hover(player, false); player.setNoGravity(false); }
         sync(player, true);
     }
 

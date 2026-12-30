@@ -36,7 +36,7 @@ public final class CrowdCheck {
 
     /** Before an order to the clients, sent over the hotbar and taken off again there. */
     static final String ORDER = "CROWD_ORDER ";
-    private static final ResourceLocation[] POWERS = {ModAbilities.TIME_MANIPULATION_ID, ModAbilities.QUAKE_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.SUPERSPEED_ID};
+    private static final ResourceLocation[] POWERS = {ModAbilities.TIME_MANIPULATION_ID, ModAbilities.PHASING_ID, ModAbilities.PYROKINESIS_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.SUPERSPEED_ID};
 
     private static int t, over = -1;
     private static final TreeMap<Integer, List<Runnable>> PLAN = new TreeMap<>();

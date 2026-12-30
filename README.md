@@ -21,9 +21,9 @@ give more. Put any ability on any of eight keys, or cast anything from the **abi
 Abilities rank up with use. Purchases and loadouts persist across death and relogging. See
 [Power Levels, keys and the ability wheel](docs/progression.md).
 
-All eighteen powers have trees: Quake, Flight, Cryokinesis, Electrokinesis,
+The powers have trees: Flight, Cryokinesis, Electrokinesis,
 Telekinesis, Telepathy, Regeneration, Time Manipulation, Radiation, Sonic
-Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis (Phasing) and
+Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis and
 Empathic Mimicry, Matter Assembly and [Vibe](docs/vibe.md). The new world of 2.0 brings powers of its own, which climb
 to Level 30: [Aurora](docs/aurora.md) (magnetism) and [Sunborn](docs/sunborn.md) (sunlight) are the first two. Sonic Resonance's cries are original synthesized sound design, including a
 positional sustained scream that stops when you release its key.
@@ -43,10 +43,8 @@ Machines can fight back: an RF-powered [Ability Dampener](docs/ability-dampener.
 works, and the Nullifier, a TaCZ pistol charged with RF instead of loaded with ammo, fires rounds that switch a power
 off for a few seconds.
 
-See
-[Matter Assembly](docs/matter-assembly.md) for paid temporary walls, bridges, cages,
-ricocheting Shards, rescue floors and Cathedral Engine. Both have five core actions,
-six optional techniques, a first-awakening sequence and their own Evolved trial.
+See [Matter Assembly](docs/matter-assembly.md): five pieces, and if you put one down touching another they lock and become a machine. A
+plate's a wall. A plate and a spring throw people over a house. Ten machines, a lift, bridges, and a suit made of everything you've got out.
 
 See [the skill guide](docs/skill-trees.md) for the original optional skills,
 point costs, prerequisites and loadout controls.
@@ -55,18 +53,12 @@ See [Sylar](docs/sylar.md) for the watchmaker: a prisoner in Level 5 whose watch
 night, and a boss fight in his Collection where every power he has taken is a real, telegraphed move,
 in three phases.
 
-See [Superspeed](docs/superspeed.md) for the reworked speedster, inspired by Daphne Millbrook and the Flash. Momentum crackles,
-buffets and breaks the sound barrier. Blitz chains from enemy to enemy, Snatch takes everything in a
-blink, Cyclone runs rings, and Lightspeed streaks through everything on the line. At 80 Momentum you
-vibrate through walls.
+See [Superspeed](docs/superspeed.md) for the wake: run past anything and it's off its feet and following you, and when you stop it
+goes on without you. Run up walls and over water, wind a Cyclone up into a tornado, and slow the world with Perception.
 
-See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: an Earth Stamp that fills your Root, rocks torn up
-and punched (held, a boulder), stone shackles, pillars and walls to stand on and shove, and a disc of
-ground lifted with everyone on it and slammed back down.
-
-See [Quake](docs/quake.md) for Daisy Johnson: Strain makes every quake hit harder until the bones in
-her arms crack. Resonate shakes one enemy apart from the inside, Fault Line tears a crack across the
-ground under every enemy on it, and crouching still lets her feel heartbeats through the walls.
+See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: every stone you lift leaves a hole its own shape, and
+a stamp shuts it on whoever fell in. Hold for a boulder, walls and pillars to stand on, a disc of ground lifted with
+everyone on it, and, since Quake was folded into it, faults that tear the floor open.
 
 See [Carrying](docs/carrying.md): sneak + use to pick up anything about your size. People are carried
 in your arms, a bridal carry.
@@ -78,23 +70,26 @@ See [Sonic Resonance](docs/sonic-resonance.md) for the power of Emma Coolidge an
 Sound Sight shows every sound around you as colour, through walls. A Resonant Note lures enemies in
 and bursts on them, a Wall of Sound turns shots back, and Crescendo builds into one wave.
 
-See [Flight](docs/flight.md) for the rebuilt aerial kit and all eighteen purchasable skills: Momentum, Skyburst, Meteor Drop, Skyhook, Tempest, plus the Sky Guard, Jetstream and Stormbreaker builds.
+See [Flight](docs/flight.md): height is speed you haven't spent yet. Climb and you're saving, fall and it's yours, and whatever you hit, you
+hit with that. Skyline, Stormbreaker and Wingman branches, and a fighting style that lands from above.
 
-See [Cryokinesis](docs/cryokinesis.md) for held Rime Stream, solid sculpted walls and ramps,
-Glacier Ride, breakable Crystal Prisons and Whiteout, with Sculptor, Glacier and Winterbinder progression.
-All six active sub-abilities now have physical projectiles, finite guards, travelling fronts, guided
-paths, pressure-bearing rescue shells or staged crystal networks.
+See [Cryokinesis](docs/cryokinesis.md): what you freeze stops halfway through what it was doing, and finishes when the ice breaks,
+the way you turned it. Breath, walls, roads and snow to catch things in, and Sculptor, Glacier and Winterbinder branches.
 
-See [Regeneration](docs/regeneration.md) for Claire Bennet's reworked kit: she can't be killed (she goes down and gets back up), limbs grow back from the bone out, and Regrowth, Blood Bond and Second Life.
+See [Regeneration](docs/regeneration.md): what breaks you grows back ready for it, part by part, and then you hit them with it. A killing blow only puts you down, and limbs grow back from the bone out.
 
-See [Induced Radioactivity](docs/induced-radioactivity.md) for the reworked Radiation kit: a Core that makes you stronger as it runs hot, a spreading Radiation Sickness, and a held heat beam.
+See [Shapeshifting](docs/shapeshifting.md): you never have to change all of you. An iron golem's arm, a goat's legs, a turtle's back, a wolf's head, from any creature you've met, or all of it at once, as before.
+
+See [Induced Radioactivity](docs/induced-radioactivity.md): it won't stop building, and you can only choose who gets it. Every move lets some out,
+and whoever it lands on passes their dose to the next. Meltdown, Reactor and Fallout branches, and a fighting style that leaves its print.
 
 See [Electrokinesis](docs/electrokinesis.md) for the rebuilt lightning kit: Charge, tap-or-hold Chain Lightning, and the delayed Thunderstrike.
 
-See [Telepathy](docs/telepathy.md) for Mind Threads, command suggestions, shared sight, real-body
-Puppet possession with an arrow-key resistance struggle, and private Dreamweaver illusions.
+See [Telepathy](docs/telepathy.md): every mind has one thought in it, and you can take it out and put it in somebody else's. Read, take,
+give, link minds that hear each other from anywhere, and step into an empty one and walk it.
 
-See [Telekinesis](docs/telekinesis.md) for the rebuilt physical force kit and all eighteen skills: orbiting fragments, staggered volleys, Iron Rain, precise grips, projectile catches and aimed force fields.
+See [Telekinesis](docs/telekinesis.md): you've two more hands, and whatever one's holding, it can use. A sword fights beside you, a shield gets in
+the way, a bow wants your arrows, a torch goes on ahead, and a cow can be thrown at somebody.
 
 See [Pyrokinesis and Helixite](docs/pyrokinesis.md) for the fire power, its real-fire rules,
 reactions with Cryokinesis, Flight and Superspeed, and the new Helixite crystal ore. Pyrokinetics also
@@ -111,9 +106,10 @@ Space-Time Manipulation's [first awakening](docs/time-manipulation-intro.md) tak
 companions to Odessa at 6:14 to watch Peter Petrelli try to stop Ted Sprague, witness the explosion, watch the city
 run backwards, and land together beside the traveller.
 
-See [Invisibility](docs/invisibility.md) for Exposure, optical doubles, shared concealment and
-its eighteen redesigned skills. See [Geokinesis](docs/geokinesis.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
-of the added powers, and [the skill guide](docs/skill-trees.md) for the techniques added to the original trees.
+See [Invisibility](docs/invisibility.md): nothing you make can break until it's been seen, and that goes for you too. Veil, Aegis and
+Pressure branches, and a fighting style they never see coming. See [Empathic Mimicry](docs/empathic-mimicry.md):
+whatever you see done, you can do. Be somebody you've met, or be yourself and copy what you've only just seen, and if you do it when they do it, it's one
+move and it's bigger than either. See [Geokinesis](docs/geokinesis.md) too, and [the skill guide](docs/skill-trees.md) for how the trees work.
 
 See [The Formula](docs/formula.md) for awakening unclaimed powers without waiting for an
 Eclipse: draw Regeneration blood (donated or forced), spin it in a Centrifuge, synthesize

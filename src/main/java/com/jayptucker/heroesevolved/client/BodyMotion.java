@@ -150,6 +150,14 @@ public final class BodyMotion {
         // Vanilla's own first-person hand calls setupAnim with an age of exactly 0 and resets only the arm's pitch
         // afterwards: anything else we moved would move the hand on screen.
         boolean hand = ageInTicks == 0;
+        if (ClientArmPoseState.standsIn(id)) {
+            // Somebody else, in this body's place for one drawing: straight into the gesture, and the real one never hears of it.
+            PowerArmPoses.apply(model, body, ageInTicks);
+            if (gesture == null) return;
+            outer(model);
+            lean(model, gestured(body, gesture, ClientArmPoseState.ageTicks(id)), main(body));
+            return;
+        }
         State state = STATES.get(id);
         if (source == 0 && state == null || hand) {
             PowerArmPoses.apply(model, body, ageInTicks);
@@ -183,8 +191,8 @@ public final class BodyMotion {
         PowerArmPoses.apply(model, body, ageInTicks);
 
         long now = ClientArmPoseState.now(id), seen = state.blend.seen();
-        // With no gesture on it, a Redshift's run folds the torso its own way.
-        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
+        // With no gesture on it, a Redshift's run or a speedster's folds the torso its own way.
+        float[] target = (gesture == null ? run(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : gestured(body, gesture, ClientArmPoseState.ageTicks(id))).values();
         Quaternionf[] turn = new Quaternionf[LIMBS];
         Vector3f[] at = new Vector3f[LIMBS];
         for (int i = 0; i < LIMBS; i++) read(limbs[i], turn[i] = new Quaternionf(), at[i] = new Vector3f());
@@ -235,7 +243,7 @@ public final class BodyMotion {
         return source == 0 ? REST : AMBIENT;
     }
 
-    private static float main(LivingEntity body) { return body.getMainArm() == HumanoidArm.RIGHT ? 1 : -1; }
+    private static float main(LivingEntity body) { return com.jayptucker.heroesevolved.motion.BodyAnchors.rightHanded(body) ? 1 : -1; }
 
     // ------------------------------------------------------------------
     // Bending the model
@@ -273,6 +281,8 @@ public final class BodyMotion {
         bend(main > 0 ? model.leftArm : model.rightArm, torso, hips, moved, 1 - pose.offAim());
         // The chin drops where the player looks, before any of the torso's turn.
         model.head.xRot += pose.nod();
+        // An ear toward the shoulder, as the head sits on the neck: before the torso's turn too.
+        model.head.zRot -= pose.cock() * main;
         bend(model.head, torso, hips, moved, pose.follow());
         outer(model);
     }
@@ -359,6 +369,7 @@ public final class BodyMotion {
      */
     public static float[] whole(LivingEntity body, boolean posed, float[] target) {
         int id = body.getId();
+        if (ClientArmPoseState.standsIn(id)) return posed ? target : null;
         Whole whole = WHOLE.get(id);
         if (whole == null) {
             if (!posed) return null;
@@ -378,6 +389,8 @@ public final class BodyMotion {
         if (!posed && left <= 0) { WHOLE.remove(id); return null; }
         return out;
     }
+
+    private static BodyPose run(LivingEntity body, float partial) { return SpeedRunPose.running(body) ? SpeedRunPose.torso(body, partial) : RedshiftRunPose.torso(body, partial); }
 
     // ------------------------------------------------------------------
 

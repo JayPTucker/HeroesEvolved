@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invisibility rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Invisibility, a power in a Minecraft mod: a dark floor of six-sided tiles, three paths that light up as you learn, a clear pane for every skill, and you in the middle, who can be found and then forgotten">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0c10;--panel:#13171d;--line:#333d4a;--ink:#eef3f7;--dim:#a9b6c3;--hi:#8fb4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#080a0e}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0d1015;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#c5daf7}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1d242e;border:1px solid #4a5a6e;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Invisibility's skill tree</h1>
+<p>The same compass in the power's own art: a dark floor of six-sided tiles, three paths across it that light up as you learn, and a clear pane standing on it for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to be found, and again to be forgotten. <a href="invisibility-rework.html">Invisibility's effect sketches</a> · <a href="invisibility-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Invisibility's skill tree drawn as a dark floor of six-sided tiles, where each skill learned is a clear pane on one of three paths, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Be found, or forgotten</button></div>
+<div id="count"></div>
+<h2>Invisibility's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Every skill you've learned is clear: only you can see it. Be found, and it goes out from the middle, blue, one tile after the next. Then they crack. Press again, leave it alone, and it's forgotten.</li>
+<li><b>The panes</b> round you are the ones you haven't used: three, four from Level 10, six at 20.</li>
+<li><b>Clear, blue, coral</b> mean what they mean in a fight: only you can see it, they've found it, the next one breaks it.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a pane</span>
+<b>Active</b><span>a pane on its point, with a bright middle</span>
+<b>Signature</b><span>a big one, with six more round it</span>
+<b>Evolution</b><span>half a pane ("or"): only one half ever lights</span>
+<b>Capstone</b><span>a big one with an edge round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'press', name: 'Pressure', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'veil', name: 'Veil', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'aegis', name: 'Aegis', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('aegis', 1, 'What Was That?', 'Passive', 'The first blow a clear pane takes doesn\'t show at all'),
+    N('aegis', 3, 'Force Disc', 'Active', 'You have this now. A pane under your own feet that goes where you look, for 8 seconds. It\'s one of yours, so it has to be found before they can break it'),
+    N('aegis', 6, 'Safety Net', 'Passive', 'You have this now. You, or a friend, fall 6 blocks, and there\'s a pane there. Once every 10 seconds'),
+    N('aegis', 10, 'Wide Lens', 'Evolution', 'Lens Shield evolves: half as wide again, and it curves round both sides of you', 'lens'),
+    N('aegis', 10, 'Rebound', 'Evolution', 'Lens Shield evolves: what it stops goes back to whoever sent it', 'lens'),
+    N('aegis', 10, 'Skipping Lens', 'Evolution', 'Force Push evolves: it goes on to the next one, and the next, up to four, and comes home', 'push'),
+    N('aegis', 10, 'Hard Push', 'Evolution', 'Force Push evolves: it doesn\'t stop at the first. It takes all of them, for 32 blocks', 'push'),
+    N('aegis', 10, 'Bastion', 'Signature', 'You have this one now, and it stays: a dome of force, 6 blocks all round you, for 6 seconds. What\'s new is that nobody knows it\'s there, and when it bursts, every piece they didn\'t find hits them.'),
+    N('aegis', 14, 'Kinetic Shell', 'Evolution', 'Bubble evolves: four at once. They\'re smaller, and they close together', 'bubble'),
+    N('aegis', 14, 'Pressure Chain', 'Evolution', 'Bubble evolves: close it, and it bursts on everybody round it', 'bubble'),
+    N('aegis', 14, 'House of Glass', 'Passive', 'Panes that touch are one pane. What hits one is spread over all of them'),
+    N('aegis', 18, 'There All Along', 'Capstone', 'A friend within 16 blocks is about to go down, and there\'s a pane there. Nobody saw you do it. Once a minute'),
+    N('veil', 1, 'Quiet Light', 'Passive', 'You have this now. Walking doesn\'t show you, and running shows you half as much'),
+    N('veil', 3, 'Vanishing Touch', 'Active', 'You have this now. Point at a friend, a pet or a thing, and it\'s gone for 20 seconds. It has to be found, the same as you'),
+    N('veil', 6, 'Blindfold', 'Active', 'You have this now. For 6 seconds, one foe can\'t see you, or anyone with you. Press again, and you\'re standing behind them'),
+    N('veil', 10, 'Long Vanish', 'Evolution', 'Fade evolves: stand still, and you\'ll never be found, however long it is', 'fade'),
+    N('veil', 10, 'Room for More', 'Evolution', 'Fade evolves: it takes everyone within 8 blocks, up to five of them', 'fade'),
+    N('veil', 10, 'Unseen Force', 'Passive', 'You have this now. What you do from a clear start doesn\'t show you'),
+    N('veil', 14, 'Vanishing Squad', 'Active', 'You have this now. Everyone on your side within 8 blocks, gone, for 10 seconds'),
+    N('veil', 14, 'Dry', 'Passive', 'Rain goes round you. So do snow, sand and dust. They don\'t show you any more, or anything you\'ve made'),
+    N('veil', 18, 'Never Here', 'Capstone', 'Finish somebody before you\'ve been found, and they go as quietly as you came. Nobody near turns round, and you\'re as good as new'),
+    N('press', 1, 'Pinpoint', 'Active', 'You have this now. A bead of it, the size of a pea, 24 blocks. It pops them into the air'),
+    N('press', 3, 'Pressure Mine', 'Active', 'You have this now. A knot of it in the ground. It\'s clear, so it can\'t be shot, and it can\'t be dug up until it\'s been found'),
+    N('press', 6, 'Shin High', 'Passive', 'Anybody who runs into something of yours that they can\'t see goes flat on their face'),
+    N('press', 10, 'Squeeze', 'Active', 'A pane on each side of them. Then they come together'),
+    N('press', 10, 'Take It Outside', 'Passive', 'You have this now. A blast that goes off in your bubble stays in there. You\'ve got 5 seconds to throw it at somebody'),
+    N('press', 14, 'Implosion', 'Evolution', 'Force Nova evolves: first it pulls them all in, and onto your panes', 'nova'),
+    N('press', 14, 'Shrapnel', 'Evolution', 'Force Nova evolves: each pane goes off as five pieces, and each piece finds somebody else', 'nova'),
+    N('press', 14, 'Not a Sound', 'Active', 'A bubble round their head, for 5 seconds. They can\'t hear, they can\'t shout for help, and nobody hears them'),
+    N('press', 18, 'On Edge', 'Capstone', 'Every pane you\'ve got turns sideways, and goes through whoever it\'s nearest to'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Invisibility</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Fade and Lens Shield at 1, Force Push at 3, Bubble at 6, Force Nova at 10. So do steps on nothing, and bridges.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // clear is what only you can see, blue is what's been found, coral is a crack: the colours of the power itself
+  const WHITE = [255, 255, 255], CORE = [223, 234, 240], EDGE = [86, 146, 240], CORAL = [242, 140, 106], NIGHT = [8, 10, 14], SLATE = [30, 37, 47];
+  const SIZE = { Passive: 11, Active: 12.5, Evolution: 12, Signature: 16.5, Capstone: 15.5 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const hexa = (g, x, y, s, turn = 0) => { for (let i = 0; i < 6; i++) { const a = turn + i / 6 * TAU; g[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * s, y + Math.sin(a) * s); } g.closePath(); };
+  /** The outline of a node round 0,0, by its kind: a pane, one standing on its point, half a pane, or a big one. */
+  function trace(n, s, x, y) {
+    ctx.beginPath();
+    if (n.kind === 'Evolution') { const k = NODES.find(m => m.fork === n.fork) === n ? 1 : 0, a = (sideways(BR[n.b]) ? 0 : Math.PI / 2) + k * Math.PI, d = 0.12 * s; for (let i = 0; i < 4; i++) { const q = a + i / 3 * Math.PI, m = a + Math.PI / 2; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(q) * s * 1.2 + Math.cos(m) * d, y + Math.sin(q) * s * 1.2 + Math.sin(m) * d); } ctx.closePath(); }
+    else hexa(ctx, x, y, s * 1.08, n.kind === 'Active' ? Math.PI / 6 : 0);
+  }
+
+  // ---- found, or forgotten. It goes out from the middle, one tile after the next
+  let gone = false, struck = -99; const SPEED = 0.95;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing here to find.'; show(picked); return; } gone = !gone; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const at = (x, y) => now - struck - Math.hypot(x - cx, y - cy) / (R * SPEED) - 0.06, since = n => at(n.x, n.y);
+  /** 0 while nobody can see it, 1 once they've found it. */
+  const foundAt = e => struck < 0 ? 0 : gone ? smooth(0, 0.3, e) : 1 - smooth(0, 0.9, e);
+
+  // ---- a dark floor of six-sided tiles, seen from straight above. Drawn once; the tiles under each branch are kept to light up
+  let GROUND = null, TILES = [];
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const T = Math.max(9, R * 0.04), dx = T * 1.5, dy = T * Math.sqrt(3); TILES = [];
+    for (let i = -Math.ceil(cx / dx) - 1; cx + i * dx < W + T; i++) for (let j = -Math.ceil(cy / dy) - 1; cy + j * dy < H + T; j++) {
+      const x = cx + i * dx, y = cy + (j + (i & 1) / 2) * dy, d = Math.hypot(x - cx, y - cy) / R, v = hash(i + 41, j + 23); if (d < 0.1) continue;
+      const c = mix(NIGHT, SLATE, (0.35 + 0.35 * v) * Math.max(0.25, 1 - d * 0.55)); g.fillStyle = css(c); g.beginPath(); hexa(g, x, y, T * 0.94); g.fill(); g.strokeStyle = css(mix(c, CORE, 0.09)); g.lineWidth = 0.8; g.stroke();
+      for (const b of BRS) { const a = Math.cos(b.ang) * (x - cx) + Math.sin(b.ang) * (y - cy), o = -Math.sin(b.ang) * (x - cx) + Math.cos(b.ang) * (y - cy); if (a > 0 && Math.abs(o) < T * 0.88) TILES.push({ b: b.id, r: a, x, y, v, T }); }
+    }
+    const V = g.createRadialGradient(cx, cy, R * 0.25, cx, cy, Math.max(W, H) * 0.75); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.82)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+  /** The tiles under a branch, as far out as you've been: outlines while they're yours, filled once they've been found. */
+  function floor(t) {
+    for (const q of TILES) {
+      const far = topAt[q.b] + q.T * 0.6, on = q.r < far; if (!on) { ctx.strokeStyle = css(CORE, 0.1); ctx.lineWidth = 1; ctx.beginPath(); hexa(ctx, q.x, q.y, q.T * 0.88); ctx.stroke(); continue; }
+      const e = at(q.x, q.y), f = foundAt(e), hit = struck > 0 && gone ? Math.max(0, 1 - Math.abs(e - 0.05) / 0.16) : 0, glint = reduce || f > 0.05 ? 0 : Math.max(0, 1 - Math.abs(((t * 0.16 + (q.b === 'veil' ? 0.33 : q.b === 'aegis' ? 0.66 : 0)) % 1) * 1.5 - q.r / R) / 0.07);
+      ctx.beginPath(); hexa(ctx, q.x, q.y, q.T * 0.88); ctx.fillStyle = css(mix(CORE, mix(EDGE, WHITE, hit), f), 0.05 + 0.1 * glint + 0.3 * f + 0.4 * hit); ctx.fill(); ctx.strokeStyle = css(mix(CORE, mix(EDGE, WHITE, 0.2 + 0.8 * hit), f), 0.42 + 0.35 * glint + 0.45 * f); ctx.lineWidth = 1.3; ctx.stroke();
+    }
+  }
+  /** The middle: you from above, and round you the panes you haven't used. Three, four from Level 10, six at 20. */
+  function middle(t) {
+    const r = R * 0.108, f = foundAt(now - struck - 0.02), n = lv >= 20 ? 6 : lv >= 10 ? 4 : 3, C = mix(CORE, EDGE, f);
+    const G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2); G.addColorStop(0, css(C, 0.12 + 0.3 * f)); G.addColorStop(1, css(C, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 2, 0, TAU); ctx.fill();
+    ctx.fillStyle = css(NIGHT); ctx.beginPath(); hexa(ctx, cx, cy, r * 1.02); ctx.fill(); ctx.strokeStyle = css(C, 0.5 + 0.5 * f); ctx.lineWidth = Math.max(1.4, r * 0.035); ctx.stroke();
+    for (let i = 0; i < n; i++) { const a = i / n * TAU + (reduce ? 0.3 : t * 0.35), x = cx + Math.cos(a) * r * 1.3, y = cy + Math.sin(a) * r * 1.3, w = r * (n === 6 ? 0.6 : 0.42); ctx.strokeStyle = css(f > 0.5 ? CORAL : CORE, 0.95); ctx.lineWidth = Math.max(2, r * 0.07); ctx.beginPath(); ctx.moveTo(x - Math.sin(a) * w, y + Math.cos(a) * w); ctx.lineTo(x + Math.sin(a) * w, y - Math.cos(a) * w); ctx.stroke(); }
+    // you: an outline, until you're found
+    ctx.save(); ctx.translate(cx, cy); const box = (x, y, w, h, c) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r * 0.04); if (f > 0.01) { ctx.fillStyle = css(c, f); ctx.fill(); } ctx.strokeStyle = css(CORE, 0.9 * (1 - f) + 0.1); ctx.lineWidth = Math.max(1, r * 0.028); ctx.stroke(); };
+    for (const q of [-1, 1]) { ctx.save(); ctx.translate(q * r * 0.3, -r * 0.02); ctx.rotate(q * -0.12); box(-r * 0.075, -r * 0.46, r * 0.15, r * 0.46, [150, 108, 82]); ctx.restore(); }
+    box(-r * 0.38, -r * 0.13, r * 0.76, r * 0.28, [30, 34, 44]); box(-r * 0.17, -r * 0.17, r * 0.34, r * 0.34, [74, 48, 34]); ctx.restore();
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    floor(t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    const e = now - struck; if (e < 1.5 && gone) for (let i = 0; i < 2; i++) { const r = R * 0.1 + (e - i * 0.07) * R * SPEED; if (r < R * 0.12) continue; ctx.strokeStyle = css(i ? EDGE : WHITE, 0.7 * (1 - e / 1.5) * (1 - i * 0.4)); ctx.lineWidth = 2.5 - i; ctx.beginPath(); hexa(ctx, cx, cy, r); ctx.stroke(); }
+    middle(t);
+  }
+  /** What ties a node to its branch: a straight edge. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), A = on(b, n.r, 0), f = foundAt(since(n)); ctx.strokeStyle = css(CORE, 0.16); ctx.lineWidth = 1.3 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(n.x, n.y); ctx.stroke(); if (L > 0.01) { ctx.strokeStyle = css(mix(CORE, EDGE, f), 0.85); ctx.lineWidth = 2.2 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(A[0] + (n.x - A[0]) * L, A[1] + (n.y - A[1]) * L); ctx.stroke(); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), e = since(n), f = foundAt(e), x = n.x, y = n.y;
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(CORE, 0.35)); g.addColorStop(1, css(CORE, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    if (L < 0.99) { ctx.fillStyle = css(NIGHT, 0.92); ctx.beginPath(); hexa(ctx, x, y, s * 1.5, n.kind === 'Active' ? Math.PI / 6 : 0); ctx.fill(); trace(n, s * 0.86, x, y); ctx.fillStyle = css(SLATE, far ? 0.6 : 1); ctx.fill(); ctx.strokeStyle = css(mix(SLATE, CORE, far ? 0.28 : 0.5)); ctx.lineWidth = 1.4 * z; ctx.stroke(); }
+    if (L > 0.01) {
+      const hit = gone && struck > 0 ? Math.max(0, 1 - Math.abs(e - 0.05) / 0.22) : 0, C = mix(mix(CORE, EDGE, f), WHITE, hit), q = s * (0.55 + 0.45 * L) * (1 + 0.3 * hit); ctx.save(); ctx.globalAlpha = L;
+      ctx.fillStyle = css(NIGHT, 0.95); ctx.beginPath(); hexa(ctx, x, y, q * 1.55, n.kind === 'Active' ? Math.PI / 6 : 0); ctx.fill();
+      const G = ctx.createRadialGradient(x, y, 0, x, y, q * 2.8); G.addColorStop(0, css(C, 0.22 + 0.28 * f + 0.4 * hit)); G.addColorStop(1, css(C, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(x, y, q * 2.8, 0, TAU); ctx.fill();
+      // a pane: nearly nothing inside a bright edge, until it's found and every little tile in it fills in
+      trace(n, q, x, y); ctx.fillStyle = css(mix(CORE, EDGE, f), 0.24 + 0.5 * f + 0.2 * hit); ctx.fill(); ctx.save(); ctx.clip();
+      if (f > 0.02) { ctx.strokeStyle = css(mix(EDGE, WHITE, 0.6), 0.8 * f); ctx.lineWidth = 0.9 * z; ctx.beginPath(); const T = q * 0.36; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) hexa(ctx, x + i * T * 1.5, y + (j + (i & 1) / 2) * T * Math.sqrt(3), T); ctx.stroke(); }
+      if (!reduce && f < 0.5) { const u = ((t * 0.3 + n.x * 0.004) % 1) * 5 - 2; ctx.strokeStyle = css(WHITE, 0.5); ctx.lineWidth = q * 0.28; ctx.beginPath(); ctx.moveTo(x + (u - 0.7) * q, y + q * 1.3); ctx.lineTo(x + (u + 0.7) * q, y - q * 1.3); ctx.stroke(); }
+      ctx.restore(); trace(n, q, x, y); ctx.strokeStyle = css(mix(C, WHITE, 0.35)); ctx.lineWidth = 2.1 * z; ctx.stroke();
+      if (n.kind === 'Active') { ctx.fillStyle = css(mix(C, WHITE, 0.5)); ctx.beginPath(); hexa(ctx, x, y, q * 0.3, Math.PI / 6); ctx.fill(); }
+      if (n.kind === 'Capstone') { ctx.strokeStyle = css(C); ctx.lineWidth = q * 0.13; ctx.beginPath(); hexa(ctx, x, y, q * 1.52); ctx.stroke(); }
+      if (n.kind === 'Signature') { ctx.strokeStyle = css(mix(C, WHITE, 0.25)); ctx.lineWidth = q * 0.09; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6 + (reduce ? 0 : t * 0.2); ctx.beginPath(); hexa(ctx, x + Math.cos(a) * q * 1.62, y + Math.sin(a) * q * 1.62, q * 0.42, a); ctx.stroke(); } }
+      // a crack, once all of it's been found
+      const k = f * smooth(0.5, 1.1, gone ? e : 0); if (k > 0.02) { ctx.strokeStyle = css(CORAL, k); ctx.lineWidth = 2 * z; ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = hash(n.x, i) * TAU + i * 2.1; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * q * 0.5, y + Math.sin(a) * q * 0.5); ctx.lineTo(x + Math.cos(a + 0.4) * q * 1.02, y + Math.sin(a + 0.4) * q * 1.02); } ctx.stroke(); }
+      ctx.restore();
+    }
+    // you could have this one now: a ring closes in on it
+    if (open) { const u = reduce ? 0.4 : (t * 0.55 + n.x * 0.01) % 1, T = n.kind === 'Active' ? Math.PI / 6 : 0; ctx.strokeStyle = css([143, 180, 232], 0.95); ctx.lineWidth = 2 * z; ctx.beginPath(); hexa(ctx, x, y, s * 1.55, T); ctx.stroke(); ctx.strokeStyle = css(WHITE, 0.75 * u); ctx.lineWidth = 1.4 * z; ctx.beginPath(); hexa(ctx, x, y, s * (2.4 - 0.85 * u), T); ctx.stroke(); }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,10,14,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(8,10,14,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Pressure Chain': 'up', 'Kinetic Shell': 'down', 'House of Glass': 'up', 'Skipping Lens': 'up', Shrapnel: 'up', Squeeze: 'up', 'Take It Outside': 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#f1f6fb' : !why(n) ? '#a9c8f3' : lv < n.lv ? 'rgba(152,166,182,0.95)' : 'rgba(196,208,220,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(152,166,182,0.95)' : '#ffffff'), dim: 'rgba(196,208,220,0.98)', steps: 'rgba(196,208,220,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Quiet Light', 'Vanishing Touch', 'Blindfold', 'Unseen Force', 'Room for More', 'What Was That?', 'Force Disc', 'Safety Net', 'Rebound', 'Bastion']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

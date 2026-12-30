@@ -231,7 +231,7 @@ public final class BossLives {
         int lit = 0;
         for (ServerPlayer ally : level.getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(REACH)))
             if (ally != p && ally.isAlive() && !ally.isSpectator() && Allies.allied(p, ally)) {
-                com.jayptucker.heroesevolved.amplify.Amplification.lastLight(ally, SURGE_TICKS);
+                com.jayptucker.heroesevolved.combat.Supercharge.surge(ally, SURGE_TICKS);
                 ally.sendSystemMessage(Component.translatable("lives.heroesevolved.ally_lit", p.getDisplayName()).withStyle(ChatFormatting.GOLD));
                 lit++;
             }

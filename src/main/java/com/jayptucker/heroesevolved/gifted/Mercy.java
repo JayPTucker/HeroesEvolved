@@ -104,7 +104,7 @@ public final class Mercy {
 
     /**
      * Held still: switched off, frozen, stopped in time, shut in a bubble or the ground, carried, reeling, or in any power's
-     * hold (December 2026, Trello #147: a telekinetic's Grip, a Geokinesis Earth Gauntlet pinning it to a wall, a
+     * hold (December 2026, Trello #147: a telekinetic's Grip, a
      * shapeshifter's grab, a taser's stun, Aurora's Ribbons). The one question for the Mark and the
      * reach; a new hold on creatures adds its branch here.
      */
@@ -115,7 +115,6 @@ public final class Mercy {
                 || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(r)
                 || com.jayptucker.heroesevolved.invisibility.ForceFieldService.contained(r)
                 || com.jayptucker.heroesevolved.phasing.DensityService.embedded(r)
-                || com.jayptucker.heroesevolved.phasing.Stones.pinned(r)
                 || com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(r)
                 || com.jayptucker.heroesevolved.telekinesis.TelekinesisService.isHeld(r)
                 || com.jayptucker.heroesevolved.shapeshift.ShapeshiftInstinct.held(r)

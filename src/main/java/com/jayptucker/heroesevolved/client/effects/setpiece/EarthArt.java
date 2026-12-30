@@ -138,7 +138,12 @@ final class EarthArt {
     /** A rolling billow of dust. */
     static void dust(Canvas c, Vec3 at, float r, float alpha, int variant) {
         if (!c.soft() || alpha <= .003F || r <= .05F) return;
-        c.cloud(at, r, r * .7F, r, variant, variant * .7F, alpha, Shades.smoke(c, DUST, 0));
+        if (r < .3F) { c.cloud(at, r, r * .7F, r, variant, variant * .7F, alpha, Shades.smoke(c, DUST, 0)); return; }
+        // A handful of small puffs, low and apart: one big one reads as a lump of clay.
+        for (int i = 0; i < 6; i++) {
+            float a = i * Mth.TWO_PI / 6 + variant * 1.3F, q = r * (.24F + .16F * hash(variant, i)), d = r * (.45F + .4F * hash(variant, i + 9));
+            c.cloud(at.add(Mth.cos(a) * d, r * .28F * (hash(variant, i + 18) - .4F), Mth.sin(a) * d), q, q * .6F, q, (variant + i) & 7, a, alpha * .6F, Shades.smoke(c, DUST, 0));
+        }
     }
 
     /** A three-layer jade ring on the plane facing {@code axis}: the bender's will, in the ground. */
@@ -209,7 +214,6 @@ final class EarthArt {
             return;
         }
         for (int i = 0; i < 6; i++) crack(c, origin, i * Mth.TWO_PI / 6 + hash(a.seed(), i), .35F + .55F * snap, a.seed() + i, .6F * (1 - snap * .5F), f);
-        dust(c, origin.add(0, .15, 0), .35F + .25F * snap, .45F * f, a.seed() & 7);
         float k = smooth(0, 6, settle), out = 1 - (float) Math.pow(1 - k, 3);
         seam(c, origin.add(0, .05, 0), UP, .4F + (r - .4F) * out, .07F * (1 - .6F * k), 0, Mth.TWO_PI, f * (1 - k * .7F));
         if (c.glow() && settle < 3) c.glow(origin.add(0, .2, 0), 1.4F, JADE_PALE, .6F * (1 - settle / 3));
@@ -224,7 +228,11 @@ final class EarthArt {
             block(c, at, .2F * size, .07F * size, .14F * size, -ang, .5F * hop * (hash(a.seed(), i) - .5F), .6F * hop, rock);
             crack(c, origin, ang, d * smooth(0, 3, age), a.seed() + i, .5F, f);
         }
-        dust(c, origin.add(0, .1, 0), .6F + r * .35F * out, .4F * f * (1 - smooth(6, 12, settle)), (a.seed() + 3) & 7);
+        // Dust runs out low along the ground with the shock, and none of it hides whoever stamped.
+        for (int i = 0; i < 14; i++) {
+            float ang = i * Mth.TWO_PI / 14 + hash(a.seed(), i + 60) * .3F, d = .4F + (r - .5F) * out * (.85F + .15F * hash(a.seed(), i + 70)), q = .12F + .16F * out * (.6F + .8F * hash(a.seed(), i + 80));
+            dust(c, origin.add(Mth.cos(ang) * d, .08, Mth.sin(ang) * d), q, .5F * f * (1 - smooth(5, 11, settle)), a.seed() + i & 7);
+        }
     }
 
     /** Seismic Stomp: a jade pulse runs out along the ground to the edge of what the bender can feel, then another. */

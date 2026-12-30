@@ -32,13 +32,12 @@ import java.util.UUID;
  * Pressure Mine (Pressure, December 2026): you press a knot of force into the ground where you aim (at a foe's feet if
  * you aim at one), up to {@link ForceGeometry#MINE_RANGE} blocks away, for {@link ForceGeometry#MINE_TICKS} ticks. When a
  * foe comes within {@link ForceGeometry#MINE_TRIGGER} blocks of it, or when you press again (free), it is lit: its reach
- * flares on the ground for {@link ForceGeometry#MINE_FUSE} ticks, seen by everyone even with Unseen Constructs, and then
+ * flares on the ground for {@link ForceGeometry#MINE_FUSE} ticks, seen by everyone, and then
  * it bursts at the spot fixed when it was pressed in: {@link ForceGeometry#mineDamage} to foes within
  * {@link ForceGeometry#MINE_RADIUS} blocks in a clear line, thrown up and out (a boss only struck).
  *
  * <p>One mine a caster; it keeps its {@code ServerPlayer} and ticks on {@code ForceFieldService}'s tick. Pressing it in
- * is a force move (it gives a faded caster away unless cast fully unseen with Unseen Force, which then also makes the
- * blast 40% harder); the burst, perhaps far from you, gives nobody away.
+ * is a force move (it gives a faded caster away unless it was from a clear start with Unseen Force); the burst, perhaps far from you, gives nobody away.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class PressureMine {
@@ -90,7 +89,7 @@ public final class PressureMine {
         if (!PowerRules.canAct(p)) return false;
         Vec3 at = spot(p);
         if (at == null) return false;
-        boolean unseen = ForceFieldService.unseenCast(p);
+        boolean unseen = !Panes.shining(p);
         Mine mine = new Mine(p, at, p.serverLevel().getGameTime(), unseen, ForceFieldService.level(p));
         MINES.put(p.getUUID(), mine);
         // A low sweep of the hand: the bead leaves it and is pressed flat into the ground.
@@ -98,7 +97,7 @@ public final class PressureMine {
         ForceFieldService.show(p, Piece.FORCE_MINE, at, ForceFieldService.hand(p), (float) ForceGeometry.MINE_RADIUS, null, true);
         ForceFieldService.sound(mine.level, at, SoundEvents.AMETHYST_BLOCK_PLACE, 1, .8F);
         ForceFieldService.sound(mine.level, at, SoundEvents.BEACON_ACTIVATE, .5F, 1.9F);
-        ForceFieldService.cast(p, unseen);
+        InvisibilityService.gives(p);
         return true;
     }
 
@@ -114,7 +113,7 @@ public final class PressureMine {
 
     private static void light(Mine m, long now) {
         m.fuseAt = now + ForceGeometry.MINE_FUSE;
-        // The telegraph: everyone sees its reach flare, Unseen Constructs or not.
+        // The telegraph: everyone sees its reach flare.
         SetPiecePayload.send(m.level, Piece.FORCE_MINE_FUSE, m.at, m.at.add(0, 1, 0), (float) ForceGeometry.MINE_RADIUS, null);
         ForceFieldService.sound(m.level, m.at, SoundEvents.BEACON_POWER_SELECT, 1, 1.6F);
         ForceFieldService.sound(m.level, m.at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, .7F);
@@ -160,7 +159,7 @@ public final class PressureMine {
             Vec3 body = ForceGeometry.bubbleCentre(t);
             double d = body.distanceTo(centre);
             if (d > r || !Signatures.clear(m.level, centre, body)) continue;
-            ForceFieldService.hurt(p, t, ForceGeometry.mineDamage(m.tier, d), m.unseen);
+            ForceFieldService.hurt(p, t, (float) (ForceGeometry.mineDamage(m.tier, d) * Panes.nowhere(p, m.unseen)));
             if (Signatures.boss(t)) continue;
             Vec3 out = body.subtract(centre).multiply(1, 0, 1);
             out = out.lengthSqr() < 1e-4 ? Vec3.ZERO : out.normalize();

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.speed;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -26,7 +27,7 @@ import java.util.List;
  * Lightning Round (Superspeed, Momentum Fighter signature): too fast to follow, the speedster visits every foe within 16 blocks in
  * turn (up to six, each the nearest to the last), arriving behind each one and striking it for 4 + tier, one every
  * {@link #HOP} ticks, then is back where they started before the first one has fallen. Nothing touches them while it
- * lasts. {@code SpeedArt.round} draws each hop: the streak, the gold afterimage left behind, the strike.
+ * lasts. Then everybody they visited comes in after them ({@link Run#follow}). {@code SpeedArt.round} draws each hop: the streak, the gold afterimage left behind, the strike.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class LightningRound {
@@ -93,7 +94,23 @@ public final class LightningRound {
             hop(start, startYaw, startPitch, -1);
             player.resetFallDistance();
             CameraShakePayload.sendAround(level, start, 4, .5F, 6);
+            follow();
             return false;
+        }
+
+        /** They get home first. The rest don't: one after another, in the order they were called on, and all for the same bit of floor. */
+        private void follow() {
+            Vec3 floor = start.add(StyleHits.level(player).scale(2.2));
+            int n = 0;
+            for (LivingEntity foe : order) {
+                if (!foe.isAlive() || foe.level() != level || Wake.heavy(foe)) continue;
+                SpeedMoves.after(player, 2 + n++ * HOP, () -> {
+                    if (!foe.isAlive() || foe.level() != level) return;
+                    Vec3 d = floor.subtract(foe.position());
+                    double far = Math.max(1, d.horizontalDistance());
+                    Stops.fling(player, foe, Stops.blow(player) * .5F, d.multiply(1, 0, 1).scale(Math.min(2.2, .3 + far * .21) / far).add(0, .24 + Math.max(0, d.y) * .12, 0));
+                });
+            }
         }
 
         private void strike(LivingEntity foe, int i) {
@@ -118,6 +135,7 @@ public final class LightningRound {
             player.teleportTo(level, dest.x, dest.y, dest.z, yaw, pitch);
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
+            SpeedService.dashed(player);
             at = dest;
         }
 

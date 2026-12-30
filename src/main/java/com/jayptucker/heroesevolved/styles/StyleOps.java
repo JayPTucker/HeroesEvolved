@@ -72,7 +72,7 @@ public final class StyleOps {
     }
 
     public static void effect(LivingEntity target, Holder<MobEffect> effect, int ticks, int amplifier) {
-        target.addEffect(new MobEffectInstance(effect, ticks, amplifier));
+        target.addEffect(new MobEffectInstance(effect, ticks, amplifier, false, false, true));
     }
 
     public static void push(Entity target, Vec3 velocity) {

@@ -7,7 +7,8 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
 
 /**
  * How a cryokinetic's body moves: a skater. Long lines, a slow turn away with a trailing leg, one sweep through, then
- * perfectly still on the last shape: her holds never breathe (only the awakening shivers). Three families: the edge
+ * perfectly still on the last shape: her holds never breathe (only the awakening shivers). Four families: ice that keeps
+ * the moment (breath, crack, turn, toe-pick; their arms are in {@code CryoPoses}), the edge
  * (jab, cross, uppercut, a palm on the ground, the spin and the skate), forging in the hands (lance, sculpt, loom,
  * weave, whiteout) and closing the cold round something (prison, snap, shatter, guard, shelter, stars). Her arms are in
  * {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below. Shapes come from the animation skill's
@@ -17,7 +18,7 @@ public final class CryoMotion {
     /** A move made on the key press is through by here. */
     public static final float ARRIVED = 1.2F;
     /** The lance: drawn back by here, held, and thrown on the tick the server lets it go. */
-    public static final float DRAWN = 10, THROWN = CryoCombatSkills.LANCE_FORGED;
+    public static final float DRAWN = 10, THROWN = FrostWheel.FORGE;
     /** Flash Freeze: hands pulled up by here, snapped down by here. */
     public static final float PULLED = 4, SNAPPED = 8;
     /** Absolute Zero's whiteout has risen by here. */
@@ -33,12 +34,6 @@ public final class CryoMotion {
             .hold(ARRIVED)
             .to(8, BodyPose.torso(4, 12, 1).stand(1, -5, 1, 5).aim(1, 0), Ease.SMOOTH);
 
-    /** Turned away and low, then up through the spike in one line. */
-    private static final Beats UPPERCUT = Beats
-            .from(BodyPose.torso(16, -20, 4).stand(2, -6, 2, 5))
-            .to(1.5F, BodyPose.torso(-12, 30, -4).lift(1).stand(.5, -4, 1.5, 4).head(-10, .2), Ease.SNAP)
-            .hold(4)
-            .to(12, BodyPose.torso(-2, 10, 0).stand(1, -4, 1, 3), Ease.SMOOTH);
 
     /** Both palms pressed to the ice: down on one long lunge, head up, still while the frost spreads. */
     private static final Beats GROUND = Beats
@@ -125,6 +120,43 @@ public final class CryoMotion {
             .hold(AWAKENED)
             .to(AWAKENED + 2, BodyPose.torso(-18, 0, 0).hips(0, .4).stand(3, -3, 3, 3).head(-14, 0), Ease.SNAP);
 
+    // Ice keeps the moment: the breath, the crack, the turn, the toe-pick. All at once, and then nothing.
+
+    /** The breath: two fingers are out by here, still until here, and down by here. */
+    public static final float POINTED = 1.8F, BREATHED = 10, BREATH_DONE = 16;
+    /** The crack: a knuckle drawn back by here, and through. */
+    public static final float COCKED = 1.4F, KNOCKED = 3, CRACK_DONE = 10;
+    /** The turn: both hands on it, and round by here. */
+    public static final float SWUNG = 7, TURN_DONE = 17;
+    /** The toe-pick: stopped dead by here, and stands until here. */
+    public static final float STOPPED = 1.6F, STANDS = 9, TOE_DONE = 15;
+
+    /** Shoulders up, chin down, one hip pushed at them. */
+    private static final Beats BREATH = Beats
+            .from(BodyPose.torso(-4, -22, -3).lift(.5).stand(1.5, -4, 1.5, 4).aim(1, 0))
+            .to(POINTED, BodyPose.torso(9, 24, 3).hips(0, .9).stand(1, -6, 1.5, 6).head(8, .1).aim(1, 0), Ease.SNAP)
+            .hold(BREATHED)
+            .to(BREATH_DONE, BodyPose.torso(2, 6, 0).stand(1, -3, 1, 3), Ease.SMOOTH);
+    /** Hardly a move at all. You don't hit ice hard: you hit it in the right place. */
+    private static final Beats CRACK = Beats
+            .from(BodyPose.torso(0, 0, 0).stand(1, -3, 1, 3).aim(1, 0))
+            .to(COCKED, BodyPose.torso(-2, -16, -2).stand(1, -4, 1.5, 4).aim(1, 0), Ease.SMOOTH)
+            .to(KNOCKED, BodyPose.torso(8, 20, 3).hips(0, .5).stand(1, -5.5, 1.5, 5.5).aim(1, 0), Ease.SNAP)
+            .hold(KNOCKED + 2)
+            .to(CRACK_DONE, BodyPose.torso(2, 6, 0).stand(1, -3, 1, 3), Ease.SMOOTH);
+    /** Low against it, and round from the heels. */
+    private static final Beats TURN = Beats
+            .from(BodyPose.torso(16, -34, -4).stand(2.5, -5, 2.5, 4))
+            .to(SWUNG, BodyPose.torso(14, 40, 5).hips(0, .6).stand(3, 4, 3, -5), Ease.DRIVE)
+            .hold(SWUNG + 4)
+            .to(TURN_DONE, BodyPose.torso(2, 8, 0).stand(1.5, -3, 1.5, 3), Ease.SMOOTH);
+    /** Everything that was moving goes into the hand: bolt upright on one toe. */
+    private static final Beats TOEPICK = Beats
+            .from(BodyPose.torso(20, -18, -5).stand(1, -6, 1, 6).aim(1, 0))
+            .to(STOPPED, BodyPose.torso(-9, 14, 2).lift(1).stand(.5, -1.5, .5, 1).head(-4, 0).aim(1, 0), Ease.SNAP)
+            .hold(STANDS)
+            .to(TOE_DONE, BodyPose.torso(2, 6, 0).stand(1, -3, 1, 3), Ease.SMOOTH);
+
     private CryoMotion() {}
 
     /** Her body for one of her gestures at an age in ticks. */
@@ -132,7 +164,6 @@ public final class CryoMotion {
         return switch (pose) {
             case CRYO_CROSS -> CROSS.at(age);
             case CRYO_JAB -> CROSS.at(age).mirrored();
-            case CRYO_UPPERCUT -> UPPERCUT.at(age);
             case CRYO_GROUND -> GROUND.at(age);
             case CRYO_SPIN -> SPIN;
             case CRYO_SURF -> SURF;
@@ -151,6 +182,10 @@ public final class CryoMotion {
             // Shivering harder as the cold climbs, then perfectly still.
             case CRYO_AWAKEN -> AWAKEN.at(age).sway(age < AWAKENED ? Beats.wave(age, 3, .3 + 1.4 * Beats.between(age, 0, AWAKENED)) : 0,
                     0, 0, 0, 0);
+            case CRYO_BREATH -> BREATH.at(age);
+            case CRYO_CRACK -> CRACK.at(age);
+            case CRYO_TURN -> TURN.at(age);
+            case CRYO_TOEPICK -> TOEPICK.at(age);
             default -> BodyPose.NONE;
         };
     }

@@ -3,24 +3,35 @@
     "power": "telepathy",
     "action": "telepathy_read_mind",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 15,
+    "energy": 6,
+    "cooldown": 10,
     "base_energy": 10,
-    "base_cooldown": 20,
+    "base_cooldown": 10,
     "drain": 2,
     "role": "basic",
-    "note": "held read; builds Focus; 2 a second while held (up to 6 s)"
+    "note": "Read Mind: one look, and what it's thinking shows for 30 s; held, 2 a second for up to 6 s"
   },
   {
     "power": "telepathy",
     "action": "telepathy_suggestion",
-    "unlock": 2,
-    "energy": 21,
-    "cooldown": 190,
+    "unlock": 1,
+    "energy": 12,
+    "cooldown": 40,
     "base_energy": 25,
     "base_cooldown": 240,
-    "role": "heavy",
-    "note": "a 5 s command on one mind"
+    "role": "quick",
+    "note": "Take: its thought comes to them, and it's blank for 3 s or till it's hit; held, two thoughts and 6 s"
+  },
+  {
+    "power": "telepathy",
+    "action": "telepathy_nightmare",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 40,
+    "base_energy": 90,
+    "base_cooldown": 1800,
+    "role": "quick",
+    "note": "Give: the next thought goes into somebody else for 10 s; held, 20 s and it can't be taken out"
   },
   {
     "power": "telepathy",
@@ -31,7 +42,7 @@
     "base_energy": 35,
     "base_cooldown": 20,
     "role": "skill",
-    "note": "links willing minds (no damage)"
+    "note": "Mind Link: links willing minds; a bird's eyes, or a line to where they're off to (no damage)"
   },
   {
     "power": "telepathy",
@@ -43,18 +54,7 @@
     "base_cooldown": 900,
     "drain": 6,
     "role": "ultimate",
-    "note": "a short windup, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)"
-  },
-  {
-    "power": "telepathy",
-    "action": "telepathy_nightmare",
-    "unlock": 5,
-    "energy": 63,
-    "cooldown": 940,
-    "base_energy": 90,
-    "base_cooldown": 1800,
-    "role": "ultimate",
-    "note": "5 s of fear on everyone linked"
+    "note": "Puppet: into a blank mind, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops); a mob's tricks are its own small blows, and their own body stands defenceless meanwhile; at arm's length it's a tenth more than half that and they stay awake"
   },
   {
     "power": "superspeed",
@@ -65,107 +65,108 @@
     "base_energy": 0,
     "base_cooldown": 0,
     "role": "basic",
-    "note": "toggle; 3 a second while running (6 in Redline)"
+    "note": "Accelerate: toggle; 3 a second while running (6 in Redline)"
   },
   {
     "power": "superspeed",
     "action": "speed_blitz",
     "unlock": 1,
-    "energy": 23,
-    "cooldown": 50,
+    "energy": 14,
+    "cooldown": 40,
     "base_energy": 14,
     "base_cooldown": 40,
     "role": "quick",
-    "note": "four blows of 2.5 after a 22-block rush (a gap-closer: half its distance counts)"
+    "note": "Blitz: through one foe up to 14 blocks off, 4 + tier, and it's in the wake; held, up to six, one every 3 ticks"
   },
   {
     "power": "superspeed",
     "action": "speed_snatch",
     "unlock": 2,
-    "energy": 16,
-    "cooldown": 95,
-    "base_energy": 20,
-    "base_cooldown": 200,
-    "role": "skill",
-    "note": "takes items, shots and a weapon"
-  },
-  {
-    "power": "superspeed",
-    "action": "speed_cyclone",
-    "unlock": 3,
-    "energy": 38,
-    "cooldown": 340,
-    "base_energy": 30,
-    "base_cooldown": 240,
-    "drain": 4,
-    "role": "heavy",
-    "note": "3 s of wind: 1.2 + 0.3/tier every half second, lift, no air; 4/s throughout the owned vortex, including its first ticks and anchored storm; Wind Arms on the same key also drains 4/s"
+    "energy": 10,
+    "cooldown": 30,
+    "base_energy": 10,
+    "base_cooldown": 30,
+    "role": "quick",
+    "note": "Full Stop: everything in the wake goes on; 4 + tier to each and to what it hits (half if nothing's in its way)"
   },
   {
     "power": "superspeed",
     "action": "speed_lightspeed",
-    "unlock": 5,
-    "energy": 88,
-    "cooldown": 1320,
-    "base_energy": 50,
-    "base_cooldown": 900,
-    "role": "ultimate",
-    "note": "8 + tier + Momentum/5 to everything on a 48-block line"
+    "unlock": 3,
+    "energy": 12,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 60,
+    "drain": 4,
+    "role": "skill",
+    "note": "Wind Arms: a clap, 2 + tier/2 and 8 blocks back; held, 4 a second while they spin"
+  },
+  {
+    "power": "superspeed",
+    "action": "speed_cyclone",
+    "unlock": 4,
+    "energy": 26,
+    "cooldown": 200,
+    "base_energy": 30,
+    "base_cooldown": 240,
+    "drain": 4,
+    "role": "heavy",
+    "note": "Cyclone: one lap, 3 + tier/2 and everybody to the middle; held, 1.2 + .3/tier every half second and 4 stamina a second till it's let go"
   },
   {
     "power": "regeneration",
     "action": "regeneration_rapid_mending",
     "unlock": 1,
     "energy": 16,
-    "cooldown": 300,
-    "base_energy": 25,
-    "base_cooldown": 400,
-    "role": "heavy",
-    "note": "spends Regrowth on an instant heal (Regrowth limits it)"
+    "cooldown": 120,
+    "base_energy": 14,
+    "base_cooldown": 100,
+    "role": "basic",
+    "note": "Rapid Mending: 3 hearts and whatever's open is grown, now; held, half a heart every half second for 4 s"
   },
   {
     "power": "regeneration",
     "action": "regeneration_blood_gift",
-    "unlock": 2,
-    "energy": 16,
-    "cooldown": 95,
-    "base_energy": 30,
-    "base_cooldown": 600,
-    "role": "skill",
-    "note": "heals a friend; held, a stream"
+    "unlock": 1,
+    "energy": 14,
+    "cooldown": 40,
+    "base_energy": 12,
+    "base_cooldown": 80,
+    "role": "quick",
+    "note": "Blood Gift: 3 hearts to a friend within 12, for one and a half of their own; held, their newest growth for 10 s"
   },
   {
     "power": "regeneration",
     "action": "regeneration_indestructible",
-    "unlock": 3,
-    "energy": 32,
-    "cooldown": 280,
-    "base_energy": 40,
-    "base_cooldown": 1200,
-    "role": "heavy",
-    "note": "10 s: no knockback, dulled pain, hard punches"
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 40,
+    "base_energy": 14,
+    "base_cooldown": 30,
+    "role": "quick",
+    "note": "Hit With It: the newest growth, 5 + 1.1/tier and what it's made of; held, all the others after it at .7"
   },
   {
     "power": "regeneration",
     "action": "regeneration_healing_aura",
-    "unlock": 4,
-    "energy": 34,
-    "cooldown": 300,
-    "base_energy": 45,
-    "base_cooldown": 1200,
-    "role": "heavy",
-    "note": "10 s: friends heal with you; you share their wounds"
+    "unlock": 3,
+    "energy": 24,
+    "cooldown": 145,
+    "base_energy": 22,
+    "base_cooldown": 200,
+    "role": "skill",
+    "note": "Blood Bond: 10 s, a third of what friends within 8 take comes to them"
   },
   {
     "power": "regeneration",
     "action": "regeneration_second_life",
-    "unlock": 5,
-    "energy": 55,
-    "cooldown": 1800,
-    "base_energy": 40,
-    "base_cooldown": 1800,
+    "unlock": 4,
+    "energy": 61,
+    "cooldown": 920,
+    "base_energy": 46,
+    "base_cooldown": 800,
     "role": "ultimate",
-    "note": "a friend heals fully and cheats death once (also 50 Regrowth)"
+    "note": "Second Life: a friend heals fully and one killing blow is caught for a minute; alone, out of their own skin"
   },
   {
     "power": "flight",
@@ -177,7 +178,7 @@
     "base_cooldown": 0,
     "drain": 4,
     "role": "basic",
-    "note": "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina"
+    "note": "toggle; 4 a second flying forward, 1.5 hovering; what cruising does by itself (the boom, the ram) is paid for in height, not stamina"
   },
   {
     "power": "flight",
@@ -188,41 +189,41 @@
     "base_energy": 18,
     "base_cooldown": 60,
     "role": "quick",
-    "note": "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); its wait counts from the dash's end"
+    "note": "Skyburst: a kick of up to 20 blocks, a turn on the spot, a low pass, a brake (.7 of a blow) or a step behind whoever swung; its wait counts from the dash's end"
   },
   {
     "power": "flight",
     "action": "flight_dive_bomb",
     "unlock": 2,
-    "energy": 29,
-    "cooldown": 175,
+    "energy": 15,
+    "cooldown": 60,
     "base_energy": 35,
     "base_cooldown": 160,
-    "role": "skill",
-    "note": "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks"
+    "role": "quick",
+    "note": "Meteor Drop: a blow of 3 + a point for 4 blocks fallen (12 at most at Level 10), 3.2 to 4.8 blocks wide"
   },
   {
     "power": "flight",
     "action": "flight_skyward_grab",
     "unlock": 3,
-    "energy": 31,
-    "cooldown": 185,
+    "energy": 18,
+    "cooldown": 110,
     "base_energy": 30,
     "base_cooldown": 100,
     "role": "skill",
-    "note": "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried"
+    "note": "Skyhook: one foe carried (up to 24 blocks, slowly) and let go with the flyer's speed; a friend set down"
   },
   {
     "power": "flight",
     "action": "flight_cyclone",
-    "unlock": 5,
-    "energy": 70,
-    "cooldown": 1040,
+    "unlock": 4,
+    "energy": 26,
+    "cooldown": 200,
     "base_energy": 55,
     "base_cooldown": 600,
     "drain": 12,
-    "role": "ultimate",
-    "note": "Tempest: lifts and bursts everything round its eye; 12/s while the storm runs"
+    "role": "heavy",
+    "note": "Tempest: one hard turn leaves a small Twister for 4 s; laps (12 a second) make a great one for 8"
   },
   {
     "power": "electrokinesis",
@@ -346,55 +347,56 @@
     "action": "matter_assembly_barricade",
     "unlock": 1,
     "energy": 8,
-    "cooldown": 30,
+    "cooldown": 15,
     "base_energy": 12,
-    "base_cooldown": 60,
+    "base_cooldown": 20,
     "role": "basic",
-    "note": "a 3x2 crystal panel, floor or mirror (6 Matter)"
+    "note": "Plate: a wall, a floor or a step, 4 Matter and up"
   },
   {
     "power": "matter_assembly",
     "action": "matter_assembly_shard_lance",
     "unlock": 1,
-    "energy": 12,
+    "energy": 11,
     "cooldown": 20,
-    "base_energy": 14,
-    "base_cooldown": 30,
+    "base_energy": 12,
+    "base_cooldown": 20,
     "role": "basic",
-    "note": "a shard up to 64 blocks; ricochets twice off your own matter"
-  },
-  {
-    "power": "matter_assembly",
-    "action": "matter_assembly_causeway",
-    "unlock": 2,
-    "energy": 20,
-    "cooldown": 120,
-    "base_energy": 22,
-    "base_cooldown": 160,
-    "role": "skill",
-    "note": "8 s of walking on air"
+    "note": "Blade: 4.5+1.1*tier thrown up to 64 blocks, a quarter harder for each of two bounces off their own; or one set, 4 Matter"
   },
   {
     "power": "matter_assembly",
     "action": "matter_assembly_cage",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 40,
+    "base_energy": 16,
+    "base_cooldown": 40,
+    "role": "quick",
+    "note": "Spring: friends along, foes up for 1.5 s, 4 Matter; held, up to three times as far"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "matter_assembly_causeway",
     "unlock": 3,
-    "energy": 19,
-    "cooldown": 115,
-    "base_energy": 30,
-    "base_cooldown": 220,
-    "role": "skill",
-    "note": "a Launch Pad for 20 s: throws friends, launches foes (4 Matter)"
+    "energy": 18,
+    "cooldown": 55,
+    "base_energy": 18,
+    "base_cooldown": 60,
+    "drain": 0.6,
+    "role": "quick",
+    "note": "Wheel: 4+tier to whoever it rolls over; held, a ride (.6 a second)"
   },
   {
     "power": "matter_assembly",
     "action": "matter_assembly_cathedral",
-    "unlock": 5,
-    "energy": 70,
-    "cooldown": 1040,
-    "base_energy": 70,
-    "base_cooldown": 1000,
-    "role": "ultimate",
-    "note": "three turrets for 20 s"
+    "unlock": 4,
+    "energy": 20,
+    "cooldown": 60,
+    "base_energy": 20,
+    "base_cooldown": 80,
+    "role": "quick",
+    "note": "Eye: sees within 16 for them and their friends, 4 Matter; held, points out whatever's within 32"
   },
   {
     "power": "invisibility",
@@ -406,7 +408,7 @@
     "base_cooldown": 10,
     "drain": 2,
     "role": "basic",
-    "note": "toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend"
+    "note": "Fade: a second standing still, 2 walking, 4 running, and 1 for each friend"
   },
   {
     "power": "invisibility",
@@ -414,10 +416,10 @@
     "unlock": 1,
     "energy": 14,
     "cooldown": 40,
-    "base_energy": 14,
-    "base_cooldown": 80,
+    "base_energy": 10,
+    "base_cooldown": 20,
     "role": "quick",
-    "note": "Lens Shield: 3 s, 70% off frontal harm, stops shots"
+    "note": "Lens Shield: a pane that takes 14 + 6/tier, then one blow more, 6 s; held 1.5 a second; left standing, 7x4 for 20 s"
   },
   {
     "power": "invisibility",
@@ -425,88 +427,88 @@
     "unlock": 2,
     "energy": 14,
     "cooldown": 40,
-    "base_energy": 16,
-    "base_cooldown": 80,
+    "base_energy": 12,
+    "base_cooldown": 24,
     "role": "quick",
-    "note": "Force Bridge: a 12-block span"
+    "note": "Force Push: a pane thrown flat, 4 + 1.1/tier; half as much again if they never saw it"
   },
   {
     "power": "invisibility",
     "action": "invisibility_shroud",
     "unlock": 3,
-    "energy": 29,
-    "cooldown": 260,
-    "base_energy": 25,
-    "base_cooldown": 200,
+    "energy": 26,
+    "cooldown": 240,
+    "base_energy": 24,
+    "base_cooldown": 140,
     "role": "heavy",
-    "note": "Bubble: 5 s hold, then a crush (6 + 2/tier)"
+    "note": "Bubble: 4 s (a player 2, a boss 1), then closed on them (6 + 2/tier)"
   },
   {
     "power": "invisibility",
     "action": "invisibility_ghost_protocol",
-    "unlock": 5,
-    "energy": 77,
-    "cooldown": 1160,
-    "base_energy": 90,
-    "base_cooldown": 1800,
+    "unlock": 4,
+    "energy": 65,
+    "cooldown": 980,
+    "base_energy": 60,
+    "base_cooldown": 600,
     "role": "ultimate",
-    "note": "Force Nova: heavy damage and a throw in 12 blocks"
+    "note": "Force Nova: every pane they have goes off, 8 + 1.6/tier each, half as much again unseen"
+  },
+  {
+    "power": "telekinesis",
+    "action": "telekinesis_grip",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 20,
+    "base_energy": 30,
+    "base_cooldown": 200,
+    "drain": 6,
+    "role": "quick",
+    "note": "Grip: a hand takes hold up to 32 blocks off, a foe for 5 s; held, it uses what it's got (3 a second)"
   },
   {
     "power": "telekinesis",
     "action": "telekinesis_push",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 15,
+    "energy": 12,
+    "cooldown": 20,
     "base_energy": 15,
     "base_cooldown": 30,
     "role": "basic",
-    "note": "Shove: a palm along the cone (2 + tier/4)"
+    "note": "Shove: what's held goes, a foe for 4+tier and as much to who it meets, a thing for 6+tier; or a palm, 2+tier/4; held, 5 a second"
   },
   {
     "power": "telekinesis",
-    "action": "telekinesis_grip",
+    "action": "telekinesis_disarm",
     "unlock": 2,
-    "energy": 24,
-    "cooldown": 145,
-    "base_energy": 30,
-    "base_cooldown": 200,
-    "drain": 6,
-    "role": "skill",
-    "note": "hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, a great meteor 2.4 to 6 by the rock left (December 2026)"
+    "energy": 17,
+    "cooldown": 50,
+    "base_energy": 20,
+    "base_cooldown": 160,
+    "role": "quick",
+    "note": "Clap: both hands meet, 5+tier flat, or what's in one on what's in the other; held, a haul of twice the weight"
   },
   {
     "power": "telekinesis",
     "action": "telekinesis_bullet_stop",
     "unlock": 3,
-    "energy": 22,
-    "cooldown": 200,
+    "energy": 16,
+    "cooldown": 60,
     "base_energy": 40,
     "base_cooldown": 600,
-    "role": "heavy",
-    "note": "catches every shot, then turns them"
-  },
-  {
-    "power": "telekinesis",
-    "action": "telekinesis_disarm",
-    "unlock": 4,
-    "energy": 16,
-    "cooldown": 95,
-    "base_energy": 20,
-    "base_cooldown": 160,
-    "role": "skill",
-    "note": "plucks a weapon away; a free second press flings it back"
+    "role": "quick",
+    "note": "Catch: six shots a hand stopped in the air, and sent back for 3+.7*tier; held, it stays up (3 a second)"
   },
   {
     "power": "telekinesis",
     "action": "telekinesis_storm",
-    "unlock": 5,
-    "energy": 79,
-    "cooldown": 1180,
+    "unlock": 4,
+    "energy": 55,
+    "cooldown": 120,
     "base_energy": 110,
     "base_cooldown": 2400,
-    "role": "ultimate",
-    "note": "lifts and slams everyone round you"
+    "role": "heavy",
+    "note": "Juggle: up to six things or foes go round, 2+.4*tier a round, thrown on for 4+.8*tier; held, 3 a second"
   },
   {
     "power": "hydrokinesis",
@@ -517,107 +519,52 @@
     "base_energy": 10,
     "base_cooldown": 14,
     "role": "basic",
-    "note": "4 + tier along your aim"
+    "note": "5 where it cracks, and there it lies; held, it drags them back"
+  },
+  {
+    "power": "hydrokinesis",
+    "action": "hydro_wave_rider",
+    "unlock": 1,
+    "energy": 15,
+    "cooldown": 90,
+    "base_energy": 22,
+    "base_cooldown": 160,
+    "role": "skill",
+    "note": "Call the Tide: 5.5 to everyone between it and you, once each; sprinting, it is ridden (pays as it goes)"
   },
   {
     "power": "hydrokinesis",
     "action": "hydro_crashing_wave",
-    "unlock": 1,
+    "unlock": 2,
     "energy": 22,
     "cooldown": 130,
     "base_energy": 26,
     "base_cooldown": 120,
     "role": "skill",
-    "note": "5 + tier to what it carries"
+    "note": "6 to what it carries, 16 blocks; held, up to 10.2; sneaking, a wall that eats shots"
   },
   {
     "power": "hydrokinesis",
     "action": "hydro_octopus_form",
-    "unlock": 2,
+    "unlock": 3,
     "energy": 30,
     "cooldown": 280,
     "base_energy": 30,
     "base_cooldown": 280,
     "role": "heavy",
-    "note": "10 s: arms lash (6 + tier), shots swallowed, a third off blows"
-  },
-  {
-    "power": "hydrokinesis",
-    "action": "hydro_wave_rider",
-    "unlock": 3,
-    "energy": 20,
-    "cooldown": 120,
-    "base_energy": 22,
-    "base_cooldown": 160,
-    "role": "skill",
-    "note": "6 s of surfing"
+    "note": "5 s of eight arms wherever it lies, or 10 s worn: shots eaten, a third off blows"
   },
   {
     "power": "hydrokinesis",
     "action": "hydro_maelstrom",
-    "unlock": 5,
+    "unlock": 4,
     "energy": 79,
     "cooldown": 1180,
     "base_energy": 95,
     "base_cooldown": 1500,
     "drain": 12,
     "role": "ultimate",
-    "note": "a waterspout that drags and drowns; 12/s while the storm runs"
-  },
-  {
-    "power": "power_amplification",
-    "action": "amp_supercharge",
-    "unlock": 1,
-    "energy": 14,
-    "cooldown": 85,
-    "base_energy": 12,
-    "base_cooldown": 80,
-    "role": "skill",
-    "note": "15 s Surge on an ally (+25% harm, -25% cost and cooldowns); held, an Overcharge (50 Charge)"
-  },
-  {
-    "power": "power_amplification",
-    "action": "amp_red_lightning",
-    "unlock": 1,
-    "energy": 11,
-    "cooldown": 20,
-    "base_energy": 8,
-    "base_cooldown": 16,
-    "role": "basic",
-    "note": "a bolt of 4 + tier (more with Charge), or a beam through a line"
-  },
-  {
-    "power": "power_amplification",
-    "action": "amp_shock_therapy",
-    "unlock": 2,
-    "energy": 14,
-    "cooldown": 40,
-    "base_energy": 14,
-    "base_cooldown": 120,
-    "role": "quick",
-    "note": "clears mind control, stuns and slows; stands a downed friend up"
-  },
-  {
-    "power": "power_amplification",
-    "action": "amp_jumpstart",
-    "unlock": 3,
-    "energy": 16,
-    "cooldown": 50,
-    "base_energy": 16,
-    "base_cooldown": 100,
-    "role": "quick",
-    "note": "doors, levers, furnaces x4 for 30 s, batteries, a mount x2"
-  },
-  {
-    "power": "power_amplification",
-    "action": "amp_thousand_times",
-    "unlock": 5,
-    "energy": 60,
-    "cooldown": 900,
-    "base_energy": 85,
-    "base_cooldown": 1400,
-    "role": "ultimate",
-    "note": "every ally within 10 blocks overcharged, no backlash"
+    "note": "a whirl that pulls in and ends (9), or a waterspout that drags and drowns; 12/s while the spout runs"
   },
   {
     "power": "shapeshifting",
@@ -628,51 +575,51 @@
     "base_energy": 0,
     "base_cooldown": 20,
     "role": "basic",
-    "note": "a form pays its own size cost and drain"
+    "note": "Morph: a form pays its own size cost and drain"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_instinct",
-    "unlock": 2,
-    "energy": 0,
-    "cooldown": 6,
-    "base_energy": 0,
-    "base_cooldown": 6,
-    "role": "basic",
-    "note": "each form's move pays its own cost"
+    "unlock": 1,
+    "energy": 12,
+    "cooldown": 20,
+    "base_energy": 10,
+    "base_cooldown": 20,
+    "role": "quick",
+    "note": "Arm: one blow of 5 + 1.1/tier that throws, cuts or pulls; held, it stays for half a stamina a second. In a whole shape its own attack pays its own cost on top"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_decoy",
-    "unlock": 3,
-    "energy": 16,
-    "cooldown": 95,
-    "base_energy": 16,
-    "base_cooldown": 200,
-    "role": "skill",
-    "note": "a shell that draws the hunt for 6 s"
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 60,
+    "role": "quick",
+    "note": "Legs: a leap of 8 blocks; held, jumps three high, a horse's run, or up walls"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_reflection",
-    "unlock": 4,
-    "energy": 21,
-    "cooldown": 125,
-    "base_energy": 18,
-    "base_cooldown": 240,
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 80,
+    "base_energy": 14,
+    "base_cooldown": 80,
     "role": "skill",
-    "note": "become your attacker; its kind forget you"
+    "note": "Hide: shut for one blow, which goes back at .7 of a blow; held, a third off everything"
   },
   {
     "power": "shapeshifting",
     "action": "shapeshift_nightmare",
-    "unlock": 5,
-    "energy": 55,
-    "cooldown": 820,
-    "base_energy": 40,
-    "base_cooldown": 600,
-    "role": "ultimate",
-    "note": "5 s of fear in 12 blocks"
+    "unlock": 4,
+    "energy": 18,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 100,
+    "role": "skill",
+    "note": "Head: a bite that holds, horns that throw or a shriek that confuses, 5 + 1.1/tier; after a dodge, 3 s of fear in 12 blocks, once in 12 s for any one of them"
   },
   {
     "power": "pyrokinesis",
@@ -683,18 +630,19 @@
     "base_energy": 14,
     "base_cooldown": 25,
     "role": "basic",
-    "note": "4 + tier and 4 s burning, splashing nearby"
+    "note": "a spear of 4 that sets one foe alight; drawn out, up to 8 through three. Sneaking, a fire snatched and thrown back"
   },
   {
     "power": "pyrokinesis",
     "action": "pyro_flame_palm",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 60,
+    "energy": 9,
+    "cooldown": 40,
     "base_energy": 12,
     "base_cooldown": 80,
-    "role": "skill",
-    "note": "held cone; 12 a second while breathing"
+    "drain": 12,
+    "role": "quick",
+    "note": "a puff that opens what is dark (its price is most of a burst); held, the cone, 1.4 four times a second (12 a second); sneaking, the long breath in"
   },
   {
     "power": "pyrokinesis",
@@ -705,7 +653,7 @@
     "base_energy": 35,
     "base_cooldown": 300,
     "role": "heavy",
-    "note": "an 8 s wall of flame (4 + tier) that draws burning foes in"
+    "note": "a ring that lights whoever it lands round (3) and stands 5.5 s; sneaking, all in it go dark"
   },
   {
     "power": "pyrokinesis",
@@ -721,24 +669,35 @@
   {
     "power": "pyrokinesis",
     "action": "pyro_inferno",
-    "unlock": 5,
-    "energy": 68,
-    "cooldown": 1020,
+    "unlock": 4,
+    "energy": 61,
+    "cooldown": 920,
     "base_energy": 94,
     "base_cooldown": 1600,
     "role": "ultimate",
-    "note": "Sunfall: a charged sun on the marked area"
+    "note": "Sunfall: 11 where it is dropped, up to 18 once it has drunk what burns; sneaking, the black sun"
   },
   {
     "power": "cryokinesis",
     "action": "cryo_frost_bolt",
     "unlock": 1,
-    "energy": 8,
-    "cooldown": 20,
-    "base_energy": 14,
+    "energy": 6,
+    "cooldown": 10,
+    "base_energy": 10,
     "base_cooldown": 20,
     "role": "basic",
-    "note": "held stream; pulses pay as they go"
+    "note": "Ice Blast: a breath hangs one blow or shot in the air; held, 1.4 s on a foe stops it for 4 s"
+  },
+  {
+    "power": "cryokinesis",
+    "action": "cryo_glacial_spikes",
+    "unlock": 1,
+    "energy": 16,
+    "cooldown": 25,
+    "base_energy": 6,
+    "base_cooldown": 8,
+    "role": "basic",
+    "note": "Crystal Prison: break one still, and it finishes what it was doing (a zombie's run is 3 + Level/2)"
   },
   {
     "power": "cryokinesis",
@@ -746,10 +705,10 @@
     "unlock": 2,
     "energy": 18,
     "cooldown": 110,
-    "base_energy": 35,
-    "base_cooldown": 300,
+    "base_energy": 20,
+    "base_cooldown": 60,
     "role": "skill",
-    "note": "an ice wall or ramp"
+    "note": "Glacial Sculpt: a wall whatever runs into sticks in, a slide, a ramp or a stair"
   },
   {
     "power": "cryokinesis",
@@ -758,31 +717,20 @@
     "energy": 12,
     "cooldown": 80,
     "base_energy": 25,
-    "base_cooldown": 100,
+    "base_cooldown": 60,
     "role": "quick",
-    "note": "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)"
-  },
-  {
-    "power": "cryokinesis",
-    "action": "cryo_glacial_spikes",
-    "unlock": 4,
-    "energy": 27,
-    "cooldown": 240,
-    "base_energy": 30,
-    "base_cooldown": 200,
-    "role": "heavy",
-    "note": "Crystal Prison: a hold, then a shatter (5 + tier)"
+    "note": "Glacier Ride: a glide of 8; held, a ride at 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)"
   },
   {
     "power": "cryokinesis",
     "action": "cryo_blizzard",
-    "unlock": 5,
-    "energy": 79,
-    "cooldown": 1180,
-    "base_energy": 110,
-    "base_cooldown": 2400,
+    "unlock": 4,
+    "energy": 55,
+    "cooldown": 820,
+    "base_energy": 60,
+    "base_cooldown": 600,
     "role": "ultimate",
-    "note": "Whiteout"
+    "note": "Whiteout: snow 10 across that slows and then stops whoever is in it; or everything they have, broken at once"
   },
   {
     "power": "empathic_mimicry",
@@ -793,7 +741,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -804,7 +752,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -815,7 +763,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -826,7 +774,7 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
     "power": "empathic_mimicry",
@@ -837,174 +785,175 @@
     "copy_energy": 1.2,
     "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo, or in step with whoever's doing it), and its cooldown x1.5 (x1 overcharged)"
   },
   {
-    "power": "power_absorption",
-    "action": "power_absorption_absorb",
+    "power": "empathic_mimicry",
+    "action": "mimicry_copy_that",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
+    "role": "basic",
+    "note": "Copy That: the last move they saw, at a copied move's own cost and wait; half that within a second with While It's Fresh; a push for 8 with nothing to copy"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_feel",
     "unlock": 1,
     "energy": 10,
     "cooldown": 40,
-    "base_energy": 10,
+    "base_energy": 12,
     "base_cooldown": 40,
-    "drain": 6,
+    "drain": 3,
+    "role": "quick",
+    "note": "Feel: a thread, and their power with it; held, half a second's warning of everybody within 16 (3 a second)"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_in_step",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 100,
+    "base_energy": 16,
+    "base_cooldown": 100,
+    "drain": 2,
+    "role": "quick",
+    "note": "In Step: the next thing a friend does, they do too, at no extra (held, 2 a second, up to five); or a landing for two, 4+1.2*tier and half as much again together"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_likewise",
+    "unlock": 3,
+    "energy": 22,
+    "cooldown": 160,
+    "base_energy": 22,
+    "base_cooldown": 160,
+    "drain": 4,
     "role": "skill",
-    "note": "a tap senses every power within 48 blocks; held on someone with a power, a 3 s draw (6 a second) takes it; Shift lets it go (free); 30 s before another can be taken"
+    "note": "Likewise: the last guard they saw, for 2.5 s; held, it stays up (4 a second); or the last blow back, 10 at most"
   },
   {
-    "power": "power_absorption",
-    "action": "power_absorption_taken_1",
-    "unlock": 1,
-    "energy": -1,
-    "cooldown": -1,
-    "copy_energy": 1,
-    "copy_cooldown": 1,
-    "role": "basic",
-    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
-  },
-  {
-    "power": "power_absorption",
-    "action": "power_absorption_taken_2",
-    "unlock": 1,
-    "energy": -1,
-    "cooldown": -1,
-    "copy_energy": 1,
-    "copy_cooldown": 1,
-    "role": "basic",
-    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
-  },
-  {
-    "power": "power_absorption",
-    "action": "power_absorption_taken_3",
-    "unlock": 1,
-    "energy": -1,
-    "cooldown": -1,
-    "copy_energy": 1,
-    "copy_cooldown": 1,
-    "role": "basic",
-    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
-  },
-  {
-    "power": "power_absorption",
-    "action": "power_absorption_taken_4",
-    "unlock": 1,
-    "energy": -1,
-    "cooldown": -1,
-    "copy_energy": 1,
-    "copy_cooldown": 1,
-    "role": "basic",
-    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
+    "power": "empathic_mimicry",
+    "action": "mimicry_all_together",
+    "unlock": 4,
+    "energy": 55,
+    "cooldown": 300,
+    "base_energy": 40,
+    "base_cooldown": 300,
+    "role": "heavy",
+    "note": "All Together: one from everybody they carry, 8+3*tier in all with three of them or more, one after another or all at once"
   },
   {
     "power": "radiation",
     "action": "radiation_radiant_touch",
     "unlock": 1,
-    "energy": 14,
+    "energy": 0,
     "cooldown": 20,
-    "base_energy": 15,
+    "base_energy": 0,
     "base_cooldown": 20,
     "role": "basic",
-    "note": "a cone of 3 + tier to up to six"
+    "note": "Radiant Heat: one vent at everyone in front, 7 blocks; held, .35 of one every half second; 10 Core, then 5"
   },
   {
     "power": "radiation",
     "action": "radiation_pulse",
-    "unlock": 2,
-    "energy": 22,
-    "cooldown": 130,
-    "base_energy": 30,
-    "base_cooldown": 160,
+    "unlock": 1,
+    "energy": 0,
+    "cooldown": 16,
+    "base_energy": 0,
+    "base_cooldown": 16,
     "role": "skill",
-    "note": "Fission Leap: a blast and a launch; the slam is free"
+    "note": "Fission Leap: .6 of a vent at their feet and up they go (.9 held); in the air, a slam onto hot ground; 10 Core, 20 held"
   },
   {
     "power": "radiation",
     "action": "radiation_emp",
-    "unlock": 3,
-    "energy": 20,
-    "cooldown": 180,
-    "base_energy": 30,
-    "base_cooldown": 400,
+    "unlock": 2,
+    "energy": 0,
+    "cooldown": 100,
+    "base_energy": 0,
+    "base_cooldown": 100,
     "role": "heavy",
-    "note": "kills machines for 10 s, shoves, reveals, vents Core"
+    "note": "Clean Pulse: a wave that shoves, turns shots and stops machines for 10 s, and takes a dose off friends; 20 Core"
   },
   {
     "power": "radiation",
     "action": "radiation_meltdown_beam",
-    "unlock": 4,
-    "energy": 18,
-    "cooldown": 120,
-    "base_energy": 25,
-    "base_cooldown": 120,
-    "drain": 12,
+    "unlock": 3,
+    "energy": 0,
+    "cooldown": 40,
+    "base_energy": 0,
+    "base_cooldown": 40,
     "role": "skill",
-    "note": "a held beam that spends Core; 12 a second while held (up to 5 s)"
+    "note": "Meltdown Beam: held, a line through everyone for as long as they're over 10 Core; 2 every 2 ticks"
   },
   {
     "power": "radiation",
     "action": "radiation_exploding_man",
-    "unlock": 5,
-    "energy": 120,
-    "cooldown": 6000,
-    "base_energy": 140,
-    "base_cooldown": 12000,
-    "role": "ultimate",
-    "note": "Critical Mass: a 24-block nuclear blast after 25 s"
+    "unlock": 4,
+    "energy": 0,
+    "cooldown": 120,
+    "base_energy": 0,
+    "base_cooldown": 120,
+    "role": "heavy",
+    "note": "Critical Mass: a piece of the Core, thrown, 1.5 vents over 4 blocks, 30 Core; held, all of it: a 24-block blast after 25 s, once in five minutes"
   },
   {
     "power": "phasing",
     "action": "phasing_shift",
     "unlock": 1,
-    "energy": 10,
-    "cooldown": 80,
+    "energy": 12,
+    "cooldown": 20,
     "base_energy": 10,
-    "base_cooldown": 80,
+    "base_cooldown": 30,
     "role": "basic",
-    "note": "Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp"
+    "note": "Earth Stamp: the nearest hole shuts on whoever is in it (4 + Level/2, thrown out); held, all of them"
   },
   {
     "power": "phasing",
     "action": "phasing_reach",
     "unlock": 1,
-    "energy": 14,
-    "cooldown": 40,
+    "energy": 16,
+    "cooldown": 50,
     "base_energy": 16,
-    "base_cooldown": 60,
+    "base_cooldown": 40,
     "role": "quick",
-    "note": "Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free"
-  },
-  {
-    "power": "phasing",
-    "action": "phasing_embed",
-    "unlock": 2,
-    "energy": 19,
-    "cooldown": 115,
-    "base_energy": 24,
-    "base_cooldown": 200,
-    "role": "skill",
-    "note": "Earth Shackle: a 3 + tier s hold, 50% more taken; Crush (4 + tier) is free"
+    "note": "Rock Strike: a stone (7), or held a boulder (11), and the hole it came from: whoever steps in is stuck 3 s"
   },
   {
     "power": "phasing",
     "action": "phasing_sink",
-    "unlock": 3,
-    "energy": 20,
-    "cooldown": 60,
+    "unlock": 2,
+    "energy": 21,
+    "cooldown": 125,
     "base_energy": 20,
-    "base_cooldown": 40,
-    "role": "quick",
-    "note": "Pillar (4 + tier and a throw, or a lift for you) or a wall that stops shots and shoves (5 + tier)"
+    "base_cooldown": 60,
+    "role": "skill",
+    "note": "Pillar: 3 high (5 and a throw, down into its shaft); held, up to 8 with you on it; sneaking, a wall that stops shots"
+  },
+  {
+    "power": "phasing",
+    "action": "phasing_embed",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 95,
+    "base_energy": 24,
+    "base_cooldown": 160,
+    "role": "skill",
+    "note": "Earth Shackle: to the knees for 4 s, half as much again taken; held, to the chin for 3; tunnel, surf and listen"
   },
   {
     "power": "phasing",
     "action": "phasing_hollow",
-    "unlock": 5,
-    "energy": 80,
-    "cooldown": 1200,
+    "unlock": 4,
+    "energy": 71,
+    "cooldown": 1060,
     "base_energy": 60,
-    "base_cooldown": 900,
+    "base_cooldown": 600,
     "role": "ultimate",
-    "note": "Rising Mountain: a telegraphed lift and slam, 8 + 2/tier to all on it"
+    "note": "Rising Mountain: a warned disc 7 across lifts everyone on it and slams back into its own hole (11)"
   },
   {
     "power": "time_manipulation",
@@ -1091,110 +1040,56 @@
     "action": "sonic_cry",
     "unlock": 1,
     "energy": 12,
-    "cooldown": 20,
-    "base_energy": 18,
-    "base_cooldown": 25,
+    "cooldown": 16,
+    "base_energy": 12,
+    "base_cooldown": 16,
+    "drain": 10,
     "role": "basic",
-    "note": "tap: 4 + 1.2/tier in a narrow cone; held: 12 a second"
+    "note": "Canary Cry: one note, 4 + 1.2/tier to whoever it lands on, and it hangs there 8 s; held, the scream, 2 + .3/tier twice a second at 10 a second"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "sonic_vault",
+    "unlock": 1,
+    "energy": 5,
+    "cooldown": 20,
+    "base_energy": 5,
+    "base_cooldown": 20,
+    "role": "quick",
+    "note": "Listen: what's made a sound within 32 blocks shows for 5 s; no damage"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_note",
     "unlock": 2,
-    "energy": 14,
-    "cooldown": 85,
-    "base_energy": 20,
-    "base_cooldown": 120,
-    "role": "skill",
-    "note": "a lure that plays 8 s"
+    "energy": 12,
+    "cooldown": 24,
+    "base_energy": 12,
+    "base_cooldown": 24,
+    "role": "quick",
+    "note": "Resonant Note: turns one round to pull, turns one up, or a chord that mends half a heart a ring"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_wall",
     "unlock": 3,
-    "energy": 22,
-    "cooldown": 200,
-    "base_energy": 28,
-    "base_cooldown": 300,
+    "energy": 24,
+    "cooldown": 160,
+    "base_energy": 24,
+    "base_cooldown": 160,
     "role": "heavy",
-    "note": "5 s that turns shots back"
-  },
-  {
-    "power": "sonic_resonance",
-    "action": "sonic_vault",
-    "unlock": 4,
-    "energy": 16,
-    "cooldown": 50,
-    "base_energy": 25,
-    "base_cooldown": 80,
-    "role": "quick",
-    "note": "a leap and a safe landing"
+    "note": "Wall of Sound: 6 s that turns shots back and nobody crosses; pushed, 4 + tier once to each it carries"
   },
   {
     "power": "sonic_resonance",
     "action": "sonic_crescendo",
-    "unlock": 5,
-    "energy": 68,
-    "cooldown": 1020,
-    "base_energy": 60,
-    "base_cooldown": 1200,
-    "role": "ultimate",
-    "note": "a charged cone, 6 + 10 x charge + tier, after up to 3 s of build"
-  },
-  {
-    "power": "quake",
-    "action": "quake_shockwave",
-    "unlock": 1,
-    "energy": 13,
-    "cooldown": 20,
-    "base_energy": 15,
-    "base_cooldown": 30,
-    "role": "basic",
-    "note": "3 + 1.5/tier, a throw, shots shaken to dust"
-  },
-  {
-    "power": "quake",
-    "action": "quake_resonate",
-    "unlock": 2,
-    "energy": 24,
-    "cooldown": 145,
-    "base_energy": 18,
-    "base_cooldown": 160,
-    "role": "skill",
-    "note": "3 s of shaking (1.5 + tier/2 a pulse), a stagger"
-  },
-  {
-    "power": "quake",
-    "action": "quake_fault_line",
-    "unlock": 3,
-    "energy": 28,
-    "cooldown": 170,
-    "base_energy": 35,
-    "base_cooldown": 120,
-    "role": "skill",
-    "note": "a racing crack: (4 + tier) and a launch"
-  },
-  {
-    "power": "quake",
-    "action": "quake_blast",
     "unlock": 4,
-    "energy": 10,
-    "cooldown": 0,
-    "base_energy": 10,
-    "base_cooldown": 0,
-    "role": "basic",
-    "note": "held beam; it drains per second"
-  },
-  {
-    "power": "quake",
-    "action": "quake_earthquake",
-    "unlock": 5,
-    "energy": 81,
-    "cooldown": 1220,
-    "base_energy": 120,
-    "base_cooldown": 2400,
+    "energy": 60,
+    "cooldown": 600,
+    "base_energy": 60,
+    "base_cooldown": 600,
     "role": "ultimate",
-    "note": "seconds of shaking, then an aftershock"
+    "note": "Crescendo: every note they've left sounds at once and is gone: 2 + tier a ring (half as much again built all the way, and up to four rings), .6 s apart at least for any one foe, on top of the crossing"
   },
   {
     "power": "aurora",
@@ -1938,46 +1833,6 @@
     "role": "style"
   },
   {
-    "power": "quake",
-    "action": "style_quake_strike",
-    "energy": 2,
-    "base_energy": 2,
-    "role": "style"
-  },
-  {
-    "power": "quake",
-    "action": "style_quake_finisher",
-    "energy": 6,
-    "base_energy": 5,
-    "role": "style"
-  },
-  {
-    "power": "quake",
-    "action": "style_quake_dodge",
-    "energy": 8,
-    "base_energy": 8,
-    "cooldown": 18,
-    "base_cooldown": 18,
-    "role": "style"
-  },
-  {
-    "power": "quake",
-    "action": "style_quake_back_dodge",
-    "energy": 11,
-    "base_energy": 11,
-    "role": "style"
-  },
-  {
-    "power": "quake",
-    "action": "style_quake_lunge",
-    "energy": 8,
-    "base_energy": 8,
-    "cooldown": 100,
-    "base_cooldown": 100,
-    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
-    "role": "style"
-  },
-  {
     "power": "cryokinesis",
     "action": "style_cryokinesis_strike",
     "energy": 2,
@@ -2130,46 +1985,6 @@
   {
     "power": "invisibility",
     "action": "style_invisibility_lunge",
-    "energy": 8,
-    "base_energy": 8,
-    "cooldown": 100,
-    "base_cooldown": 100,
-    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
-    "role": "style"
-  },
-  {
-    "power": "telekinesis",
-    "action": "style_telekinesis_strike",
-    "energy": 2,
-    "base_energy": 2,
-    "role": "style"
-  },
-  {
-    "power": "telekinesis",
-    "action": "style_telekinesis_finisher",
-    "energy": 5,
-    "base_energy": 5,
-    "role": "style"
-  },
-  {
-    "power": "telekinesis",
-    "action": "style_telekinesis_dodge",
-    "energy": 8,
-    "base_energy": 8,
-    "cooldown": 18,
-    "base_cooldown": 18,
-    "role": "style"
-  },
-  {
-    "power": "telekinesis",
-    "action": "style_telekinesis_back_dodge",
-    "energy": 11,
-    "base_energy": 11,
-    "role": "style"
-  },
-  {
-    "power": "telekinesis",
-    "action": "style_telekinesis_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,
@@ -2658,6 +2473,326 @@
     "role": "style"
   },
   {
+    "power": "flight",
+    "action": "style_flight_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "flight",
+    "action": "style_flight_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "radiation",
+    "action": "style_radiation_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "shapeshifting",
+    "action": "style_shapeshifting_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "sonic_resonance",
+    "action": "style_sonic_resonance_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "telepathy",
+    "action": "style_telepathy_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "style_matter_assembly_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "style_matter_assembly_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "style_matter_assembly_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "style_matter_assembly_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "matter_assembly",
+    "action": "style_matter_assembly_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "telekinesis",
+    "action": "style_telekinesis_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "telekinesis",
+    "action": "style_telekinesis_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "telekinesis",
+    "action": "style_telekinesis_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "telekinesis",
+    "action": "style_telekinesis_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "telekinesis",
+    "action": "style_telekinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "style_empathic_mimicry_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "cryokinesis",
     "action": "cryo_imbue",
     "unlock": 2,
@@ -2915,7 +3050,7 @@
     "cooldown": 1200,
     "base_cooldown": 1200,
     "role": "combo",
-    "note": "with quake"
+    "note": "with phasing"
   },
   {
     "power": "matter_assembly",
@@ -2925,7 +3060,7 @@
     "cooldown": 1200,
     "base_cooldown": 1200,
     "role": "combo",
-    "note": "with quake"
+    "note": "with phasing"
   },
   {
     "power": "flight",
@@ -2935,7 +3070,7 @@
     "cooldown": 1200,
     "base_cooldown": 1200,
     "role": "combo",
-    "note": "with quake"
+    "note": "with phasing"
   },
   {
     "power": "invisibility",
@@ -2956,16 +3091,6 @@
     "base_cooldown": 1200,
     "role": "combo",
     "note": "with radiation"
-  },
-  {
-    "power": "power_amplification",
-    "action": "combo_war_horn",
-    "energy": 20,
-    "base_energy": 20,
-    "cooldown": 1200,
-    "base_cooldown": 1200,
-    "role": "combo",
-    "note": "with sonic_resonance"
   },
   {
     "power": "regeneration",
@@ -2998,16 +3123,6 @@
     "note": "with shapeshifting"
   },
   {
-    "power": "power_amplification",
-    "action": "combo_overclock",
-    "energy": 20,
-    "base_energy": 20,
-    "cooldown": 1200,
-    "base_cooldown": 1200,
-    "role": "combo",
-    "note": "with superspeed"
-  },
-  {
     "power": "aurora",
     "action": "combo_true_blue",
     "energy": 40,
@@ -3023,6 +3138,6 @@
     "energy": 5,
     "base_energy": 5,
     "role": "switch",
-    "note": "switching sets on the memory wheel; half with Light Heart; never pauses recovery"
+    "note": "being somebody else, on the memory wheel; being themselves is free; half with Light Heart; never pauses recovery"
   }
 ]

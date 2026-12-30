@@ -189,15 +189,15 @@ public final class OpticalClient {
         // Exposure is a ring in the ability HUD's row (gauges).
     }
 
-    /** Exposure while faded: blue while hidden, amber as you flicker (35), orange once seen (70). */
+    /** How much of you has been found: clear while nobody has, blue as they do, coral when the next one's the last. */
     public static void gauges(java.util.List<com.jayptucker.heroesevolved.gui.HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || !state.faded() || mc.level.getGameTime() - seen >= 25) return;
-        int exposure = Math.clamp(state.exposure(), 0, 100);
-        int color = !state.unseen() || exposure >= 70 ? 0xFFF0B58A : exposure >= 35 ? 0xFFF2D98A : ForcePalette.argb(0xFF, ForcePalette.FIELD);
-        String word = state.ghost() ? "GHOST" : state.veil() ? "VEIL" : !state.unseen() ? "SEEN" : exposure >= 35 ? "FLICKER" : "HIDDEN";
-        gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(exposure / 100F, color).middle(Integer.toString(exposure))
-                .label(word, state.ghost() || state.veil() ? ForcePalette.argb(0xFF, ForcePalette.SHEEN) : com.jayptucker.heroesevolved.gui.HudGauges.LABEL).notches(0.35F, 0.7F));
+        int found = Math.clamp(state.exposure(), 0, 100);
+        int color = !state.unseen() || found >= 75 ? 0xFFF28C6A : found >= 8 ? 0xFF6FA2F2 : 0xFFDFEAF0;
+        String word = !state.unseen() ? "FOUND" : found >= 75 ? "NEARLY" : found >= 8 ? "PARTLY" : state.ghost() ? "ALL OF YOU" : state.veil() ? "TOGETHER" : "CLEAR";
+        gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(found / 100F, color).middle(Integer.toString(found))
+                .label(word, found >= 8 ? color : com.jayptucker.heroesevolved.gui.HudGauges.LABEL));
     }
     @EventBusSubscriber(modid=HeroesEvolved.MOD_ID,value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
     public static final class Hud {

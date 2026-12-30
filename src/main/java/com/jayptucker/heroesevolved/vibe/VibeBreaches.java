@@ -202,7 +202,7 @@ public final class VibeBreaches {
             started = entry.level().getGameTime();
             lifetime = (kind == Kind.GLIMPSE ? GLIMPSE_LIFETIME : kind == Kind.FREQUENCY ? FAR_LIFETIME
                     : kind == Kind.WAY_BACK ? WayBack.LIFETIME : LIFETIME)
-                    * (com.jayptucker.heroesevolved.amplify.Amplification.surged(owner) ? 2 : 1);
+                    * (com.jayptucker.heroesevolved.combat.Supercharge.surged(owner) ? 2 : 1);
             if (kind != Kind.GLIMPSE && VibeMoves.has(owner, "hold_the_door")) lifetime = Math.max(lifetime, HELD_LIFETIME);
             id = ++serial & 0x1FFFFFFF;
             views = views();
@@ -562,7 +562,7 @@ public final class VibeBreaches {
     public static int travelCost(AbilityUseContext context) {
         Integer pick = VibeFrequencies.picked(context.player(), false);
         if (pick == null || pick == -1 || pick == VibeFrequencies.MARKER
-                || com.jayptucker.heroesevolved.amplify.Amplification.surged(context.player())) return 0;
+                || com.jayptucker.heroesevolved.combat.Supercharge.surged(context.player())) return 0;
         var frequency = pick == VibeFrequencies.VISION ? VibeVisions.spot(context.player()) : VibeFrequencies.get(context.player(), pick);
         return frequency == null ? 0 : VibeFrequencies.travel(context.player(), frequency);
     }
@@ -823,20 +823,11 @@ public final class VibeBreaches {
     }
 
     /**
-     * A far mouth at a frequency (or, overcharged, past it): on the ground within three blocks of its spot, facing its
+     * A far mouth at a frequency: on the ground within three blocks of its spot, facing its
      * saved way first. Package-visible for tests.
      */
     static Mouth frequencyExit(ServerPlayer player, ServerLevel level, VibeFrequencies.Frequency frequency) {
-        // An overcharged breach overshoots (Power Amplification), unless nothing fits out there.
-        Vec3 aimed = com.jayptucker.heroesevolved.amplify.Amplification.overshoot(player, frequency.feet());
-        if (aimed != frequency.feet()) {
-            Mouth wide = frequencyExit(player, level, frequency, aimed);
-            if (wide != null) return wide;
-        }
-        return frequencyExit(player, level, frequency, frequency.feet());
-    }
-
-    private static Mouth frequencyExit(ServerPlayer player, ServerLevel level, VibeFrequencies.Frequency frequency, Vec3 saved) {
+        Vec3 saved = frequency.feet();
         BlockPos base = BlockPos.containing(saved);
         for (BlockPos cell : BlockPos.spiralAround(base, 3, Direction.EAST, Direction.SOUTH)) {
             Vec3 column = saved.add(cell.getX() - base.getX(), 0, cell.getZ() - base.getZ());

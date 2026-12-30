@@ -42,20 +42,14 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Superspeed's actions, after Daphne Millbrook and the Flash.
- * <ul>
- *   <li>Blitz: rush an enemy and land a flurry; press again in the moment after to chain to the next.
- *   With no one in sight, it is the old Quickstep dash.</li>
- *   <li>Snatch: in one blink, take every dropped item nearby, every enemy shot out of the air, and the
- *   weapon from the hand you are looking at. To everyone else you never moved.</li>
- *   <li>Cyclone: run rings around where you stand; the wind drags enemies in and up, then throws them. Hold the
- *   key and the ring rises into a tornado that draws in everything for 24 blocks, carries it high up its funnel
- *   and leaves it no air. Hold on three seconds more and it stands on its own for thirty.</li>
- *   <li>Lightspeed: one streak forward through everything on the line, ending in a sonic boom.</li>
- * </ul>
+ * Superspeed's Cyclone: run rings round where they stand, and the wind drags foes in and up, then throws them. A tap is one lap, and
+ * everybody inside is pulled to the middle. Held, the ring rises into a tornado that draws in everything for 24 blocks, carries it up
+ * its funnel and leaves it no air; held three seconds more, it stands on its own for thirty. Run backwards, it's a vacuum: the air goes
+ * out of it, and fires and other people's whirlwinds go with it. The key's six presses are in {@link Laps}.
  */
 public final class SpeedKit {
-    public static final int CHAIN_WINDOW = 30, FLURRY_HITS = 4, CYCLONE_TICKS = 60, LIGHTSPEED_RANGE = 48, BLITZ_MOMENTUM = 30;
+    /** How long a ring runs on once it's been let go of after its first lap. */
+    public static final int CYCLONE_TICKS = 60;
     public static final double CYCLONE_RADIUS = 6.5;
     /**
      * Hold Cyclone this long and the ring rises into a tornado. Keep holding while it stands for {@code TORNADO_ANCHOR}
@@ -67,13 +61,13 @@ public final class SpeedKit {
     public static final double TORNADO_PULL = 24;
     /**
      * A Cyclone's speed is set with the scroll wheel while it runs, from 1 to the runner's fastest run setting, starting
-     * at their current one. Up to {@link #VACUUM_UP_TO} it is a vacuum: the air is dragged out of the ring, so whatever is
+     * at their current one. Run backwards it is a vacuum: the air is dragged out of the ring, so whatever is
      * caught can't breathe, burns out and is held where it is, and it never rises; held, it lasts up to
-     * {@link #VACUUM_TICKS} ticks (upkeep from its first tick). Faster, it is the wind that drags them round
+     * {@link #VACUUM_TICKS} ticks (upkeep from its first tick). Forwards, it is the wind that drags them round
      * and up and, held, rises into a tornado, unless a radioactive player or a villager in meltdown is inside the ring:
-     * nobody lifts a reactor into the wind.
+     * nobody lifts a reactor into the wind. Laps at {@link #COOL} or slower make no heat.
      */
-    public static final int VACUUM_UP_TO = 2, VACUUM_TICKS = 200;
+    public static final int COOL = 2, VACUUM_TICKS = 200;
     /**
      * How a vacuum takes the breath of whatever it holds: {@code VACUUM_AIR} air dragged out a tick (vanilla gives back
      * four out of water, so a full breath is gone in a second), and how long something that doesn't breathe (the
@@ -82,11 +76,6 @@ public final class SpeedKit {
      */
     public static final int VACUUM_AIR = 20, VACUUM_GASP = 20;
 
-    private static final class Chain {
-        final int tier; int left; long until; final Set<UUID> struck = new HashSet<>();
-        Chain(int tier, int left, long until) { this.tier = tier; this.left = left; this.until = until; }
-    }
-    private record Hits(ServerPlayer player, LivingEntity target, float damage, int left, long next) {}
     private static final class Cyclone {
         final ServerPlayer player; final ServerLevel level; final Vec3 center; long start; final int tier;
         /** When the run began (never reset, unlike {@code start}), and the laps the body is carried round from then. */
@@ -98,6 +87,8 @@ public final class SpeedKit {
         boolean held, free; long tornado = -1;
         /** How fast it runs (the scroll wheel), and whether a reactor in the ring has kept it from rising. */
         int speed = 1, sentMode = -1; boolean reactor;
+        /** The other way round, with the air going out of it; and let go of before its first lap was over. */
+        boolean backwards, once;
         Cyclone(ServerPlayer player, ServerLevel level, Vec3 center, long start, int tier) {
             this.player = player; this.level = level; this.center = center; this.start = start; this.tier = tier;
             born = start;
@@ -106,8 +97,6 @@ public final class SpeedKit {
         float lapAge(long now) { return now - born; }
     }
 
-    private static final Map<UUID, Chain> CHAINS = new HashMap<>();
-    private static final Map<UUID, Hits> HITS = new HashMap<>();
     private static final Map<UUID, Cyclone> CYCLONES = new HashMap<>();
 
     private SpeedKit() {}
@@ -121,138 +110,6 @@ public final class SpeedKit {
     }
 
     // ------------------------------------------------------------------
-    // Blitz
-    // ------------------------------------------------------------------
-
-    /** True while a chained Blitz can be pressed again. */
-    public static boolean chaining(ServerPlayer p) {
-        Chain chain = CHAINS.get(p.getUUID());
-        return chain != null && chain.left > 0 && now(p) < chain.until;
-    }
-
-    /** Rush the enemy you are looking at and land a flurry, or dash if there is no one. */
-    public static boolean blitz(ServerPlayer p, int tier) {
-        LivingEntity target = SpeedService.target(p, 12 + 2 * tier);
-        if (target == null) return SpeedService.dash(p, tier);
-        if (!strike(p, target, tier)) return false;
-        Chain chain = new Chain(tier, tier, now(p) + CHAIN_WINDOW);
-        chain.struck.add(target.getUUID());
-        CHAINS.put(p.getUUID(), chain);
-        return true;
-    }
-
-    /** The next link: the nearest enemy you have not hit yet, within ten blocks. */
-    public static boolean chainNext(ServerPlayer p) {
-        Chain chain = CHAINS.get(p.getUUID());
-        if (chain == null || !chaining(p)) return false;
-        LivingEntity next = p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(10),
-                        t -> SpeedService.canHit(p, t) && !chain.struck.contains(t.getUUID()) && p.hasLineOfSight(t))
-                .stream().min(Comparator.comparingDouble(t -> t.distanceToSqr(p))).orElse(null);
-        if (next == null || !strike(p, next, chain.tier)) return false;
-        chain.struck.add(next.getUUID());
-        chain.left--;
-        chain.until = now(p) + CHAIN_WINDOW;
-        if (chain.left > 0) p.displayClientMessage(Component.literal("Blitz x" + chain.struck.size() + "  (" + chain.left + " more)")
-                .withStyle(ChatFormatting.GOLD), true);
-        return true;
-    }
-
-    /** Close the distance along a clear path, then four blows in a fraction of a second. Momentum makes them harder. */
-    public static boolean strike(ServerPlayer p, LivingEntity target, int tier) {
-        Vec3 from = p.position();
-        if (p.distanceToSqr(target) > 9) {
-            Vec3 delta = target.position().subtract(p.position());
-            Vec3 goal = p.position().add(delta.normalize().scale(Math.max(0, delta.length() - 1.6)));
-            Vec3 approach = SpeedService.swept(p, goal.subtract(p.position()));
-            if (approach.distanceToSqr(target.position()) > 9) return false;
-            SpeedService.move(p, approach);
-        }
-        boolean charged = SpeedService.drainMomentum(p, BLITZ_MOMENTUM);
-        float damage = 2 + tier * 0.5F + (charged ? 2 : 0);
-        HITS.put(p.getUUID(), new Hits(p, target, damage, FLURRY_HITS, now(p)));
-        AbilityEffects.send(p.serverLevel(), Kind.SPEED_ZIP, from, p.position(), charged ? 1.5 : 1);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.5F);
-        return true;
-    }
-
-    private static void tickHits(long now) {
-        for (var entry : List.copyOf(HITS.entrySet())) {
-            Hits h = entry.getValue();
-            if (now < h.next) continue;
-            ServerPlayer p = h.player;
-            if (h.left <= 0 || !h.target.isAlive() || h.target.level() != p.level() || !PowerRules.canAct(p)
-                    || p.distanceToSqr(h.target) > 16 || !SpeedService.canHit(p, h.target)) { HITS.remove(entry.getKey()); continue; }
-            h.target.invulnerableTime = 0;
-            SpeedService.hit(p, h.target, h.damage * (h.target instanceof ServerPlayer ? 0.6F : 1));
-            Vec3 at = h.target.getBoundingBox().getCenter().add((p.getRandom().nextDouble() - 0.5) * 0.6, (p.getRandom().nextDouble() - 0.5) * 0.6, 0);
-            AbilityEffects.send(p.serverLevel(), Kind.SPEED_IMPACT, p.getEyePosition(), at, 1);
-            p.swing(h.left % 2 == 0 ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND, true);
-            p.serverLevel().playSound(null, h.target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.5F, 1.3F + h.left * 0.1F);
-            if (h.left == 1) push(h.target, h.target.position().subtract(p.position()).normalize().scale(0.6).add(0, 0.25, 0));
-            HITS.put(entry.getKey(), new Hits(p, h.target, h.damage, h.left - 1, now + 2));
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Snatch
-    // ------------------------------------------------------------------
-
-    /** Everything within reach, in one blink. Returns how many things were taken (0 means nothing was there). */
-    public static int snatch(ServerPlayer p, int tier) {
-        ServerLevel level = p.serverLevel();
-        Vec3 eye = p.getEyePosition();
-        double reach = 10 + tier;
-        int taken = 0;
-        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(reach), i -> i.isAlive() && visible(p, i.position().add(0, 0.2, 0)))) {
-            if (taken >= 16) break;
-            ItemStack stack = item.getItem().copy();
-            int before = stack.getCount();
-            p.getInventory().add(stack);
-            if (stack.getCount() == before) continue;
-            AbilityEffects.send(level, Kind.SPEED_ZIP, eye, item.position(), 0.6);
-            if (stack.isEmpty()) item.discard(); else item.setItem(stack);
-            taken++;
-        }
-        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, p.getBoundingBox().inflate(8), s -> s.isAlive() && s.getDeltaMovement().lengthSqr() > 0.01)) {
-            Entity owner = shot.getOwner();
-            if (owner == p || owner != null && p.isAlliedTo(owner) || !visible(p, shot.position())) continue;
-            if (taken >= 32) break;
-            AbilityEffects.send(level, Kind.SPEED_ZIP, eye, shot.position(), 0.6);
-            if (shot instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED) p.getInventory().add(new ItemStack(Items.ARROW));
-            shot.discard();
-            taken++;
-        }
-        LivingEntity aimed = Targeting.livingEntityInSight(p, 16, t -> SpeedService.canHit(p, t) && !t.getMainHandItem().isEmpty());
-        if (aimed != null) {
-            ItemStack weapon = aimed.getMainHandItem().copy();
-            if (aimed instanceof ServerPlayer victim) {
-                // A player's weapon is knocked out of their hand, not stolen outright.
-                victim.drop(weapon, false, false);
-                victim.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                victim.displayClientMessage(Component.literal("Something tore it out of your hand.").withStyle(ChatFormatting.RED), true);
-            } else {
-                aimed.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                if (aimed instanceof Mob mob) mob.setDropChance(EquipmentSlot.MAINHAND, 0);
-                if (!p.getInventory().add(weapon)) p.drop(weapon, false);
-            }
-            AbilityEffects.send(level, Kind.SPEED_ZIP, eye, aimed.getEyePosition(), 1);
-            taken++;
-        }
-        if (taken == 0) return 0;
-        // To anyone watching you never moved: an afterimage holds your place while you were everywhere.
-        AbilityEffects.send(level, Kind.SPEED_ZIP, p.position(), p.position(), 2);
-        level.playSound(null, p.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1.0F, 1.6F);
-        level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.9F);
-        p.displayClientMessage(Component.literal("Snatched " + taken + (taken == 1 ? " thing" : " things") + ".").withStyle(ChatFormatting.GOLD), true);
-        return taken;
-    }
-
-    private static boolean visible(ServerPlayer p, Vec3 at) {
-        var hit = p.level().clip(new ClipContext(p.getEyePosition(), at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
-        return hit.getType() == HitResult.Type.MISS || hit.getLocation().distanceToSqr(at) < 0.5;
-    }
-
-    // ------------------------------------------------------------------
     // Cyclone
     // ------------------------------------------------------------------
 
@@ -261,21 +118,24 @@ public final class SpeedKit {
     /** True once the key has been held long enough for the ring to rise into a tornado. */
     public static boolean tornado(ServerPlayer p) { Cyclone c = CYCLONES.get(p.getUUID()); return c != null && c.tornado >= 0; }
 
-    /** Run rings around where you stand for three seconds (a tap: it never rises into a tornado). */
+    /** Run rings around where you stand for three seconds (it never rises into a tornado). */
     public static boolean cyclone(ServerPlayer p, int tier) { return cyclone(p, tier, false); }
+    public static boolean cyclone(ServerPlayer p, int tier, boolean held) { return cyclone(p, tier, held, false); }
 
     /**
      * Run rings around where you stand. While {@code held}, keeping the key down for {@link #TORNADO_HOLD} ticks
-     * raises the ring into a tornado that stands as long as the key is held (up to {@link #TORNADO_TICKS}).
+     * raises the ring into a tornado that stands as long as the key is held. {@code backwards}, it is a vacuum.
      */
-    public static boolean cyclone(ServerPlayer p, int tier, boolean held) {
+    public static boolean cyclone(ServerPlayer p, int tier, boolean held, boolean backwards) {
         if (cycloning(p)) return false;
         Cyclone c = new Cyclone(p, p.serverLevel(), p.position(), now(p), tier);
         c.held = held;
+        c.backwards = backwards;
         c.speed = SpeedService.speedStep(p);
         // The runner sets off from where they faced, as fast as the setting they start at.
-        c.laps = CycloneGeometry.Laps.start((p.getYRot() + 90) * (float) Math.PI / 180, c.speed);
+        c.laps = CycloneGeometry.Laps.start((p.getYRot() + 90) * (float) Math.PI / 180, backwards ? -c.speed : c.speed);
         CYCLONES.put(p.getUUID(), c);
+        Laps.over(p);
         if (held) com.jayptucker.heroesevolved.energy.StaminaDrain.start(p, "speed_cyclone",
                 com.jayptucker.heroesevolved.ability.PowerBalance.drain("speed_cyclone", TORNADO_ENERGY), false,
                 () -> { Cyclone ended = CYCLONES.remove(p.getUUID()); if (ended != null) release(ended, now(p)); });
@@ -307,8 +167,8 @@ public final class SpeedKit {
         return at;
     }
 
-    /** Is this Cyclone slow enough to be a vacuum? */
-    private static boolean vacuum(Cyclone c) { return c.tornado < 0 && c.speed <= VACUUM_UP_TO; }
+    /** Is this Cyclone run backwards, so a vacuum? */
+    private static boolean vacuum(Cyclone c) { return c.tornado < 0 && c.backwards; }
 
     /** A Cyclone's speed setting, or 0 if they aren't running one (for tests and the HUD). */
     public static int cycloneSpeed(ServerPlayer p) { Cyclone c = CYCLONES.get(p.getUUID()); return c == null || c.free ? 0 : c.speed; }
@@ -316,10 +176,7 @@ public final class SpeedKit {
     /** Is this runner's Cyclone a vacuum right now? */
     public static boolean vacuum(ServerPlayer p) { Cyclone c = CYCLONES.get(p.getUUID()); return c != null && !c.free && vacuum(c); }
 
-    /**
-     * The scroll wheel while a Cyclone runs: one setting faster or slower, from 1 to the runner's fastest. A tornado
-     * not yet anchored that slows into a vacuum comes down into one.
-     */
+    /** The scroll wheel while a Cyclone runs: one setting faster or slower, from 1 to the runner's fastest. */
     public static void cycloneSpeed(ServerPlayer p, int direction) {
         Cyclone c = CYCLONES.get(p.getUUID());
         if (c == null || c.free || direction == 0) return;
@@ -328,12 +185,7 @@ public final class SpeedKit {
         if (c.speed == before) return;
         long now = now(p);
         // The runner speeds up or eases off from wherever they are on the ring; everyone is told the new laps at once.
-        c.laps = c.laps.toward(c.lapAge(now), CycloneGeometry.lapSpeed(c.speed));
-        if (c.tornado >= 0 && c.speed <= VACUUM_UP_TO && now - c.tornado < TORNADO_ANCHOR) {
-            // The wind slows under it: the funnel falls back into the ring, and the ring empties of air.
-            c.tornado = -1;
-            c.start = now;
-        }
+        c.laps = c.laps.toward(c.lapAge(now), CycloneGeometry.lapSpeed(c.speed) * (c.backwards ? -1 : 1));
         sync(c, now, false);
         Vec3 at = p.position();
         p.serverLevel().playSound(null, c.center.x, c.center.y, c.center.z, SoundEvents.BREEZE_IDLE_AIR, SoundSource.PLAYERS,
@@ -380,6 +232,7 @@ public final class SpeedKit {
         Cyclone c = CYCLONES.get(p.getUUID());
         if (c == null) return;
         c.held = false;
+        if (now(p) - c.start < WakeGeometry.LAPS) c.once = true;
         if (c.tornado < 0 || c.free) return;
         long now = now(p);
         if (now - c.tornado >= TORNADO_ANCHOR) letGo(c, now);
@@ -420,6 +273,8 @@ public final class SpeedKit {
             }
             // A ring lasts three seconds; held, a vacuum (or a ring a reactor keeps down) lasts as long as it is paid for.
             boolean lingers = c.held;
+            // One lap, if that's all they pressed for: everybody in it to the middle.
+            if (c.once && c.tornado < 0 && age >= WakeGeometry.LAPS) { CYCLONES.remove(entry.getKey()); middle(c, now); continue; }
             int ringTicks = vacuum(c) || c.reactor ? VACUUM_TICKS : TORNADO_HOLD + 1;
             if (c.tornado < 0 && age >= (lingers ? ringTicks : CYCLONE_TICKS)) { CYCLONES.remove(entry.getKey()); release(c, now); continue; }
             if (built >= TORNADO_STAND) { CYCLONES.remove(entry.getKey()); release(c, now); continue; }
@@ -437,6 +292,8 @@ public final class SpeedKit {
                 p.fallDistance = 0;
             }
             if (c.tornado >= 0) twister(c, now); else if (vacuum(c)) vacuumRing(c, age); else ring(c, age);
+            if (!vacuum(c)) Laps.beside(p, c.level, c.center, c.tornado >= 0, c.tier, now - c.born);
+            else if (age % 5 == 0) calm(c);
             // The wind of the laps (or the airless vacuum) puts out fire inside the ring; a risen tornado does its own.
             if (c.tornado < 0 && age % 5 == 0)
                 com.jayptucker.heroesevolved.ability.service.Elements.blowOut(p, c.level,
@@ -465,7 +322,8 @@ public final class SpeedKit {
             Vec3 around = new Vec3(-out.z, 0, out.x);
             // Faster settings drag harder: speed 3 is the old wind, 6 half again as strong.
             double drag = 0.75 + 0.08 * c.speed;
-            double pull = distance > 2.5 ? -0.14 : 0.06;
+            // With an eye in it, nothing's let into the middle.
+            double pull = distance > (SpeedMoves.has(p, SpeedSkills.EYE) ? 4.2 : 2.5) ? -0.14 : 0.1;
             double lift = Math.min(0.12, 0.04 + age * 0.0015);
             push(living, around.scale(0.6 * drag).add(out.scale(pull)).add(0, living.getY() - c.center.y < 3.5 ? lift : 0, 0));
             living.fallDistance = 0;
@@ -530,6 +388,23 @@ public final class SpeedKit {
         return c == null ? 0 : c.airless.getOrDefault(caught.getUUID(), 0);
     }
 
+    /** Nobody else's wind lasts with the air going out of it. */
+    private static void calm(Cyclone c) {
+        for (Cyclone o : List.copyOf(CYCLONES.values()))
+            if (o != c && o.level == c.level && o.center.distanceToSqr(c.center) < 18 * 18 && SpeedService.canHit(c.player, o.player)) { CYCLONES.remove(o.player.getUUID()); release(o, now(c.player)); }
+        for (ServerPlayer q : c.level.players())
+            if (q != c.player && q.distanceToSqr(c.center) < 24 * 24 && SpeedService.canHit(c.player, q)) com.jayptucker.heroesevolved.flight.FlightService.cancelCyclone(q);
+    }
+    /** Whether {@code e} is standing in the calm of somebody's Cyclone (Eye of It), and {@code by} isn't. */
+    static boolean calm(Entity e, Entity by) {
+        for (Cyclone c : CYCLONES.values()) {
+            if (vacuum(c) || c.level != e.level() || !SpeedMoves.has(c.player, SpeedSkills.EYE) || e != c.player && !com.jayptucker.heroesevolved.team.Allies.allied(c.player, e)) continue;
+            if (e != c.player && e.position().subtract(c.center).horizontalDistanceSqr() > 9) continue;
+            if (by == null || by.position().subtract(c.center).horizontalDistanceSqr() > 9) return true;
+        }
+        return false;
+    }
+
     private static void fling(ServerPlayer p, Projectile shot, Vec3 out) {
         if (shot.getOwner() == p || shot.getOwner() != null && p.isAlliedTo(shot.getOwner())) return;
         push(shot, out.scale(1.2).add(0, 0.15, 0));
@@ -567,6 +442,25 @@ public final class SpeedKit {
         }
     }
 
+    /** One lap's over: everybody inside goes to the middle, into each other, and the runner's back where they began. */
+    private static void middle(Cyclone c, long now) {
+        ServerPlayer p = c.player;
+        com.jayptucker.heroesevolved.energy.StaminaDrain.stop(p, "speed_cyclone");
+        statusOver(p);
+        sync(c, now, true);
+        Vec3 home = SpeedService.safe(p, c.center) ? c.center : p.position();
+        p.teleportTo(c.level, home.x, home.y, home.z, p.getYRot(), p.getXRot()); p.setPos(home);
+        push(p, Vec3.ZERO);
+        p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        if (!c.backwards) for (LivingEntity t : SpeedMoves.foes(p, c.center.add(0, 1, 0), CYCLONE_RADIUS + 1)) {
+            Vec3 in = c.center.subtract(t.position()).multiply(1, 0, 1);
+            com.jayptucker.heroesevolved.combat.StyleHits.hurt(p, t, 3 + c.tier * .5F);
+            com.jayptucker.heroesevolved.combat.StyleHits.shove(t, in.scale(.16).add(0, .26, 0));
+        }
+        SpeedMoves.show(p, c.backwards ? Piece.WAKE_TIDY : Piece.WAKE_LAP, c.center, c.center.add(0, 1, 0), CYCLONE_RADIUS, null);
+        SpeedMoves.sound(p, c.center, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, c.backwards ? .6F : 1);
+    }
+
     /** The ring breaks (or the tornado comes down): everything it carried is thrown up and out. */
     private static void release(Cyclone c, long now) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(c.player, "speed_cyclone");
@@ -586,68 +480,19 @@ public final class SpeedKit {
         if (tornado) com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(c.level, c.center, 32, 0.6F, 14);
     }
 
-    // ------------------------------------------------------------------
-    // Lightspeed
-    // ------------------------------------------------------------------
-
-    /**
-     * One streak forward, up to 48 blocks along a clear path. Everything within reach of the line is
-     * struck, set briefly alight by the friction and thrown aside; a sonic boom goes off where you stop.
-     * Spends all your Momentum for damage. Returns how many were struck, or -1 if there was no room to run.
-     */
-    public static int lightspeed(ServerPlayer p, int tier) {
-        Vec3 direction = SpeedService.horizontal(p.getLookAngle());
-        Vec3 start = p.position(), end = SpeedService.swept(p, direction.scale(LIGHTSPEED_RANGE));
-        if (end.distanceToSqr(start) < 16) return -1;
-        int momentum = SpeedService.spendMomentum(p, 0);
-        float damage = 8 + tier + momentum / 5F;
-        ServerLevel level = p.serverLevel();
-        Vec3 axis = end.subtract(start);
-        double length = axis.length();
-        Vec3 dir = axis.scale(1 / length), side = new Vec3(-dir.z, 0, dir.x);
-        int struck = 0;
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(2), t -> SpeedService.canHit(p, t))) {
-            Vec3 rel = t.position().subtract(start);
-            double along = rel.dot(dir);
-            if (along < -0.5 || along > length + 0.5 || Math.abs(rel.dot(side)) > 1.8) continue;
-            if (++struck > 24) break;
-            t.invulnerableTime = 0;
-            SpeedService.hit(p, t, damage * (t instanceof ServerPlayer ? 0.6F : 1));
-            t.igniteForSeconds(2);
-            push(t, side.scale(rel.dot(side) >= 0 ? 1.0 : -1.0).add(dir.scale(0.5)).add(0, 0.45, 0));
-        }
-        SpeedService.move(p, end);
-        // Nothing heats a body like that streak: without the velocity suit it scorches.
-        SpeedFriction.burst(p, SpeedFriction.LIGHTSPEED_HEAT);
-        AbilityEffects.send(level, Kind.SPEED_STREAK, start.add(0, 0.05, 0), end.add(0, 0.05, 0), 1 + momentum / 50F);
-        AbilityEffects.send(level, Kind.SPEED_BOOM, end.add(0, 1, 0), end.add(0, 1, 0).add(dir), 2.5);
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(5), t -> SpeedService.canHit(p, t))) {
-            Vec3 out = t.position().subtract(end).multiply(1, 0, 1);
-            push(t, (out.lengthSqr() < 1.0E-4 ? dir : out.normalize()).scale(0.9).add(0, 0.4, 0));
-            SpeedService.hit(p, t, 4);
-        }
-        level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.8F, 1.3F);
-        level.playSound(null, start.x, start.y, start.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.4F, 1.8F);
-        return struck;
-    }
-
-    // ------------------------------------------------------------------
-
     static void tick(MinecraftServer server, long now) {
-        tickHits(now);
         tickCyclones(now);
         SpeedWindArms.tick(now);
         SpeedContainment.tick(now);
         SpeedFriction.tick(server, now);
-        CHAINS.entrySet().removeIf(e -> now >= e.getValue().until + 20);
     }
 
     static void forget(ServerPlayer p) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(p, "speed_cyclone");
-        CHAINS.remove(p.getUUID()); HITS.remove(p.getUUID()); SpeedWindArms.forget(p); SpeedContainment.forget(p); SpeedFriction.forget(p);
+        SpeedWindArms.forget(p); SpeedContainment.forget(p); SpeedFriction.forget(p);
         Cyclone c = CYCLONES.remove(p.getUUID());
         if (c != null) { statusOver(p); sync(c, now(p), true); }
     }
 
-    static void clear() { for (Cyclone c : List.copyOf(CYCLONES.values())) com.jayptucker.heroesevolved.energy.StaminaDrain.stop(c.player, "speed_cyclone"); CHAINS.clear(); HITS.clear(); CYCLONES.clear(); SpeedWindArms.clear(); SpeedContainment.clear(); SpeedFriction.clear(); }
+    static void clear() { for (Cyclone c : List.copyOf(CYCLONES.values())) com.jayptucker.heroesevolved.energy.StaminaDrain.stop(c.player, "speed_cyclone"); CYCLONES.clear(); SpeedWindArms.clear(); SpeedContainment.clear(); SpeedFriction.clear(); }
 }

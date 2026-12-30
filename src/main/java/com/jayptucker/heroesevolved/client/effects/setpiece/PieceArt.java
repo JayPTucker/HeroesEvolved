@@ -91,10 +91,12 @@ final class PieceArt {
                     NAV_NORTH, NAV_THREAD, NAV_PHASE, NAV_DEATH, COIL_HIT -> FreighterArt.draw(c, a, t);
             case LAMP_SPOT, LAMP_HAND -> LighthouseArt.draw(c, a, t);
             case KEEPER_BURN -> KeeperArt.draw(c, a, t);
-            case KINETIC_SEND, KINETIC_SHOVE, KINETIC_GRIP, KINETIC_THROW, KINETIC_IMPACT, KINETIC_CATCH, KINETIC_SHOT,
-                    KINETIC_RETURN, KINETIC_PLUCK, KINETIC_FLING, KINETIC_STORM, KINETIC_SLAM, KINETIC_PIN, KINETIC_BECKON,
-                    KINETIC_ROUND_UP, KINETIC_POP, KINETIC_STEP, KINETIC_LEVITATE, KINETIC_CUSHION, KINETIC_SKYFALL,
-                    KINETIC_CLENCH, KINETIC_WARD, KINETIC_GATHER, KINETIC_FLICK, KINETIC_KNOCK, KINETIC_HAUL -> KineticArt.draw(c, a, t);
+            case KINETIC_SEND, KINETIC_SHOVE, KINETIC_THROW, KINETIC_IMPACT, KINETIC_SHOT, KINETIC_RETURN, KINETIC_PIN, KINETIC_ROUND_UP, KINETIC_POP,
+                    KINETIC_STEP, KINETIC_LEVITATE, KINETIC_CUSHION, KINETIC_SKYFALL, KINETIC_GATHER, KINETIC_FLICK, KINETIC_HAUL, KINETIC_WRIST,
+                    KINETIC_FINGER, KINETIC_SLAP, KINETIC_LEAN, KINETIC_PLOUGH, KINETIC_CLAP, KINETIC_THUNDER, KINETIC_SWEEP, KINETIC_STRIP,
+                    KINETIC_JUGGLE, KINETIC_ROW, KINETIC_SEDAN, KINETIC_HANDS_UP, KINETIC_WEIGHTLESS, KINETIC_CATCH_ME, KINETIC_SNOWBALL,
+                    KINETIC_BURST, KINETIC_HAMMER, KINETIC_SHADOWS, KINETIC_SLING, KINETIC_NET, KINETIC_HIGH_FIVE, KINETIC_GOOD_DOG, KINETIC_TUG,
+                    KINETIC_FOREHEAD, KINETIC_FEET, KINETIC_SCRUFF, KINETIC_ARMS_LENGTH, KINETIC_EIGHT, KINETIC_LIMP, KINETIC_WAKE -> KineticArt.draw(c, a, t);
             case WITHER_FORM, WITHER_BREACH, WITHER_AURA, WITHER_WARNING, WITHER_PULSE, WITHER_IMPACT,
                     WITHER_NOVA, WITHER_BACKFIRE, WITHER_PHASE, WITHER_DEATH, WITHER_CANCEL,
                     WITHER_FIRE, WITHER_WAKE, WITHER_ARC, WITHER_HEAD_WARN, WITHER_MUZZLE,
@@ -105,13 +107,19 @@ final class PieceArt {
             case END_PORTAL_DORMANT, END_PORTAL_CHANNEL, END_PORTAL_IMPRINT, END_PORTAL_OPEN, END_PORTAL_CANCEL -> PortalArt.draw(c, a, t);
             case OVEREXERTION -> OverexertionArt.draw(c, a, t);
             case CONJURE_COAT, CONJURE_STRIKE, CONJURE_FORM, CONJURE_BREAK -> ConjureArt.draw(c, a, t);
+            case FLIGHT_BLOW, FLIGHT_GUST, FLIGHT_SHOVE, FLIGHT_BOOM, FLIGHT_MARK, FLIGHT_LANDING, FLIGHT_SNATCH, FLIGHT_STILL, FLIGHT_WARM, FLIGHT_LINE,
+                    FLIGHT_FIRE -> WindArt.draw(c, a, t);
+            case RAD_CONE, RAD_FRONT, RAD_RAY, RAD_JET, RAD_RING, RAD_BURST, RAD_HOT, RAD_DOME, RAD_BELL, RAD_GATHER, RAD_DRAW, RAD_PRINT, RAD_EARTHED,
+                    RAD_PIECE, RAD_MARK, RAD_SICK, RAD_PASS, RAD_SKIN, RAD_CARRIER -> CoreArt.draw(c, a, t);
             case FLIGHT_RELEASE, FLIGHT_SKYBURST, FLIGHT_IMPACT, FLIGHT_RESCUE, FLIGHT_SHELTER,
                     FLIGHT_CURRENT, FLIGHT_THERMAL_MARK, FLIGHT_THERMAL_RISE, FLIGHT_INTERCEPT, FLIGHT_BARRIER -> FlightArt.draw(c, a, t);
             case PYRO_FORGE, PYRO_SPEAR, PYRO_BREATH, PYRO_FIRESTORM_PRIME, PYRO_FIRESTORM,
-                    PYRO_COLLAPSE, PYRO_BURST, PYRO_SUN_CHARGE, PYRO_SUN_DROP, PYRO_LASH, PYRO_MANTLE,
-                    PYRO_CAUTERIZE, PYRO_MINE_ARM, PYRO_MINE_WARN, PYRO_LANCE, PYRO_SHEPHERD, PYRO_TAKEOFF, PYRO_PHOENIX, PYRO_WAKE,
+                    PYRO_BURST, PYRO_SUN_CHARGE, PYRO_SUN_DROP, PYRO_LASH, PYRO_MANTLE,
+                    PYRO_CAUTERIZE, PYRO_MINE_ARM, PYRO_MINE_WARN, PYRO_SHEPHERD, PYRO_TAKEOFF, PYRO_PHOENIX, PYRO_WAKE,
                     PYRO_JAB, PYRO_KICK, PYRO_SWEEP_KICK, PYRO_JET_STEP, PYRO_FLIP,
-                    PYRO_COUNTER, PYRO_FLASHOVER, PYRO_GLARE, PYRO_GLARE_HIT, PYRO_WINGBEAT -> PyroArt.draw(c, a, t);
+                    PYRO_COUNTER, PYRO_FLASHOVER, PYRO_WINGBEAT,
+                    PYRO_DARK, PYRO_STARVE, PYRO_OUT, PYRO_DRAG, PYRO_BACKDRAFT, PYRO_INHALE, PYRO_PUFF, PYRO_PIN, PYRO_SPARK, PYRO_HOOP, PYRO_ROLL,
+                    PYRO_LID, PYRO_WALL, PYRO_BLACK_SUN, PYRO_TRAIL, PYRO_SMOULDER, PYRO_SMOKE, PYRO_RUNAWAY, PYRO_PUFFED, PYRO_FLUE, PYRO_SEEN, PYRO_PILLAR -> PyroArt.draw(c, a, t);
             case ELECTRO_DRAW, ELECTRO_ARC, ELECTRO_CURRENT, ELECTRO_ORB, ELECTRO_PRIME, ELECTRO_WARN,
                     ELECTRO_DEVICE, ELECTRO_JAM,
                     ELECTRO_STRIKE, ELECTRO_PULSE, ELECTRO_RIDE, ELECTRO_SCAR, ELECTRO_COIL, ELECTRO_SIPHON,
@@ -122,15 +130,14 @@ final class PieceArt {
                     ELECTRO_LOADED, ELECTRO_BOLT, ELECTRO_CONTACT, ELECTRO_RETURN, ELECTRO_HOP, GIFT_STRIKE_WARN -> ElectroArt.draw(c, a, t);
             case ELECTRO_ARC_FLASH, ELECTRO_FUSE, ELECTRO_JUMP, ELECTRO_ROD, ELECTRO_SPEAR, ELECTRO_TRIP_LINE, ELECTRO_WIRE,
                     ELECTRO_BECOME, ELECTRO_REFORM -> CircuitArt.draw(c, a, t);
-            case MIMIC_ATTUNE, MIMIC_IMPRINT, MIMIC_SHIFT -> MimicArt.draw(c, a, t);
-            case SONIC_CRY, SONIC_SCREAM, SONIC_NOTE, SONIC_NOTE_BURST, SONIC_WALL, SONIC_WALL_PUSH, SONIC_VAULT,
-                    SONIC_DIVE, SONIC_LANDING, SONIC_GATHER, SONIC_CRESCENDO, SONIC_SHRIEK, SONIC_RING, SONIC_SHATTER,
-                    SONIC_DISSONANCE, SONIC_ECHO, SONIC_GUARD, SONIC_QUIET, SONIC_SUPERSONIC, SONIC_SLAPBACK,
-                    SONIC_COUNTERPOINT, SONIC_COUNTER_ANSWER -> SonicArt.draw(c, a, t);
-            case QUAKE_DUST, QUAKE_SHATTER, QUAKE_LANCE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_DASH, QUAKE_SEAM, QUAKE_TRACE,
-                    QUAKE_LIQUEFY, QUAKE_LIQUEFY_SET, QUAKE_MIRE, QUAKE_LOOSE, QUAKE_LOOSE_SNAP, QUAKE_SKIP,
-                    QUAKE_SKIP_HIT -> QuakeArt.draw(c, a, t);
-            case REGEN_STREAM, REGEN_FAN, REGEN_IMPACT, REGEN_PAYBACK, REGEN_FEIGN, REGEN_CPR -> RegenArt.draw(c, a, t);
+            case MIMIC_ATTUNE, MIMIC_IMPRINT, MIMIC_SHIFT, MIMIC_CHORUS, MIMIC_VOICE, MIMIC_ULT_ALL, MIMIC_ULT_GIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB,
+                    MIMIC_SENSE, MIMIC_OVERCHARGE, MIMIC_GLIMPSE, MIMIC_GONE, MIMIC_KEPT, MIMIC_STEPS_IN, MIMIC_ONE, MIMIC_TOGETHER, MIMIC_LANDS, MIMIC_LANDED,
+                    MIMIC_ROUND, MIMIC_KEEPS_UP, MIMIC_PALM, MIMIC_RETURNS, MIMIC_THREAD, MIMIC_LENT, MIMIC_KNOWS, MIMIC_ABOUT, MIMIC_GUARD, MIMIC_GUARDED,
+                    MIMIC_GUARD_OVER, MIMIC_EVERYONE, MIMIC_QUIET, MIMIC_SIMON, MIMIC_REMEMBERS, MIMIC_FEET, MIMIC_SLAP, MIMIC_RINGS, MIMIC_WAKE -> MimicArt.draw(c, a, t);
+            case SONIC_CRY, SONIC_SCREAM, SONIC_VAULT, SONIC_DIVE, SONIC_LANDING, SONIC_GATHER, SONIC_SHRIEK, SONIC_DISSONANCE, SONIC_GUARD,
+                    SONIC_QUIET, SONIC_SLAPBACK, SONIC_COUNTERPOINT, SONIC_COUNTER_ANSWER -> SonicArt.draw(c, a, t);
+            case REGEN_WAKING, REGEN_STREAM, REGEN_FAN, REGEN_CPR, REGEN_BLOW, REGEN_STUCK, REGEN_THUMP, REGEN_KNIT, REGEN_THROWN, REGEN_SLAM, REGEN_TORN, REGEN_OUT,
+                    REGEN_LENT, REGEN_RAIN, REGEN_LIMB, REGEN_ARM, REGEN_PLANT, REGEN_BOND, REGEN_HUSK, REGEN_BURST -> RegenArt.draw(c, a, t);
             case TELE_COMMAND, TELE_LISTEN, TELE_VOICE, TELE_WEAVE, TELE_PERSUADE, TELE_WON, TELE_RECALL, TELE_MEMORY,
                     TELE_ECHO, TELE_LOST, TELE_FRIGHT, TELE_HIVE_LINK, TELE_HALO, TELE_PROJECT, TELE_SEIZE, TELE_FORESIGHT,
                     TELE_FORESEEN, TELE_DREAM, TELE_DREAMING, TELE_WAKE -> TelepathyArt.draw(c, a, t);
@@ -156,8 +163,7 @@ final class PieceArt {
                     EARTH_TENT, EARTH_SURF, EARTH_STOMP, EARTH_LISTEN, EARTH_CLAW, EARTH_SLAB, EARTH_SPIKES,
                     EARTH_SLIDE, EARTH_AWAKEN, EARTH_AWAKEN_SHELL, EARTH_ROCKFALL_MARK, EARTH_ROCKFALL, EARTH_SLIP_MARK, EARTH_SLIP,
                     EARTH_SLIP_HEAVE, EARTH_FANG_RUN, EARTH_FANG -> EarthArt.draw(c, a, t);
-            case AMP_ZAP, AMP_SURGE, AMP_OVERCHARGE, AMP_BOLT, AMP_BEAM, AMP_BURST, AMP_SHOCK, AMP_JUMP, AMP_GATHER, AMP_WAVE,
-                    AMP_THREAD, AMP_BURNOUT, AMP_WILD, AMP_DOOR, AMP_DOME, AMP_STORM, AMP_AWAKEN, AMP_BACKLASH -> AmpArt.draw(c, a, t);
+            case SUPERCHARGE -> SuperchargeArt.surge(c, a, t);
             case EXPLODING_MAN -> MiniBlast.draw(c, a.origin(), a.scale() / 80F, a.scale() * 1.15F, t, a.piece().ticks);
             case SPEED_GUST -> SpeedArt.gust(c, a, t);
             case SPEED_SHARED_TIME -> SpeedArt.sharedTime(c, a, t);
@@ -179,12 +185,9 @@ final class PieceArt {
             case REGEN_FX -> RegenArt.fx(c, a, t);
             case REGEN_STAND -> RegenArt.stand(c, a, t);
             case REGEN_TAUNT -> RegenArt.taunt(c, a, t);
-            case REGEN_RELEASE -> RegenArt.release(c, a, t);
             case REGEN_COVER -> RegenArt.cover(c, a, t);
             case REGEN_TAKEN -> RegenArt.taken(c, a, t);
-            case REGEN_SHATTER -> RegenArt.shatter(c, a, t);
-            case REGEN_PASS -> RegenArt.pass(c, a, t);
-            case QUAKE_EPICENTER -> QuakeArt.epicenter(c, a, t);
+            case EARTH_EPICENTER -> PitArt.epicenter(c, a, t);
             case FLIGHT_MICROBURST -> FlightArt.microburst(c, a, t);
             case FLIGHT_WINDBREAK -> FlightArt.windbreak(c, a, t);
             case FLIGHT_CUTBACK -> FlightArt.cutback(c, a, t);
@@ -193,51 +196,60 @@ final class PieceArt {
             case TELEPATHY_STRINGS -> TelepathyArt.strings(c, a, t);
             case TELEPATHY_SNIP -> TelepathyArt.snip(c, a, t);
             case RAD_STAR_CHARGE, RAD_STAR, RAD_STAR_BLAST -> RadiationArt.draw(c, a, t);
+            case NOTE_MEND, NOTE_CRACK, NOTE_STOPS, NOTE_RIDE, NOTE_ENCORE, NOTE_SENT, NOTE_LISTEN, NOTE_FAR, NOTE_MISSED, NOTE_TURNS, NOTE_HOLDS,
+                    NOTE_MEETS, NOTE_BAR, NOTE_CLAP, NOTE_WAKING, NOTE_AWAKE -> NoteArt.draw(c, a, t);
+            case WAKE_TAKES, WAKE_HITS, WAKE_SKID, WAKE_CANT_STOP, WAKE_THROWN, WAKE_HANGS, WAKE_STOP, WAKE_DOWN, WAKE_WHIP, WAKE_DASH, WAKE_WINDS, WAKE_OFF,
+                    WAKE_ROUND, WAKE_CLAP, WAKE_WEDGE, WAKE_TIDY, WAKE_LAP, WAKE_TOP, WAKE_RING, WAKE_TIGHT, WAKE_SECOND, WAKE_STEP, WAKE_LOOK, WAKE_BOW,
+                    WAKE_WORLD -> TowArt.draw(c, a, t);
+            case MIND_LOOK, MIND_DEEP, MIND_PLUCK, MIND_GIVE, MIND_RING, MIND_WAKE, MIND_NOISE, MIND_DROPS, MIND_LYING, MIND_STEPPED, MIND_PASSES, MIND_WATCH,
+                    MIND_WAY, MIND_TIP, MIND_TAP, MIND_PALM, MIND_WRIST, MIND_WORD, MIND_LEAN, MIND_COUNTER, MIND_STRING, MIND_LOST_YOU, MIND_INTO, MIND_JOINED, MIND_WAKING, MIND_AWAKE,
+                    TELE_ULT_FEARS -> ThoughtArt.draw(c, a, t);
             case SONIC_STANDING -> SonicArt.standing(c, a, t);
             case SONIC_STANDING_BREAK -> SonicArt.breakWave(c, a, t);
             case SPEED_ROUND -> SpeedArt.round(c, a, t);
             case SPEED_ROUND_HIT -> SpeedArt.roundHit(c, a, t);
-            case FORCE_BASTION -> ForceArt.bastion(c, a, t);
-            case FORCE_BASTION_BURST -> ForceArt.bastionBurst(c, a, t);
+            case FORCE_BASTION -> PaneArt.bastion(c, a, t);
+            case FORCE_BASTION_BURST -> PaneArt.bastionBurst(c, a, t);
             case DENSITY_ARMOR -> DensityArt.mountain(c, a, t);
             case DENSITY_ARMOR_BURST -> DensityArt.mountainBurst(c, a, t);
-            case MIMIC_CHORUS -> MimicArt.chorus(c, a, t);
-            case MIMIC_VOICE -> MimicArt.voice(c, a, t);
-            case MATTER_BALLISTA -> AssemblyArt.ballista(c, a, t);
-            case MATTER_TURRET -> AssemblyArt.turret(c, a, t);
+            case MATTER_BALLISTA -> AssemblyBuilds.ballista(c, a, t);
+            case MATTER_TURRET -> AssemblyBuilds.turret(c, a, t);
             case HYDRO_LEVIATHAN_RISE, HYDRO_LEVIATHAN_STRIKE, HYDRO_LEVIATHAN_DIVE -> HydroArt.leviathan(c, a, t);
-            case AMP_OVERDRIVE -> AmpArt.overdrive(c, a, t);
-            case AMP_DISCHARGE -> AmpArt.discharge(c, a, t);
+            case CRYO_CALM -> StillArt.calm(c, a, t);
+            case CRYO_BREATH -> StillArt.breath(c, a, t);
+            case CRYO_KNOCK -> StillArt.knock(c, a, t);
+            case CRYO_GROW -> StillArt.grow(c, a, t);
+            case CRYO_SNOW -> StillArt.snow(c, a, t);
+            case CRYO_FRONT -> StillArt.front(c, a, t);
             case CRYO_ZERO -> CryoArt.zero(c, a, t);
             case CRYO_EMBER -> CryoArt.ember(c, a, t);
             case CRYO_WHEEL_FORGE -> CryoArt.wheelForge(c, a, t);
             case CRYO_WHEEL -> CryoArt.wheel(c, a, t);
             case CRYO_FLOE -> CryoArt.floe(c, a, t);
-            case CRYO_PERMAFROST -> CryoArt.permafrost(c, a, t);
-            case CRYO_FETTER -> CryoArt.fetter(c, a, t);
             case RAD_HEAT, RAD_LEAP, RAD_SLAM, RAD_ZONE, RAD_EMP, RAD_BEAM, RAD_CHARGE, RAD_LANCE -> RadiationArt.draw(c, a, t);
             case RAD_SHOCK, RAD_FIELD, RAD_FLAKE, RAD_DISINTEGRATE -> HazardArt.draw(c, a, t);
             case SPEED_VACUUM -> CycloneArt.vacuum(c, a, t);
             case SPEED_GASP -> CycloneArt.gasp(c, a, t);
-            case FORCE_SHIELD, FORCE_PUSH, FORCE_FORM, FORCE_BRIDGE, FORCE_WALL, FORCE_BUBBLE, FORCE_CRUSH, FORCE_BEAD,
-                    FORCE_NOVA_CHARGE, FORCE_NOVA, FORCE_DISC, FORCE_VANISH, FORCE_NET, FORCE_SHATTER, FORCE_RIPPLE,
+            case FORCE_WAKING, FORCE_AWAKE, FORCE_BUBBLE, FORCE_SHATTER, FORCE_RIPPLE, FORCE_NOBODY, FORCE_DOWN, FORCE_PLATE, FORCE_SMACK, FORCE_WAVE, FORCE_GOES, FORCE_PULL, FORCE_SPLINTER, FORCE_CHUTE,
+                    FORCE_ORBIT, FORCE_MITT, FORCE_FOUND, FORCE_KEPT, FORCE_HIDDEN, FORCE_SUNBEAM, FORCE_SQUEEZE, FORCE_EDGE -> PaneArt.draw(c, a, t);
+            case FORCE_SHIELD, FORCE_PUSH, FORCE_FORM, FORCE_BRIDGE, FORCE_WALL, FORCE_CRUSH, FORCE_BEAD,
+                    FORCE_NOVA_CHARGE, FORCE_NOVA, FORCE_DISC, FORCE_VANISH, FORCE_NET,
                     FORCE_BLINDFOLD, FORCE_BLIND_STEP, FORCE_SKIP, FORCE_SKIP_HOME, FORCE_MINE, FORCE_MINE_FUSE -> ForceArt.draw(c, a, t);
             case OVERRUN_DEPART -> SpeedArt.depart(c, a, t);
             case OVERRUN_ARRIVE -> SpeedArt.arrive(c, a, t);
-            case MATTER_RISE -> AssemblyArt.rise(c, a, t);
-            case MATTER_PANEL -> AssemblyArt.panel(c, a, t);
+            case MATTER_RISE -> AssemblyBuilds.rise(c, a, t);
             case MATTER_PLATE -> AssemblyArt.plate(c, a, t);
-            case MATTER_PAD -> AssemblyArt.pad(c, a, t, false);
-            case MATTER_PAD_PLACE -> AssemblyArt.pad(c, a, t, true);
             case MATTER_LAUNCH -> AssemblyArt.launch(c, a, t);
             case MATTER_KALEIDO -> AssemblyArt.kaleido(c, a, t);
-            case MATTER_SHARD -> AssemblyArt.shard(c, a, t);
+            case MATTER_SHARD -> AssemblyActs.blade(c, a, t);
             case MATTER_BOUNCE -> AssemblyArt.bounce(c, a, t);
+            case MATTER_FLIES, MATTER_GATHERS, MATTER_LEADS, MATTER_CONE, MATTER_KNOWS, MATTER_LINE, MATTER_WOUND, MATTER_PARRY, MATTER_BOUNCED, MATTER_SWING, MATTER_TOPPLE, MATTER_WHEELS,
+                    MATTER_RUNS_ON, MATTER_LOADED, MATTER_SUIT_UP, MATTER_SUIT_DOWN, MATTER_FIST, MATTER_STAMP, MATTER_HAMMER, MATTER_SAW, MATTER_SPANNER, MATTER_CREEPER, MATTER_SLIDING_DOOR,
+                    MATTER_JACK, MATTER_STUCK, MATTER_WAKE -> AssemblyActs.draw(c, a, t);
             case MATTER_RETURN -> AssemblyArt.returning(c, a, t);
-            case MATTER_SPAN -> AssemblyArt.span(c, a, t);
-            case MATTER_DISC -> AssemblyArt.disc(c, a, t);
-            case MATTER_BRACE -> AssemblyArt.brace(c, a, t);
-            case SENTINEL -> AssemblyArt.sentinel(c, a, t);
+            case MATTER_SPAN -> AssemblyBuilds.span(c, a, t);
+            case MATTER_DISC -> AssemblyActs.disc(c, a, t);
+            case MATTER_BRACE -> AssemblyBuilds.brace(c, a, t);
             case STORY_BOLT, STORY_GRIP -> StoryArt.draw(c, a, t);
             case SYLAR_ROOM, SYLAR_LOCK, SYLAR_HURL_MARK, SYLAR_IMPACT, SYLAR_REEL_MARK, SYLAR_REEL, SYLAR_LATTICE_MARK,
                     SYLAR_LATTICE, SYLAR_ICE_MARK, SYLAR_ICE, SYLAR_FAULT_MARK, SYLAR_FAULT, SYLAR_RING_MARK, SYLAR_RING,
@@ -250,7 +262,8 @@ final class PieceArt {
             case GUN_HEAT, GUN_FROST, GUN_TASER -> WeaponArt.draw(c, a, t);
             case SHIFT_STUDY, SHIFT_TOUCH, SHIFT_LUNGE, SHIFT_INSTINCT, SHIFT_HOLD, SHIFT_SONIC, SHIFT_GAZE,
                  SHIFT_DECOY, SHIFT_DECOY_BURST, SHIFT_REFLECT, SHIFT_NIGHTMARE, SHIFT_EXPOSED, SHIFT_DAZE, SHIFT_PLATES,
-                 SHIFT_SKIN, SHIFT_SKIN_SLIP, SHIFT_FERAL, SHIFT_PECK -> ShapeArt.draw(c, a, t);
+                 SHIFT_SKIN_SLIP, SHIFT_PECK -> ShapeArt.draw(c, a, t);
+            case SHIFT_BLOW, SHIFT_REACH, SHIFT_THUD, SHIFT_KICKOFF, SHIFT_PIN, SHIFT_SHELL, SHIFT_CLANG, SHIFT_SPLAT, SHIFT_SHRIEK, SHIFT_SWISH, SHIFT_HERD, SHIFT_LEND, SHIFT_BLANK, SHIFT_WAKING -> PartArt.draw(c, a, t);
             case DAMPENER_FIELD, DAMPENER_SHOT, DAMPENER_HIT, DAMPENER_MARK, DAMPENER_CHARGE -> DampenerArt.draw(c, a, t);
             case HELIX_CORONA, HELIX_ECLIPSED, HELIX_BEAM, ECLIPSE_THREAD, ECLIPSE_LIT, ECLIPSE_SOAK -> HelixArt.draw(c, a, t);
             case TOTALITY, TOTALITY_ENDS -> TotalityArt.draw(c, a, t);
@@ -263,10 +276,12 @@ final class PieceArt {
             case HYDRO_WHIP, HYDRO_SNARE, HYDRO_WAVE, HYDRO_TENDRIL, HYDRO_BURST, HYDRO_SPLASH, HYDRO_WHIRLPOOL,
                     HYDRO_DELUGE, HYDRO_LASH, HYDRO_DAGGER, HYDRO_WHEEL, HYDRO_FLOW, HYDRO_VAULT, HYDRO_UNDERTOW, HYDRO_LOADED,
                     HYDRO_GEYSER_MARK, HYDRO_GEYSER, HYDRO_JET, HYDRO_WALL, HYDRO_HEAL, HYDRO_RAIN,
-                    HYDRO_AWAKEN, HYDRO_POUR -> HydroArt.draw(c, a, t);
+                    HYDRO_AWAKEN, HYDRO_POUR, HYDRO_CRACK, HYDRO_PAST, HYDRO_HAUL, HYDRO_ROUND, HYDRO_RING_MARK, HYDRO_RING, HYDRO_BREAK, HYDRO_SLICK,
+                    HYDRO_DASHED, HYDRO_CAUGHT, HYDRO_SHATTER, HYDRO_ICED, HYDRO_TIDE, HYDRO_EBB, HYDRO_STEAM, HYDRO_ARM, HYDRO_ALL_ARMS, HYDRO_INK,
+                    HYDRO_FETCH, HYDRO_DROWN, HYDRO_PLUG, HYDRO_MEND, HYDRO_KNOT, HYDRO_ROPE, HYDRO_LIVE, HYDRO_SELF, HYDRO_SPIRIT, HYDRO_TOWED, HYDRO_TINT,
+                    HYDRO_SKIP -> HydroArt.draw(c, a, t);
             case STYLE_LENS_JAB, STYLE_SHARDS, STYLE_FORCE_BURST, STYLE_FIELD_SLAM, STYLE_LENS_SLIDE,
                     STYLE_BOUNCE -> StyleArt.draw(c, a, t);
-            case STYLE_TK_PALM, STYLE_TK_GRASP -> KineticArt.draw(c, a, t);
             // The class Ultimates, each in its power's own art class. The engine's own pieces draw nothing.
             case ULT_HIDE, ULT_SHOW, ULT_CUT, CAST_OVER -> { }
             case RAD_PULSE -> RadiationArt.pulse(c, a, t);
@@ -278,6 +293,8 @@ final class PieceArt {
             case RAD_ULT_HEARTH -> RadiationArt.hearth(c, a, t);
             case RAD_BLOWBACK, RAD_ROD, RAD_ROD_HELD, RAD_ROD_HOME, RAD_QUARANTINE_MARK, RAD_QUARANTINE,
                     RAD_QUARANTINE_HIT -> RadiationArt.actives(c, a, t);
+            case EARTH_BROKEN -> PitArt.broken(c, a, t);
+            case EARTH_QUAKE -> PitArt.quake(c, a, t);
             case EARTH_ULT_EMBRACE -> EarthArt.embrace(c, a, t);
             case EARTH_ULT_ROCK -> { }
             case EARTH_ULT_FORTRESS -> EarthArt.fortress(c, a, t);
@@ -285,16 +302,13 @@ final class PieceArt {
             case EARTH_ULT_CHIP -> EarthArt.chip(c, a, t);
             case SHIFT_ULT_APEX -> ShapeArt.apex(c, a, t);
             case SHIFT_ULT_FORTRESS -> ShapeArt.fortress(c, a, t);
-            case MATTER_ULT_DESIGN -> AssemblyArt.design(c, a, t);
-            case MATTER_ULT_CITADEL -> AssemblyArt.citadelUlt(c, a, t);
-            case MATTER_ULT_HOSPITAL -> AssemblyArt.hospital(c, a, t);
+            case MATTER_ULT_DESIGN -> AssemblyBuilds.design(c, a, t);
+            case MATTER_ULT_CITADEL -> AssemblyBuilds.citadel(c, a, t);
+            case MATTER_ULT_HOSPITAL -> AssemblyBuilds.hospital(c, a, t);
             case VIBE_ULT_DROP -> VibeArt.drop(c, a, t);
             case VIBE_ULT_GHOST -> VibeArt.between(c, a, t);
             case VIBE_ULT_PASS -> VibeArt.pass(c, a, t);
             case VIBE_ULT_HARBOR -> VibeArt.harbor(c, a, t);
-            case AMP_ULT_FEEDBACK -> AmpArt.feedback(c, a, t);
-            case AMP_ULT_ARMOR -> AmpArt.redArmor(c, a, t);
-            case AMP_ULT_LINK -> AmpArt.ampLink(c, a, t);
             case REGEN_ULT_BRAWL -> RegenArt.brawl(c, a, t);
             case REGEN_ULT_UNDYING -> RegenArt.undying(c, a, t);
             case REGEN_ULT_BLOOD -> RegenArt.lifeblood(c, a, t);
@@ -302,22 +316,16 @@ final class PieceArt {
             case FORCE_ULT_BOX -> ForceArt.crushBox(c, a, t);
             case FORCE_ULT_AEGIS -> ForceArt.aegis(c, a, t);
             case FORCE_ULT_BUBBLE -> ForceArt.vanishBubble(c, a, t);
-            case MIMIC_ULT_ALL -> MimicArt.everything(c, a, t);
             case MIMIC_ULT_VOICES -> { }
-            case MIMIC_ULT_GIFT -> MimicArt.gift(c, a, t);
-            case MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OVERCHARGE -> MimicArt.skill(c, a, t);
-            case ABSORB_THREAD, ABSORB_TAKEN, ABSORB_RETURN, ABSORB_SENSE, ABSORB_GRIP, ABSORB_SIPHON, ABSORB_HURL,
-                    ABSORB_SHED, ABSORB_BREATH, ABSORB_WISP, ABSORB_PRESS, ABSORB_AWAKEN, ABSORB_STRINGS, ABSORB_TEAR, ABSORB_ULT_HOLLOW,
-                    ABSORB_ULT_DRINK, ABSORB_ULT_BURST, ABSORB_ULT_TRANSFUSION -> AbsorbArt.draw(c, a, t);
             case TELE_ULT_MIND -> TelepathyArt.mind(c, a, t);
-            case TELE_ULT_FEARS, TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
+            case TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);
             case TELE_ULT_LINK -> TelepathyArt.link(c, a, t);
-            case KINETIC_ULT_WRECK -> KineticArt.wreck(c, a, t);
-            case KINETIC_ULT_STOP -> KineticArt.stop(c, a, t);
-            case KINETIC_ULT_HELD -> KineticArt.held(c, a, t);
-            case KINETIC_ULT_CRADLE -> KineticArt.cradle(c, a, t);
-            case KINETIC_SWAT_ULT -> KineticArt.cradleSwat(c, a, t);
+            case KINETIC_ULT_WRECK -> KineticUltArt.wreck(c, a, t);
+            case KINETIC_ULT_STOP -> KineticUltArt.stop(c, a, t);
+            case KINETIC_ULT_HELD -> KineticUltArt.held(c, a, t);
+            case KINETIC_ULT_CRADLE -> KineticUltArt.cradle(c, a, t);
+            case KINETIC_SWAT_ULT -> KineticUltArt.cradleSwat(c, a, t);
             case TIME_ULT_STOPPED -> TimeArt.tenPastTen(c, a, t);
             case TIME_ULT_MARK -> TimeArt.markUlt(c, a, t);
             case TIME_ULT_REWIND -> TimeArt.rewindUlt(c, a, t);
@@ -325,10 +333,6 @@ final class PieceArt {
             case FLIGHT_ULT_SKY -> FlightArt.sky(c, a, t);
             case FLIGHT_ULT_EYE -> FlightArt.eye(c, a, t);
             case FLIGHT_ULT_WINGS -> FlightArt.wings(c, a, t);
-            case QUAKE_ULT_HEART -> QuakeArt.heart(c, a, t);
-            case QUAKE_ULT_BARRIER -> QuakeArt.barrier(c, a, t);
-            case QUAKE_ULT_RIPPLE -> QuakeArt.ripple(c, a, t);
-            case QUAKE_ULT_SWELL -> QuakeArt.swell(c, a, t);
             case SONIC_ULT_FINAL -> SonicArt.finalMovement(c, a, t);
             case SONIC_ULT_DEAD -> SonicArt.deadAir(c, a, t);
             case SONIC_ULT_HUSHED -> SonicArt.hushed(c, a, t);
@@ -371,7 +375,7 @@ final class PieceArt {
             case COMBO_WATER_CHAIN -> ElectroArt.waterChain(c, a, t);
             case COMBO_THERMAL_FROST -> CryoArt.thermalFrost(c, a, t);
             case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
-            case COMBO_COMET_LIFT -> KineticArt.cometLift(c, a, t);
+            case COMBO_COMET_LIFT -> KineticUltArt.comet(c, a, t);
             case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
             case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES, COMBO_WHIRL_BODY, COMBO_EARTHFALL_BODY -> { }
             case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);
@@ -408,16 +412,12 @@ final class PieceArt {
             case COMBO_ECHO_CRY -> SonicArt.echoCry(c, a, t);
             case COMBO_CONTAIN_SPHERE -> ForceArt.containSphere(c, a, t);
             case COMBO_CONTAIN_CORE -> RadiationArt.containCore(c, a, t);
-            case COMBO_HORN_RINGS -> AmpArt.hornRings(c, a, t);
-            case COMBO_HORN_CRY -> SonicArt.hornCry(c, a, t);
             case COMBO_ZERO_CORE -> RadiationArt.zeroCore(c, a, t);
             case COMBO_ZERO_BODY -> RegenArt.zeroBody(c, a, t);
             case COMBO_SUN_WIND -> SpeedArt.whirlWind(c, a, t);
             case COMBO_SUN_CORE -> RadiationArt.sunCore(c, a, t);
             case COMBO_FEAR_MIND -> TelepathyArt.fearMind(c, a, t);
             case COMBO_FEAR_POUNCE -> ShapeArt.fearPounce(c, a, t);
-            case COMBO_CLOCK_CHARGE -> AmpArt.clockCharge(c, a, t);
-            case COMBO_CLOCK_RUN -> SpeedArt.clockRun(c, a, t);
         }
     }
 }

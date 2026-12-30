@@ -234,23 +234,22 @@ public final class PeterMoves {
 
     /** The gesture a player of that power makes for the nearest of their own moves, for each gifted move. */
     static final Map<String, ArmPose> GESTURES = Map.ofEntries(
-            Map.entry("tk_throw", ArmPose.KINETIC_FLING), Map.entry("tk_pin", ArmPose.KINETIC_PIN), Map.entry("tk_storm", ArmPose.KINETIC_STORM),
+            Map.entry("tk_throw", ArmPose.FAR_THROW), Map.entry("tk_pin", ArmPose.FAR_PALM), Map.entry("tk_storm", ArmPose.FAR_WEIGHTLESS),
             Map.entry("chain_lightning", ArmPose.ELECTRO_CAST), Map.entry("thunderstrike", ArmPose.ELECTRO_CALL), Map.entry("storm_surge", ArmPose.ELECTRO_COIL),
             Map.entry("ice_lance", ArmPose.CRYO_LANCE), Map.entry("cold_snap", ArmPose.CRYO_GROUND), Map.entry("blizzard", ArmPose.CRYO_WHITEOUT),
-            Map.entry("fire_stream", ArmPose.FIRE_RELEASE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),
+            Map.entry("fire_stream", ArmPose.PYRO_INHALE), Map.entry("fire_bolt", ArmPose.FIRE_PALM), Map.entry("firestorm", ArmPose.FIRE_SUN),
             Map.entry("radiant_heat", ArmPose.RAD_PALMS), Map.entry("gamma_lance", ArmPose.RAD_POINT), Map.entry("meltdown_pulse", ArmPose.RAD_FLARE),
-            Map.entry("ground_pound", ArmPose.QUAKE_PUNCH_DOWN), Map.entry("shockwave", ArmPose.QUAKE_PALM), Map.entry("fault_line", ArmPose.QUAKE_UPHEAVAL),
+            Map.entry("ground_pound", ArmPose.QUAKE_PUNCH_DOWN), Map.entry("fault_line", ArmPose.QUAKE_UPHEAVAL),
             Map.entry("blitz", ArmPose.SPEED_FLURRY), Map.entry("lightning_throw", ArmPose.SPEED_THROW), Map.entry("whirlwind", ArmPose.SPEED_FLURRY),
             Map.entry("time_fold", ArmPose.TIME_TAKE), Map.entry("slow_time", ArmPose.TIME_HALT), Map.entry("still_moment", ArmPose.TIME_STILL),
             Map.entry("scream", ArmPose.SONIC_SCREAM), Map.entry("sonic_burst", ArmPose.SONIC_CRY), Map.entry("crescendo", ArmPose.SONIC_HOWL),
-            Map.entry("dive", ArmPose.FLIGHT_CAST), Map.entry("gale", ArmPose.FLIGHT_CLAP), Map.entry("skyburst", ArmPose.FLIGHT_COIL),
-            Map.entry("dominate", ArmPose.TELE_COMMAND), Map.entry("mind_spike", ArmPose.TELE_NIGHTMARE), Map.entry("mind_crush", ArmPose.TELE_HIVE),
+            Map.entry("dive", ArmPose.FLIGHT_CLIMB), Map.entry("gale", ArmPose.FLIGHT_BRAKE), Map.entry("skyburst", ArmPose.FLIGHT_COIL),
+            Map.entry("dominate", ArmPose.TELE_COMMAND), Map.entry("mind_spike", ArmPose.MIND_GIVE), Map.entry("mind_crush", ArmPose.TELE_HIVE),
             Map.entry("vanish", ArmPose.OPTICAL_VEIL), Map.entry("force_push", ArmPose.FORCE_PUSH), Map.entry("force_bubble", ArmPose.FORCE_BUBBLE),
             Map.entry("rock_throw", ArmPose.EARTH_STRIKE), Map.entry("embed", ArmPose.EARTH_STOMP), Map.entry("pillar_ambush", ArmPose.EARTH_RAISE),
             Map.entry("assembled_crossfire", ArmPose.MATTER_CALL), Map.entry("matter_shield", ArmPose.MATTER_FORM), Map.entry("shard_storm", ArmPose.MATTER_RAISE),
             Map.entry("reckless_lunge", ArmPose.REGEN_TACKLE), Map.entry("blood_mend", ArmPose.REGEN_MEND), Map.entry("sever", ArmPose.REGEN_DRAW),
             Map.entry("water_whip", ArmPose.WATER_WHIP), Map.entry("drench", ArmPose.WATER_RAISE), Map.entry("geyser", ArmPose.WATER_HEAVE),
-            Map.entry("red_bolt", ArmPose.AMP_ZAP), Map.entry("supercharge_side", ArmPose.AMP_PALM), Map.entry("red_storm", ArmPose.AMP_RAISE),
             Map.entry("vibe_blast", ArmPose.VIBE_BLAST), Map.entry("breach_step", ArmPose.VIBE_STRIDE), Map.entry("frequency_lock", ArmPose.VIBE_RIFT),
             Map.entry("beast_lunge", ArmPose.SHIFT_LUNGE), Map.entry("terrify", ArmPose.SHIFT_NIGHTMARE), Map.entry("apex_form", ArmPose.SHIFT_SLAM));
 

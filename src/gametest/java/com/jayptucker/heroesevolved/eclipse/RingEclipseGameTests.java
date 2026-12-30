@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.eclipse;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
-import com.jayptucker.heroesevolved.amplify.Amplification;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
 import com.jayptucker.heroesevolved.data.EclipsePass;
@@ -174,15 +174,15 @@ public final class RingEclipseGameTests {
             LivingEntity foe = hero.foe(0, 4, true);
             double runs = hero.p.getAttributeValue(Attributes.MOVEMENT_SPEED);
             float plain = struck(hero, foe);
-            h.assertTrue(Amplification.cost(hero.p, ModAbilities.AURORA_ID) == 1 && Amplification.cooldown(hero.p, ModAbilities.AURORA_ID) == 1 && Amplification.drain(hero.p) == 1, "Before it, everything costs what it costs");
+            h.assertTrue(Supercharge.cost(hero.p) == 1 && Supercharge.cooldown(hero.p) == 1 && Supercharge.drain(hero.p) == 1, "Before it, everything costs what it costs");
             Ringlight.light(hero.p, Ringlight.LASTS);
             h.assertTrue(Ringlight.lit(hero.p), "Lit");
             float lit = struck(hero, foe);
             h.assertTrue(plain > 0 && Math.abs(lit / plain - Ringlight.DAMAGE) < .02F, "They hit a fifth harder: " + plain + " then " + lit);
             h.assertTrue(Math.abs(hero.p.getAttributeValue(Attributes.MOVEMENT_SPEED) / runs - 1 - Ringlight.SPEED) < 1e-3, "and run faster: " + runs + " then " + hero.p.getAttributeValue(Attributes.MOVEMENT_SPEED));
-            h.assertTrue(Amplification.cost(hero.p, ModAbilities.AURORA_ID) == Ringlight.COST && Amplification.cooldown(hero.p, ModAbilities.AURORA_ID) == Ringlight.COOLDOWN && Amplification.drain(hero.p) == Ringlight.DRAIN,
+            h.assertTrue(Supercharge.cost(hero.p) == Ringlight.COST && Supercharge.cooldown(hero.p) == Ringlight.COOLDOWN && Supercharge.drain(hero.p) == Ringlight.DRAIN,
                     "and their powers cost, wait and drain less");
-            h.assertTrue(!Amplification.surged(hero.p), "It is not an amplifier's lightning");
+            h.assertTrue(!Supercharge.surged(hero.p), "It is not a supercharge");
             hero.p.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.RINGLIT);
             h.assertTrue(Math.abs(struck(hero, foe) - plain) < 1e-3, "Without it they are as they were");
             h.succeed();
@@ -244,6 +244,9 @@ public final class RingEclipseGameTests {
         try {
             clear(server);
             level.setDayTime(6000);
+            // Rain hides the sun, and a storm somebody called in another test may still be going.
+            level.setWeatherParameters(6000, 0, false, false);
+            level.setRainLevel(0);
             look(player, EclipseGlasses.sun(level, 0));
             h.assertTrue(!EclipseGlasses.exposed(player), "On any other day the sun is only the sun");
             EclipseService.start(server);

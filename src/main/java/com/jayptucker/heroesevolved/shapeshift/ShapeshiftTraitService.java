@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -40,7 +41,8 @@ import java.util.Set;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ShapeshiftTraitService {
     private static final ResourceLocation GRAVITY = id("shapeshift_gravity"), FALL = id("shapeshift_fall"),
-            SWIM = id("shapeshift_swim"), BREATH = id("shapeshift_breath");
+            SWIM = id("shapeshift_swim"), BREATH = id("shapeshift_breath"), WINGS = id("shapeshift_wings");
+    private static final float FLUTTERS = .022F, FLIES = .05F;
     /** Effects a form keeps topped up; long enough to never flicker, short enough to clear soon after. */
     private static final int SENSE_TICKS = 300;
     /** Ticks of air a drying creature loses on land, net of the player's own recovery. */
@@ -60,8 +62,9 @@ public final class ShapeshiftTraitService {
         if (traits.contains(Trait.DEEP_BREATH)) set(player, Attributes.OXYGEN_BONUS, BREATH, 4, AttributeModifier.Operation.ADD_VALUE);
         if (traits.contains(Trait.FLIGHT) || traits.contains(Trait.FLUTTER)) {
             var abilities = player.getAbilities();
-            abilities.mayfly = true;
-            abilities.setFlyingSpeed(traits.contains(Trait.FLIGHT) ? .05F : .022F);
+            // On an attribute, not on abilities.mayfly: that's saved, and a bat on a server that stopped could fly for good.
+            set(player, NeoForgeMod.CREATIVE_FLIGHT, WINGS, 1, AttributeModifier.Operation.ADD_VALUE);
+            abilities.setFlyingSpeed(traits.contains(Trait.FLIGHT) ? FLIES : FLUTTERS);
             player.onUpdateAbilities();
         }
         senses(player, traits);
@@ -75,8 +78,10 @@ public final class ShapeshiftTraitService {
         }
         if (traits.contains(Trait.FLIGHT) || traits.contains(Trait.FLUTTER)) {
             var abilities = player.getAbilities();
-            abilities.setFlyingSpeed(.05F);
-            if (!player.isCreative() && !player.isSpectator()) { abilities.mayfly = false; abilities.flying = false; }
+            abilities.setFlyingSpeed(FLIES);
+            var wings = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
+            if (wings != null) wings.removeModifier(WINGS);
+            if (!player.mayFly()) abilities.flying = false;
             player.onUpdateAbilities();
             // Whoever was flying lands gently, not from a height.
             player.fallDistance = 0;
@@ -153,6 +158,14 @@ public final class ShapeshiftTraitService {
     }
 
     // ---- Events ----
+
+    /** How fast somebody flies is saved with them: whoever was fluttering when the server went down has their own again. */
+    @SubscribeEvent public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        var abilities = event.getEntity().getAbilities();
+        if (abilities.getFlyingSpeed() != FLUTTERS) return;
+        abilities.setFlyingSpeed(FLIES);
+        event.getEntity().onUpdateAbilities();
+    }
 
     /** A creeper won't pick a fight with a cat. */
     @SubscribeEvent public static void target(LivingChangeTargetEvent event) {

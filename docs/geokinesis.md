@@ -1,162 +1,210 @@
 # Geokinesis (earthbending)
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](geokinesis-rework.md), with the ground half of Quake in it. What every move
+costs is in [stamina-balance.md](stamina-balance.md). Numbers are configurable starting values. Its id is still `heroesevolved:phasing`.
 
-Geokinesis is earthbending: tearing rock out of the ground, throwing it, raising it and standing on it. It was called
-**Density** until December 2026; only the name changed, so a player who had Density has Geokinesis, with the same
-keys, skills and class. The power's id is still `heroesevolved:phasing`, and its keys keep their action ids, so worlds,
-loadouts and the balance table that already have it keep it. It used to be D.L. Hawkins's phasing (walking through
-walls, a hand inside a body); a speedster's Vibrate still walks through walls, so Geokinesis gave that up and became the
-power that moves the ground itself. Quake is still its own power: Quake is invisible force (waves, vibrations,
-fissures); Geokinesis is solid rock you can see coming, block, stand on and get crushed by.
+## The idea: stone up, hole down
 
-## Where it comes from: Hung Gar
+**Every stone you lift leaves a hole, exactly its own shape, and the hole is yours too.** Pull a boulder out of the ground to throw,
+and there's a boulder-sized pit in front of you. The foe running at you hasn't seen it yet. Then put the stone back, or just stamp,
+and **the hole shuts on whatever is in it.**
 
-Earthbending in *Avatar* is choreographed from **Hung Gar**, a Southern Chinese kung fu style from the Shaolin
-tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of its ideas became rules here:
+- **Up.** Lift, and the ground really opens. A stone leaves a pit one block deep. A wall leaves a trench. A pillar leaves a shaft.
+- **In.** A foe who steps in is stuck to the waist for 3 seconds. It can still hit what's next to it, but it can't go anywhere,
+  and everything that hits it lands half as hard again. Once out, it can't be caught by another for 3 seconds.
+- **Down.** Stamp, and the ground closes: 4 damage plus half your Level to whoever's inside, and it spits them out. Each hole shuts
+  once.
+- **You can have three holes open** at Level 1, five at 10 and seven at 20. Open one more, and the oldest shuts by itself.
+- **It all heals.** A hole shuts by itself after 20 seconds, block for block, and nothing in it is lost.
+- **Your friends don't fall in.** A step of earth comes up under their foot, just in time. It doesn't for you. Look where you're
+  going.
+- **It's fair to walk near.** A jade line runs round the edge for half a second before the ground opens, and again before it
+  shuts. A pit is the darkest thing on the floor. You can jump it.
+- **A boss** is too big for a hole. It stumbles, once every 10 seconds, and it takes what it takes.
 
-| Hung Gar | In the game |
+**Three colours** always mean the same thing. **Earth** is stone that's up, made of whatever this ground is. **Pit** is the hole it
+left, the darkest thing in the picture. **Jade** is a thin line, only where a hole is somebody's, or about to open or shut.
+
+## How it plays: lift, let them come, shut
+
+1. **Lift.** You've got a stone, and there's a hole between you and them. That's two things out of one press.
+2. **Hit them with the first thing** so that they walk into the second. A shove, a wall on one side, or standing where you'll be
+   run at.
+3. **Shut it.** One stamp shuts the nearest. Hold, and they all shut, one after another, and you can run a whole line of foes
+   into the ground.
+4. **The choice** is which holes to keep. Each open one is a plate on your arm and a trap on the floor. Shut them all and you've
+   got neither.
+
+What beats you: anything that flies, any floor that isn't earth, and your own holes.
+
+## Broken Ground
+
+Open every hole you're allowed. Then press Rock Strike and Earth Stamp together.
+
+- **For 8 seconds the ground comes apart.** Everything within 16 blocks splits into slabs, and you raise or drop any one of them
+  with a look. Up is a wall, a step, or a foe in the air. Down is a pit.
+- **The price:** the ground stops listening. Every slab drops level at once, and your own feet are in it. You can't move for 2
+  seconds, and one more for each you stayed past 8.
+- **Somebody can bring you back.** A friend who digs a block out from beside your feet frees you there and then. It has to be with
+  a shovel.
+
+## A body that grows
+
+| Level | How Geokinesis looks |
 | --- | --- |
-| **Horse stance** (*sei ping ma*): low and planted; the power comes up from the ground | **Root** and **Earth Stamp**. Standing planted on earth makes every move stronger; in the air you're weak. |
-| **Tiger claw**: grip and tear | Every attack tears rock out of the ground first, then strikes with it: lift, then hit. |
-| **Iron wire and bridge arms**: hardened forearms | Stone Skin and stone gauntlets. You stand and take a blow rather than leap away. |
-| **Neutral jing** ("wait and listen", from Bumi and Toph) | Counters that reward standing still and reading the blow (Neutral Jing, Wait and Listen). |
-| **Substance**: earth is the stubborn element | Rock is a solid object: real pillars and walls you can stand on, boulders you can see coming. |
+| 1 | Three plates of stone up each forearm. One lights at its edge for each hole that's open |
+| 10 | Five, to the elbow |
+| 20 | Seven, to the shoulder |
 
-## How you move
+They're cut from whatever ground you last stood on: sandstone in a desert, slate in a cave. Once you're Planted, stone creeps up over
+your boots.
 
-You never step. Your feet stay planted wide and low, and every move comes up from them: a punch turns your hips and
-shoulders behind it, a shove leans your whole body in behind both palms, raising a pillar sinks you low and then
-drives you up with it, and slamming a mountain down folds you over your fists. Listening to the ground bends you low
-over your palms; Earth Surf crouches you side-on over the rock. Your awakening sinks you toward the ground, shaking,
-until the earth comes up and lifts you with it, chest open and arms raised under twelve rocks torn out of the ground
-round you; then you drop low and drive your palms out, and all of them fly out at once to twelve blocks, throwing
-everything in reach back, unhurt. Woken for a friend, the ground closes over them in a shell of rock for five
-seconds instead (nothing reaches them), leaks jade light through its seams, and bursts, throwing everything on them
-clear. See [power-intros.md](power-intros.md).
+## The five core moves
 
-## Root and footing
+Each move changes with how you press it, and **each one is a pair: what goes up, and what's left.**
 
-- **Footing.** Rock comes from natural ground under you or where you aim: stone, deepslate, dirt, grass, sand, gravel,
-  clay, mud, terracotta, sandstone, ores, netherrack, basalt, blackstone, end stone, obsidian and so on (the
-  `heroesevolved:earth` block tag, which a modpack can add to). Planks, glass, wool and metal are not earth (metal is,
-  with Metalbending).
-  - With no earth underfoot (in the air, on a wooden deck), **Rock Strike** still works but throws a pebble at 60%
-    and costs 4 more stamina; the other keys need earth where they act ("There's no earth there to move").
-- **Root** fills while you stand planted on earth, over two seconds (half as fast while you walk), and **Earth Stamp**
-  fills it at once. At full Root everything you throw, raise or slam hits a quarter harder. It drains quickly once you
-  leave the ground. The HUD shows it as a brown ring (jade once full), with Breath beside it while you tunnel.
-- **Material.** A rock is made of the block it came from, and looks it. With **Know Your Stone** each kind hits its own
-  way (below). In the Nether, rock comes up as **molten** magma and sets what it hits on fire.
-- You can't suffocate in the earth, and the walls and pillars you raise put back exactly what was there when they
-  crumble (they are temporary blocks, and are restored after a crash). Mining one, or blowing it up, crumbles it and
-  drops nothing.
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Rock Strike** | You lift a stone and punch it. There's a pit where it came from | It grows to a boulder, and so does the pit | You drag it up after you, and kick it down | You scoop it on the run, and leave a trench behind you for whoever's following | You lift it from under them. They drop into the hole | It comes up between you, and their next blow lands on that |
+| 1 | **Earth Stamp** | The nearest hole shuts on whoever's in it | They all shut, one after another, nearest first | You land, and the ground dents, 4 blocks wide | Each footfall kicks up a stone ahead of you | You put it back gently. The ground's whole, and so are they | The ground under their feet drops half a block, and they swing over your head |
+| 3 | **Pillar** | A column punches up where you look, 3 blocks, next to the shaft it came from | It goes on rising, with you on it, up to 8 | It comes up and meets your feet | Steps rise under your stride | A wall 5 wide, and the trench it came from, on their side | A column comes up under the one who missed |
+| 6 | **Earth Shackle** | The hole closes to their knees, and holds for 4 seconds | It takes them down to the chin | You go under yourself, and tunnel | You surf the ground, and it parts for you | Listen. For as long as you stand still, footsteps show through walls | It takes hold of the leg that kicked you |
+| 10 | **Rising Mountain** | A disc of ground tears free, with everyone on it, and slams back into its own hole | It stays up while you hold it | You come down with it, on top | A crack runs ahead of you, 16 blocks, opening | It turns over. What was on top is now underneath | It rises under the attacker only |
 
-## Abilities
+- **No earth underfoot?** Rock Strike still throws a pebble, at a bit more than half. Everything else needs ground where it
+  acts, and says so.
+- **What it's made of** still matters: sand blinds, gravel bursts, deepslate hits harder and flies slower, mud holds longer.
 
-| Key | Tier (Level) | Ability | What it does |
+## Tiger and Crane: the fighting style
+
+With no weapon or tool in hand you fight in Hung Gar's style. An earthbender doesn't hop out of the way: the ground carries them.
+
+| Move | How | What happens |
+| --- | --- | --- |
+| **Tiger Claw** | Attack | Stone tears up into the fist, and rakes |
+| **Gauntlet Claw** | Attack again | The whole forearm behind it, in a stone gauntlet: harder, and a bigger shove |
+| **Twin Slab** | Attack a third time | Both palms drive a slab out of the ground into them. It leaves a trench its own shape, and they're on the far side of it |
+| **Horse Stomp** | Crouch and attack | A ring of stone spikes stabs up round you |
+| **Earth Slide** | Movement and left or right | The ground carries you sideways, braced: a blow taken in the slide lands at half strength |
+| **Sink and Surface** | Movement and back | Down into the floor, and up a few blocks away |
+| **Neutral Jing** | Take a blow in a slide | A pillar answers whoever threw it, and they come down into its shaft. Your next claw is half again as hard |
+
+**Planted.** Stand on earth for 2 seconds, and stone closes over your boots. Everything you do lands a quarter harder and nothing shoves
+you, until you leave the ground. There's no gauge for it: it's on your feet. `fightingStyleStrikes` and `fightingStyleDodges` in the
+client config switch the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
+
+## Getting around
+
+- **Down one, up another (Level 1).** Drop into one of your holes, look at another, and you come up out of it. It takes a second,
+  and nobody can follow.
+- **Tunnel (Level 6).** Press Earth Shackle in the air and you go under, for as long as you've breath. You surface wherever you like, and it leaves a hole.
+- **Earth Surf (Level 6).** Sprint and press Earth Shackle: side-on, on a wave of ground that climbs a block at a time.
+
+## Move evolutions
+
+Five times, you pick one of two versions of a core move, for good until a respec.
+
+| Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| G | 1 (Level 1) | **Earth Stamp** | Stamp down. The lead foot comes down a moment after the press and the ground jolts out round you: a jade ring shows its reach, and every foe within 3.5 blocks is shoved back, slowed for a second and takes 2 damage (more with Root). Your Root fills at once. A press, nothing held: it changes nothing about your body and costs nothing afterwards. Needs earth underfoot; once every four seconds (the key shows its wait). Underground, G brings you up. **Shift + G: Seismic Stomp.** One stomp, and for four seconds every footstep within 24 blocks comes up through the ground to you as a ripple, through walls (red for enemies). Anything flying or swimming makes no footsteps. |
-| H | 1 (Level 1) | **Rock Strike** | A stomp tears a stone up out of the ground in front of you and it hangs at your chest. **Hold the key** and it grows into a boulder over most of a second. **Press again** to punch it at what you look at (it allows for the drop and finds an enemy in sight): 6 + level damage for a stone, nearly twice that for a boulder, plus a throw. The punch is free and waits on no cooldown. Unthrown, it drops after a couple of seconds. A boulder rolls on through the first body it hits. |
-| Z | 2 (Level 3) | **Earth Shackle** | Stone climbs the legs of the enemy you look at (within 8 blocks, standing on earth) and holds it in the ground for 3 + level seconds, half again on mud or clay or if it is Soaked. It can still fight but takes 50% more damage, and struggles free sooner if it fights the ground. **Press again** at it: **Crush**, 4 + level damage and a second and a half longer, free. |
-| X | 3 (Level 6) | **Pillar** | A column of stone punches out of the earth you aim at (within 20 blocks), out of a floor or out of a wall, a block a tick (looking at a foe, it rises under the foe's feet): 3 blocks (4 from tier 3, 5 at tier 5), 4 + level damage to what it hits, and it throws it. Aimed at your own feet, it throws **you** up, and the landing hurts nothing. **Shift + X: Wall.** A wall five wide and three high rises from the ground two blocks in front of you in three ticks, and stands ten seconds. Shots stop on it. **Press X again facing it** (free): the **shove** drives it forward eight blocks as a battering ram, climbing a step or dropping with the ground, 5 + level to everything it hits. |
-| V | 5 (Level 15) | **Rising Mountain** | The ground cracks in a ring where you aim (up to 24 blocks, radius 3.5; looking at a foe, centred under it) while a jade arc fills round it like a dial: three quarters of a second to get off it. Then the disc tears free and rises up to seven blocks **while you hold the key**, with everyone standing on it. Let go (or hold it two and a half seconds at the top) and it **slams** down: 8 + 2 per level to everyone on it, slowed, and a shockwave round the rim for everyone near. Bosses stay on the ground: they take the slam but never ride the disc. |
-
-**Evolved trial:** move 2,000 blocks of earth: every block a rock flies (a quarter of it), every block of a pillar or wall
-raised or shoved, every block tunnelled or surfed.
-
-## Fighting style: Tiger and Crane
-
-With no weapon or tool in hand you fight in Hung Gar's style on the shared controls (see
-[fighting-styles.md](fighting-styles.md#tiger-and-crane-geokinesis)). Every blow pulls rock up out of the ground into the
-hand, and an earthbender doesn't hop out of the way: the ground carries them.
-
-| Move | What happens |
-| --- | --- |
-| **Tiger Claw** (lead) | A raking claw with stone closing over the fist, 4 blocks. |
-| **Gauntlet Claw** (rear) | The rear fist lands in a full stone gauntlet: 40% harder and a bigger shove. |
-| **Twin Slab** (finisher, from level 2) | Both palms drive forward and a slab of ground leaps out ahead into everything in front of you (5 blocks), knocking it back. |
-| **Horse Stomp** (low, crouching) | A stamp, and a ring of stone spikes stabs up round you (3.5 blocks): hurt, slowed and bounced. |
-| **Earth Slide** (left, right) | The ground under your feet carries you sideways, body upright, **braced**: a blow taken in the slide lands at half strength. |
-| **Sink and Surface** (back, from level 2) | Down into the floor and up a few blocks away; blows miss you while you're under. |
-| **Neutral Jing** (counter) | The first blow you take in an Earth Slide: a pillar answers the attacker at once (if they stand on earth within 10 blocks), and your next claw goes to them, half again as hard. |
-
-Every Tiger and Crane blow is a quarter harder at full Root.
+| 10 | Rock Strike | **Homesick:** when it's hit someone, the stone goes back to its hole, through whoever's in between, and shuts it | **Rolling Stone:** it doesn't stop. It rolls on for 16 blocks, until it drops into a hole |
+| 10 | Earth Stamp | **Aftershock:** a hole that shuts on someone knocks down everyone within 3 blocks of it | **Entombed:** whoever it shuts on stays under for 3 seconds, then comes up like a cork |
+| 10 | Rising Mountain | **Landslide:** you tip it, and they all slide off the way you're looking | **Pancake:** you flip it like one. It lands upside down, with them under it |
+| 14 | Pillar | **Domino:** kick it, and it falls the way you're looking, 5 blocks of it | **Jack-in-the-Box:** it goes back down and waits. The next one to stand there goes up with it |
+| 14 | Earth Shackle | **Set in Stone:** nobody can struggle free, and each hit holds them a second longer, up to 4 | **Chain Gang:** it takes the two nearest as well, and what hits one hurts them all by a third |
 
 ## Skill tree
 
-Every node changes a move or ties two together; none is a plain stat bonus. Node ids are unchanged from the older tree,
-so anything already bought stays bought (each slot now holds its earthbending node).
+All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat
+bonus. Any earlier skill in the same branch opens the next.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it.
+### Boulder (what goes up)
 
-**Rank rewards.** Shatterpoint, Set in Stone and Uproot are no longer on the tree (December 2026): each only made one
-move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three
-new actives: Rockfall, Landslip and Burrowing Fang. A save that had bought one gets its point back. The move's card says
-what its Rank III brings, and chat tells you when it comes.
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Stacked Stones** | Passive | You lift three thin discs instead of one stone, and each press throws one. The hole's as deep as you've thrown |
+| 3 | **Know Your Stone** | Passive | Each kind of ground hits its own way |
+| 6 | **Earth Gauntlet** | Active | A glove of stone grabs one foe and drags them back to you, across every hole on the way |
+| 10 | **Homesick / Rolling Stone** | Evolution | See above |
+| 10 | **Avalanche** | Active | Five boulders, one after another, out of the ground in front of you. The five holes join up |
+| 14 | **Domino / Jack-in-the-Box** | Evolution | See above |
+| 14 | **Swallow** | Active | A hand of stone catches the next thing shot or thrown at you, and takes it under. Press again, and it comes out of any hole you look at |
+| 18 | **Metalbending** | Capstone | Metal counts as earth. Iron doors open, armour drags its wearer down, and a hole you open under someone in iron is twice as deep |
 
-| Rank reward (Rank III) | Earned by | What it does |
+### Mountain (what holds)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Sei Ping Ma** | Passive | You're Planted in 1 second, not 2, and one jump doesn't lose it |
+| 3 | **Stone Skin** | Active | Plates of ground climb onto you, one for each open hole. They take the weight of what hits you. Press again, and it all goes back out |
+| 6 | **Pile Driver** | Passive | While you're Planted, your third blow drives them in to the knee. That's a hole, and it counts |
+| 10 | **Aftershock / Entombed** | Evolution | See above |
+| 10 | **Mountain Armor** | Signature | See "Signatures" |
+| 10 | **Higher Ground** | Passive | A friend standing on stone you raised is Planted too |
+| 14 | **Set in Stone / Chain Gang** | Evolution | See above |
+| 14 | **Foxhole** | Active | A hole opens under a friend, with a lid. For 4 seconds nothing can touch them, and they come up with 3 hearts more |
+| 18 | **Wait and Listen** | Capstone | Stand still for a second and a half, and the next blow never lands. A pillar answers it |
+
+### Fault (what's left behind)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 1 | **Loose Edges** | Passive | The edge crumbles. A foe who stands beside a hole for a second goes in |
+| 3 | **Seismic Sense** | Passive | Stand still, and footsteps show through walls. You feel it when one's about to step in a hole |
+| 6 | **Fault Line** | Active | Punch the ground, and a crack runs 14 blocks, throwing up everyone on it. It turns toward your holes, and joins them into one trench |
+| 10 | **Landslide / Pancake** | Evolution | See above |
+| 10 | **Epicenter** | Signature | See "Signatures" |
+| 10 | **Burrowing Fang** | Active | Up to three fangs of rock go under the ground after three foes. They start from your holes, not from you |
+| 14 | **Wrong Hole** | Passive | A foe who falls into one hole comes up out of another, thrown, if you've two or more open. You choose which by looking |
+| 18 | **Earthquake** | Capstone | For 6 seconds the ground rolls in waves, and each wave makes every hole within 16 blocks a block wider. Then they all shut |
+
+## Signatures
+
+You have one or the other. You can change your mind at a respec.
+
+- **Mountain Armor (Level 10, Mountain).** You wear the mountain for 8 seconds, and then it
+  blasts off. It comes up out of the ground all round you, so you're standing on an
+  island with a moat, and the blast knocks them into it.
+- **Epicenter (Level 10, Fault).** Both fists go into the ground, and eight faults run out to a ring 10 blocks
+  wide. A second later every wedge between them tips up, and everyone on it goes with it. The wedges don't come
+  down level. They leave a star of eight trenches, and it counts as one hole.
+
+## Classes and Supers
+
+The rules every class shares are on the [Classes](classes.md) page.
+
+| Class | Super | What it does |
 | --- | --- | --- |
-| **Shatterpoint** | Rock Strike | A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each about a third of the rock. |
-| **Set in Stone** | Earth Shackle | Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four). |
-| **Uproot** | Tunnel | Surfacing from a tunnel under an enemy you hold in the ground tears it out: the uppercut deals double and throws twice as high. Anyone you surface under can't heal for two seconds. |
+| Offense | **Earth's Embrace** | The ground takes them to the waist, two walls clap shut on them, a pillar throws them up, and you punt a boulder into them as they fall. Where they land the ground opens, and shuts on them |
+| Defense | **Stone Fortress** | For 12 seconds four slabs turn round you and take what's shot at you, and the four slots they came from are open round your feet. When it ends the slabs go home, hard |
+| Support | **Mountain Hall** | For 12 seconds a dome of rock stands over everyone within 5 blocks, and there's a ditch all round it. Inside, you mend. Outside, they fall in the ditch |
 
-### Boulder (Hung Gar's tiger, and Bolin)
+## What nobody tells you
 
-| Node | Kind | What it does |
+A few things this power does are never explained in the game. They're found by trying, and once found they're yours for good.
+
+<details><summary>The seven of them (spoilers)</summary>
+
+| Technique | How it's found | What it does |
 | --- | --- | --- |
-| **Stacked Stones** | Passive | Rock Strike lifts three stone discs instead of one stone. Each press throws the next disc, free, for a little over half a stone's damage. |
-| **Earth Gauntlet** | Active | A glove of stone flies at the enemy you look at within 18 blocks: 4 + level, and it grabs them. With a wall within four blocks behind them it **pins** them to it for two and a half seconds; otherwise it **drags** them back to you. A boss takes the hit, but the glove breaks on it instead of gripping it. |
-| **Know Your Stone** | Passive | Sand blinds for two seconds; gravel bursts off your fist as three pellets; deepslate, basalt and obsidian hit 40% harder but fly slower; mud and clay slow what they hit. |
-| **Avalanche** | Active | Five boulders tear out of the ground in a line ahead of you, one after another, and roll on over the ground for 16 blocks: 0.8 + 0.2 per level to everything in the way, thrown forward and up. |
-| **Rockfall** | Active (25 stamina, 10 s) | Heave a boulder out of the ground over your head and hurl it high at the spot you aim at, up to 24 blocks away (or where the enemy you look at stands). A jade ring fills on the ground there while it flies, with the arc it will take drawn in the air; when the ring is full the boulder crashes down, over walls and cover: 4 + half your level to everything within 3 blocks, knocked back and slowed for a second and a half. The spot is fixed when you throw, so a foe who moves off it is missed. It needs ground underfoot and room over your head, and a clear arc (a roof over the spot refuses it, free). |
-| **Metalbending** | Capstone | Iron, copper and gold count as earth to stand on and bend; iron doors and trapdoors open to your bare hand; your rocks hit an armored foe 1 harder for each piece of armor it wears. |
+| **Cork** | Throw a boulder into a hole with someone in it | It's a stopper. They're in there until you pull it out, or for 6 seconds |
+| **Batter Up** | Raise a pillar under your own stone while it's in the air | It goes twice as far, and hits half as hard again |
+| **Strike** | Roll a boulder through five foes who are standing close together | They all go over, and the stone comes back to you |
+| **Time Capsule** | Drop something into a hole, and shut it gently | It's in the ground there, and nobody else can dig it up. Open a hole in the same place, and there it is. One stack at a time |
+| **Soft Landing** | Fall into your own hole from more than 8 blocks up | The ground gives, and throws you back up two-thirds of the way. No harm done |
+| **Stepping Stones** | Sprint at water with Pillar | Stones come up from the bottom, one for each stride |
+| **Sandwich** | Two people with Geokinesis raise walls facing each other | The walls meet in the middle |
 
-### Mountain (the root)
+</details>
 
-| Node | Kind | What it does |
-| --- | --- | --- |
-| **Sei Ping Ma** | Passive | Root fills half again as fast, and drains only half as fast in the air. |
-| **Stone Skin → Rebound** | Active | Plates of ground climb onto you for six seconds: +6 armor and +2 toughness, nothing knocks you back, and they bank the weight of every blow you take. Your feet stay quick. Press again: it all comes back out of the ground as a shockwave (radius 3 to 6, 4 to 18 damage). The plates fall away when it ends. |
-| **Pile Driver** | Passive | At a full Root a punch drives a standing enemy knee-deep for a second and a half (each enemy once every 8 s), and your shockwaves (Rebound, the mountain's rim) root what they hit instead of throwing it. |
-| **Quicksand** | Active | Press down on a point up to 16 blocks away (or under the foe you look at): after half a second's warning ring the earth there turns to quicksand for three seconds, and every enemy in it, or who walks in, sinks waist-deep for two. |
-| **Landslip** | Active (24 stamina, 12 s) | Press down on the ground you aim at, up to 16 blocks away (or under the enemy you look at). After a warning ring (just over half a second) the ground there slumps into a bowl, and every enemy standing within 4.5 blocks slides down into the middle, slowed for two seconds. **Press again** (free) before the bowl closes, two seconds later, and it heaves back up: 3 + half your level to everyone in its middle, thrown into the air. A boss takes the heave but never slides or flies. |
-| **Entombed** | Capstone | Press Earth Shackle again at an enemy you have already crushed: the ground closes right over it for three seconds (damage every second), then throws it back up. |
+## Awakening
 
-### Listener (Toph)
+You sink toward the ground, shaking, until the earth comes up and lifts you with it, arms raised under twelve rocks torn out of the
+ground round you. Then you drop low and drive your palms out, and all of them fly at once, to twelve blocks, and throw back everything
+in reach, unhurt. Woken for a friend, the ground closes over them in a shell of rock for five seconds instead: nothing reaches them, and
+then it bursts, throwing clear whatever was on them. See [power-intros.md](power-intros.md).
 
-| Node | Kind | What it does |
-| --- | --- | --- |
-| **Seismic Sense** | Passive | Stand still on earth and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second. |
-| **Tunnel** | Active | Drop into the ground and move through it, feeling the footsteps above. Breath runs out in about ten seconds (sixteen at tier 5); run out and the ground throws you out, hurt. Press it again (free, whatever its cooldown) or press Earth Stamp to surface, with an uppercut (3 + level, thrown up) for anyone standing over you. Coming out into a cave or off a cliff ends it on its own. |
-| **Grasp from Below** | Passive | Rock Strike while you tunnel grabs the nearest enemy standing above you by the ankles: waist-deep for two seconds, no healing. |
-| **Earth Surf** | Active | A wave of ground carries you along at speed for six seconds and climbs a block at a step; anyone in your way is bowled over for 3 + half your level. |
-| **Burrowing Fang** | Active (24 stamina, 9 s) | Stamp, and fangs of rock burrow off through the ground after up to three enemies you feel standing on earth within 20 blocks (the one you look at first, then the nearest), behind walls too. A ridge of cracking earth runs at each, following it, and its fang bursts up under it: 3 + half your level, thrown up. An enemy off the ground (jumping, flying, swimming) when its fang arrives is missed. With no one to feel it is refused, free. |
-| **Wait and Listen** | Capstone | Stand still on earth for a second and a half and you are **listening**: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds). |
-
-### Combos
-
-- **Shackle → Crush → Entombed.** Hold them, squeeze them, then close the ground over them.
-- **Pillar under a foe, then Rock Strike in the air.** A thrown foe can't dodge a boulder.
-- **Wall, then shove it into a Shackled foe** (it can't step out of the way), or into an Earth Gauntlet pin.
-- **Stone Skin → Rebound with Pile Driver.** Soak a crowd's blows, then root all of them at once, then Rising Mountain
-  them.
-- **Wait and Listen → Rock Strike.** The heard blow fills your Root, and the boulder you throw next lands half again as
-  hard on top of it.
-- **Tunnel → Grasp from Below → Uproot** (Tunnel's Rank III). Pull an enemy down from underneath, then surface under it.
-- **Landslip → Rising Mountain or Rockfall.** Gather a crowd in the bowl, then drop the mountain (or a boulder) on the
-  middle before they climb out; or heave them up and Rock Strike them in the air.
-- **Seismic Sense → Burrowing Fang.** The foes you see through the wall are the ones the fangs hunt.
-
-### Signature: Mountain Armor
-
-Under Mountain, after Pile Driver. Geokinesis has one armour, Bedrock Mail, and this **rouses it**: cracks open round
-your feet and, if you aren't wearing the mail, it is **called up onto every bare slot** from your feet up (closed in a
-second, and it costs nothing more to keep up); mail you already wear wakes at once. For **eight seconds** you wear the
-mountain, the mail's jade blazing: **+10 armor and +4 toughness on top of the mail, no knockback**, a little slower, and
-**every punch lands 3 + tier/2 harder and shoves**. When it runs out, or when you **press again**, the plates **blast
-off**: **5 + tier** to every foe within 5 blocks, thrown back, and the mail is gone until you call it again.
+**Evolution trial:** move 2,000 blocks of earth.
 
 ## Power combos
 
@@ -168,17 +216,21 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Eruption** | Pyrokinesis | You heave a cone of the ground's own stone up round the foe and close it over its head; the pyrokinetic fills it with fire until it blows its top and throws the foe up on a column of flame. |
-| **Jawbreaker** | Quake | You raise a ring of stone teeth round the foe; the quaker splits the ground through it and the ring heaves apart, then you clench and the teeth snap shut like a jaw. |
+| **Jawbreaker** | Another geokinetic | One of you raises a ring of stone teeth round the foe; the other splits the ground through it and the ring heaves apart, then the first clenches and the teeth snap shut like a jaw. |
+| **Drop Hammer** | Matter Assembly | The engineer throws up a drop hammer over the foe; you stamp, the shock climbs its posts, and the ram shakes loose and drives the foe into the ground. |
+| **Earthfall** | Flight | The flier climbs with the foe and dives it into the ground; you stamp as it lands, and the ground erupts in a ring of slabs round the crater. |
 
-## Classes
+## The world feeds it
 
-Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md) for how they work):
-
-| Role | Ultimate |
+| Stronger | Weaker |
 | --- | --- |
-| Offense | **Earth's Embrace**: a stomp swallows the foe in front of you to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. 22 damage, and 6 to everyone near where the boulder bursts. The foe is held the whole time. |
-| Defense | **Stone Fortress**: four slabs of rock tear out of the ground and turn round you for 12 seconds. Stone plates hold you so nothing knocks you back, and you take half of every blow; shots stop on the slabs; foes who come close are shackled into the ground. When it ends the slabs are flung outward. |
-| Support | **Mountain Hall**: a dome of rock rises over you and everyone within 5 blocks for 12 seconds. Every shot breaks on it, foes are pushed out, and everyone inside mends and takes half the harm. |
+| Earth, sand and stone: any natural ground | Wood, wool, glass and metal floors: only pebbles, until Metalbending |
+| Doorways, bridges and corridors: one hole's enough | Wide open plains: they'll walk round |
+| Mud and clay: they stay a second longer | Water over the ground: no holes, though pillars still come up |
+| The Nether: what comes up is hot, and sets fire to what it hits | Anything that flies |
+
+A hole never moves a block it may not: on protected land, in a village or under somebody's build it's only drawn, and holds a foe all the
+same.
 
 ## Stone Edge and Bedrock Mail
 
@@ -186,56 +238,3 @@ From Power Level 3 you can case the tool or weapon in your hand in stone (**Ston
 stone dug half again as fast), and from Level 6 pull **Bedrock Mail** up over every slot you aren't wearing armour
 in: tougher than ice, hard to knock back, a little slow, weak to explosions, mended by your Stone Edge's blows. Both
 go on a key from Loadout. The details: [conjuring.md](conjuring.md).
-
-## Look and feel
-
-One idea runs through every move: **the ground is mass, and it moves in chunks.**
-
-- **Real rock.** Lifted stones, discs, boulders, Avalanche's rollers, the gauntlet and the lifted mountain are real
-  blocks in flight (block displays), made of the block they came from: sand comes up as sandstone, grass as dirt, ore as
-  plain stone. Pillars, walls and the tent are real blocks you can stand on.
-- **Dark cracks** split the ground wherever it gives (drawn with normal blending so they read in daylight), and **dust**
-  rolls off everything that moves. Chips and slabs are lit lumps coloured like the ground they came from.
-- **A thin jade seam** (Earth Kingdom green) glows only where the bender's own will is in the ground: the stamp's
-  ring, the Rising Mountain's dial, a seismic pulse running out, the listening threads under your feet.
-- **The body is Hung Gar.** Every earth gesture sits low with the feet wide, a bridge arm out and a fist chambered at the
-  hip; the stamp raises a knee and stamps; the punch turns the shoulders behind it; the pillar is two palms thrust up; the
-  wall is forearms raised edge-on; the shove is two palms driven forward; the mountain is held up with straining arms and
-  dropped with both fists; the slide stays upright and braced over a low palm; Earth Surf rides side-on. Every pose has
-  its first-person version, with the hands at the edges of the view.
-
-## Sylar and gifted mobs
-
-When Sylar has taken Geokinesis, he still fights with D.L. Hawkins's original phasing (**Reach Through** and **Embed**),
-and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and [gifted mobs](gifted-mobs.md).
-
-## Technical notes
-
-- Stone Skin's and Stone Fortress's plates (`DensityService.brace`) are native attribute modifiers (armor, toughness,
-  knockback), so the client agrees with the server. Root and Breath go to the HUD in `DensityPayload`.
-- Tunnelling uses a zero-strength attribute marker (`density_sunk` on gravity) that both sides read; `SunkPlayerMixin`
-  turns off collision for that player. Bedrock, barriers and protected ground still stop you.
-- Footing, Root, materials and every number are in `phasing/EarthGeometry`; thrown rock is `phasing/Stones`; pillars,
-  walls, the tent and the mountain are `phasing/Earthworks`; the style is `phasing/EarthStyle`; the tree is
-  `phasing/DensitySkills`; the drawing is `client/effects/setpiece/EarthArt` (and `DensityArt` for the pieces kept from
-  the older tree).
-
-## Verification
-
-```bash
-./gradlew runGameTestServer --init-script tools/density-gametest.init.gradle   # Geokinesis, the styles and the tree catalog
-./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle    # everything
-./gradlew runClient --init-script tools/earth-preview.init.gradle              # photographs
-```
-
-`DensityGameTests` covers Earth Stamp (a press that leaves the body alone, its jolt, its rest), Root on earth and in the air, footing on planks, Rock Strike (the
-lift, the free punch, the damage), the boulder and the pebble, Earth Shackle and Crush, a pillar that carries and throws a
-foe and crumbles back, a wall and its shove, the Rising Mountain's lift and slam, tunnelling and the
-trial. `DensitySkillsGameTests` covers every lane: Stacked Stones, Know Your Stone, the Earth Gauntlet's pin, Avalanche,
-Shatterpoint (earned by Rock Strike's Rank III), Metalbending's footing, Sei Ping Ma, Stone Skin and Rebound with Pile
-Driver, a punch at full Root, Quicksand, Set in Stone (Earth Shackle's) and Entombed, Seismic Stomp, Grasp from Below and
-Uproot (Tunnel's), Earth Surf and Wait and Listen. `GeokinesisActivesGameTests` covers the three actives of December 2026:
-Rockfall landing on its marked spot over cover (and refusing under a roof or in the air), Landslip drawing foes into the
-bowl and the free heave throwing them, and Burrowing Fang finding foes behind a wall and missing one in the air. The
-preview photographs every move from behind, the side, the front and first person into `build/earth-preview/screenshots/`
-(the three new actives are not in it yet).

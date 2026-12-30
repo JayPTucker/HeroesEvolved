@@ -63,7 +63,7 @@ public final class Loadout {
         if (ability == null) return List.of();
         List<Entry> entries = new ArrayList<>();
         for (AbilitySlot slot : AbilitySlot.values()) {
-            AbilityAction action = ability.actions().get(slot);
+            AbilityAction action = builtIn(player, power, ability, slot);
             if (action != null) entries.add(new Entry(base(slot), action, slot, null));
         }
         var build = SkillTreeService.build(player, power);
@@ -72,11 +72,13 @@ public final class Loadout {
         // Gifts every holder has without learning them: an elemental coat for a tool, conjured armour (conjure/).
         for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power))
             entries.add(new Entry(gift.definition().id().getPath(), gift, null, null));
-        // An empath's channeled set: the active skills its own tree has learned, cast as Mimicry's while it is channeled.
-        if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID))
-            for (SkillCatalog.Node node : com.jayptucker.heroesevolved.mimicry.MimicryService.setSkills(player))
-                entries.add(new Entry(node.id(), com.jayptucker.heroesevolved.mimicry.MimicryService.setAction(node), null, node));
         return entries;
+    }
+
+    /** What's on a built-in key now: a mimic's change with who they're being, and anybody's while a power is lent to them. */
+    private static AbilityAction builtIn(ServerPlayer player, ResourceLocation power, Ability ability, AbilitySlot slot) {
+        AbilityAction now = com.jayptucker.heroesevolved.mimicry.MimicryService.key(player, power, slot);
+        return now != null ? now : ability.actions().get(slot);
     }
 
     /** The skills every holder of the power has with no key. */
@@ -94,7 +96,7 @@ public final class Loadout {
             Ability ability = AbilityRegistry.ABILITIES.get(power);
             if (ability == null) return null;
             try {
-                return ability.actions().get(AbilitySlot.valueOf(actionKey.substring(BASE.length())));
+                return builtIn(player, power, ability, AbilitySlot.valueOf(actionKey.substring(BASE.length())));
             } catch (IllegalArgumentException unknown) {
                 return null;
             }
@@ -102,22 +104,13 @@ public final class Loadout {
         AbilityAction gift = com.jayptucker.heroesevolved.conjure.ConjureActions.find(power, actionKey);
         if (gift != null) return gift;
         var build = SkillTreeService.build(player, power);
-        AbilityAction own = SkillCatalog.find(power.getPath(), actionKey)
+        return SkillCatalog.find(power.getPath(), actionKey)
                 .filter(node -> node.active() && !node.innate() && !node.style() && build.learned().contains(node.id()))
                 .map(SkillCatalog.Node::action).orElse(null);
-        // An empath's key can hold a skill of a set's own tree: it answers while that set is channeled.
-        if (own == null && power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID))
-            return com.jayptucker.heroesevolved.mimicry.MimicryService.setSkill(player, actionKey);
-        return own;
     }
 
     /** The chosen class's Super (its Ultimate), cast only by the Super key; null with no class. */
     public static AbilityAction superAction(ServerPlayer player, ResourceLocation power) {
-        // An empath's channeled set casts its own class's Super once it reaches Set Level 15 (MimicSets.superHolder).
-        if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID)) {
-            AbilityAction set = com.jayptucker.heroesevolved.mimicry.MimicryService.setSuper(player);
-            if (set != null) return set;
-        }
         return SkillCatalog.chosenStyle(power.getPath(), SkillTreeService.build(player, power)).map(SkillCatalog.Node::action).orElse(null);
     }
 

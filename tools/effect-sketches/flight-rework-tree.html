@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Flight, a flying power in a Minecraft mod: fields seen from a long way up at last light, three long lines that go as far as you have been, each skill hanging in the air over its own shadow, and you in the middle, who can fold and bring them all down and climb again">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d13;--panel:#131821;--line:#343f50;--ink:#f4f1ea;--dim:#b3bcc9;--hi:#f2b84b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#090c12}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0d1219;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#f2c878}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1c2431;border:1px solid #4a5a70;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Flight's skill tree</h1>
+<p>The same compass in the power's own art: the fields from a long way up, with three long lines that go as far as you've been, and something up there with you for every skill, with its shadow underneath. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to fold, and again to climb. <a href="flight-rework.html">Flight's effect sketches</a> · <a href="flight-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Flight's skill tree drawn as fields seen from a long way up, where each skill learned hangs in the air over its own shadow, with you flying in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Fold, or climb</button></div>
+<div id="count"></div>
+<h2>Flight's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Every skill you've learned is up there with you, and its shadow is as far under it as it's high. Fold, and they all come down, nearest first. Climb, and they're saved again.</li>
+<li><b>The ribbons</b> are how much you've grown: two off your boots, four from Level 10, six at 20.</li>
+<li><b>Slate, gold, cloud</b> mean what they mean in a fight: height you've saved, speed you're spending, and air you've pushed out of the way.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round one</span>
+<b>Active</b><span>a pair of wings</span>
+<b>Signature</b><span>a big one, going round and round</span>
+<b>Evolution</b><span>half a round one ("or"): only one half ever gets off the ground</span>
+<b>Capstone</b><span>a big one with a ring round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'wing', name: 'Wingman', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'skyline', name: 'Skyline', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'storm', name: 'Stormbreaker', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('skyline', 1, 'Ram Air', 'Passive', 'You have this now. You\'re at full speed after 14 blocks of falling, not 20'),
+    N('skyline', 3, 'Cutback', 'Active', 'You have this now. Dart through the one you\'re aiming at, then twice more from the far side. As long as you hit, it costs no speed at all'),
+    N('skyline', 6, 'Dead Stick', 'Passive', 'When your stamina\'s gone, you don\'t drop. You glide, for as long as there\'s any height left'),
+    N('skyline', 10, 'Whipcrack', 'Evolution', 'Skyburst evolves: the kick sends the air you were dragging out behind you, as hard as you were fast', 'burst'),
+    N('skyline', 10, 'Afterburner', 'Evolution', 'Skyburst evolves: kick again within a second, any way you like. The second one\'s free', 'burst'),
+    N('skyline', 10, 'Trampoline', 'Evolution', 'Meteor Drop evolves: you come straight back up off them, as high as three quarters of the way you fell', 'drop'),
+    N('skyline', 10, 'Long Landing', 'Evolution', 'Meteor Drop evolves: it all goes forward. The blow runs 14 blocks along the ground in front of you', 'drop'),
+    N('skyline', 10, 'Loop the Loop', 'Active', 'Up, over, and back to where you were in a second. Whoever was chasing you goes by underneath, and now you\'re behind them'),
+    N('skyline', 14, 'Hedgehop', 'Evolution', 'Free Flight evolves: less than 3 blocks up, you never slow down at all', 'fly'),
+    N('skyline', 14, 'Second Wind', 'Evolution', 'Free Flight evolves: put somebody down, and you\'re lifted 10 blocks, with the speed to match', 'fly'),
+    N('skyline', 14, 'Needle\'s Eye', 'Passive', 'Go through a gap less than 2 blocks wide, and you come out as fast as if you\'d fallen 12'),
+    N('skyline', 18, 'Slipstream Echo', 'Capstone', 'You have this now. The line you\'ve just flown stays in the air for 5 seconds. Anyone who\'s on it goes along it at your speed. Foes too, whether they like it or not'),
+    N('storm', 1, 'Pressure Tap', 'Passive', 'You have this now. Half a second after you\'ve hit someone in passing, the air behind you hits them too, for a third'),
+    N('storm', 3, 'Wind Shear', 'Active', 'You have this now. A crescent of wind off the edge of your hand, 22 blocks. The faster you\'re going, the wider it is, up to 9'),
+    N('storm', 6, 'Thermal Lance', 'Active', 'You have this now. A column of warm air, where you point. It throws them up off their feet, and it\'s free height for you'),
+    N('storm', 10, 'Backwash', 'Passive', 'Fly close by somebody, and they\'re dragged along behind you for 4 blocks'),
+    N('storm', 10, 'Microburst', 'Signature', 'You have this one now, and it stays: a lid of cloud gathers over a spot up to 24 blocks away, and a second later the whole column comes down. Everyone in the ring is hit and pinned for 2 seconds. What\'s new is that you can get in: fly into the column as it falls, and you come out of the bottom at full speed.'),
+    N('storm', 14, 'Twins', 'Evolution', 'Tempest evolves: turn hard the other way, and it splits in two. Each one goes looking for somebody', 'tempest'),
+    N('storm', 14, 'Kite', 'Evolution', 'Tempest evolves: it comes with you for 10 seconds, wherever you go, 8 blocks behind', 'tempest'),
+    N('storm', 14, 'No-Fly Zone', 'Active', 'Pull down on the sky. Everything over your head within 16 blocks comes down with it: fliers, arrows, phantoms, anyone who\'s jumped'),
+    N('storm', 18, 'Sonic Bloom', 'Capstone', 'You have this now. Meteor Drop lands twice. The boom you left behind on the way down gets there half a second after you do'),
+    N('wing', 1, 'Featherlight', 'Passive', 'You have this now. Friends within 18 blocks aren\'t hurt by a fall of 10 blocks, and only half as much by a longer one'),
+    N('wing', 3, 'Rescue Rush', 'Active', 'You have this now. You\'re beside a friend up to 18 blocks away. Their fall\'s stopped, and they\'ve 2 hearts over'),
+    N('wing', 6, 'Tandem Lift', 'Passive', 'You have this now. Rescue Rush takes you both up 8 blocks, and that\'s 8 blocks to spend'),
+    N('wing', 10, 'Two Hands', 'Evolution', 'Skyhook evolves: you can hold two at once. Bring them together, and each one\'s hit with the other', 'hook'),
+    N('wing', 10, 'Trapeze', 'Evolution', 'Skyhook evolves: a friend you let go keeps your speed, and whoever they land on gets all of it', 'hook'),
+    N('wing', 10, 'Jetstream', 'Active', 'You have this now. A lane of wind, 20 blocks, for 8 seconds. It carries your side along it, and it\'s as fast as you were when you laid it'),
+    N('wing', 14, 'Windbreak', 'Active', 'You have this now. A curved sheet of wind across your front, for a second and a half. Shots go back to whoever sent them'),
+    N('wing', 14, 'Borrowed Wings', 'Passive', 'Anyone you\'ve carried or thrown can glide for 6 seconds after. They don\'t need wings'),
+    N('wing', 18, 'Last-Second Save', 'Capstone', 'You have this now. Once every 45 seconds, a friend who\'s about to hit the ground doesn\'t. You\'ve got them'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Flight</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Free Flight and Skyburst at 1, Meteor Drop at 3, Skyhook at 6, Tempest at 10. So do the Barrel Roll and warm air.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // slate is height, saved; late sun is speed, spent; cloud is the air itself: the colours of the power itself
+  const CLOUD = [244, 241, 234], SLATE = [127, 147, 173], SUN = [242, 184, 75], HOT = [255, 226, 160], NIGHT = [9, 12, 18], LAND = [30, 40, 46];
+  const SIZE = { Passive: 10, Active: 11.5, Evolution: 11, Signature: 16, Capstone: 15 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  /** The outline of a node round 0,0, by its kind. Nothing here has a corner but where two curves meet. */
+  function trace(n, s, x, y) {
+    ctx.beginPath(); if (n.kind === 'Active') { ctx.moveTo(x - s * 1.5, y + s * 0.5); ctx.quadraticCurveTo(x - s * 0.55, y - s * 1.35, x, y - s * 0.75); ctx.quadraticCurveTo(x + s * 0.55, y - s * 1.35, x + s * 1.5, y + s * 0.5); ctx.quadraticCurveTo(x + s * 0.6, y + s * 0.05, x, y + s * 1.05); ctx.quadraticCurveTo(x - s * 0.6, y + s * 0.05, x - s * 1.5, y + s * 0.5); }
+    else if (n.kind === 'Evolution') { const k = NODES.find(m => m.fork === n.fork) === n ? 1 : 0, a = (sideways(BR[n.b]) ? 0 : Math.PI / 2) + k * Math.PI; ctx.arc(x, y, s * 1.1, a, a + Math.PI); ctx.closePath(); }
+    else ctx.arc(x, y, s * (n.kind === 'Passive' ? 0.95 : 1.08), 0, TAU);
+  }
+
+  // ---- all of it up, or all of it down. Folding runs out from the middle, so the nearest goes first
+  let gone = false, struck = -99; const SPEED = 1.5;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing up there yet.'; show(picked); return; } gone = !gone; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const since = n => now - struck - Math.hypot(n.x - cx, n.y - cy) / (R * SPEED) - 0.1;
+
+  // ---- the land a long way down: fields, a river, a road and woods, at last light, drawn once
+  let GROUND = null; const bow = (b, r) => Math.sin((r / R - 0.1) * 6.4 + b.ang * 2) * R * 0.026 * smooth(R * 0.1, R * 0.28, r);
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), q = bow(b, r) + o; return [cx + ca * r - sa * q, cy + sa * r + ca * q]; };
+  const edge = (b, o, r0, r1) => { ctx.beginPath(); for (let r = r0, i = 0; ; r = Math.min(r1, r + R * 0.02), i++) { ctx[i ? 'lineTo' : 'moveTo'](...on(b, r, o)); if (r >= r1) break; } };
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const T = Math.max(26, R * 0.15), F = [[34, 48, 42], [44, 50, 38], [28, 42, 44], [52, 48, 38], [30, 44, 36]], S = [[-3, 0], [W + 3, 0]];
+    for (let i = -1; i * T < W + T; i++) for (let j = -1; j * T * 0.72 < H + T; j++) { const x = i * T + (j % 2 ? T * 0.4 : 0), y = j * T * 0.72, v = hash(i + 7, j + 3), c = mix(F[Math.floor(v * 5)], NIGHT, 0.12 + 0.2 * hash(j, i)); g.fillStyle = css(c); g.fillRect(x, y, T - 1.4, T * 0.72 - 1.4); if (v > 0.35) { g.strokeStyle = css(mix(c, CLOUD, 0.06)); g.lineWidth = 1; const n = 6, across = hash(i, j + 5) > 0.5; for (let k = 1; k < n; k++) { g.beginPath(); if (across) { g.moveTo(x + 2, y + T * 0.72 * k / n); g.lineTo(x + T - 3, y + T * 0.72 * k / n); } else { g.moveTo(x + T * k / n, y + 2); g.lineTo(x + T * k / n, y + T * 0.72 - 3); } g.stroke(); } } else if (v < 0.13) for (let k = 0; k < 14; k++) { g.fillStyle = css(mix([24, 40, 30], NIGHT, 0.2 + 0.4 * hash(k, i + j))); g.beginPath(); g.arc(x + hash(k, i) * T, y + hash(k, j + 9) * T * 0.72, T * 0.07, 0, TAU); g.fill(); } }
+    const wind = (seed, y0, w, c) => { for (const [ww, cc] of [[w * 1.7, mix(c, NIGHT, 0.55)], [w, c]]) { g.strokeStyle = css(cc); g.lineWidth = ww; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i <= 60; i++) { const x = -20 + (W + 40) * i / 60, y = y0 * H + Math.sin(i * 0.17 + seed) * H * 0.09 + Math.sin(i * 0.41 + seed * 2) * H * 0.03; g[i ? 'lineTo' : 'moveTo'](x, y); } g.stroke(); } }; wind(1, 0.66, R * 0.03, [44, 66, 86]); wind(4, 0.3, R * 0.007, [84, 78, 66]);
+    const V = g.createRadialGradient(cx, cy, R * 0.3, cx, cy, Math.max(W, H) * 0.75); V.addColorStop(0, css(NIGHT, 0.12)); V.addColorStop(1, css(NIGHT, 0.72)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+    for (const b of BRS) { const far = out(b, b.k[b.k.length - 1]); g.strokeStyle = css(SLATE, 0.4); g.lineWidth = 1.2; g.setLineDash([R * 0.012, R * 0.016]); g.beginPath(); for (let r = R * 0.1, i = 0; r < far; r += R * 0.02, i++) g[i ? 'lineTo' : 'moveTo'](...on(b, r, 0)); g.stroke(); g.setLineDash([]); }
+  }
+  /** Two lines off your boots, as far out as you've been. Slate while you're up, gold when it's spent. */
+  function track(b, t) {
+    const far = topAt[b.id], r0 = R * 0.1, e = now - struck, f = R * 0.1 + e * R * SPEED; if (far < R * 0.13) return; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; const sway = reduce ? 0 : Math.sin(t * 1.6 + b.ang) * R * 0.0025, w = R * 0.012 + sway;
+    const seg = (a, z, c) => { if (z <= a) return; for (const o of [-w, w]) { edge(b, o, a, z); ctx.strokeStyle = css(NIGHT, 0.6); ctx.lineWidth = Math.max(4, R * 0.014); ctx.stroke(); ctx.strokeStyle = css(c, 0.95); ctx.lineWidth = Math.max(2, R * 0.0068); ctx.stroke(); } };
+    const cut = Math.max(r0, Math.min(far, f)); seg(r0, cut, gone ? SUN : SLATE); seg(cut, far, gone ? SLATE : SUN); if (f < far && e < 1.4) { edge(b, 0, Math.max(r0, f - R * 0.13), f); ctx.strokeStyle = css(gone ? HOT : CLOUD, 0.95); ctx.lineWidth = Math.max(3, R * 0.012); ctx.stroke(); } ctx.lineCap = 'butt';
+  }
+  /** How high the middle, or a node, is flying: 1 all the way up, 0 on the ground. */
+  const height = e => (gone ? (e < 0 ? 1 : 1 - Math.min(1, (e / 0.32) ** 2)) : e < 0 ? 0 : smooth(0, 0.8, e));
+  /** The middle: you from above, a long way up, with your shadow on the fields. */
+  function middle(t) {
+    const r = R * 0.108, h = height(now - struck), k = 0.72 + 0.28 * h, arm = 0.35 + 1.05 * h, bob = reduce ? 0 : Math.sin(t * 1.3) * r * 0.03 * h, n = lv >= 20 ? 3 : lv >= 10 ? 2 : 1;
+    const you = (x, y, s, dark) => { const C = c => (dark ? css(NIGHT, 0.55) : css(c)); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); for (const q of [-1, 1]) { ctx.save(); ctx.translate(q * r * 0.17, -r * 0.2); ctx.rotate(-q * arm); ctx.fillStyle = C([150, 108, 82]); ctx.beginPath(); ctx.roundRect(-r * 0.075, 0, r * 0.15, r * 0.6, r * 0.03); ctx.fill(); ctx.restore(); ctx.fillStyle = C([22, 25, 32]); ctx.beginPath(); ctx.roundRect(q * r * 0.1 - r * 0.075, r * 0.22, r * 0.15, r * 0.56, r * 0.03); ctx.fill(); } ctx.fillStyle = C([36, 42, 58]); ctx.beginPath(); ctx.roundRect(-r * 0.19, -r * 0.27, r * 0.38, r * 0.56, r * 0.05); ctx.fill(); ctx.fillStyle = C([74, 48, 34]); ctx.beginPath(); ctx.roundRect(-r * 0.16, -r * 0.55, r * 0.32, r * 0.32, r * 0.04); ctx.fill(); ctx.restore(); };
+    const G = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.5); G.addColorStop(0, css(gone ? SUN : SLATE, 0.42)); G.addColorStop(1, css(gone ? SUN : SLATE, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 1.5, 0, TAU); ctx.fill(); ctx.strokeStyle = css(gone ? SUN : SLATE, 0.95); ctx.lineWidth = Math.max(1.6, r * 0.045); ctx.beginPath(); ctx.arc(cx, cy, r * 1.05, 0, TAU); ctx.stroke();
+    you(cx + r * 0.55 * h, cy + r * 0.62 * h, 0.62, true); for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const x = q * r * [0.1, 0.62, 0.2][i] * (i === 1 ? 0.3 + 0.7 * h : 1), y = r * [0.76, 0.1, -0.1][i]; ctx.strokeStyle = css(gone ? SUN : CLOUD, 0.8); ctx.lineWidth = Math.max(1, r * 0.035); ctx.beginPath(); for (let j = 0; j <= 8; j++) ctx[j ? 'lineTo' : 'moveTo'](cx + x * k + Math.sin(j * 0.7 - t * 4 + i) * r * 0.02 * j / 4, cy + bob + y * k + j * r * 0.085); ctx.stroke(); } you(cx, cy + bob, k, false);
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const b of BRS) track(b, t);
+    for (const n of NODES) if (lit(n) > 0.01) shadow(n);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    middle(t);
+    const e = now - struck; if (e < 1.5) { ctx.strokeStyle = css(gone ? SUN : CLOUD, 0.5 * (1 - e / 1.5)); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, R * 0.1 + e * R * SPEED, 0, TAU); ctx.stroke(); }
+  }
+  /** What ties a node to its branch: one long line, peeling off it. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), A = on(b, n.r - R * 0.055, 0), ca = Math.cos(b.ang), sa = Math.sin(b.ang), M = [A[0] + ca * R * 0.05, A[1] + sa * R * 0.05], run = u => { ctx.beginPath(); for (let i = 0; i <= 12; i++) { const v = i / 12 * u, x = (1 - v) ** 2 * A[0] + 2 * v * (1 - v) * M[0] + v * v * n.x, y = (1 - v) ** 2 * A[1] + 2 * v * (1 - v) * M[1] + v * v * n.y; ctx[i ? 'lineTo' : 'moveTo'](x, y); } ctx.stroke(); }; ctx.strokeStyle = css(SLATE, 0.35); ctx.lineWidth = 1.2; run(1); if (L > 0.01) { ctx.strokeStyle = css(NIGHT, 0.6); ctx.lineWidth = 5 * z; run(L); ctx.strokeStyle = css(gone && since(n) > 0 ? SUN : SLATE, 0.95); ctx.lineWidth = 2.4 * z; run(L); } }
+  const tall = n => sizeOf(n) * (n.kind === 'Capstone' || n.kind === 'Signature' ? 1.9 : 1.5);
+  function shadow(n) { const h = height(since(n)) * lit(n), s = sizeOf(n), d = tall(n) * h; trace(n, s * 0.8, n.x + d * 0.85, n.y + d); ctx.fillStyle = css(NIGHT, 0.6); ctx.fill(); }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), big = n.kind === 'Capstone' || n.kind === 'Signature', e = since(n), h = height(e), x = n.x, y = n.y + (reduce ? 0 : Math.sin(t * 1.1 + n.x) * 1.2 * h * L);
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(SLATE, 0.6)); g.addColorStop(1, css(SLATE, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    if (L < 0.99) { trace(n, s * 0.8, x, y); ctx.fillStyle = css(far ? mix(LAND, NIGHT, 0.4) : mix(LAND, SLATE, 0.18)); ctx.fill(); ctx.strokeStyle = css(far ? mix(SLATE, NIGHT, 0.45) : mix(SLATE, CLOUD, 0.1)); ctx.lineWidth = 1.5 * z; ctx.stroke(); }
+    if (L > 0.01) {
+      const k = (0.45 + 0.55 * L) * (0.78 + 0.22 * h), q = s * k, C = mix(SUN, SLATE, h), top = mix(mix(SUN, CLOUD, 0.35), CLOUD, h); ctx.save(); ctx.globalAlpha = L;
+      if (h > 0.4 && n.kind !== 'Evolution') for (let i = 0; i < (big ? 9 : 6); i++) { const g = i / (big ? 9 : 6) * TAU + n.x, r = q * (n.kind === 'Active' ? 1.15 : 1.0); ctx.fillStyle = css(CLOUD, 0.13 * h); ctx.beginPath(); ctx.arc(x + Math.cos(g) * r, y + Math.sin(g) * r * 0.85, q * 0.62, 0, TAU); ctx.fill(); }
+      trace(n, q, x, y); const G = ctx.createRadialGradient(x - q * 0.4, y - q * 0.5, 0, x, y, q * 1.7); G.addColorStop(0, css(top)); G.addColorStop(1, css(mix(C, NIGHT, 0.12))); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = css(mix(C, CLOUD, 0.55)); ctx.lineWidth = 1.4 * z; ctx.stroke(); ctx.lineCap = 'round';
+      if (n.kind === 'Capstone') { ctx.strokeStyle = css(mix(SUN, SLATE, h * 0.4)); ctx.lineWidth = q * 0.17; for (const r of [1.42, 0.55]) { ctx.beginPath(); ctx.arc(x, y, q * r, 0, TAU); ctx.stroke(); } }
+      if (n.kind === 'Signature') { ctx.strokeStyle = css(mix(C, NIGHT, 0.35)); ctx.lineWidth = q * 0.15; for (let a = 0; a < 3; a++) { ctx.beginPath(); for (let i = 0; i <= 12; i++) { const u = i / 12, g = a / 3 * TAU + u * 2.6 + (reduce ? 0 : t * 1.6), r = q * 0.86 * u; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(g) * r, y + Math.sin(g) * r); } ctx.stroke(); } }
+      ctx.restore(); ctx.lineCap = 'butt';
+      if (gone && e > 0.3 && e < 1.1) { const u = (e - 0.3) / 0.8, r = s * (0.8 + 3.2 * (1 - (1 - u) ** 3)); ctx.strokeStyle = css(SUN, 1 - u); ctx.lineWidth = 2.6 * z; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = css(CLOUD, 0.8 * (1 - u)); ctx.lineWidth = 1.6 * z; for (let i = 0; i < 6; i++) { const g = i / 6 * TAU + n.y; ctx.beginPath(); ctx.arc(n.x, n.y, r * 0.8, g, g + 0.6); ctx.stroke(); } }
+      if (gone && e > 0 && e < 0.34) { const u = e / 0.34; ctx.strokeStyle = css(SUN, 0.9); ctx.lineWidth = s * 0.5 * (1 - 0.5 * u); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(n.x - tall(n) * 1.5 * u, n.y - tall(n) * 1.8 * u); ctx.stroke(); ctx.lineCap = 'butt'; }
+    }
+    // you could have this one now: an updraft goes round it
+    if (open) { ctx.strokeStyle = css(CLOUD, reduce ? 0.9 : 0.7 + 0.3 * Math.sin(t * 3 + n.x)); ctx.lineWidth = 2 * z; for (let i = 0; i < 3; i++) { const g = i / 3 * TAU + (reduce ? 0 : t * 1.4); ctx.beginPath(); ctx.arc(x, y, s * 1.6, g, g + 1.35); ctx.stroke(); } }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,11,17,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(8,11,17,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Thermal Lance': 'down', 'Last-Second Save': 'up', Windbreak: 'up', Kite: 'up', Trapeze: 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#fbf8f1' : !why(n) ? '#ffd68a' : lv < n.lv ? 'rgba(160,172,190,0.95)' : 'rgba(204,212,224,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(160,172,190,0.95)' : '#ffffff'), dim: 'rgba(204,212,224,0.98)', steps: 'rgba(204,212,224,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Ram Air', 'Cutback', 'Dead Stick', 'Pressure Tap', 'Wind Shear', 'Thermal Lance', 'Featherlight', 'Rescue Rush', 'Trampoline', 'Microburst']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

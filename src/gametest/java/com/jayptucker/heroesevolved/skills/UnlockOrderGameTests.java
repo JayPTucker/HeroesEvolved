@@ -11,11 +11,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.mimicry.MimicSkills;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.quake.QuakeKit;
-import com.jayptucker.heroesevolved.quake.QuakeSkills;
 import com.jayptucker.heroesevolved.regeneration.RegenSkills;
-import com.jayptucker.heroesevolved.regeneration.RegenerationService;
-import com.jayptucker.heroesevolved.sonic.SonicService;
 import com.jayptucker.heroesevolved.telepathy.TelepathySkills;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.time.SpaceTimeSkills;
@@ -31,9 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -51,10 +44,9 @@ import java.util.*;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class UnlockOrderGameTests {
-    private static final List<String> POWERS = List.of("quake", "flight", "cryokinesis", "electrokinesis", "telekinesis",
+    private static final List<String> POWERS = List.of("flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
-            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption");
+            "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis");
 
     private static ServerPlayer hero(GameTestHelper h, ResourceLocation power, int powerLevel, String name, String... nodes) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
@@ -85,7 +77,6 @@ public final class UnlockOrderGameTests {
 
     private static void gone(ServerPlayer... players) {
         for (ServerPlayer p : players) {
-            SkillActionService.forget(p);
             if (p.level().getPlayerByUUID(p.getUUID()) != null) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
             else p.discard();
         }
@@ -105,12 +96,11 @@ public final class UnlockOrderGameTests {
         Map<String, Integer> openers = new LinkedHashMap<>();
         openers.put("electrokinesis/" + ElectroMachines.REMOTE_HAND, 1);
         openers.put("time_manipulation/" + SpaceTimeSkills.STILL_POINT, 1);
-        openers.put("quake/" + QuakeSkills.LIVE_FAULT, 1);
         openers.put("regeneration/" + RegenSkills.RECKLESS_ABANDON, 1);
-        openers.put("empathic_mimicry/" + MimicSkills.LIGHT_HEART, 1);
-        openers.put("cryokinesis/cryokinesis_1_0", 3);
-        openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 3);
-        openers.put("sonic_resonance/" + "sonic_resonance_2_0", 3);
+        openers.put("empathic_mimicry/" + MimicSkills.OPEN_MIND, 1);
+        openers.put("cryokinesis/cryokinesis_1_0", 1);
+        openers.put("telepathy/" + TelepathySkills.SHARED_BURDEN, 1);
+        openers.put("sonic_resonance/" + "sonic_resonance_2_0", 1);
         openers.forEach((key, level) -> {
             String[] parts = key.split("/");
             h.assertTrue(opensAt(parts[0], parts[1]) == level, key + " should open at " + level + ", opens at " + opensAt(parts[0], parts[1]));
@@ -119,37 +109,33 @@ public final class UnlockOrderGameTests {
     }
 
     /**
-     * A 1.2 build: Callus bought before it moved under the Adaptation technique, and Puppet Strings' node bought at Level 6
-     * though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
+     * An old build: Puppeteer bought at Level 6 though it now opens at 10. (A power whose tree was made again gives its points back instead: ElectroGameTests.)
      */
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
     public static void anOldBuildKeepsEverySkillItLearned(GameTestHelper h) {
-        ServerPlayer claire = hero(h, ModAbilities.REGENERATION_ID, 3, "old-claire",
-                SkillCatalog.styles("regeneration").getFirst().id(), RegenSkills.CALLUS);
         ServerPlayer telepath = hero(h, ModAbilities.TELEPATHY_ID, 6, "old-telepath",
-                SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_0_2");
+                SkillCatalog.styles("telepathy").getFirst().id(), "telepathy_0_0", "telepathy_0_1", "telepathy_puppeteer");
         try {
-            h.assertTrue(opensAt("telepathy", "telepathy_0_2") > 6, "(the fixture: that node opens after Level 6 now)");
+            h.assertTrue(opensAt("telepathy", "telepathy_puppeteer") > 6, "(the fixture: that node opens after Level 6 now)");
             // Through a save and a load, as a returning player's data comes back.
-            for (ServerPlayer p : List.of(claire, telepath)) {
+            for (ServerPlayer p : List.of(telepath)) {
                 var saved = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, p.getData(ModDataAttachments.SKILL_TREES)).getOrThrow();
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
             }
-            h.assertTrue(SkillTreeService.has(claire, RegenSkills.CALLUS), "Callus stays learned without the technique now above it");
-            h.assertTrue(SkillTreeService.has(telepath, "telepathy_0_2"), "A node bought before it opened stays learned and works");
-            h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_0_2"), "and is not bought twice");
-            h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_0_2"),
+            h.assertTrue(SkillTreeService.has(telepath, "telepathy_puppeteer"), "A node bought before it opened stays learned and works");
+            h.assertFalse(SkillTreeService.purchase(telepath, "telepathy_puppeteer"), "and is not bought twice");
+            h.assertTrue(SkillTreeService.build(telepath, ModAbilities.TELEPATHY_ID).learned().contains("telepathy_puppeteer"),
                     "A refused purchase takes nothing away");
             h.succeed();
-        } finally { gone(claire, telepath); }
+        } finally { gone(telepath); }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void lightHeartHalvesTheCopyTaxFromLevelOne(GameTestHelper h) {
-        ServerPlayer light = hero(h, ModAbilities.MIMICRY_ID, 1, "light-mimic", MimicSkills.LIGHT_HEART),
-                plain = hero(h, ModAbilities.MIMICRY_ID, 1, "plain-mimic");
+    public static void lightHeartHalvesTheCopyTax(GameTestHelper h) {
+        ServerPlayer light = hero(h, ModAbilities.MIMICRY_ID, 3, "light-mimic", MimicSkills.LIGHT_HEART),
+                plain = hero(h, ModAbilities.MIMICRY_ID, 3, "plain-mimic");
         try {
-            ResourceLocation echo = ModAbilities.MIMICRY.get().actions().get(AbilitySlot.PRIMARY).definition().id();
+            ResourceLocation echo = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(AbilitySlot.PRIMARY).definition().id();
             double tax = PowerBalance.copyEnergy(echo);
             h.assertTrue(tax > 1, "(the fixture: Echoes are taxed)");
             h.assertTrue(Math.abs(MimicryService.copyTax(plain, echo) - tax) < 1e-9, "Without it, the whole tax");
@@ -157,41 +143,6 @@ public final class UnlockOrderGameTests {
                     "Light Heart pays half of the extra, got " + MimicryService.copyTax(light, echo));
             h.succeed();
         } finally { MimicryService.forget(light); MimicryService.forget(plain); gone(light, plain); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void liveFaultSplitsASecondShockwaveFromLevelOne(GameTestHelper h) {
-        ServerPlayer daisy = hero(h, ModAbilities.QUAKE_ID, 1, "live-fault", QuakeSkills.LIVE_FAULT),
-                plain = hero(h, ModAbilities.QUAKE_ID, 1, "no-fault");
-        Mob target = EntityType.PILLAGER.create(h.getLevel());
-        target.setNoAi(true); target.moveTo(daisy.getX(), daisy.getY(), daisy.getZ() + 4, 0, 0);
-        h.getLevel().addFreshEntity(target);
-        try {
-            h.assertFalse(QuakeKit.liveFault(plain, target) || QuakeKit.liveFault(plain, target), "Without the node, nothing splits");
-            h.assertFalse(QuakeKit.liveFault(daisy, target), "The first Shockwave only cracks the ground under them");
-            h.assertTrue(QuakeKit.liveFault(daisy, target), "The next one within 3 seconds splits it: thrown twice as high");
-            h.assertFalse(QuakeKit.liveFault(daisy, target), "The split closes the crack: a third blast starts a new one");
-            h.succeed();
-        } finally { target.discard(); QuakeKit.forget(daisy); QuakeKit.forget(plain); gone(daisy, plain); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void recklessAbandonFollowsRapidMendingFromLevelOne(GameTestHelper h) {
-        ServerPlayer claire = hero(h, ModAbilities.REGENERATION_ID, 1, "reckless", RegenSkills.RECKLESS_ABANDON),
-                plain = hero(h, ModAbilities.REGENERATION_ID, 1, "careful");
-        try {
-            h.assertFalse(RegenerationService.reckless(claire), "Not reckless before she mends");
-            RegenerationService.rapidMending(claire, 1);
-            RegenerationService.rapidMending(plain, 1);
-            h.assertTrue(RegenerationService.reckless(claire), "Just mended, her punches are reckless");
-            h.assertFalse(RegenerationService.reckless(plain), "Without the node, mending changes nothing");
-            h.runAfterDelay(RegenerationService.RECKLESS_TICKS + 1, () -> {
-                try {
-                    h.assertFalse(RegenerationService.reckless(claire), "Four seconds later it has passed");
-                    h.succeed();
-                } finally { RegenerationService.forget(claire); RegenerationService.forget(plain); gone(claire, plain); }
-            });
-        } catch (RuntimeException e) { RegenerationService.forget(claire); RegenerationService.forget(plain); gone(claire, plain); throw e; }
     }
 
     @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
@@ -233,23 +184,4 @@ public final class UnlockOrderGameTests {
         } finally { TimeSlowService.stop(p); SpaceTimeService.forget(p); gone(p); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "skills.unlock_order")
-    public static void sympatheticStringsLetsAFriendsShotThroughResonantGuardFromLevelThree(GameTestHelper h) {
-        ServerPlayer p = hero(h, ModAbilities.SONIC_RESONANCE_ID, 3, "strings", "sonic_resonance_2_0", "sonic_resonance_2_1");
-        var wolf = EntityType.WOLF.create(h.getLevel());
-        wolf.setNoAi(true); wolf.moveTo(p.getX() + 6, p.getY(), p.getZ(), 0, 0);
-        wolf.setOwnerUUID(p.getUUID());
-        h.getLevel().addFreshEntity(wolf);
-        var shot = new Arrow(EntityType.ARROW, h.getLevel());
-        shot.setOwner(wolf);
-        shot.setPos(p.position().add(0, 1, 3)); shot.setDeltaMovement(0, 0, -1); shot.setNoGravity(true);
-        double damage = shot.getBaseDamage();
-        h.getLevel().addFreshEntity(shot);
-        try {
-            SkillActionService.activate(new AbilityUseContext(p, ModAbilities.SONIC_RESONANCE_ID, 2, false), 2);
-            h.assertTrue(shot.getDeltaMovement().z < -1.4, "A friend's shot comes through the shell faster, got " + shot.getDeltaMovement());
-            h.assertTrue(Math.abs(shot.getBaseDamage() - damage * 1.5) < 1e-6, "and harder, got " + shot.getBaseDamage());
-            h.succeed();
-        } finally { shot.discard(); wolf.discard(); SonicService.forget(p); gone(p); }
-    }
 }

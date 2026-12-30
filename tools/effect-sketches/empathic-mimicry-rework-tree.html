@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empathic Mimicry rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Empathic Mimicry, a power in a Minecraft mod: a dark floor with somebody standing on it for every skill, and you in the middle, striking a pose that they're all about to copy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0b07;--panel:#1b150d;--line:#4a3a22;--ink:#fbf4e6;--dim:#cfc0a4;--hi:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0a0805}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#140f09;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#fff6e2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2d2314;border:1px solid #6e5732;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Empathic Mimicry's skill tree</h1>
+<p>The same compass in the power's own art: a dark floor with somebody standing on it for every skill, and you in the middle. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to strike a pose. Whoever's nearest copies you, and whoever's nearest them copies that. The last one, you all do together. <a href="empathic-mimicry-rework.html">Empathic Mimicry's effect sketches</a> · <a href="empathic-mimicry-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Empathic Mimicry's skill tree drawn as people on a dark floor, where each skill learned is one more of them, in their own colours, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Strike a pose</button></div>
+<div id="count"></div>
+<h2>Empathic Mimicry's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Strike a pose. Whoever's nearest does it a moment later, and then whoever's nearest them. Then there's one you all do at once, and that's in step.</li>
+<li><b>Somebody dotted</b> is one you haven't got yet. They get their own colours when you learn them.</li>
+<li><b>In the middle</b> is you. You've a thread for each of your five moves. They come at Levels 1, 1, 3, 6 and 10.</li>
+<li><b>Gold, ivory, and theirs</b> mean what they mean in a fight: you, watching. The two of you, in step. And whoever you got it from.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>somebody</span>
+<b>Active</b><span>somebody in a ring</span>
+<b>Signature</b><span>a big one, with everybody round it</span>
+<b>Evolution</b><span>one of a pair ("or"): you only get one of the two</span>
+<b>Capstone</b><span>two of them, in step</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'heart', name: 'Heart', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'memory', name: 'Memory', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'mirror', name: 'Mirror', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('mirror', 1, 'Borrowed Strike', 'Active', 'You have this now. A thread cracks out like a whip, up to 40 blocks, with a touch of the last power you saw. If they\'ve a power, that counts as meeting them'),
+    N('mirror', 3, 'While It’s Fresh', 'Passive', 'Copy something within a second of seeing it, and it costs half'),
+    N('mirror', 6, 'Fool Me Once', 'Passive', 'The same move can\'t catch you twice. For 10 seconds the second one does half'),
+    N('mirror', 10, 'Photographic', 'Evolution', 'Copy That evolves: a glimpse lasts 10 seconds, and you can have three of them waiting', 'copy'),
+    N('mirror', 10, 'Double Take', 'Evolution', 'Copy That evolves: you do it twice. The second one\'s half as strong', 'copy'),
+    N('mirror', 10, 'Dance Partner', 'Evolution', 'In Step evolves: being in step mends you both, 2 health each time', 'step'),
+    N('mirror', 10, 'Shadow', 'Evolution', 'In Step evolves: pick a foe instead. You\'re always just behind them, and they can\'t work out where you\'ve gone', 'step'),
+    N('mirror', 10, 'Chorus', 'Signature', 'You have this one now, and it stays: a ring of voices round you, and every second one of them leaps at somebody. What\'s new is that they\'re people. If a friend does a move while they\'re there, the whole ring does it too.'),
+    N('mirror', 14, 'Medley', 'Evolution', 'All Together evolves: each move starts where the last one landed, and the last thing you saw goes on the end', 'all'),
+    N('mirror', 14, 'Encore', 'Evolution', 'All Together evolves: two seconds later, everybody you\'re threaded to does it all again', 'all'),
+    N('mirror', 14, 'Simon Says', 'Active', 'It\'s the other way round. For 3 seconds one foe has to copy you. You turn round, they turn round. You take a step back, and there\'s a cliff behind them'),
+    N('mirror', 18, 'Better Than You', 'Capstone', 'Do a move back at whoever just did it, and it\'s half as strong again as theirs was'),
+    N('memory', 1, 'Open Mind', 'Passive', 'You have this now. You learn somebody\'s power in one second, not two, from 20 blocks off and through walls'),
+    N('memory', 3, 'Light Heart', 'Passive', 'You have this now. Turning into somebody else costs half, and so does the extra on their moves'),
+    N('memory', 6, 'Overcharge', 'Active', 'You have this now. Your next borrowed move is as strong as theirs would be, and comes back as fast'),
+    N('memory', 10, 'Open Book', 'Evolution', 'Feel evolves: you see what they\'re about to do a whole second early, and your friends see it too', 'feel'),
+    N('memory', 10, 'Give and Take', 'Evolution', 'Feel evolves: when you lend a friend a power, you get theirs for as long, and it doesn\'t use up a place', 'feel'),
+    N('memory', 10, 'Sense Powers', 'Active', 'You have this now. Everybody with a power within 48 blocks shows, for 8 seconds, in their own colour'),
+    N('memory', 14, 'Two at Once', 'Passive', 'Be one person, and get about like another. Somebody\'s fire, and somebody else\'s wings'),
+    N('memory', 14, 'I Remember You', 'Active', 'Once a day, be anybody you\'ve ever learned from, for 30 seconds. They needn\'t be here'),
+    N('memory', 18, 'Peter’s Burden', 'Capstone', 'You have this now. A borrowed move never costs more than it costs them'),
+    N('heart', 1, 'Calm', 'Active', 'You have this now. Whatever\'s wrong with you, and with friends within 9 blocks, comes off'),
+    N('heart', 3, 'Kindred Echo', 'Passive', 'You have this now. Within 8 blocks of whoever you learned it from, their moves cost you nothing extra'),
+    N('heart', 6, 'Empathic Surge', 'Active', 'You have this now. Two heartbeats, and every friend within 8 blocks is in step with you for the next move, whenever they do it'),
+    N('heart', 10, 'Shared Breath', 'Passive', 'You have this now. Every time you\'re in step with somebody, you both get 6 stamina back'),
+    N('heart', 10, 'Absorb Pain', 'Active', 'You have this now. You take what\'s wrong with a friend, for half as long, and they get 8 health back'),
+    N('heart', 14, 'Room for Two', 'Evolution', 'Likewise evolves: any guard you copy covers a friend beside you as well', 'like'),
+    N('heart', 14, 'Right Back', 'Evolution', 'Likewise evolves: you give back everything you stopped, not just the last of it', 'like'),
+    N('heart', 14, 'Pass It Along', 'Active', 'One friend\'s power goes through you, and into another friend, for 15 seconds. The first one keeps it'),
+    N('heart', 18, 'All of Us', 'Capstone', 'If you\'re in step with one of them, you\'re in step with everybody within 8 blocks who\'s in time'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Empathic Mimicry</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Copy That and Feel at 1, In Step at 3, Likewise at 6, All Together at 10. So does getting about the way they do.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // gold is you, watching. Ivory is in step. Everybody else is in their own colours: the colours of the power itself
+  const PI = Math.PI, WHITE = [255, 255, 255], GOLD = [242, 193, 78], IVORY = [255, 246, 226], UMBER = [90, 61, 34], DARK = [30, 22, 13], NIGHT = [14, 11, 7], IDLE = [146, 124, 92];
+  const THEIRS = [[255, 138, 60], [140, 214, 246], [250, 228, 96], [196, 176, 150], [96, 160, 240], [214, 168, 250], [130, 214, 128], [244, 150, 170]];
+  const SIZE = { Passive: 14, Active: 14.5, Evolution: 14.5, Signature: 21, Capstone: 17 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const k01 = x => Math.max(0, Math.min(1, x)), arcL = (x, y, r, a, b, m = 12, k = 1) => Array.from({ length: m + 1 }, (_, i) => { const g = a + (b - a) * i / m; return [x + Math.cos(g) * r, y + Math.sin(g) * r * k]; }), rot = (P, a, o = [0, 0]) => P.map(([x, y]) => { const u = x - o[0], v = y - o[1]; return [o[0] + u * Math.cos(a) - v * Math.sin(a), o[1] + u * Math.sin(a) + v * Math.cos(a)]; }), box = (x, y, w, h) => [[x - w, y - h], [x + w, y - h], [x + w, y + h], [x - w, y + h], [x - w, y - h]], ring = (x, y, r) => arcL(x, y, r, 0, TAU, 14);
+  const arrow = (x0, y0, x1, y1, h = 0.22, w = 0.11) => { const a = Math.atan2(y1 - y0, x1 - x0); return [[[[x0, y0], [x1, y1]], w], [[[x1 - h * Math.cos(a - 0.6), y1 - h * Math.sin(a - 0.6)], [x1, y1], [x1 - h * Math.cos(a + 0.6), y1 - h * Math.sin(a + 0.6)]], w]]; };
+  const heartL = (x, y, s) => [[0, -0.5], [-0.52, 0.08], [-0.46, 0.36], [-0.22, 0.44], [0, 0.24], [0.22, 0.44], [0.46, 0.36], [0.52, 0.08], [0, -0.5]].map(([u, v]) => [x + u * s, y + v * s]), boltL = (x, y, s) => [[0.12, 0.6], [-0.26, 0.02], [0.1, 0.02], [-0.12, -0.6]].map(([u, v]) => [x + u * s, y + v * s]), flameL = (x, y, s) => [[0, 0.6], [0.34, 0.06], [0.28, -0.34], [0, -0.5], [-0.28, -0.34], [-0.3, 0.02], [-0.1, 0.16], [0, 0.6]].map(([u, v]) => [x + u * s, y + v * s]), shieldL = (x, y, s) => [[-0.42, 0.42], [0.42, 0.42], [0.42, -0.02], [0, -0.56], [-0.42, -0.02], [-0.42, 0.42]].map(([u, v]) => [x + u * s, y + v * s]), pip = (x, y, a = 0) => [[ring(x, y + 0.26, 0.13), 0.1], [[[x, y + 0.12], [x, y - 0.14]], 0.1], [[[x - 0.18, y + 0.02 + a * 0.3], [x, y + 0.06], [x + 0.18, y + 0.02 + a * 0.3]], 0.08], [[[x - 0.13, y - 0.42], [x, y - 0.14], [x + 0.13, y - 0.42]], 0.08]];
+  // what each has on its front. It does what it does when k goes to 1
+  const PIC = {
+    whip: k => [[Array.from({ length: 14 }, (_, i) => [-0.6 + i * 0.09, 0.26 * Math.sin(i * 0.75 + k * 5) * (1 - i / 18)]), 0.11], [ring(0.6, 0.1 * k, 0.07), 0.14]],
+    fresh: k => [[ring(0, 0, 0.52), 0.1], [[[0, 0], [0, 0.36]], 0.1], [rot([[0, 0], [0.26, 0]], -k * 3), 0.1]],
+    fool: k => [[shieldL(0, 0, 1 + 0.12 * k), 0.12], [[[-0.18, 0], [-0.04, -0.16], [0.22, 0.2]], 0.12]],
+    cam: k => [[box(0, -0.06, 0.52, 0.34), 0.11], [ring(0, -0.06, 0.19 + 0.05 * k), 0.1], [[[-0.24, 0.3], [-0.14, 0.44], [0.14, 0.44], [0.24, 0.3]], 0.1]],
+    twice: k => [[flameL(-0.18 - 0.06 * k, 0, 0.85), 0.11], [flameL(0.3 + 0.06 * k, -0.08, 0.6), 0.09]],
+    dance: k => [...pip(-0.26, 0.04, k), ...pip(0.26, 0.04, k), [[[-0.1, 0.1], [0.1, 0.1]], 0.07]],
+    shadow: k => [...pip(0.2, 0.06), [arcL(-0.24 + 0.1 * k, -0.1, 0.3, 0.4, TAU - 0.4, 12), 0.16]],
+    chorus: k => [0, 1, 2, 3, 4].map(i => { const a = PI / 2 + i * TAU / 5 + k * 0.6; return [ring(0.42 * Math.cos(a), 0.42 * Math.sin(a), 0.12), 0.12]; }).concat([[ring(0, 0, 0.1), 0.14]]),
+    medley: k => [[[[-0.6, -0.36], [-0.24, 0.06], [0.06, -0.12], [0.5 + 0.1 * k, 0.42]], 0.1], ...[[-0.6, -0.36], [-0.24, 0.06], [0.06, -0.12], [0.5 + 0.1 * k, 0.42]].map(p => [ring(...p, 0.06), 0.14])],
+    encore: k => [[rot(arcL(0, 0, 0.44, 0.7, TAU - 0.4, 16), -k * 2), 0.12], ...[rot([[0.24, -0.2], [0.42, -0.14], [0.52, -0.36]], -k * 2)].map(P => [P, 0.11])],
+    simon: k => [[[[-0.02, -0.52], [-0.02, 0.18 + 0.1 * k]], 0.2], [[[0.2, -0.5], [0.2, -0.06], [-0.24, -0.06], [-0.24, -0.5]], 0.1], [[[-0.4, 0.48], [0.36, 0.48]], 0.07]],
+    better: k => [...arrow(-0.3, -0.5, -0.3, 0.02, 0.18, 0.09), ...arrow(0.18, -0.5, 0.18, 0.5 + 0.1 * k, 0.3, 0.16)],
+    eye: k => [[arcL(0, -0.28, 0.62, 0.55, PI - 0.55, 10), 0.1], [arcL(0, 0.28, 0.62, PI + 0.55, TAU - 0.55, 10), 0.1], [ring(0.12 * Math.sin(k * 6), 0, 0.14), 0.14]],
+    light: k => [[rot(arcL(-0.08, 0, 0.62, -0.6, 0.9, 10), 0.3 * k), 0.1], [rot([[-0.4, -0.52], [0.4, 0.4]], 0.3 * k), 0.09], [rot(arcL(0.3, -0.24, 0.6, PI * 0.62, PI * 1.1, 10), 0.3 * k), 0.1]],
+    over: k => [[flameL(0, 0, 1 + 0.2 * k), 0.13], [flameL(0, -0.16, 0.42), 0.1]],
+    open: k => [[[[0, -0.36], [-0.2, -0.26], [-0.6, -0.34], [-0.6, 0.32], [-0.2, 0.4], [0, 0.3], [0.2, 0.4], [0.6, 0.32], [0.6, -0.34], [0.2, -0.26], [0, -0.36], [0, 0.3]], 0.1]],
+    trade: k => [...arrow(-0.42 - 0.1 * k, 0.2, 0.44 + 0.1 * k, 0.2), ...arrow(0.42 + 0.1 * k, -0.22, -0.44 - 0.1 * k, -0.22)],
+    sense: k => [[ring(0, 0, 0.1), 0.14], ...[0.32, 0.56].map((r, i) => [arcL(0, 0, r + 0.08 * k, -0.7, 0.7, 8), 0.1]), ...[0.32, 0.56].map(r => [arcL(0, 0, r + 0.08 * k, PI - 0.7, PI + 0.7, 8), 0.1])],
+    two: k => [[flameL(-0.3, 0, 0.72), 0.1], [rot([[0.06, -0.3], [0.62, 0.36], [0.62, 0], [0.4, -0.04], [0.42, -0.26], [0.06, -0.3]], 0.3 * k, [0.06, -0.3]), 0.1]],
+    ghost: k => [...pip(0, 0.04, k), [[-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6].map((x, i) => [x, 0.62 - (i % 2 ? 0.08 : 0)]), 0.05]],
+    burden: k => [[[[0, -0.5], [0, 0.34]], 0.1], [rot([[-0.5, 0.34], [0.5, 0.34]], 0.25 * Math.sin(k * 6), [0, 0.34]), 0.1], [arcL(-0.46, 0.1, 0.2, PI, TAU, 8), 0.1], [arcL(0.46, 0.1, 0.2, PI, TAU, 8), 0.1], [[[-0.24, -0.52], [0.24, -0.52]], 0.1]],
+    calm: k => [0.26, 0, -0.26].map((y, i) => [Array.from({ length: 13 }, (_, j) => [-0.54 + j * 0.09, y + 0.09 * Math.sin(j * 0.9 + i + k * 5)]), 0.1]),
+    echo: k => [[heartL(-0.2 - 0.05 * k, 0.05, 0.8), 0.11], [heartL(0.32 + 0.05 * k, -0.1, 0.5), 0.09]],
+    surge: k => [[[[-0.64, 0], [-0.34, 0], [-0.2, 0.4 + 0.15 * k], [0, -0.44 - 0.1 * k], [0.16, 0.2], [0.28, 0], [0.64, 0]], 0.12]],
+    breath: k => [[arcL(-0.3, 0.06, 0.24 + 0.06 * k, 0, TAU, 12), 0.1], [arcL(0.3, 0.06, 0.24 + 0.06 * k, 0, TAU, 12), 0.1], [[[0, 0.5], [0, -0.44]], 0.07]],
+    pain: k => [[heartL(0, 0, 1.05), 0.11], ...arrow(0.7, 0.62, 0.12 - 0.05 * k, 0.04 - 0.05 * k, 0.22, 0.1)],
+    room: k => [[shieldL(0, 0.02, 1.15 + 0.1 * k), 0.1], [ring(-0.16, 0.12, 0.09), 0.1], [ring(0.16, 0.12, 0.09), 0.1]],
+    back: k => [[arcL(0.14, 0, 0.32, -PI / 2, PI / 2, 10), 0.12], ...arrow(0.14, 0.32, -0.42 - 0.12 * k, 0.32, 0.24, 0.13), [[[0.14, -0.32], [-0.3, -0.32]], 0.07]],
+    pass: k => [[ring(0, 0, 0.17), 0.11], ...arrow(-0.66, 0, -0.26, 0, 0.16, 0.09), ...arrow(0.26, 0, 0.66 + 0.06 * k, 0, 0.16, 0.09)],
+    all: k => [-0.42, -0.14, 0.14, 0.42].flatMap((x, i) => [[ring(x, 0.24 + (i % 3 ? 0.12 : 0) + 0.06 * k, 0.1), 0.1], [[[x, 0.12 + (i % 3 ? 0.12 : 0)], [x, -0.3]], 0.12]]).concat([[[[-0.6, -0.46], [0.6, -0.46]], 0.09]]),
+  };
+  const DOES = { 'Borrowed Strike': 'whip', 'While It’s Fresh': 'fresh', 'Fool Me Once': 'fool', 'Photographic': 'cam', 'Double Take': 'twice', 'Dance Partner': 'dance', 'Shadow': 'shadow', 'Chorus': 'chorus', 'Medley': 'medley', 'Encore': 'encore', 'Simon Says': 'simon', 'Better Than You': 'better', 'Open Mind': 'eye', 'Light Heart': 'light', 'Overcharge': 'over', 'Open Book': 'open', 'Give and Take': 'trade', 'Sense Powers': 'sense', 'Two at Once': 'two', 'I Remember You': 'ghost', 'Peter’s Burden': 'burden', 'Calm': 'calm', 'Kindred Echo': 'echo', 'Empathic Surge': 'surge', 'Shared Breath': 'breath', 'Absorb Pain': 'pain', 'Room for Two': 'room', 'Right Back': 'back', 'Pass It Along': 'pass', 'All of Us': 'all' };
+
+  // ---- strike a pose. You do three, and whoever's nearest copies it, and whoever's nearest them. The fourth they all do with you
+  let struck = -99; const OUT = 0.9, DONE = 6.6, BEAT = [0.15, 1.6, 3.05, 4.7];
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nobody to copy you yet.'; show(picked); return; } struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const idx = n => NODES.indexOf(n), late = n => 0.12 + OUT * n.r / R;
+  // a pose: right arm, left arm, right leg, left leg (how far out from hanging down), how far it leans, and how low it is
+  const REST = [[0.25, 0.25, 0.12, 0.12, 0, 0], [0.9, 0.2, 0.12, 0.2, 0.05, 0], [0.2, 1.1, 0.2, 0.1, -0.06, 0], [0.5, 0.5, 0.22, 0.22, 0, 0], [1.6, 0.25, 0.1, 0.16, 0.04, 0]], POSES = [[2.6, 2.6, 0.35, 0.35, 0, 0], [2.7, 0.7, 0.15, 0.75, 0.2, 0], [1.57, 1.57, 1.15, 0.05, -0.12, 0], [2.3, 2.3, 0.55, 0.55, 0, -0.12]];
+  /** How somebody that far behind you is standing, and how lately they changed. d: how late they are; none of them's late for the last one. */
+  function poseAt(i, d) {
+    const r = REST[i % REST.length], e = now - struck; if (reduce) return [r, 0, 0]; let p = r.map((v, j) => v + (j < 2 ? 0.06 : 0) * Math.sin(now * 1.3 + i)), go = 0, iv = 0; if (e < 0 || e > DONE) return [p, 0, 0];
+    BEAT.forEach((s, j) => { const q = e - s - (j < 3 ? d : 0), k = smooth(0, 0.16, q); if (k > 0) { p = p.map((v, m) => v + (POSES[j][m] - v) * k); const g = 1 - smooth(0.1, 0.7, q); go = Math.max(go * (1 - k), g); if (j === 3) iv = 1 - smooth(0.5, 1.4, q); } });
+    const b = smooth(DONE - 0.6, DONE, e); return [p.map((v, m) => v + (r[m] - v) * b), go, iv];
+  }
+
+  // ---- a dark floor, and a thread to everybody on it. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H); struck = -99;
+    const q = Math.max(34, R * 0.12); for (let x = cx % q - q, i = 0; x < W + q; x += q, i++) for (let y = cy % q - q, j = 0; y < H + q; y += q, j++) { g.fillStyle = css(mix([24, 18, 11], [36, 27, 16], hash(i, j)), 0.95); g.fillRect(x + 0.7, y + 0.7, q - 1.4, q - 1.4); }
+    for (const k of [0.3, 0.55, 0.8, 1.05, 1.28]) { g.strokeStyle = css(GOLD, 0.1); g.lineWidth = 1.4; g.beginPath(); g.ellipse(cx, cy, Math.min(R * k, W * 0.485 * k / 1.28), Math.min(R * k, H * 0.485 * k / 1.28), 0, 0, TAU); g.stroke(); }
+    const S = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.75); S.addColorStop(0, css(GOLD, 0.15)); S.addColorStop(1, css(GOLD, 0)); g.fillStyle = S; g.fillRect(0, 0, W, H);
+    const V = g.createRadialGradient(cx, cy, R * 0.4, cx, cy, Math.max(W, H) * 0.72); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.88)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** What each branch runs along: a line and its reflection, a string of beads, or a heartbeat. */
+  function trail(b, t) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.17, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const line = (P, col, al, w) => { ctx.strokeStyle = css(col, al); ctx.lineWidth = w; ctx.beginPath(); P.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...on(b, ...p))); ctx.stroke(); };
+    const run = (to, real) => {
+      if (to < r0 + 4) return; const c1 = real ? GOLD : IDLE, al = real ? 0.95 : 0.4, w = real ? 2.2 : 1.1, mv = reduce ? 0 : t * R * 0.03;
+      if (b.id === 'mirror') { const P = [], Q = []; for (let r = r0; r <= to; r += 4) { const o = R * (0.009 + 0.005 * Math.sin(r / R * 24 - (real ? mv * 0.05 : 0))); P.push([r, o]); Q.push([r, -o]); } if (P.length > 1) { line(P, c1, al, w); line(Q, real ? IVORY : IDLE, al * 0.8, w * 0.7); } }
+      else if (b.id === 'memory') { line([[r0, 0], [to, 0]], real ? UMBER : IDLE, al * 0.8, w * 0.9); const g = R * 0.034; let j = 0; for (let r = r0 + (real ? mv % g : 0); r < to; r += g, j++) { const p = on(b, r, 0); ctx.fillStyle = css(c1, al); ctx.beginPath(); ctx.arc(p[0], p[1], R * (real ? 0.0075 : 0.005), 0, TAU); ctx.fill(); } }
+      else { const g = R * 0.13, P = []; for (let r = r0; r <= to; r += 2) { const u = (((r - (real ? mv : 0)) % g) + g) % g / g, a = u < 0.4 ? 0 : u < 0.48 ? (u - 0.4) / 0.08 : u < 0.6 ? 1 - (u - 0.48) / 0.06 : u < 0.66 ? -1 + (u - 0.6) / 0.06 : 0; P.push([r, a * R * 0.022]); } if (P.length > 1) line(P, c1, al, w); }
+    };
+    run(end, 0); run(far, 1);
+  }
+  /** The thread that ties somebody to their branch. */
+  function spur(n, z) { const A = on(BR[n.b], n.r, 0), L = lit(n), Q = [(A[0] + n.x) / 2, (A[1] + n.y) / 2 + 7 * z]; ctx.lineCap = 'round'; ctx.strokeStyle = css(IDLE, 0.45); ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(...Q, n.x, n.y); ctx.stroke(); ctx.setLineDash([]); if (L > 0.5) { ctx.strokeStyle = css(GOLD, 0.95 * L); ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(...Q, n.x, n.y); ctx.stroke(); } }
+  /** Your pose going out across the floor, and at the end everybody's at once. */
+  function rings() { const e = now - struck; if (reduce || e < 0 || e > DONE) return; BEAT.forEach((s, j) => { const u = (e - s) / (OUT * 1.15); if (u < 0 || u > 1) return; ctx.strokeStyle = css(j === 3 ? IVORY : GOLD, 0.5 * (1 - u)); ctx.lineWidth = j === 3 ? 5 : 2.4; ctx.beginPath(); ctx.arc(cx, cy, R * (j === 3 ? 1.25 * (1 - (1 - u) ** 3) : u), 0, TAU); ctx.stroke(); }); }
+  function picture(k, x, y, s, c, a, go) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (const [P, w] of PIC[k](go)) { ctx.strokeStyle = css(c, a); ctx.lineWidth = Math.max(0.8, w * s * 1.2); ctx.beginPath(); P.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](x + q[0] * s, y - q[1] * s)); ctx.stroke(); } }
+  /** Somebody, seen from the front, with room for a picture on them. s: half as wide as their body. o: fill, line, dash, w. */
+  function body(x, y, s, p, o) {
+    const c = Math.cos(p[4]), q = Math.sin(p[4]), T = (u, v) => [x + (u * c - v * q) * s, y + (u * q + v * c - p[5]) * s]; ctx.lineJoin = 'round'; if (o.dash) ctx.setLineDash(o.dash); ctx.lineWidth = o.w || 1.3;
+    const poly = (P, f) => { ctx.beginPath(); P.forEach((z, i) => ctx[i ? 'lineTo' : 'moveTo'](...T(...z))); ctx.closePath(); if (f) { ctx.fillStyle = css(f, o.fa ?? 1); ctx.fill(); } ctx.strokeStyle = css(o.line, o.la ?? 1); ctx.stroke(); };
+    const limb = (u, v, a, l, w) => { const X = Math.cos(a), Y = Math.sin(a); poly([[u - w * X, v - w * -Y], [u + w * X, v - w * Y], [u + w * X + l * Y, v - w * Y + l * X], [u - w * X + l * Y, v + w * Y + l * X]], o.limb || o.fill); };
+    for (const z of [1, -1]) limb(z * 0.42, 0.72, z * p[z > 0 ? 2 : 3], 1.05, 0.3); for (const z of [1, -1]) limb(z * 0.98, -0.62, z * p[z > 0 ? 0 : 1], 1.15, 0.24);
+    poly([[-0.78, -0.86], [0.78, -0.86], [0.78, 0.86], [-0.78, 0.86]], o.fill); poly([[-0.48, -1.84], [0.48, -1.84], [0.48, -0.9], [-0.48, -0.9]], o.head || o.fill); ctx.setLineDash([]);
+    if (o.eyes) { ctx.fillStyle = css(o.eyes); for (const z of [1, -1]) { const e = T(z * 0.2, -1.32); ctx.fillRect(e[0] - 0.07 * s, e[1] - 0.07 * s, 0.14 * s, 0.14 * s); } } return T;
+  }
+  /** You, in the middle. There's a thread on you for every core move you've got by now. */
+  function middle(t) {
+    const r = R * 0.06, [p, go, iv] = poseAt(3, 0), G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 4); G.addColorStop(0, css(mix(GOLD, IVORY, iv), 0.34 + 0.3 * go)); G.addColorStop(1, css(GOLD, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 4, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.85, r * 1.3, r * 0.3, 0, 0, TAU); ctx.fill(); const T = body(cx, cy, r, p, { fill: [22, 28, 44], limb: [22, 28, 44], head: [206, 158, 118], line: mix(GOLD, IVORY, iv), w: 2, eyes: DARK });
+    { const H = [[-0.52, -1.9], [0.52, -1.9], [0.52, -1.6], [-0.52, -1.6]]; ctx.fillStyle = css([58, 38, 26]); ctx.beginPath(); H.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...T(...q))); ctx.fill(); }
+    [1, 1, 3, 6, 10].forEach((L, i) => { const has1 = lv >= L, A = T(-0.62, -0.6 + 0.3 * i), B = T(0.62, -0.6 + 0.3 * i + 0.06); ctx.strokeStyle = css(has1 ? THEIRS[[0, 1, 2, 5, 6][i]] : UMBER, has1 ? 0.75 + 0.25 * (reduce ? 1 : Math.sin(t * 2 - i)) : 0.7); ctx.lineWidth = r * (has1 ? 0.13 : 0.06); ctx.beginPath(); ctx.moveTo(...A); ctx.quadraticCurveTo(...T(0, -0.42 + 0.3 * i), ...B); ctx.stroke(); });
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b, t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    rings(); middle(t); for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+  }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, big = n.kind === 'Signature', s0 = sizeOf(n) * 0.72, x = n.x, y = n.y, got = L > 0.02, i = idx(n), [p, go, iv] = got ? poseAt(i, late(n)) : [REST[0], 0, 0], s = s0 * (got && L < 1 ? 0.7 + 0.3 * k01(L * 1.6) + 0.18 * Math.sin(k01(L) * PI) : 1) * (1 + 0.08 * go), col = THEIRS[(i * 3 + (n.b === 'memory' ? 1 : n.b === 'heart' ? 2 : 0)) % 8];
+    if (hover === n || got) { const q = s * (hover === n ? 3.8 : 2.8 + go), g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, css(mix(GOLD, IVORY, iv), hover === n ? 0.42 : (0.18 + 0.32 * go) * L)); g.addColorStop(1, css(GOLD, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, TAU); ctx.fill(); }
+    // the signature's got a ring of people round it
+    if (big) for (let j = 0; j < 10; j++) { const a = j * TAU / 10 + (reduce || !got ? 0 : t * 0.25), q = s * 2.75; body(x + q * Math.cos(a), y + q * Math.sin(a) * 0.92, s * 0.24, p, { fill: got ? mix(DARK, THEIRS[j % 8], 0.35) : DARK, line: got ? mix(THEIRS[j % 8], IVORY, iv) : IDLE, w: 1, la: got ? 1 : 0.55 }); }
+    const O = got ? { fill: mix(DARK, col, 0.2 + 0.25 * go), limb: mix(DARK, col, 0.42 + 0.25 * go), head: mix(DARK, col, 0.55 + 0.25 * go), line: mix(GOLD, IVORY, Math.max(iv, 0.2 * go)), w: 1.5 } : { fill: DARK, fa: 0.96, line: IDLE, la: far ? 0.5 : 0.95, w: 1.1, dash: [s * 0.3, s * 0.2] };
+    if (got) { ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.beginPath(); ctx.ellipse(x, y + s * 1.85, s * 1.2, s * 0.28, 0, 0, TAU); ctx.fill(); }
+    // the last of a branch is two of them, in step
+    if (n.kind === 'Capstone') body(x + s * 1.1, y - s * 0.3, s * 0.92, p, got ? { ...O, line: IVORY } : O);
+    body(x, y, s, p, O); const lean = [x, y - p[5] * s]; picture(DOES[n.name], ...lean, s * 0.72, got ? mix(IVORY, WHITE, 0.4 * go) : IDLE, got ? 1 : far ? 0.45 : 0.8, go);
+    if (n.kind === 'Active') { ctx.strokeStyle = css(got ? GOLD : IDLE, got ? 0.95 : 0.55); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y + s * 1.85, s * 1.5, s * 0.42, 0, 0, TAU); ctx.stroke(); }
+    // you could have this one now: it's looking at you
+    if (open) { const u = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3 + x * 0.01); ctx.strokeStyle = css(IVORY, 0.35 + 0.6 * u); ctx.lineWidth = 1.7 * z; const r = s * (2.0 + 0.1 * u) * (big ? 1.6 : 1); for (let j = 0; j < 4; j++) { const g = j * PI / 2 + PI / 4; ctx.beginPath(); ctx.arc(x, y, r, g - 0.32, g + 0.32); ctx.stroke(); } }
+  }
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(14,11,7,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(14,11,7,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Chorus': 'up', 'Simon Says': -1, 'Medley': -1, 'Encore': 'up', 'Dance Partner': 'up', 'Right Back': -1 })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#fbf4e6' : !why(n) ? '#ffe6a0' : lv < n.lv ? 'rgba(182,166,136,0.95)' : 'rgba(226,214,190,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(182,166,136,0.95)' : '#ffffff'), dim: 'rgba(226,214,190,0.98)', steps: 'rgba(226,214,190,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Borrowed Strike', 'While It’s Fresh', 'Open Mind', 'Calm', 'Kindred Echo', 'Empathic Surge', 'Dance Partner', 'Chorus', 'Shared Breath', 'Light Heart']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

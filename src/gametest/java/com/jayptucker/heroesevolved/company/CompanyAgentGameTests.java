@@ -36,7 +36,7 @@ public final class CompanyAgentGameTests {
     private static ServerPlayer stranger(GameTestHelper h, Vec3 at) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "company-test"));
         p.setPos(at);
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID).unlock(ModAbilities.PHASING_ID));
         return p;
     }
 

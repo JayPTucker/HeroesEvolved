@@ -9,10 +9,10 @@ assets = resources / "assets/heroesevolved"
 trees = json.loads((resources / "data/heroesevolved/skill_trees.json").read_text(encoding="utf-8"))
 lang = json.loads((assets / "lang/en_us.json").read_text(encoding="utf-8"))
 sounds = json.loads((assets / "sounds.json").read_text(encoding="utf-8"))
-expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
+expected = {"flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
             "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
+            "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
             "overgrowth",
@@ -25,7 +25,7 @@ NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "shade",
        "overgrowth", "entropy", "duplication", "mirage"}
 # Old powers made again on the same kit (newpower/Remade): three branches, and evolutions too.
-REMADE = {"electrokinesis", "vibe", "time_manipulation"}
+REMADE = {"electrokinesis", "vibe", "time_manipulation", "pyrokinesis", "hydrokinesis", "phasing", "cryokinesis", "flight", "radiation", "invisibility", "regeneration", "shapeshifting", "sonic_resonance", "superspeed", "telepathy", "matter_assembly", "telekinesis", "empathic_mimicry"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -35,7 +35,7 @@ for tree in trees:
         forks = {node["id"]: node["rival"] for lane in tree["branches"] for node in lane if "rival" in node}
         assert len(forks) == 10 and all(forks.get(rival) == one for one, rival in forks.items()), tree["power"]
     for branch, lane in enumerate(tree["branches"]):
-        assert 3 <= len(lane) <= 12
+        assert 3 <= len([n for n in lane if not n.get("innate")]) <= 12
         for tier, node in enumerate(lane):
             nodes += 1
             assert node["name"] and node["description"]
@@ -112,7 +112,8 @@ for java in source.rglob("*.java"):
               "overgrowth": "overgrowth_",
               "entropy": "entropy_",
               "duplication": "duplication_",
-              "mirage": "mirage_", "electro": "electrokinesis_", "vibe": "vibe_",
+              "mirage": "mirage_", "electro": "electrokinesis_",
+              "pyro": "pyrokinesis_", "vibe": "vibe_",
               "time": "time_manipulation_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)

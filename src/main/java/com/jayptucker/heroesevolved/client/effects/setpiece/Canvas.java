@@ -592,6 +592,9 @@ public final class Canvas {
         for (int[] f : BOX_FACES) litFace(corner[f[0]], corner[f[1]], corner[f[2]], corner[f[3]], c, alpha);
     }
 
+    /** A box by its eight corners (x, then y, then z), for one that's been turned some way of its own. */
+    public void hull(double[][] corners, float[] c, float alpha) { for (int[] f : BOX_FACES) litFace(corners[f[0]], corners[f[1]], corners[f[2]], corners[f[3]], c, alpha); }
+
     private static final int[][] BOX_FACES = {{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}};
 
     // ------------------------------------------------------------------

@@ -76,9 +76,14 @@ public final class FightingStylePoseRenderer {
         boolean posed = pose != null;
         float age = ClientArmPoseState.ageTicks(player.getId());
         float body = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
-        float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
+        float handed = com.jayptucker.heroesevolved.motion.BodyAnchors.rightHanded(player) ? 1 : -1;
         float twist = 0, pitch = 0, roll = 0, drop = 0, back = 0, axis = body;
-        if (posed) switch (pose) {
+        // A speedster leans, lies over and turns side on from the feet (speed/SpeedMotion).
+        float[] speed = posed ? SpeedMotion.whole(pose, age, handed) : null;
+        // Under the car on a board, or stood on a wheel (assembly/AssemblyMotion).
+        if (posed && speed == null) speed = com.jayptucker.heroesevolved.assembly.AssemblyMotion.whole(pose, age, handed);
+        if (speed != null) { twist = speed[0]; pitch = speed[1]; roll = speed[2]; drop = speed[3]; }
+        else if (posed) switch (pose) {
             // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
             // whole body's turn, spin, roll, flip and drop are here.
             case FIRE_KICK, VIBE_KICK, AURORA_KICK -> {
@@ -101,6 +106,13 @@ public final class FightingStylePoseRenderer {
             // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
             case FIRE_FLIP, FORCE_FLIP, AURORA_BACKFLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
             // Dragon Coil's landing: dropped into a low stance (the lean into the palm is pyro/PyroMotion's).
+            // Shapeshifting: over and over, as a ball; once round, behind the tail; and nose first.
+            case SHIFT_ROLL -> { pitch = (age * 34) % 360; drop = .5F; }
+            case SHIFT_TAIL -> { float spin = Mth.clamp((age - .5F) / 6, 0, 1); twist = 360 * handed * (1 - (1 - spin) * (1 - spin)); }
+            case SHIFT_BALL -> pitch = 24 * Mth.sin(age * .42F);
+            case SHIFT_DIVE -> pitch = 62 * smooth(age / 3F);
+            // Regeneration, dead as far as anyone can tell: flat on their face, all at once.
+            case REGEN_DROP -> { float fell = com.jayptucker.heroesevolved.regeneration.RegenMotion.fallen(age); pitch = 88 * fell; drop = .76F * fell; }
             case FIRE_PALM -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
             // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
             case ELECTRO_STEP -> {
@@ -113,7 +125,7 @@ public final class FightingStylePoseRenderer {
             // drives forward, the wheel spins once, the vault flips over backward, the surfer stands sideways on the
             // wave and leans into each turn.
             // The whip, snare, heave, lash, backhand, daggers and call wind and fold at the waist on the rig
-            // (hydro/HydroMotion), with the feet where they are; only the whole-body spin, flip, skate and ride are here.
+            // (hydro/HydroMotion); only the whole-body spin, flip, skate and ride are here.
             case WATER_WHEEL -> {
                 float spin = Mth.clamp(age / com.jayptucker.heroesevolved.hydro.HydroGeometry.WHEEL_SPIN, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
@@ -133,20 +145,15 @@ public final class FightingStylePoseRenderer {
                 roll = -turn * settle;
                 drop = (.12F + .04F * Mth.sin(age * .21F)) * settle;
             }
+            // Taken off their feet by it, they turn over once in its grip.
+            case WATER_FLUNG -> { pitch = 360 * smooth(age / 13F); roll = 20 * Mth.sin(Mth.PI * Mth.clamp(age / 16F, 0, 1)); }
             case WATER_LEAP -> pitch = 16 * Mth.sin(Mth.PI * Mth.clamp(age / 14F, 0, 1));
-            // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the hammer and
+            // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the
             // headbutt pitch forward into the target, the slide drops onto a hip leaning back, the spin turns once, the
             // tackle drives the shoulder down, and a side step leans along its line.
             case STYLE_JAB, STYLE_CROSS -> {
                 float punch = smooth(age / 1.4F) * (1 - smooth((age - 4) / 4F));
                 twist = (pose == ArmPose.STYLE_CROSS ? 12 : -9) * handed * punch;
-            }
-            case STYLE_HOOK -> twist = -22 * handed * smooth(age / 1.8F) * (1 - smooth((age - 6) / 4F));
-            // The hammer (Matter Assembly's finisher) arches and folds on the rig: assembly/AssemblyMotion.
-            case SPEED_SLIDE -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 4F));
-                drop = .5F * on;
-                pitch = -22 * on;
             }
             case STYLE_SIDESTEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);
@@ -173,31 +180,6 @@ public final class FightingStylePoseRenderer {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
             }
-            // Blur Boxing's skids. Back: thrown back, turning side-on and dropping onto one knee, leaning forward over
-            // the hand that drags in front, then rising. Sideways: crouched low and leaning away from the slide, over
-            // the trailing hand on the ground.
-            case SPEED_SKID_BACK -> {
-                float thrown = smooth(age) * (1 - smooth((age - 1.5F) / 2F));
-                float kneel = smooth((age - 1) / 2.5F) * (1 - smooth((age - 12) / 5F));
-                drop = .45F * kneel;
-                pitch = 22 * kneel - 6 * thrown;
-                twist = -42 * handed * smooth(age / 4F) * (1 - smooth((age - 12) / 5F));
-            }
-            case SPEED_SKID_LEFT, SPEED_SKID_RIGHT -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-                // A positive roll tips the head to the body's right; lean away from the way the skid goes.
-                roll = (pose == ArmPose.SPEED_SKID_RIGHT ? -26 : 26) * on;
-                drop = .4F * on;
-                pitch = 8 * on;
-            }
-            // A runner's hockey stop: turned side-on to the run (the rear shoulder back), leaning away from it.
-            case SPEED_SKID_STOP -> {
-                float on = smooth(age / 1.5F) * (1 - smooth((age - 9) / 5F));
-                twist = -68 * handed * on;
-                roll = 24 * handed * on;
-                drop = .38F * on;
-                pitch = 4 * on;
-            }
             // Geokinesis's earthbending (Hung Gar): the body sits low and wide, turns behind its punches, leans over a
             // shove or a slam, and rides an Earth Surf side-on.
             // Held level from one move to the next (a ramp from standing bobbed the body at every change).
@@ -205,7 +187,7 @@ public final class FightingStylePoseRenderer {
             // low the body sits is here.
             case EARTH_STANCE, EARTH_LISTEN, EARTH_LIFT, EARTH_RAISE, EARTH_WALL, EARTH_HEAVE, EARTH_TENT, EARTH_CRUSH,
                     EARTH_SHOVE, EARTH_AWAKEN -> drop = .1F;
-            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW, EARTH_CROSS -> drop = .08F;
+            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW -> drop = .08F;
             case EARTH_STOMP -> {
                 float lift = smooth(age / 2.5F) * (1 - smooth((age - 2.5F) / 1.5F));
                 drop = .12F * smooth((age - 3) / 1.5F) - .06F * lift;

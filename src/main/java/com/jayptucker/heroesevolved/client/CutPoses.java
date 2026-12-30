@@ -17,7 +17,7 @@ import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * The arms (and legs, off the ground) in Sylar's death, in third person ({@link #third}, from {@code PowerArmPoses})
- * and first person ({@link #first}, from {@code FirstPersonArmGeometry}), in {@link AbsorbPoses}' conventions:
+ * and first person ({@link #first}, from {@code FirstPersonArmGeometry}):
  * {@code main} holds the sword, {@code off} is the other arm; {@code y = inward * k} turns the main arm across the body
  * and {@code z = -inward * k} out to its side (the other way round for {@code off}). The timing is
  * {@link LastCutMotion}'s, which bends the body under these arms.

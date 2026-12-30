@@ -52,13 +52,13 @@ final class FelledSpan {
 
     /** Where the wall stands: in front of the foe you aim at, else where your aim meets a block, else in the air ahead. */
     static BlockPos aim(ServerPlayer p, Direction facing) {
-        LivingEntity foe = MatterAssemblyService.aimEnemy(p, AssemblyGeometry.SPAN_RANGE);
+        LivingEntity foe = AssemblyMoves.aimed(p, AssemblyGeometry.SPAN_RANGE);
         if (foe != null) return foe.blockPosition().relative(facing.getOpposite());
         Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
         BlockHitResult hit = p.serverLevel().clip(new ClipContext(eye, eye.add(look.scale(AssemblyGeometry.SPAN_RANGE)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         return hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection())
-                : BlockPos.containing(eye.add(look.scale(AssemblyGeometry.PANEL_AIR)));
+                : BlockPos.containing(eye.add(look.scale(AssemblyGeometry.AIR)));
     }
 
     /** A place the drawn wall can stand in: loaded, and nothing solid there. */
@@ -73,28 +73,26 @@ final class FelledSpan {
         BlockPos base = aim(p, facing);
         int afford = Math.min(AssemblyGeometry.SPAN_ROWS, Matter.of(p) / AssemblyGeometry.SPAN_WIDTH);
         if (afford < 1) {
-            MatterAssemblyService.message(p, "Felled Span needs three Matter a row: take a construct apart, or wait for it to regrow.");
-            return false;
+            return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_matter");
         }
         // As tall as Matter allows and the space above the spot leaves room for.
         int rows = 0;
         while (rows < afford && open(level, base.above(rows))) rows++;
-        if (rows < 1) { MatterAssemblyService.message(p, "No room to raise a wall there."); return false; }
+        if (rows < 1) return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_room");
         AssemblyTerrain terrain = AssemblyTerrain.get(level);
         int finalRows = rows;
         boolean room = AssemblyGeometry.spanFallen(base, facing, rows).stream()
                 .anyMatch(pos -> level.hasChunkAt(pos) && level.getBlockState(pos).isAir() && WorldMutationPolicy.mayAffect(p, level, pos));
         if (!room || terrain.count(p.getUUID()) + finalRows * AssemblyGeometry.SPAN_WIDTH > AssemblyTerrain.OWNER_LIMIT) {
-            MatterAssemblyService.message(p, "No room for it to fall there.");
-            return false;
+            return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_room");
         }
         for (int i = 0; i < rows * AssemblyGeometry.SPAN_WIDTH; i++) Matter.take(p);
         Matter.sync(p, false);
         Run run = new Run(p, level, base, facing, rows, AssemblyGeometry.spanDamage(tier), level.getGameTime());
         RUNS.put(p.getUUID(), run);
         SetPiecePayload.send(level, Piece.MATTER_SPAN, run.foot(), run.foot().add(Vec3.atLowerCornerOf(facing.getNormal())), rows, p);
-        ArmPosePayload.show(p, ArmPose.MATTER_FORM, 12);
-        MatterAssemblyService.sound(p, SoundEvents.AMETHYST_CLUSTER_PLACE, 1, 1.1F);
+        ArmPosePayload.show(p, ArmPose.MATTER_RAISES, 18);
+        AssemblyMoves.sound(p, p.position(), SoundEvents.AMETHYST_CLUSTER_PLACE, 1, 1.1F);
         level.playSound(null, base, SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, .8F, 1.3F);
         return true;
     }
@@ -107,7 +105,7 @@ final class FelledSpan {
             }
             long age = run.level.getGameTime() - run.start;
             if (age == AssemblyGeometry.SPAN_TOPPLE) {
-                ArmPosePayload.show(run.owner, ArmPose.MATTER_FLICK, 8);
+                ArmPosePayload.show(run.owner, ArmPose.MATTER_SHOVE, 12);
                 run.level.playSound(null, run.base, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, .6F);
             }
             if (age == AssemblyGeometry.SPAN_LAND) strike(run);
@@ -139,10 +137,10 @@ final class FelledSpan {
         List<BlockPos> fallen = AssemblyGeometry.spanFallen(run.base, run.facing, run.rows);
         int laid = 0;
         for (BlockPos pos : fallen) if (terrain.place(run.owner, pos, AssemblyGeometry.SPAN_TICKS)) laid++;
-        if (laid < fallen.size()) Matter.returned(run.owner, MatterAssemblyService.centroid(fallen), fallen.size() - laid);
+        if (laid < fallen.size()) Matter.returned(run.owner, Builds.centroid(fallen), fallen.size() - laid);
     }
 
-    /** Taken apart before it fell (Shift plus a key: {@code MatterAssemblyService.dismantle}): the drawing stops and its Matter flies home. */
+    /** Taken apart before it fell ({@code MatterAssemblyService.dismantle}): the drawing stops and its Matter flies home. */
     static boolean cancel(ServerPlayer p) {
         Run run = RUNS.remove(p.getUUID());
         if (run == null) return false;

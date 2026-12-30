@@ -49,10 +49,10 @@ public final class DensityUltimates {
     /**
      * A stomp, and the ground swallows the foe to the waist. Two walls of rock rise either side of it and she claps them
      * shut; a pillar throws it into the air; she heaves a boulder up out of the ground and punts it, and the boulder
-     * smashes the falling foe away and bursts.
+     * smashes the falling foe away and bursts. Where they come down the ground opens ({@link Pits}), and shuts on them.
      */
     public static final class EarthsEmbrace extends Run {
-        public static final int SWALLOW = 8, WALLS = 14, CLAP = 32, PILLAR = 40, HEAVE = 46, PUNT = 64, IMPACT = 70, THROWN = 76, TICKS = 120;
+        public static final int SWALLOW = 8, WALLS = 14, CLAP = 32, PILLAR = 40, HEAVE = 46, PUNT = 64, IMPACT = 70, THROWN = 76, SHUTS = 14, TICKS = 120;
         public static final double LIFT = 6, THROW = 8;
         private final int block;
 
@@ -119,7 +119,7 @@ public final class DensityUltimates {
             if (age == HEAVE) { pose(ArmPose.EARTH_HEAVE, PUNT - HEAVE); sound(at(1.6, 0, 0), SoundEvents.DEEPSLATE_BREAK, 1.4F, .6F); }
             if (age == PUNT) { pose(ArmPose.EARTH_STRIKE, 8); sound(player.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.4F, .6F); }
             if (age == IMPACT) {
-                hit(foe, 12);
+                hit(foe, 7);
                 for (LivingEntity t : others(foeAt(), 4)) { hit(t, 6); shove(t, foeAt(), 1, .4); }
                 sound(foeAt(), SoundEvents.GENERIC_EXPLODE.value(), 1.4F, .8F);
                 sound(foeAt(), SoundEvents.DEEPSLATE_BREAK, 2, .5F);
@@ -129,7 +129,11 @@ public final class DensityUltimates {
                 float k = (age - IMPACT) / (float) (THROWN - IMPACT);
                 place(StyleOps.ground(level, base.add(facing.scale(THROW * k)).add(0, 1 + 2 * Math.sin(k * Math.PI), 0)).add(0, 2 * Math.sin(k * Math.PI), 0));
             }
-            if (age == THROWN) { slam(); release(); }
+            if (age == THROWN) {
+                slam(); release();
+                Pits.Pit pit = Pits.open(player, GeoGeometry.disc(foe.blockPosition().below(), 1), 1, 1, true);
+                if (pit != null) Pits.shut(pit, Pits.How.HARD, SHUTS);
+            }
         }
     }
 
@@ -140,13 +144,15 @@ public final class DensityUltimates {
     /**
      * Four slabs of rock tear out of the ground and stand round her, turning slowly, for twelve seconds. Stone plates
      * hold her ({@link DensityService#brace}: nothing knocks her back), she takes half of every blow, and every shot that meets a slab stops there; anyone who comes in
-     * close is shackled into the ground. When it ends, the slabs are flung outward and hit whatever is in their way.
+     * close is shackled into the ground. The four slots they came out of stay open round where she stood; when it ends, the slabs hit
+     * whatever is in their way and go home, and the slots shut hard.
      */
     public static final class StoneFortress extends Run {
         public static final int TICKS = 240, INTRO = 22, SLABS = 4;
         public static final double RADIUS = 2.4, ARC = .55;
         private final int block;
         private final Map<UUID, Integer> shackled = new HashMap<>();
+        private final java.util.List<Pits.Pit> slots = new java.util.ArrayList<>();
 
         public StoneFortress(ServerPlayer p, int tier, LivingEntity unused) {
             super(p, tier, POWER, "dense_bulwark", null);
@@ -164,6 +170,12 @@ public final class DensityUltimates {
             heroShot(INTRO, .8);
             DensityService.brace(player, TICKS);
             piece(Piece.EARTH_ULT_FORTRESS, player.position(), player.position(), (float) RADIUS, player, block);
+            net.minecraft.core.BlockPos under = player.blockPosition().below();
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                net.minecraft.core.BlockPos mid = under.relative(d, 3);
+                Pits.Pit pit = Pits.open(player, java.util.List.of(mid, mid.relative(d.getClockWise()), mid.relative(d.getCounterClockWise())), 1, 4, true);
+                if (pit != null) slots.add(pit);
+            }
             sound(player.position(), SoundEvents.WARDEN_DIG, 1.4F, .6F);
         }
 
@@ -207,6 +219,7 @@ public final class DensityUltimates {
                     break;
                 }
             }
+            for (Pits.Pit pit : slots) Pits.shut(pit, Pits.How.HARD, 4);
             piece(Piece.EARTH_ULT_FORTRESS, at, at, (float) RADIUS, player, block | 0xFF << 24);
             sound(at, SoundEvents.DEEPSLATE_BREAK, 2, .6F);
         }
@@ -218,12 +231,15 @@ public final class DensityUltimates {
 
     /**
      * A dome of rock rises over her and everyone within five blocks and stands for twelve seconds: every shot breaks on
-     * it, foes are pushed back out, and everyone inside mends and takes half the harm. Then it crumbles outward.
+     * it, foes are pushed back out, and everyone inside mends and takes half the harm. What it was made
+     * of left a ditch all round it, for whoever comes at it. Then it crumbles outward, into the ditch.
      */
     public static final class MountainHall extends Run {
         public static final int TICKS = 240, INTRO = 24;
         public static final double RADIUS = 5;
         private Vec3 centre;
+        private Pits.Pit ditch;
+        static final double DITCH = 6.3, DITCH_OUT = 7.4;
         private final int block;
 
         public MountainHall(ServerPlayer p, int tier, LivingEntity unused) {
@@ -239,6 +255,10 @@ public final class DensityUltimates {
             pose(ArmPose.EARTH_TENT, 24);
             heroShot(INTRO, 2);
             piece(Piece.EARTH_ULT_HALL, centre, centre, (float) RADIUS, null, block);
+            net.minecraft.core.BlockPos under = player.blockPosition().below();
+            java.util.List<net.minecraft.core.BlockPos> ring = GeoGeometry.disc(under, DITCH_OUT);
+            ring.removeIf(c -> Math.sqrt(c.distSqr(under)) < DITCH);
+            ditch = Pits.open(player, ring, 1, GeoGeometry.WARN, true);
             sound(centre, SoundEvents.WARDEN_EMERGE, .8F, .9F);
         }
 
@@ -262,6 +282,7 @@ public final class DensityUltimates {
 
         @Override protected void finish() {
             for (LivingEntity t : StyleOps.foes(player, centre, RADIUS + 3)) shove(t, centre, 1.2, .4);
+            if (ditch != null) Pits.shut(ditch, Pits.How.HARD, 6);
             piece(Piece.EARTH_ULT_HALL, centre, centre, (float) RADIUS, null, block | 0xFF << 24);
             sound(centre, SoundEvents.DEEPSLATE_BREAK, 2, .5F);
         }

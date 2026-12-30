@@ -32,13 +32,14 @@ import java.util.UUID;
  * Puppeteer (Telepathy, Puppet Master signature): strings of thought drop from the telepath's fingers onto up to four
  * foes within 14 blocks, and for six seconds each one turns on the nearest other foe instead of on her or her friends
  * (one with nobody to fight hangs still). When the time is up, or on a second press, the strings are cut: each puppet
- * takes 3 + tier and is left reeling (slow and weak for two seconds). Bosses can't be strung. The art
+ * takes 3 + tier and is left with nothing in its head, and what was in there comes up the string to the telepath, as many
+ * as they've room for. Bosses can't be strung. The art
  * ({@code TelepathyArt.strings}, {@code TelepathyArt.snip}) is re-sent while the strings hold.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Puppeteer {
     public static final String ID = "puppeteer";
-    public static final int HOLD = 120, MAX = 4, REFRESH = 10;
+    public static final int HOLD = 120, MAX = 4, REFRESH = 6;
     public static final double RANGE = 14, FIGHT_RANGE = 16;
     /** Every strung mob and who holds its strings. */
     private static final Map<UUID, ServerPlayer> HELD = new HashMap<>();
@@ -118,8 +119,10 @@ public final class Puppeteer {
             for (Mob m : puppets) {
                 if (!m.isAlive()) continue;
                 Signatures.hit(m, PowerDamage.of(player), damage);
-                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
-                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0), player);
+                if (!m.isAlive()) { SetPiecePayload.sendSeeded(level, Piece.TELEPATHY_SNIP, m.position(), player.position(), m.getBbHeight(), m, 0, player.getId()); continue; }
+                Thought th = Minds.take(player, m, Takes.blank(player, Minds.EMPTY), 0);
+                if (Thoughts.add(player, th, true)) TelepathyMoves.show(player, Piece.MIND_PLUCK, Minds.head(m), player.getEyePosition(), 1 + th.kind().ordinal(), player);
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, false, false, true), player);
                 SetPiecePayload.sendSeeded(level, Piece.TELEPATHY_SNIP, m.position(), player.position(), m.getBbHeight(), m, 0, player.getId());
             }
             level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.2F, 1.4F);

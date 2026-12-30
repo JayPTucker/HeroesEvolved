@@ -95,7 +95,7 @@ public final class Traces extends SavedData {
             if (p.contains("cryo")) return FROST;
             if (p.contains("electro") || p.contains("techno")) return STATIC;
             if (p.contains("hydro")) return DAMP;
-            if (p.contains("quake") || p.contains("phasing")) return CRACK;
+            if (p.contains("phasing")) return CRACK;
             if (p.contains("radiation")) return GLOW;
             if (p.contains("flight") || p.contains("speed")) return WIND;
             return HUM;

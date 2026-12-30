@@ -66,7 +66,7 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - **The necklace** (`item/HaitianNecklaceItem`): use toggles a `worn` flag in its custom data; `worn(entity)` (any
   inventory slot) is the one question for the wearer. Worn, it is also a 16-block quiet round them for everyone
   (`dampener/NecklaceField.covers`, Trello #274: it keeps each wearer's `ServerPlayer`, added on use and by a player
-  tick, pruned on the server tick). Both are asked by `Dampening.dampened` (so Mimicry, Absorption and every refusal follow),
+  tick, pruned on the server tick). Both are asked by `Dampening.dampened` (so Mimicry and every refusal follow),
   `TelepathyService.mindInSight` and `TelepathySkills.mind`, `CompanyAttention.noticeable` and `SylarStalk.begin`
   (skips wearers unless forced). `AbilityUseService` names the necklace in its refusal.
 - **Seen worn, and the quiet seen:** `NecklaceField.tell` sends each player a `QuietPayload` when it changes (every 5
@@ -134,7 +134,7 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - **A retry must not be a re-roll.** Anything a player can repeat to fish for a result (a dose, a draw) is decided by
   a seed fixed per player and per step (`FormulaService.next`), and only success moves the step. A random roll per try
   let players inject until they got the power they wanted.
-- **A test that awakens a power picks a quiet one.** Awakening intros of Radiation or Quake reach neighbouring tests.
+- **A test that awakens a power picks a quiet one.** Awakening intros of Radiation reach neighbouring tests.
   Claim every other power for a placeholder, or put the body's order at Telepathy
   (`FormulaHistory(bloodOrder.indexOf(TELEPATHY), -1)`), and set shared-power config explicitly, restoring it after.
 - **A fake player infected in a test keeps spreading.** Game-test players are never removed, so a body left infected

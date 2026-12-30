@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.combo;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.amplify.AmpService;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.PowerCombos.Run;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
@@ -81,7 +80,7 @@ public final class Synapse implements PowerCombos.Combo {
         ServerPlayer mind = run.first, electro = run.second;
         // The current is the electrokinetic's; the lines it runs on are the telepath's: it locks the foe up.
         PowerCombos.strike(run, electro, damage -> ElectroService.shock(electro, run.target, damage));
-        AmpService.stun(run.target, STUN);
+        com.jayptucker.heroesevolved.combat.StyleHits.stun(run.target, STUN);
         PowerCombos.splash(run, electro, (other, damage) -> ElectroService.shock(electro, other, damage));
         PowerCombos.sound(run.level(), run.foe(), ModSounds.ELECTRO_BOLT.get(), 1.3F, 1F);
         PowerCombos.sound(run.level(), run.foe(), ModSounds.ELECTRO_FRY.get(), 1F, 1.1F);

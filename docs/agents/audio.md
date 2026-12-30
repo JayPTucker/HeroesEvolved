@@ -721,8 +721,8 @@ Every power got a palette of original synthesized cues in November 2026 (`sounds
   0.8 because Vorbis overshoots, and check the files with numbers and a spectrogram sheet before wiring them in.
 - **Private cues.** A stealthy move's cue goes to its user alone as a `ClientboundSoundPacket` (`PowerSounds.play(...,
   alone)`).
-- **A power with no palette is silent, and nothing used to say so.** Power Amplification was missing from
-  `generate-power-audio.py` and `PowerCue.POWERS` until November 2026, so every Supercharge played no power cue.
+- **A power with no palette is silent, and nothing used to say so.** One power was missing from
+  `generate-power-audio.py` and `PowerCue.POWERS` until November 2026, so none of its moves played a power cue.
   `PowerSoundsGameTests` now fails for any rollable power without a palette. A new power needs a recipe, its subtitles,
   an entry in `PowerCue.POWERS` (and `STYLED` if it fights hand to hand), and its hold-to-charge moves in
   `PowerSounds.CHARGES`. Run the generator for that power alone (`py -3 tools/generate-power-audio.py <power>`); since
@@ -730,7 +730,7 @@ Every power got a palette of original synthesized cues in November 2026 (`sounds
   are, so the change is only the new keys (before, both moved and the diff was hundreds of lines).
 - **No scipy or soundfile? It runs anyway.** `generate-power-audio.py` falls back to `tools/audio_fallback.py`: the
   same Butterworth designs run exactly (each biquad as a block state-space, a matrix product per 512 samples, so
-  nothing loops per sample in Python), a matched STFT pair, and ffmpeg (libvorbis) for the Ogg files. Power Absorption's
+  nothing loops per sample in Python), a matched STFT pair, and ffmpeg (libvorbis) for the Ogg files. A whole
   palette was made this way (December 2026) on a machine with only numpy and ffmpeg. `py -3 tools/audio_fallback.py`
   checks the filters (-3 dB at every cutoff), the block filter against a sample-by-sample one, and the STFT round trip.
 

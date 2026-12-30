@@ -66,7 +66,7 @@ public final class NewHero {
                 new EmbeddedChannel(connection);
                 p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
                         net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
-                    @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+                    @Override public void send(net.minecraft.network.protocol.Packet<?> packet) { Wire.over(player, packet); }
                 };
                 p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             } else {
@@ -190,6 +190,16 @@ public final class NewHero {
         com.jayptucker.heroesevolved.combo.TrueBlue.stop(p);
         com.jayptucker.heroesevolved.combat.PowerCombos.resetCooldown(p);
         com.jayptucker.heroesevolved.electro.ElectroMoves.forget(p);
+        com.jayptucker.heroesevolved.pyro.PyroService.forget(p);
+        com.jayptucker.heroesevolved.hydro.HydroService.forget(p);
+        com.jayptucker.heroesevolved.phasing.DensityService.forget(p);
+        com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(p); com.jayptucker.heroesevolved.flight.FlightMoves.forget(p);
+        com.jayptucker.heroesevolved.radiation.RadiationService.stopAll(p);
+        com.jayptucker.heroesevolved.invisibility.InvisibilityService.forget(p);
+        com.jayptucker.heroesevolved.regeneration.RegenerationService.forget(p); com.jayptucker.heroesevolved.regeneration.BodyService.forget(p);
+        com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.forget(p);
+        com.jayptucker.heroesevolved.mimicry.MimicEvents.stopAll(p); com.jayptucker.heroesevolved.mimicry.MimicryService.forget(p);
+        com.jayptucker.heroesevolved.sonic.SonicService.forget(p);
         com.jayptucker.heroesevolved.vibe.VibeService.forget(p);
         com.jayptucker.heroesevolved.time.TimeFixtures.forget(p);
         AuroraService.forget(p);
@@ -207,5 +217,12 @@ public final class NewHero {
         added.clear();
         if (team != null) { h.getLevel().getScoreboard().removePlayerTeam(team); team = null; }
         if (h.getLevel().getEntity(p.getUUID()) == p) h.getLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+    }
+
+    /** What a power does to the whole world outlasts the test that did it (a storm goes on for a minute, a pulse stops machines): both are over now. */
+    public static void fair(net.minecraft.server.level.ServerLevel level) {
+        com.jayptucker.heroesevolved.grid.GridDisruption.clear();
+        level.setWeatherParameters(6000, 0, false, false);
+        level.setRainLevel(0); level.setThunderLevel(0);
     }
 }

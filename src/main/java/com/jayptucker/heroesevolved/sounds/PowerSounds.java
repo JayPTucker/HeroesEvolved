@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.ability.AbilityActionDefinition;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
-import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -61,16 +60,13 @@ public final class PowerSounds {
     /** Presses that start a wind-up; the release that follows plays the move. */
     private static final Set<String> CHARGES = Set.of(
             "pyro_flare", "pyro_inferno", "flight_launch", "radiation_exploding_man", "speed_cyclone",
-            "sonic_crescendo",
-            // Power Amplification: Supercharge and Red Lightning both build while held and land on the release.
-            "amp_supercharge", "amp_red_lightning");
+            "sonic_crescendo");
 
     /** Presses whose cue is set by hand rather than by tier or node kind. */
     private static final Map<String, PowerCue> PRESS = Map.of(
             // Second Life's key only reports readiness; the revival has its own sounds.
             "regeneration_second_life", PowerCue.CAST,
             "speed_lightspeed", PowerCue.HEAVY,
-            "quake_earthquake", PowerCue.HEAVY,
             "flight_dive_bomb", PowerCue.HEAVY);
 
     /** Follow-ups that end something rather than strike. */
@@ -81,7 +77,7 @@ public final class PowerSounds {
     /** Stealthy moves: only the one who used them hears the cue. */
     private static final Set<String> PRIVATE = Set.of(
             "invisibility_fade", "invisibility_0_1", "invisibility_smoke_and_mirrors",
-            "telepathy_read_mind", "telepathy_suggestion", "telepathy_mind_link", "telepathy_1_1",
+            "telepathy_read_mind", "telepathy_mind_link", "telepathy_1_1",
             "telepathy_memory_walk", "vibe_read");
 
     /** How long a key must be held before its release counts as letting go of a held effect. */
@@ -120,9 +116,8 @@ public final class PowerSounds {
         String path = action.definition().id().getPath();
         int unlock = action.definition().unlockLevel();
         boolean silent = heard == mark;
-        if (powerId.equals("empathic_mimicry") && path.startsWith("mimicry_echo_")
-                || powerId.equals("power_absorption") && path.startsWith("power_absorption_taken_")) {
-            // An Echo (or a taken move) sounds like the power it borrows, under a faint chord of the borrower's own.
+        if (powerId.equals("empathic_mimicry") && path.startsWith("mimicry_echo_")) {
+            // An Echo sounds like the power it borrows, under a faint chord of the borrower's own.
             AbilityActionDefinition copied = MimicryService.shown(player, action);
             ResourceLocation channel = MimicryService.channel(player);
             if (copied != null && channel != null && !channel.getPath().equals(powerId)) {
@@ -133,7 +128,6 @@ public final class PowerSounds {
             }
         }
         if (GAPS_ONLY.contains(powerId) && !silent) return;
-        if (path.equals("quake_seamfinder") && SkillTreeService.has(player, "quake_surgical_silence")) return;
         long now = player.serverLevel().getGameTime();
         PowerCue cue = switch (phase) {
             case PRESS -> {
@@ -232,7 +226,7 @@ public final class PowerSounds {
     private static String powerOf(ServerPlayer player) {
         var assigned = PlayerAbilityService.getData(player).assignedPower()
                 .filter(entry -> entry.getValue().isUnlocked()).map(entry -> entry.getKey().getPath()).orElse(null);
-        if ("empathic_mimicry".equals(assigned) || "power_absorption".equals(assigned)) {
+        if ("empathic_mimicry".equals(assigned)) {
             ResourceLocation channel = MimicryService.channel(player);
             if (channel != null) return channel.getPath();
         }

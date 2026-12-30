@@ -45,15 +45,13 @@ public final class TelepathyGeometry {
     /** Waking Fright: how long a frightened mind is Shaken, and what the next hit on it adds. */
     public static final int SHAKEN_TICKS = 100;
     public static final float SHAKEN_DAMAGE = 6;
-    /** A mind Mind Network can speak into needs at least this much Focus. */
-    public static final int PROJECT_FOCUS = 30;
 
     /**
      * Own Worst Enemy (Puppet Master, December 2026): how far you can seize an arm, how long the next blow waits for its
-     * press, how many blows, how much Focus each threads, and how long the last leaves its target reeling.
+     * press, how many blows, and how long the last leaves its target reeling.
      */
     public static final double SEIZE_RANGE = 16;
-    public static final int SEIZE_WINDOW = 60, SEIZE_BLOWS = 3, SEIZE_FOCUS = 10, SEIZE_REEL = 40;
+    public static final int SEIZE_WINDOW = 60, SEIZE_BLOWS = 3, SEIZE_REEL = 40;
     /** The tick the drawing's hauled fist reaches the face: the server lands the blow then, not at the press. */
     public static final int SEIZE_LAND = 5;
     /** Added to the last blow's scale, so the art draws the reel. */
@@ -64,7 +62,7 @@ public final class TelepathyGeometry {
      * Saw It Coming (Mind Reader, December 2026): how long your mind stays open, the thread it leaves to whoever struck,
      * and how long they are off balance.
      */
-    public static final int FORESIGHT_TICKS = 40, FORESIGHT_FOCUS = 60, OFF_BALANCE = 20;
+    public static final int FORESIGHT_TICKS = 40, OFF_BALANCE = 20;
     /**
      * Daydream (Dreamweaver, December 2026): how far you can reach, how near another mind must come to a dreamer to catch
      * the dream (the ring the art draws round each one), how long a dream lasts (a player's and a boss's are shorter),

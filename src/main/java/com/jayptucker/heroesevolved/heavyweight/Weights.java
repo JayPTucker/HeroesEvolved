@@ -4,8 +4,6 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Reserve;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * The gauge: how much is held, out of how much there is room for. Nothing refills it; {@link Load} is what it counts. Its
@@ -13,22 +11,10 @@ import java.util.WeakHashMap;
  */
 public final class Weights extends Reserve {
     public static final Weights WEIGHTS = new Weights();
-    /** Until when an amplifier's Overcharge gives them two places more. */
-    private final Map<ServerPlayer, Long> stronger = new WeakHashMap<>();
     private Weights() { super(NewPowers.HEAVYWEIGHT); }
 
     @Override public double capacity(ServerPlayer p) {
-        return HeavyweightGeometry.capacity(NewPowers.growth(NewPowers.level(p, NewPowers.HEAVYWEIGHT))) + (now(p) < stronger.getOrDefault(p, -1000L) ? 2 : 0);
-    }
-    /** Power Amplification's Overcharge: room for two more while it runs... */
-    public void stronger(ServerPlayer p, int ticks) { stronger.put(p, now(p) + ticks); refresh(p); }
-    /** ...and its backlash: all of it comes down on them. */
-    public void buckle(ServerPlayer p, int ticks) {
-        stronger.remove(p);
-        if (!authorized(p) || surging(p)) return;
-        pool(p).spentUntil = Math.max(pool(p).spentUntil, now(p) + ticks);
-        OneMore.buckle(p, ticks, Load.weight(p));
-        sync(p, true);
+        return HeavyweightGeometry.capacity(NewPowers.growth(NewPowers.level(p, NewPowers.HEAVYWEIGHT)));
     }
     @Override protected double income(ServerPlayer p, Pool pool) { set(p, pool); return 0; }
     @Override protected int flags(ServerPlayer p) { return HeavyweightService.flags(p); }

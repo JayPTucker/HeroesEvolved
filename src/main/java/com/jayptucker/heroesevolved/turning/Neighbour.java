@@ -315,8 +315,6 @@ public final class Neighbour {
             Map.entry("vibe", "You go still and then you know a thing. I think it's the same shaking everything does, and you've got the ear for it. My father could tell rain by his elbow. It's that, with knobs on."),
             Map.entry("shapeshifting", "Very good. Very good! Now do somebody taller. What I want to know is who you go back to. You'd want a photograph, wouldn't you? In your wallet. In case."),
             Map.entry("hydrokinesis", "You do know you're mostly water? Everybody is. I shouldn't think about that too hard, if I were you. Or me."),
-            Map.entry("power_amplification", "You don't do anything at all! You stand there, and everybody else gets better at it. I've known one or two people like that. I married one. I should have said so at the time."),
-            Map.entry("power_absorption", "It goes out of them and into you. Does it hurt them? You should find out. I mean it. That's the first thing I'd want to know, before how."),
             Map.entry("aurora", "Oh. Oh, it's you. You're the lights. That's the field, that's the planet's own coat, and you've got hold of it by the collar. Sit down. No, stay up. I'm going to need a much bigger chart."),
             Map.entry("sunborn", "You're warm. You're warm like a wall in August. You eat it, don't you? Sunlight. Goodness. How much can you eat?"));
 

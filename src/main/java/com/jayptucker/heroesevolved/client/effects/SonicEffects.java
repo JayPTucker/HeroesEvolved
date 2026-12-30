@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sound as Emma Coolidge sees it: Sound Sight's rings of colour where a sound is made (see {@link SoundSight}),
+ * Sound as somebody sees it who hears in colour: Sound Sight's rings of colour where a sound is made (see {@link SoundSight}),
  * and the quick strokes other powers borrow (Sylar's scream, the awakening's burst). Sonic Resonance's own moves
  * are set pieces drawn by {@code SonicArt}.
  */

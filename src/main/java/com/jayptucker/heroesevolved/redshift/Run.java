@@ -108,8 +108,6 @@ public final class Run {
         r.carried = Reserve.now(p) + 12; r.quiet = 0;
         stride(p, r);
     }
-    /** Amplification's: at top speed from the first step, for as long as it holds. */
-    public static void tuned(ServerPlayer p) { if (p.isSprinting()) quicken(p, 1); }
     static void gain(ServerPlayer p, double share) { quicken(p, Math.min(1, share(p) + share)); }
 
     // ---- The road

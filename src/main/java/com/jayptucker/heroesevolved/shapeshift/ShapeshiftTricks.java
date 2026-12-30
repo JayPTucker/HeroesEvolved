@@ -97,7 +97,7 @@ public final class ShapeshiftTricks {
         ShapeDecoy decoy = ModEntities.SHAPE_DECOY.get().create(level);
         if (decoy == null) return null;
         ShapeshiftSuspicion.power(player);
-        decoy.setup(form, player, walk != null ? 160 : ShapeshiftSkills.decoyLife(player), walk, ShapeshiftSkills.hollowCrowd(player));
+        decoy.setup(form, player, walk != null ? 160 : ShapeDecoy.LIFE, walk, false);
         Vec3 at = player.onGround() ? player.position() : StyleOps.ground(level, player.position());
         float yaw = walk != null ? (float) (Math.atan2(-walk.x, walk.z) * 180 / Math.PI) : player.getYRot();
         decoy.moveTo(at.x, at.y, at.z, yaw, 0);
@@ -166,6 +166,12 @@ public final class ShapeshiftTricks {
 
     // ---- Reflection ----
 
+    /** Right after a dodge, whoever it was. With nobody in reach, whoever last hurt them. */
+    static boolean reflect(ServerPlayer player, @Nullable LivingEntity attacker) {
+        if (attacker != null) struck(player, attacker);
+        return reflect(player);
+    }
+
     /**
      * Within three seconds of being hit, become your attacker. Every one of its kind near you forgets you, and the attacker
      * staggers for a second, face to face with itself. Free of Morph's own cost: the key pays for it.
@@ -187,14 +193,14 @@ public final class ShapeshiftTricks {
         }
         ShapeshiftSuspicion.power(player);
         Vec3 from = chest(player);
-        if (!ShapeshiftService.morph(player, ShapeshiftService.formOf(attacker), false)) return false;
+        ShapeshiftForm mirror = ShapeshiftService.formOf(attacker), worn = ShapeshiftService.worn(player);
+        if ((worn == null || !worn.key().equals(mirror.key())) && !ShapeshiftService.morph(player, mirror)) return false;
         ShapeshiftService.forgetKin(player, ShapeshiftSuspicion.WATCH_RANGE);
-        confuse(attacker, STAGGER_TICKS);
-        attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STAGGER_TICKS, 3, false, true));
-        if (attacker instanceof Player) attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STAGGER_TICKS, 1, false, true));
+        // Face to face with itself, it can't think for two seconds. A person only for a moment.
+        int dazed = attacker instanceof Player || com.jayptucker.heroesevolved.newpower.Casts.boss(attacker) ? STAGGER_TICKS / 2 : STAGGER_TICKS * 2;
+        confuse(attacker, dazed);
+        attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dazed, 3, false, false, true));
         LAST_HIT.remove(player.getUUID());
-        // Second Skin: its own kind see two of it, and go for the one that started it.
-        if (ShapeshiftSkills.secondSkin(player)) turnOn(attacker, 100, player);
         SetPiecePayload.send(player.serverLevel(), Piece.SHIFT_REFLECT, from, chest(attacker), attacker.getBbHeight(), player);
         ArmPosePayload.show(player, ArmPose.SHIFT_REFLECT, 16);
         sound(player, SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.4F);
@@ -313,20 +319,28 @@ public final class ShapeshiftTricks {
      * seconds: it runs and can't attack. Each player sees their own piece: a foe sees a warden rear up, anyone else only
      * the plates bursting. Your shape doesn't change.
      */
-    public static boolean nightmare(ServerPlayer player) {
+    public static boolean nightmare(ServerPlayer player) { return nightmare(player, FRIGHT_TICKS); }
+    /** Who's been shown it lately: nothing's as bad the second time, for {@code PartGeometry.FRIGHT_AGAIN}. */
+    private static final Map<UUID, Long> SHOWN = new HashMap<>();
+    static boolean unafraid(LivingEntity e) { return e.level().getGameTime() - SHOWN.getOrDefault(e.getUUID(), -10_000L) < PartGeometry.FRIGHT_AGAIN; }
+    static boolean nightmare(ServerPlayer player, int ticks) {
         ServerLevel level = player.serverLevel();
+        boolean quick = ticks == PartGeometry.FRIGHT;
         List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(NIGHTMARE_RANGE),
                 e -> ShapeshiftInstinct.hostile(player, e) && !(e instanceof ShapeDecoy) && Targeting.reachSqr(e, player) <= NIGHTMARE_RANGE * NIGHTMARE_RANGE
-                        && e.hasLineOfSight(player));
+                        && e.hasLineOfSight(player) && !(quick && unafraid(e)));
         if (foes.isEmpty()) { ShapeshiftService.say(player, "nightmare_none"); return false; }
+        if (quick) { SHOWN.values().removeIf(t -> Math.abs(level.getGameTime() - t) > PartGeometry.FRIGHT_AGAIN); for (LivingEntity foe : foes) SHOWN.put(foe.getUUID(), level.getGameTime()); }
         ShapeshiftSuspicion.power(player);
         Vec3 at = player.position();
         for (LivingEntity foe : foes) {
-            frighten(foe, at, FRIGHT_TICKS);
             if (foe instanceof ServerPlayer viewer) {
+                // Nobody can take somebody's screen away: they see it, and for half a second they've turned from it.
                 ShapeshiftGeometry.showTo(viewer, Piece.SHIFT_NIGHTMARE, at, viewer.getEyePosition(), SEEN_WARDEN, player);
-                viewer.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
-            }
+                frighten(viewer, at, PartGeometry.FRIGHT_PLAYER);
+                Vec3 off = viewer.position().subtract(at);
+                turn(viewer, (float) Math.toDegrees(Math.atan2(-off.x, off.z)));
+            } else frighten(foe, at, ticks);
         }
         for (ServerPlayer viewer : level.getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(NIGHTMARE_SEEN),
                 p -> !foes.contains(p)))
@@ -367,7 +381,7 @@ public final class ShapeshiftTricks {
         if (who instanceof Mob mob) mob.setTarget(null);
     }
 
-    /** Shock Therapy (Power Amplification) clears confusion and fright. Returns whether there was any. */
+    /** Clears confusion and fright. Returns whether there was any. */
     public static boolean calm(Entity who) { return COWED.remove(who.getUUID()) != null; }
 
     /** Whether a creature is confused or frightened right now. */
@@ -399,7 +413,7 @@ public final class ShapeshiftTricks {
         TURNED.clear();
         BORROWED.clear();
         LAST_HIT.clear();
-        COWED.clear();
+        COWED.clear(); SHOWN.clear();
         DECOYS.clear();
         DRAWN.clear();
     }
@@ -468,5 +482,10 @@ public final class ShapeshiftTricks {
     public static void struck(ServerPlayer victim, LivingEntity attacker) {
         if (attacker instanceof ShapeDecoy) return;
         LAST_HIT.put(victim.getUUID(), new Hit(attacker.getUUID(), victim.serverLevel().getGameTime()));
+    }
+    /** Round to face that way, whatever they were looking at. */
+    private static void turn(ServerPlayer p, float yaw) {
+        p.setYRot(yaw); p.setYHeadRot(yaw);
+        if (p.connection != null) p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, p.getXRot());
     }
 }

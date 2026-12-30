@@ -2,8 +2,7 @@ package com.jayptucker.heroesevolved.energy;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.amplify.AmpService;
-import com.jayptucker.heroesevolved.amplify.Amplification;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.StaminaPayload;
@@ -64,7 +63,7 @@ public final class StaminaAccountingGameTests {
         for (Actor actor : actors) {
             ServerPlayer p = actor.player();
             StaminaDrain.forget(p);
-            Amplification.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
+            Supercharge.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
             MasteryService.forgetPlayer(p.getUUID());
             PlayerEnergyService.forget(p);
             p.discard();
@@ -100,29 +99,29 @@ public final class StaminaAccountingGameTests {
         } finally { cleanup(a); }
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "stamina.surgerate")
-    public static void aSurgedHeldPowersReportedDrainMatchesWhatItPays(GameTestHelper h) {
-        Actor amp = player(h, ModAbilities.AMPLIFICATION_ID), ally = player(h, ModAbilities.TIME_MANIPULATION_ID);
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "stamina.superchargerate")
+    public static void aSuperchargedHeldPowersReportedDrainMatchesWhatItPays(GameTestHelper h) {
+        Actor ally = player(h, ModAbilities.TIME_MANIPULATION_ID);
         try {
-            h.assertTrue(AmpService.surge(amp.player(), ally.player()), "The ally is surged");
+            Supercharge.surge(ally.player(), 200);
             double rate = 20 * HeroesEvolvedConfig.COMMON.staminaCostScale.get();
             StaminaDrain.start(ally.player(), "accounting", 20, false, () -> {});
             double before = PlayerEnergyService.getStamina(ally.player());
             StaminaDrain.tick(h.getLevel().getServer());
             double paidPerSecond = (before - PlayerEnergyService.getStamina(ally.player())) * 20;
-            h.assertTrue(Math.abs(paidPerSecond - rate * Amplification.SURGE_DRAIN) < 1e-6, "The Surge halves the real payment");
+            h.assertTrue(Math.abs(paidPerSecond - rate * Supercharge.DRAIN) < 1e-6, "A supercharge halves the real payment");
             h.assertTrue(Math.abs(StaminaDrain.rate(ally.player()) - paidPerSecond) < 1e-6, "The reported drain matches the payment");
             PlayerEnergyService.tick(ally.player());
             h.assertTrue(Math.abs(ally.last().drain() - paidPerSecond) < 1e-5, "The HUD receives that same drain rate");
             h.succeed();
-        } finally { cleanup(ally, amp); }
+        } finally { cleanup(ally); }
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "stamina.surgemastery")
-    public static void aSurgedHeldPowerEarnsMasteryOnlyForStaminaActuallySpent(GameTestHelper h) {
-        Actor amp = player(h, ModAbilities.AMPLIFICATION_ID), ally = player(h, ModAbilities.TIME_MANIPULATION_ID);
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "stamina.superchargemastery")
+    public static void aSuperchargedHeldPowerEarnsMasteryOnlyForStaminaActuallySpent(GameTestHelper h) {
+        Actor ally = player(h, ModAbilities.TIME_MANIPULATION_ID);
         try {
-            h.assertTrue(AmpService.surge(amp.player(), ally.player()), "The ally is surged");
+            Supercharge.surge(ally.player(), 200);
             StaminaDrain.start(ally.player(), "accounting", 20, false, () -> {});
             double before = PlayerEnergyService.getStamina(ally.player());
             long masteryBefore = PlayerProgressionService.getData(ally.player()).mastery();
@@ -132,7 +131,7 @@ public final class StaminaAccountingGameTests {
             long earned = PlayerProgressionService.getData(ally.player()).mastery() - masteryBefore;
             h.assertTrue(earned == expected, "Mastery follows the " + paid + " stamina paid: earned " + earned + ", expected " + expected);
             h.succeed();
-        } finally { cleanup(ally, amp); }
+        } finally { cleanup(ally); }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "stamina.unlimitedmastery")

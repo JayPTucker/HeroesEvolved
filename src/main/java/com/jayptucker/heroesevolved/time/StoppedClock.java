@@ -146,7 +146,7 @@ public final class StoppedClock {
             for (Projectile shot : clock.level.getEntitiesOfClass(Projectile.class, new AABB(middle, middle).inflate(r),
                     s -> s.getOwner() != p && s.position().distanceToSqr(middle) <= r * r)) {
                 if (clock.shots.containsKey(shot) || clock.shots.size() >= TimeGeometry.SEAL_SHOTS) continue;
-                clock.shots.put(shot, new Caught(shot.getDeltaMovement(), shot.isNoGravity()));
+                clock.shots.put(shot, new Caught(shot.getDeltaMovement(), com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.without(shot)));
                 shot.setDeltaMovement(Vec3.ZERO); shot.setNoGravity(true); shot.hurtMarked = true;
                 clock.level.playSound(null, shot.blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .7F, 1.6F);
             }

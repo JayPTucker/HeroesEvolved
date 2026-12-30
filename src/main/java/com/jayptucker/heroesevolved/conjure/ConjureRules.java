@@ -25,7 +25,6 @@ final class ConjureRules {
                 && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(player)
                 && !com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
                 && !com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(player)
-                && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player)
-                && !com.jayptucker.heroesevolved.amplify.Amplification.locked(player, power);
+                && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player);
     }
 }

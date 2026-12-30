@@ -58,7 +58,7 @@ held powers, flying and fighting-style blows never count: it is the big moves pe
   as its hero) is told nothing: -8.
 - **The Haitian's necklace.** Whoever wears it slips the Company's notice: their attention doesn't rise and no new
   operation is sent after them ([relics.md](relics.md)).
-- **A mind wiped.** A telepath with a thread on the investigator (Focus 30 or more) takes the afternoon out of his head:
+- **A mind wiped.** A telepath who takes what the investigator's thinking, or reads him deep, has the afternoon out of his head:
   he leaves with nothing, -10.
 - **His notebook lifted.** Take the investigator's notebook without his seeing (below) and he leaves with empty
   pockets: -10.

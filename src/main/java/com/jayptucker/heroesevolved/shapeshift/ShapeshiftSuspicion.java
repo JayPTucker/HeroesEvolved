@@ -88,7 +88,7 @@ public final class ShapeshiftSuspicion {
     public static void raise(ServerPlayer player, float amount) {
         ShapeshiftService.Morph m = ShapeshiftService.wearing(player);
         if (m == null || amount <= 0) return;
-        if (com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) amount *= .5F;
+        if (com.jayptucker.heroesevolved.combat.Supercharge.surged(player)) amount *= .5F;
         amount = ShapeshiftSkills.suspicionGain(player, amount, m.form.person());
         if (amount <= 0) return;
         m.suspicion = Math.min(FULL, m.suspicion + amount);
@@ -134,6 +134,8 @@ public final class ShapeshiftSuspicion {
         if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar && (sylar.stalking() || sylar.decoy()))
             return com.jayptucker.heroesevolved.story.sylar.SylarSightings.read(reader, sylar);
         if (!(target instanceof ServerPlayer worn) || worn == reader || !ShapeshiftService.morphed(worn)) return false;
+        // Blank: there's nobody there to read.
+        if (ShapeHidden.blank(worn)) { reader.displayClientMessage(Component.translatable("shapeshift.heroesevolved.reads_blank"), true); return false; }
         reader.displayClientMessage(Component.translatable("shapeshift.heroesevolved.seen_through", worn.getGameProfile().getName()), false);
         PrivateGlow.glow(reader, worn, EXPOSED_GLOW);
         ShapeshiftService.say(worn, "read_through");
@@ -209,7 +211,7 @@ public final class ShapeshiftSuspicion {
 
     /** A blow of {@code damage} has landed on {@code player}: true if it was heavy enough to break the form. */
     static boolean blow(ServerPlayer player, float damage) {
-        if (!player.isAlive() || !ShapeshiftService.morphed(player) || damage < ShapeshiftSkills.heavyBlow(player) * player.getMaxHealth()) return false;
+        if (!player.isAlive() || !ShapeshiftService.morphed(player) || ShapeshiftService.chickened(player) || damage < ShapeshiftSkills.heavyBlow(player) * player.getMaxHealth()) return false;
         ShapeshiftService.breakForm(player, "broken");
         LOCKED.put(player.getUUID(), player.serverLevel().getGameTime() + BROKEN_LOCK);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(player);

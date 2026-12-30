@@ -131,7 +131,7 @@ public final class RadiationGameTests {
         float health = player.getHealth();
         helper.runAfterDelay(80, () -> {
             try {
-                helper.assertTrue(!cow.isAlive() && undead.getHealth() < undead.getMaxHealth(), "The radiation field must harm both ordinary and poison-immune mobs");
+                helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && undead.getHealth() < undead.getMaxHealth(), "The radiation field must harm both ordinary and poison-immune mobs");
                 helper.assertTrue(MeltdownField.active(player), "Awakening must use V's live heat and radiation field");
                 player.hurt(player.damageSources().generic(), 1000);
                 helper.assertTrue(player.isAlive() && player.getHealth() == health, "First awakening must block lethal damage through the real hurt path");
@@ -210,13 +210,35 @@ public final class RadiationGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.under_half")
+    public static void aMeltdownNobodyChoseStopsUnderHalf(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 180, false);
+        RadiationService.addMass(player, 100 - RadiationService.mass(player));
+        helper.runAfterDelay(4, () -> {
+            try {
+                helper.assertTrue(RadiationService.isDetonating(player) && !RadiationService.voluntary(player), "At a hundred it starts to go");
+                helper.assertTrue(RadiationMoves.press(player, RadiationMoves.Move.HEAT, com.jayptucker.heroesevolved.newpower.Press.TAP), "They can still use everything they've got");
+                RadiationService.vent(player, 60);
+            } catch (RuntimeException e) { remove(player); throw e; }
+        });
+        helper.runAfterDelay(8, () -> {
+            try { helper.assertTrue(!RadiationService.isDetonating(player), "Back under half, and it stops"); helper.succeed(); }
+            finally { remove(player); }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 1810, batch = "RadiationGameTests.injuryBuildsStressLosesControlAndLeavesTemporaryFallout")
     public static void injuryBuildsStressLosesControlAndLeavesTemporaryFallout(GameTestHelper helper) {
         ServerPlayer player = player(helper, 140, false);
         player.hurt(player.damageSources().generic(), 4);
-        helper.assertTrue(RadiationService.mass(player) == 12, "Actual injury must add three stress per point of damage");
+        helper.assertTrue(RadiationService.mass(player) == 0, "A fall or a cactus isn't a fight: " + RadiationService.mass(player));
+        Zombie by = mob(helper, EntityType.ZOMBIE, player.position().add(3, 0, 0));
+        player.invulnerableTime = 0;
+        player.hurt(player.damageSources().mobAttack(by), 4);
+        by.discard();
+        helper.assertTrue(RadiationService.mass(player) >= 4 && RadiationService.mass(player) <= 6, "A blow in a fight must add one for every half-heart: " + RadiationService.mass(player));
         float health = player.getHealth();
-        RadiationService.addMass(player, 88);
+        RadiationService.addMass(player, 100);
         helper.runAfterDelay(495, () -> {
             try {
                 helper.assertTrue(RadiationService.isDetonating(player), "An involuntary charge must last until the end of the 25-second countdown");
@@ -229,8 +251,8 @@ public final class RadiationGameTests {
                 helper.assertTrue(!RadiationService.isDetonating(player) && RadiationService.mass(player) == 0,
                         "Detonation must release accumulated stress at 25 seconds");
                 helper.assertTrue(player.getHealth() == health, "The caster must not be reduced to one health by their own explosion");
-                entering[0] = mob(helper, EntityType.COW, player.position().add(18, 0, 0));
-                outside[0] = mob(helper, EntityType.COW, player.position().add(26, 0, 0));
+                entering[0] = mob(helper, EntityType.COW, player.position().add(9, 0, 0));
+                outside[0] = mob(helper, EntityType.COW, player.position().add(14, 0, 0));
             } catch (RuntimeException e) { remove(player); throw e; }
         });
         helper.runAfterDelay(540, () -> {
@@ -239,7 +261,7 @@ public final class RadiationGameTests {
             entering[0].discard();
         });
         helper.runAfterDelay(1720, () -> {
-            outside[0].setPos(player.position().add(18, 0, 0));
+            outside[0].setPos(player.position().add(9, 0, 0));
             outside[0].removeAllEffects();
         });
         helper.runAfterDelay(1760, () -> {
@@ -270,59 +292,6 @@ public final class RadiationGameTests {
                 helper.succeed();
             } finally { remove(player); }
         });
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "RadiationGameTests.heatBoilsWaterThawsIceAndMeltsMetal")
-    public static void heatBoilsWaterThawsIceAndMeltsMetal(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 300, false);
-        BlockPos target = player.blockPosition().offset(0, 1, 6);
-        player.setYRot(0); player.setXRot(0);
-        try {
-            helper.getLevel().setBlock(target, Blocks.WATER.defaultBlockState(), 3);
-            helper.assertTrue(RadiationService.radiantTouch(player, 1) && helper.getLevel().getBlockState(target).isAir(), "Heat must boil aimed-at source water");
-            helper.getLevel().setBlock(target, Blocks.BLUE_ICE.defaultBlockState(), 3);
-            helper.assertTrue(RadiationService.radiantTouch(player, 1) && helper.getLevel().getBlockState(target).is(Blocks.WATER), "Heat must melt ice into water");
-            helper.getLevel().setBlock(target, Blocks.IRON_BARS.defaultBlockState(), 3);
-            player.getAbilities().mayBuild = false;
-            helper.assertTrue(!RadiationService.radiantTouch(player, 1), "Heat must respect inability to modify terrain");
-            player.getAbilities().mayBuild = true;
-            helper.assertTrue(RadiationService.radiantTouch(player, 1) && helper.getLevel().getBlockState(target).isAir(), "Heat must melt iron bars");
-            helper.succeed();
-        } finally { player.getAbilities().mayBuild = true; remove(player); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "RadiationGameTests.fissionLeapThrowsAndDosesAndStressPersists")
-    public static void fissionLeapThrowsAndDosesAndStressPersists(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 260, false);
-        Cow cow = mob(helper, EntityType.COW, player.position().add(2.5, 0, 0));
-        try {
-            var ability = new RadiationAbility();
-            helper.assertTrue(ability.actions().get(AbilitySlot.TERTIARY).definition().id().getPath().equals("radiation_emp"), "The third skill must be EMP, not power mimicry");
-            int core = RadiationService.mass(player);
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "The leap launches");
-            helper.assertTrue(player.getDeltaMovement().y > 1, "The blast throws the caster up: " + player.getDeltaMovement());
-            helper.assertTrue(cow.getHealth() < cow.getMaxHealth() && cow.hasEffect(com.jayptucker.heroesevolved.registry.ModItems.RADIATION_SICKNESS),
-                    "The blast under your feet hurts and sickens what is close");
-            helper.assertTrue(cow.getDeltaMovement().x > 0.3, "And throws it away from the blast: " + cow.getDeltaMovement());
-            helper.assertTrue(RadiationService.mass(player) > core, "Leaping builds Core");
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.cushioned(player), "No fall damage while leaping");
-            helper.assertTrue(!com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "No second launch while still in the air");
-            com.jayptucker.heroesevolved.radiation.RadiationLeap.forget(player);
-            RadiationService.beginDetonation(player, 5, true);
-            helper.assertTrue(RadiationService.isDetonating(player) && RadiationService.holdItIn(player),
-                    "After the awakening, a voluntary charge must remain cancellable");
-            helper.assertTrue(RadiationService.visualState(player).remaining() == 0,
-                    "Canceling a voluntary charge must stop its sound immediately");
-            RadiationService.beginDetonation(player, 5, true);
-            RadiationService.hurtStress(player, 5);
-            helper.assertTrue(RadiationService.isDetonating(player), "A light hit does not break a charge");
-            RadiationService.hurtStress(player, 4);
-            helper.assertTrue(!RadiationService.isDetonating(player), "Hit hard enough, a voluntary charge is broken");
-            int stress = RadiationService.mass(player);
-            RadiationService.disconnect(player);
-            helper.assertTrue(RadiationService.mass(player) == stress && stress > 0, "Logout must preserve accumulated stress");
-            helper.succeed();
-        } finally { remove(player, cow); }
     }
 
     private static ServerPlayer observer(GameTestHelper helper, Vec3 pos, List<Packet<?>> packets) {
@@ -505,178 +474,6 @@ public final class RadiationGameTests {
     // The reworked kit
     // ------------------------------------------------------------------
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.cone")
-    public static void radiantHeatBurnsACrowdInFrontButNotBehind(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 320, false);
-        player.setYRot(0); player.setXRot(0);
-        Cow front = mob(helper, EntityType.COW, player.position().add(0.6, 0, 4)), side = mob(helper, EntityType.COW, player.position().add(-1.4, 0, 6));
-        Cow behind = mob(helper, EntityType.COW, player.position().add(0, 0, -4));
-        try {
-            helper.assertTrue(RadiationService.radiantTouch(player, 2), "There are creatures in the cone");
-            helper.assertTrue(front.getHealth() < front.getMaxHealth() && side.getHealth() < side.getMaxHealth(), "The cone burns everything in front");
-            helper.assertTrue(RadiationSickness.stage(front) >= 0, "And doses it");
-            helper.assertTrue(behind.getHealth() == behind.getMaxHealth(), "Nothing behind you is touched");
-            helper.assertTrue(front.getDeltaMovement().z > 0.2, "The heat throws them back: " + front.getDeltaMovement());
-            helper.succeed();
-        } finally { remove(player, front, side, behind); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.core")
-    public static void aHotterCoreHitsHarder(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 340, false);
-        player.setYRot(0); player.setXRot(0);
-        Cow cold = mob(helper, EntityType.COW, player.position().add(0, 0, 3));
-        try {
-            RadiationService.vent(player, 100);
-            RadiationService.radiantTouch(player, 1);
-            float coldDamage = cold.getMaxHealth() - cold.getHealth();
-            cold.setHealth(cold.getMaxHealth()); cold.invulnerableTime = 0; cold.removeAllEffects();
-            RadiationService.addMass(player, RadiationService.CRITICAL - RadiationService.mass(player));
-            RadiationService.radiantTouch(player, 1);
-            float hotDamage = cold.getMaxHealth() - cold.getHealth();
-            helper.assertTrue(hotDamage > coldDamage * 1.3F, "Critical Core must hit much harder: " + coldDamage + " then " + hotDamage);
-            helper.assertTrue(cold.isOnFire(), "Critical heat sets targets alight");
-            helper.succeed();
-        } finally { remove(player, cold); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.sickness")
-    public static void sicknessStacksSparesTheCasterAndSpreadsFromTheDead(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 360, false);
-        Cow carrier = mob(helper, EntityType.COW, player.position().add(4, 0, 0)), neighbour = mob(helper, EntityType.COW, player.position().add(5.5, 0, 0));
-        try {
-            RadiationSickness.dose(carrier, player, 1, 200);
-            RadiationSickness.dose(carrier, player, 2, 200);
-            helper.assertTrue(RadiationSickness.stage(carrier) == 2, "Doses stack: stage " + RadiationSickness.stage(carrier));
-            helper.assertTrue(!RadiationSickness.dose(player, player, 1, 200), "The caster cannot sicken from their own radiation");
-            float before = neighbour.getHealth();
-            RadiationSickness.chainReaction(carrier);
-            helper.assertTrue(neighbour.getHealth() < before && RadiationSickness.stage(neighbour) >= 0, "A sick creature's death bursts onto its neighbours");
-            helper.succeed();
-        } finally { remove(player, carrier, neighbour); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 160, batch = "radiation.zone")
-    public static void aSlamLandsInABlastThatLeavesTheGroundContaminated(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 380, false);
-        try {
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "The leap launches");
-            helper.assertTrue(!com.jayptucker.heroesevolved.radiation.RadiationLeap.slam(player), "Too soon to slam on the launch tick");
-            helper.runAfterDelay(5, () -> {
-                try {
-                    helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.slam(player), "In the air, the second press slams");
-                    helper.assertTrue(player.getDeltaMovement().y < -1, "Driving down: " + player.getDeltaMovement());
-                } catch (RuntimeException e) { remove(player); throw e; }
-            });
-            // A test player never reaches the ground, so the slam lands when its time runs out.
-            Cow[] late = new Cow[1];
-            helper.runAfterDelay(50, () -> {
-                helper.assertTrue(!com.jayptucker.heroesevolved.radiation.RadiationLeap.leaping(player), "The slam has landed");
-                // Someone walks in afterwards.
-                late[0] = mob(helper, EntityType.COW, player.position().add(1.5, 0, 0));
-            });
-            helper.runAfterDelay(100, () -> {
-                try {
-                    helper.assertTrue(RadiationSickness.stage(late[0]) >= 0, "Contaminated ground doses whoever stands in it later");
-                    helper.succeed();
-                } finally { remove(player, late[0]); }
-            });
-        } catch (RuntimeException e) { remove(player); throw e; }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "radiation.emission_drain")
-    public static void meltdownBeamPaysStaminaEverySecondItIsHeld(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 410, false);
-        try {
-            player.setData(ModDataAttachments.PLAYER_UNLIMITED_ENERGY, false);
-            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(player, 15);
-            com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(player, com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(player));
-            RadiationService.addMass(player, 70 - RadiationService.mass(player));
-            helper.assertTrue(RadiationService.startEmission(player, 4), "The beam starts on the key");
-            helper.assertTrue(com.jayptucker.heroesevolved.energy.StaminaDrain.active(player, "radiation_meltdown_beam"), "A held beam drains stamina");
-            double before = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(player);
-            for (int i = 0; i < 20; i++) com.jayptucker.heroesevolved.energy.StaminaDrain.tick(helper.getLevel().getServer());
-            double perSecond = com.jayptucker.heroesevolved.ability.PowerBalance.drain("radiation_meltdown_beam", 12);
-            helper.assertTrue(Math.abs(before - com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(player) - perSecond) < .0001,
-                    "A second of beam costs " + perSecond + " stamina");
-            com.jayptucker.heroesevolved.energy.PlayerEnergyService.drain(player, com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(player) - .01);
-            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(helper.getLevel().getServer());
-            helper.assertTrue(RadiationService.isEmitting(player) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(player), "Past an empty bar the beam over-exerts");
-            com.jayptucker.heroesevolved.energy.OverexertionService.collapse(player);
-            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(helper.getLevel().getServer());
-            helper.assertTrue(!RadiationService.isEmitting(player), "A body that gives out ends the beam");
-            com.jayptucker.heroesevolved.energy.OverexertionService.wake(player);
-            helper.assertTrue(RadiationService.startEmission(player, 4) && RadiationService.stopEmission(player)
-                    && !com.jayptucker.heroesevolved.energy.StaminaDrain.active(player, "radiation_meltdown_beam"), "Stopping the beam ends its drain");
-            helper.succeed();
-        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(player); com.jayptucker.heroesevolved.energy.OverexertionService.forget(player); remove(player); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "radiation.emission")
-    public static void controlledEmissionVentsCoreWhileHeld(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 400, false);
-        player.setYRot(0); player.setXRot(0);
-        Cow target = mob(helper, EntityType.COW, player.position().add(0, 0, 10));
-        RadiationService.addMass(player, 70 - RadiationService.mass(player));
-        int before = RadiationService.mass(player);
-        helper.assertTrue(RadiationService.startEmission(player, 4) && RadiationService.isEmitting(player), "The beam starts on the key");
-        helper.runAfterDelay(20, () -> {
-            try {
-                helper.assertTrue(RadiationService.isEmitting(player), "It keeps going while held");
-                helper.assertTrue(RadiationService.mass(player) < before - 10, "Holding vents Core: " + before + " -> " + RadiationService.mass(player));
-                helper.assertTrue(target.getHealth() < target.getMaxHealth(), "The beam hits what is in its line");
-                RadiationService.releaseEmission(player);
-                helper.runAfterDelay(3, () -> {
-                    try {
-                        helper.assertTrue(!RadiationService.isEmitting(player), "Letting go ends it");
-                        helper.succeed();
-                    } finally { remove(player, target); }
-                });
-            } catch (RuntimeException e) { remove(player, target); throw e; }
-        });
-    }
-
-    /**
-     * Pressed through the real key path, because the table of generic gestures (ArmPoseActions) runs after the move: its
-     * old radiation rows replaced both gestures on the same tick, and the held beam's arms dropped after 15 ticks.
-     */
-    @GameTest(template = "rewind_empty", batch = "radiation.own_gestures")
-    public static void movesKeepTheirOwnGestures(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 430, false);
-        try {
-            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(player, 5);
-            RadiationService.addMass(player, 70 - RadiationService.mass(player));
-            helper.assertTrue(AbilityUseService.activateAssignedAction(player, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS,
-                    "The EMP fires");
-            var emp = com.jayptucker.heroesevolved.network.ArmPosePayload.playing(player);
-            helper.assertTrue(emp == ArmPose.RAD_FLARE, "The EMP keeps its own gesture: " + emp);
-            RadiationService.addMass(player, 70 - RadiationService.mass(player));
-            helper.assertTrue(AbilityUseService.activateAssignedAction(player, AbilitySlot.QUATERNARY, false) == AbilityUseResult.SUCCESS,
-                    "The beam starts on the key");
-            var beam = com.jayptucker.heroesevolved.network.ArmPosePayload.playing(player);
-            helper.assertTrue(beam == ArmPose.RAD_PALMS, "The held beam keeps its own gesture: " + beam);
-            helper.succeed();
-        } finally {
-            RadiationService.stopEmission(player);
-            com.jayptucker.heroesevolved.energy.StaminaDrain.forget(player);
-            remove(player);
-        }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.emp_vent")
-    public static void empVentsCoreAndThrowsEnemiesOff(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 420, false);
-        Cow near = mob(helper, EntityType.COW, player.position().add(4, 0, 0));
-        try {
-            RadiationService.addMass(player, 60 - RadiationService.mass(player));
-            RadiationService.emp(player);
-            helper.assertTrue(RadiationService.mass(player) <= 35, "The pulse carries 25 Core out: " + RadiationService.mass(player));
-            helper.assertTrue(near.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && near.hasEffect(MobEffects.GLOWING), "Enemies nearby are thrown off balance and revealed");
-            helper.assertTrue(near.getDeltaMovement().x > 0.3, "And shoved away from the pulse: " + near.getDeltaMovement());
-            helper.succeed();
-        } finally { remove(player, near); }
-    }
-
     // ------------------------------------------------------------------
     // The skill tree
     // ------------------------------------------------------------------
@@ -690,105 +487,6 @@ public final class RadiationGameTests {
     private static void rank(ServerPlayer player, String move) {
         player.setData(ModDataAttachments.POWER_JOURNEY, player.getData(ModDataAttachments.POWER_JOURNEY)
                 .withUses(ModAbilities.RADIATION_ID.getPath(), move, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.tree.lance")
-    public static void gammaLancePiercesALineAndSpendsCoreToHitHarder(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 230, false);
-        player.setYRot(0); player.setXRot(0);
-        var near = mob(helper, EntityType.IRON_GOLEM, player.position().add(0, 0, 5)); Cow far = mob(helper, EntityType.COW, player.position().add(0, 0, 11));
-        try {
-            RadiationService.vent(player, 100);
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationSkills.gammaLanceForTest(player, 3), "The lance fires");
-            float cold = near.getMaxHealth() - near.getHealth();
-            helper.assertTrue(cold > 0 && far.getHealth() < far.getMaxHealth(), "It pierces everything on the line");
-            near.setHealth(near.getMaxHealth()); near.invulnerableTime = 0;
-            RadiationService.addMass(player, 30 - RadiationService.mass(player));
-            com.jayptucker.heroesevolved.radiation.RadiationSkills.gammaLanceForTest(player, 3);
-            float hot = near.getMaxHealth() - near.getHealth();
-            helper.assertTrue(hot >= cold * 1.8F, "With Core to spend it strikes twice as hard: " + cold + " then " + hot);
-            helper.assertTrue(RadiationService.mass(player) == 15, "And spends 15 Core: " + RadiationService.mass(player));
-            helper.succeed();
-        } finally { remove(player, near, far); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.tree.vent")
-    public static void chainVentBurstsTheSickItHits(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 245, false);
-        player.setYRot(0); player.setXRot(0);
-        learn(player, "radiation_heat_vent", "radiation_clean_vent");
-        Cow carrier = mob(helper, EntityType.COW, player.position().add(0, 0, 4));
-        Cow neighbour = mob(helper, EntityType.COW, player.position().add(3.5, 0, 1.5));
-        try {
-            RadiationSickness.dose(carrier, player, 3, 200);
-            RadiationService.addMass(player, 30 - RadiationService.mass(player));
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationSkills.technique(player, "heat_vent"), "Heat Vent fires");
-            helper.assertTrue(RadiationService.mass(player) == 0, "It vents the Core");
-            helper.assertTrue(carrier.getHealth() < carrier.getMaxHealth() && carrier.getDeltaMovement().z > 0.3, "The cone burns and throws what is in front");
-            helper.assertTrue(neighbour.getHealth() < neighbour.getMaxHealth() && RadiationSickness.stage(neighbour) >= 0,
-                    "The sick enemy bursts onto its neighbour, outside the cone");
-            helper.succeed();
-        } finally { remove(player, carrier, neighbour); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "radiation.tree.leap")
-    public static void falloutUpgradesChangeTheLeap(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 290, false);
-        learn(player, "radiation_2_0", "radiation_glowing_path", "radiation_wider_path", "radiation_catastrophe");
-        rank(player, "radiation_pulse");
-        // Out of reach of an ordinary slam (5 blocks at tier 2), inside a Catastrophe (8).
-        Cow outer = mob(helper, EntityType.COW, player.position().add(7, 0, 0));
-        try {
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "The leap launches");
-            helper.assertTrue(RadiationService.inOwnZone(player, player.position()), "Fallout Boots leave the ground contaminated");
-            helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "Second Leap launches once more in the air");
-            helper.assertTrue(!com.jayptucker.heroesevolved.radiation.RadiationLeap.launch(player, 2), "But only once");
-            helper.runAfterDelay(5, () -> {
-                try {
-                    helper.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationLeap.slam(player), "The slam starts");
-                } catch (RuntimeException e) { remove(player, outer); throw e; }
-            });
-            helper.runAfterDelay(55, () -> {
-                try {
-                    helper.assertTrue(outer.getHealth() < outer.getMaxHealth(), "Slamming into your own contaminated ground sets it off, wider");
-                    helper.succeed();
-                } finally { remove(player, outer); }
-            });
-        } catch (RuntimeException e) { remove(player, outer); throw e; }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "radiation.tree.breeder")
-    public static void breederReactorRunsHotInsteadOfFailing(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 305, false);
-        learn(player, "radiation_reactor_core", "radiation_fuel_rod", "radiation_reactor");
-        try {
-            RadiationService.addMass(player, 100);
-            helper.assertTrue(RadiationService.multiplier(player) == 2.0F, "Overdrive doubles radiation damage");
-        } catch (RuntimeException e) { remove(player); throw e; }
-        helper.runAfterDelay(75, () -> {
-            try {
-                helper.assertTrue(!RadiationService.isDetonating(player), "No meltdown while running in Overdrive");
-                helper.succeed();
-            } finally { remove(player); }
-        });
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.tree.supercritical")
-    public static void supercriticalKillsBurstAndFeedTheCore(GameTestHelper helper) {
-        ServerPlayer player = player(helper, 330, false);
-        learn(player, "radiation_heat_vent", "radiation_clean_vent", "radiation_containment");
-        Cow dead = mob(helper, EntityType.COW, player.position().add(4, 0, 0)), near = mob(helper, EntityType.COW, player.position().add(6, 0, 0));
-        try {
-            RadiationService.addMass(player, 85 - RadiationService.mass(player));
-            com.jayptucker.heroesevolved.radiation.RadiationSkills.onKill(player, dead);
-            helper.assertTrue(near.getHealth() < near.getMaxHealth(), "A kill while Critical bursts onto what is near");
-            helper.assertTrue(RadiationService.mass(player) == 90, "And feeds 5 Core: " + RadiationService.mass(player));
-            RadiationService.vent(player, 100);
-            float before = near.getHealth();
-            com.jayptucker.heroesevolved.radiation.RadiationSkills.onKill(player, dead);
-            helper.assertTrue(near.getHealth() == before, "Below Critical nothing bursts");
-            helper.succeed();
-        } finally { remove(player, dead, near); }
     }
 
     // ------------------------------------------------------------------

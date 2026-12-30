@@ -72,7 +72,7 @@ public final class TelepathyActivesGameTests {
         h.runAfterDelay(TelepathyGeometry.SEIZE_LAND + 1, () -> {
             try {
                 h.assertTrue(Math.abs(full - foe.getHealth() - each) < .1F, "One blow of its own: " + (full - foe.getHealth()));
-                h.assertTrue(TelepathyFocus.focus(p, foe) >= TelepathyGeometry.SEIZE_FOCUS, "Each blow threads its mind: " + TelepathyFocus.focus(p, foe));
+                h.assertTrue(!Minds.blank(foe), "It still knows what it was doing");
                 h.assertTrue(!foe.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The first blow leaves it on its feet");
                 h.assertTrue(OwnWorstEnemy.next(p, 4) && OwnWorstEnemy.next(p, 4), "Two more presses make it strike itself again");
                 h.assertTrue(!OwnWorstEnemy.running(p) && !OwnWorstEnemy.next(p, 4), "Then the run is over, and the key casts anew");
@@ -80,7 +80,7 @@ public final class TelepathyActivesGameTests {
             h.runAfterDelay(TelepathyGeometry.SEIZE_LAND + 1, () -> {
                 try {
                     h.assertTrue(Math.abs(full - foe.getHealth() - 3 * each) < .1F, "Three blows in all: " + (full - foe.getHealth()));
-                    h.assertTrue(TelepathyFocus.focus(p, foe) >= 3 * TelepathyGeometry.SEIZE_FOCUS, "Three threads deeper: " + TelepathyFocus.focus(p, foe));
+                    h.assertTrue(Minds.blank(foe), "On the third it goes blank");
                     var slow = foe.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
                     h.assertTrue(slow != null && slow.getAmplifier() == 3, "The third leaves it reeling: " + slow);
                     h.succeed();
@@ -110,7 +110,7 @@ public final class TelepathyActivesGameTests {
             p.hurt(p.damageSources().mobAttack(foe), 6);
             h.assertTrue(p.getHealth() == p.getMaxHealth(), "The first blow an enemy throws goes wide: " + p.getHealth());
             h.assertTrue(!SawItComing.reading(p), "Reading it closes the window");
-            h.assertTrue(TelepathyFocus.focus(p, foe) >= TelepathyGeometry.FORESIGHT_FOCUS, "Whoever threw it is read to the bone: " + TelepathyFocus.focus(p, foe));
+            h.assertTrue(Reads.has(p, foe) && Thoughts.from(p, foe) && Thoughts.next(p).kind() == ThoughtKind.GET_THEM, "They're holding the thought behind it: " + Thoughts.next(p));
             h.assertTrue(TelepathySkills.disarmed(foe), "and left off balance, unable to strike");
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().mobAttack(foe), 2);

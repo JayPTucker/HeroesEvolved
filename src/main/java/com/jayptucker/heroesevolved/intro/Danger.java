@@ -79,7 +79,7 @@ public final class Danger {
 
     /**
      * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
-     * left dies outright (Superspeed's lap, Quake's crush, Electrokinesis's chain, Hydrokinesis's wave and geysers).
+     * left dies outright (Superspeed's lap, Electrokinesis's chain, Hydrokinesis's wave and geysers).
      * Never a player, and never a boss.
      */
     public static final float LETHAL = 30;

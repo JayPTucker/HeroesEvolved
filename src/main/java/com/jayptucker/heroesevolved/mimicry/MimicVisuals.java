@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * What everyone sees of an empath at work (drawn by the client's {@code MimicArt}). A power's colour index rides in the
  * piece's scale: its whole part is the index, an attunement's progress is the fraction, and a touch adds 32.
  */
-final class MimicVisuals {
+public final class MimicVisuals {
     static final int TOUCH = 32;
     /** Added to an imprint's scale for the quiet take: a soft gold glow instead of the colour bloom. */
     static final float SUBTLE = .5F;
@@ -54,11 +54,16 @@ final class MimicVisuals {
     static final float IMPRINT_DING = .2F, IMPRINT_DING_FULL = .45F;
 
     /** Switching sets: the old colour drawn in to the chest, the new one opening out from it. */
-    static void shift(ServerPlayer mimic, ResourceLocation power) {
+    public static void shift(ServerPlayer mimic, ResourceLocation power) {
         SetPiecePayload.send(mimic.serverLevel(), Piece.MIMIC_SHIFT, chest(mimic), chest(mimic),
                 MimicColors.index(power.getPath()), mimic);
         ArmPosePayload.show(mimic, ArmPose.MIMIC_SHIFT, 12);
         mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.AMETHYST_CLUSTER_STEP, SoundSource.PLAYERS, 1, 1.4F);
         mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, .5F, 1.8F);
+    }
+
+    /** What was in {@code from} coming out of them and into the mimic, by the yard: one of several, all of it gold. */
+    public static void drains(ServerPlayer mimic, LivingEntity from, int order) {
+        SetPiecePayload.sendSeeded(mimic.serverLevel(), Piece.MIMIC_ABSORB, chest(from), chest(mimic), order, mimic, 0, -1);
     }
 }

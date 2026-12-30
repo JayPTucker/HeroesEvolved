@@ -26,7 +26,6 @@ import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
@@ -1584,7 +1583,7 @@ public final class SealFight {
     public void answered(ServerPlayer player, BossLocks.Key key) {
         if (lock() == null || key.role() != BossLocks.Role.BRING_DOWN) return;
         float add = key.strong() ? SealGeometry.DRAG_STRONG : SealGeometry.DRAG_GOOD;
-        if (com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) add *= BossLocks.SURGED;
+        if (com.jayptucker.heroesevolved.combat.Supercharge.surged(player)) add *= BossLocks.SURGED;
         drag += add;
         Vec3 from = player.getEyePosition().add(player.getLookAngle().scale(.6)).add(0, -.25, 0);
         SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_KEY, from, SealGeometry.chest(dragon()), 2, dragon(), 0, key.role().ordinal() | (key.strong() ? 1 << 5 : 0));

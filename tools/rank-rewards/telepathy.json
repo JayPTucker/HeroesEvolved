@@ -6,7 +6,7 @@
     "active": {
       "id": "telepathy_own_worst_enemy",
       "name": "Own Worst Enemy",
-      "description": "Seize the arm of an enemy you aim at, up to 16 blocks away, and it strikes itself: 2 + half a point per level. Press again twice within three seconds and it strikes itself again, each blow threading its mind 10 Focus deeper; the third leaves it reeling, slowed hard for two seconds. A boss takes the blows but never reels.",
+      "description": "Take hold of a foe's arm, up to 16 blocks away, and it hits itself for 2, and half as much again for every tier. Press twice more. On the third it goes blank as well.",
       "mechanic": "own_worst_enemy",
       "energy": 24,
       "cooldown": 200
@@ -19,7 +19,7 @@
     "active": {
       "id": "telepathy_saw_it_coming",
       "name": "Saw It Coming",
-      "description": "Open your mind to the enemies round you for two seconds. The first blow or shot one of them throws at you is read before it lands and goes wide, and whoever threw it is read to the bone: a 60-Focus thread, and a second off balance, unable to strike. A boss is read but never off balance.",
+      "description": "For 2 seconds you're listening. The first blow at you goes wide, whoever threw it is off balance, and you're holding the thought behind it.",
       "mechanic": "saw_it_coming",
       "energy": 18,
       "cooldown": 280
@@ -33,7 +33,7 @@
     "active": {
       "id": "telepathy_daydream",
       "name": "Daydream",
-      "description": "Breathe a dream into an enemy you aim at, up to 16 blocks away. For four seconds it stands lost in it, unable to move or fight, and an enemy that comes within 3 blocks of a dreamer drifts into the same dream (four minds at most). Any hurt wakes a dreamer, and a blow that wakes one lands 4 harder. A player dreams for two seconds, slowed almost to a stop; a boss for one, and its dream doesn't spread.",
+      "description": "It's miles away for 4 seconds, and so is any foe who comes within 3 blocks of it. Four of them, at most. Hit one, and it wakes, and that blow's 4 harder.",
       "mechanic": "daydream",
       "energy": 24,
       "cooldown": 300

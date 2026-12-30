@@ -1,0 +1,33 @@
+// A real client pressing every key of each power in any order, to find what breaks when it's drawn (uitest/AnyOldHowPreview):
+//   ./gradlew runClient --init-script tools/anyhow-preview.init.gradle -Ppowers=pyrokinesis,flight -Pseed=2 -Pticks=240
+// The run fails if a piece failed to draw. Never bundled into the mod JAR.
+def powers = startParameter.projectProperties.getOrDefault('powers', 'pyrokinesis')
+def seed = startParameter.projectProperties.getOrDefault('seed', '1')
+def ticks = startParameter.projectProperties.getOrDefault('ticks', '240')
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('anyhowPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/anyhow-preview')
+                        programArguments.addAll('--width', '640', '--height', '480')
+                        systemProperty('heroes.preview.anyhow', 'true')
+                        systemProperty('heroes.anyhow.powers', powers)
+                        systemProperty('heroes.anyhow.seed', seed)
+                        systemProperty('heroes.anyhow.ticks', ticks)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('anyhowPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

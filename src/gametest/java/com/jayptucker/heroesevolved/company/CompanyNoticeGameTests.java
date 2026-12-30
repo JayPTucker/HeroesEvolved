@@ -8,7 +8,7 @@ import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModEntities;
-import com.jayptucker.heroesevolved.telepathy.TelepathyFocus;
+import com.jayptucker.heroesevolved.telepathy.Minds;
 import com.jayptucker.heroesevolved.village.Shouts;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.mojang.authlib.GameProfile;
@@ -265,7 +265,7 @@ public final class CompanyNoticeGameTests {
         ServerPlayer p = player(h, spot(h, 11, 11), "Wren", null);
         CompanyAttention.raise(p, 30, null, "test");
         Investigation op = Investigation.start(h.getLevel(), p, at(h, 5, 5), bell, spot(h, 1, 1));
-        h.runAfterDelay(5, () -> TelepathyFocus.deepen(p, op.agent(), Investigation.WIPE_FOCUS + 10, 100));
+        h.runAfterDelay(5, () -> { com.jayptucker.heroesevolved.telepathy.Reads.read(p, op.agent(), 1); Minds.empty(p, op.agent(), Minds.EMPTY, 0); });
         h.succeedWhen(() -> {
             h.assertTrue(op.over(), "Not done yet: " + op.stage());
             h.assertTrue(op.wiped(), "Wiped");

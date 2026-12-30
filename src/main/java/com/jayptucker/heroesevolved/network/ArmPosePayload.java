@@ -20,7 +20,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public record ArmPosePayload(
         int entityId,
         ArmPose pose,
-        int durationTicks
+        int durationTicks,
+        /** The other way round: a mimic doing somebody's punch with the other hand. */
+        boolean mirrored
 ) implements CustomPacketPayload {
     public static final Type<ArmPosePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(
@@ -44,8 +46,12 @@ public record ArmPosePayload(
             ArmPosePayload::pose,
             ByteBufCodecs.VAR_INT,
             ArmPosePayload::durationTicks,
+            ByteBufCodecs.BOOL,
+            ArmPosePayload::mirrored,
             ArmPosePayload::new
     );
+
+    public ArmPosePayload(int entityId, ArmPose pose, int durationTicks) { this(entityId, pose, durationTicks, false); }
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -54,11 +60,11 @@ public record ArmPosePayload(
 
     public static void handle(ArmPosePayload payload, IPayloadContext context) {
         ClientArmPoseState.set(payload.entityId(), payload.pose(),
-                payload.durationTicks());
+                payload.durationTicks(), payload.mirrored());
     }
 
     /** The gesture the server last sent for each player, and the game ticks it began and ends on. */
-    private record Shown(ArmPose pose, long since, long until) {}
+    private record Shown(ArmPose pose, long since, long until, boolean mirrored) {}
     private static final java.util.Map<ServerPlayer, Shown> SHOWN = new java.util.WeakHashMap<>();
 
     /** A gesture still playing, and its age in ticks. */
@@ -81,29 +87,33 @@ public record ArmPosePayload(
         return playing == null ? null : playing.pose();
     }
 
+    /** Whether the gesture they're showing is somebody else's done with the other hand. */
+    public static boolean mirrored(ServerPlayer player) { return gesture(player) != null && SHOWN.get(player).mirrored; }
+
     /** Holds a pose for a while, e.g. the moment a blast leaves the hand. */
-    public static void show(ServerPlayer player, ArmPose pose, int durationTicks) {
-        remember(player, pose, durationTicks);
+    public static void show(ServerPlayer player, ArmPose pose, int durationTicks) { show(player, pose, durationTicks, false); }
+    public static void show(ServerPlayer player, ArmPose pose, int durationTicks, boolean mirrored) {
+        remember(player, pose, durationTicks, mirrored);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(
                 player,
-                new ArmPosePayload(player.getId(), pose, durationTicks)
+                new ArmPosePayload(player.getId(), pose, durationTicks, mirrored)
         );
     }
 
     /** The same for everyone but the player, who began it on their own screen already ({@code sword/Katana}). */
     public static void showOthers(ServerPlayer player, ArmPose pose, int durationTicks) {
-        remember(player, pose, durationTicks);
+        remember(player, pose, durationTicks, false);
         PacketDistributor.sendToPlayersTrackingEntity(player, new ArmPosePayload(player.getId(), pose, durationTicks));
     }
 
-    private static void remember(ServerPlayer player, ArmPose pose, int durationTicks) {
+    private static void remember(ServerPlayer player, ArmPose pose, int durationTicks, boolean mirrored) {
         if (player.getServer() != null) {
             long now = player.getServer().overworld().getGameTime();
             Playing playing = gesture(player);
             boolean same = playing != null && playing.pose() == pose;
             // A negative length ends only its own gesture, as it does on the client, never a newer one.
             if (durationTicks > 0)
-                SHOWN.put(player, new Shown(pose, same && Gestures.held(pose) ? SHOWN.get(player).since : now, now + durationTicks));
+                SHOWN.put(player, new Shown(pose, same && Gestures.held(pose) ? SHOWN.get(player).since : now, now + durationTicks, mirrored));
             else if (durationTicks == 0 || same) SHOWN.remove(player);
         }
     }

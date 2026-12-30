@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regeneration plan</title>
+<meta name="claude:search" content="The design plan for a rework of Regeneration, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#e8707a;--mark:#ece5d2;--edge:#7c3a42;--deep:#1a0f11}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="A monster burns someone&#x27;s arm with a torch. The arm opens red, closes pink, and grows back charred, and the next blow they land with it sets the monster alight."></canvas>
+<div>
+<h1>Regeneration</h1>
+<p>What breaks you grows back ready for it.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="regeneration-rework.html">Watch the effect sketches</a> · <a href="regeneration-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-what-breaks-you-grows-back-ready-for-it">The idea</a><a href="#open-closing-grown">Open, closing, grown</a><a href="#how-it-plays-get-hurt-on-purpose">How it plays</a><a href="#every-scar-the-overcharge">Every Scar</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-reckless-brawler-style">Fighting</a><a href="#going-down">Going down</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-what-breaks-you-grows-back-ready-for-it">
+<h2>The idea: what breaks you grows back ready for it <a class="watch" href="regeneration-rework.html#home">Watch it</a></h2>
+<p>Today it's the hardest power to kill, and the best at healing. Getting hurt fills a bar, and the bar makes the next heal bigger. All the character is there. But the fight itself is standing still and taking it, and one wound is the same as another.</p>
+<p>Now one rule says otherwise. <b>What breaks you grows back ready for it.</b> Burn your arm, and it comes back charred, and fire can't bite on it any more. Then hit somebody with it. Now it matters what hurt you, and where, and you'll start walking into things on purpose.</p>
+<ul><li><b>What it is for:</b> long fights. Standing in front of somebody. Getting up again.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Blood red</b> is open. <b>New skin,</b> pink and shiny, is closing. <b>Bone white</b> is grown, and ready.</li><li><b>Its shapes</b> are your own: bone, plate, barb and scab, pushed up through the skin from inside.</li><li><b>Element:</b> you.</li><li><b>Never</b> a green sparkle, never a plus sign, never a wound that shuts like a zip. Blood goes back in. Things grow.</li></ul>
+</section>
+<section class="part" id="open-closing-grown">
+<h2>Open, closing, grown <a class="watch" href="regeneration-rework.html#grown">Watch it</a></h2>
+<p>This is the rule the whole power is made of. You're five parts: two arms, two legs, and the rest.</p>
+<ul><li><b>A real wound opens the part it lands on.</b> That's 3 damage or more in one go. Anything smaller adds up until it's 3.</li><li><b>It closes in 2 seconds,</b> and it closes with a growth on it. What grows depends on what did it.</li><li><b>A growth guards all of you</b> from that one kind of harm. One takes off a third, two take off half, and three or more take off two thirds.</li><li><b>And it gives that part a blow of its own.</b> That's the other half of the reason to have one.</li><li><b>A part has room for one.</b> Something new hurts it, and the old growth falls off. So a foe who keeps changing weapons is a nuisance.</li><li><b>Then it sheds.</b> 10 seconds after you were last hurt, it drops off in bits, and you're yourself again.</li></ul>
+<table class="stack"><thead><tr><th>What hurt you</th><th>What grows</th><th>What it does to them</th></tr></thead><tbody>
+<tr><td>Fire, lava, lightning</td><td><b>Char.</b> Black, cracked, red underneath</td><td>Sets them alight</td></tr>
+<tr><td>Blades, claws, teeth</td><td><b>Plate.</b> Scar on scar, like the shell of a crab</td><td>Cuts, and gets past a shield</td></tr>
+<tr><td>Falls, fists, blasts</td><td><b>Bone.</b> Thick, white, much too much of it</td><td>Throws them</td></tr>
+<tr><td>Arrows, shots, thorns</td><td><b>Barbs.</b> Short, dark, and pointing outwards</td><td>Stick in whoever hits you, and go on hurting for 3 seconds</td></tr>
+<tr><td>Poison, wither, magic</td><td><b>Bitter.</b> Your veins go dark, and so does your blood</td><td>Whoever draws it is poisoned, and so is whoever you hit</td></tr>
+</tbody></table>
+<p>A campfire, a cactus and a staircase are a workshop, then. But you've only 10 seconds to get to the fight.</p>
+</section>
+<section class="part" id="how-it-plays-get-hurt-on-purpose">
+<h2>How it plays: get hurt on purpose</h2>
+<ol><li><b>Look at what they've got.</b> Bows? A sword? Decide what you want to be made of.</li><li><b>Take the first one,</b> and pick the part that takes it. That's what the Brace is for.</li><li><b>Use it.</b> Every growth hits in its own way, and it's best at once.</li><li><b>Go down, if you have to.</b> You'll be back, and you'll be made of whatever did it.</li></ol>
+<p>What beats you: the first ten seconds, foes who never hurt you the same way twice, and being left alone.</p>
+</section>
+<section class="part" id="every-scar-the-overcharge">
+<h2>Every Scar (the overcharge) <a class="watch" href="regeneration-rework.html#scars">Watch it</a></h2>
+<p>Press Rapid Mending and Blood Gift together.</p>
+<ul><li><b>For 8 seconds every part has every growth,</b> and you're half a head taller.</li><li><b>The price:</b> then it all sheds. You're pink and new, and everything hurts half as much again, for 4 seconds, and one more for each you stayed past 8. Nothing grows in that time.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="regeneration-rework.html#body">Watch it</a></h2>
+<p>You can always see what you're made of, part by part, and so can everybody else.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Regeneration looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Two parts can be grown at once. The growths are lumps and patches, and the skin round them is raw</td></tr>
+<tr><td>10</td><td>Four. They come up in the shape of the part: a bracer, a greave, knuckles</td></tr>
+<tr><td>20</td><td>All five, and they meet. Seams run between them, and they move when you breathe</td></tr>
+</tbody></table>
+<p><b>Prefer less gore?</b> The setting you have now covers all of it. A wound is a red mark, a limb fades out and back in, and the growths stay, because you need to read them.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. Close it, share it, hit with it, take theirs, and get up. Blood Gift comes at Level 1 now, Blood Bond at 6 and Second Life at 10, in step with the other powers. There's no number to fill any more: your body is the bar.</p>
+<section class="move"><h3>Rapid Mending <small>Level 1</small> <a class="watch" href="regeneration-rework.html#mending">Watch it</a></h3><dl><div><dt>Tap</dt><dd>3 hearts back, and whatever's open is grown, now</dd></div><div><dt>Hold</dt><dd>It goes on while you walk, for up to 4 seconds</dd></div><div><dt>In the air</dt><dd>You go limp. Your legs take all of the fall, and both come up bone</dd></div><div><dt>Sprinting</dt><dd>Tear yourself loose, from a web, a fist or a block of ice. It costs some skin</dd></div><div><dt>Sneaking</dt><dd>Everything comes out of you: arrows, shots, poison. The arrows are yours</dd></div><div><dt>Right after a Brace</dt><dd>The wound you've just braced: half of the hurt, and all of the growth</dd></div></dl></section>
+<section class="move"><h3>Blood Gift <small>Level 1</small> <a class="watch" href="regeneration-rework.html#gift">Watch it</a></h3><dl><div><dt>Tap</dt><dd>3 hearts to a friend, 12 blocks away. It costs you one and a half</dd></div><div><dt>Hold</dt><dd>They get your newest growth as well, for 10 seconds</dd></div><div><dt>In the air</dt><dd>It rains on everybody under you</dd></div><div><dt>Sprinting</dt><dd>Slap hands as you go by. You both run faster for 3 seconds</dd></div><div><dt>Sneaking</dt><dd>Fill a bottle, for later, or for somebody else</dd></div><div><dt>Right after a Brace</dt><dd>In their eyes. They can't see for 2 seconds, and if they're undead, it burns</dd></div></dl></section>
+<section class="move"><h3>Indestructible <small>Level 3</small> <a class="watch" href="regeneration-rework.html#strike">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Your newest growth strikes, in its own way</dd></div><div><dt>Hold</dt><dd>All of them, one after another</dd></div><div><dt>In the air</dt><dd>You land on it. The further you fell, the wider it is</dd></div><div><dt>Sprinting</dt><dd>Head down, and straight through: doors, fences, people</dd></div><div><dt>Sneaking</dt><dd>Plant yourself. For 4 seconds nothing moves you, and nothing gets by</dd></div><div><dt>Right after a Brace</dt><dd>Break your hand on them. It was going to grow back anyway</dd></div></dl></section>
+<section class="move"><h3>Blood Bond <small>Level 6</small> <a class="watch" href="regeneration-rework.html#bond">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A friend's next wound is yours. You grow from it</dd></div><div><dt>Hold</dt><dd>A third of everyone's within 8 blocks, for 10 seconds</dd></div><div><dt>In the air</dt><dd>Get under somebody who's falling. They land on you</dd></div><div><dt>Sprinting</dt><dd>Shoulder in between. For 4 seconds, what's meant for them is yours</dd></div><div><dt>Sneaking</dt><dd>Give it back: what you've taken for them heals them all</dd></div><div><dt>Right after a Brace</dt><dd>Whoever hit you feels it, exactly as you did</dd></div></dl></section>
+<section class="move"><h3>Second Life <small>Level 10</small> <a class="watch" href="regeneration-rework.html#life">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A friend who's down gets up. One who isn't can't be killed, once, for a minute</dd></div><div><dt>Hold</dt><dd>Everyone within 8 blocks who's nearly gone comes back to half</dd></div><div><dt>In the air</dt><dd>Fall down dead. They lose interest</dd></div><div><dt>Sprinting</dt><dd>Run right out of your skin. It goes on standing there, being hit</dd></div><div><dt>Sneaking</dt><dd>Leave your arm behind. It holds on to an ankle for 4 seconds</dd></div><div><dt>Right after a Brace</dt><dd>They think that did it. They turn round, and your next blow counts double</dd></div></dl></section>
+<ul><li><b>Growing needs a wound.</b> None of these gives you a growth for nothing.</li><li><b>An arm you've left behind</b> is an arm you haven't got. It's 4 seconds before it's back, whole, with nothing on it.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-reckless-brawler-style">
+<h2>Movement and fighting: Reckless Brawler style <a class="watch" href="regeneration-rework.html#style">Watch it</a></h2>
+<p>It stays: heavy swings that cost a little health, and hit harder the worse off you are. <b>Now it matters what you're swinging.</b></p>
+<ul><li><b>Three strikes:</b> the <b>hook,</b> the <b>haymaker,</b> and the <b>headbutt,</b> which leaves them reeling. A grown arm changes the blow it throws. Char sets fire to them, plate cuts, bone throws, barbs stay in, and bitter poisons.</li><li><b>Low,</b> it's the <b>tackle,</b> shoulder down, 5 blocks. On bone legs, it's a stamp.</li><li><b>You don't dodge. You Brace.</b> Every blow lands at half strength for most of a second, as now, and the direction you pick is the part you give them: left arm, right arm, chest or leg.</li><li><b>The counter is Payback,</b> as now: 80 in every 100 of what you've just braced goes into your next swing.</li><li><b>At rest</b> you roll your neck, shake out a hand, and look at where the last one went in.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The offer</b></td><td>One part goes forward to meet it: a forearm, a shoulder, a shin. The head stays up, looking at them</td></tr>
+<tr><td><b>The give</b></td><td>It lands, and you go with it, all the way down to the back foot. Nothing's held stiff</td></tr>
+<tr><td><b>The knit</b></td><td>Drawn in round the wound, elbows tight, one shudder. Then the hand opens, and turns over, and shuts</td></tr>
+<tr><td><b>The swing</b></td><td>From much too far back, with everything, and no thought about what comes after</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="regeneration-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Regeneration. <b>It depends on what you're made of.</b></p>
+<ul><li><b>Jump off things (Level 1).</b> Falls hurt you half as much, as now, and your legs come up bone. Land on bone legs, and you keep all of your speed, and run a third faster for 3 seconds.</li><li><b>Barbed arms climb (Level 6).</b> Any wall, as fast as a ladder.</li><li><b>Charred legs wade (Level 10).</b> Through fire, over hot stone, and through lava, as if it were a pond.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="regeneration-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Rapid Mending</td><td><b>Belt and Braces:</b> one wound grows on two parts at once</td><td><b>Clean Break:</b> snap a growth off, and throw it. It does what it does, 16 blocks away</td></tr>
+<tr><td>10</td><td>Blood Gift</td><td><b>Strong Stuff:</b> their growth lasts 30 seconds, and it goes to every friend beside them</td><td><b>Pass It On:</b> it runs on to the next friend who's hurt, up to four, and home again</td></tr>
+<tr><td>10</td><td>Indestructible</td><td><b>Wrecking Ball:</b> the run doesn't stop for 20 blocks, and it takes them with it</td><td><b>Splinters:</b> a bit of it stays in them, and does it again a second later, and again</td></tr>
+<tr><td>14</td><td>Blood Bond</td><td><b>All Mine:</b> you take the whole of it, not a third. You grow twice as fast</td><td><b>Fair Shares:</b> each wound is split between everyone in the bond, so nobody takes much</td></tr>
+<tr><td>14</td><td>Second Life</td><td><b>Still Warm:</b> they get up made of whatever put them down</td><td><b>Empty Suit:</b> the skin you left keeps your growths, and it goes off when they break it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="regeneration-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Regeneration has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Adaptation (what you're made of)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Reckless Abandon</b></td><td>Passive</td><td>Now, on the rule: for 4 seconds after it's grown, a part hits half as hard again</td></tr>
+<tr><td>3</td><td><b>Adrenal Rush</b></td><td>Active</td><td>Now, on the rule: shed everything you've grown, at once. Each one is a heart back, and 2 seconds of running very fast</td></tr>
+<tr><td>6</td><td><b>Callus</b></td><td>Passive</td><td>Now, on the rule: your growths last 30 seconds, not 10</td></tr>
+<tr><td>10</td><td><b>Belt and Braces / Clean Break</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Wrecking Ball / Splinters</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Last One Standing</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>All Mine / Fair Shares</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Mixed Blessing</b></td><td>Passive</td><td>A part has room for two, and a blow with it does both</td></tr>
+<tr><td>18</td><td><b>Perfect Adaptation</b></td><td>Capstone</td><td>Now, on the rule: grow the same thing on four parts, and that harm can't touch you at all until it sheds</td></tr>
+</tbody></table>
+<h3>Martyr (other people's wounds)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Shared Blood</b></td><td>Passive</td><td>Now, on the rule: for 6 seconds after you've healed a friend, a third of what hurts them comes to you</td></tr>
+<tr><td>3</td><td><b>Bloodletting</b></td><td>Active</td><td>Now: cut your palm, and throw it, 6 blocks. Friends it splashes heal, and the undead burn</td></tr>
+<tr><td>6</td><td><b>Take the Wound</b></td><td>Active</td><td>Now, on the rule: put a palm on a friend's wound, and it's yours. They're healed, and you grow from it</td></tr>
+<tr><td>10</td><td><b>Strong Stuff / Pass It On</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Scar Tissue</b></td><td>Passive</td><td>Now, on the rule: what you've grown for somebody else never sheds while they're within 16 blocks</td></tr>
+<tr><td>14</td><td><b>Give It Here</b></td><td>Active</td><td>Every fire, poison and curse on your friends within 8 blocks jumps to you. It counts as one good wound</td></tr>
+<tr><td>14</td><td><b>Family Likeness</b></td><td>Passive</td><td>Friends within 4 blocks of you have half of what your growths guard you from</td></tr>
+<tr><td>18</td><td><b>Martyr</b></td><td>Capstone</td><td>Now, on the rule: a friend within 8 blocks is about to be killed, and you are instead. You go down, and get up in 3 seconds. Every 2 minutes</td></tr>
+</tbody></table>
+<h3>Recovery (going down, and getting up)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Back on Your Feet</b></td><td>Passive</td><td>Now: you get up, and your heart starts with a thump that throws everyone within 5 blocks</td></tr>
+<tr><td>3</td><td><b>Lend a Hand</b></td><td>Active</td><td>Throw your own arm, 16 blocks. It pulls a lever, opens a door, or brings you something back. Then you've got two again</td></tr>
+<tr><td>6</td><td><b>Raw Bone</b></td><td>Passive</td><td>A limb that isn't finished growing is all bone. It hits as hard as ever, and they bleed</td></tr>
+<tr><td>10</td><td><b>Quick Recovery</b></td><td>Passive</td><td>Now: you're down for a third less time, and Rapid Mending's ready when you get up</td></tr>
+<tr><td>10</td><td><b>Revive</b></td><td>Active</td><td>Now: both hands on a friend's chest, and push. From under a third of their health to well over half</td></tr>
+<tr><td>14</td><td><b>Still Warm / Empty Suit</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Not Dead Yet</b></td><td>Passive</td><td>While you're down you can crawl, and take one of them by the ankle. They come down too</td></tr>
+<tr><td>18</td><td><b>Second Wind</b></td><td>Capstone</td><td>Now, on the rule: once in every fight, going down takes 2 seconds, and you get up with no harm on you at all</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="going-down">
+<h2>Going down <a class="watch" href="regeneration-rework.html#down">Watch it</a></h2>
+<p>It stays. <b>A killing blow doesn't kill you. It puts you down,</b> and you lie there until you've mended: 90 seconds at first, and 12 by the end, as now. Nobody can hurt a body on the ground. You can still give up, and wake in your bed.</p>
+<p><b>What's new:</b> you get up with a growth on every part you've room for, for whatever put you down. So the same thing will find it a good deal harder the second time.</p>
+<p>What still really kills you stays as it is: the void, a time paradox, and having all of your blood drawn.</p>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="regeneration-rework.html#signature">Watch it</a></h2>
+<p><b>Last One Standing (Level 10, Adaptation).</b> You have this one now, and it stays: arms wide, and for 6 seconds every foe within 12 blocks comes for you, and nobody else. Every blow lands at half strength.</p>
+<p><b>What's new:</b> it's the quickest way there is to grow. Any blow counts as a real wound, however small, and the parts take turns. <b>Then you let it all go.</b> Every growth bursts off you at once, and everyone within 8 blocks gets a piece of what they gave you.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="regeneration-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Can't Stop Me</b></td><td>As now: you let them hurt you, and now you've got hold of them. Six blows, each one closing a wound, and the last over your knee. What's new is that the wound they gave you decides what your fists are made of</td></tr>
+<tr><td>Defense</td><td><b>Unkillable</b></td><td>As now: 12 seconds in which nothing can take your last heart. What's new is that you grow from every single thing that tries, and when it's over it all bursts out of you</td></tr>
+<tr><td>Support</td><td><b>Lifeblood</b></td><td>As now: threads run to every friend within 16 blocks, half their health comes back, and one killing blow each is caught. What's new is that they're made of what you're made of, for 15 seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="regeneration-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Gills</b></td><td>Run out of air under water, and hold on until your last heart</td><td>They open in your neck. You can breathe it, for 5 minutes at a time</td></tr>
+<tr><td><b>Thick Coat</b></td><td>Freeze in powder snow until it hurts</td><td>Fur. Cold can't slow you for 10 minutes, and wolves think you're lovely</td></tr>
+<tr><td><b>Pincushion</b></td><td>Have ten arrows in you at once, then push them out</td><td>They all leave together, in every direction</td></tr>
+<tr><td><b>Struck Twice</b></td><td>Be hit by lightning, and stand up</td><td>It stays in the arm. The next blow you land lets it out</td></tr>
+<tr><td><b>Arm Yourself</b></td><td>Lose an arm, and pick it up with the other one</td><td>It's a club. It's a good one, too, until the new arm's in</td></tr>
+<tr><td><b>Iron Stomach</b></td><td>Eat something rotten, something raw and something poisonous, one after another</td><td>From then on anything's food, and nothing you eat can hurt you</td></tr>
+<tr><td><b>Geronimo</b></td><td>Jump from 60 blocks up, and get up again</td><td>You leave a crater, and anybody who was in it is on their back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="regeneration-rework.html#friends">Watch it</a></h2>
+<p><b>Ground Zero</b> with Induced Radioactivity stays. Two are new:</p>
+<ul><li><b>With Pyrokinesis: Walking Bonfire.</b> A friend sets light to you, all over. You're char from head to foot, you don't go out for 10 seconds, and everything you walk into catches.</li><li><b>With Flight: Drop Me.</b> They take you up, and let go. You land on bone, and it's as wide as you were high.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Long fights, and lots of the same foe</td><td>Ten foes with ten different weapons</td></tr>
+<tr><td>Campfires, cactus, thorns, a good high ledge</td><td>A tidy room</td></tr>
+<tr><td>Somebody to stand in front of</td><td>Being ignored: you shed in 10 seconds</td></tr>
+<tr><td>Big single blows</td><td>Slow starving, drowning, the void</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Regeneration there is now</b></td><td>There, every wound's the same, and fills a bar. Here, each one is a different thing to hit back with</td></tr>
+<tr><td><b>Shapeshifting</b></td><td>That chooses, and borrows from animals. This has it done to you, and it's your own body</td></tr>
+<tr><td><b>Overgrowth</b></td><td>That grows out of the ground, wherever you've planted it. This only ever grows on you</td></tr>
+<tr><td><b>Cryokinesis's Frost Armor</b></td><td>That's put on beforehand, and it's the same every time. This is what they've just taught you</td></tr>
+<tr><td><b>Induced Radioactivity's rework</b></td><td>That's in you, and you have to get rid of it. This is in you, and you'd like to keep it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Going down instead of dying, and what still kills you. Limbs that come off and grow back from the bone. The gore setting. Healing blood, syringes, and burning the undead. Walking into a meltdown. Reckless Brawler, Brace and Payback. Half falls. The awakening and Ground Zero</td></tr>
+<tr><td><b>Changes</b></td><td>Wounds grow into something, part by part. The five core moves get six presses each. Brace picks the part. You get up made of what put you down. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Goes into something else</b></td><td>In Harm's Way is Blood Bond on the run, Pay It Back is Blood Bond sneaking, No Holding Back is Indestructible after a Brace, Freefall is Indestructible in the air, and Play Dead is Second Life in the air. Pass It On is an evolution. The Adaptation technique is the rule itself: everybody has it</td></tr>
+<tr><td><b>Goes</b></td><td>Regrowth as a number from 0 to 100, and its ring. Your body shows it now</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>The growths are easy to see, and a bit monstrous.</b> They have to be, because they tell you, and whoever's fighting you, what will work. They're bone and scar, never slime, and the gore setting takes the blood out of it.</li><li><b>They never guard you completely.</b> Two thirds is the most, except with the capstone, and that needs four parts of the same.</li><li><b>Hurting yourself on purpose is allowed,</b> and you'll only have 10 seconds. It earns no mastery, and a growth you gave yourself with your own weapon doesn't count.</li><li><b>In a fight between players,</b> what you do to them with a growth is a third less, and a player who's gone down once stays down for the whole time the next time, if it's in the same 5 minutes.</li><li><b>Friends always feel better for it.</b> Nothing you share with them has a price for them, only for you.</li><li><b>You can't be killed by your own moves.</b> Blood Gift, a broken hand and the rest stop at your last heart.</li><li><b>Suits and armour go on as they are.</b> Growths push through at the edges, and never hide what somebody's wearing.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="regeneration-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 70}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

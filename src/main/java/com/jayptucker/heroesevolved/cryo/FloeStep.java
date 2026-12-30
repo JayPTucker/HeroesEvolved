@@ -51,6 +51,13 @@ public final class FloeStep {
         Run(ServerPlayer p) { player = p; level = p.serverLevel(); began = last = level.getGameTime(); }
     }
     private static final Map<UUID, Run> RUNS = new HashMap<>();
+    /** A floe still hanging there with a jump in it. Whoever steps on it next has it. */
+    private record Floe(ServerPlayer owner, ServerLevel level, Vec3 at, Vec3 jump, long from, long until) {}
+    private static final List<Floe> FLOES = new java.util.ArrayList<>();
+    /** How long a floe keeps its jump, and how near its middle they have to step. */
+    public static final int KEEPS = 100;
+    public static final double WIDE = 1.1;
+    public static int floes(ServerPlayer p) { return (int) FLOES.stream().filter(f -> f.owner == p).count(); }
 
     private FloeStep() {}
 
@@ -72,7 +79,7 @@ public final class FloeStep {
     /** A free press in the air: the next floe, if the run has one left and the last was recent enough. */
     static boolean next(ServerPlayer p) {
         Run run = RUNS.get(p.getUUID());
-        if (run == null || run.steps >= STEPS || !canUse(p) || !PowerRules.canAct(p) || !CryoKitService.authorized(p)) return false;
+        if (run == null || run.steps >= STEPS || !canUse(p) || !PowerRules.canAct(p) || !CryoMoves.authorized(p)) return false;
         long now = run.level.getGameTime();
         if (now - run.last > WINDOW || landed(run, now)) return false;
         step(run);
@@ -92,6 +99,7 @@ public final class FloeStep {
         StyleMotion.push(p, throwBy);
         p.resetFallDistance();
         StyleMotion.cushion(p, CUSHION);
+        FLOES.add(new Floe(p, run.level, floe, throwBy, run.last + 8, run.last + KEEPS));
         SetPiecePayload.send(run.level, Piece.CRYO_FLOE, floe, floe.add(throwBy.normalize()), index + 1, null);
         ArmPosePayload.show(p, ArmPose.CRYO_SHATTER, 12);
         run.level.playSound(null, BlockPos.containing(floe), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, .9F, 1.15F + .15F * index);
@@ -108,6 +116,21 @@ public final class FloeStep {
     }
 
     static void tick(MinecraftServer server) {
+        for (Floe f : List.copyOf(FLOES)) {
+            long now = f.level.getGameTime();
+            if (now >= f.until || !f.owner.isAlive()) { FLOES.remove(f); continue; }
+            if (now < f.from) continue;
+            for (LivingEntity t : f.level.getEntitiesOfClass(LivingEntity.class, new AABB(f.at, f.at).inflate(WIDE, .6, WIDE), t -> t.isAlive() && !t.isSpectator() && !t.isPassenger())) {
+                if (com.jayptucker.heroesevolved.newpower.Casts.boss(t)) continue;
+                // Up they go. A friend lands softly; a foe doesn't.
+                StyleMotion.push(t, new Vec3(t.getDeltaMovement().x, f.jump.y * 1.25, t.getDeltaMovement().z));
+                if (t instanceof ServerPlayer friend && com.jayptucker.heroesevolved.team.Allies.allied(f.owner, friend)) StyleMotion.cushion(friend, 80);
+                f.level.playSound(null, BlockPos.containing(f.at), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, .9F, 1.4F);
+                AbilityEffects.send(f.level, Kind.CRYO_FRACTURE, f.at, f.at.add(0, .5, 0), .8);
+                FLOES.remove(f);
+                break;
+            }
+        }
         if (RUNS.isEmpty()) return;
         for (Run run : List.copyOf(RUNS.values())) {
             ServerPlayer p = run.player;
@@ -123,7 +146,7 @@ public final class FloeStep {
         }
     }
 
-    static void forget(ServerPlayer p) { RUNS.remove(p.getUUID()); }
+    static void forget(ServerPlayer p) { RUNS.remove(p.getUUID()); FLOES.removeIf(f -> f.owner == p); }
 
-    static void clear() { RUNS.clear(); }
+    static void clear() { RUNS.clear(); FLOES.clear(); }
 }

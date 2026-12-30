@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** A Cyclone's speed, set with the scroll wheel: a vacuum when slow, a tornado when fast and held, never round a reactor. */
+/** A Cyclone's speed, set with the scroll wheel; a vacuum when it's run backwards, a tornado when it's held, never round a reactor. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class CycloneSpeedGameTests {
@@ -51,16 +51,16 @@ public final class CycloneSpeedGameTests {
     }
 
     @GameTest(template = "cryo_rework_arena", timeoutTicks = 240, batch = "speed.cyclone.vacuum")
-    public static void aSlowCycloneIsAVacuum(GameTestHelper h) {
+    public static void aCycloneRunBackwardsIsAVacuum(GameTestHelper h) {
         ServerPlayer p = runner(h);
         Pillager t = target(h);
         try {
-            h.assertTrue(SpeedKit.cyclone(p, 5, true), "The Cyclone starts");
+            h.assertTrue(SpeedKit.cyclone(p, 5, true, true), "The Cyclone starts");
             h.assertTrue(SpeedKit.cycloneSpeed(p) == SpeedService.maximumSpeedStep(p), "It starts at their run setting (their fastest, with Accelerate off)");
             SpeedKit.cycloneSpeed(p, 1);
             h.assertTrue(SpeedKit.cycloneSpeed(p) == SpeedService.maximumSpeedStep(p), "Never faster than their fastest run setting");
             slowTo(p, 1);
-            h.assertTrue(SpeedKit.cycloneSpeed(p) == 1 && SpeedKit.vacuum(p), "Scrolled down to 1: a vacuum");
+            h.assertTrue(SpeedKit.cycloneSpeed(p) == 1 && SpeedKit.vacuum(p), "Run backwards, it's a vacuum, whatever its speed");
         } catch (RuntimeException e) { done(p, t); throw e; }
         double y = t.getY();
         h.runAfterDelay(SpeedKit.VACUUM_GASP / 2, () -> {
@@ -95,9 +95,9 @@ public final class CycloneSpeedGameTests {
         h.getLevel().addFreshEntity(husk);
         try {
             h.assertTrue(husk.canBreatheUnderwater(), "The undead don't breathe");
-            h.assertTrue(SpeedKit.cyclone(p, 5, false), "The Cyclone starts, tapped");
+            h.assertTrue(SpeedKit.cyclone(p, 5, false, true), "The Cyclone starts, tapped");
             slowTo(p, 1);
-            h.assertTrue(SpeedKit.vacuum(p), "Scrolled down to 1: a vacuum");
+            h.assertTrue(SpeedKit.vacuum(p), "Run backwards: a vacuum");
         } catch (RuntimeException e) { done(p, t, husk); throw e; }
         float harm = 1.0F + 5 * 0.25F;
         h.runAfterDelay(SpeedKit.CYCLONE_TICKS - 4, () -> {
@@ -119,7 +119,7 @@ public final class CycloneSpeedGameTests {
     }
 
     @GameTest(template = "cryo_rework_arena", timeoutTicks = 240, batch = "speed.cyclone.tornado")
-    public static void aFastHeldCycloneRisesAndSlowingItBringsItDown(GameTestHelper h) {
+    public static void aHeldCycloneRisesAndLettingGoBringsItDown(GameTestHelper h) {
         ServerPlayer p = runner(h);
         try {
             h.assertTrue(SpeedKit.cyclone(p, 5, true), "The Cyclone starts, fast");
@@ -127,8 +127,8 @@ public final class CycloneSpeedGameTests {
         h.runAfterDelay(SpeedKit.TORNADO_HOLD + 5, () -> {
             try {
                 h.assertTrue(SpeedKit.tornado(p), "Fast and held: it rises into a tornado");
-                slowTo(p, SpeedKit.VACUUM_UP_TO);
-                h.assertTrue(!SpeedKit.tornado(p) && SpeedKit.vacuum(p), "Slowed before it's anchored, it comes down into a vacuum");
+                SpeedKit.releaseCyclone(p);
+                h.assertTrue(!SpeedKit.tornado(p) && !SpeedKit.cycloning(p), "Let go of before it's anchored, it breaks");
                 h.succeed();
             } finally { done(p); }
         });

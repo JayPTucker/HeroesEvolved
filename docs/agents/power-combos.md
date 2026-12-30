@@ -23,13 +23,11 @@ On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electr
 first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Snowslide (Vibe + Cryo), Elsewhen (Vibe +
 Space-Time), Stormgate (Vibe + Electro). Second: Glass Choir (Cryo + Sonic), Railgun (Matter + Electro), Synapse
 (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed). Third: Firewhirl (Speed + Pyro),
-Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
-Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
-Sonic), Containment (Invisibility + Radiation), War Horn (Amplification + Sonic; pitched as Feedback, too near
-Amplification's Feedback Loop). Then Ground Zero (Regen + Radiation) and, the user's own idea, Bottled Sun (Speed +
+Eruption (Geo + Pyro), Jawbreaker (two Geokinetics, once Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
+Geo; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Geo; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
+Sonic), Containment (Invisibility + Radiation). Then Ground Zero (Regen + Radiation) and, the user's own idea, Bottled Sun (Speed +
 Radiation: the radioactive player goes critical beside the foe inside the speedster's funnel, which holds the blast).
-Last, Worst Fear (Telepathy + Shapeshift) and Overclock (Amplification + Speed; pitched as Overdrive, an Amplification
-action, and not Redline, a retired Superspeed move). Every combo agreed for Trello #266 is built. The pitch for each is
+Last, Worst Fear (Telepathy + Shapeshift). (War Horn and Overclock went with Power Amplification in December 2026.) Every combo agreed for Trello #266 is built. The pitch for each is
 in [power-combos.md](../power-combos.md); a pair has one combo at most.
 
 ## How it is built
@@ -229,27 +227,24 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   a ring: `yaw = angle + π/2` turns a block's local z inward, and a positive `pitch` leans its top in, so the rings
   close into a cone and the teeth into a jaw. Both halves read the shape from one function in the combo class
   (`Eruption.block`, `Jawbreaker.tooth`), so the fire in the seams and the cracks at the feet sit on the stone.
-- **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a quaker with a
+- **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a geokinetic with a
   Fault Line action and a Fault Line combo can't tell which is which. Before naming one, search `en_us.json` for
-  `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
+  `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (a Geokinesis move) became
   Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Search for the
-  name inside longer names too: Feedback matched nothing exactly but Amplification's Ultimate is Feedback Loop, so it
-  became War Horn. Search the docs and `power_balance.json` notes as well: Redline looked free but was a retired
-  Superspeed move, still named in a balance note and superspeed.md, so Overdrive (Amplification's action) ships as
-  Overclock. Two shipped before the rule and were renamed after (Snowslide was Avalanche, a Geokinesis action; Glass
+  name inside longer names too, and the docs and `power_balance.json` notes as well: Redline looked free but was a retired
+  Superspeed move, still named in a balance note and superspeed.md. Two shipped before the rule and were renamed after (Snowslide was Avalanche, a Geokinesis action; Glass
   Choir was Shatter Note, a Sonic technique): only the shown name changed (`combo.heroesevolved.<id>`), never the id
   (`avalanche`, `shatter_note`), which keys the balance table and cooldowns; the class was renamed with it.
 - **A construct that closes round the foe from nowhere reads as the foe's own.** Containment's rings first swung up
   round the foe with nothing linking them to the field-maker, so the shot read as the foe's own shield. Everything a
   player makes leaves their hand: a beam from `ForceArt.palm` that throws it, then a taut line while they hold it shut
-  (shaking as the strain climbs), let go at the blow. Echo Chamber's panes and War Horn's rings fly from the hand on an
-  arc (`arc` in `ForceArt` and `AmpArt`) for the same reason.
+  (shaking as the strain climbs), let go at the blow. Echo Chamber's panes fly from the hand on an
+  arc (`ForceArt.arc`) for the same reason.
 - **A blast that spares bystanders strikes with no splash, and a test proves it.** Containment's blow goes up out of
   the sphere, so it calls `strike` alone; `containmentSendsTheBlastUpAndSparesTheFoeBesideIt` stands a second foe
   beside the sphere and checks it is untouched. A combo that does splash says so in the player doc's row.
-- **Two halves that draw one line are sent the same two points.** War Horn's rings (the amplifier's) and its cry (the
-  sonic's) both get the foe's feet as origin and the sonic's feet as target, and both ask `WarHorn.ring` for the
-  rings, so the cry flares exactly in each ring however the two players stand.
+- **Two halves that draw one line are sent the same two points,** and ask one geometry method for what lies between them, so
+  one half's rings and the other half's cry meet exactly however the two players stand.
 - **A second combo on a shape another one built shares its beats and its art.** Bottled Sun's funnel is
   Firewhirl's: it keeps Firewhirl's RUN, WIND, LAND and BACK, its piece `COMBO_SUN_WIND` draws with
   `SpeedArt.whirlWind` and the runner copy in `BodyCopies`, and only what differs asks for the piece (Firewhirl's wind
@@ -280,7 +275,7 @@ one back. An admin can let two players have Aurora, or Sunborn: whoever presses 
   only moved the mob every 10 ticks lost to its attack goal, which re-targeted in between.
 - **`lands(h, id, after)` keeps a combo test alive past the combo.** `lands` ends the test at the combo's last tick, so a
   check scheduled later (Worst Fear's foe running) silently never ran until the test was given `after` ticks more.
-- **Many copies of one player at once crowd out the foe.** Overclock first showed each blow's copy for 2.5 ticks, so
+- **Many copies of one player at once crowd out the foe.** A speedster's run that struck from every side first showed each blow's copy for 2.5 ticks, so
   five stood round the pillager and hid it; 1.5 ticks keeps about three, and the last, harder blow holds until the
   speedster is back. Lightning from one partner to the other arcs over the foe between them (through it reads as a
   blow on the foe).

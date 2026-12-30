@@ -38,7 +38,7 @@ public final class FlightRollClient {
     private FlightRollClient() {}
 
     /**
-     * In the air on Flight, where the server would consider a roll: the player's own, or one an empath or an absorber
+     * In the air on Flight, where the server would consider a roll: the player's own, or one an empath
      * borrowed (the server names the roll among their innate skills only while they channel Flight).
      */
     private static boolean airborne(Minecraft mc) {
@@ -62,7 +62,7 @@ public final class FlightRollClient {
         if (roll.cooldownEnd() > mc.level.getGameTime()) return RollStatus.COOLING;
         int id = mc.player.getId();
         if (ClientFlightVisualState.isCharging(id) || ClientFlightVisualState.isDiving(id)
-                || ClientFlightVisualState.isCycloneActive(id) || ClientFlightVisualState.isGatheringVacuum(id)
+                || ClientFlightVisualState.isCycloneActive(id)
                 || ClientFlightVisualState.isTakingOff(id)) return RollStatus.BUSY;
         if (ClientStamina.known() && !ClientStamina.unlimited() && (int) ClientStamina.stamina() < roll.energy())
             return RollStatus.LOW;

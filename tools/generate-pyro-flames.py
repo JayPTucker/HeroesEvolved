@@ -26,6 +26,10 @@ W, H = 16, 24          # one tongue frame, in pixels
 FRAMES = 8             # frames in a loop
 SHAPES = 2             # tongue shapes per palette
 EMBER = 8              # one ember cell
+PUFF = 24              # one frame of smoke: a puff's whole life across a row, not a loop
+SMOKE = ASSETS / "textures/effects/pyro_smoke.png"
+SOOT = [(0x14, 0x10, 0x0E), (0x21, 0x1B, 0x18), (0x31, 0x29, 0x25), (0x45, 0x3B, 0x35)]
+SMOULDER = [(0xC2, 0x3E, 0x12), (0x7E, 0x2A, 0x12), (0x4A, 0x20, 0x14)]
 
 # rim, body, gold, core: the palettes PyroArt's Fire records name, with a white-hot core added.
 PALETTES = {
@@ -105,6 +109,32 @@ def ember(frame, palette):
     return image
 
 
+def puff(shape, frame):
+    """Soot, torn: a round puff of black smoke that is eaten into holes as it goes, the first of them still red at the edge."""
+    image = Image.new("RGBA", (PUFF, PUFF))
+    px = image.load()
+    coarse, fine = periodic_noise(311 + shape * 13, 4, 4), periodic_noise(419 + shape * 29, 9, 9)
+    age = frame / (FRAMES - 1)
+    middle, turn = (PUFF - 1) / 2, age * .5
+    lobes = [(random.Random(shape * 7 + i).uniform(-.42, .42), random.Random(shape * 11 + i + 50).uniform(-.42, .42)) for i in range(5)]
+    for y in range(PUFF):
+        for x in range(PUFF):
+            u, v = (x - middle) / middle, (y - middle) / middle
+            # Several round heads run together, so the outline is a cloud's and not a ball's.
+            body = max(1 - math.hypot(u - a, v - b) / (.52 + .07 * age) for a, b in lobes)
+            n = .55 * coarse((u + 1) / 2, (v + 1) / 2 + turn) + .45 * fine((u + 1) / 2, (v + 1) / 2 + turn)
+            left = body * 1.5 + .22 - max(0, n - .62 + .55 * age) * 2.6 - age * .3
+            if left <= 0 or body <= 0:
+                continue
+            # Lit from above, a little; darkest underneath.
+            light = .45 * n + .5 * body - .32 * v
+            tone = SOOT[min(3, max(0, int(light * 4.2)))]
+            if frame < 3 and left < .16 and body > .18:
+                tone = SMOULDER[frame]
+            px[x, y] = (*tone, 255)
+    return image
+
+
 def png(image):
     out = io.BytesIO()
     image.save(out, format="PNG", optimize=True)
@@ -131,6 +161,11 @@ def build():
         for frame in range(FRAMES):
             sheet.paste(ember(frame, palette), (frame * EMBER, len(names) * SHAPES * H + p * EMBER))
     files[SHEET] = png(sheet)
+    smoke = Image.new("RGBA", (FRAMES * PUFF, SHAPES * PUFF))
+    for shape in range(SHAPES):
+        for frame in range(FRAMES):
+            smoke.paste(puff(shape, frame), (frame * PUFF, shape * PUFF))
+    files[SMOKE] = png(smoke)
     for name in names:
         suffix = "" if name == "ember" else "_blue"
         textures = [f"heroesevolved:pyro_flame{suffix}_{f}" for f in range(FRAMES)]

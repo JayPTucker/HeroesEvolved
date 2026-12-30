@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.regeneration.RegenerationService;
 import com.jayptucker.heroesevolved.regeneration.BodyService;
+import com.jayptucker.heroesevolved.regeneration.RegenBody;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -24,6 +25,7 @@ public final class RegenerationEvents {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         RegenerationService.tick(event.getServer());
+        RegenBody.tick(event.getServer());
         BodyService.tick(event.getServer());
     }
 
@@ -33,13 +35,13 @@ public final class RegenerationEvents {
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDeath(LivingDeathEvent event) {
-        // Claire's blood in someone else: their next killing blow leaves them standing.
+        // Their blood in someone else: the next killing blow leaves them standing. Or somebody goes down instead (Martyr).
         if (!event.getEntity().level().isClientSide()
-                && RegenerationService.trySecondLife(event.getEntity(), event.getSource())) {
+                && (RegenerationService.trySecondLife(event.getEntity(), event.getSource()) || RegenBody.martyr(event.getEntity(), event.getSource()))) {
             event.setCanceled(true);
             return;
         }
-        // Claire herself cannot be killed: she goes down, and gets back up.
+        // They can't be killed themselves: they go down, and get back up.
         if (event.getEntity() instanceof ServerPlayer player
                 && hasAwakenedRegeneration(player)
                 && !EclipseService.arePowersSuppressed(player)
@@ -59,7 +61,7 @@ public final class RegenerationEvents {
                 && hasAwakenedRegeneration(player)) {
             RegenerationService.bleed(player, event.getNewDamage());
             if (!EclipseService.arePowersSuppressed(player)) {
-                RegenerationService.wounded(player, event.getNewDamage());
+                RegenBody.hurt(player, event.getSource(), event.getNewDamage());
                 // A heavy blade or an explosion takes the limb nearest the hit.
                 if (!BodyService.isDowned(player) && BodyService.severs(event.getSource(), event.getNewDamage()))
                     BodyService.sever(player, BodyService.limbFor(player, event.getSource()), PlayerProgressionService.getLevel(player));
@@ -124,61 +126,30 @@ public final class RegenerationEvents {
         if (event.getEntity() instanceof ServerPlayer player) BodyService.forget(player);
     }
 
-    @SubscribeEvent
+    /** Late, after a dodge, a stopped clock and a shield have had their say: what's grown keeps some of it out, and somebody may take it. */
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        var source = event.getSource();
-        // While Indestructible, bullets come back out: half damage, and the arrow drops out of the wound.
-        if (event.getEntity() instanceof ServerPlayer claire && RegenerationService.isIndestructible(claire)
-                && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile projectile) {
-            event.setAmount(event.getAmount() * 0.5F);
-            RegenerationService.ejectProjectile(claire, projectile);
-        }
-        // Reckless: an Indestructible (or, with Reckless Abandon, just mended) Claire punches without caring what breaks.
-        if (source.getEntity() instanceof ServerPlayer claire && source.getDirectEntity() == claire
-                && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                && RegenerationService.reckless(claire) && event.getEntity() != claire) {
-            event.setAmount(event.getAmount() + RegenerationService.recklessBlow(claire, event.getEntity(),
-                    PlayerProgressionService.getLevel(claire)));
-        }
-        // Blood Bond: a share of a friend's wound is drawn onto Claire.
-        if (event.getAmount() > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            ServerPlayer claire = RegenerationService.bondHolder(event.getEntity());
-            if (claire != null && source.getEntity() != claire) {
-                float share = event.getAmount() * 0.35F;
-                event.setAmount(event.getAmount() - share);
-                RegenerationService.takeShare(claire, event.getEntity(), share);
-            }
-        }
+        if (event.getEntity().level().isClientSide() || event.getAmount() <= 0) return;
+        float left = RegenBody.incoming(event.getEntity(), event.getSource(), event.getAmount());
+        if (left <= 0) event.setCanceled(true); else event.setAmount(left);
     }
 
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.regeneration.RegenSkills.falling(player)) {
-            // Freefall: she comes down on whatever is below, and feels nothing.
-            com.jayptucker.heroesevolved.regeneration.RegenSkills.land(player, event.getDistance());
-            event.setDamageMultiplier(0.0F);
-        } else if (event.getEntity() instanceof ServerPlayer player
-                && RegenerationService.isIndestructible(player)) {
-            event.setDamageMultiplier(0.0F);
-        } else if (event.getEntity() instanceof ServerPlayer player && hasAwakenedRegeneration(player)
-                && !EclipseService.arePowersSuppressed(player)) {
-            // The cheerleader who jumps off buildings: falls hurt half as much, and she gets up.
-            event.setDamageMultiplier(event.getDamageMultiplier() * 0.5F);
-        }
+        if (event.getEntity() instanceof ServerPlayer player && hasAwakenedRegeneration(player) && !EclipseService.arePowersSuppressed(player))
+            event.setDamageMultiplier(event.getDamageMultiplier() * RegenBody.falls(player, event.getDistance()));
     }
 
     @SubscribeEvent
     public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         RegenerationService.clear();
+        RegenBody.clear();
         BodyService.clear();
     }
 
     @SubscribeEvent
     public static void onKnockBack(LivingKnockBackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && RegenerationService.isIndestructible(player)) {
-            event.setCanceled(true);
-        }
+        if (event.getEntity() instanceof ServerPlayer player && RegenBody.stands(player)) event.setCanceled(true);
     }
 
     @SubscribeEvent

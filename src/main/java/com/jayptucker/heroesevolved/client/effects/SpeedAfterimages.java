@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.render.FightingStylePoseRenderer;
-import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -20,7 +19,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +31,8 @@ import java.util.*;
 
 /**
  * Local snapshots of a runner's body: skin, limb poses, and what they wore and held ({@link Likeness}), so an afterimage
- * is them, suit and sword and all. No spawned entities, network spam, or live-player mutations.
+ * is them, suit and sword and all. Running leaves none: what shows a runner is what they're pulling along ({@code setpiece/TowArt}).
+ * These are for when there really are more of them than one: a copy, a blur, a mirage. No spawned entities, network spam, or live-player mutations.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class SpeedAfterimages {
@@ -45,7 +44,6 @@ public final class SpeedAfterimages {
                          PartPose[] poses, int clothes, Likeness.Gear gear, long born, int tint, int life, float strength,
                          FightingStylePoseRenderer.Turn turn) {}
     private static final Deque<Ghost> GHOSTS = new ArrayDeque<>();
-    private static final Map<UUID, Vec3> PREVIOUS = new HashMap<>();
     private static ClientLevel world;
     private static PlayerModel<AbstractClientPlayer> wide, slim;
     private static MultiBufferSource.BufferSource buffers;
@@ -65,25 +63,10 @@ public final class SpeedAfterimages {
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (world != mc.level) { world = mc.level; GHOSTS.clear(); PREVIOUS.clear(); wide = null; slim = null; }
+        if (world != mc.level) { world = mc.level; GHOSTS.clear(); wide = null; slim = null; }
         if (world == null || mc.player == null || mc.isPaused()) return;
         long now = world.getGameTime();
         GHOSTS.removeIf(g -> now - g.born >= g.life || now < g.born || world.getPlayerByUUID(g.player) == null);
-        Set<UUID> seen = new HashSet<>();
-        int interval = mc.options.particles().get() == ParticleStatus.MINIMAL ? 6 : 3;
-        for (AbstractClientPlayer p : world.players()) {
-            if (p.distanceToSqr(mc.player) > 64 * 64) continue;
-            seen.add(p.getUUID());
-            Vec3 previous = PREVIOUS.put(p.getUUID(), p.position());
-            var attribute = p.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (previous == null || now % interval != 0 || attribute == null || !attribute.hasModifier(SpeedService.STRIDE)
-                    || p.isInvisible() || p.isSpectator() || !p.isAlive() || p.isPassenger() || TimeVeilClient.hidden(p)
-                    || SlowTimeEffects.blurring(p)
-                    || p.position().distanceToSqr(previous) < .025 || p.position().distanceToSqr(previous) > 64) continue;
-            // Where the body was, as it was: leaning out from a wall it runs up, too.
-            capture(p, now, p.position(), p.yBodyRot, GOLD, LIFETIME, 1, FightingStylePoseRenderer.turn(p));
-        }
-        PREVIOUS.keySet().retainAll(seen);
     }
     /**
      * The runner nearest {@code near} (within three blocks), if any: a player, or a speedster's illusion or mirage copy

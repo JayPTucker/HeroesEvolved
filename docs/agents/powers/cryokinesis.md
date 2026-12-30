@@ -1,13 +1,45 @@
 # Cryokinesis: notes for agents
 
-One art class (`client/effects/setpiece/CryoArt`), terrain freezing (`cryo/TerrainFrost`) and the signature
-(`cryo/AbsoluteZero`). What the player sees: [cryokinesis.md](../../cryokinesis.md).
+What the player sees: [cryokinesis.md](../../cryokinesis.md). Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+## The rework of December 26, 2026 (read this first)
 
-**A 1.0 power: the old world's only.** The systems below are live. Its look and its motion (`cryo/CryoMotion`,
-`CryoArt`) are from before 2.0 and are not a model for anything new; a rework is made the way 2.0's powers are
-([1.0-powers.md](../1.0-powers.md)).
+The power was made again on 2.0's kit: one rule (what is frozen keeps its motion, and finishes it when the ice breaks, the way it was
+turned), six presses a move, hidden techniques and a compass tree. The design and its reasons are
+[cryokinesis-rework.md](../../cryokinesis-rework.md). Action and node ids were kept. It is still an **old world power**
+([1.0-powers.md](../1.0-powers.md)): `newpower/Remade` lists it, and it climbs to Level 20 with three branches (Sculptor, Glacier, Winterbinder).
+
+| What | Where |
+| --- | --- |
+| One frozen moment: a foe, a shot, a thing, a blow, a block of speed or a fall | `cryo/Still` (a record of what it was doing), `cryo/Stills` (catching, turning, sliding, breaking, melting) |
+| How many are allowed, Dead Calm | `cryo/Bands`, a `Reserve` that only counts |
+| The five moves by press | `cryo/CryoMoves.press` to `Catches` (Ice Blast), `Cracks` (Crystal Prison), `Sculpts`, `Glides`, `Snows` (Whiteout) |
+| The held stream | `CryoBlastService`, started by `Catches.Breath` once the key has been down for `Press.HOLD` |
+| A blow taken out of the air, a caught player's arm | `cryo/StillEvents` (the damage event), before armour |
+| Skills on a key, and what the tree does as a still is caught or breaks | `cryo/CryoNodes`, `CryoSkills`, `FrostWheel`, `FloeStep`, `CryoTechniqueService` (the loom and the cocoon), `AbsoluteZero`, `CryoUltimates` |
+| Hidden techniques | `cryo/CryoHidden` |
+| Numbers | `CryoGeometry` (read by the art too), `CryoBlastGeometry` (the stream and the palms) |
+| On the client | `StillPayload` when a still changes, kept by `client/ClientStills` |
+| Drawing | `setpiece/StillArt` (stills and their line on the ground), `CryoArt`; the bodies are `cryo/CryoMotion`, the arms `client/CryoPoses`, the bands `client/RimeBands` |
+| Tree page | `gui/CryoCompass` |
+| Gifted mobs | `gifted/MobStill`: the same rule for anyone who isn't a player, sent with ids below zero |
+| Admin | `cryo/CryoAdmin` |
+| Pictures | `tools/new-powers-preview.init.gradle -Ppower=cryokinesis`, scenes in `uitest/CryoScenes` |
+| Tests | `cryo/CryoStillsGameTests`, `CryoTreeGameTests`, fixtures in `CryoFixtures` |
+
+- **A still is a record, not a kind of freeze.** `CryoService` still does the holding of a foe's body (`freezeSolid`, `carry`); the
+  still says what it was in the middle of, which way, how fast and how hard. Anybody else's cold (the Freeze Gun, a mob) only stops a
+  body, and leaves no still.
+- **Take the blow in the damage event, and give it back as a new one.** `Stills.blow` keeps `min(its worth, 20)`; the release is a hit of
+  the breaker's at that plus half their Level. Without the cap, a warden's boom is yours.
+- **Whoever swung is not hit by their own blow** the moment it is let go, unless it was turned round on them: the still stands inside
+  their reach, so without this every catch hurt its owner.
+- **Every way of standing in the air matters.** A press in the air is a different move, so a test or fake player with no ground under it
+  gets a floe and never the stream. Call `setOnGround(true)`.
+- **A shot's ice is drawn round the shot.** An arrow's position is its middle, not its feet, so `ClientStills.place` lowers the block.
+- **The world's own waits count too.** Stopped time comes first (`SpaceTimeService.holder`), and bosses give up one blow every 8 seconds.
+- **Two powers' pairings are in the kit, not combos:** a friend's wave held as it breaks (`hydro/Waters.hold`, `crack`), and a running
+  friend's speed left in a block (`Stills.runner`).
 
 ## The awakening's dome and the camera (December 2026)
 
@@ -19,7 +51,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 ## Reusable patterns from terrain freezing
 
 Cold hits freeze the terrain they land on (`cryo/TerrainFrost`, art in `CryoArt.terrainFrost`): Ice Blast, Crystal
-Lance, Frost Armor shards and the Freeze Gun. Solids turn to brittle frost that thaws back, water to ice and lava to
+Lance and the Freeze Gun. Solids turn to brittle frost that thaws back, water to ice and lava to
 obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokinesis.md#freezing-terrain).
 
 - **One entry per source, one rule for all.** `blast`, `projectile` and `freezeGun` each take the hit and an amount of
@@ -133,49 +165,18 @@ The card said "so bad, redo it and make it ten times cooler". The ribbon itself 
 
 ## Absolute Zero (the signature)
 
-`cryo/AbsoluteZero`, routed by mechanic `absolute_zero` through `expansion/ExpansionSkills`. Copied from
+`cryo/AbsoluteZero`, called by `CryoNodes`. Copied from
 `electro/BlackoutService`: a channel kept on the server tick with the `ServerPlayer`, then one release. Foes are fixed
 when the channel starts (`foes`), slowed and put out while it runs, and frozen with `CryoService.freezeSolid` at the end
 (bosses take `coldHit` only). Stamina comes back with `PlayerEnergyService.restore`. Pieces: `CRYO_ZERO` round the
-caster, one `CRYO_EMBER` per foe (bound to it, the caster's id in the seed). Tests: `cryo/AbsoluteZeroGameTests`.
-Photographs: `tools/cryoart-preview.init.gradle` (`uitest/CryoArtPreview`, flag `heroes.preview.cryoart`).
+caster, one `CRYO_EMBER` per foe (bound to it, the caster's id in the seed). Each foe is left as a still with what it was doing in it,
+past the caster's limit. Tests: `cryo/AbsoluteZeroGameTests`.
 
-## Three actives in place of three passives (December 2026)
+## Frost Wheel and Floe Step
 
-Double Weave, Sterile Ice and Long Winter are the Rank III rewards of Rime Loom, Stillheart and Brittle Constellation
-(the recipe is [1.0-powers.md](../1.0-powers.md), "More actives"; data in `tools/rank-rewards/cryokinesis.json`). The
-code that reads them (`CryoTechniqueService`, `CryoRideService.platform`) did not change: `SkillTreeService.has` answers
-from `RankPerks`. Double Weave also widens Glacier Ride's ribbon, so that now needs Rime Loom at Rank III. Their slots
-hold three actives, each its own class with its numbers, routed through `ExpansionSkills.canUse`/`activate` and
-`CryoTechniqueService.activate`/`followUp`/`tick`/`forget`/`clear`:
-
-- **`cryo/FrostWheel`** (Sculptor): forged on the palm for `FORGE` (= `CryoCombatSkills.LANCE_FORGED`, so the
-  `CRYO_LANCE` pose lets go on the throw), then a server-stepped flight out to `RANGE` and home to
-  `hand(player)` (the right palm from `CryoBlastGeometry.palm`, or the eyes if the palm is in a wall). Each foe is cut
-  once per pass (separate sets out and back). A wall turns it back (`TerrainFrost.projectile` rimes the face: a cast,
-  not a fighting strike); a wall on the way home breaks it. The free second press (`recall`) turns it home.
-  **The server keeps the drawing's schedule:** one `CRYO_WHEEL` piece a tick carries the segment it crossed, so the
-  drawn wheel is always where the cuts are; the scale says out, home, caught, broken or a cut.
-- **`cryo/FloeStep`** (Glacier): `StyleMotion.push` and `StyleMotion.cushion` (the fighting styles' fall hook), as
-  Glacier Ride's hops do; up to `STEPS` floes, each free press within `WINDOW` of the last. The run keeps its
-  `ServerPlayer` and refreshes the cushion every tick until it lands, or `MAX_RUN`. Not while riding, flying or mounted.
-- **`cryo/Permafrost`** (Winterbinder): the spot (an aimed foe's feet, else the block aimed at, dropped to the first
-  solid top within six blocks) is fixed on the press and the `CRYO_PERMAFROST` ring shows it at once; it closes
-  `CLOSE` ticks later. The root is `DensityService`'s pin: transient `ADD_MULTIPLIED_TOTAL -1` modifiers on movement
-  speed, jump strength and flying speed (native, synced attributes, so a player's own client stops too), with mob
-  navigation stopped each tick. Bosses (`Signatures.boss`) are struck and chilled, never held. Modifiers come off at the
-  end, on death or unload, in `forget` (the caster's and anyone rooted who leaves) and on server stop.
-
-Lessons:
-
-- **The game-test arena has barrier walls.** `rewind_empty` is 12 blocks across with barriers round it, so a
-  projectile with a longer reach turns or stops at the wall; place foes inside, and use the wall (Frost Wheel's test
-  checks that it turns the wheel back early).
-- **Exact damage in tests works for `coldHit`** on a 100-health `NoAi` Pillager (`FrostWheel.damage(5)` per cut,
-  `Permafrost.DAMAGE`), as long as each hit clears `invulnerableTime` first, as both classes do.
-
-Pieces (appended to cryo's group in `Piece`): `CRYO_WHEEL_FORGE`, `CRYO_WHEEL`, `CRYO_FLOE`, `CRYO_PERMAFROST`,
-`CRYO_FETTER`, drawn in `CryoArt` (`wheelForge`, `wheel`, `floe`, `permafrost`, `fetter`) from hexagons, shards and
-crystals: a plan, pieces snapping in with seams, a sheen, and a flash, ring and chips on every cut. Poses reuse
-`CRYO_LANCE` (forge and throw), `CRYO_JAB` (the catch), `CRYO_SHATTER` (each floe) and `CRYO_GROUND` (Permafrost).
-Tests: `cryo/CryoActivesGameTests`. Not yet photographed (no client run was allowed when they were built).
+- **The server keeps the drawing's schedule:** one `CRYO_WHEEL` piece a tick carries the segment the wheel crossed, so the drawn wheel is
+  always where the cuts are. On its way it picks up every still (`Stills.put`) and lays them down in front of the thrower.
+- **The game-test arena has barrier walls.** `rewind_empty` is 12 blocks across, so a projectile with a longer reach turns or stops at the
+  wall: place foes inside.
+- **Floe Step** uses `StyleMotion.push` and `StyleMotion.cushion` (the fighting styles' fall hook). Its run keeps the `ServerPlayer` and
+  refreshes the cushion every tick until it lands.

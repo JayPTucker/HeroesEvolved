@@ -41,7 +41,7 @@ import java.util.UUID;
  * {@link #TICKS} ticks, wrapped round you at {@link #RADIUS} and reaching {@link #SPAN} radians either side of where you
  * faced when you raised it. Hostile shots that reach it go back at whoever loosed them, yours now; a blow struck from in
  * front at you, or at a friend within {@link #COVER} blocks who isn't in front of you, is cancelled and the attacker
- * thrown back (never a boss) and slowed. The first thing it turns banks {@link #MOMENTUM} Momentum while you fly.
+ * thrown back (never a boss) and slowed.
  *
  * <p>The sheet keeps its {@code ServerPlayer} and ticks on the server tick, so game-test players raise it too. It follows
  * you (its middle is {@link #middle}), facing the way it was raised; {@code FlightArt.windbreak} draws it from the same
@@ -56,13 +56,12 @@ public final class Windbreak {
     public static final double RADIUS = 1.4, SPAN = 1.25, LOW = -.3, HIGH = 2.6;
     /** How far beyond the sheet a shot is caught; how far a friend can stand from you and be covered; how far off a blow is turned. */
     public static final double CATCH = 3.2, COVER = 3.5, REACH = 6;
-    public static final int MOMENTUM = 15;
     private static final int TURN_LIMIT = 32;
 
     private static final class Guard {
         final ServerPlayer owner; final ServerLevel level; final Vec3 facing;
         final Set<UUID> turned = new HashSet<>();
-        int age; boolean banked;
+        int age;
         Guard(ServerPlayer owner, Vec3 facing) { this.owner = owner; this.level = owner.serverLevel(); this.facing = facing; }
     }
     private static final Map<UUID, Guard> GUARDS = new HashMap<>();
@@ -231,7 +230,7 @@ public final class Windbreak {
         Vec3 away = new Vec3(d.x, 0, d.z);
         away = away.lengthSqr() < 1e-4 ? g.facing : away.normalize();
         Signatures.fling(striker, away.scale(1.1).add(0, .4, 0));
-        striker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), p);
+        striker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, false, false, true), p);
         Vec3 at = axis(p.position()).add(away.scale(RADIUS)).add(0, Mth.clamp(striker.getBoundingBox().getCenter().y - p.getY() - FlightVisualGeometry.PIVOT_HEIGHT, LOW, HIGH - 1), 0);
         answer(g, at, away);
     }
@@ -241,10 +240,6 @@ public final class Windbreak {
         ServerPlayer p = g.owner;
         SetPiecePayload.send(g.level, Piece.FLIGHT_STRUCK, at, at.add(heading), 1, null);
         g.level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS, .9F, 1.2F);
-        if (!g.banked && FlightService.hasActiveSession(p)) {
-            g.banked = true;
-            FlightDynamicsService.addMomentum(p, MOMENTUM);
-        }
     }
 
     private static Vec3 level(Vec3 look, float yaw) {

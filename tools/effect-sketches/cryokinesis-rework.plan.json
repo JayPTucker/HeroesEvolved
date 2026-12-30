@@ -1,0 +1,94 @@
+{
+  "name": "Cryokinesis",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "What you freeze stops halfway through what it was doing. Turn it, crack the ice, and it finishes, the way you pointed it.",
+  "search": "The design plan for a rework of Cryokinesis, an ice power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Something huge charges. Someone stops it in mid-stride with a breath of cold, turns the block of ice round, and cracks it. The charge goes on, into two monsters.",
+  "play": {
+    "id": "home",
+    "from": 4,
+    "still": 66
+  },
+  "colours": {
+    "main": "#8fd4ee",
+    "mark": "#ff8d75",
+    "edge": "#33505f",
+    "deep": "#0f1b25"
+  },
+  "sketch": {
+    "The idea: ice keeps the moment": "home",
+    "Catch, turn, break": "who",
+    "Dead Calm (the overcharge)": "calm",
+    "A body that grows": "bands",
+    "Movement and fighting: Ice Skater": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Ice Blast": "blast",
+    "Crystal Prison": "prison",
+    "Glacial Sculpt": "sculpt",
+    "Glacier Ride": "ride",
+    "Whiteout": "whiteout"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-ice-keeps-the-moment"
+    ],
+    [
+      "Catch, turn, break",
+      "catch-turn-break"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-wait-catch-point-it"
+    ],
+    [
+      "Dead Calm",
+      "dead-calm-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-ice-skater"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

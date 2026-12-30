@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.admin;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.absorption.AbsorptionService;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Sleepers;
@@ -66,7 +65,6 @@ public final class PowerMove {
         Has before = has(server, to);
 
         // Out of the one who had it.
-        AbsorptionService.movedOn(server, from);
         if (donor != null) PlayerAbilityService.removeAssignedAbility(donor);
         else {
             owners.unshare(power, from);

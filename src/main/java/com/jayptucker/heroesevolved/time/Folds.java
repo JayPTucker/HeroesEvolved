@@ -107,7 +107,7 @@ public final class Folds {
     }
 
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
-    private static double reach(ServerPlayer p, int tier) { return (int) (SpaceTimeService.blinkRange(tier) * com.jayptucker.heroesevolved.amplify.Amplification.reach(p)); }
+    private static double reach(ServerPlayer p, int tier) { return (int) (SpaceTimeService.blinkRange(tier) * com.jayptucker.heroesevolved.combat.Supercharge.reach(p)); }
 
     /** Whether this press is one of Still Point's. The plan remembers: by the time its recovery is asked for, the count has gone down. */
     public static boolean free(ServerPlayer p) {

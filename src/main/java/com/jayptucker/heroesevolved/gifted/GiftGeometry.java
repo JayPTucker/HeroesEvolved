@@ -18,7 +18,7 @@ public final class GiftGeometry {
     public static final double COLD_SNAP = 6, BLIZZARD = 9;
     /** Induced Radioactivity's meltdown pulse; damage falls to nothing a little past it. */
     public static final double MELTDOWN = 10, MELTDOWN_FALLOFF = 13;
-    /** Quake's ground pound. */
+    /** Geokinesis's ground pound. */
     public static final double GROUND_POUND = 7;
     /** Sonic Resonance's burst. */
     public static final double SONIC_BURST = 5;
@@ -34,8 +34,6 @@ public final class GiftGeometry {
     public static final double RIFT = 3;
     /** How long the two warnings take to fill ({@code GIFT_STRIKE_WARN}, {@code GIFT_RIFT_ZONE}): their moves' own windups. They stay a moment full. */
     public static final int STRIKE_FILLS = 30, RIFT_FILLS = 26;
-    /** Power Amplification's red storm. */
-    public static final double RED_STORM = 6;
     /**
      * Moves that fix a spot ({@code GiftedMob.mark}) and how far round it their hit lands, as their landing reads it:
      * what {@code combat/Telegraphs} warns of.
@@ -58,7 +56,7 @@ public final class GiftGeometry {
 
     private static final Map<String, Double> AROUND = Map.of(
             "tk_storm", TK_STORM, "cold_snap", COLD_SNAP, "blizzard", BLIZZARD, "meltdown_pulse", MELTDOWN,
-            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, "red_storm", RED_STORM, Guards.BURSTS, GuardGeometry.BURST,
+            "ground_pound", GROUND_POUND, "sonic_burst", SONIC_BURST, Guards.BURSTS, GuardGeometry.BURST,
             "storm_surge", DEAD_SHORT);
 
     /**
@@ -84,7 +82,7 @@ public final class GiftGeometry {
             Map.entry("ice_lance", "cold_snap"),
             Map.entry("fire_bolt", "fire_stream"),
             Map.entry("gamma_lance", "radiant_heat"),
-            Map.entry("ground_pound", "shockwave"),
+            Map.entry("ground_pound", "rock_throw"),
             Map.entry("blitz", "lightning_throw"),
             Map.entry("slow_time", "time_fold"),
             Map.entry("sonic_burst", "scream"),
@@ -95,7 +93,6 @@ public final class GiftGeometry {
             Map.entry("matter_shield", "assembled_crossfire"),
             Map.entry("blood_mend", "reckless_lunge"),
             Map.entry("water_whip", "drench"),
-            Map.entry("red_bolt", "supercharge_side"),
             Map.entry("breach_step", "vibe_blast"),
             Map.entry("terrify", "beast_lunge"));
 

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrokinesis rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Hydrokinesis, a water power in a Minecraft mod: three dry river beds at night that fill as you learn, and you in the middle with your water round your waist, which goes out along a river and comes home through every skill you have learned">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070c10;--panel:#0f181e;--line:#24404c;--ink:#eaf4f6;--dim:#a3bac4;--hi:#5cc3e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#081015}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0a1216;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#d9f3f4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#14262e;border:1px solid #2f5564;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Hydrokinesis's skill tree</h1>
+<p>The same compass in the power's own art: three dry river beds that fill as you learn. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to send your water out, and again to call it home. <a href="hydrokinesis-rework.html">Hydrokinesis's effect sketches</a> · <a href="hydrokinesis-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Hydrokinesis's skill tree drawn as three river beds that fill with water as skills are learned, with you in the middle and your water round your waist"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Send it, or call it</button></div>
+<div id="count"></div>
+<h2>Hydrokinesis's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Send your water out, and it goes to the end of a river and lies there. Your waist is bare. Call it, and the way home darkens first. Then it comes, through everything you've learned.</li>
+<li><b>The ropes are your size.</b> One, two from Level 10, three at 20, with fish in.</li>
+<li><b>River blue, deep, foam</b> mean what they mean in a fight: your water, where it's lying in wait, the edge that hits.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round pool</span>
+<b>Active</b><span>a square one, on its corner</span>
+<b>Signature</b><span>a serpent</span>
+<b>Evolution</b><span>a stream that forks ("or"): only one side ever runs</span>
+<b>Capstone</b><span>a whirlpool</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'currents', name: 'Currents', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'tides', name: 'Tides', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'healing', name: 'Healing', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('tides', 1, 'Undertow', 'Passive', 'You have this now. Coming home, it pulls everyone within 3 blocks into its path.'),
+    N('tides', 3, 'Riptide', 'Passive', 'You have this now. Whoever a wave picks up goes all the way with it, and is put down hard.'),
+    N('tides', 6, 'Geyser', 'Active', 'You have this now. Your water goes into the ground where it is, and comes up under any foe you can see.'),
+    N('tides', 10, 'Fork', 'Evolution', 'Water Whip evolves: the end of it splits, and finds two more.', 'whip'),
+    N('tides', 10, 'Knot', 'Evolution', 'Water Whip evolves: it ties them to the puddle. For 4 seconds they can\'t get more than 4 blocks from it.', 'whip'),
+    N('tides', 10, 'Leviathan', 'Signature', 'You have this now, and it stays: a serpent that strikes three times. What\'s new is that it rises wherever your water is, and your water lies where its third strike lands. Call it, and it comes home mouth open.'),
+    N('tides', 10, 'Brine Edge', 'Passive', 'You have this now. Daggers freeze a Soaked foe for a second, and the next blow on it counts twice.'),
+    N('tides', 14, 'Seventh Wave', 'Evolution', 'Crashing Wave evolves: when it breaks it rolls back again, the way it came.', 'wave'),
+    N('tides', 14, 'Breakwater', 'Evolution', 'Crashing Wave evolves: the wall stands for 20 seconds, and you can use half your water meanwhile.', 'wave'),
+    N('tides', 14, 'Gathering Way', 'Passive', 'Each foe it goes through makes it hit the next a fifth harder, up to double.'),
+    N('tides', 18, 'Tsunami Heart', 'Capstone', 'You have this now. When it\'s been through five foes on one trip, it doesn\'t lie down. It stands up behind you as tall as a house, and goes back.'),
+    N('currents', 1, 'Slipstream', 'Passive', 'You have this now. The way it went stays wet for 6 seconds. You and your friends run a third faster along it. Foes slip.'),
+    N('currents', 3, 'Return Current', 'Passive', 'You have this now. Shots that sink into your water come home with it, out of the front, point first.'),
+    N('currents', 6, 'Water Spout', 'Active', 'You have this now. Ride a pillar of it, up to 8 blocks high.'),
+    N('currents', 10, 'All Aboard', 'Evolution', 'Call the Tide evolves: whoever it hits comes home with it, and is put down in front of you.', 'call'),
+    N('currents', 10, 'Overshoot', 'Evolution', 'Call the Tide evolves: it doesn\'t stop at you. It goes on past, as far again, through whoever\'s behind.', 'call'),
+    N('currents', 10, 'Child of the Sea', 'Passive', 'You have this now. Standing in a river or the sea, all of it within 16 blocks counts as your water. Any move can start anywhere in it.'),
+    N('currents', 14, 'Suckers', 'Evolution', 'Octopus Form evolves: an arm that hits holds on, three foes at a time.', 'octo'),
+    N('currents', 14, 'Ink', 'Evolution', 'Octopus Form evolves: the water goes black. Whoever\'s in it can\'t see out.', 'octo'),
+    N('currents', 14, 'Change Places', 'Active', 'You go to water, and come together where yours was. It\'s left standing where you were, in your shape, and the next blow hits that.'),
+    N('currents', 18, 'Endless Tide', 'Capstone', 'You have two. One can stay at home while the other\'s away, or you can call both at once. Learn it, and send them out from the middle.'),
+    N('healing', 1, 'Sea\'s Blessing', 'Passive', 'You have this now. Standing in your own water mends you, and washes off one harmful effect a second.'),
+    N('healing', 3, 'Healing Water', 'Active', 'You have this now. It goes to a friend, mends them, and stays round their waist until you call it. The next blow on them lands a third softer.'),
+    N('healing', 6, 'Soothing Tide', 'Passive', 'You have this now. On its way home it mends every friend it goes through.'),
+    N('healing', 10, 'Water Skin', 'Passive', 'You have this now. While it\'s at home, one blow in every 8 seconds lands on the water first, and is halved.'),
+    N('healing', 14, 'Deep End', 'Evolution', 'Maelstrom evolves: the floor goes. Foes sink to the waist, and wade.', 'mael'),
+    N('healing', 14, 'Plughole', 'Evolution', 'Maelstrom evolves: it ends all at once, and everyone comes up somewhere else: wherever you\'re looking.', 'mael'),
+    N('healing', 14, 'Rain Call', 'Active', 'You have this now. 20 seconds of rain, 10 blocks across. Your water is a small whale for all of it.'),
+    N('healing', 18, 'Spirit Water', 'Capstone', 'You have this now. Fall while your water\'s at home, and it closes over you. You stand up with 4 hearts, and it\'s gone for 20 seconds. Once every 10 minutes.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 ? 1.45 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.66 : H * 0.78); R = Math.max(120, Math.min(W / 2 - 40, H * 0.76 - 30)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Hydrokinesis</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Water Whip and Call the Tide at 1, Crashing Wave at 3, Octopus Form at 6, Maelstrom at 10. So does being towed by your own water.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // river blue is your water, deep is where it lies and waits, foam is the edge that hits: the colours of the power itself
+  const WATER = [46, 148, 190], DEEP = [12, 62, 86], FOAM = [226, 245, 246], PALE = [142, 212, 230], STONE = [104, 118, 124], BED0 = [62, 66, 64], NIGHT = [6, 12, 16];
+  const SIZE = { Passive: 7.5, Active: 8.5, Evolution: 7.5, Signature: 11, Capstone: 11 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const ring = (x, y, r, c, w) => { if (r <= 0) return; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke(); };
+  /** A closed smooth line through some points. */
+  function blob(P) { ctx.beginPath(); const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s = m(P[P.length - 1], P[0]); ctx.moveTo(...s); P.forEach((p, i) => ctx.quadraticCurveTo(...p, ...m(p, P[(i + 1) % P.length]))); ctx.closePath(); }
+  /** A round pool with a lip of foam and a light on it. */
+  function pool(x, y, r, a, t, seed, deep = 0) {
+    if (a <= 0.02) return; const P = Array.from({ length: 10 }, (_, i) => { const g = i / 10 * TAU, q = r * (1 + (reduce ? 0 : 0.06 * Math.sin(t * 2.4 + i * 1.9 + seed))); return [x + Math.cos(g) * q, y + Math.sin(g) * q]; });
+    blob(P); const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, r * 0.1, x, y, r); g.addColorStop(0, css(mix(PALE, WATER, 0.3 + 0.5 * deep), a)); g.addColorStop(0.55, css(mix(WATER, DEEP, deep), a)); g.addColorStop(1, css(mix(WATER, DEEP, 0.4 + 0.5 * deep), a)); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = css(FOAM, 0.9 * a); ctx.lineWidth = Math.max(1.4, r * 0.13); ctx.stroke();
+    ctx.strokeStyle = css(FOAM, 0.65 * a); ctx.lineWidth = Math.max(1, r * 0.1); ctx.beginPath(); ctx.arc(x, y, r * 0.58, 3.5, 4.6); ctx.stroke();
+  }
+  /** What a hit throws up: a crown with rounded teeth, a ring running out, and drops. */
+  function splash(x, y, s, e, seed) {
+    if (e < 0 || e > 0.9) return; const k = 1 - (1 - Math.min(1, e / 0.5)) ** 3, a = 1 - smooth(0.35, 0.9, e), P = []; ring(x, y, s * (1.2 + 3.4 * k), css(FOAM, 0.7 * a), 2.4 * a + 0.4);
+    for (let i = 0; i < 28; i++) { const g = i / 28 * TAU + seed, q = s * (1 + 1.5 * k) * (1 + 0.24 * Math.cos(i * Math.PI / 2)); P.push([x + Math.cos(g) * q, y + Math.sin(g) * q]); } blob(P); ctx.fillStyle = css(mix(WATER, FOAM, 0.35), 0.75 * a); ctx.fill(); ctx.strokeStyle = css(FOAM, a); ctx.lineWidth = 2.2; ctx.stroke();
+    for (let i = 0; i < 9; i++) { const g = hash(seed, i) * TAU, r = s * (1.5 + 3.6 * k * (0.5 + 0.5 * hash(seed, i + 9))); disc(x + Math.cos(g) * r, y + Math.sin(g) * r - s * 1.5 * Math.sin(Math.min(1, e / 0.8) * Math.PI), s * 0.17 * a + 0.6, css(FOAM, a)); }
+  }
+
+  // ---- your water. It's round the middle, or it's out on a branch; calling it wets the way home half a second before it comes
+  const OUT = 0.9, WET = 0.5, HOME = 0.75, tides = [{ b: null, st: 'home', at: -99 }, { b: null, st: 'home', at: -99 }], hits = new Map(); let turn = 0;
+  const two = () => all().some(n => n.name === 'Endless Tide'), live = b => all().some(n => n.b === b.id), inner = () => R * 0.11;
+  function wave() {
+    const mine = tides.slice(0, two() ? 2 : 1), away = tides.filter(w => w.st === 'out' && now - w.at > OUT);
+    if (away.length) { for (const w of away) { w.st = 'call'; w.at = now; } return; }
+    if (tides.some(w => w.st !== 'home')) return;
+    const list = BRS.filter(live); if (!list.length) { note = 'Learn something first: your water needs somewhere to go.'; show(picked); return; }
+    const want = picked && has(picked) && BR[picked.b], start = want ? list.indexOf(want) : turn++ % list.length; picked = null;
+    mine.forEach((w, i) => { if (i < list.length) { w.b = list[(start + i) % list.length]; w.st = 'out'; w.at = now; w.was = inner(); } });
+  }
+  document.getElementById('act').addEventListener('click', wave);
+  /** How far out it is now, and which way it's going: 1 out, -1 home, 0 lying. */
+  function where(w) { const far = Math.max(inner(), topAt[w.b.id] || 0), e = now - w.at; if (w.st === 'out') { const u = smooth(0, OUT, e); return [inner() + (far - inner()) * u, e < OUT ? 1 : 0]; } const u = clamp01((e - WET) / HOME) ** 1.6; return [far + (inner() - far) * u, e > WET ? -1 : 0]; }
+  function flow() { for (const w of tides) { if (w.st === 'home') continue; const [r, d] = where(w), lo = Math.min(r, w.was), hi = Math.max(r, w.was); if (d) for (const n of all()) if (n.b === w.b.id && n.r >= lo - 1 && n.r <= hi + 1 && now - (hits.get(n) ?? -9) > 0.5) hits.set(n, now); w.was = r; if (w.st === 'call' && now - w.at > WET + HOME) { w.st = 'home'; w.at = now; } } }
+  const bare = () => tides.slice(0, two() ? 2 : 1).every(w => w.st !== 'home');
+
+  // ---- the ground: a night bank with three dry river beds in it, drawn once
+  let BANK = null; const wide = r => R * 0.034 * (1 + 0.35 * Math.sin(r / R * 9)), bend = (b, r) => R * 0.018 * Math.sin(r / R * 7 + b.ang * 2) * smooth(R * 0.12, R * 0.3, r), on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), q = bend(b, r) + o; return [cx + ca * r - sa * q, cy + sa * r + ca * q]; };
+  const course = (b, r0, r1, w) => { const A = [], B = [], n = Math.max(3, Math.ceil((r1 - r0) / (R * 0.03))); for (let i = 0; i <= n; i++) { const r = r0 + (r1 - r0) * i / n, q = w(r, i / n); A.push(on(b, r, q)); B.push(on(b, r, -q)); } return [...A, ...B.reverse()]; };
+  const trace = (g, P) => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); };
+  function art() {
+    BANK = document.createElement('canvas'); BANK.width = Math.round(W * dpr); BANK.height = Math.round(H * dpr); const g = BANK.getContext('2d'); g.scale(dpr, dpr);
+    const bg = g.createRadialGradient(cx, cy, R * 0.05, cx, cy, Math.max(W, H) * 0.75); bg.addColorStop(0, '#16292d'); bg.addColorStop(0.5, '#0f1d22'); bg.addColorStop(1, '#081015'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // grass, in short strokes that all lean one way
+    g.lineCap = 'round'; for (let i = 0; i < W * H / 420; i++) { const x = hash(i, 1) * W, y = hash(i, 2) * H, l = 4 + 6 * hash(i, 3); g.strokeStyle = `rgba(${50 + 30 * hash(i, 4)},${92 + 30 * hash(i, 5)},${84 + 20 * hash(i, 6)},0.16)`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.4, y - l); g.stroke(); }
+    for (const b of BRS) { const far = out(b, b.k[b.k.length - 1]) + R * 0.03, r0 = R * 0.08; for (const [k, c] of [[2.1, 'rgba(6,12,14,0.75)'], [1.6, css(mix(BED0, NIGHT, 0.35))], [1.18, css(mix(BED0, NIGHT, 0.12))]]) { trace(g, course(b, r0, far, (r, u) => wide(r) * k * (u > 0.97 ? 0.6 : 1))); g.fillStyle = c; g.fill(); }
+      for (let r = r0, i = 0; r < far; r += R * 0.009, i++) { const [x, y] = on(b, r, (hash(i, b.ang + 3) - 0.5) * 2.6 * wide(r)), s = R * (0.004 + 0.008 * hash(i, 7) ** 2), v = 70 + 50 * hash(i, 8); g.fillStyle = `rgba(${v},${v + 8},${v + 8},0.8)`; g.beginPath(); g.ellipse(x, y, s * 1.3, s, hash(i, 9) * 3, 0, TAU); g.fill(); } }
+  }
+  function river(b, t) {
+    const far = topAt[b.id], r0 = R * 0.09; if (far < R * 0.13) return; const P = course(b, r0, far, (r, u) => wide(r) * 1.12 * Math.min(1, (1 - u) * 9 + 0.25) * (1 + (reduce ? 0 : 0.07 * Math.sin(r / R * 40 - t * 3))));
+    trace(ctx, P); ctx.fillStyle = css(mix(DEEP, WATER, 0.35), 0.95); ctx.fill(); ctx.strokeStyle = css(PALE, 0.55); ctx.lineWidth = Math.max(1.2, R * 0.004); ctx.stroke();
+    ctx.lineCap = 'round'; for (let i = 0; i < 16; i++) { const f = ((reduce ? 0.4 : t * 0.09) + hash(i, 2)) % 1, r = r0 + (far - r0) * f, L = Math.min(R * 0.07, far - r), o = (hash(i, 5) - 0.5) * 1.5 * wide(r); if (L < 4) continue; ctx.strokeStyle = css(i % 3 ? WATER : PALE, 0.75 * Math.sin(f * Math.PI)); ctx.lineWidth = R * 0.006; ctx.beginPath(); ctx.moveTo(...on(b, r, o)); ctx.quadraticCurveTo(...on(b, r + L * 0.5, o * 0.8), ...on(b, r + L, o)); ctx.stroke(); }
+  }
+  /** Your water out on a branch: a wave while it's moving, a mound while it lies there. */
+  function tide(w, t) {
+    if (w.st === 'home') return; const [r, d] = where(w), b = w.b, s = R * 0.062;
+    if (w.st === 'call' && !d) { const k = smooth(0, WET * 0.6, now - w.at); trace(ctx, course(b, R * 0.09, r, q => wide(q) * 1.5)); ctx.fillStyle = css([4, 26, 38], 0.78 * k); ctx.fill(); ctx.setLineDash([R * 0.02, R * 0.02]); ctx.strokeStyle = css(FOAM, 0.75 * k); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+    const [x, y] = on(b, r, 0); if (!d) { pool(x, y, s * (1 + (w.st === 'call' ? 0.25 * Math.sin((now - w.at) / WET * Math.PI) : 0)), 1, t, 3, 0.35); for (let i = 0; i < 2; i++) { const f = ((reduce ? 0.4 : t * 0.5) + i / 2) % 1; ring(x, y, s * (1 + 0.7 * f), css(PALE, 0.6 * (1 - f)), 1.8); } return; }
+    const tail = r - d * R * 0.2, lo = Math.max(R * 0.09, Math.min(r, tail)), hi = Math.max(r, tail, lo + 2); trace(ctx, course(b, lo, hi, (q, u) => { const v = d > 0 ? u : 1 - u; return s * 0.95 * Math.sin(Math.min(1, v * 1.02) * 1.75) * (0.2 + 0.8 * v); })); ctx.fillStyle = css(WATER, 0.96); ctx.fill();
+    for (const [o, c, lw] of [[0, FOAM, 0.34], [0.32, PALE, 0.2], [0.6, WATER, 0.18]]) { ctx.strokeStyle = css(c); ctx.lineWidth = s * lw; ctx.beginPath(); for (let i = -4; i <= 4; i++) { const v = i / 4, q = r + d * s * (0.55 - o - 0.75 * v * v + 0.07 * Math.sin(i * 3 + t * 14)); ctx[i > -4 ? 'lineTo' : 'moveTo'](...on(b, q, v * s * (1.2 - o * 0.4))); } ctx.stroke(); }
+    for (let i = 0; i < 7; i++) { const f = (t * 3 + hash(i, 1)) % 1; disc(...on(b, r + d * s * (0.7 + 0.9 * f), (hash(i, 4) - 0.5) * 2.4 * s), s * 0.09 * (1 - f) + 0.5, css(FOAM, 1 - f)); }
+  }
+  /** The middle: you from above, with a rope of water round you for each size your body of water has grown. Bare while it's out. */
+  const ropes = () => (lv >= 20 ? 3 : lv >= 10 ? 2 : 1); let round = 1;
+  function middle(t, dt) {
+    const r = R * 0.108; round += ((bare() ? 0 : 1) - round) * Math.min(1, dt * 9); disc(cx, cy, r * 1.08, css(NIGHT, 0.92)); disc(cx, cy, r, css(mix(DEEP, NIGHT, 0.45))); ring(cx, cy, r * 1.04, css(mix(STONE, PALE, 0.2 + 0.7 * round)), 2.2);
+    for (const w of tides) if (w.st === 'home' && now - w.at < 0.9 && w.at > 0) splash(cx, cy, r * 0.5, now - w.at, 1);
+    // shoulders and a head, seen from over them
+    ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = css([32, 44, 56]); ctx.beginPath(); ctx.roundRect(-r * 0.46, -r * 0.19, r * 0.92, r * 0.38, r * 0.08); ctx.fill(); ctx.fillStyle = css([88, 60, 44]); ctx.beginPath(); ctx.roundRect(-r * 0.21, -r * 0.21, r * 0.42, r * 0.42, r * 0.05); ctx.fill(); ctx.restore();
+    if (round < 0.03) return; for (let i = 0; i < ropes(); i++) { const q = r * (0.66 + 0.1 * i) * (1.35 - 0.35 * round), a = (reduce ? 0 : t * (1.1 + 0.2 * i) * (i % 2 ? -1 : 1)) + i * 2; ctx.lineCap = 'round'; for (const [c, lw] of [[DEEP, 0.17], [WATER, 0.125], [FOAM, 0.03]]) { ctx.strokeStyle = css(c, round); ctx.lineWidth = r * lw; ctx.beginPath(); for (let j = 0; j <= 40; j++) { const g = a + j / 40 * 5.5, z = q + r * 0.05 * Math.sin(j * 0.55 + t * 3) - (lw < 0.1 ? r * 0.03 : 0); ctx[j ? 'lineTo' : 'moveTo'](cx + Math.cos(g) * z, cy + Math.sin(g) * z * 0.86); } ctx.stroke(); } }
+    if (lv >= 20) for (let i = 0; i < 3; i++) { const g = (reduce ? 0 : t * 1.3) + i * 2.1, q = r * 0.78, x = cx + Math.cos(g) * q, y = cy + Math.sin(g) * q * 0.86; ctx.save(); ctx.translate(x, y); ctx.rotate(g + Math.PI / 2); ctx.fillStyle = css(FOAM, round); ctx.beginPath(); ctx.moveTo(r * 0.1, 0); ctx.quadraticCurveTo(0, r * 0.06, -r * 0.06, 0); ctx.lineTo(-r * 0.12, r * 0.05); ctx.lineTo(-r * 0.12, -r * 0.05); ctx.lineTo(-r * 0.06, 0); ctx.quadraticCurveTo(0, -r * 0.06, r * 0.1, 0); ctx.fill(); ctx.restore(); }
+  }
+
+  function paint(t, dt) {
+    flow(); ctx.drawImage(BANK, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, t, z);
+    for (const b of BRS) river(b, t);
+    for (const n of NODES) nodeArt(n, t, z);
+    for (const w of tides) tide(w, t);
+    for (const n of NODES) if (has(n)) splash(n.x, n.y, sizeOf(n) * 1.1, t - (hits.get(n) ?? -9), n.x);
+    middle(t, dt);
+  }
+  /** What ties a node to its river: a side stream. Two evolutions share a fork, and only one side ever runs. */
+  function spur(n, t, z) { const b = BR[n.b], L = lit(n), r = n.r - R * 0.075, ca = Math.cos(b.ang), sa = Math.sin(b.ang), [x, y] = on(b, r, 0), mx = cx + ca * r - sa * n.o * 0.9, my = cy + sa * r + ca * n.o * 0.9; for (const [c, w] of [['rgba(6,12,14,0.8)', 10], [css(mix(BED0, NIGHT, 0.1)), 7], [css(mix(DEEP, WATER, 0.5), L), 6.4], [css(PALE, 0.75 * L), 1.5]]) { ctx.strokeStyle = c; ctx.lineWidth = w * z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, n.x, n.y); if (w === 1.5) { ctx.setLineDash([R * 0.03, R * 0.025]); ctx.lineDashOffset = reduce ? 0 : -t * R * 0.06; } ctx.stroke(); ctx.setLineDash([]); } }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), seed = n.x * 0.13, e = has(n) ? now - learned.get(n) : 9, dim = far && L < 0.1 ? 0.75 : 1;
+    if (hover === n) { const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, s * 4); g.addColorStop(0, css(PALE, 0.45)); g.addColorStop(1, css(PALE, 0)); ctx.fillStyle = g; ctx.fillRect(n.x - s * 4, n.y - s * 4, s * 8, s * 8); }
+    const edge = mix(open ? mix(STONE, FOAM, 0.55) : STONE, FOAM, L), shape = q => { ctx.beginPath(); if (n.kind === 'Active') { for (let j = 0; j < 4; j++) { const a = j / 4 * TAU; ctx[j ? 'lineTo' : 'moveTo'](n.x + Math.cos(a) * s * 1.4 * q, n.y + Math.sin(a) * s * 1.4 * q); } ctx.closePath(); } else ctx.arc(n.x, n.y, s * (n.kind === 'Capstone' ? 1.35 : 1.05) * q, 0, TAU); };
+    if (n.kind === 'Signature') { serpent(n, s, L, edge, dim, t, z); }
+    else { ctx.lineJoin = 'round'; shape(1.38); ctx.fillStyle = css(NIGHT, 0.92); ctx.fill(); shape(1); ctx.fillStyle = css(mix([44, 54, 58], WATER, L), 1); ctx.fill(); ctx.strokeStyle = css(edge, dim); ctx.lineWidth = 2.4 * z; ctx.stroke(); if (L > 0.05) { ctx.strokeStyle = css(FOAM, 0.85 * L); ctx.lineWidth = 1.7 * z; const a = reduce ? 0 : t * 1.5 + seed; if (n.kind === 'Capstone') { ctx.beginPath(); for (let j = 0; j <= 30; j++) { const q = s * 1.05 * (1 - j / 32), g = a + j * 0.32; ctx[j ? 'lineTo' : 'moveTo'](n.x + Math.cos(g) * q, n.y + Math.sin(g) * q); } ctx.stroke(); } else { ctx.beginPath(); ctx.arc(n.x, n.y, s * 0.5, a, a + 2.4); ctx.stroke(); } } else if (n.kind === 'Capstone') ring(n.x, n.y, s * 0.72, css(edge, dim), 2 * z); }
+    // you could let the water in now: a ripple goes out from it
+    if (open) for (let i = 0; i < 2; i++) { const f = reduce ? 0.35 + i * 0.4 : (t * 0.55 + i / 2) % 1; ring(n.x, n.y, s * (1.5 + 1.2 * f), css(PALE, 0.95 * (1 - f)), 2 * z); }
+    splash(n.x, n.y, s * 1.3, e, seed);
+  }
+  /** Leviathan: a serpent's neck and head, looking out along the river. */
+  function serpent(n, s, L, edge, dim, t, z) {
+    const k = s * 1.15, sway = reduce ? 0 : Math.sin(t * 1.8) * k * 0.12 * L, path = () => { ctx.beginPath(); ctx.moveTo(n.x - k * 0.9, n.y + k * 1.2); ctx.bezierCurveTo(n.x + k * 1.3, n.y + k * 1.1, n.x - k * 1.5 + sway, n.y - k * 0.2, n.x + sway, n.y - k * 0.75); };
+    disc(n.x, n.y, s * 1.9, css(NIGHT, 0.9)); ring(n.x, n.y, s * 1.75, css(edge, dim), 2.2 * z); const col = css(mix([84, 96, 102], WATER, L)); ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = k * 0.52; path(); ctx.stroke(); ctx.strokeStyle = css(FOAM, 0.8 * L); ctx.lineWidth = k * 0.1; path(); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); const x = n.x + sway, y = n.y - k * 0.75; ctx.moveTo(x - k * 0.45, y - k * 0.32); ctx.quadraticCurveTo(x + k * 0.3, y - k * 0.6, x + k * 1.1, y - k * 0.08); ctx.lineTo(x + k * 0.35, y + k * 0.08); ctx.lineTo(x + k * 0.9, y + k * 0.36); ctx.quadraticCurveTo(x + k * 0.1, y + k * 0.5, x - k * 0.35, y + k * 0.25); ctx.closePath(); ctx.fill(); disc(x + k * 0.22, y - k * 0.2, k * 0.12, css(L > 0.5 ? FOAM : NIGHT));
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(5,11,15,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(5,11,15,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * 1.5,
+      colour: n => (has(n) ? '#d5f2f6' : !why(n) ? '#8fdcf0' : lv < n.lv ? 'rgba(146,166,174,0.95)' : 'rgba(186,204,210,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(146,166,174,0.95)' : '#ffffff'), dim: 'rgba(186,204,210,0.98)', steps: 'rgba(186,204,210,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Undertow', 'Riptide', 'Geyser', 'Leviathan', 'Slipstream', 'Return Current', 'All Aboard', 'Sea\'s Blessing', 'Soothing Tide']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -59,12 +59,13 @@ public final class CycloneGeometry {
         return level.noCollision(new AABB(x - HALF_WIDTH, y + 1e-3, z - HALF_WIDTH, x + HALF_WIDTH, y + HEIGHT, z + HALF_WIDTH));
     }
 
-    /** Radians a tick round the ring at this speed setting. */
-    public static float lapSpeed(int setting) { return LAPS[Math.clamp(setting, 1, LAPS.length) - 1]; }
+    /** Radians a tick round the ring at this speed setting; a setting below nothing is run backwards. */
+    public static float lapSpeed(int setting) { return setting < 0 ? -speed(-setting) : speed(setting); }
+    private static float speed(int setting) { return LAPS[Math.clamp(setting, 1, LAPS.length) - 1]; }
 
     /** How fast this lap speed is, 0 at the slowest setting to 1 at the fastest, for the drawing to scale with. */
     public static float pace(float omega) {
-        return Math.clamp((omega - LAPS[0]) / (LAPS[LAPS.length - 1] - LAPS[0]), 0, 1);
+        return Math.clamp((Math.abs(omega) - LAPS[0]) / (LAPS[LAPS.length - 1] - LAPS[0]), 0, 1);
     }
 
     /**

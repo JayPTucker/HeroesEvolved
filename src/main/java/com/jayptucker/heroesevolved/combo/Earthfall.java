@@ -16,8 +16,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Earthfall (Flight and Quake): the flier seizes the foe and climbs with it, high, hangs a breath, then turns over and
- * power-dives it into the ground; the quaker stamps as it lands and the ground erupts in a ring round the crater.
+ * Earthfall (Flight and Geokinesis): the flier seizes the foe and climbs with it, high, hangs a breath, then turns over and
+ * power-dives it into the ground; the geokinetic stamps as it lands and the ground erupts in a ring round the crater.
  *
  * <p>The foe is held where it stood and drawn on {@link #foe} (the server's body never leaves the ground, so it never
  * really falls or hits a ceiling); the flier flies {@link #flier}, which the server glides them along and the art
@@ -32,7 +32,7 @@ public final class Earthfall implements PowerCombos.Combo {
     public static final double ALT = 9, GRIP = .85;
     /** Added to a piece's scale (the foe's height) when the foe is not held (a boss): it is never lifted. */
     public static final float UNHELD = 32;
-    /** The flier's share of the blow (the dive); the rest is the quaker's. */
+    /** The flier's share of the blow (the dive); the rest is the geokinetic's. */
     static final float DIVE_SHARE = .55F;
 
     private Earthfall() {}
@@ -86,23 +86,23 @@ public final class Earthfall implements PowerCombos.Combo {
 
     @Override public String id() { return "earthfall"; }
     @Override public ResourceLocation first() { return ModAbilities.FLIGHT_ID; }
-    @Override public ResourceLocation second() { return ModAbilities.QUAKE_ID; }
+    @Override public ResourceLocation second() { return ModAbilities.PHASING_ID; }
     @Override public int ticks() { return TICKS; }
     @Override public int landAt() { return LAND; }
     @Override public double rise() { return ALT + 2.5; }
 
     @Override public void start(Run run) {
-        ServerPlayer flier = run.first, quake = run.second;
+        ServerPlayer flier = run.first, earth = run.second;
         Vec3 start = flier.position();
         run.state = start;
         ArmPosePayload.show(flier, ArmPose.FLIGHT_BRACE, GRAB + 1);
-        ArmPosePayload.show(quake, ArmPose.QUAKE_BRACE, LAND - 4);
+        ArmPosePayload.show(earth, ArmPose.QUAKE_BRACE, LAND - 4);
         PowerCombos.hover(flier, true);
         float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_DIVE, run.anchor, start, scale, flier, foe);
         // A boss isn't brought down to the ground: the crater opens on the ground under it.
-        PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_RING, run.held ? run.anchor : run.ground, start, scale, quake, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_RING, run.held ? run.anchor : run.ground, start, scale, earth, foe);
         if (run.held) PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_BODY, run.anchor, start, scale, run.target, foe);
         PowerCombos.sound(run.level(), start, ModSounds.FLIGHT_LAUNCH.get(), 1F, 1F);
     }
@@ -134,15 +134,15 @@ public final class Earthfall implements PowerCombos.Combo {
     }
 
     @Override public void land(Run run) {
-        ServerPlayer flier = run.first, quake = run.second;
-        // The dive is the flier's; the ground that answers it the quaker's.
+        ServerPlayer flier = run.first, earth = run.second;
+        // The dive is the flier's; the ground that answers it the geokinetic's.
         PowerCombos.strike(run, flier, damage -> {
             StyleHits.hurt(flier, run.target, damage * DIVE_SHARE);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            StyleHits.hurt(quake, run.target, damage * (1 - DIVE_SHARE));
+            StyleHits.hurt(earth, run.target, damage * (1 - DIVE_SHARE));
         });
-        PowerCombos.splash(run, quake, (other, damage) -> {
-            StyleHits.hurt(quake, other, damage);
+        PowerCombos.splash(run, earth, (other, damage) -> {
+            StyleHits.hurt(earth, other, damage);
             Vec3 away = other.position().subtract(run.foe()).multiply(1, 0, 1);
             if (away.lengthSqr() > 1e-4) other.push(away.normalize().x * .5, .45, away.normalize().z * .5);
         });

@@ -29,11 +29,31 @@ public final class PowerFeedback {
     private static final Map<UUID, Component> PENDING = new HashMap<>();
     // The last refusal shown to each player; read by the gameplay tests.
     private static final Map<UUID, String> LAST_MESSAGE = new HashMap<>();
+    /** Whoever a power has just spoken to. */
+    private static final java.util.Set<UUID> TOLD = new java.util.HashSet<>();
     // When each player last pressed a power key: background effects explain nothing unless the player just acted.
     private static final WeakHashMap<ServerPlayer, Long> PRESSED = new WeakHashMap<>();
 
     private PowerFeedback() {
     }
+
+    /**
+     * A power's own words over the hotbar. If it says them while it's being asked whether a press can work, they're the reason it can't,
+     * and the general one ("can't be used right now") isn't put over them: it once was, for every power that explains itself.
+     */
+    public static void say(ServerPlayer player, Component words) {
+        TOLD.add(player.getUUID());
+        player.displayClientMessage(words, true);
+    }
+
+    /** Asks {@code can}; if it can't, whether it has said why. */
+    static Answer ask(ServerPlayer player, java.util.function.BooleanSupplier can) {
+        TOLD.remove(player.getUUID());
+        boolean yes = can.getAsBoolean(), told = TOLD.remove(player.getUUID());
+        return yes ? Answer.YES : told ? Answer.NO_AND_WHY : Answer.NO;
+    }
+
+    enum Answer { YES, NO, NO_AND_WHY }
 
     /** Records why the current activation failed, with its details. */
     public static void explain(ServerPlayer player, Component reason) {

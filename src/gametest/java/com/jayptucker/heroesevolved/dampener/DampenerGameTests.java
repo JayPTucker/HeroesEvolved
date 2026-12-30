@@ -54,7 +54,7 @@ public final class DampenerGameTests {
     private static ServerPlayer gifted(GameTestHelper h, BlockPos at) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "dampener-test"));
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(at)));
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID).unlock(ModAbilities.PHASING_ID));
         return p;
     }
 
@@ -419,7 +419,7 @@ public final class DampenerGameTests {
         net.minecraft.world.entity.monster.Pillager mob = h.spawn(EntityType.PILLAGER, new BlockPos(7, 2, 3));
         mob.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
         mob.setNoAi(true);
-        com.jayptucker.heroesevolved.gifted.GiftedMob g = com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(mob, ModAbilities.QUAKE_ID,
+        com.jayptucker.heroesevolved.gifted.GiftedMob g = com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(mob, ModAbilities.PHASING_ID,
                 com.jayptucker.heroesevolved.gifted.Rarity.RARE, true, com.jayptucker.heroesevolved.gifted.Gift.Origin.ADMIN, null, "Test Renegade");
         ArmorStand stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
         stand.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));

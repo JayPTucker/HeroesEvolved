@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+import java.util.List;
 
 /**
  * Mountain Armor (Geokinesis, Mountain signature): Bedrock Mail roused. Geokinesis has one armour, Bedrock Mail
@@ -43,7 +46,19 @@ public final class MountainArmor {
     public static final double BURST = 5;
     private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "mountain_armor");
 
+    /** It comes out of the ground in a ring this far from them, so they stand on an island. */
+    static final double MOAT = 2.6, MOAT_OUT = 3.7;
+    /** How long after the blast the moat shuts on whoever it knocked in. */
+    static final int MOAT_SHUTS = 14;
+
     private MountainArmor() {}
+
+    /** The ring of ground it is made of. */
+    static List<BlockPos> moat(BlockPos middle) {
+        List<BlockPos> out = GeoGeometry.disc(middle, MOAT_OUT);
+        out.removeIf(c -> Math.sqrt(c.distSqr(middle)) < MOAT);
+        return out;
+    }
 
     public static boolean canUse(ServerPlayer p) { return true; }
 
@@ -57,6 +72,7 @@ public final class MountainArmor {
         // Called up from nothing, the mail brings its own gesture and pieces (ConjureArt); paid for by this cast, so no upkeep.
         boolean called = !worn && bare && ConjuredArmor.start(p, Element.STONE, false);
         run.closes = called ? ASSEMBLE : ROUSE;
+        if (DensityService.footing(p) != null) run.moat = Pits.open(p, moat(p.blockPosition().below()), 1, GeoGeometry.WARN, true);
         ConjuredArmor.rouse(p, p.level().getGameTime() + run.closes);
         SetPiecePayload.sendSeeded(run.level, Piece.DENSITY_ARMOR, p.position(), p.position().add(p.getLookAngle()), run.closes, p, 0, 0);
         if (!called) ArmPosePayload.show(p, ArmPose.EARTH_RAISE, run.closes + 4);
@@ -74,6 +90,8 @@ public final class MountainArmor {
     static final class Run extends Signatures.Run {
         boolean burst, armed;
         int closes = ASSEMBLE;
+        /** The hole it came out of. */
+        Pits.Pit moat;
 
         Run(ServerPlayer player, int tier) { super(player, tier); }
 
@@ -94,7 +112,7 @@ public final class MountainArmor {
             return true;
         }
 
-        @Override protected void cancel() { arm(false); ConjuredArmor.rouse(player, -1); }
+        @Override protected void cancel() { arm(false); ConjuredArmor.rouse(player, -1); if (moat != null) Pits.shut(moat, Pits.How.ITSELF, GeoGeometry.WARN); }
 
         private void arm(boolean on) {
             if (armed == on) return;
@@ -124,8 +142,15 @@ public final class MountainArmor {
             for (LivingEntity foe : Signatures.foes(player, at.add(0, 1, 0), BURST, true)) {
                 Signatures.hit(foe, player.damageSources().explosion(player, player), damage);
                 Vec3 out = foe.position().subtract(at).multiply(1, 0, 1);
-                Signatures.fling(foe, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.1).add(0, .4, 0));
+                Vec3 way = out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize();
+                // Still on the island with them: the blast knocks them into the moat.
+                if (moat != null && moat.open()) {
+                    BlockPos in = moat.cell(moat.middle().add(way.scale((MOAT + MOAT_OUT) / 2)), 1);
+                    if (in != null && foe.position().distanceTo(moat.middle()) < MOAT_OUT + 1.5 && Pits.take(moat, foe, in)) continue;
+                }
+                Signatures.fling(foe, way.scale(1.1).add(0, .4, 0));
             }
+            if (moat != null) Pits.shut(moat, Pits.How.HARD, MOAT_SHUTS);
             SetPiecePayload.send(level, Piece.DENSITY_ARMOR_BURST, at, at.add(player.getLookAngle()), (float) BURST, player);
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2F, .8F);
             level.playSound(null, player.blockPosition(), SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 2, .5F);

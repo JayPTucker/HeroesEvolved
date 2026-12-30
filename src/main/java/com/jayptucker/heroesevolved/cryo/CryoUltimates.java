@@ -39,7 +39,7 @@ public final class CryoUltimates {
     /**
      * Frost races across the ground and climbs the foe until it stands sealed in a prism of ice. The cryokinetic leaps
      * up and a glacier assembles overhead (its plan first, a few thin lines, then the faceted blocks growing into it);
-     * both arms come down and the glacier falls, shattering prism and glacier together. A thread of the foe's warmth
+     * both arms come down and the glacier falls, shattering prism and glacier together, with the last blow the foe threw at them in it. A thread of the foe's warmth
      * rises out of the wreck into the cryokinetic's palm.
      */
     public static final class GlacierFall extends Run {
@@ -93,7 +93,7 @@ public final class CryoUltimates {
                 sound(base.add(0, GLACIER, 0), SoundEvents.GLASS_BREAK, 1.6F, .4F);
             }
             if (age == IMPACT) {
-                CryoService.shatterHit(player, foe, 18);
+                CryoMoves.hurt(player, foe, 18 + Math.min(CryoGeometry.CAP * .5F, StillEvents.lastBlow(player, foe)));
                 for (LivingEntity t : others(base, 6)) {
                     t.invulnerableTime = 0;
                     CryoService.coldHit(player, t, 6);
@@ -125,12 +125,18 @@ public final class CryoUltimates {
 
     /**
      * A ring of ice walls grows up around the cryokinetic for twelve seconds, snow falling inside. Shots that reach the
-     * walls shatter on them; foes who press against them are frozen to the spot and pushed back out; blows that find
-     * the cryokinetic anyway are a third lighter. When it ends the walls burst outward in shards.
+     * walls stay in them; foes who press against them are chilled and pushed back out; blows that find the cryokinetic
+     * anyway are a third lighter, and that third is in the walls too. When it ends they burst outward, and give it all back.
      */
     public static final class WinterCitadel extends Run {
         public static final int TICKS = 240, INTRO = 22, WALLS = 10;
         public static final double RADIUS = 4.5;
+        /** What is in the walls: which way in it came, and what it would have done. */
+        private record Kept(Vec3 out, float blow) {}
+        private final java.util.List<Kept> kept = new java.util.ArrayList<>();
+        public static final int MOST = 16;
+        private void keep(Vec3 from, float blow) { if (kept.size() < MOST && blow > 0) kept.add(new Kept(CryoMoves.flat(from.subtract(centre), 0), Math.min(CryoGeometry.CAP, blow))); }
+        public int kept() { return kept.size(); }
         private Vec3 centre;
 
         public WinterCitadel(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "crystal_bastion", null); }
@@ -153,6 +159,7 @@ public final class CryoUltimates {
                 double d = Math.sqrt(shot.position().subtract(centre).horizontalDistanceSqr());
                 if (d > RADIUS + .6 || d < RADIUS - 1.2) continue;
                 piece(Piece.CRYO_ULT_SHARD, shot.position(), centre.add(0, 1, 0), .6F, null, age);
+                keep(shot.position(), shot instanceof net.minecraft.world.entity.projectile.AbstractArrow a ? (float) Math.ceil(a.getDeltaMovement().length() * a.getBaseDamage()) : 5);
                 shot.discard();
                 sound(shot.position(), SoundEvents.GLASS_HIT, .8F, 1.4F);
             }
@@ -164,6 +171,7 @@ public final class CryoUltimates {
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
             if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            if (event.getSource().getEntity() != null) keep(event.getSource().getEntity().position(), event.getAmount() * .33F);
             event.setAmount(event.getAmount() * .67F);
         }
 
@@ -174,6 +182,8 @@ public final class CryoUltimates {
                 CryoService.chill(t, 60, player);
                 shove(t, centre, 1.1, .35);
             }
+            for (Kept k : kept) Stills.loose(player, centre.add(k.out.scale(RADIUS)), k.out, k.blow, 12);
+            kept.clear();
             piece(Piece.CRYO_ULT_CITADEL, centre, centre, (float) RADIUS, null, -1);
             sound(centre, SoundEvents.GLASS_BREAK, 2, .6F);
         }
@@ -187,14 +197,14 @@ public final class CryoUltimates {
 
     /**
      * Snow comes down softly over ten blocks for twelve seconds. Every friend in it is armoured in frost (extra hearts,
-     * no burning, a little less harm), and any friend who is hurt badly is sealed in a crystal cocoon that holds them
-     * safe and mends them, once; it melts open in a warm glow. Foes in the snow are chilled.
+     * no burning, a little less harm); the blow that would have dropped one of them stops an inch away, once each, and is
+     * hanging there still when they have moved; and any who is hurt badly is mended in a cocoon, once. Foes in the snow are chilled.
      */
     public static final class Hibernation extends Run {
         public static final int TICKS = 240, INTRO = 22, COCOON = 50;
         public static final double RADIUS = 10;
         private Vec3 centre;
-        private final Set<UUID> armoured = new HashSet<>(), cocooned = new HashSet<>();
+        private final Set<UUID> armoured = new HashSet<>(), cocooned = new HashSet<>(), spared = new HashSet<>();
 
         public Hibernation(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "aurora_veil", null); }
 
@@ -232,6 +242,15 @@ public final class CryoUltimates {
                     sound(f.position(), SoundEvents.GLASS_PLACE, 1.2F, .8F);
                 }
             }
+        }
+
+        @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
+            if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getAmount() < victim.getHealth() || spared.contains(victim.getUUID())
+                    || victim.position().distanceTo(centre) > RADIUS || victim != player && !com.jayptucker.heroesevolved.team.Allies.allied(player, victim)) return;
+            spared.add(victim.getUUID());
+            if (event.getSource().getEntity() instanceof LivingEntity from) Stills.blow(player, victim, from, event.getAmount());
+            sound(victim.position(), SoundEvents.GLASS_PLACE, 1.4F, .7F);
+            event.setCanceled(true);
         }
 
         public Vec3 centre() { return centre; }

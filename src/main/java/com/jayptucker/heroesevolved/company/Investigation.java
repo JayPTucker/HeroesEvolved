@@ -1,7 +1,8 @@
 package com.jayptucker.heroesevolved.company;
 
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.telepathy.TelepathyFocus;
+import com.jayptucker.heroesevolved.telepathy.Minds;
+import com.jayptucker.heroesevolved.telepathy.Reads;
 import com.jayptucker.heroesevolved.village.Shouts;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import net.minecraft.ChatFormatting;
@@ -37,8 +38,6 @@ public final class Investigation extends CompanyOps.Op {
     public enum Stage { ARRIVING, QUESTIONING, NOTES, FIGHTING, LEAVING }
     public static final int QUESTIONS = 3, ASK = 60, ANSWER = 60, NOTES_TICKS = 80, WALK_MAX = 1200, ASK_REACH = 32;
     public static final double START_DISTANCE = 30, TALK = 2.8, GREET = 6;
-    /** A telepath with a thread this deep on him can wipe what he learnt. */
-    public static final int WIPE_FOCUS = 30;
     private static final String[] QUESTION = {"Did you see who did this?", "Anyone round here with... unusual talents?",
             "Take your time. What did you see?"};
     private static final String[] COVER = {"Never saw a thing, mister.", "Nothing happened here.", "Must've been the weather."};
@@ -241,7 +240,7 @@ public final class Investigation extends CompanyOps.Op {
                 {"pyrokinesis", "Fire, out of their hands"}, {"cryokinesis", "Ice, out of nowhere"},
                 {"electrokinesis", "Lightning from their fingers"}, {"flight", "They flew right over the roofs"},
                 {"superspeed", "Too fast to see"}, {"radiation", "They glowed like the sun"},
-                {"quake", "The ground shook under us"}, {"hydrokinesis", "The water moved for them"},
+                {"hydrokinesis", "The water moved for them"},
                 {"telekinesis", "Things flew about on their own"}, {"sonic", "A sound that broke every window"},
                 {"time", "They were here, then they were there"}, {"phasing", "The earth stood up for them"}};
         for (String[] s : said) if (power.getPath().contains(s[0])) return s[1];
@@ -273,10 +272,10 @@ public final class Investigation extends CompanyOps.Op {
     // How it ends
     // ------------------------------------------------------------------
 
-    /** A telepath with a deep thread on him takes what he learnt. */
+    /** A telepath who has emptied his head, or been a long way into it, has what he learnt. */
     private void wipe() {
         for (ServerPlayer p : level.players()) {
-            if (p.distanceToSqr(agent) > 48 * 48 || TelepathyFocus.focus(p, agent) < WIPE_FOCUS) continue;
+            if (p.distanceToSqr(agent) > 48 * 48 || Reads.depth(p, agent) < Reads.DEEP && !(Minds.blank(agent) && Reads.has(p, agent))) continue;
             wiped = true;
             letGo();
             agent.setTarget(null);

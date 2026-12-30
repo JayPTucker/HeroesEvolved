@@ -18,19 +18,13 @@ import java.util.List;
 
 /**
  * Real terrain an awakening breaks, growing outward from a point over a few ticks, at most 768 positions a tick and never
- * into chunks that aren't loaded. Two shapes:
- * <ul>
- *   <li><b>Quake's fracture</b> ({@link #quake}): a sphere out to {@link #QUAKE_RADIUS} over two seconds, a small
- *   footing left under the owner. Its blocks are gone, not dropped (December 2026); a container's contents still spill,
- *   so nothing anyone kept is lost.</li>
- *   <li><b>Flight's take-off</b> ({@link #takeoff}): a shallow bowl blown out of the ground the flyer leaves from,
- *   {@link #TAKEOFF_RADIUS} across and {@link #TAKEOFF_DEPTH} deep, its blocks dropped as items.</li>
- * </ul>
- * Spawn protection, the world border, blocks nothing can break, fluids and cancelled break events are respected, and
- * neither happens in the city or a Temporal Snapshot. Breaks go through the normal block API, so rewinds record them.
+ * into chunks that aren't loaded. Flight's take-off ({@link #takeoff}) is a shallow bowl blown out of the ground the flyer
+ * leaves from, {@link #TAKEOFF_RADIUS} across and {@link #TAKEOFF_DEPTH} deep, its blocks dropped as items.
+ *
+ * <p>Spawn protection, the world border, blocks nothing can break, fluids and cancelled break events are respected, and
+ * it never happens in the city or a Temporal Snapshot. Breaks go through the normal block API, so rewinds record them.</p>
  */
 final class Crater {
-    static final int QUAKE_RADIUS = 12, QUAKE_TICKS = 40;
     static final int TAKEOFF_RADIUS = 4, TAKEOFF_DEPTH = 2, TAKEOFF_TICKS = 4;
     private static final int BUDGET = 768;
 
@@ -38,41 +32,23 @@ final class Crater {
     private final List<BlockPos> offsets;
     private final double radius;
     private final int ticks;
-    private final boolean drops, footing;
     private int cursor;
     private int broken;
 
-    private Crater(BlockPos center, List<BlockPos> offsets, double radius, int ticks, boolean drops, boolean footing) {
+    private Crater(BlockPos center, List<BlockPos> offsets, double radius, int ticks) {
         this.center = center.immutable();
         this.offsets = offsets;
         this.radius = radius;
         this.ticks = ticks;
-        this.drops = drops;
-        this.footing = footing;
     }
 
-    private static final List<BlockPos> SPHERE = sphere();
     private static final List<BlockPos> BOWL = bowl();
 
-    /** Quake's spherical fracture round {@code center}: no drops, a footing kept under the owner. */
-    static Crater quake(BlockPos center) { return new Crater(center, SPHERE, QUAKE_RADIUS, QUAKE_TICKS, false, true); }
-
     /** The bowl a flyer's take-off blows out under {@code feet}: its blocks drop. */
-    static Crater takeoff(BlockPos feet) { return new Crater(feet, BOWL, TAKEOFF_RADIUS, TAKEOFF_TICKS, true, false); }
+    static Crater takeoff(BlockPos feet) { return new Crater(feet, BOWL, TAKEOFF_RADIUS, TAKEOFF_TICKS); }
 
     int broken() { return broken; }
     boolean finished() { return cursor >= offsets.size(); }
-
-    private static List<BlockPos> sphere() {
-        List<BlockPos> offsets = new ArrayList<>();
-        int r = QUAKE_RADIUS;
-        for (int y = -r; y <= r; y++) for (int z = -r; z <= r; z++)
-            for (int x = -r; x <= r; x++) {
-                if (x * x + y * y + z * z <= r * r) offsets.add(new BlockPos(x, y, z));
-            }
-        offsets.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
-        return List.copyOf(offsets);
-    }
 
     /** The bowl: what stands at foot level and the ground under it, an ellipsoid {@code TAKEOFF_DEPTH} blocks deep. */
     private static List<BlockPos> bowl() {
@@ -102,24 +78,22 @@ final class Crater {
             BlockPos offset = offsets.get(cursor);
             if (offset.distSqr(BlockPos.ZERO) > reach * reach + .01) break;
             cursor++;
-            // Keep a small footing under the owner instead of dropping them into their own crater.
-            if (footing && offset.getY() < 0 && offset.getX() * offset.getX() + offset.getZ() * offset.getZ() <= 2) continue;
             BlockPos pos = center.offset(offset);
             if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)
                     || !level.mayInteract(player, pos)) continue;
             BlockState state = level.getBlockState(pos);
             if (state.isAir() || !state.getFluidState().isEmpty() || state.getDestroySpeed(level, pos) < 0) continue;
             if (NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled()) continue;
-            if (level.destroyBlock(pos, drops, player)) {
+            if (level.destroyBlock(pos, true, player)) {
                 broken++;
-                if (broken % (drops ? 3 : 12) == 0) {
+                if (broken % 3 == 0) {
                     level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
                             pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.2, 0.2, 0.2, 0.08);
                 }
-                if (broken % (drops ? 4 : 64) == 0) {
+                if (broken % 4 == 0) {
                     Vec3 outward = Vec3.atCenterOf(pos).subtract(Vec3.atCenterOf(center)).normalize();
                     QuakeDebrisEntity.launch(level, state, Vec3.atCenterOf(pos),
-                            outward.scale(0.3).add(0, drops ? 0.6 : 0.4, 0));
+                            outward.scale(0.3).add(0, 0.6, 0));
                 }
             }
         }

@@ -100,8 +100,7 @@ use the tier, so a formula's numbers at old "Level 5" are what you get from Powe
 
 Nothing needs to be done. Each time levels slowed down (December 2026), every player's saved Mastery was moved to the
 same level and the same share of the way to the next on the new curve, so nobody lost a level, an ability or a skill
-point to the change; the next level simply takes longer. (A copied set of an empath's moves the same way, on its own
-half curve.) Players already past Level 6 will meet Sylar once, as above. Saves from the five-level days come forward the same way: each tier starts at the
+point to the change; the next level simply takes longer. Players already past Level 6 will meet Sylar once, as above. Saves from the five-level days come forward the same way: each tier starts at the
 level that needs that tier's Mastery, so an old Level 5 player loads in at **Level 15** with every ability,
 every skill they bought, and their key setup. They get the larger point total (21 instead of 11) to
 spend on top.
@@ -200,7 +199,7 @@ and a new active took its place on the tree (every power but Empathic Mimicry ha
 core abilities and ten on the tree). The move's card says what its reward is ("At Rank III, Held Volley: ...", then
 "Rank III ✔" once it is yours), chat says when it comes, and points can't buy it. A reward for a skill's move counts only
 while that skill is learned; a reward for a core ability needs nothing else. A save that had bought one of the old
-passives gets its point back. An empath channelling a set earns its rewards with the uses that set's moves have, as
+passives gets its point back. An empath who's being somebody has that power's rewards too, with the uses its moves have, as
 the power's own or as Mimicry's, whichever is more. Each power's page lists its rewards beside its tree.
 
 ## Evolved trials
@@ -214,17 +213,14 @@ Level 20 needs the Mastery **and** a feat:
 | Electrokinesis | Unleash 25 Overcharged powers |
 | Entropy | Break 60 things you have made old: what foes hold, wear or stand on |
 | Geokinesis | Move 2,000 blocks of earth ([what counts](geokinesis.md)) |
-| Hydrokinesis | Carry 60 enemies away on your waves |
+| Hydrokinesis | Hit 60 enemies with your water on its way home |
 | Induced Radioactivity | Cancel your own Nuclear Detonation 3 times at Critical Core |
-| Matter Assembly | Strike enemies 40 times with assembled Shards (hits from Round Trip and Felled Span count too) |
-| Power Absorption | Draw 15 powers out of people and creatures |
-| Power Amplification | Supercharge allies 60 times |
-| Quake | Land 40 quake hits while at 80 Strain or more |
+| Matter Assembly | Strike enemies 40 times with your blades, or with what you have built (every machine counts, and so do Round Trip and Felled Span) |
 | Regeneration | Get back up 5 times after being put down |
 | Redshift | Beat 40 foes, shots and falls with your late light |
 | Shade | Touch 40 foes who never saw you |
 | Shapeshifting | Spend 30 minutes in disguise among your shape's own kind |
-| Sonic Resonance | Catch 40 enemies in the burst of a Resonant Note |
+| Sonic Resonance | Catch 100 enemies where two of your rings cross |
 | Space-Time Manipulation | Undo your own death with Rewrite the Moment |
 | Sunborn | Hit 40 enemies with light bent by a prism, a seam or a glance off something |
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |
@@ -241,8 +237,8 @@ moment you reach the Mastery. Your progress is in *Activating Evolution*, Field 
 the first twelve of each mob type in a 256-block region, whether or not you used a power on them. The last blow can be any
 weapon.
 
-**An empath** has their own trial, the 60 defeats, whatever set they are channelling. Any copied move counts as using
-their power, switching sets keeps the count, and nothing they do counts toward the copied power's own trial.
+**An empath** has their own trial, the 60 defeats, whoever they're being. Any copied move counts as using
+their power, turning into somebody else keeps the count, and nothing they do counts toward the copied power's own trial.
 
 ## Story notes
 

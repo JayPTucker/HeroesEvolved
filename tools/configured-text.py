@@ -57,6 +57,8 @@ SUBJECTS = {
 # (text key or skill node id, config key): why the number there is not that option. Each was read in full. A skill
 # node id stands for its action.heroesevolved.<id>.desc too.
 ALLOWED = {
+    ("action.heroesevolved.radiation_hot_landing.desc", "flight.safeLandingSeconds"): "how long the slam's own ground stays hot, a constant (and safeLandingSeconds is unused)",
+    ("radiation_hot_landing", "flight.safeLandingSeconds"): "the same ground",
     ("jei.heroesevolved.info.eclipse_cores", "sylar.fightMinutes"): "how long an Inheritance Core rests (ore/Inheritance.RESTS), a constant",
     ("jei.heroesevolved.info.eclipse_cores", "progression.mobKillWindowTicks"): "the same rest",
     ("guide.heroesevolved.growth.9", "time.fieldRadius"): "MobScaling.REACH, a constant: the players a monster counts",
@@ -65,7 +67,12 @@ ALLOWED = {
     ("vibe_1_1", "awakening.combatWindowSeconds"): "a Breach window lasts its own ten seconds",
     ("sonic_vault", "flight.safeLandingSeconds"): "Sonic's own landing window (and safeLandingSeconds is unused)",
     ("hydro_rain_call", "time.stopLevel3DurationSeconds"): "the rain cloud's own twenty seconds ('stop burning')",
-    ("regeneration_no_holding_back", "regeneration.healIntervalTicks"): "the broken arm's own fixed regrowth (NoHoldingBack.STUMP + GROW)",
+    ("ability.heroesevolved.regeneration.passive", "regeneration.healIntervalTicks"): "how long a wound takes to shut (RegenGeometry.CLOSES), a constant",
+    ("action.heroesevolved.regeneration_blood_gift.desc", "regeneration.healIntervalTicks"): "how long they can't see (RegenGeometry.BLIND), a constant",
+    ("action.heroesevolved.regeneration_second_wind.desc", "regeneration.healIntervalTicks"): "how long they're down that once (RegenGeometry.SECOND_WIND), a constant",
+    ("regeneration_second_wind", "regeneration.healIntervalTicks"): "the same two seconds",
+    ("action.heroesevolved.regeneration_1_1.desc", "regeneration.healIntervalTicks"): "how long they run for (RegenSkills), a constant",
+    ("regeneration_1_1", "regeneration.healIntervalTicks"): "the same two seconds",
     ("heavyweight_used_to_it", "time.stopLevel3DurationSeconds"): "how long a load is carried before it stops slowing (HeavyweightNodes.USED), a constant",
     ("mirage_safe_as_houses", "flight.safeLandingSeconds"): "how long the house stands (MirageGeometry), a constant (and safeLandingSeconds is unused)",
 }

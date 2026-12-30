@@ -122,6 +122,16 @@ public final class Lights {
         return true;
     }
 
+    /** A light somebody has hold of, wherever that is now: the light engine's told of it, and a Shade's hand isn't drawn round it. */
+    public static boolean carry(ServerPlayer p, BlockPos pos, int bright, int ticks) {
+        ServerLevel level = p.serverLevel();
+        if (!level.hasChunkAt(pos) || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return false;
+        put(level, new Held(pos.immutable(), Math.clamp(bright, 1, 15), level.getGameTime(), level.getGameTime() + ticks, p.getUUID(), CARRIED));
+        return true;
+    }
+    /** Whose body a carried light is on, as far as the drawing's concerned: nobody's. */
+    public static final int CARRIED = -1;
+
     public static void open(ServerLevel level, BlockPos pos) {
         Map<Long, Held> held = SERVER.get(level.dimension());
         Held was = held == null ? null : held.remove(pos.asLong());

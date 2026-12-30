@@ -33,14 +33,14 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | An awakening and the dangers it answers | intro `Spec` in `PowerIntroService`, `Danger`'s sets, a case in `intro/PerilRelease` | [awakenings.md](awakenings.md) |
 | A colour and an icon | `mimicry/MimicColors`, `PowerIcons` | Mimicry's threads and the wheel use the colour |
 | Echoes of it work | ownership gates ask `MimicryService.isBorrowing...` | [powers/mimicry.md](powers/mimicry.md) |
-| The tree and three classes | `skill_trees.json`, `SkillCatalog.Node.action`, `SkillTreeService.bonus`'s no-stat list, `EvolutionTrials` | [powers/shapeshifting.md](powers/shapeshifting.md), "Wiring a new power's tree and classes"; [powers/radiation.md](powers/radiation.md) |
+| The tree and three classes | `skill_trees.json`, `SkillCatalog.Node.action`, `EvolutionTrials` | [powers/shapeshifting.md](powers/shapeshifting.md), "Wiring a new power's tree and classes"; [powers/radiation.md](powers/radiation.md) |
 | Three Ultimates (the classes' abilities) | a `<Power>Ultimates` class, its rows in `combat/UltimateTable`, `<POWER>_ULT_*` pieces in the power's art | [ultimates.md](ultimates.md) |
 | Every node opens when its move does | `USES`, `ALIASES` and `OPENS_LATE` in `tools/balance.py` (`unlock_order`, run by `balance.py` and `checks.py`) | a node that names a later move opens with it; [progression.md](progression.md), "A skill never opens before its move" |
 | Names that match, and no name used twice | `en_us.json`; `python tools/verify-skill-content.py`; search `skill_trees.json` and `en_us.json` for the new name first | keep node and action IDs when reworking ([powers/radiation.md](powers/radiation.md)). A Super, a node and a fighting-style counter of one power once shared a name four times over (Second Chance, Aegis, Eye of the Storm, Cold Snap; renamed December 2026), and a rename must also reach the tree's descriptions, the Guide's power chapters (`guide.heroesevolved.power.<id>.*`), `tools/balance.py`'s review notes and the player docs |
 | A power combo, when the power pairs with another | `combo/<Name>` on `PowerCombos.COMBOS`, `COMBOS` in `tools/balance.py`, a lang line | [power-combos.md](power-combos.md) |
 | Sounds | the tables at the top of `sounds/PowerSounds` | [audio.md](audio.md) |
 | A fighting style, if physical | `FightingStyles.STYLES`, `FightingStyleClient.STYLED` | [fighting-styles.md](fighting-styles.md) |
-| How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | leave every action that poses itself out of `effects/ArmPoseActions` |
+| How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | every action poses itself (`ArmPosePayload.show`): there is no table of them any more |
 | Its own art class and palette | `client/effects/setpiece/<Power>Art` | "Drawing it" below |
 | Leaving development | remove from `IN_DEVELOPMENT` (one of the new world's: add to `NewPowers.DRAWN`, [new-powers.md](new-powers.md)); add to `SkillTreeGameTests.POWERS` and `verify-skill-content.py`'s expected set | [powers/shapeshifting.md](powers/shapeshifting.md), "Leaving the in-development list" |
 | Docs and photographs | `docs/<power>.md` (what the player sees), `docs/agents/powers/<power>.md`, a row in AGENTS.md, a preview script | [previews.md](previews.md) |
@@ -50,9 +50,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | I need... | Pattern | Read |
 | --- | --- | --- |
 | Hits that land as a travelling shape reaches each target | a per-target countdown from one shared arrival function | [powers/telekinesis.md](powers/telekinesis.md) (Shove) |
-| A held thing swung like a club, thrown harder for the whip | a hold point on the look, a capped chase, the last swing speeds | [powers/telekinesis.md](powers/telekinesis.md) (Grip) |
-| A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap), [powers/quake.md](powers/quake.md) |
-| Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` | [powers/sonic.md](powers/sonic.md) |
+| A held thing swung like a club, thrown harder for the whip | a hold point on the look, a capped chase, the speed it had when it was let go | [powers/telekinesis.md](powers/telekinesis.md) (Grip) |
+| A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap) |
+| Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` (`ability/SimpleAction.followUp`) | |
 | Tap for one thing, hold for another | record the press, let the server tick decide | [powers/regeneration.md](powers/regeneration.md) (Blood Gift), [powers/vibe.md](powers/vibe.md) (Breach) |
 | A move held for as long as it is paid for | `StaminaDrain.start`, `drain` | "Stamina: how it is built" below, [powers/vibe.md](powers/vibe.md) (held Vibe Blast) |
 | A cost that depends on distance | `AbilityAction.travelCost` | "Stamina: how it is built" below |
@@ -83,7 +83,7 @@ next one:
   `Run extends Signatures.Run` with `tick()` (false when done), `press()` (the free second press) and `cancel()` (death,
   logout, a dampened power: undo attribute modifiers, give back spent Matter). Add one line to `Signatures.ROUTES`.
 - **`SkillCatalog` sends any signature node whose mechanic is routed there,** before the power's own skill class, so
-  Flight, Hydrokinesis, Power Amplification and Matter Assembly need no special case. Its `followUp` is `Signatures.press`.
+  Flight, Hydrokinesis and Matter Assembly need no special case. Its `followUp` is `Signatures.press`.
 - **Runs keep their `ServerPlayer` and tick on the server tick,** so game-test players run too (`SignatureSetGameTests`
   casts every one through its key and checks it at the ticks its class names). `Signatures.foes`, `hit` (resets
   `invulnerableTime` so each beat lands) and `fling` (never throws a boss) are the shared helpers.
@@ -91,13 +91,13 @@ next one:
   a short piece per beat or per phase, drawn from one shape so they chain, with seed 0 marking the first sending that
   plays the arrival. A long piece that is sent once must be ended by `Piece.CAST_OVER` in `cancel()` (`LowSun`).
 - **Check a new class name and a new player-facing name before writing.** A signature first written as
-  `flight/Downburst` overwrote Flight's existing finisher of that name (restored from git; the signature is
+  `flight/Downburst` overwrote a finisher Flight had then (restored from git; the signature is
   `Microburst`), and "Critical Mass" and "Blitz" were already Radiation and Superspeed actions (now Fission Star and
   Lightning Round). `ls` the package and search `en_us.json` for the name first.
 - **Your own pets are not foes.** `ExpansionSkills.hostile` (used by every tree skill and `Signatures.foes`) once hit a
-  player's own tamed wolf, found when Overdrive's forks struck the wolf it had just linked; it now spares the caster's
+  player's own tamed wolf, found when a chain of lightning struck the wolf it had just linked; it now spares the caster's
   `OwnableEntity` pets and armor stands, as `StyleOps.isFoe` always did.
-- **Signature node ids follow the tree's own ids.** Matter Assembly, Hydrokinesis and Power Amplification name their nodes
+- **Signature node ids follow the tree's own ids.** Matter Assembly and Hydrokinesis name their nodes
   (`matter_assembly_round_trip`, `hydro_0_2`, `amp_1_2`); a `requires` of `power_1_2` that doesn't exist makes the
   whole tree invalid and every skill test fail.
 
@@ -117,7 +117,7 @@ next one:
 | A rule between two powers | one line where the damage is dealt | [fighting-styles.md](fighting-styles.md) (lightning style, shared styles) |
 | A status other powers can read | a real `MobEffect` | [powers/hydrokinesis.md](powers/hydrokinesis.md) (Soaked), [weapons-and-dampener.md](weapons-and-dampener.md) (Dampened) |
 | A resource the player can see on the body | a small state payload and live drawing | [powers/hydrokinesis.md](powers/hydrokinesis.md) |
-| A resource that never locks the kit | a weaker move instead of a refusal | [powers/hydrokinesis.md](powers/hydrokinesis.md) ("thin from the air") |
+| A resource that never locks the kit | a weaker move instead of a refusal | [powers/hydrokinesis.md](powers/hydrokinesis.md) (its size: a dog, a cow, a whale) |
 | A place an element can't work | `ability/service/Elements` | [powers/hydrokinesis.md](powers/hydrokinesis.md) |
 | One power acting on another | a small API on the other power | [power-interactions.md](power-interactions.md) |
 | A defence another power provides | a map of power to shield | [power-interactions.md](power-interactions.md) (`NuclearShields`) |
@@ -128,8 +128,8 @@ next one:
 | Every kind of stop to store blows the same way | `SpaceTimeService.holder` | [powers/time.md](powers/time.md) |
 | A cost that can kill, and a special death | stamina, then health; a custom damage type | [power-interactions.md](power-interactions.md), [hazards-and-suits.md](hazards-and-suits.md) |
 | Respect cover | raycast from the effect | [powers/flight.md](powers/flight.md) (`TornadoWind.exposed`) |
-| Deflect or catch shots | one entry point for every case | [powers/quake.md](powers/quake.md) (`QuakeKinetics.disrupt`), [powers/invisibility.md](powers/invisibility.md), [powers/superspeed.md](powers/superspeed.md) (Wind Arms), [powers/electrokinesis.md](powers/electrokinesis.md) (`ElectroMachines.screenCatch`) |
-| Catch bullets that cross a block a tick | sample the step, three hooks | [powers/quake.md](powers/quake.md), [powers/vibe.md](powers/vibe.md) |
+| Deflect or catch shots | one entry point for every case | [powers/geokinesis.md](powers/geokinesis.md) ("Quake, folded in"), [powers/invisibility.md](powers/invisibility.md), [powers/superspeed.md](powers/superspeed.md) (Wind Arms), [powers/electrokinesis.md](powers/electrokinesis.md) (`ElectroMachines.screenCatch`) |
+| Catch bullets that cross a block a tick | sample the step, three hooks | [powers/vibe.md](powers/vibe.md) |
 | Temporary blocks that survive a crash | `cryo/TemporaryBlocks` | [powers/invisibility.md](powers/invisibility.md), [powers/cryokinesis.md](powers/cryokinesis.md) |
 | To hold a creature | re-anchor it every tick | [powers/invisibility.md](powers/invisibility.md) (bubble), [powers/geokinesis.md](powers/geokinesis.md) |
 | A history of where things were | a bounded deque per creature | [powers/time.md](powers/time.md), [powers/telepathy.md](powers/telepathy.md) (`MindMemory`), [powers/vibe.md](powers/vibe.md) (`VibeSight`) |
@@ -137,11 +137,11 @@ next one:
 | Voice chat or chat as someone | `MindVoice`, `ServerChatEvent` | [powers/telepathy.md](powers/telepathy.md), [powers/shapeshifting.md](powers/shapeshifting.md) |
 | An out-of-body view | a spectator on a leash, with a double | [powers/vibe.md](powers/vibe.md) (visions) |
 | State that must not outlive the power | clear it after the change, not before | [awakenings.md](awakenings.md) (`HydroService.powerChanged`) |
-| A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `QuakeEvents`, `SecondSelf` |
+| A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `SecondSelf` |
 | A tick loop over a static map whose body hurts, kills or moves creatures | walk `List.copyOf(MAP.entrySet())`, skip an entry that is gone (`MAP.get(k) != v`) and remove with `MAP.remove(k, v)`. A blow that kills runs the death, leave-level and power-loss handlers before `hurt` returns, and they change the map mid-walk (`ConcurrentModificationException`, a server crash: Apex Form's end, December 2026) | `ShapeshiftSkills.serverTick`, `ShapeshiftInstinct.tick`, `SecondSelf.tick`, `ElectroService.tick` (lights put out after the walk) |
 | A two-player combo | `PowerCombos.Combo` | [power-combos.md](power-combos.md) |
-| One power to change every other power's numbers | each power asks `Amplification.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | [powers/amplification.md](powers/amplification.md) |
-| A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | [powers/amplification.md](powers/amplification.md) (`SuperchargedPayload`) |
+| One power to change every other power's numbers | each power asks `Supercharge.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | `combat/Supercharge` (a fallen fighter's last light gives it) |
+| A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | `combat/Supercharge` and `network/SuperchargedPayload` |
 | A status the struck body feels (ringing ears, swimming sight) that grows with exposure | the server counts a 0-1 level per body and sends it only when a hit raises it; every client drains it on the same rule; sound, sight and a body sway on the client | [powers/sonic.md](powers/sonic.md) (`SonicDaze`, `SonicDazeClient`) |
 
 ## Moving bodies
@@ -160,7 +160,7 @@ next one:
 | A route through caves | bounded breadth-first search | [awakenings.md](awakenings.md) |
 | Carrying | `CarryAnchorEntity` | [powers/flight.md](powers/flight.md) |
 | A chain of teleports behind targets | a ticked sequence | [powers/time.md](powers/time.md) (Moment's Edge) |
-| A vortex, whirlpool or storm | a new style of the shared tornado | [powers/flight.md](powers/flight.md), [powers/hydrokinesis.md](powers/hydrokinesis.md) (Maelstrom) |
+| A vortex, whirlpool or storm | a new style of the shared tornado | [powers/flight.md](powers/flight.md) |
 
 ## Stamina: how it is built
 
@@ -228,7 +228,7 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   `StaminaDrain.start` with `PowerBalance.drain(id, fallback)`, stopped on every path that ends it (release, Shift-stop,
   `stopAll`/`forget`, `clear`, and the drain's own `onEmpty`), or an `OverexertionService.drain` on its pulse. Cyclone once
   skipped its first three seconds and its anchored storm, Wind Arms, Tempest and Maelstrom paid only to start, and the
-  Meltdown Beam (`RadiationService.startEmission`) and Read Mind (`TelepathyFocus.start`) were free for as long as they
+  Meltdown Beam and Read Mind were free for as long as they
   were held. Put the rate in `tools/balance.py` as `drain=`, and test a paid second plus a collapse ending it
   (`energy/HeldWindGameTests`, `meltdownBeamPaysStaminaEverySecondItIsHeld`). Hold-to-charge moves that fire once on
   release (spears, Inferno, Crescendo, Rock Strike) are one cast and don't drain.
@@ -365,11 +365,15 @@ the code patterns behind it, 2.0's first.
 | A variant without a new piece | a flag added to the piece's `scale` (clamped 0.05 to 64 on the client) | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held effect | short pieces re-sent with fades | [animation-guide.md](../animation-guide.md), "Set pieces and Canvas" |
 | A held piece that stops the moment it ends | `SetPieceClient.superseded` | [powers/invisibility.md](powers/invisibility.md) |
+| A held piece that goes out for a frame between two sendings | give it longer than the gap, and a check for a newer one (`AssemblyBuilds.newer`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| Something you see before it's there, with its name | one question both the ghost and the server ask (`assembly/Fit`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| Things that fly to the body, in your own eyes | shrink them near the camera (`AssemblyActs.packet`) | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| A power's live things that are only there while something else is | its `live()` in `SetPieceClient`'s quick way out, beside `drawLive` | [powers/matter-assembly.md](powers/matter-assembly.md) |
+| A held piece that's sent again and mustn't open again | `SetPieceClient.goesOn` (send it well before the last one ends) | [powers/telepathy.md](powers/telepathy.md) |
 | An effect that lasts as long as a state | live drawing from a client mirror, no packet per frame | [new-powers.md](new-powers.md) (`ClientReserves`) |
 | Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [animation-guide.md](../animation-guide.md), "Anchoring to the body" |
 | First person that doesn't fill the screen | gestures at the view's edge (`client/FirstHand`); your own ornaments lowered, widened and faded near the camera | [new-powers.md](new-powers.md), "Reusable patterns" |
 | A held pose that doesn't droop | the held list, `Gestures.HELD` (package `motion`) | the animation skill |
-| A move to keep its own gesture | leave it out of `effects/ArmPoseActions`, which runs last | the animation skill |
 | The body to move with a gesture: weight, waist, head, planted feet | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) and `motion/Gestures.body` | its [rig.md](../../.claude/skills/minecraft-animation/references/rig.md) |
 | The whole model to spin, flip or lean as one piece | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
 | Afterimages, ghosts and copies of bodies | `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards. **Redrawing gear in one look (`Likeness.as`) takes only what is written the way that look is** (`Likeness.redrawable`: the same vertex format and mode); anything else is left off. A coat's glow (position and colour only) once went into an entity-format field and crashed the game at the next flush, blaming whatever item was held (December 2026) | [powers/redshift.md](powers/redshift.md), [power-combos.md](power-combos.md) |

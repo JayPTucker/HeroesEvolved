@@ -425,7 +425,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
     `WorldMutationPolicy.place`; machine stalls, Kill Switch, Beckon, Fast Forward and a frost refresh ask `mayUse` /
     `mayAffect`, which post none), and those were once remembered as "X broke Furnace" for blocks still
     standing. A power that asks now and breaks in a later tick without a second event isn't remembered. A run by one hand, one kind,
-    one power within `MERGE_TICKS` in one chunk grows the last entry's box and count instead of adding one, so a Quake
+    one power within `MERGE_TICKS` in one chunk grows the last entry's box and count instead of adding one, so a Meltdown
     crater is one line per chunk. The power is `VibeSight.powerBehind`: the hand's last use within 10 ticks, or 300
     for a change out of reach. Reads scan only the chunks under the touch radius (`near`).
   - **Who is a hand: `Belongings.person`.** Not a spectator, and a `FakePlayer` only if it stands in the level as a

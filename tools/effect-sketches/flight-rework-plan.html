@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight plan</title>
+<meta name="claude:search" content="The design plan for a rework of Flight, a flying power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#f2b84b;--mark:#b9c8dd;--edge:#46546a;--deep:#141a24}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone climbs until three monsters are small underneath them. They fold their arms, fall, land on one with both feet, and what&#x27;s left of their speed carries them back up."></canvas>
+<div>
+<h1>Flight</h1>
+<p>Climb, and you're saving. Fold your arms and fall, and whatever you hit, you hit with all of it.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="flight-rework.html">Watch the effect sketches</a> · <a href="flight-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-height-is-speed">The idea</a><a href="#climb-fold-spend">Climb, fold, spend</a><a href="#how-it-plays-up-choose-down-away">How it plays</a><a href="#terminal-the-overcharge">Terminal</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-talon-style">Fighting</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-height-is-speed">
+<h2>The idea: height is speed <a class="watch" href="flight-rework.html#home">Watch it</a></h2>
+<p>Today Flight is the best way to get about in the old world. In a fight there's a bar called Momentum, and you press a key to spend it.</p>
+<p>Now there's no bar. <b>Height is speed you haven't spent yet.</b> Climb, and you're saving. Fold your arms and fall, and it's all yours. <b>Whatever you hit, you hit with that.</b></p>
+<ul><li><b>What it is for:</b> picking your moment. You go up where nobody can reach you, you choose one of them, and you come down.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Slate</b> is height, saved. <b>Late sun</b> is speed, about to be spent. <b>Cloud</b> is air you've pushed out of the way.</li><li><b>Its shapes</b> are long lines that bend. Nothing in it has a corner.</li><li><b>Element:</b> air you've already been through.</li><li><b>Never</b> a glowing bubble, a jet of flame, or wind that comes out of your hands for no reason. If the air's moving, you moved it.</li></ul>
+</section>
+<section class="part" id="climb-fold-spend">
+<h2>Climb, fold, spend <a class="watch" href="flight-rework.html#spend">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Climb, and you slow down.</b> Every block up is saved. It's in the thin slate line that hangs from your boots to the ground, and you can see how much there is.</li><li><b>Fold, and you speed up.</b> The line turns to gold from the top as you come down it. Twenty blocks, and you're as fast as you get.</li><li><b>Level, you keep what you've got.</b> Hard turns cost you a little. Wide ones don't.</li><li><b>Spend it.</b> A blow lands for <b>3, and one more for every 4 blocks you fell, up to 4 and half your Level.</b> It costs you half your speed. Miss, and you've lost nothing.</li><li><b>Pull out low, and you keep the lot.</b> The lower the better, down to half a block off the grass. That's how you go straight back up.</li><li><b>Run out in a fight, and you stall.</b> You drop for a second before you catch yourself. Anybody can hit you then.</li><li><b>They can read it too.</b> The ribbons off your boots are as long as you're fast. No ribbons, and you've got nothing.</li><li><b>Outside a fight,</b> none of this gets in your way. You fly as easily as you do now, wheel and all, and you never stall.</li></ul>
+</section>
+<section class="part" id="how-it-plays-up-choose-down-away">
+<h2>How it plays: up, choose, down, away</h2>
+<ol><li><b>Get up.</b> Climb, find some warm air, or kick off somebody's head.</li><li><b>Choose one.</b> From up there you can see all of them, and the ring under you shows where you'd land.</li><li><b>Come down on them.</b> One blow, as hard as you were high.</li><li><b>Pull out, and be gone.</b> What you didn't spend takes you back up. Then you choose again.</li></ol>
+<p>What beats you: a low ceiling, a cave, a crowd that stands under trees, and anyone who can make you stop.</p>
+</section>
+<section class="part" id="terminal-the-overcharge">
+<h2>Terminal (the overcharge) <a class="watch" href="flight-rework.html#terminal">Watch it</a></h2>
+<p>Fall 40 blocks without touching anything. Then, still falling, press Skyburst and Meteor Drop together.</p>
+<ul><li><b>For 8 seconds you can't slow down.</b> Not when you climb, not when you turn, and not when you hit. Every blow you land is your hardest.</li><li><b>The price:</b> you black out. You fall for 2 seconds, and one more for each you stayed past 8. You can't move. The ground won't hurt you, but anybody else can.</li><li><b>Somebody can bring you round.</b> If a friend catches you, or even touches you, you're awake.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="flight-rework.html#ribbons">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Flight looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Two ribbons, one off each boot, as long as you're fast</td></tr>
+<tr><td>10</td><td>Four. There's one off each hand as well, and your clothes are always moving a little, even indoors</td></tr>
+<tr><td>20</td><td>Six. Two more come off your shoulders, and a cap of cloud sits on them when you're at full speed</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>All five keep their names. <b>You're nearly always in the air, so for you the third press isn't "in the air". It's "in a dive".</b> Skyhook comes at Level 6 and Tempest at 10, in step with the other powers.</p>
+<section class="move"><h3>Free Flight <small>Level 1</small> <a class="watch" href="flight-rework.html#fly">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Up you go, or down you come</dd></div><div><dt>Hold</dt><dd>Straight up, saving all the way</dd></div><div><dt>In a dive</dt><dd>Fold tighter. You fall half as fast again, but you can't steer</dd></div><div><dt>Flat out</dt><dd>Straight off the end of a run, at the speed you were running</dd></div><div><dt>Sneaking</dt><dd>Hang still. No ribbons, and no sound</dd></div><div><dt>Right after a dodge</dt><dd>One beat of air under you. You're 4 blocks up, and they've been blown back</dd></div></dl></section>
+<section class="move"><h3>Skyburst <small>Level 1</small> <a class="watch" href="flight-rework.html#burst">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One kick, the way you look. It's the only speed you get for nothing</dd></div><div><dt>Hold</dt><dd>Coil up, then go twice as far</dd></div><div><dt>In a dive</dt><dd>Turn to where you're looking, on the spot, and lose none of it</dd></div><div><dt>Flat out</dt><dd>A low pass. Everyone you go by is spun round, and ends up facing the wrong way</dd></div><div><dt>Sneaking</dt><dd>Brake. You stop, but the air you were dragging doesn't. It goes on without you, and flattens them</dd></div><div><dt>Right after a dodge</dt><dd>You're behind them before they've finished swinging</dd></div></dl></section>
+<section class="move"><h3>Meteor Drop <small>Level 3</small> <a class="watch" href="flight-rework.html#drop">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Straight down, as hard as you were high</dd></div><div><dt>Hold</dt><dd>The ring goes where you look until you let go. Then so do you</dd></div><div><dt>In a dive</dt><dd>Flat. You land running, and go through a whole line of them</dd></div><div><dt>Flat out</dt><dd>Up, over, and down on their heads</dd></div><div><dt>Sneaking</dt><dd>Pull out at the last moment. The wind of it knocks them all down, and you've still got your speed</dd></div><div><dt>Right after a dodge</dt><dd>A stamp on their head. It isn't much, but you're 6 blocks up again</dd></div></dl></section>
+<section class="move"><h3>Skyhook <small>Level 6</small> <a class="watch" href="flight-rework.html#hook">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Take one as you go by. They come with you</dd></div><div><dt>Hold</dt><dd>Carry them, and climb. They're heavy, so it's slow</dd></div><div><dt>In a dive</dt><dd>Let go. They've got your speed now, and you've got none</dd></div><div><dt>Flat out</dt><dd>Snatch a friend out of a fight without stopping</dd></div><div><dt>Sneaking</dt><dd>Put them down gently</dd></div><div><dt>Right after a dodge</dt><dd>Take hold of the arm that missed, and swing them into whoever's next to them</dd></div></dl></section>
+<section class="move"><h3>Tempest <small>Level 10</small> <a class="watch" href="flight-rework.html#tempest">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One hard turn. The air goes on turning when you've left</dd></div><div><dt>Hold</dt><dd>Lap after lap, until it stands up by itself</dd></div><div><dt>In a dive</dt><dd>Down through the eye. It comes with you, and goes out flat along the ground</dd></div><div><dt>Flat out</dt><dd>It's on a string. Drag it where you're going</dd></div><div><dt>Sneaking</dt><dd>A column of still air. Shots and rain slide off it, and friends land softly in it</dd></div><div><dt>Right after a dodge</dt><dd>It winds itself round whoever swung</dd></div></dl></section>
+<ul><li><b>The boom's still there.</b> Go past the sound barrier and everyone within 6 blocks is thrown out of your way, as now.</li><li><b>Fire's still blown out</b> by anyone who goes through it fast enough.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-talon-style">
+<h2>Movement and fighting: Talon style <a class="watch" href="flight-rework.html#style">Watch it</a></h2>
+<p>It's new. Today Flight has no fighting style of its own. <b>Every blow lands from above, and leaves you higher than it found you.</b></p>
+<ul><li><b>Three strikes:</b> the <b>heel</b>, down on a shoulder, and you push off it; the <b>rake</b>, the other foot across as you turn over; and then the <b>stoop.</b> By now you're over their head. You fold, and come down on them with both feet.</li><li><b>Low,</b> you skim: flat along the grass, and their ankles go from under them.</li><li><b>The dodge is the Barrel Roll,</b> as now, and so is the backflip. Your ribbons wind up into a corkscrew behind you.</li><li><b>The counter is Six O'Clock.</b> You come out of the roll behind them, and above. Your next blow counts as a fall from 12 blocks.</li><li><b>At rest</b> your heels don't quite touch the ground.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The climb</b></td><td>One arm up, chin up, the other arm back. The higher you are, the slower it all goes</td></tr>
+<tr><td><b>The fold</b></td><td>Arms in, chin down, toes pointed. Nothing sticks out</td></tr>
+<tr><td><b>The spend</b></td><td>Feet first. The knees take it, the arms go wide, and then you're off again</td></tr>
+<tr><td><b>The pull-out</b></td><td>The chest comes up first. The legs swing through after it, as if you were on a rope</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="flight-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Flight.</p>
+<ul><li><b>Warm air (Level 1).</b> Campfires, lava, and deserts in the daytime all have a column of it, and you can see it shimmer. It lifts you for nothing. Circle in it, and you're saving without lifting a finger.</li><li><b>Skimming (Level 1),</b> as now: spray off water, embers off lava, dust off sand and snow.</li><li><b>The sound barrier (Level 4),</b> as now, with its boom and its broken windows.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="flight-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Skyburst</td><td><b>Whipcrack:</b> the kick sends the air you were dragging out behind you, as hard as you were fast</td><td><b>Afterburner:</b> kick again within a second, any way you like. The second one's free</td></tr>
+<tr><td>10</td><td>Meteor Drop</td><td><b>Trampoline:</b> you come straight back up off them, as high as three quarters of the way you fell</td><td><b>Long Landing:</b> it all goes forward. The blow runs 14 blocks along the ground in front of you</td></tr>
+<tr><td>10</td><td>Skyhook</td><td><b>Two Hands:</b> you can hold two at once. Bring them together, and each one's hit with the other</td><td><b>Trapeze:</b> a friend you let go keeps your speed, and whoever they land on gets all of it</td></tr>
+<tr><td>14</td><td>Tempest</td><td><b>Twins:</b> turn hard the other way, and it splits in two. Each one goes looking for somebody</td><td><b>Kite:</b> it comes with you for 10 seconds, wherever you go, 8 blocks behind</td></tr>
+<tr><td>14</td><td>Free Flight</td><td><b>Hedgehop:</b> less than 3 blocks up, you never slow down at all</td><td><b>Second Wind:</b> put somebody down, and you're lifted 10 blocks, with the speed to match</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="flight-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Flight has today, fitted to the rule. Any earlier skill in the same branch opens the next. Barrel Roll stays free.</p>
+<h3>Skyline (your speed)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Ram Air</b></td><td>Passive</td><td>Now, on the rule: you're at full speed after 14 blocks of falling, not 20</td></tr>
+<tr><td>3</td><td><b>Cutback</b></td><td>Active</td><td>Now, on the rule: dart through the one you're aiming at, then twice more from the far side. As long as you hit, it costs no speed at all</td></tr>
+<tr><td>6</td><td><b>Dead Stick</b></td><td>Passive</td><td>When your stamina's gone, you don't drop. You glide, for as long as there's any height left</td></tr>
+<tr><td>10</td><td><b>Whipcrack / Afterburner</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Trampoline / Long Landing</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Loop the Loop</b></td><td>Active</td><td>Up, over, and back to where you were in a second. Whoever was chasing you goes by underneath, and now you're behind them</td></tr>
+<tr><td>14</td><td><b>Hedgehop / Second Wind</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Needle's Eye</b></td><td>Passive</td><td>Go through a gap less than 2 blocks wide, and you come out as fast as if you'd fallen 12</td></tr>
+<tr><td>18</td><td><b>Slipstream Echo</b></td><td>Capstone</td><td>Now, on the rule: the line you've just flown stays in the air for 5 seconds. Anyone who's on it goes along it at your speed. Foes too, whether they like it or not</td></tr>
+</tbody></table>
+<h3>Stormbreaker (the air you leave)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Pressure Tap</b></td><td>Passive</td><td>Now, on the rule: half a second after you've hit someone in passing, the air behind you hits them too, for a third</td></tr>
+<tr><td>3</td><td><b>Wind Shear</b></td><td>Active</td><td>Now, on the rule: a crescent of wind off the edge of your hand, 22 blocks. The faster you're going, the wider it is, up to 9</td></tr>
+<tr><td>6</td><td><b>Thermal Lance</b></td><td>Active</td><td>Now, on the rule: a column of warm air, where you point. It throws them up off their feet, and it's free height for you</td></tr>
+<tr><td>10</td><td><b>Backwash</b></td><td>Passive</td><td>Fly close by somebody, and they're dragged along behind you for 4 blocks</td></tr>
+<tr><td>10</td><td><b>Microburst</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Twins / Kite</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>No-Fly Zone</b></td><td>Active</td><td>Pull down on the sky. Everything over your head within 16 blocks comes down with it: fliers, arrows, phantoms, anyone who's jumped</td></tr>
+<tr><td>18</td><td><b>Sonic Bloom</b></td><td>Capstone</td><td>Now, on the rule: Meteor Drop lands twice. The boom you left behind on the way down gets there half a second after you do</td></tr>
+</tbody></table>
+<h3>Wingman (everybody else)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Featherlight</b></td><td>Passive</td><td>Now: friends within 18 blocks aren't hurt by a fall of 10 blocks, and only half as much by a longer one</td></tr>
+<tr><td>3</td><td><b>Rescue Rush</b></td><td>Active</td><td>Now: you're beside a friend up to 18 blocks away. Their fall's stopped, and they've 2 hearts over</td></tr>
+<tr><td>6</td><td><b>Tandem Lift</b></td><td>Passive</td><td>Now, on the rule: Rescue Rush takes you both up 8 blocks, and that's 8 blocks to spend</td></tr>
+<tr><td>10</td><td><b>Two Hands / Trapeze</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Jetstream</b></td><td>Active</td><td>Now, on the rule: a lane of wind, 20 blocks, for 8 seconds. It carries your side along it, and it's as fast as you were when you laid it</td></tr>
+<tr><td>14</td><td><b>Windbreak</b></td><td>Active</td><td>Now: a curved sheet of wind across your front, for a second and a half. Shots go back to whoever sent them</td></tr>
+<tr><td>14</td><td><b>Borrowed Wings</b></td><td>Passive</td><td>Anyone you've carried or thrown can glide for 6 seconds after. They don't need wings</td></tr>
+<tr><td>18</td><td><b>Last-Second Save</b></td><td>Capstone</td><td>Now: once every 45 seconds, a friend who's about to hit the ground doesn't. You've got them</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="flight-rework.html#signature">Watch it</a></h2>
+<p><b>Microburst (Level 10, Stormbreaker).</b> You have this one now, and it stays: a lid of cloud gathers over a spot up to 24 blocks away, and a second later the whole column comes down. Everyone in the ring is hit and pinned for 2 seconds.</p>
+<p><b>What's new:</b> it's a dive without you in it, so it follows the same rule. The higher the sky is over that spot, the harder it lands. And you can get in. Fly into the column as it falls, and it takes you down with it. You come out of the bottom at full speed.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="flight-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Stratosphere</b></td><td>As now: you punch the foe into the sky, chase them up over the clouds, and bring them down head first. What's new is the end. You pull out of it, and you've kept your speed</td></tr>
+<tr><td>Defense</td><td><b>Eye of the Storm</b></td><td>A wall of wind for 12 seconds, with calm in the middle. What it catches goes round and round, faster all the time. When it ends, it all goes out at once</td></tr>
+<tr><td>Support</td><td><b>Airlift</b></td><td>Your friends are lifted out of reach, and heal up there, as now. Then each of them comes down as you would. They've got one dive each</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="flight-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Peregrine</b></td><td>Fall 100 blocks, straight down, onto one foe</td><td>It lands twice as hard as your hardest</td></tr>
+<tr><td><b>Close Shave</b></td><td>Go by a wall, a tree or a creeper at full speed, less than a block away, and don't touch it</td><td>You come away as fast as if you'd fallen 8 blocks</td></tr>
+<tr><td><b>Ride the Blast</b></td><td>Be above something when it blows up</td><td>It doesn't hurt you. It throws you 20 blocks up</td></tr>
+<tr><td><b>Air Mail</b></td><td>Drop something in a dive: TNT, a snowball, an anvil</td><td>It keeps your speed, and goes where you were going</td></tr>
+<tr><td><b>Rainmaker</b></td><td>Climb up through the clouds, and come down again</td><td>You're soaked, and for 10 seconds it rains wherever you go. Fires go out</td></tr>
+<tr><td><b>Kingfisher</b></td><td>Skim over water with Skyhook held</td><td>You come up with a fish. In the sea, now and then, it's something bigger</td></tr>
+<tr><td><b>Dust Off</b></td><td>Go flat out, a block above sand, snow or gravel</td><td>It comes up in a sheet behind you, and nobody in it can see for 2 seconds</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="flight-rework.html#friends">Watch it</a></h2>
+<p>Its two combos stay: <b>Endless Fall</b> with Vibe, and <b>Earthfall,</b> which is with Geokinesis now that Quake's part of it. Two are new:</p>
+<ul><li><b>With Cryokinesis: High Dive.</b> Take hold of one of their blocks of ice, carry it up, and let go. The fall goes into the ice with everything else that's in there. It all comes out at the bottom.</li><li><b>With Pyrokinesis: Fire Season.</b> Fly your Tempest through something they've lit. It takes the fire up with it, and it leans wherever you go.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Open sky, cliffs, towers, anywhere with a way up</td><td>Caves, low roofs and thick forest</td></tr>
+<tr><td>Fires, lava, and deserts by day: free height</td><td>The Nether's ceiling. There's plenty of warm air, and nowhere to go</td></tr>
+<tr><td>Thunderstorms: everything you leave in the air lasts half as long again</td><td>Rain: your ribbons are twice as easy to see</td></tr>
+<tr><td>Foes in the open, one at a time</td><td>Foes under trees, and anyone with a net, a web or a rope</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Flight there is now</b></td><td>There, speed's a number on a wheel, and Momentum's a bar. Here it's how high you started</td></tr>
+<tr><td><b>Superspeed</b></td><td>That's what you drag along the ground, and it never runs out of road. This has to go up again every time</td></tr>
+<tr><td><b>Redshift</b></td><td>That one's already somewhere else, and its blows go past. You can see this coming for 40 blocks, and it lands on top of you</td></tr>
+<tr><td><b>Heavyweight</b></td><td>That's how heavy you are. You weigh nothing. It's all in the fall</td></tr>
+<tr><td><b>Aurora</b></td><td>That holds things up in the air. This never holds anything still but itself</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Free flying, the wheel and its speeds. Barrel Roll and the backflip. The sound barrier. Skimming. Carrying people. Holes in the clouds. Never being hurt by a fall. The awakening and both combos</td></tr>
+<tr><td><b>Changes</b></td><td>Speed in a fight comes from height. The five core moves get six presses each. Skyhook comes at Level 6, and Tempest at 10. It has a fighting style. The skills marked "now" are fitted to the rule</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Whirlwinds from a hard low turn are Tempest's tap. The dive strike is Meteor Drop's. Wind Sanctuary is Tempest's sneaking press</td></tr>
+<tr><td><b>Goes</b></td><td>Momentum as a bar. Vacuum Clap and Dead Calm, because clapping isn't flying. Draft Rider, because Jetstream does it now</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>You never stall outside a fight.</b> Flying's the thing people love about this. The rule's only for when somebody's trying to hit you, or you've just hit somebody.</li><li><b>A blow from above has a limit.</b> Four and half your Level more, whether you fell 60 blocks or 300. Otherwise the best move in the game is a very tall tower.</li><li><b>Hitting costs half your speed.</b> So you can hit twice in one pass, not ten times.</li><li><b>Skyhook still takes foes up,</b> but it's slow, because they're heavy. Forty-eight blocks and a drop nearly always killed, and nobody could do anything about it. Now it's up to 24, and hitting you makes you let go.</li><li><b>Players can be snatched, but not for long.</b> Two seconds, or until they've shaken you off with Jump and Attack.</li><li><b>There's a way back up in every kit.</b> The stamp, the kick off a shoulder, warm air, the pull-out. Being stuck on the ground with no speed isn't a punishment. It's a boring minute.</li><li><b>Vacuum Clap goes.</b> It was a good clap. It just wasn't anything to do with flying.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="flight-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 4, "still": 74}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

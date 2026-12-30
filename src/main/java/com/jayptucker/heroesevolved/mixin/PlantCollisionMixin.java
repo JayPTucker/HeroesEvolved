@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-/** Overgrowth's plants aren't blocks, but they stop a body, or hold it up, like one ({@code overgrowth/GrowthSolids}); and nothing that grows holds its planter back. */
+/** Overgrowth's plants aren't blocks, but they stop a body, or hold it up, like one ({@code overgrowth/GrowthSolids}); and nothing that grows holds its planter back. Nor does a web a spider's legs ({@code shapeshift/SeenParts}). */
 @Mixin(Entity.class)
 public abstract class PlantCollisionMixin {
     @ModifyExpressionValue(method = "collide", at = @At(value = "INVOKE",
@@ -27,5 +27,6 @@ public abstract class PlantCollisionMixin {
     @Inject(method = "makeStuckInBlock", at = @At("HEAD"), cancellable = true)
     private void heroes$footing(BlockState state, Vec3 slow, CallbackInfo ci) {
         if ((state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.COBWEB)) && GrowthSolids.wields((Entity) (Object) this)) ci.cancel();
+        else if (state.is(Blocks.COBWEB) && (Object) this instanceof net.minecraft.world.entity.LivingEntity body && com.jayptucker.heroesevolved.shapeshift.SeenParts.unstuck(body)) ci.cancel();
     }
 }

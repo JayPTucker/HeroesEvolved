@@ -189,15 +189,13 @@ public final class TimeRewindService {
      */
     private static void payForDeathRewind(ServerPlayer player) {
         int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player);
-        int cost = com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, ModAbilities.TIME_MANIPULATION_ID,
-                com.jayptucker.heroesevolved.ability.PowerBalance.energy(REWIND_ID,
-                        com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.timeRewindEnergyCost.get()));
+        int cost = com.jayptucker.heroesevolved.ability.PowerBalance.energy(REWIND_ID,
+                        com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.timeRewindEnergyCost.get());
         int spent = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getEnergy(player) >= cost
                 ? com.jayptucker.heroesevolved.energy.PlayerEnergyService.consumeUpTo(player, cost)
                 : com.jayptucker.heroesevolved.energy.OverexertionService.apply(player, cost);
         MasteryService.awardEnergySpent(player, spent);
-        int cooldown = com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, ModAbilities.TIME_MANIPULATION_ID,
-                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(REWIND_ID, cooldownTicks(level)));
+        int cooldown = com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(REWIND_ID, cooldownTicks(level));
         com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(player, REWIND_ID, cooldown);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(player);
     }

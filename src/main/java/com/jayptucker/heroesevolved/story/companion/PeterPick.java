@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.gifted.MobMoves;
 import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.intro.Danger.Peril;
 import com.jayptucker.heroesevolved.intro.PerilRelease;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,7 +66,7 @@ public final class PeterPick {
     static final List<ResourceLocation> HIS = List.of(ModAbilities.TELEKINESIS_ID, ModAbilities.FLIGHT_ID, ModAbilities.ELECTROKINESIS_ID,
             ModAbilities.REGENERATION_ID);
     /** Moves that help rather than hit: never chosen for the fight's sake ({@link #move}). */
-    static final Set<String> SUPPORT = Set.of("blood_mend", "matter_shield", "supercharge_side");
+    static final Set<String> SUPPORT = Set.of("blood_mend", "matter_shield");
     /** A friend's power over his own unless his is this much better: the players' powers are what he fights with. */
     static final int FRIENDS = 3;
 

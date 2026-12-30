@@ -16,9 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -302,8 +299,7 @@ public final class FlightArt {
     private static boolean hasAir(Player player) {
         int id = player.getId();
         return player.isAlive() && !ClientFlightVisualState.isPyroFlight(id) && !ClientFlightVisualState.isSunflight(id)
-                && (ClientFlightVisualState.isFlightActive(id) || ClientFlightVisualState.isCharging(id)
-                    || ClientFlightVisualState.isGatheringVacuum(id));
+                && (ClientFlightVisualState.isFlightActive(id) || ClientFlightVisualState.isCharging(id));
     }
 
     static void drawLive(Canvas c) {
@@ -318,8 +314,7 @@ public final class FlightArt {
             Vec3 center = FlightVisualGeometry.bodyCenter(player.getPosition(c.partial));
             Vec3 look = FlightVisualGeometry.direction(player, false, c.partial);
             float age = ClientFlightVisualState.phaseAge(id, c.level.getGameTime(), c.partial);
-            if (ClientFlightVisualState.isCharging(id) || ClientFlightVisualState.isGatheringVacuum(id)
-                    || ClientFlightVisualState.isDiving(id) && !ClientFlightVisualState.isPlunging(id)) {
+            if (ClientFlightVisualState.isCharging(id) || ClientFlightVisualState.isDiving(id) && !ClientFlightVisualState.isPlunging(id)) {
                 gather(c, id, center, look, age);
                 continue;
             }
@@ -330,9 +325,9 @@ public final class FlightArt {
             boolean roll = ClientFlightVisualState.isRolling(id);
             boolean dive = ClientFlightVisualState.isPlunging(id);
             boolean burst = ClientFlightVisualState.isBursting(id) && movement.lengthSqr() > 3.6 * 3.6;
-            int momentum = ClientFlightVisualState.momentum(id);
+            float swift = Mth.clamp(ClientFlightVisualState.momentum(id) / (float) com.jayptucker.heroesevolved.flight.FlightGeometry.FULL, 0, 1);
             float speed = (float) Mth.clamp(movement.length() / 2, .1, 1);
-            float strength = speed * (.46F + momentum * .003F);
+            float strength = speed * (.3F + swift * .45F);
             if (roll || dive || ClientFlightVisualState.isBursting(id)) strength = .89F;
             // With the camera inside your own wake, show only the forward collar.
             float clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(center));
@@ -347,8 +342,6 @@ public final class FlightArt {
             // Cruise's own strikes (flight/CruiseStrikes) show what they will do before they do it.
             if (!roll && !dive && !ClientFlightVisualState.isBursting(id)) {
                 if (ClientFlightVisualState.isBarrierReady(id)) barrierCollar(c, center, dir, blocks, time, clear);
-                Vec3 path = flown(player);
-                if (CruiseStrikes.diving(path)) diveMark(c, player, center, path, momentum, time);
             }
             if (clear > .01F) streaks(c, center, dir, blocks, .55F, 1.25F, 1.6F, -2.6F, time, id, clear, 1);
             // In first person the same air streams past the view's edges instead, bolder and more of it, since the
@@ -454,38 +447,13 @@ public final class FlightArt {
     }
 
     /**
-     * Where a steep cruise dive will strike ({@code CruiseStrikes.diveInto}): the ground it is heading for, ringed at the
-     * strike's reach for this speed and Momentum, fading in over the last two seconds and closing round as it nears, with
-     * a column of pressed air leaning down to it.
-     */
-    private static void diveMark(Canvas c, Player player, Vec3 center, Vec3 movement, int momentum, float time) {
-        double speed = movement.length();
-        Vec3 dir = movement.normalize();
-        HitResult hit = c.level.clip(new ClipContext(center, center.add(dir.scale(48)), ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.ANY, player));
-        if (hit.getType() != HitResult.Type.BLOCK) return;
-        Vec3 normal = Vec3.atLowerCornerOf(((BlockHitResult) hit).getDirection().getNormal());
-        if (normal.y < .5) return; // a wall: the dive will slide, not strike
-        float ticks = (float) (hit.getLocation().distanceTo(center) / speed);
-        float alpha = 1 - smooth(18, 40, ticks);
-        if (alpha < .01F) return;
-        float radius = (float) CruiseStrikes.diveRadius(speed, momentum), close = 1 - Mth.clamp(ticks / 40, 0, 1);
-        Vec3 at = hit.getLocation().add(normal.scale(.06));
-        // The reach, drawn round as the dive closes in, and a second ring falling in to it.
-        arc(c, at, normal, radius, .08F + radius * .02F, time * .05F, TWO_PI * (.35F + .65F * close), alpha * .7F);
-        arc(c, at.add(normal.scale(.04)), normal, radius * (1.6F - .6F * close), .05F, -time * .09F, 3.2F, alpha * .35F * close);
-        if (c.glow()) c.ring(at, normal, radius, .05F, 0, TWO_PI, CORE, alpha * close * .5F * lerp(c.daylight, .6F, .35F));
-        else if (c.soft()) c.disc(at, normal, radius, CONDENSATION, .0F, .07F * alpha * close);
-    }
-
-    /**
-     * A wingtip vortex ({@code CruiseStrikes}, drawn by {@code SpeedArt.tornado}): while it forms, a thin ring on the
+     * A standing Twister ({@code flight/Tempests}, drawn by {@code SpeedArt.tornado}): while it forms, a thin ring on the
      * ground at the reach it will draw foes from closes round; once it pulls, arcs of air curl in along the ground to its
      * foot.
      */
-    static void vortex(Canvas c, Vec3 foot, float built, float alpha) {
+    static void vortex(Canvas c, Vec3 foot, float built, float alpha, float radius) {
         if (c.solid() || alpha < .01F) return;
-        float form = CruiseStrikes.WAKE_FORM, pull = (float) CruiseStrikes.WAKE_PULL;
+        float form = com.jayptucker.heroesevolved.flight.FlightGeometry.FORMS, pull = (float) com.jayptucker.heroesevolved.flight.FlightGeometry.draws(radius);
         Vec3 ground = foot.add(0, .07, 0);
         float plan = smooth(0, form, built), pulling = smooth(form - 2, form + 4, built);
         arc(c, ground, UP, pull, .06F, built * .04F, TWO_PI * (.25F + .75F * plan), alpha * (.55F - .3F * pulling));
@@ -597,7 +565,7 @@ public final class FlightArt {
      */
     static void tempest(Canvas c, Vec3 center, float age, float alpha, float warning) {
         if (c.solid()) return;
-        float reach = (float) FlightService.TEMPEST_PULL;
+        float reach = (float) com.jayptucker.heroesevolved.flight.FlightGeometry.draws(com.jayptucker.heroesevolved.flight.FlightGeometry.RING * com.jayptucker.heroesevolved.flight.FlightGeometry.GREAT);
         Vec3 ground = center.add(0, .13, 0);
         int count = minimal() ? 3 : 6;
         for (int i = 0; i < count; i++) {
@@ -705,20 +673,19 @@ public final class FlightArt {
     }
 
     private static void gather(Canvas c, int id, Vec3 center, Vec3 look, float age) {
-        boolean vacuum = ClientFlightVisualState.isGatheringVacuum(id);
         boolean dive = ClientFlightVisualState.isDiving(id);
         Vec3 axis = dive ? UP : look;
-        float begin = vacuum || dive ? 0 : 4;
+        float begin = dive ? 0 : 4;
         float alpha = smooth(begin, begin + 2, age);
         if (alpha < .003F) return;
-        float compress = smooth(begin, vacuum ? 8 : dive ? 10 : 28, age);
-        float span = vacuum ? (ClientFlightVisualState.hasWideVacuum(id) ? 8.35F : 5.35F) : dive ? 2.25F : 2.5F;
+        float compress = smooth(begin, dive ? 10 : 28, age);
+        float span = dive ? 2.25F : 2.5F;
         float clear = smooth(.75F, 2.1F, (float) c.camera().distanceTo(center));
         int bands = minimal() ? 2 : 4;
         for (int i = 0; i < bands; i++) {
             float flow = (age * (.12F + compress * .04F) + i / (float) bands) % 1;
             float r = .65F + span * (1 - flow) * (1 - compress * .55F);
-            Vec3 at = center.add(axis.scale((flow - .45F) * (vacuum ? .6 : 1.7)));
+            Vec3 at = center.add(axis.scale((flow - .45F) * 1.7));
             arc(c, at, axis, r, .075F + (1 - flow) * .06F, -age * .32F + i * 1.45F,
                     dive ? 5.1F : 3.7F, alpha * sin(flow * PI) * (.42F + .58F * clear));
         }
@@ -1217,7 +1184,7 @@ public final class FlightArt {
         side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
         Vec3 normal = way.cross(side).normalize(), right = transverse(normal), up = normal.cross(right);
         float mid = (float) Math.atan2(way.dot(up), way.dot(right));
-        float r = (float) WindShear.HALF_WIDTH * (.35F + .65F * smooth(0, 2, t));
+        float r = (float) WindShear.HALF_WIDTH * Math.max(1, a.scale()) * (.35F + .65F * smooth(0, 2, t));
         float clear = .4F + .6F * smooth(.9F, 2.4F, (float) c.camera().distanceTo(at));
         arc(c, at.subtract(way.scale(r)), normal, r, .22F, mid - 1.15F, 2.3F, f * clear);
         if (c.soft() && !minimal())

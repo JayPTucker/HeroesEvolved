@@ -102,7 +102,10 @@ public final class PyroUltimates {
                 still();
                 face(foeCentre());
                 pose(i % 2 == 0 ? ArmPose.FIRE_JAB : ArmPose.FIRE_CROSS, 4);
-                PyroService.burn(player, foe, 1.5F, 1);
+                // Five that put its fire out a little more, and the sixth lets the air in.
+                PyroService.strike(player, foe, 1.5F, 0);
+                if (i == BLOWS - 2) Embers.starve(player, foe, 100, true);
+                if (i == BLOWS - 1) Embers.open(player, foe);
                 PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.FIRECHARGE_USE, .9F, 1.1F + i * .08F);
             }
@@ -199,8 +202,9 @@ public final class PyroUltimates {
                 int last = kicked.getOrDefault(attacker.getUUID(), -100);
                 if (age - last < 20) return;
                 kicked.put(attacker.getUUID(), age);
-                attacker.igniteForSeconds(4);
-                PyroService.burn(player, attacker, 2, 4);
+                // Whoever strikes them goes dark on the spot.
+                PyroService.strike(player, attacker, 2, 0);
+                Embers.starve(player, attacker, 100, true);
                 shove(attacker, player.position(), 1.3, .45);
                 pose(ArmPose.FIRE_KICK, 6);
                 piece(Piece.PYRO_ULT_FLARE, player.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(), 1, player, 0);
@@ -211,6 +215,8 @@ public final class PyroUltimates {
         @Override protected void finish() {
             Vec3 at = player.position();
             float damage = Math.min(10, 3 + banked * .5F);
+            // They breathe out.
+            Embers.open(player, StyleOps.foes(player, at, 10));
             for (LivingEntity t : StyleOps.foes(player, at, 5)) {
                 PyroService.burn(player, t, damage, 4);
                 shove(t, at, 1, .4);
@@ -276,7 +282,8 @@ public final class PyroUltimates {
                 }
             }
             if (age % 20 == 0) for (LivingEntity t : StyleOps.foes(player, fire, HEAT)) {
-                PyroService.burn(player, t, 1, 2);
+                // The fire takes the air from whoever comes near it.
+                if (!t.isOnFire() || !Embers.starve(player, t, t.getRemainingFireTicks(), true)) PyroService.burn(player, t, 1, 3);
                 shove(t, fire, .9, .3);
             }
         }

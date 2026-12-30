@@ -32,7 +32,7 @@ import java.util.UUID;
  * Built to cost nothing while nobody reads: only players' own changes are kept (no leaves, crops, water, mobs or fake
  * players), at most {@link #CAP} per chunk for {@link #KEEP} ticks, saved with the chunk as an attachment (so an
  * unloaded chunk costs nothing), and a run of changes by one hand in one way within {@link #MERGE_TICKS} is one entry
- * ("Quake, 140 blocks"), so a crater is one line, not a hundred and forty writes of a new record.
+ * ("Geokinesis, 140 blocks"), so a crater is one line, not a hundred and forty writes of a new record.
  */
 public final class BlockMemory {
     /** Changes kept per chunk (the oldest go first). */

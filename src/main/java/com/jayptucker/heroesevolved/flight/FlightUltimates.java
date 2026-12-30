@@ -391,6 +391,8 @@ public final class FlightUltimates {
             }
             if (age == SETTLED) still();
             if (age == SETTLED + 1) hover(false);
+            // They pull out of it, and they've kept their speed.
+            if (age == TICKS - 1) Height.give(player, Height.HEIGHT.capacity(player));
         }
 
         @Override protected void tidy(boolean broken) {
@@ -405,12 +407,17 @@ public final class FlightUltimates {
 
     /**
      * A wall of wind wheels round the flyer for twelve seconds, five blocks out, while they stand in the calm at its
-     * heart. Shots that reach the wall are caught up and flung away; anyone who comes into it is lifted and thrown back
-     * out; blows that reach the flyer are lighter. At the end the storm breaks outward and throws everyone near clear.
+     * heart. Shots that reach the wall are caught up and flung away; anyone who comes into it is lifted and carried
+     * round and round, faster all the time; blows that reach the flyer are lighter. At the end the storm breaks outward, and everything
+     * in it goes at once.
      */
     public static final class EyeOfTheStorm extends Run {
         public static final int TICKS = 240, INTRO = 22;
         public static final double RADIUS = 5;
+        /** What it can hold at once, how long it takes to come up to speed, and how fast that is, radians a tick. */
+        public static final int MOST = 10, SPUN = 80;
+        public static final double SPIN = .5;
+        private final java.util.Map<LivingEntity, Integer> caught = new java.util.LinkedHashMap<>();
 
         public EyeOfTheStorm(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "gale_wall", null); }
 
@@ -436,7 +443,19 @@ public final class FlightUltimates {
                 StyleOps.push(shot, away.scale(1.4).add(0, .5, 0));
                 shot.setOwner(player);
             }
-            if (age % 4 == 0) for (LivingEntity t : StyleOps.foes(player, at, RADIUS + .5)) shove(t, at, 1, .5);
+            for (LivingEntity t : StyleOps.foes(player, at, RADIUS + .5)) {
+                if (com.jayptucker.heroesevolved.newpower.Casts.boss(t)) { if (age % 4 == 0) shove(t, at, 1, .5); }
+                else if (caught.size() < MOST) caught.putIfAbsent(t, age);
+            }
+            caught.keySet().removeIf(t -> !t.isAlive() || t.level() != level || t.isPassenger() || t.distanceToSqr(at) > 144);
+            caught.forEach((t, since) -> {
+                // Round, a bit further on than wherever it is now, a head higher all the time until it's level with them.
+                Vec3 off = t.position().subtract(at);
+                double turn = SPIN * (.35 + .65 * Math.min(1, (age - since) / (double) SPUN)), a = Math.atan2(off.z, off.x) + turn;
+                Vec3 to = new Vec3(Math.cos(a) * RADIUS, Math.min(2.4, off.y + .25) + .15 * Math.sin((age + t.getId() * 7) * .3), Math.sin(a) * RADIUS);
+                com.jayptucker.heroesevolved.combat.StyleMotion.push(t, to.subtract(off));
+                t.resetFallDistance();
+            });
         }
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
@@ -446,7 +465,13 @@ public final class FlightUltimates {
 
         @Override protected void finish() {
             Vec3 at = player.position();
-            for (LivingEntity t : StyleOps.foes(player, at, RADIUS + 3)) { hit(t, 4); shove(t, at, 1.8, .7); }
+            for (LivingEntity t : caught.keySet()) {
+                int whirled = age - caught.get(t);
+                hit(t, 4 + 4 * Math.min(1, whirled / (float) SPUN));
+                shove(t, at, 2.4, .8);
+            }
+            for (LivingEntity t : StyleOps.foes(player, at, RADIUS + 3)) if (!caught.containsKey(t)) { hit(t, 4); shove(t, at, 1.8, .7); }
+            caught.clear();
             piece(Piece.FLIGHT_ULT_EYE, at, at, (float) RADIUS, player, -1);
             sound(at, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .7F);
         }
@@ -459,12 +484,15 @@ public final class FlightUltimates {
     /**
      * Wind gathers under every friend within sixteen blocks and lifts them off the ground, out of reach, with wings of
      * vapour at their shoulders; for twelve seconds they float down slowly, mending, with shots against them halved by
-     * the wind round them.
+     * the wind round them. Each of them has one dive: once they're up, a sneak folds the wings and brings them down on whatever is
+     * under them, for what the flyer's own Meteor Drop would do from there.
      */
     public static final class Airlift extends Run {
         public static final int TICKS = 240, INTRO = 24, LIFT = 30;
         public static final double RANGE = 16;
         private final List<LivingEntity> lifted = new ArrayList<>();
+        private final java.util.Map<LivingEntity, Double> dives = new java.util.HashMap<>();
+        private final java.util.Set<LivingEntity> spent = new java.util.HashSet<>();
 
         public Airlift(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "formation_flight", null); }
 
@@ -485,7 +513,31 @@ public final class FlightUltimates {
             sound(player.position(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, 1.1F);
         }
 
+        /** One dive each: from wherever they are, straight down onto whatever's there. */
+        private void dive(LivingEntity f) {
+            Double from = dives.get(f);
+            if (from == null) {
+                if (spent.contains(f) || f.onGround() || !(f instanceof ServerPlayer q) || !q.isShiftKeyDown()) return;
+                spent.add(f);
+                dives.put(f, f.getY());
+                f.removeEffect(MobEffects.SLOW_FALLING); f.removeEffect(MobEffects.LEVITATION);
+                com.jayptucker.heroesevolved.network.ArmPosePayload.show(q, ArmPose.FLIGHT_FOLD, 40);
+                sound(f.position(), SoundEvents.BREEZE_JUMP, 1, .8F);
+                return;
+            }
+            f.resetFallDistance();
+            if (!f.onGround()) { com.jayptucker.heroesevolved.combat.StyleMotion.push(f, new Vec3(0, -2.2, 0)); return; }
+            dives.remove(f);
+            double fell = Math.max(0, from - f.getY()), blow = FlightGeometry.blow(fell, 10);
+            if (f instanceof ServerPlayer q) com.jayptucker.heroesevolved.network.ArmPosePayload.show(q, ArmPose.FLIGHT_LAND, 12);
+            for (LivingEntity t : StyleOps.foes(player, f.position(), FlightGeometry.DROP + 1)) { hit(t, (float) blow); shove(t, f.position(), .9, .5); }
+            piece(Piece.FLIGHT_LANDING, f.position().add(0, .06, 0), f.position().add(0, 1.06, 0), (float) FlightGeometry.DROP + 1);
+            sound(f.position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.2F, .9F);
+            shake(f.position(), 16, .4F, 8);
+        }
+
         @Override protected void beat(int age) {
+            if (age > LIFT) for (LivingEntity f : lifted) if (f.isAlive()) dive(f);
             if (age % 60 == 0 && age < TICKS)
                 for (LivingEntity f : lifted) if (f.isAlive()) piece(Piece.FLIGHT_ULT_WINGS, f.position(), f.position(), f.getBbHeight(), f, age / 60);
         }

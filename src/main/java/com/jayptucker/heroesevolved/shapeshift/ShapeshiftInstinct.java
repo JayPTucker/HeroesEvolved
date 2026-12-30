@@ -99,6 +99,8 @@ public final class ShapeshiftInstinct {
     public static com.jayptucker.heroesevolved.ability.AbilityAction.Recovery recovery(ServerPlayer player, int ticks) {
         long end = com.jayptucker.heroesevolved.cooldown.CooldownService.getExpirationGameTime(player,
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "shapeshift_instinct"));
+        // Only a whole creature has an instinct to wait for; the rest of the time it's the Arm key's own.
+        if (!ShapeshiftService.morphed(player) && !ShapeshiftSkills.apex(player)) return new com.jayptucker.heroesevolved.ability.AbilityAction.Recovery(end, ticks);
         InstinctMove move = move(player);
         var moves = READY.get(player.getUUID());
         long own = moves == null ? 0 : moves.getOrDefault(move, 0L);
@@ -108,25 +110,25 @@ public final class ShapeshiftInstinct {
     /** The move the Instinct key makes for this player right now. */
     public static InstinctMove move(ServerPlayer player) {
         if (ShapeshiftSkills.apex(player)) return InstinctMove.SLAM;
-        InstinctMove borrowed = ShapeshiftSkills.chimeraMove(player);
-        if (borrowed != null) return borrowed;
         return InstinctMove.of(ShapeshiftService.worn(player), ShapeshiftService.example(player));
     }
 
     /** A press of the Instinct key. False (with a message) if the move is resting or there is no stamina for it. */
-    public static boolean use(ServerPlayer player) {
+    public static boolean use(ServerPlayer player) { return use(player, 0); }
+    /** {@code paid}: what the Arm key has cost already, so only what's over that is asked for. */
+    static boolean use(ServerPlayer player, int paid) {
         InstinctMove move = move(player);
         long now = player.serverLevel().getGameTime();
         var ready = READY.computeIfAbsent(player.getUUID(), id -> new EnumMap<>(InstinctMove.class));
         Long at = ready.get(move);
         if (at != null && now < at) { tell(player, "instinct_wait", Math.max(1, (at - now + 19) / 20)); return false; }
-        int cost = ShapeshiftSkills.instinctCost(player, move.cost);
+        int cost = Math.max(0, move.cost - paid);
         if (!PlayerEnergyService.tryConsume(player, cost)) { tell(player, "no_stamina", cost); return false; }
         // Ambush Shift: the first Instinct straight after a change hits half again as hard.
         bonus = ShapeshiftSkills.ambush(player);
         boolean done;
         try { done = perform(player, move); } finally { bonus = 1; }
-        if (done) ready.put(move, now + move.cooldown);
+        if (done) { ready.put(move, now + move.cooldown); ShapeHidden.instinct(player); }
         else PlayerEnergyService.restore(player, cost);
         return done;
     }
@@ -226,7 +228,7 @@ public final class ShapeshiftInstinct {
 
     /** Your own arm lengthens into a reaching strike: 4 blocks, 6 + tier. */
     static boolean lunge(ServerPlayer player) {
-        double lungeReach = ShapeshiftSkills.lungeReach(player);
+        double lungeReach = ShapeshiftGeometry.LUNGE_REACH;
         LivingEntity target = inSight(player, lungeReach);
         Vec3 shoulder = ShapeshiftGeometry.shoulder(player, 1);
         Vec3 end = target != null ? target.getBoundingBox().clip(shoulder, chest(target)).orElse(chest(target))
@@ -393,7 +395,7 @@ public final class ShapeshiftInstinct {
                 e -> hostile(player, e))) {
             Vec3 away = flat(victim.position().subtract(player.position()));
             knock(victim, away.scale(1.2).add(0, .3, 0));
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2));
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false, true));
         }
         Vec3 dir = flat(player.getLookAngle());
         long now = player.serverLevel().getGameTime();
@@ -483,7 +485,7 @@ public final class ShapeshiftInstinct {
         later(player, ShapeshiftGeometry.GAZE_WINDUP, () -> {
             if (!target.isAlive() || target.distanceTo(player) > ShapeshiftGeometry.GAZE_RANGE + 4 || !player.hasLineOfSight(target)) return;
             target.hurt(PowerDamage.of(player), 6 + tier(player));
-            if (elder) target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 600, 2));
+            if (elder) target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 600, 2, false, false, true));
         });
         return true;
     }

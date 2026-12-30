@@ -94,7 +94,7 @@ public final class SpeedFriction {
      * vacuum in under two seconds. The setting is what the runner chose, so it decides the heat.
      */
     public static float cycloneHeat(int setting, int fastest) {
-        if (setting <= SpeedKit.VACUUM_UP_TO) return 0;
+        if (setting <= SpeedKit.COOL) return 0;
         int below = fastest - setting;
         return below <= 0 ? CYCLONE_TOP_HEAT : below == 1 ? CYCLONE_TOP_HEAT / 2 : 0;
     }

@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.intro;
 
 import com.jayptucker.heroesevolved.cryo.CryoService;
-import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
 import com.jayptucker.heroesevolved.entity.QuakeDebrisEntity;
@@ -47,13 +46,13 @@ final class WardRelease {
     static void apply(String power, ServerPlayer owner, LivingEntity ward) {
         ServerLevel level = owner.serverLevel();
         List<LivingEntity> threats = Danger.threats(owner, ward, 12);
-        if (ward != owner) AbilityEffects.send(level, Kind.PROPHECY_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
+        Wakes.goes(power, owner, ward);
+        if (ward != owner && !Wakes.owns(power)) AbilityEffects.send(level, Kind.PROPHECY_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
         switch (power) {
             case "invisibility" -> {
                 // A shield projected round them for ten seconds: nothing gets through, and it bursts when it ends.
                 com.jayptucker.heroesevolved.invisibility.ForceFieldService.awakenShield(owner, ward, SHIELD_TICKS);
                 PowerIntroService.shieldWard(ward, SHIELD_TICKS);
-                AbilityEffects.send(level, Kind.OPTIC_BURST, ward.position(), ward.getEyePosition(), 3);
             }
             case "phasing" -> {
                 // The ground closes round them as a shell of rock for five seconds (nothing reaches them), then it
@@ -81,7 +80,6 @@ final class WardRelease {
                 // A psychic shout into every mind attacking them: they turn on each other, and players run.
                 for (LivingEntity threat : threats) PrivateGlow.glow(owner, threat, 120);
                 shout(owner, ward, threats);
-                AbilityEffects.send(level, Kind.PSYCHIC_PUSH, ward.position(), ward.position().add(0, 1, 0), 10);
             }
             case "cryokinesis" -> {
                 // Everything round them freezes solid where it stands: everything but them and their friends.
@@ -106,22 +104,9 @@ final class WardRelease {
                     shot.setDeltaMovement(shot.getDeltaMovement().scale(-0.6));
                     shot.hurtMarked = true;
                 }
-                AbilityEffects.send(level, Kind.SONIC_BURST, ward.position(), ward.getEyePosition(), PowerIntroService.SONIC_REACH);
                 sound(level, ward, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.3F);
             }
             case "pyrokinesis" -> com.jayptucker.heroesevolved.pyro.PyroService.awaken(owner, ward.position());
-            case "quake" -> {
-                // A fault line runs from the owner to the ward and the ground closes on whatever is on them: the weak
-                // are crushed outright (the kill line), the rest take a heavy blow and are thrown.
-                fissure(owner, ward.position());
-                for (LivingEntity threat : Danger.threats(owner, ward, 8)) {
-                    if (!Danger.strike(owner, threat, owner.damageSources().playerAttack(owner), 9)) shove(threat, ward.position(), 1.2, 0.9);
-                    AbilityEffects.send(level, Kind.QUAKE_AWAKEN_RELEASE, threat.position(), threat.getEyePosition(), 1.5);
-                }
-                AbilityEffects.send(level, Kind.QUAKE_AWAKEN_RELEASE, ward.position(), ward.getEyePosition(), 6);
-                CameraShakePayload.sendAround(level, ward.position(), 32, 0.9F, 30);
-                sound(level, ward, SoundEvents.GENERIC_EXPLODE.value(), 2, 0.5F);
-            }
             case "electrokinesis" -> {
                 // Lightning leaves the hands, finds the first of their attackers and leaps on through every one of
                 // them, then comes home (chain).
@@ -132,8 +117,9 @@ final class WardRelease {
                 for (LivingEntity threat : threats) {
                     shove(threat, ward.position(), 1.2, 0.5);
                     threat.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80));
+                    com.jayptucker.heroesevolved.telekinesis.KineticMoves.shoves(level, owner, threat);
                 }
-                AbilityEffects.send(level, Kind.PSYCHIC_PUSH, ward.position(), ward.position().add(0, 1, 0), 9);
+                com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, owner, ward, 30);
             }
             case "regeneration" -> {
                 ward.setHealth(ward.getMaxHealth());
@@ -142,7 +128,6 @@ final class WardRelease {
                     if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) ward.removeEffect(effect.getEffect());
                 }
                 AbilityEffects.send(level, Kind.BLOOD_THREAD, owner.getEyePosition(), ward.getEyePosition(), 1.5);
-                AbilityEffects.send(level, Kind.REGEN_AWAKEN_RELEASE, ward.position(), ward.getEyePosition(), 4);
             }
             case "matter_assembly" -> {
                 // Shove them back; a lattice rises round the ward once the space is clear (aftermath).
@@ -281,23 +266,12 @@ final class WardRelease {
                 }
                 push(ward, offset.normalize().scale(Math.min(1.4, offset.length() * 0.35)).add(0, tick < 6 ? 0.25 : 0.04, 0));
                 ward.resetFallDistance();
-                if (tick % 6 == 0) AbilityEffects.send(level, Kind.PSYCHIC_BIND, ward.position(), ward.position().add(0, 1, 0),
-                        Math.max(0.6, ward.getBbWidth()));
             }
             case "matter_assembly" -> {
-                // Walls rise after the shove, so nothing is caught inside them.
-                if (tick != 3) return;
-                BlockPos center = ward.blockPosition();
-                for (int dx = -2; dx <= 2; dx++) {
-                    for (int dz = -2; dz <= 2; dz++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) != 2) continue;
-                        for (int dy = 0; dy <= 2; dy++) {
-                            TemporaryBlocks.place(level, center.offset(dx, dy, dz),
-                                    Blocks.WAXED_COPPER_GRATE.defaultBlockState(), 20 * 8, owner);
-                        }
-                    }
-                }
-                sound(level, ward, SoundEvents.COPPER_PLACE, 1.4F, 0.7F);
+                // Walls rise after the shove, so nothing is caught inside them: a course at a time.
+                if (tick != 3 && tick != 6 && tick != 9) return;
+                com.jayptucker.heroesevolved.assembly.MatterAssemblyService.room(owner, ward.blockPosition(), tick / 3 - 1);
+                sound(level, ward, SoundEvents.COPPER_PLACE, 1.4F, 0.6F + tick * .03F);
             }
             default -> { }
         }

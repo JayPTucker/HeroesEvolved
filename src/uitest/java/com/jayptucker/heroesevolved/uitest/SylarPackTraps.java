@@ -258,8 +258,8 @@ public final class SylarPackTraps {
             CryoChamberService.release(p);
             p.setGameMode(GameType.SURVIVAL);
             p.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
-            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.QUAKE_ID));
-            PlayerAbilityService.grantAbility(p, ModAbilities.QUAKE_ID);
+            p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.PHASING_ID));
+            PlayerAbilityService.grantAbility(p, ModAbilities.PHASING_ID);
             PlayerProgressionService.setPowerLevel(p, 12);
             PlayerPowerSyncService.sync(p);
             ServerLevel world = server.overworld();

@@ -188,7 +188,7 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   literal on a menu page again: add a field to `MenuTheme` (and its `CLASSIC` value) instead. Colours with a meaning
   of their own stay fixed: role colours (`roleColor`), `RED`/`GREEN`, team colours, the Journal's lead.
 - **Headings are lifted, not raw.** `MenuTheme.readable` lifts the power colour toward white until it reads
-  (`READABLE`, 0.62 by eye) on the dark backdrop: Amplification's red would vanish otherwise.
+  (`READABLE`, 0.62 by eye) on the dark backdrop: a dark red would vanish otherwise.
   `MenuThemeGameTests` (`py -3 tools/test.py gui`) checks every power for this and for text contrast.
 - **Hex sprites are neutral and inked.** `hex/learned` and `hex/selected` are grey and white
   (`tools/generate-hex-icons.py`); `PowersScreen.inked` multiplies them by `theme.ink()` with `GuiGraphics.setColor`
@@ -218,7 +218,7 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   violet (top left), never `theme.accent()`: in a blue theme a blue ✦ read as a second kind of star. Hovering a hex
   (`PowersScreen.badged`) and its card both spell out what each badge means; the Guide's growth page names both.
 - **Photographs:** `tools/skill-ui-preview.init.gradle` ends with `theme-<power>-<page>.png` for ten powers and the
-  power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Amplification). Pages
+  power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Entropy). Pages
   ending in `3` are shot at GUI scale 3, `noclass` before a class is chosen, `full` with a full Super meter.
 - **The Super note** (`Hint.SUPER`, id 10) is the class note: it appears as soon as the loadout is known after
   awakening and comes **before** the skills note in `GuidanceData.next`, because no skill can be learned until a

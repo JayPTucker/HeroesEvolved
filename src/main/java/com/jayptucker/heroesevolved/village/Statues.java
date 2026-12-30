@@ -129,17 +129,16 @@ public final class Statues {
 
     /** Each power's signature, as its body throws it: the statue holds this gesture. */
     private static final Map<String, ArmPose> GESTURES = Map.ofEntries(
-            Map.entry("quake", ArmPose.QUAKE_UPHEAVAL), Map.entry("flight", ArmPose.FLIGHT_CALL),
+            Map.entry("flight", ArmPose.FLIGHT_CALL),
             Map.entry("cryokinesis", ArmPose.CRYO_WHITEOUT), Map.entry("electrokinesis", ArmPose.ELECTRO_RELEASE),
-            Map.entry("telekinesis", ArmPose.KINETIC_SLAM), Map.entry("telepathy", ArmPose.TELE_PUPPET),
+            Map.entry("telekinesis", ArmPose.FAR_SKYFALL), Map.entry("telepathy", ArmPose.TELE_PUPPET),
             Map.entry("regeneration", ArmPose.REGEN_PAYBACK), Map.entry("time_manipulation", ArmPose.TIME_CRUSH),
             Map.entry("radiation", ArmPose.RAD_CUP), Map.entry("sonic_resonance", ArmPose.SONIC_SING),
             Map.entry("superspeed", ArmPose.SPEED_LUNGE), Map.entry("pyrokinesis", ArmPose.FIRE_RISE),
             Map.entry("invisibility", ArmPose.FORCE_NOVA), Map.entry("phasing", ArmPose.EARTH_RAISE),
-            Map.entry("empathic_mimicry", ArmPose.MIMIC_ALL), Map.entry("matter_assembly", ArmPose.MATTER_FORM),
+            Map.entry("empathic_mimicry", ArmPose.MIMIC_THREAD), Map.entry("matter_assembly", ArmPose.MATTER_FORM),
             Map.entry("vibe", ArmPose.VIBE_OPEN), Map.entry("shapeshifting", ArmPose.SHIFT_SLAM),
-            Map.entry("hydrokinesis", ArmPose.WATER_RAISE), Map.entry("power_amplification", ArmPose.AMP_RAISE),
-            Map.entry("power_absorption", ArmPose.ABSORB_DRAW),
+            Map.entry("hydrokinesis", ArmPose.WATER_RAISE),
             Map.entry("aurora", ArmPose.AURORA_CALL), Map.entry("sunborn", ArmPose.SUN_CALL),
             Map.entry("worldwalking", ArmPose.WW_CUT_UP),
             Map.entry("redshift", ArmPose.RS_FLYBY),

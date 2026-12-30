@@ -6,8 +6,6 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combo.BottledSun;
 import com.jayptucker.heroesevolved.combo.EchoChamber;
 import com.jayptucker.heroesevolved.combo.GroundZero;
-import com.jayptucker.heroesevolved.combo.Overclock;
-import com.jayptucker.heroesevolved.combo.WarHorn;
 import com.jayptucker.heroesevolved.combo.WorstFear;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -177,8 +175,8 @@ public final class PowerComboGameTests {
         Mob foe = foe(h, EntityType.VINDICATOR, true);
         guarded(h, () -> {
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "Alone, the press does nothing");
-            ServerPlayer quake = player(h, ModAbilities.QUAKE_ID, 5, 3);
-            h.assertTrue(PowerCombos.match(pyro, quake) == null, "Pyrokinesis and Quake have no combo");
+            ServerPlayer mind = player(h, ModAbilities.TELEPATHY_ID, 5, 3);
+            h.assertTrue(PowerCombos.match(pyro, mind) == null, "Pyrokinesis and Telepathy have no combo");
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner whose power doesn't fit can't answer");
             ServerPlayer cryo = player(h, ModAbilities.CRYOKINESIS_ID, 2, 3);
             h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner below Power Level 3 can't answer");
@@ -597,9 +595,6 @@ public final class PowerComboGameTests {
                 () -> h.assertTrue(beside.getHealth() >= TOUGH, "Nothing beside the sphere is hurt: " + beside.getHealth()));
     }
 
-    @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 200)
-    public static void warHornLands(GameTestHelper h) { lands(h, "war_horn"); }
-
     /**
      * Worst Fear: the shapeshifter becomes what the foe fears (a vindicator, a monster with no fear of its own, fears an
      * iron golem), pounces, and is themselves again after; the foe runs from them once it has its mind back.
@@ -631,28 +626,6 @@ public final class PowerComboGameTests {
             ServerPlayer shifter = held[0];
             h.assertTrue(foe.distanceTo(shifter) > near[0] + 2, "The foe has run from the shapeshifter: " + near[0] + " -> " + foe.distanceTo(shifter));
         });
-    }
-
-    /**
-     * Overclock: the blows land, and the speedster's own body never leaves where it stood (the copies at each blow are
-     * drawn, not moved), so nothing can be pushed or swept off its spot by the run.
-     */
-    @GameTest(template = "rewind_empty", batch = "combos.clock", timeoutTicks = 200)
-    public static void overclockHitsFromEverySideWithoutMovingTheSpeedster(GameTestHelper h) {
-        Mob foe = lands(h, "overclock");
-        later(h, 1, () -> {
-            ServerPlayer speed = PowerCombos.playing(foe).second;
-            Vec3 stood = speed.position();
-            later(h, Overclock.LAND, () -> h.assertTrue(speed.position().distanceTo(stood) < .5,
-                    "The speedster stays where they stood: " + speed.position().distanceTo(stood)));
-        });
-        // The blows come from every side: no two in a row from the same quarter.
-        Vec3 feet = Vec3.ZERO;
-        for (int i = 1; i < Overclock.STRIKES - 1; i++) {
-            Vec3 a = Overclock.strike(feet, .6F, 1.9F, i - 1), b = Overclock.strike(feet, .6F, 1.9F, i);
-            double turn = Math.abs(Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x));
-            h.assertTrue(Math.min(turn, Math.PI * 2 - turn) > Math.PI / 2, "Blow " + i + " comes from another side");
-        }
     }
 
     /** Worst Fear shows each creature vanilla's own fear where it has one. */
@@ -702,25 +675,6 @@ public final class PowerComboGameTests {
         });
     }
 
-    /** War Horn's rings stand in a line from the mouth toward the foe, flaring and short of it, all built before the cry. */
-    @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 20)
-    public static void theWarHornFlaresTowardTheFoeAndIsBuiltBeforeTheCry(GameTestHelper h) {
-        Vec3 mouth = WarHorn.from(Vec3.ZERO), foe = WarHorn.to(new Vec3(6, 0, 0), 1.9F);
-        double last = 0;
-        for (int i = 0; i < WarHorn.RINGS; i++) {
-            Vec3 at = WarHorn.ring(mouth, foe, i);
-            h.assertTrue(at.x > last && at.x < foe.x - 1, "Ring " + i + " stands between the mouth and the foe: " + at);
-            last = at.x;
-            h.assertTrue(i == 0 || WarHorn.radius(i) > WarHorn.radius(i - 1), "The horn flares toward the foe");
-            h.assertTrue(WarHorn.lands(i) <= WarHorn.BUILT && WarHorn.BUILT < WarHorn.CRY, "Ring " + i + " stands before the cry");
-            h.assertTrue(WarHorn.passes(i) > WarHorn.CRY && WarHorn.passes(i) < WarHorn.LAND, "The cry passes ring " + i + " before the blow");
-        }
-        // Up close the rings still fit between the two.
-        Vec3 near = WarHorn.to(new Vec3(2.5, 0, 0), 1.9F);
-        h.assertTrue(WarHorn.ring(mouth, near, WarHorn.RINGS - 1).x < near.x, "Up close the last ring stops short of the foe");
-        h.succeed();
-    }
-
     @GameTest(template = "rewind_empty", batch = "combos.earthfall", timeoutTicks = 200)
     public static void earthfallFliesTheFlierUpAndDownAgain(GameTestHelper h) {
         Mob foe = lands(h, "earthfall");
@@ -758,7 +712,8 @@ public final class PowerComboGameTests {
         NeoForge.EVENT_BUS.addListener(ear);
         EARS.put(h, ear);
         guarded(h, () -> {
-            PowerCombos.Match m = PowerCombos.match(b, a);
+            // Asked the wrong way round, so it must put them in order; two of the same power (Jawbreaker) have none.
+            PowerCombos.Match m = c.first().equals(c.second()) ? PowerCombos.match(a, b) : PowerCombos.match(b, a);
             h.assertTrue(m != null && m.combo() == c && m.first() == a, id + " is these two powers' combo, " + c.first() + " first");
             PowerCombos.Run run = PowerCombos.start(m, foe);
             h.assertTrue(run.held && foe.isNoAi(), "An ordinary foe is held");

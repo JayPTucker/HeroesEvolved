@@ -65,6 +65,28 @@ public final class CompassTree {
         DUPLICATION(0xFFFFF6E4, 0xFFEEF77E, 0xFFCCC2AA, 0xF80A0906, -HALF_PI),
         MIRAGE(0xFFFFF3EC, 0xFFFFD394, 0xFFCDBDCC, 0xF8120C1A, -HALF_PI),
         ELECTRO(0xFFF4F9FF, 0xFFBFD2FF, 0xFF9AA8CC, 0xF8060A14, -HALF_PI),
+        PYRO(0xFFFFE2C4, 0xFFA9CFFF, 0xFFB8A49C, 0xF80A0607, -HALF_PI),
+        GEO(0xFFE6EED6, 0xFF8FE6B8, 0xFFB4B2A2, 0xF8090806, -HALF_PI),
+        CRYO(0xFFF2F9FC, 0xFFA5E2F7, 0xFFA4B6C2, 0xF805090F, -HALF_PI),
+        REGEN(0xFFFBF3E6, 0xFFE8707A, 0xFFC9BBA6, 0xF80D0909, -HALF_PI),
+        /** Shapeshifting: a clearing, three trails, and somebody's print for every skill. */
+        SHAPE(0xFFF6EFDC, 0xFFF0B08C, 0xFFD8CCB4, 0xF80B0B08, -HALF_PI),
+        /** Sonic Resonance: still water at night, three strings over it, and a ring for every skill. */
+        SONIC(0xFFEEF3F5, 0xFFF3A9B6, 0xFFA9BAC2, 0xF8070B10, -HALF_PI),
+        /** Superspeed: a field at dusk, three lanes worn into it, and something leaning into the wind for every skill. */
+        SPEED(0xFFF4F1E6, 0xFFF8D673, 0xFFBDB8A4, 0xF80B0B08, -HALF_PI),
+        /** Telepathy: a crowd at night, and every skill something somebody's thinking. */
+        TELEPATHY(0xFFF1EEFA, 0xFFFFE2AE, 0xFFC4BCDC, 0xF80B0913, -HALF_PI),
+        /** Matter Assembly: a drawing pinned out on a workbench, and a cog for every skill. */
+        MATTER(0xFFFFF1DA, 0xFFFFC46A, 0xFFC9AE8C, 0xF8120B06, -HALF_PI),
+        /** Telekinesis: a rug on a dark floor, and a hand for every skill. */
+        KINETIC(0xFFF8F0FA, 0xFFF3D6FA, 0xFFC4B0CC, 0xF80D0910, -HALF_PI),
+        /** Empathic Mimicry: a dark floor, and somebody standing on it for every skill. */
+        MIMIC(0xFFFBF4E6, 0xFFFFE6A0, 0xFFCDBC9A, 0xF80E0B07, -HALF_PI),
+        INVISIBILITY(0xFFF1F6FB, 0xFFA9C8F3, 0xFFC4D0DC, 0xF8080A0E, -HALF_PI),
+        RADIATION(0xFFFDF6EA, 0xFFFFBE73, 0xFFBEAC9C, 0xF80B0806, -HALF_PI),
+        FLIGHT(0xFFFBF8F1, 0xFFFFD68A, 0xFFA0ACBE, 0xF8080B11, -HALF_PI),
+        HYDRO(0xFFD5F2F6, 0xFF8FDCF0, 0xFF9FB4BC, 0xF8081015, -HALF_PI),
         VIBE(0xFFE6FFFB, 0xFFFFC48C, 0xFFA2B2CE, 0xF8070F1E, -HALF_PI),
         TIME(0xFFFFF1D6, 0xFFFFD58A, 0xFFB9B0D6, 0xF80A0915, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
@@ -81,6 +103,21 @@ public final class CompassTree {
                 case "duplication" -> DUPLICATION;
                 case "mirage" -> MIRAGE;
                 case "electrokinesis" -> ELECTRO;
+                case "pyrokinesis" -> PYRO;
+                case "hydrokinesis" -> HYDRO;
+                case "phasing" -> GEO;
+                case "cryokinesis" -> CRYO;
+                case "flight" -> FLIGHT;
+                case "invisibility" -> INVISIBILITY;
+                case "regeneration" -> REGEN;
+                case "shapeshifting" -> SHAPE;
+                case "sonic_resonance" -> SONIC;
+                case "superspeed" -> SPEED;
+                case "telepathy" -> TELEPATHY;
+                case "matter_assembly" -> MATTER;
+                case "telekinesis" -> KINETIC;
+                case "empathic_mimicry" -> MIMIC;
+                case "radiation" -> RADIATION;
                 case "vibe" -> VIBE;
                 case "time_manipulation" -> TIME;
                 default -> AURORA;
@@ -203,6 +240,9 @@ public final class CompassTree {
             case DUPLICATION -> new float[] {1.35F, 1.35F, 1.05F, 1.5F};
             case MIRAGE -> new float[] {1.85F, 2.25F, 1.95F, 2.15F};
             case ELECTRO -> new float[] {1.3F, 1.42F, 1.22F, 1.42F};
+            case PYRO -> new float[] {1.35F, 1.42F, 1.5F, 1.35F};
+            case GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC, MIMIC -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
+            case HYDRO -> new float[] {1.35F, 1.55F, 1.45F, 1.65F};
             case VIBE -> new float[] {1.4F, 1.4F, 1.35F, 1.55F};
             case TIME -> new float[] {1.3F, 1.38F, 1.18F, 1.55F};
         };
@@ -219,7 +259,8 @@ public final class CompassTree {
             case ENTROPY -> .065F;
             case DUPLICATION -> side(branch) ? .055F : .145F;
             case MIRAGE -> side(branch) ? .09F : .075F;
-            case ELECTRO -> .035F;
+            case ELECTRO, PYRO -> .035F;
+            case HYDRO, GEO, CRYO, FLIGHT, RADIATION, INVISIBILITY, REGEN, SHAPE, SONIC, SPEED, TELEPATHY, MATTER, KINETIC, MIMIC -> .055F;
             case VIBE -> .04F;
             case TIME -> .03F;
         };
@@ -256,13 +297,28 @@ public final class CompassTree {
         return best;
     }
 
-    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it; Space-Time's clock: a second is taken). */
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it; you: every row comes home; whoever stands in Mirage's claps; Electrokinesis's globe: the circuit closes; Vibe's drum: a blow on it; Space-Time's clock: a second is taken; Pyrokinesis's coal: a breath). */
     public Runnable middle(double mouseX, double mouseY) {
         if (look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY)) return EntropyCompass::knock;
         if (look == Look.DUPLICATION && DuplicationCompass.onYou(this, mouseX, mouseY)) return DuplicationCompass::foldIn;
         if (look == Look.MIRAGE && MirageCompass.onThem(this, mouseX, mouseY)) return MirageCompass::clap;
         if (look == Look.VIBE && VibeCompass.onDrum(this, mouseX, mouseY)) return VibeCompass::tap;
         if (look == Look.TIME && TimeCompass.onClock(this, mouseX, mouseY)) return TimeCompass::take;
+        if (look == Look.GEO && GeoCompass.onYou(this, mouseX, mouseY)) return GeoCompass::stamp;
+        if (look == Look.CRYO && CryoCompass.onYou(this, mouseX, mouseY)) return CryoCompass::crack;
+        if (look == Look.FLIGHT && FlightCompass.onYou(this, mouseX, mouseY)) return FlightCompass::fold;
+        if (look == Look.REGEN && RegenCompass.onYou(this, mouseX, mouseY)) return RegenCompass::hurt;
+        if (look == Look.SHAPE && ShapeCompass.onYou(this, mouseX, mouseY)) return ShapeCompass::change;
+        if (look == Look.SONIC && SonicCompass.onYou(this, mouseX, mouseY)) return SonicCompass::sing;
+        if (look == Look.SPEED && SpeedCompass.onYou(this, mouseX, mouseY)) return SpeedCompass::run;
+        if (look == Look.TELEPATHY && TelepathyCompass.onYou(this, mouseX, mouseY)) return TelepathyCompass::take;
+        if (look == Look.MATTER && AssemblyCompass.onYou(this, mouseX, mouseY)) return AssemblyCompass::turn;
+        if (look == Look.KINETIC && KineticCompass.onYou(this, mouseX, mouseY)) return KineticCompass::toss;
+        if (look == Look.MIMIC && MimicCompass.onYou(this, mouseX, mouseY)) return MimicCompass::pose;
+        if (look == Look.INVISIBILITY && InvisibilityCompass.onYou(this, mouseX, mouseY)) return InvisibilityCompass::find;
+        if (look == Look.RADIATION && RadiationCompass.onYou(this, mouseX, mouseY)) return RadiationCompass::vent;
+        if (look == Look.HYDRO && HydroCompass.onYou(this, mouseX, mouseY)) return HydroCompass::send;
+        if (look == Look.PYRO && PyroCompass.onChest(this, mouseX, mouseY)) return PyroCompass::breathe;
         return look == Look.ELECTRO && ElectroCompass.onGlobe(this, mouseX, mouseY) ? ElectroCompass::close : null;
     }
 
@@ -321,6 +377,21 @@ public final class CompassTree {
         else if (look == Look.DUPLICATION) DuplicationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.MIRAGE) MirageCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.ELECTRO) ElectroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.PYRO) PyroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.GEO) GeoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.FLIGHT) FlightCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.SHAPE) ShapeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.SONIC) SonicCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.SPEED) SpeedCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.TELEPATHY) TelepathyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.MATTER) AssemblyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.KINETIC) KineticCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.MIMIC) MimicCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.REGEN) RegenCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.INVISIBILITY) InvisibilityCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.RADIATION) RadiationCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.CRYO) CryoCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.HYDRO) HydroCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.VIBE) VibeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.TIME) TimeCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);

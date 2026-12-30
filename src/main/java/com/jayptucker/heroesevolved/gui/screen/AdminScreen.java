@@ -74,8 +74,8 @@ public final class AdminScreen extends Screen {
     private static int resetIndex;
     private static boolean resetClass, confirmingReset;
     private static UUID resetFor;
-    /** The empath's copied set the Mimicry sets controls act on (an index into the player's sets). */
-    private static int setIndex;
+    /** Which power the empath's memory controls act on (an index into the server's powers). */
+    private static int meetIndex;
     /** The Journal objective the Objectives controls act on (an index into {@code Objectives.ALL}). */
     private static int objectiveIndex;
     /** The player search, sent with every refresh: the server lists offline players matching it. */
@@ -730,7 +730,7 @@ public final class AdminScreen extends Screen {
                 spec("Give 1 back", Action.TAKE_SKILL_POINTS, "", -1, p.build().contains(" taken") || !p.online(), "Give back one point you took. Only taken points can come back."),
                 spec("Take 1 point", Action.TAKE_SKILL_POINTS, "", 1, true, "Take one skill point away from every build." + keep),
                 spec("Take 5", Action.TAKE_SKILL_POINTS, "", 5, true, "Take five skill points away." + keep)) + 7;
-        return mimicSets(p, reset(p, at));
+        return remembered(p, reset(p, at));
     }
 
     /** Live status of each tree: points earned (and where from), spent and free, and the nodes learned. */
@@ -746,33 +746,25 @@ public final class AdminScreen extends Screen {
         return at + 5;
     }
 
-    /**
-     * An empath's copied sets, live, and the controls for one: each set's Set Level (capped at their own Power Level),
-     * Mastery, points and class; then pick a set and set its Level, or reset its tree, or the whole set.
-     */
-    private int mimicSets(PlayerEntry p, int at) {
-        if (p.sets().isEmpty()) return at;
-        heading(at, "MIMICRY SETS / LIVE"); at += 16;
-        for (var s : p.sets())
-            at = wrap(x(), at, w(), powerName(s.power()) + (s.carried() ? "" : " (not carried)") + "  |  Set Level " + s.setLevel()
-                    + "  |  Mastery " + s.mastery() + (s.next() > 0 ? " / " + s.next() : "") + "  |  points " + s.spent() + " of " + s.points()
-                    + (s.role().isEmpty() ? "" : "  |  " + s.role()), s.carried() ? TEXT : MUTED) + 2;
-        at += 4;
-        setIndex = Math.floorMod(setIndex, p.sets().size());
-        var set = p.sets().get(setIndex);
-        int each = (w() - 16) / 5;
-        body(powerName(set.power()) + " ›", x(), at, each, () -> { setIndex++; rebuildWidgets(); }, p.sets().size() > 1,
-                "Which copied set the buttons act on. Click to cycle.");
-        body("Set Lv -1", x() + each + 4, at, each, () -> { send(Action.MIMIC_SET_LEVEL, set.power(), set.setLevel() - 1); rebuildWidgets(); },
-                waits(Action.MIMIC_SET_LEVEL) && set.setLevel() > 1, "Put this set one Set Level lower.");
-        body("Set Lv +1", x() + 2 * (each + 4), at, each, () -> { send(Action.MIMIC_SET_LEVEL, set.power(), set.setLevel() + 1); rebuildWidgets(); },
-                waits(Action.MIMIC_SET_LEVEL) && set.setLevel() < p.level(), "Put this set one Set Level higher (never past their own Power Level).");
-        body("Reset tree", x() + 3 * (each + 4), at, each, () -> { press("Reset tree", Action.MIMIC_SET_RESET_TREE, set.power(), 1); },
-                waits(Action.MIMIC_SET_RESET_TREE) && (set.spent() > 0 || !set.role().isEmpty()), RED, "Refund this set's skills and class; its Set Level stays.");
-        body("Reset set", x() + 4 * (each + 4), at, each, () -> { press("Reset set", Action.MIMIC_SET_RESET, set.power(), 1); },
-                waits(Action.MIMIC_SET_RESET), RED, "This set back to Set Level 1, with an empty tree and no class.");
-        at += 25;
-        return wrap(x(), at, w(), "A copied set earns the Mastery its empath earns while channeled, on a curve half as long, and never passes their own Level.", MUTED) + 8;
+    /** Everybody an empath ever learned a power from, live, and the controls for one: into their memory, or out of it for good. */
+    private int remembered(PlayerEntry p, int at) {
+        if (!p.powerId().endsWith(":empathic_mimicry")) return at;
+        AdminStatePayload state = ClientAdminState.get();
+        heading(at, "WHO THEY'VE MET / LIVE"); at += 16;
+        String now = p.met().stream().filter(AdminStatePayload.Met::carried).map(m -> powerName(m.power())).collect(java.util.stream.Collectors.joining(", "));
+        String before = p.met().stream().filter(m -> !m.carried()).map(m -> powerName(m.power())).collect(java.util.stream.Collectors.joining(", "));
+        at = wrap(x(), at, w(), "In their memory: " + (now.isEmpty() ? "nobody" : now), TEXT) + 1;
+        at = wrap(x(), at, w(), "Met before: " + (before.isEmpty() ? "nobody else" : before), MUTED) + 5;
+        if (state.powers().isEmpty()) return at;
+        meetIndex = Math.floorMod(meetIndex, state.powers().size());
+        String power = state.powers().get(meetIndex);
+        int each = (w() - 8) / 3;
+        body(powerName(power) + " ›", x(), at, each, () -> { meetIndex++; rebuildWidgets(); }, true, "Which power the buttons act on. Click to cycle.");
+        body("Meet somebody", x() + each + 4, at, each, () -> { send(Action.MIMIC_MEET, power, 1); rebuildWidgets(); },
+                waits(Action.MIMIC_MEET), "Put this power in their memory, as if they'd met somebody with it.");
+        body("Forget", x() + 2 * (each + 4), at, each, () -> press("Forget", Action.MIMIC_FORGET, power, 1),
+                waits(Action.MIMIC_FORGET) && p.met().stream().anyMatch(m -> m.power().equals(power)), RED, "Out of their memory, and out of everybody they ever met.");
+        return at + 25;
     }
 
     /**

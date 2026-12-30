@@ -122,23 +122,8 @@ final class ForceArt {
      */
     static void lens(Canvas c, Vec3 centre, Vec3 n, float radius, float sag, float spin, float alpha, float flash) {
         if (alpha <= 0.003F || radius <= 0.02F) return;
-        Vec3[] b = across(n);
-        if (!c.glow()) return;
-        int rings = 6, segs = 28;
-        for (int i = 0; i < rings; i++)
-            for (int j = 0; j < segs; j++) {
-                float r0 = radius * i / rings, r1 = radius * (i + 1) / rings;
-                float a0 = j * TWO_PI / segs, a1 = (j + 1) * TWO_PI / segs;
-                Vec3 p00 = onLens(centre, n, b, radius, sag, cos(a0) * r0, sin(a0) * r0), p01 = onLens(centre, n, b, radius, sag, cos(a1) * r0, sin(a1) * r0);
-                Vec3 p10 = onLens(centre, n, b, radius, sag, cos(a0) * r1, sin(a0) * r1), p11 = onLens(centre, n, b, radius, sag, cos(a1) * r1, sin(a1) * r1);
-                float k0 = i / (float) rings, k1 = (i + 1) / (float) rings;
-                float al0 = alpha * (0.05F + 0.22F * k0 * k0 * k0), al1 = alpha * (0.05F + 0.22F * k1 * k1 * k1);
-                c.tri(p00, p10, p11, FIELD, al0, al1, al1);
-                if (i > 0) c.tri(p00, p11, p01, FIELD, al0, al1, al0);
-            }
-        float spacing = Math.max(0.32F, radius / 3.2F);
-        lattice(c, centre, n, b, radius, sag, spacing, spin, alpha * (0.3F + 0.6F * flash));
-        line3(c, loop(centre, b, radius, n, sag, 40), 0.055F, alpha);
+        PaneArt.hex(c, centre.add(n.scale(sag * .5)), n, radius, PaneArt.CLEAR, alpha, .1F, spin, .035F);
+        if (flash > .1F) PaneArt.hex(c, centre.add(n.scale(sag * .5)), n, radius * .55F, PaneArt.EDGE, alpha * flash, .3F, spin, .02F);
     }
 
     /** Three families of parallel lines clipped to a disc: the triangular facets of a lens. */
@@ -199,24 +184,7 @@ final class ForceArt {
     }
 
     /** A geodesic cage: a see-through shell with six great circles, turned by {@code spin} about {@code axis}. */
-    static void cage(Canvas c, Vec3 at, float radius, float spin, Vec3 axis, float alpha, float sheen, float[] rim) {
-        if (alpha <= 0.003F || radius <= 0.02F) return;
-        if (c.glow()) {
-            c.shell(at, radius, radius, radius, PI, FIELD, alpha * 0.42F, 0.04F, Canvas.PLAIN, spin);
-            if (sheen > 0) c.shell(at, radius * 1.03F, radius * 1.03F, radius * 1.03F, PI, SHEEN, alpha * sheen * 0.4F, 0F, Canvas.PLAIN, -spin);
-            Vec3[] b = across(axis);
-            float cs = cos(spin), sn = sin(spin);
-            // Six great circles round the icosahedron's axes give a lattice of triangles that turns as one.
-            for (int i = 0; i < 6; i++) {
-                float lat = i == 0 ? 0 : 1.1071F, lon = i == 0 ? 0 : (i - 1) * TWO_PI / 5;
-                Vec3 local = new Vec3(sin(lat) * cos(lon), cos(lat), sin(lat) * sin(lon));
-                double x = local.x * cs - local.z * sn, z = local.x * sn + local.z * cs;
-                Vec3 world = b[0].scale(x).add(axis.normalize().scale(local.y)).add(b[1].scale(z));
-                c.ring(at, world, radius, 0.022F, 0, TWO_PI, rim, alpha * 0.55F);
-            }
-            c.glow(at, radius * 1.25F, DEEP, alpha * 0.08F);
-        }
-    }
+    static void cage(Canvas c, Vec3 at, float radius, float spin, Vec3 axis, float alpha, float sheen, float[] rim) { PaneArt.ball(c, at, radius, alpha, sheen > 0 && rim == STRESS ? .6F : 0, false, true, spin, axis); }
 
     private static Vec3 eye(Entity e, float partial) { return e.getEyePosition(partial); }
 
@@ -632,18 +600,16 @@ final class ForceArt {
         }
     }
 
-    /** A small triangle of force flying outward from {@code at}, tumbling. */
+    /** A small six-sided chip of a pane flying outward from {@code at}, tumbling: one in four was found, and one in four had cracked. */
     private static void facet(Canvas c, Vec3 at, int seed, int i, float distance, float t, float drift, float alpha) {
-        float th = hash(seed, i) * TWO_PI, ph = 0.3F + hash(seed, i + 50) * 2.2F, size = 0.18F + hash(seed, i + 90) * 0.28F;
+        float th = hash(seed, i) * TWO_PI, ph = 0.3F + hash(seed, i + 50) * 2.2F, size = 0.1F + hash(seed, i + 90) * 0.13F;
         Vec3 n = new Vec3(sin(ph) * cos(th), cos(ph), sin(ph) * sin(th));
         Vec3 p = at.add(n.scale(distance + drift * t)).add(0, -0.004 * t * t, 0);
-        Vec3[] b = across(n);
         float spin = t * (0.2F + hash(seed, i + 7) * 0.3F);
-        Vec3 u = b[0].scale(cos(spin)).add(b[1].scale(sin(spin))).scale(size);
-        Vec3 v = b[0].scale(cos(spin + 2.1F)).add(b[1].scale(sin(spin + 2.1F))).scale(size);
-        Vec3 w = b[0].scale(cos(spin + 4.2F)).add(b[1].scale(sin(spin + 4.2F))).scale(size);
-        c.tri(p.add(u), p.add(v), p.add(w), FIELD, alpha * 0.35F, alpha * 0.35F, alpha * 0.35F);
-        c.line(p.add(u), p.add(v), 0.015F, EDGE, alpha, alpha * 0.5F);
+        Vec3[] b = across(n);
+        Vec3 faces = n.scale(cos(spin)).add(b[0].scale(sin(spin)));
+        float[] col = i % 4 == 1 ? PaneArt.EDGE : i % 4 == 3 ? PaneArt.CORAL : PaneArt.CLEAR;
+        PaneArt.hex(c, p, faces, size, col, alpha, .3F, spin, .016F);
     }
 
     private static void disc(Canvas c, Active a, float t) {
@@ -976,9 +942,8 @@ final class ForceArt {
         float age = t - fuse, out = out(age / 5), fade = 1 - smooth(3, life - fuse, age);
         c.glow(at.add(0, 0.6, 0), (1.2F + reach * 0.3F) * (1 - smooth(0, 4, age)), EDGE, 0.7F * (1 - smooth(0, 5, age)));
         c.shell(at, reach * out, reach * out * 0.7F, reach * out, PI / 2, FIELD, 0.4F * fade, 0.03F, Canvas.hexes(9, 0.05F, 0.25F), age * 0.03F);
-        c.ring(at, UP, reach * out, 0.4F, 0, TWO_PI, DEEP, 0.3F * fade);
-        c.ring(at, UP, reach * out, 0.13F, 0, TWO_PI, FIELD, 0.7F * fade);
-        c.ring(at, UP, reach * out, 0.04F, 0, TWO_PI, EDGE, fade);
+        PaneArt.hex(c, at, UP, reach * out, PaneArt.CLEAR, fade, 0, 0, .05F);
+        PaneArt.hex(c, at, UP, reach * out * .7F, PaneArt.EDGE, .6F * fade, .1F, 0, .03F);
         if (!minimal()) {
             int n = detail() ? 18 : 10;
             for (int i = 0; i < n; i++) facet(c, at.add(0, 0.3, 0), a.seed(), i, 0.3F + reach * 0.4F * out, age, 0.08F, 0.8F * fade);

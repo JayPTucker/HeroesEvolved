@@ -101,7 +101,7 @@ public final class VibeFrequencies {
     private VibeFrequencies() {}
 
     static boolean worlds(ServerPlayer player) {
-        return SkillTreeService.has(player, "vibe_world_frequency") || com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player);
+        return SkillTreeService.has(player, "vibe_world_frequency");
     }
 
     /** How many frequencies this viber can hold now. */

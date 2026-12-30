@@ -67,13 +67,16 @@ public final class BorrowedMoveGameTests {
     }
     private static AbilityUseContext context(ServerPlayer p, boolean modifier) { return new AbilityUseContext(p, ModAbilities.MIMICRY_ID, 5, modifier); }
     private static AbilityUseContext context(ServerPlayer p) { return context(p, false); }
-    private static AbilityAction echo(AbilitySlot slot) { return AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(slot); }
+    private static AbilityAction echo(AbilitySlot slot) { return com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(slot); }
     /** Presses and lets go of an Echo key, as a tap does. */
     private static AbilityAction tap(GameTestHelper h, ServerPlayer p, AbilitySlot slot, boolean modifier) {
         AbilityAction action = echo(slot);
+        // The key's modifier is Sneak, and the newer powers ask the player.
+        p.setShiftKeyDown(modifier);
         h.assertTrue(action.canUse(context(p, modifier)) && action.activate(context(p, modifier)) == AbilityActivationResult.SUCCESS,
                 "The Echo of " + slot + " activates");
         action.release(context(p, modifier));
+        p.setShiftKeyDown(false);
         return action;
     }
     private static AbilityAction tap(GameTestHelper h, ServerPlayer p, AbilitySlot slot) { return tap(h, p, slot, false); }
@@ -140,31 +143,30 @@ public final class BorrowedMoveGameTests {
     }
 
     /**
-     * What a borrowed Between Seconds opens follows the set's Set Level, as its Echo keys do (a tester at Level 8 couldn't
-     * turn the wheel or Freeze): Slower from Set Level 3, Slowest from 5, Freeze (Shift) from 6. It used to read the
-     * borrowed tier, a whole tier late. {Power Level, Set Level, speeds, Freeze open}.
+     * What a borrowed Between Seconds opens follows the mimic's own Level, as its Echo keys do (a tester at Level 8 couldn't
+     * turn the wheel or Freeze): Slower from Level 3, Slowest from 5, Freeze (Shift) from 6. It used to read the
+     * borrowed tier, a whole tier late. {Power Level, speeds, Freeze open}.
      */
     @GameTest(template = "rewind_empty", batch = "borrowed.time_speeds")
-    public static void aBorrowedBetweenSecondsOpensItsSpeedsAndFreezeBySetLevel(GameTestHelper h) {
+    public static void aBorrowedBetweenSecondsOpensItsSpeedsAndFreezeByTheirOwnLevel(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.TIME_MANIPULATION_ID);
         register(p);
         try {
-            int[][] cases = {{8, 2, 1, 0}, {8, 3, 2, 0}, {8, 5, 3, 0}, {8, 6, 3, 1}, {12, 8, 3, 1}};
+            int[][] cases = {{2, 1, 0}, {3, 2, 0}, {5, 3, 0}, {6, 3, 1}, {12, 3, 1}};
             for (int[] c : cases) {
                 PlayerProgressionService.setPowerLevel(p, c[0]); PlayerEnergyService.restore(p, 999);
-                MimicSets.setLevel(p, ModAbilities.TIME_MANIPULATION_ID, c[1]);
-                String at = "Power Level " + c[0] + ", Set Level " + c[1] + ": ";
+                String at = "Power Level " + c[0] + ": ";
                 AbilityAction slow = tap(h, p, AbilitySlot.SECONDARY);
-                h.assertTrue(TimeSlowService.speeds(p) == c[2], at + "the borrowed field has " + c[2] + " speeds, not " + TimeSlowService.speeds(p));
-                h.assertTrue(TimeSlowService.speed(p) == c[2] - 1, at + "it starts at the slowest speed open");
-                h.assertTrue(TimeSlowService.shift(p, -1) == (c[2] > 1), at + "the wheel turns only with two speeds or more");
+                h.assertTrue(TimeSlowService.speeds(p) == c[1], at + "the borrowed field has " + c[1] + " speeds, not " + TimeSlowService.speeds(p));
+                h.assertTrue(TimeSlowService.speed(p) == c[1] - 1, at + "it starts at the slowest speed open");
+                h.assertTrue(TimeSlowService.shift(p, -1) == (c[1] > 1), at + "the wheel turns only with two speeds or more");
                 h.assertTrue(slow.deactivateOnPress(context(p)) && slow.deactivate(context(p)), at + "a second press ends it");
                 com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
                 PlayerEnergyService.restore(p, 999);
                 AbilityAction echo = echo(AbilitySlot.SECONDARY);
                 boolean froze = echo.canUse(context(p, true)) && echo.activate(context(p, true)) == AbilityActivationResult.SUCCESS
                         && TimeStopService.hasActiveField(p);
-                h.assertTrue(froze == (c[3] == 1), at + (c[3] == 1 ? "Shift freezes time" : "Shift doesn't freeze yet, it slows"));
+                h.assertTrue(froze == (c[2] == 1), at + (c[2] == 1 ? "Shift freezes time" : "Shift doesn't freeze yet, it slows"));
                 TimeStopService.stop(p); TimeSlowService.stop(p); MimicryService.forget(p);
                 com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
             }
@@ -172,36 +174,34 @@ public final class BorrowedMoveGameTests {
         } finally { TimeSlowService.stop(p); TimeStopService.stop(p); MimicryService.forget(p); unregister(p); }
     }
 
-    /** A borrowed move runs one tier below the set, whatever the empath's own Level: a run's top speed follows the copy. */
+    /** A borrowed move runs one tier below the mimic's own: a run's top speed follows the copy. */
     @GameTest(template = "rewind_empty", batch = "borrowed.working_tier")
-    public static void aBorrowedRunsTopSpeedFollowsTheSetNotTheEmpath(GameTestHelper h) {
+    public static void aBorrowedRunIsAStepSlower(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.SUPERSPEED_ID);
         try {
-            PlayerProgressionService.setPowerLevel(p, 15);
-            MimicSets.setLevel(p, ModAbilities.SUPERSPEED_ID, 3);
+            PlayerProgressionService.setPowerLevel(p, 3);
             h.assertTrue(MimicryService.workingTier(p, ModAbilities.SUPERSPEED_ID) == 1,
-                    "A Set Level 3 copy (tier 2) runs one tier below it, at tier 1, though the empath is Level 15");
+                    "At Level 3 (tier 2) somebody else's move runs at tier 1");
             h.assertTrue(SpeedService.maximumSpeedStep(p) == 2,
-                    "Its top speed is tier 1's (step 2), not the empath's own tier 5's (step 6)");
-            h.assertTrue(MimicryService.unlockLevel(p, ModAbilities.SUPERSPEED_ID) == 3, "What it opens follows the Set Level");
+                    "Its top speed is tier 1's (step 2)");
+            h.assertTrue(MimicryService.unlockLevel(p, ModAbilities.SUPERSPEED_ID) == 3, "What it opens follows their own Level");
             MimicryService.overcharge(p);
-            h.assertTrue(MimicryService.workingTier(p, ModAbilities.SUPERSPEED_ID) == 2, "Overcharged, it runs at the set's own tier");
+            h.assertTrue(MimicryService.workingTier(p, ModAbilities.SUPERSPEED_ID) == 2, "Overcharged, it runs at their own tier");
             h.succeed();
         } finally { SpeedService.forget(p); MimicryService.forget(p); }
     }
 
-    /** An empath carrying Hydrokinesis fills Water beside open water, as its owner does (it stayed empty for good). */
+    /** An empath carrying Hydrokinesis has a body of water of their own, round their waist until they send it somewhere. */
     @GameTest(template = "rewind_empty", batch = "borrowed.water")
-    public static void aBorrowedReservoirFillsNearWater(GameTestHelper h) {
+    public static void aBorrowedTideIsRoundTheirWaist(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.HYDROKINESIS_ID);
-        h.setBlock(new BlockPos(4, 2, 3), net.minecraft.world.level.block.Blocks.WATER);
         try {
-            h.assertTrue(PowerResources.borrowed(p, PowerResources.Resource.WATER), "Their Water is a borrowed reservoir");
-            int before = com.jayptucker.heroesevolved.hydro.HydroService.water(p);
-            for (int i = 0; i < 60; i++) { p.tickCount++; com.jayptucker.heroesevolved.hydro.HydroService.borrowedTick(p); }
-            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.water(p) > before, "Water beside them filled the borrowed reservoir");
+            h.assertTrue(PowerResources.borrowed(p, PowerResources.Resource.WATER), "Their water is a borrowed one");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.Waters.home(p), "It starts round their waist");
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroMoves.press(p, com.jayptucker.heroesevolved.hydro.HydroMoves.Move.WAVE, com.jayptucker.heroesevolved.newpower.Press.SNEAK)
+                    && com.jayptucker.heroesevolved.hydro.Waters.away(p), "And a wall of it stands where they put it");
             h.succeed();
-        } finally { MimicryService.forget(p); }
+        } finally { com.jayptucker.heroesevolved.hydro.HydroService.forget(p); MimicryService.forget(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "borrowed.rewind", timeoutTicks = 80)
@@ -221,9 +221,9 @@ public final class BorrowedMoveGameTests {
     public static void anEchoesNoteKeepsHummingPastTheSonicTick(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.SONIC_RESONANCE_ID);
         try {
-            tap(h, p, AbilitySlot.SECONDARY);
-            SonicService.tick(p.getServer());
-            h.assertTrue(SonicService.hasNote(p), "A borrowed Note stays where it was set (it was dropped the next tick)");
+            tap(h, p, AbilitySlot.TERTIARY);
+            for (int i = 0; i < 3; i++) com.jayptucker.heroesevolved.sonic.Notes.NOTES.tick(p.getServer());
+            h.assertTrue(com.jayptucker.heroesevolved.sonic.Notes.left(p).size() == 1, "A borrowed Note stays where it was set (it was dropped the next tick)");
             h.succeed();
         } finally { SonicService.forget(p); MimicryService.forget(p); }
     }
@@ -232,9 +232,9 @@ public final class BorrowedMoveGameTests {
     public static void anEchoesWallOfSoundKeepsStandingPastTheSonicTick(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.SONIC_RESONANCE_ID);
         try {
-            tap(h, p, AbilitySlot.TERTIARY);
+            tap(h, p, AbilitySlot.QUATERNARY);
             SonicService.tick(p.getServer());
-            h.assertTrue(SonicService.hasWall(p), "A borrowed Wall keeps standing (it was dropped the next tick)");
+            h.assertTrue(com.jayptucker.heroesevolved.sonic.Walls.standing().stream().anyMatch(w -> w.owner == p), "A borrowed Wall keeps standing (it was dropped the next tick)");
             h.succeed();
         } finally { SonicService.forget(p); MimicryService.forget(p); }
     }
@@ -246,7 +246,7 @@ public final class BorrowedMoveGameTests {
             AbilityAction jets = tap(h, p, AbilitySlot.QUATERNARY);
             PyroFlightService.tick(p);
             h.assertTrue(PyroFlightService.isFlying(p), "A borrowed Backdraft flies on its jets (it was refused: the owner alone could take off)");
-            h.assertTrue(jets.deactivateOnPress(context(p)), "A second press of the Echo lands, as it does for a pyrokinetic");
+            h.assertTrue(jets.followUp(context(p)) && !PyroFlightService.isFlying(p), "A second press of the Echo lands, as it does for a pyrokinetic");
             h.succeed();
         } finally { PyroFlightService.forget(p); MimicryService.forget(p); }
     }
@@ -265,7 +265,7 @@ public final class BorrowedMoveGameTests {
     }
 
     /**
-     * How many shapes an empath remembers goes by their own Level, not the copy's Set Level, and the shapes are still
+     * How many shapes an empath remembers goes by their own Level, and the shapes are still
      * there after channeling another set, after the copy is let go, and on the wheel when Shapeshifting is channeled again.
      */
     @GameTest(template = "rewind_empty", batch = "borrowed.form_library")
@@ -273,14 +273,13 @@ public final class BorrowedMoveGameTests {
         ServerPlayer p = empath(h, ModAbilities.SHAPESHIFTING_ID);
         try {
             PlayerProgressionService.setPowerLevel(p, 10);
-            MimicSets.setLevel(p, ModAbilities.SHAPESHIFTING_ID, 1);
             List<EntityType<?>> mobs = List.of(EntityType.PIG, EntityType.COW, EntityType.SHEEP, EntityType.CHICKEN, EntityType.RABBIT,
                     EntityType.FOX, EntityType.CAT, EntityType.WOLF, EntityType.BAT, EntityType.PARROT, EntityType.SQUID);
             int own = com.jayptucker.heroesevolved.shapeshift.ShapeshiftForms.capacity(PlayerProgressionService.getLevel(p), false);
             h.assertTrue(own == mobs.size() && ShapeshiftService.capacity(p) == own,
-                    "A Level 10 empath with a Set Level 1 copy remembers " + own + " shapes, not " + ShapeshiftService.capacity(p));
+                    "A Level 10 empath remembers " + own + " shapes, not " + ShapeshiftService.capacity(p));
             for (EntityType<?> mob : mobs) ShapeshiftService.learn(p, mob);
-            h.assertTrue(ShapeshiftService.library(p).equals(mobs), "None is forgotten to fit the Set Level: " + ShapeshiftService.library(p));
+            h.assertTrue(ShapeshiftService.library(p).equals(mobs), "None is forgotten to fit: " + ShapeshiftService.library(p));
 
             ShapeshiftForm pig = ShapeshiftForm.of(EntityType.PIG);
             tap(h, p, AbilitySlot.PRIMARY, true);

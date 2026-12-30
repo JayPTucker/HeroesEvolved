@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.shapeshift.PartKind.Slot;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.styles.StyleOps;
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -45,14 +45,15 @@ public final class ShapeUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Plates close over the shifter and open on a ravager (a wolf where a ravager won't fit). It pounces and pins the
-     * foe, mauls it four times, tosses it into the air, leaps after it and brings it down; then the beast bursts into
-     * plates and the shifter steps out of them.
+     * Pin, maul, toss, and down: and each of the four's a different animal, the ones on the shifter's keys. Whoever they've
+     * got for legs pounces; whoever's arm it is mauls; the head's owner tosses them; and the hide's comes down on top of
+     * them. Then it bursts into plates and the shifter steps out.
      */
     public static final class ApexPredator extends Run {
         public static final int SHIFT = 6, POUNCE = 14, MAUL = 20, MAULS = 4, EVERY = 10, TOSS = 62, LEAP = 72, SLAM = 82, BACK = 92, TICKS = 110;
         public static final double TOSS_HEIGHT = 5;
         private ShapeDecoy beast;
+        private Slot being = Slot.LEGS;
 
         public ApexPredator(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, POWER, "shapeshifting_many_hands", foe); }
 
@@ -96,39 +97,35 @@ public final class ShapeUltimates {
         @Override protected void beat(int age) {
             if (age == SHIFT) {
                 hide();
-                beast = ModEntities.SHAPE_DECOY.get().create(level);
-                if (beast != null) {
-                    beast.setup(ShapeshiftForm.of(EntityType.RAVAGER), player, BACK - SHIFT + 2, null, false);
-                    if (!level.noCollision(beast, beast.getDimensions(beast.getPose()).makeBoundingBox(origin)))
-                        beast.setup(ShapeshiftForm.of(EntityType.WOLF), player, BACK - SHIFT + 2, null, false);
-                    float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
-                    beast.moveTo(origin.x, origin.y, origin.z, yaw, 0);
-                    beast.setYBodyRot(yaw);
-                    beast.setYHeadRot(yaw);
-                    level.addFreshEntity(beast);
-                }
-                com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, Piece.SHIFT_DECOY_BURST, origin, origin.add(0, 1.8, 0), 0, null);
+                become(Slot.LEGS, age);
                 sound(origin, SoundEvents.RAVAGER_ROAR, 1.2F, 1);
             }
+            if (age == MAUL - 2) become(Slot.ARM, age);
+            if (age == TOSS - 3) become(Slot.HEAD, age);
+            if (age == LEAP) become(Slot.HIDE, age);
             if (beast != null && beast.isAlive() && age > SHIFT && age < BACK) {
                 Vec3 at = beastAt(age);
                 beast.setPos(at.x, at.y, at.z);
             }
             if (age == POUNCE) {
                 hit(foe, 2);
+                blow(1);
                 PowerCombos.flinch(foe);
                 sound(foeAt(), SoundEvents.RAVAGER_ATTACK, 1.2F, 1);
             }
             if (age >= MAUL && age < MAUL + MAULS * EVERY && (age - MAUL) % EVERY == 0) {
                 hit(foe, 2.5F);
+                blow(1.1);
                 PowerCombos.flinch(foe);
                 sound(foeAt(), SoundEvents.RAVAGER_ATTACK, 1, .9F + (age - MAUL) * .01F);
             }
             if (age >= TOSS) lift(height(age));
-            if (age == TOSS) sound(foeAt(), SoundEvents.RAVAGER_ROAR, 1, 1.3F);
+            if (age == TOSS) { blow(1.3); sound(foeAt(), SoundEvents.RAVAGER_ROAR, 1, 1.3F); }
             if (age == SLAM) {
                 hit(foe, 12);
                 for (LivingEntity t : others(base, 5)) { hit(t, 5); shove(t, base, 1.1, .4); }
+                blow(1.6);
+                ShapeMoves.show(player, Piece.SHIFT_THUD, base, base, 4, null);
                 sound(base, SoundEvents.RAVAGER_STUNNED, 1.4F, .8F);
                 sound(base, SoundEvents.GENERIC_EXPLODE.value(), 1, 1.2F);
                 shake(base, 22, .5F, 10);
@@ -144,6 +141,32 @@ public final class ShapeUltimates {
             }
         }
 
+        /** The next of them, out of the last one, where it stood: at least as big as a person, whatever it was to begin with. */
+        private void become(Slot slot, int age) {
+            being = slot;
+            Vec3 at = beast != null && !beast.isRemoved() ? beast.position() : origin;
+            if (beast != null && !beast.isRemoved()) ShapeshiftTricks.burst(beast, null);
+            else com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, Piece.SHIFT_DECOY_BURST, origin, origin.add(0, 1.8, 0), 0, null);
+            beast = ModEntities.SHAPE_DECOY.get().create(level);
+            if (beast == null) return;
+            beast.setup(Bestiary.chosen(player, slot), player, BACK - age + 2, null, false);
+            var size = beast.getAttribute(Attributes.SCALE);
+            if (size != null) size.setBaseValue(Math.clamp((slot == Slot.HIDE ? 1.9 : 1.5) / Math.max(.2, beast.getBbHeight()), 1, 4.5));
+            beast.refreshDimensions();
+            if (size != null && !level.noCollision(beast, beast.getDimensions(beast.getPose()).makeBoundingBox(at).deflate(.1))) { size.setBaseValue(1); beast.refreshDimensions(); }
+            float yaw = (float) Math.toDegrees(Math.atan2(-facing.x, facing.z));
+            beast.moveTo(at.x, at.y, at.z, yaw, 0);
+            beast.setYBodyRot(yaw);
+            beast.setYHeadRot(yaw);
+            level.addFreshEntity(beast);
+        }
+        /** What that one hits with, where it lands. */
+        private void blow(double size) {
+            PartKind kind = Bestiary.part(player, Bestiary.chosen(player, being), being);
+            Vec3 at = foeCentre();
+            ShapeMoves.show(player, Piece.SHIFT_BLOW, at.subtract(facing.scale(foe.getBbWidth() * .4)), at.add(being == Slot.HIDE ? new Vec3(0, -1, 0) : being == Slot.HEAD ? new Vec3(facing.x * .3, 1, facing.z * .3) : facing), size, null, (kind == null ? PartKind.CLAW : kind).ordinal() | 16);
+        }
+
         @Override protected void tidy(boolean broken) {
             if (beast != null && !beast.isRemoved()) ShapeshiftTricks.burst(beast, null);
         }
@@ -155,11 +178,13 @@ public final class ShapeUltimates {
 
     /**
      * For twelve seconds the shifter wears armour of their own making, overlapping plates from head to foot: blows land at
-     * less than half, nothing knocks them off their feet, and anyone who strikes them cuts themselves on the edges. When
-     * it ends the plates burst off in every direction.
+     * less than half, nothing knocks them off their feet, and anyone who strikes them cuts themselves on the edges. There's
+     * room for a friend or two behind it. When it ends the plates burst off in every direction.
      */
     public static final class LivingFortress extends Run {
         public static final int TICKS = 240, INTRO = 22;
+        /** How near a friend has to be to be standing behind it. */
+        public static final double BEHIND = 3;
         private final Map<UUID, Integer> cut = new HashMap<>();
 
         public LivingFortress(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "shapeshifting_plate_mail", null); }
@@ -183,7 +208,8 @@ public final class ShapeUltimates {
         @Override protected void beat(int age) { if (age % 20 == 0 && age < TICKS) plates(age / 20); }
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
-            if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+            if (victim != player) { if (victim.distanceToSqr(player) <= BEHIND * BEHIND && friends(BEHIND).contains(victim)) event.setAmount(event.getAmount() * .6F); return; }
             event.setAmount(event.getAmount() * .45F);
             if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != player && StyleOps.isFoe(player, attacker)
                     && event.getSource().getDirectEntity() == attacker) {
@@ -213,9 +239,10 @@ public final class ShapeUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Four copies of the shifter peel off them and walk out in four directions; everything hunting the shifter or a friend
-     * within twenty blocks goes after a copy instead. For twelve seconds friends within twelve blocks mend and move
-     * quicker. When it ends, the copies burst into plates.
+     * Four of them walk out in four directions, and none of them's the shifter: they're the four animals on the shifter's
+     * keys. Everything hunting the shifter or a friend within twenty blocks goes after one of those instead. Each friend
+     * within twelve blocks has a part from one of them for as long as it lasts, and mends, and moves quicker. When it ends,
+     * the four burst into plates.
      */
     public static final class ManyFaces extends Run {
         public static final int TICKS = 240, INTRO = 22, COPIES = 4;
@@ -236,7 +263,7 @@ public final class ShapeUltimates {
                 Vec3 walk = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(.07);
                 ShapeDecoy copy = ModEntities.SHAPE_DECOY.get().create(level);
                 if (copy == null) continue;
-                copy.setup(ShapeshiftForm.of(player.getGameProfile()), player, TICKS + 4, walk, false);
+                copy.setup(Bestiary.chosen(player, Slot.ALL[i]), player, TICKS + 4, walk, false);
                 float yaw = (float) Math.toDegrees(Math.atan2(-walk.x, walk.z));
                 copy.moveTo(at.x, at.y, at.z, yaw, 0);
                 copy.setYBodyRot(yaw);
@@ -245,11 +272,23 @@ public final class ShapeUltimates {
                 copies.add(copy);
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, Piece.SHIFT_DECOY, copy.position(), copy.position().add(walk), copy.getBbHeight(), copy);
             }
+            int next = 0;
             for (LivingEntity f : friends(RANGE)) {
+                if (f instanceof ServerPlayer friend && friend != player) lend(friend, Slot.ALL[next++ % COPIES]);
                 StyleOps.effect(f, MobEffects.REGENERATION, TICKS, 1);
                 StyleOps.effect(f, MobEffects.MOVEMENT_SPEED, TICKS, 0);
             }
             sound(player.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.4F, .8F);
+        }
+
+        private void lend(ServerPlayer friend, Slot slot) {
+            ShapeshiftForm form = Bestiary.chosen(player, slot);
+            PartKind kind = Bestiary.part(player, form, slot);
+            if (kind == null) return;
+            Parts.PARTS.lend(friend, form, kind, TICKS);
+            Vec3 from = slot.ordinal() < copies.size() ? copies.get(slot.ordinal()).getBoundingBox().getCenter() : player.getBoundingBox().getCenter();
+            ShapeMoves.show(player, Piece.SHIFT_LEND, from, friend.getBoundingBox().getCenter(), 8, friend, kind.ordinal());
+            ShapeMoves.say(friend, "shapeshift.heroesevolved.lent_" + kind.key(), TICKS / 20);
         }
 
         @Override protected void beat(int age) {

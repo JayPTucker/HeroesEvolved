@@ -60,6 +60,7 @@ public final class AbilityUseService {
                 .ifPresent(entry -> Optional.ofNullable(chooser.apply(entry.getKey())).ifPresent(action -> {
                     int mark = PowerSounds.mark();
                     action.release(new AbilityUseContext(player, entry.getKey(), PlayerProgressionService.getLevel(player), false));
+                    com.jayptucker.heroesevolved.mimicry.Glimpses.let(player, action);
                     PowerSounds.used(player, entry.getKey(), action, PowerSounds.Phase.RELEASE, mark);
                 }));
     }
@@ -183,9 +184,6 @@ public final class AbilityUseService {
                             : com.jayptucker.heroesevolved.helix.Totality.covers(player)
                             ? com.jayptucker.heroesevolved.helix.Totality.by(player).getName().getString()
                                 + "'s Eclipse armor has every power near it switched off. Get sixteen blocks away, or ask them to stop."
-                            : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
-                            ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
-                                + " holds your power. It comes back if they let it go, or if you kill them for it."
                             : com.jayptucker.heroesevolved.dampener.Dampening.struck(player)
                             ? "A dampener round has smothered your power. It will come back."
                             : com.jayptucker.heroesevolved.dampener.Dampening.field(player) != null
@@ -232,11 +230,6 @@ public final class AbilityUseService {
             return AbilityUseResult.UNKNOWN_ABILITY;
         }
 
-        // A supercharge's backlash can switch a power off for a moment (a telepath deafened by a thousand minds).
-        if (com.jayptucker.heroesevolved.amplify.Amplification.locked(player, powerId)) {
-            return AbilityUseResult.CANNOT_USE;
-        }
-
         Optional<AbilityAction> action = Optional.ofNullable(chooser.apply(powerId));
 
         if (action.isEmpty()) {
@@ -250,8 +243,7 @@ public final class AbilityUseService {
 
         Component actionName = Component.translatable(abilityAction.definition().displayNameKey());
 
-        // Breakthrough (Power Amplification): a partner on a Surge reaches one tier above what they've unlocked.
-        if (!abilityAction.definition().isUnlockedAt(powerLevel + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))) {
+        if (!abilityAction.definition().isUnlockedAt(powerLevel)) {
             // Never its name: a locked move is a mystery until its Level (the hero menu shows "???" too).
             PowerFeedback.explain(player, Component.literal(
                     "This move unlocks at Level " + PowerLevels.levelForTier(abilityAction.definition().unlockLevel())
@@ -265,13 +257,6 @@ public final class AbilityUseService {
                 powerLevel,
                 allowOverexertion
         );
-
-        // Water boils away in the Nether and rain puts fire out: a snuffed power fizzles, free, before anything runs.
-        // An empath's Echo (or an absorber's taken move) is the borrowed power, so it fizzles where that power would.
-        String actionPath = abilityAction.definition().id().getPath();
-        ResourceLocation element = actionPath.startsWith("mimicry_echo_") || actionPath.startsWith("power_absorption_taken_")
-                ? Elements.power(player) : powerId;
-        if (Elements.refuse(player, element)) return AbilityUseResult.CANNOT_USE;
 
         int mark = PowerSounds.mark();
         if (abilityAction.followUp(context)) {
@@ -302,7 +287,9 @@ public final class AbilityUseService {
             return AbilityUseResult.ON_COOLDOWN;
         }
 
-        if (!abilityAction.canUse(context)) {
+        PowerFeedback.Answer answer = PowerFeedback.ask(player, () -> abilityAction.canUse(context));
+        if (answer == PowerFeedback.Answer.NO_AND_WHY) return AbilityUseResult.ACTIVATION_REJECTED;
+        if (answer == PowerFeedback.Answer.NO) {
             // Many actions explain their own refusal; this is the fallback.
             PowerFeedback.explain(player, actionName.copy().append(Component.literal(
                     " can't be used right now.")));
@@ -313,6 +300,10 @@ public final class AbilityUseService {
         // press is priced and cast, so the reach this press pays for and travels and the hits it lands while casting
         // all carry it; the Charge is spent only if the cast goes off (ChargeBoost.spend, below), and every refusal
         // from here on disarms it.
+        // An empath's Echo counts as the borrowed power.
+        String actionPath = abilityAction.definition().id().getPath();
+        ResourceLocation element = actionPath.startsWith("mimicry_echo_")
+                ? Elements.power(player) : powerId;
         com.jayptucker.heroesevolved.electro.ChargeBoost.arm(player, element);
 
         int energyCost = energyOf(player, powerId, priced, context);
@@ -334,27 +325,22 @@ public final class AbilityUseService {
             return AbilityUseResult.INSUFFICIENT_ENERGY;
         }
 
-        // Overcharge the Enemy (Power Amplification): an overloaded body's move goes wild instead.
-        if (com.jayptucker.heroesevolved.amplify.Amplification.misfire(player)) {
-            com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
-            return AbilityUseResult.CANNOT_USE;
-        }
-
         mark = PowerSounds.mark();
+        com.jayptucker.heroesevolved.newpower.Press how = com.jayptucker.heroesevolved.newpower.Press.of(player);
         if (abilityAction.activate(context)
                 != AbilityActivationResult.SUCCESS) {
             com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
             return AbilityUseResult.ACTIVATION_REJECTED;
         }
         PowerSounds.used(player, powerId, abilityAction, PowerSounds.Phase.PRESS, mark);
-        com.jayptucker.heroesevolved.amplify.Amplification.powerUsed(player, abilityAction.definition().unlockLevel() >= 5);
         // The cast went off: it drinks the Charge it was armed with above.
         com.jayptucker.heroesevolved.electro.ChargeBoost.spend(player);
 
         AbilityEffects.onAction(
                 player, powerId, abilityAction.definition().id().getPath());
-        com.jayptucker.heroesevolved.effects.ArmPoseActions.onAction(
-                player, abilityAction.definition().id().getPath());
+
+        // Any mimic who saw that can do it too (mimicry/Glimpses).
+        com.jayptucker.heroesevolved.mimicry.Glimpses.did(player, powerId, abilityAction, how);
 
         int energySpent;
         if (requiresOverexertion) {
@@ -414,13 +400,11 @@ public final class AbilityUseService {
 
     /** {@link #chargedEnergy} for an action that already prices the press (never asked to price it again). */
     private static int energyOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
-        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
-                com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
+        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context));
     }
 
     /** {@link #chargedCooldown} for an action that already prices the press (never asked to price it again). */
     private static int cooldownOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
-        return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId,
-                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context))));
+        return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context)));
     }
 }

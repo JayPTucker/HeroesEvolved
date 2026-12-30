@@ -83,7 +83,7 @@ public final class InheritanceGifts {
         Round(Projectile shot, int slot) {
             this.shot = shot; this.slot = slot;
             shooter = shot.getOwner();
-            gravity = shot.isNoGravity();
+            gravity = com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.without(shot);
             bullet = PowerWeapons.isBullet(shot);
             explosive = bullet && PowerWeapons.bulletExplosion(shot) != null;
             from = last = hangs = shot.position();

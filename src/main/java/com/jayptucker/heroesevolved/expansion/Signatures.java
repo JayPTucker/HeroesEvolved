@@ -64,7 +64,7 @@ public final class Signatures {
     private record Route(Predicate<ServerPlayer> canUse, BiPredicate<ServerPlayer, Integer> activate) {}
 
     private static final Map<String, Route> ROUTES = Map.ofEntries(
-            Map.entry("epicenter", new Route(com.jayptucker.heroesevolved.quake.Epicenter::canUse, com.jayptucker.heroesevolved.quake.Epicenter::activate)),
+            Map.entry("epicenter", new Route(com.jayptucker.heroesevolved.phasing.Epicenter::canUse, com.jayptucker.heroesevolved.phasing.Epicenter::activate)),
             Map.entry("microburst", new Route(com.jayptucker.heroesevolved.flight.Microburst::canUse, com.jayptucker.heroesevolved.flight.Microburst::activate)),
             Map.entry("puppeteer", new Route(com.jayptucker.heroesevolved.telepathy.Puppeteer::canUse, com.jayptucker.heroesevolved.telepathy.Puppeteer::activate)),
             Map.entry("fission_star", new Route(com.jayptucker.heroesevolved.radiation.FissionStar::canUse, com.jayptucker.heroesevolved.radiation.FissionStar::activate)),
@@ -75,8 +75,6 @@ public final class Signatures {
             Map.entry("chorus", new Route(com.jayptucker.heroesevolved.mimicry.Chorus::canUse, com.jayptucker.heroesevolved.mimicry.Chorus::activate)),
             Map.entry("ballista", new Route(com.jayptucker.heroesevolved.assembly.Ballista::canUse, com.jayptucker.heroesevolved.assembly.Ballista::activate)),
             Map.entry("leviathan", new Route(com.jayptucker.heroesevolved.hydro.Leviathan::canUse, com.jayptucker.heroesevolved.hydro.Leviathan::activate)),
-            Map.entry("overdrive", new Route(com.jayptucker.heroesevolved.amplify.Overdrive::canUse, com.jayptucker.heroesevolved.amplify.Overdrive::activate)),
-            Map.entry("heartstrings", new Route(com.jayptucker.heroesevolved.absorption.Heartstrings::canUse, com.jayptucker.heroesevolved.absorption.Heartstrings::activate)),
             Map.entry("scrapstorm", new Route(com.jayptucker.heroesevolved.aurora.Scrapstorm::canUse, com.jayptucker.heroesevolved.aurora.Scrapstorm::activate)),
             Map.entry("pole_shift", new Route(com.jayptucker.heroesevolved.aurora.PoleShift::canUse, com.jayptucker.heroesevolved.aurora.PoleShift::activate)),
             Map.entry("second_dawn", new Route(com.jayptucker.heroesevolved.sunborn.SecondDawn::canUse, com.jayptucker.heroesevolved.sunborn.SecondDawn::activate)),

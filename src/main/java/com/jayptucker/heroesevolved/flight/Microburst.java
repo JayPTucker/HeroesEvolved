@@ -22,8 +22,9 @@ import java.util.UUID;
 
 /**
  * Microburst (Flight, Stormbreaker signature): a hand swept down from overhead, and the sky answers. A lid of cloud
- * gathers {@link #CLOUD} blocks over the spot she points at while a ring of wind marks the ground ({@link #SLAM} ticks:
- * the warning, fixed where she pointed); then the column slams down. Everyone inside the ring takes 6 + tier and is
+ * gathers {@link #CLOUD} blocks over the spot they point at while a ring of wind marks the ground ({@link #SLAM} ticks:
+ * the warning, fixed where they pointed); then the column slams down. Everyone inside the ring takes 4 + tier, and one more for
+ * every eight blocks of open sky it had to fall through ({@link #weight}), and is
  * pinned flat for two seconds; anything flying there is driven into the ground. A moment later the air spills out along
  * the ground as a curling outflow and throws whoever stands just beyond the ring away. {@code FlightArt.microburst} reads
  * these numbers.
@@ -33,6 +34,13 @@ public final class Microburst {
     /** Ticks from the cast to the slam, then to the outflow, and how long the drawing lasts. */
     public static final int SLAM = 20, OUTFLOW = 25, LIFE = 50;
     public static final double RADIUS = 6, OUTER = 10, CLOUD = 14;
+
+    /** 4 + the tier, and one more for every eight blocks of open sky over it, up to five more. */
+    static float weight(net.minecraft.server.level.ServerLevel level, Vec3 centre, int tier) {
+        var up = level.clip(new net.minecraft.world.level.ClipContext(centre.add(0, .5, 0), centre.add(0, 40, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return 4 + tier + (float) Math.floor(up.getLocation().y > centre.y ? (up.getLocation().y - centre.y) / 8 : 0);
+    }
 
     private Microburst() {}
 
@@ -60,6 +68,9 @@ public final class Microburst {
         @Override protected boolean tick() {
             if (age == SLAM - 6) ArmPosePayload.show(player, ArmPose.FLIGHT_CLAP, 10);
             if (age == SLAM) slam();
+            // Whoever called it can ride the column down: that's fourteen blocks of falling.
+            if (age == SLAM && FlightService.hasActiveSession(player) && player.getY() > centre.y + 3 && player.getY() < centre.y + CLOUD + 8
+                    && player.position().subtract(centre).horizontalDistance() < RADIUS + 1) Height.atLeast(player, CLOUD);
             if (age == OUTFLOW) outflow();
             return age < OUTFLOW;
         }
@@ -71,12 +82,12 @@ public final class Microburst {
 
         /** The column lands: everyone under it is hurt and pinned; anything in the air is driven down. */
         private void slam() {
-            float damage = 6 + tier;
+            float damage = weight(level, centre, tier);
             for (LivingEntity foe : Signatures.foes(player, centre.add(0, CLOUD / 2, 0), CLOUD, false)) {
                 if (!under(foe, RADIUS)) continue;
                 Signatures.hit(foe, player.damageSources().explosion(player, player), damage);
                 Signatures.fling(foe, new Vec3(foe.getDeltaMovement().x * .2, foe.onGround() ? -.4 : -2.2, foe.getDeltaMovement().z * .2));
-                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3), player);
+                foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false, true), player);
                 foe.resetFallDistance();
                 pinned.add(foe.getUUID());
             }

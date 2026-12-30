@@ -1,455 +1,276 @@
 package com.jayptucker.heroesevolved.regeneration;
 
-import com.jayptucker.heroesevolved.ability.PowerDamage;
-import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.ability.SimpleAction;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.ability.service.PowerRules;
-import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
-import com.jayptucker.heroesevolved.network.ArmPosePayload;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
+import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.progression.MasteryService;
+import com.jayptucker.heroesevolved.regeneration.Growth.Part;
+import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-
+import com.jayptucker.heroesevolved.team.Allies;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Regeneration's new moves and skill tree. The core's follow-ups live here (Blood Stream, the held Blood Gift; Freefall,
- * Indestructible's leap), with the three branch actives and the passive nodes that need their own hooks. Branches:
- * <ul>
- *   <li><b>Martyr</b> (other people's pain): Shared Blood, Bloodletting, Scar Tissue, Take the Wound → In Harm's Way →
- *   Martyr.</li>
- *   <li><b>Adaptation</b> (a body that learns): Reckless Abandon, Adrenal Rush, Callus, Adaptation → No Holding Back →
- *   Perfect Adaptation.</li>
- *   <li><b>Recovery</b> (getting back up): Back on Your Feet, Play Dead, Quick Recovery, Revive → Pass It On → Second
- *   Wind.</li>
- * </ul>
- * Node ids are kept from the older tree, so purchases and prerequisites carry over. Martyr's Grace, Thick Skin and Field
- * Medic are Rank III rewards of Take the Wound, Adaptation and Revive now ({@code SkillTreeService.has} still answers
- * them); their slots hold {@link InHarmsWay}, {@link NoHoldingBack} and {@link PassItOn}, routed by {@link #technique}.
+ * Regeneration's skill tree: three branches, each open from the start. <b>Adaptation</b>, what they're made of; <b>Martyr</b>, other
+ * people's wounds; <b>Recovery</b>, going down and getting up. Ids are the older trees' wherever a skill is still what it was.
  */
-@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RegenSkills {
-    public static final String SHARED_BLOOD = "regeneration_0_0", SCAR_TISSUE = "regeneration_0_2",
-            RECKLESS_ABANDON = "regeneration_1_0", CALLUS = "regeneration_1_2",
-            BACK_ON_YOUR_FEET = "regeneration_2_0", QUICK_RECOVERY = "regeneration_2_2";
-
-    /** Blood Stream: held this long, a Blood Gift becomes a steady flow, for at most this long. */
-    public static final int STREAM_HOLD = 6, STREAM_TICKS = 80;
-    /** Play Dead: how long she can lie still, and how long the ambush after getting up lasts. */
-    public static final int FEIGN_TICKS = 80, AMBUSH_TICKS = 60;
-    public static final float AMBUSH_DAMAGE = 6;
-    private static final ResourceLocation FEIGN_SPEED = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "play_dead_speed");
-
-    private record Hold(ServerPlayer owner, long start, int tier) {}
-    private record Stream(ServerPlayer owner, LivingEntity target, long start, int tier) {}
-    private record Fall(ServerPlayer owner, long start) {}
-
-    private static final Map<UUID, Hold> HOLDS = new HashMap<>();
-    private static final Map<UUID, Stream> STREAMS = new HashMap<>();
-    private static final Map<UUID, Fall> FALLS = new HashMap<>();
-    /** Freefall is once per Indestructible: who has already leapt. */
-    private static final Map<UUID, Long> LEAPT = new HashMap<>();
-    private static final Map<UUID, Long> FEIGNING = new HashMap<>(), AMBUSH = new HashMap<>();
+    // Adaptation
+    public static final String RECKLESS_ABANDON = "regeneration_1_0", CALLUS = "regeneration_1_2", BELT_AND_BRACES = "regeneration_belt_and_braces", CLEAN_BREAK = "regeneration_clean_break",
+            WRECKING_BALL = "regeneration_wrecking_ball", SPLINTERS = "regeneration_splinters", ALL_MINE = "regeneration_all_mine", FAIR_SHARES = "regeneration_fair_shares",
+            MIXED_BLESSING = "regeneration_mixed_blessing", PERFECT_ADAPTATION = "regeneration_perfect_adaptation";
+    // Martyr
+    public static final String SHARED_BLOOD = "regeneration_0_0", STRONG_STUFF = "regeneration_strong_stuff", PASS_IT_ON = "regeneration_pass_it_on", SCAR_TISSUE = "regeneration_0_2",
+            FAMILY_LIKENESS = "regeneration_family_likeness", MARTYR = "regeneration_martyr";
+    // Recovery
+    public static final String BACK_ON_YOUR_FEET = "regeneration_2_0", RAW_BONE = "regeneration_raw_bone", QUICK_RECOVERY = "regeneration_2_2", STILL_WARM = "regeneration_still_warm",
+            EMPTY_SUIT = "regeneration_empty_suit", NOT_DEAD_YET = "regeneration_not_dead_yet", SECOND_WIND = "regeneration_second_wind";
 
     private RegenSkills() {}
 
-    static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
+    public static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
 
-    static boolean has(ServerPlayer p, String node) { return SkillTreeService.has(p, node); }
-
-    private static void push(Entity e, Vec3 v) {
-        e.setDeltaMovement(v);
-        e.hurtMarked = true;
-        if (e instanceof ServerPlayer sp) sp.connection.send(new ClientboundSetEntityMotionPacket(sp));
+    /** A node's own key, by what it's called. */
+    public static AbilityAction action(SkillCatalog.Node node) {
+        String what = node.id().substring("regeneration_".length());
+        return SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
+                .canUse(c -> canUse(c.player(), what))
+                .activate(c -> {
+                    boolean done = activate(c.player(), what);
+                    if (done) MasteryService.markPowerUse(c.player(), ModAbilities.REGENERATION_ID);
+                    return done;
+                })
+                .followUp(c -> followUp(c, what)).build();
     }
-
-    public static void show(ServerLevel level, Piece piece, Vec3 from, Vec3 to, double size, Entity bound) {
-        SetPiecePayload.send(level, piece, from, to, (float) size, bound);
-    }
-
-    // ------------------------------------------------------------------
-    // Blood Gift: a tap is the gift, a hold is Blood Stream
-    // ------------------------------------------------------------------
-
-    /** Blood Gift can start: a friend (or the undead) in reach, or an empty syringe to fill. Says why not, when not. */
-    public static boolean canGift(ServerPlayer p) {
-        if (holdingSyringe(p) || RegenerationService.findBloodGiftTarget(p) != null) return true;
-        p.displayClientMessage(net.minecraft.network.chat.Component.literal("There is no one close enough to share your blood with."), true);
-        return false;
-    }
-
-    private static boolean holdingSyringe(ServerPlayer p) {
-        for (var hand : net.minecraft.world.InteractionHand.values())
-            if (p.getItemInHand(hand).is(com.jayptucker.heroesevolved.registry.ModItems.EMPTY_SYRINGE.get())) return true;
-        return false;
-    }
-
-    public static void pressGift(ServerPlayer p, int tier) { HOLDS.put(p.getUUID(), new Hold(p, now(p), tier)); }
-
-    public static boolean streaming(ServerPlayer p) { return STREAMS.containsKey(p.getUUID()); }
-
-    /** The key came up: a short press was the gift; a held one ends the stream. */
-    public static void releaseGift(ServerPlayer p) {
-        Hold hold = HOLDS.remove(p.getUUID());
-        if (STREAMS.remove(p.getUUID()) != null) { ArmPosePayload.clear(p); return; }
-        if (hold != null) RegenerationService.bloodGift(p, hold.tier);
-    }
-
-    private static void startStream(Hold hold) {
-        ServerPlayer p = hold.owner;
-        LivingEntity target = RegenerationService.findBloodGiftTarget(p);
-        if (target == null) { HOLDS.remove(p.getUUID()); return; }
-        STREAMS.put(p.getUUID(), new Stream(p, target, now(p), hold.tier));
-        ArmPosePayload.show(p, ArmPose.REGEN_STREAM, 14);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 1, 0.6F);
-    }
-
-    /**
-     * Blood Stream, every half second while held: the friend heals 2 + tier/2 (+ one per 25 Regrowth) and sheds a toxin,
-     * the undead burn for the same, and the cut costs her 1 health and gives her 1 Regrowth. It stops at four seconds, or
-     * when the friend leaves her sight.
-     */
-    private static void tickStream(Stream s, long now) {
-        ServerPlayer p = s.owner;
-        LivingEntity t = s.target;
-        long age = now - s.start;
-        if (!t.isAlive() || age > STREAM_TICKS || p.distanceToSqr(t) > 14 * 14 || !p.hasLineOfSight(t) || !PowerRules.canAct(p)) {
-            STREAMS.remove(p.getUUID()); HOLDS.remove(p.getUUID()); ArmPosePayload.clear(p); return;
-        }
-        ServerLevel level = p.serverLevel();
-        if (age % 2 == 0) show(level, Piece.REGEN_STREAM, p.position().add(0, 1.1, 0), t.getBoundingBox().getCenter(), 1, p);
-        if (age % 10 == 0) ArmPosePayload.show(p, ArmPose.REGEN_STREAM, 14);
-        if (age % 10 != 5) return;
-        float amount = 2 + s.tier * 0.5F + RegenerationService.regrowth(p) / 25F;
-        if (t.isInvertedHealAndHarm()) {
-            t.invulnerableTime = 0;
-            t.hurt(PowerDamage.of(p), amount);
-        } else {
-            t.heal(amount);
-            for (Holder<MobEffect> toxin : List.of(MobEffects.POISON, MobEffects.WITHER)) t.removeEffect(toxin);
-            RegenerationService.share(p, t);
-        }
-        p.setHealth(Math.max(1, p.getHealth() - 1));
-        RegenerationService.addRegrowth(p, 1);
-        level.playSound(null, t.blockPosition(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 0.5F, 1.4F);
-    }
-
-    // ------------------------------------------------------------------
-    // Freefall: Indestructible's follow-up
-    // ------------------------------------------------------------------
-
-    /**
-     * Freefall, once per Indestructible: she throws herself up and forward the way she'd step off a roof, and comes down
-     * on whatever is below. The landing hits everything within 3 + a quarter of the fall (up to 7 blocks) for 4 + the
-     * fall (up to 16), throws it back, and feeds her a point of Regrowth per block fallen.
-     */
-    public static boolean freefall(ServerPlayer p) {
-        if (!RegenerationService.isIndestructible(p) || LEAPT.containsKey(p.getUUID()) || FALLS.containsKey(p.getUUID())) return false;
-        Vec3 look = p.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0, look.z);
-        flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
-        push(p, flat.scale(0.9).add(0, 1.25, 0));
-        LEAPT.put(p.getUUID(), now(p));
-        FALLS.put(p.getUUID(), new Fall(p, now(p)));
-        ArmPosePayload.show(p, ArmPose.REGEN_LEAP, 30);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1, 0.6F);
-        return true;
-    }
-
-    public static boolean falling(ServerPlayer p) { return FALLS.containsKey(p.getUUID()); }
-
-    /** Called on landing (or a timeout): the crash. */
-    public static void land(ServerPlayer p, float distance) {
-        if (FALLS.remove(p.getUUID()) == null) return;
-        ServerLevel level = p.serverLevel();
-        double radius = Math.min(7, 3 + distance / 4);
-        float damage = Math.min(16, 4 + distance);
-        for (LivingEntity t : ExpansionSkills.enemies(p, p.position(), radius)) {
-            t.invulnerableTime = 0;
-            // A crash, not a punch: it mustn't count as one of Indestructible's reckless blows.
-            t.hurt(p.damageSources().explosion(p, p), damage);
-            Vec3 away = t.position().subtract(p.position()).multiply(1, 0, 1);
-            push(t, (away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize()).scale(0.9).add(0, 0.4, 0));
-        }
-        RegenerationService.addRegrowth(p, Math.round(distance));
-        show(level, Piece.REGEN_IMPACT, p.position(), p.position(), radius, null);
-        ArmPosePayload.show(p, ArmPose.REGEN_LAND, 14);
-        level.playSound(null, p.blockPosition(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1, 0.8F);
-        level.playSound(null, p.blockPosition(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1, 0.6F);
-        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(level, p.position(), 20, 0.6F + distance / 40, 12);
-    }
-
-    // ------------------------------------------------------------------
-    // The three branch actives
-    // ------------------------------------------------------------------
-
-    public static boolean canUse(AbilityUseContext c, int branch) {
-        ServerPlayer p = c.player();
-        return switch (branch) {
-            case 0 -> p.getHealth() > 3;
-            case 2 -> !BodyService.isDowned(p) && !feigning(p);
+    /** Whether a skill can be used now. Each says why not, so a refused press costs nothing. */
+    static boolean canUse(ServerPlayer p, String what) {
+        if (!RegenMoves.mine(p) || p.isSpectator() || BodyService.isDowned(p) || Lives.feigning(p)) return false;
+        return switch (what) {
+            case "1_1" -> Growths.GROWTHS.grown(p) > 0 && !Growths.GROWTHS.surging(p) || RegenMoves.refuse(p, "regen.heroesevolved.nothing_grown");
+            case "last_one_standing" -> LastOneStanding.canUse(p);
+            case "take_the_wound" -> wounded(p) != null || RegenMoves.refuse(p, "regen.heroesevolved.nobody_hurt");
+            case "give_it_here" -> !cursed(p).isEmpty() || RegenMoves.refuse(p, "regen.heroesevolved.nothing_on_them");
+            case "lend_a_hand" -> !BodyService.missing(p, BodyService.Limb.LEFT_ARM) ? reached(p) != null || control(p) != null || RegenMoves.refuse(p, "regen.heroesevolved.nothing_there") : RegenMoves.refuse(p, "regen.heroesevolved.no_arm");
+            case "revive" -> dying(p) != null || RegenMoves.refuse(p, "regen.heroesevolved.nobody_dying");
             default -> true;
         };
     }
-
-    public static boolean skill(AbilityUseContext c, int branch) {
-        ServerPlayer p = c.player();
-        boolean done = switch (branch) {
-            case 0 -> bloodletting(p, c.abilityLevel());
-            case 1 -> adrenalRush(p);
-            default -> playDead(p);
-        };
-        if (done) MasteryService.markPowerUse(p, ModAbilities.REGENERATION_ID);
-        return done;
-    }
-
-    /**
-     * The tree actives added in December 2026, one per branch, each in its own class: In Harm's Way (Martyr), No Holding
-     * Back (Adaptation) and Pass It On (Recovery). Routed here from {@code AdvancedTechniques}.
-     */
-    public static boolean technique(AbilityUseContext c, String mechanic) {
-        ServerPlayer p = c.player();
-        boolean done = switch (mechanic) {
-            case "in_harms_way" -> InHarmsWay.cover(p);
-            case "no_holding_back" -> NoHoldingBack.strike(p, c.abilityLevel());
-            case "pass_it_on" -> PassItOn.pass(p, c.abilityLevel());
+    static boolean activate(ServerPlayer p, String what) {
+        return switch (what) {
+            case "0_1" -> bloodletting(p);
+            case "1_1" -> adrenalRush(p);
+            case "last_one_standing" -> LastOneStanding.activate(p, RegenMoves.tier(p));
+            case "take_the_wound" -> takeTheWound(p);
+            case "give_it_here" -> giveItHere(p);
+            case "lend_a_hand" -> lendAHand(p);
+            case "revive" -> revive(p);
             default -> false;
         };
-        if (done) MasteryService.markPowerUse(p, ModAbilities.REGENERATION_ID);
-        return done;
     }
+    public static boolean followUp(AbilityUseContext c, String what) { return what.equals("last_one_standing") && LastOneStanding.followUp(c.player()); }
 
-    /** Whether one of those can start now; each says why not, so a refused press costs nothing. */
-    public static boolean canTechnique(ServerPlayer p, String mechanic) {
-        return switch (mechanic) {
-            case "in_harms_way" -> InHarmsWay.canUse(p);
-            case "no_holding_back" -> NoHoldingBack.canUse(p);
-            case "pass_it_on" -> PassItOn.canUse(p);
-            default -> true;
-        };
-    }
-
-    /** Play Dead's follow-up: pressed again while lying still, she gets up (free). */
-    public static boolean followUp(AbilityUseContext c, int branch) {
-        return branch == 2 && feigning(c.player()) && getUp(c.player());
-    }
-
-    /**
-     * Bloodletting: a cut palm flung across, and a fan of blood six blocks ahead. Friends it splashes heal 4 + level and
-     * shed their harmful effects (each one gives her 4 Regrowth); the undead it splashes burn for the same. Costs 2 health.
-     */
-    static boolean bloodletting(ServerPlayer p, int tier) {
-        ServerLevel level = p.serverLevel();
-        Vec3 eye = p.getEyePosition(), aim = p.getLookAngle();
-        float amount = 4 + tier;
-        int healed = 0;
-        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(6.5), x -> x != p && x.isAlive())) {
-            Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
-            if (to.length() > 6.5 || to.normalize().dot(aim) < 0.55 || !p.hasLineOfSight(t)) continue;
-            if (t.isInvertedHealAndHarm()) {
-                if (com.jayptucker.heroesevolved.team.Allies.spares(p, t)) continue;
-                t.invulnerableTime = 0;
-                t.hurt(PowerDamage.of(p), amount);
-            } else if (RegenerationService.bonded(p, t)) {
-                t.heal(amount);
-                for (MobEffectInstance e : List.copyOf(t.getActiveEffects()))
-                    if (!e.getEffect().value().isBeneficial()) t.removeEffect(e.getEffect());
-                RegenerationService.share(p, t);
-                if (++healed <= 4) RegenerationService.addRegrowth(p, 4);
-            }
-        }
-        p.setHealth(Math.max(1, p.getHealth() - 2));
-        show(level, Piece.REGEN_FAN, eye.add(0, -0.3, 0), eye.add(aim.scale(6)), 1, p);
-        ArmPosePayload.show(p, ArmPose.REGEN_FLING, 12);
-        level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.3F);
-        level.playSound(null, p.blockPosition(), SoundEvents.HONEY_BLOCK_BREAK, SoundSource.PLAYERS, 1, 0.7F);
-        return true;
-    }
-
-    /**
-     * Adrenal Rush: spend up to 40 Regrowth. She heals 4, plus one per 5 spent, and runs on Speed II, Haste and Jump
-     * Boost for 8 seconds.
-     */
+    // ---- Adaptation
+    /** Adrenal Rush: everything they've grown comes off at once. Each one's a heart, and it all goes in the legs. */
     static boolean adrenalRush(ServerPlayer p) {
-        int spent = RegenerationService.spendRegrowth(p, 40);
-        p.heal(4 + spent / 5F);
-        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 1));
-        p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 0));
-        p.addEffect(new MobEffectInstance(MobEffects.JUMP, 160, 1));
-        ArmPosePayload.show(p, ArmPose.REGEN_PUMP, 14);
-        com.jayptucker.heroesevolved.effects.AbilityEffects.send(p.serverLevel(),
-                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.REGEN_MEND, p.position(), p.position().add(0, 1, 0), 0.8 + spent / 50.0);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 1.6F);
+        List<Growth> of = Growths.GROWTHS.kinds(p);
+        int n = Growths.GROWTHS.shed(p);
+        if (n == 0) return false;
+        p.heal(2 * n);
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 3, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 1, false, false));
+        RegenMoves.pose(p, ArmPose.REGEN_PUMP, 14);
+        RegenMoves.show(p, Piece.REGEN_BURST, p.position(), p.position().add(0, 1, 0), 1.6, null, Mends.seed(of));
+        RegenMoves.sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, 1.6F);
+        RegenMoves.sound(p, p.position(), SoundEvents.BONE_BLOCK_BREAK, 1, 1.4F);
         return true;
     }
 
-    /**
-     * Play Dead: she drops where she stands as if dead, for up to 4 seconds. Monsters within 16 blocks lose her and can't
-     * pick her again while she lies there, and she heals 1 every half second. Getting up (pressing again, or when it runs
-     * out) sets up an ambush: her next melee hit within 3 seconds lands 6 harder.
-     */
-    static boolean playDead(ServerPlayer p) {
-        FEIGNING.put(p.getUUID(), now(p) + FEIGN_TICKS);
-        p.setForcedPose(Pose.SLEEPING);
-        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(FEIGN_SPEED, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        for (Mob mob : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16), m -> m.getTarget() == p)) {
-            mob.setTarget(null);
-            if (mob.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-            mob.getNavigation().stop();
-        }
-        show(p.serverLevel(), Piece.REGEN_FEIGN, p.position(), p.position(), 1, p);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1, 0.7F);
-        BodyService.sync(p);
-        return true;
-    }
-
-    public static boolean feigning(ServerPlayer p) { return FEIGNING.containsKey(p.getUUID()); }
-
-    public static boolean ambushing(ServerPlayer p) { return AMBUSH.containsKey(p.getUUID()); }
-
-    static boolean getUp(ServerPlayer p) {
-        if (FEIGNING.remove(p.getUUID()) == null) return false;
-        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.removeModifier(FEIGN_SPEED);
-        if (!BodyService.isDowned(p)) p.setForcedPose(null);
-        BodyService.sync(p);
-        AMBUSH.put(p.getUUID(), now(p) + AMBUSH_TICKS);
-        ArmPosePayload.show(p, ArmPose.REGEN_RISE, 12);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1, 1.4F);
-        return true;
-    }
-
-    // ------------------------------------------------------------------
-    // Getting back up from being down (Back on Your Feet, Quick Recovery)
-    // ------------------------------------------------------------------
-
-    /** Quick Recovery: a third less time on the ground. */
-    public static int recovery(ServerPlayer p, int ticks) { return has(p, QUICK_RECOVERY) ? ticks * 2 / 3 : ticks; }
-
-    /** Called when she gets back up on her own (not by giving up). */
-    static void stoodUp(ServerPlayer p) {
-        if (has(p, QUICK_RECOVERY))
-            com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(p,
-                    ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "regeneration_rapid_mending"), 0);
-        if (!has(p, BACK_ON_YOUR_FEET)) return;
-        for (LivingEntity t : ExpansionSkills.enemies(p, p.position(), 5)) {
-            Vec3 away = t.position().subtract(p.position()).multiply(1, 0, 1);
-            push(t, (away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize()).scale(1.1).add(0, 0.45, 0));
-        }
-        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0));
-        show(p.serverLevel(), Piece.REGEN_IMPACT, p.position(), p.position(), 5, null);
-    }
-
-    // ------------------------------------------------------------------
-
-    private static boolean regenerator(ServerPlayer p) {
-        return PlayerAbilityService.getData(p).assignedPower()
-                .filter(e -> e.getValue().isUnlocked() && e.getKey().equals(ModAbilities.REGENERATION_ID)).isPresent();
-    }
-
-    @SubscribeEvent
-    public static void tick(ServerTickEvent.Post e) {
-        long now = e.getServer().overworld().getGameTime();
-        for (Hold hold : List.copyOf(HOLDS.values())) {
-            if (hold.owner.isRemoved() || !regenerator(hold.owner)) { HOLDS.remove(hold.owner.getUUID()); continue; }
-            if (!streaming(hold.owner) && now - hold.start >= STREAM_HOLD) startStream(hold);
-        }
-        for (Stream s : List.copyOf(STREAMS.values())) tickStream(s, now);
-        for (Fall f : List.copyOf(FALLS.values())) {
-            ServerPlayer p = f.owner;
-            if (p.isRemoved()) { FALLS.remove(p.getUUID()); continue; }
-            long age = now - f.start;
-            // Landing is caught by the fall event; this catches a landing with too short a drop for one, and a timeout.
-            if (age > 4 && (p.onGround() || p.isInWater()) || age > 100) land(p, Math.max(2, p.fallDistance));
-            else if (age % 6 == 0) ArmPosePayload.show(p, ArmPose.REGEN_LEAP, 12);
-        }
-        LEAPT.entrySet().removeIf(x -> {
-            ServerPlayer p = e.getServer().getPlayerList().getPlayer(x.getKey());
-            return p == null || !RegenerationService.isIndestructible(p) && !falling(p);
-        });
-        for (var entry : List.copyOf(FEIGNING.entrySet())) {
-            ServerPlayer p = e.getServer().getPlayerList().getPlayer(entry.getKey());
-            if (p == null) { FEIGNING.remove(entry.getKey()); continue; }
-            long left = entry.getValue() - now;
-            if (left <= 0 || !p.isAlive() || BodyService.isDowned(p)) { getUp(p); continue; }
-            if (left % 10 == 0) {
-                p.heal(1);
-                show(p.serverLevel(), Piece.REGEN_FEIGN, p.position(), p.position(), left / (float) FEIGN_TICKS, p);
+    // ---- Martyr
+    /** Bloodletting: a cut palm, and a fan of it six blocks ahead. Friends mend and are clean, and the dead burn. */
+    static boolean bloodletting(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), aim = p.getLookAngle();
+        float amount = 4 + RegenMoves.tier(p);
+        for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(RegenGeometry.LET), x -> x != p && x.isAlive() && !x.isSpectator())) {
+            Vec3 to = RegenMoves.middle(t).subtract(eye);
+            if (to.length() > RegenGeometry.LET || to.normalize().dot(aim) < .55 || !StyleHits.exposed(p, eye, RegenMoves.middle(t))) continue;
+            if (t.isInvertedHealAndHarm()) {
+                if (!Allies.spares(p, t)) { StyleHits.hurt(t, com.jayptucker.heroesevolved.ability.PowerDamage.of(p), amount); t.igniteForSeconds(2); }
+            } else if (RegenMoves.friend(p, t)) {
+                RegenMoves.heal(p, t, amount);
+                clean(t);
+                RegenerationService.share(p, t);
             }
         }
-        AMBUSH.values().removeIf(until -> until < now);
+        RegenMoves.pay(p, 2);
+        RegenMoves.show(p, Piece.REGEN_FAN, eye.add(0, -.3, 0), eye.add(aim.scale(6)), 1, p);
+        RegenMoves.pose(p, ArmPose.REGEN_FLING, 12);
+        RegenMoves.sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.3F);
+        RegenMoves.sound(p, p.position(), SoundEvents.HONEY_BLOCK_BREAK, 1, .7F);
+        return true;
     }
-
-    @SubscribeEvent
-    public static void target(LivingChangeTargetEvent e) {
-        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && feigning(p)) e.setCanceled(true);
+    private static int clean(LivingEntity t) {
+        int n = t.isOnFire() ? 1 : 0;
+        t.clearFire();
+        for (MobEffectInstance e : List.copyOf(t.getActiveEffects())) if (!e.getEffect().value().isBeneficial() && t.removeEffect(e.getEffect())) n++;
+        return n;
     }
-
-    /** She can't swing while lying still; trying gets her up. */
-    @SubscribeEvent
-    public static void attack(AttackEntityEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && feigning(p)) { getUp(p); e.setCanceled(true); }
+    private static LivingEntity wounded(ServerPlayer p) {
+        LivingEntity f = RegenMoves.aimFriend(p, RegenGeometry.PALM);
+        if (f != null && f.getHealth() < f.getMaxHealth()) return f;
+        return RegenMoves.friends(p, p.position(), RegenGeometry.PALM).stream().filter(t -> t.getHealth() < t.getMaxHealth()).max(java.util.Comparator.comparingDouble(t -> t.getMaxHealth() - t.getHealth())).orElse(null);
     }
-
-    @SubscribeEvent
-    public static void damage(LivingIncomingDamageEvent e) {
-        // The ambush after Play Dead: her next melee hit lands harder.
-        if (e.getSource().getEntity() instanceof ServerPlayer p && e.getSource().getDirectEntity() == p
-                && AMBUSH.remove(p.getUUID()) != null) {
-            e.setAmount(e.getAmount() + AMBUSH_DAMAGE);
-            show(p.serverLevel(), Piece.REGEN_IMPACT, e.getEntity().position(), e.getEntity().position(), 1.5, null);
+    /** Take the Wound: a palm on it, and it's theirs: up to four hearts of it, and whatever it was. */
+    static boolean takeTheWound(ServerPlayer p) {
+        LivingEntity f = wounded(p);
+        if (f == null) return false;
+        float taken = Math.min(8, f.getMaxHealth() - f.getHealth());
+        var source = f.getLastDamageSource();
+        RegenMoves.heal(p, f, taken);
+        RegenerationService.takeFor(p, f, source == null ? p.damageSources().generic() : source, Math.max(RegenGeometry.REAL, taken * .6F), false);
+        RegenerationService.share(p, f);
+        RegenMoves.pose(p, ArmPose.REGEN_DRAW, 14);
+        RegenMoves.show(p, Piece.REGEN_STREAM, RegenMoves.middle(f), RegenMoves.hand(p), 6, p);
+        RegenMoves.sound(p, f.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1, .8F);
+        return true;
+    }
+    private static boolean ill(LivingEntity t) { return t.isOnFire() || t.getTicksFrozen() > 0 || t.getActiveEffects().stream().anyMatch(e -> !e.getEffect().value().isBeneficial()); }
+    private static List<LivingEntity> cursed(ServerPlayer p) { return RegenMoves.friends(p, p.position(), RegenGeometry.JUMPS).stream().filter(RegenSkills::ill).toList(); }
+    /** Give It Here: every fire, poison and curse on them. It's one good wound, and fire if any of it was. */
+    static boolean giveItHere(ServerPlayer p) {
+        boolean fire = false;
+        int n = 0;
+        for (LivingEntity f : cursed(p)) {
+            fire |= f.isOnFire();
+            f.setTicksFrozen(0);
+            n += clean(f);
+            RegenMoves.show(p, Piece.REGEN_STREAM, RegenMoves.middle(f), RegenMoves.middle(p), RegenGeometry.JUMPS_TICKS, p);
         }
+        if (n == 0) return false;
+        boolean burnt = fire;
+        float hurt = Math.min(8, RegenGeometry.REAL + n);
+        RegenMoves.pose(p, ArmPose.REGEN_EMBRACE, 14);
+        RegenMoves.sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, .8F);
+        RegenMoves.after(p, RegenGeometry.JUMPS_TICKS, () -> {
+            RegenMoves.pay(p, hurt * Growths.GROWTHS.guard(p, burnt ? Growth.CHAR : Growth.BITTER));
+            Growths.GROWTHS.wound(p, burnt ? Growth.CHAR : Growth.BITTER, Part.BODY, hurt, null);
+        });
+        return true;
     }
+
+    // ---- Recovery
+    private static BlockHitResult sight(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition();
+        return p.level().clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(RegenGeometry.THROW)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
+    }
+    private static ItemEntity reached(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        return p.serverLevel().getEntitiesOfClass(ItemEntity.class, new AABB(eye, eye.add(look.scale(RegenGeometry.THROW))).inflate(1), i -> i.isAlive() && !i.hasPickUpDelay()).stream()
+                .filter(i -> { Vec3 d = i.position().subtract(eye); double on = d.dot(look); return on > 0 && d.subtract(look.scale(on)).length() < .9 && StyleHits.exposed(p, eye, i.position().add(0, .2, 0)); })
+                .min(java.util.Comparator.comparingDouble(i -> i.distanceToSqr(p))).orElse(null);
+    }
+    private static BlockHitResult control(ServerPlayer p) {
+        BlockHitResult hit = sight(p);
+        if (hit.getType() != HitResult.Type.BLOCK || !p.level().mayInteract(p, hit.getBlockPos()) || !p.level().getWorldBorder().isWithinBounds(hit.getBlockPos())) return null;
+        return works(p.level().getBlockState(hit.getBlockPos()).getBlock()) ? hit : null;
+    }
+    private static boolean works(Block b) {
+        return b instanceof LeverBlock || b instanceof ButtonBlock || b instanceof DoorBlock || b instanceof TrapDoorBlock || b instanceof FenceGateBlock || b instanceof BellBlock;
+    }
+    /** Lend a Hand: the left one, all sixteen blocks of the way. It does what a hand does there, and then it's no use to anybody. */
+    static boolean lendAHand(ServerPlayer p) {
+        ItemEntity item = reached(p);
+        BlockHitResult hit = item == null ? control(p) : null;
+        if (item == null && hit == null) return false;
+        Vec3 from = StyleHits.hand(p, 1, false), to = item != null ? item.position() : hit.getLocation();
+        int flies = Math.max(3, (int) Math.ceil(from.distanceTo(to) / 2));
+        BodyService.shatter(p, BodyService.Limb.LEFT_ARM, flies * 2, 30);
+        RegenMoves.pose(p, ArmPose.REGEN_THROW, 12);
+        RegenMoves.show(p, Piece.REGEN_ARM, from, to, flies, null, item != null ? 1 : 0);
+        RegenMoves.sound(p, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1, .7F);
+        RegenMoves.after(p, flies, () -> {
+            if (hit != null) {
+                BlockPos at = hit.getBlockPos();
+                if (works(p.level().getBlockState(at).getBlock()) && WorldMutationPolicy.mayUse(p, p.serverLevel(), at)) p.level().getBlockState(at).useWithoutItem(p.level(), p, hit);
+            } else if (item.isAlive()) { com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(item); Casts.start(new Fetch(p, item, flies)); }
+        });
+        return true;
+    }
+    /** It crawls back with it, quickly. */
+    private static final class Fetch extends RegenMoves.Out {
+        final ItemEntity item; final int over;
+        Fetch(ServerPlayer p, ItemEntity item, int over) { super(p); this.item = item; this.over = over + 20; }
+        @Override protected boolean tick() {
+            if (!item.isAlive() || item.level() != level) return false;
+            Vec3 to = RegenMoves.middle(p).subtract(item.position());
+            if (to.length() < 1.2 || age > over) { if (to.length() < 1.2) item.setNoPickUpDelay(); return false; }
+            item.setDeltaMovement(to.normalize().scale(Math.min(1.6, to.length() * .6)));
+            item.hurtMarked = true;
+            return true;
+        }
+        @Override protected void end() { com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(item); }
+    }
+    private static LivingEntity dying(ServerPlayer p) {
+        return java.util.stream.Stream.concat(java.util.stream.Stream.ofNullable(RegenMoves.aimFriend(p, RegenGeometry.REVIVE)), RegenMoves.friends(p, p.position(), RegenGeometry.REVIVE).stream())
+                .filter(t -> Lives.down(t) || t.getHealth() < t.getMaxHealth() / 3).findFirst().orElse(null);
+    }
+    /** Revive: both hands on their chest, and push. */
+    static boolean revive(ServerPlayer p) {
+        LivingEntity t = dying(p);
+        if (t == null) return false;
+        if (Lives.down(t)) Lives.up(p, t);
+        t.setHealth(Math.max(t.getHealth(), t.getMaxHealth() * .65F));
+        t.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, false, false, true));
+        RegenerationService.share(p, t);
+        MasteryService.awardRescue(p, 8);
+        RegenMoves.pose(p, ArmPose.REGEN_COMPRESS, RegenGeometry.PUSHES);
+        RegenMoves.show(p, Piece.REGEN_CPR, t.position(), t.getEyePosition(), t.getBbHeight(), t);
+        RegenMoves.sound(p, t.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6F, 1);
+        return true;
+    }
+
+    // ---- What other parts ask
+    private static final Map<UUID, Float> FELL = new HashMap<>();
+    static void falls(ServerPlayer p, float blocks) { FELL.put(p.getUUID(), blocks); }
+    static float fell(ServerPlayer p) { return FELL.getOrDefault(p.getUUID(), 0F); }
+    /** Lying there as if they were dead: they're drawn on their back, and nothing's after them. */
+    public static boolean feigning(ServerPlayer p) { return Lives.feigning(p); }
+    public static boolean ambushing(ServerPlayer p) { return Lives.ambushing(p); }
 
     public static void forget(ServerPlayer p) {
-        UUID id = p.getUUID();
-        HOLDS.remove(id); STREAMS.remove(id); FALLS.remove(id); LEAPT.remove(id); AMBUSH.remove(id);
-        InHarmsWay.forget(p);
-        PassItOn.forget(p);
-        if (FEIGNING.remove(id) != null) {
-            var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
-            if (speed != null) speed.removeModifier(FEIGN_SPEED);
-            if (!BodyService.isDowned(p)) p.setForcedPose(null);
-            BodyService.sync(p);
-        }
+        FELL.remove(p.getUUID());
+        Casts.forget(p, ModAbilities.REGENERATION_ID);
+        Growths.GROWTHS.forget(p);
+        Mends.forget(p); Gifts.forget(p); Bonds.forget(p); Lives.forget(p); Recovery.forget(p); RegenHidden.forget(p); Partners.forget(p); LastOneStanding.forget(p);
     }
-
-    @SubscribeEvent
-    public static void stopping(ServerStoppingEvent e) {
-        HOLDS.clear(); STREAMS.clear(); FALLS.clear(); LEAPT.clear(); FEIGNING.clear(); AMBUSH.clear();
-    }
+    static void clear() { FELL.clear(); Growths.GROWTHS.clear(); Mends.clear(); Gifts.clear(); Bonds.clear(); Lives.clear(); Recovery.clear(); RegenHidden.clear(); Partners.clear(); }
+    static long now(ServerPlayer p) { return Reserve.now(p); }
 }

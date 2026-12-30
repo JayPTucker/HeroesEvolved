@@ -1,169 +1,162 @@
 # Pyrokinesis and Helixite
 
-> **An old-world power (1.0).** This is how it plays and looks today. It is not a model for 2.0's powers, whose bar is
-> [animation-guide.md](animation-guide.md).
+One of the old world's powers ([1.0-powers.md](1.0-powers.md)): nobody has it or draws it in the new world, and it climbs to
+Level 20. Remade in December 2026 from [this design](pyrokinesis-rework.md). See
+[ranged attack distances](projectile-ranges.md) for how far things reach, and [stamina-balance.md](stamina-balance.md) for what
+every move costs. Numbers are configurable starting values.
 
-See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
+## The idea: fire needs air
 
-Character sources: [Meredith Gordon](https://heroes.fandom.com/wiki/Meredith_Gordon),
-[Flint Gordon](https://heroes.fandom.com/wiki/Flint_Gordon) and
-[Pyrokinesis](https://heroes.fandom.com/wiki/Pyrokinesis). Meredith's orange fire is the base
-power. Flint's hotter blue flame is its high-end state. Numbers are configurable starting values.
+Shut a burning room up tight and the flames die down, and it goes black, and quiet. Then somebody opens the door.
 
-Pyrokinesis is the thirteenth unique power. It uses the normal one-owner rule, Eclipse assignment,
-awakening, mastery and skill points.
+**Breathe in, and a burning foe goes dark. Breathe out, and it bursts.**
 
-## Passive
+1. **Light.** Any fire of yours: a spear, a breath, a punch.
+2. **Starve.** Sneaking breathes in, whichever move you do it with. The flame leaves them and comes to your mouth, and what's left
+   smoulders: black, with red in the cracks. They can't sprint or call for help, and they aren't being burned.
+3. **Open.** Any fire of yours that touches a dark foe lets the air back in. That's a **backdraft**: 4 blocks wide, and as strong
+   as the burning you put out.
 
-- **Fire can't hurt you.** Burning, fire blocks and fireballs do nothing. From **level 3**, lava
-  can't hurt you either. Another pyrokinetic's attacks still can: theirs is a power, not just fire.
-- **Your flames always burn.** Every Pyrokinesis hit, punches and kicks included, is its own kind of damage rather than
-  ordinary fire, so Fire Resistance, a server with fire damage turned off, or another mod's fire-proof gear doesn't
-  stop it. Armor still softens it, and creatures made of fire (blazes, striders, magma cubes) still shrug it off.
-- **Burning Touch (level 2):** your punches set targets on fire.
-- **Heat (0–100):** using fire builds Heat. It starts cooling three seconds after you stop.
-  At **80 Heat** your flames turn **blue** and deal 50% more damage. Water and rain reset Heat to zero.
-- **Fuel and weakness:** standing in fire or lava restores 3 stamina per second. Water and rain cost
-  2 stamina per second (recovery keeps running against it, so you tire rather than stall). Cold damage, including Cryokinesis, hurts you 50% more. A hostile
-  Ice Blast or a solid freeze also drains your Heat and snuffs active flame attacks and jets.
-- **Rain puts you out.** Standing in the rain (rain falling on your feet or head; a roof, an overhang or a dry biome
-  keeps you burning), Pyrokinesis does nothing. Every move, firebending strike, dodge and combo **fizzles** instead
-  (a hiss and a puff of smoke from the palms, free: no stamina, no cooldown). The moment the rain reaches you, held
-  flames go out: Flame Flight's jets, breath and palm streams, the fire ring, Ember Mines, a falling sun and the
-  Phoenix (which also burns out if it flies into rain). Smoke keeps curling off you until you get under cover.
-- **Contained fire:** crouch while casting and creatures still burn, but no fire blocks are placed.
+- **The chain.** A burst drags in the air from 5 blocks round it. Whoever is *burning* there goes dark as it happens. Whoever was
+  dark *already* bursts too, half a second later. So put them all out, then light one.
+- **Held long, it goes blue.** For 3 seconds the cracks are red. Then they turn blue, and the burst is half as big again. At 5
+  seconds it's simply out, and you get nothing.
+- **A small fire makes a small burst.** What your fists light goes off a third as hard as what a spear lights, and throws nobody but them.
+- **Your own burst never hurts you. It throws you** (below).
+- **It's fair to be hit by.** A dark player can get wet, or stand still and sneak for a second to pat it out. Stepping 5 blocks from
+  their friends keeps it to one.
+- **A boss** goes dark for 2 seconds at most, and the burst counts as one heavy hit. It isn't thrown.
 
-## Actions
+**Three colours** always mean the same thing. **Orange** is burning. **Soot** is starved. **Blue** is air getting in.
 
-The base kit combines sustained flight, aimed fire constructs and Heat-powered attacks. Action IDs,
-skill purchases and equipped loadouts carry over.
-These are the default keys; Loadout moves any action to any key.
+## Your ribs, and Runaway
 
-| Key | Level | Action | Behavior | Base stamina / cooldown |
-| --- | --- | --- | --- | --- |
-| G | 1 | **Cinder Spear** | Tap for a 80-block fire bolt or hold up to 1 s for a piercing spear. A full charge can spend 20 Heat to widen the strike. Burning enemies can detonate and scorch others nearby. A fully charged spear also primes armed Ember Mines along its path. | 14 / 1.25 s |
-| H | 1 | **Dragon's Breath** | Hold a sweeping flame cone for up to 5 s. It pushes enemies back and builds Heat, extending its reach from 6 to 10 blocks. Aim at your Firestorm to feed it. Works during Flame Flight. | 12 / 4 s, then 3 stamina every 5 ticks |
-| Z | 2 | **Firestorm** | Mark the ground for 0.6 s, then raise a radius-4 fire circle for 8 s. It draws in burning foes and consumes exposed hostile shots. Breath widens it to 5.5 blocks and makes it burn faster. Shift + Z collapses the circle after a short warning. Heat and a fanned circle strengthen the blast. | 35 / 15 s |
-| X | 3 | **Flame Flight** | Toggle flight with this key or double-tap Jump. Scroll for throttle, then hold Forward to cruise in a streamlined flying pose with banking. Release to brake into a hover; toggle again for a soft landing. While airborne, Shift + X spends 16 stamina to dive into a fiery impact. | 25 / 5 s to start; 6 stamina/s hovering, 10 stamina/s moving or boosting |
-| V | 5 | **Sunfall** | Hold up to 3 s to grow a miniature sun above the locked target. Release to drop it onto the marked area. Longer charges widen the impact up to 10 blocks. Stored Heat fuels the blast, and blue Heat makes it hotter. Shift + V cancels the charge. | 75 / 48 s with default config and shared balance |
+The bars of a grate glow in your chest: one lit for each fire you're holding dark. You can hold three at Level 1, five at 10 and
+seven at 20. With every bar lit, the oldest goes out to make room. The same count is the first ring under your ability keys. From
+Level 10 your hands are black to the wrist, too.
 
-## How you move
+Each fire you take also fills the second ring. When it's full, press Cinder Spear and Dragon's Breath together for **Runaway**: for
+8 seconds nothing waits. Whatever your fire touches goes dark and bursts by itself a heartbeat later, all of it blue. The price is
+your own air. You're **Out of Puff**: bent over, no sprint and no moves for 2 seconds, and one more for each second you stayed past 8.
+A friend who stands beside you for a second gets your breath back.
 
-You move like a firebender: power comes from your breath and your hips. Before a cast you breathe in, your chest
-lifting and your weight sitting back; then you drive from your back foot, hips first and shoulders after, and you land
-in a deep stance with the breath let out. Punches turn your shoulders into them, a roundhouse leans you back off the
-kick, a sweep folds you low over your planted hands, and Dragon Coil turns you into the thrust palm. Held fire (the
-forge, the breath, the sun) rises and falls with your breathing. Phoenix throws you up with the bird. Your awakening
-has you breathing deeper and deeper over your fists until the fire breaks out and throws your arms wide.
+## The five core moves
+
+Each changes with how you press it: a tap, a hold, in the air, sprinting, sneaking, or right after a dodge.
+
+| Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | After a dodge |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Cinder Spear** | A bolt that sets one foe alight, up to 80 blocks off | It grows for a second and goes through three | Straight down: a ring of fire where it lands | Off the shoulder. You don't slow | You snatch the fire off one foe. It goes dark, and your next spear is that fire, half as strong again | Point blank: alight and dark in one blow |
+| 1 | **Dragon's Breath** | One short puff. It lights nothing, and opens whatever is dark | The cone, for as long as you've breath, 6 blocks growing to 10 | It pushes you back and up | You run on, and leave a wall of it behind you | **The long breath in.** Every flame in front of you goes dark, and each foe is pulled a step closer | Round you in a ring |
+| 3 | **Firestorm** | A ring of fire where you look, 4 blocks across | It climbs into walls, and whoever stays inside starts to run short of air | It comes down with you, and lands when you do | It rolls ahead of you like a hoop | **Shut the lid** on a ring you have: everything inside goes dark together | It closes round whoever just swung at you |
+| 6 | **Flame Flight** | Take off, or land | The afterburner | **Meteor Dive:** you land as a backdraft yourself | A low run, with the ground behind you alight | **Dark jets:** you glide, with no light and no sound | One burst sideways. Where you were is on fire |
+| 10 | **Sunfall** | A small sun, dropped at once | It drinks every fire within 16 blocks and grows with each | You ride it down | It rolls along the ground ahead of you | **The black sun:** it hangs there, and foes under it choke until you let go | Straight down on the one who missed you |
+
+Friends never go dark and never burn, and breathing in puts out a friend who's on fire.
 
 ## Firebending: fists, feet and dodges
 
-A pyrokinetic fights with fire thrown from the fists and feet, and dodges on jets of flame. None of it needs a key:
-it's how your bare hands and movement keys work once you have the power.
+With no weapon or tool in hand you fight with fire. The three strikes are the rule: **light, starve, open.**
 
-### Strikes (left-click with no weapon or tool in hand)
+| Move | How | What happens |
+| --- | --- | --- |
+| **Jab** | Attack | A fist of fire that sets the first foe on your aim alight |
+| **Cross** | Attack again | It lands and pulls back hard, and the fire comes with it: they go dark |
+| **Roundhouse** | Attack a third time | A crescent of fire 7 blocks out. Whoever is dark in it opens |
+| **Sweep kick** | Crouch and attack | A ring of fire along the ground that takes the legs from under everyone round you, and lights them |
+| **Jet Step** | Movement and left or right | Flame from your boots and palm throws you about 5 blocks sideways |
+| **Flip Kick** | Movement and back | You backflip away as your feet kick an arc of fire up through everything in front |
+| **Counterflame** | Dodge through a blow | You breathe in as it goes past, and whoever threw it goes dark. Your next punch is free, and is the open door |
 
-Each click throws the next strike of a combo. A click within about a second of the last keeps the combo going; a
-slower one starts it again. Clicking at a block you're close enough to dig still digs it.
+Strikes never set blocks alight. Out of stamina, the click is a plain punch. `fightingStyleStrikes` and `fightingStyleDodges` in the
+client config switch the style off. The rules every style shares are in [fighting-styles.md](fighting-styles.md).
 
-| Strike | Level | What happens | Stamina |
-| --- | --- | --- | --- |
-| **Jab** | 1 | Your lead fist snaps out and a fist of fire flies 16 blocks along your aim. It hits the first enemy in its path for 0.8 + 0.2 × level fire damage and knocks them back a little, without setting them alight. | 2 |
-| **Cross** | 1 | The same from your rear fist. At level 1 the jab and cross simply alternate. | 2 |
-| **Roundhouse** | 2 | The third strike. Your rear leg swings round at hip height and throws a crescent of fire 7 blocks out, 110° wide. Everything in it takes 0.4 + 0.2 × level, burns for 1 s and is thrown away from you. | 5 |
-| **Sweep kick** | 2 | **Crouch and click.** You drop low and sweep one leg through a full turn. A ring of fire rolls out 4 blocks across the ground, burning and tripping everyone round you, front and back. | 5 |
+## Getting around
 
-- Strikes follow Heat like the rest of the kit: blue fire hits 50% harder.
-- Strikes never set blocks on fire, so they're safe to throw anywhere.
-- A kick whose fire sweeps through your own **Firestorm** fans it, the same as Dragon's Breath does.
-- Holding an item, standing in water, or holding a cast (Breath, a charging Spear or Sunfall) means an ordinary punch.
-  So does running out of stamina: the click still lands as a punch on whatever you were aiming at.
+- **Ride the Blast (Level 1).** Any backdraft of yours within 4 blocks throws you away from it and up, about 6 blocks, unharmed. Jump
+  as it goes off and it's 10. Nobody has to be in it: breathe in at a torch or a campfire and it goes dark, and will do. Sneak to
+  stay where you are.
+- **Flame Flight (Level 6).** Double-tap Jump works too. Scroll sets the throttle from 0 to 4: cruise is 1.35 to 3 blocks a tick.
+  Hold Forward to cruise and let go to hover. **Sprint** while holding Forward is the afterburner, about 5 blocks a tick and up
+  to 5.8 with banked Momentum, for 8 more stamina a second. Flying costs 10 stamina a second and hovering 6. **Momentum** builds
+  as you travel and is spent on Meteor Dive. Landing, being put out or running dry leaves 6 seconds of slow falling.
+- **Dark jets.** Sneak and press Flame Flight in the air. You glide a long way, and nothing sees you coming.
 
-### Dodges (Movement + a direction)
+## Passive
 
-| Dodge | Level | What happens | Stamina |
-| --- | --- | --- | --- |
-| **Jet Step** | 1 | **Hold Movement (Left Alt) and press left or right.** Flame bursts from your feet and the far palm and throws you about 5 blocks sideways, leaving scorch marks on the ground. | 8 |
-| **Flip Kick** | 2 | **Hold Movement and press back.** Your feet fire down and forward and you backflip away. As your legs come over, they kick an arc of fire up through everything in front of you, launching them into the air. At level 1, back is a plain Jet Step backward. | 11 |
+- **Fire can't hurt you,** and from Level 3 neither can lava. Another pyrokinetic's attacks still can: theirs is a power, not just fire.
+- **Your flames always burn.** They're their own kind of damage, so Fire Resistance, a server with fire damage switched off or another
+  mod's fireproof gear doesn't stop them. Armour softens it, and creatures made of fire (blazes, striders, magma cubes) shrug it off.
+- **Rain halves your fire,** and nothing stays dark in it: it just goes out. **Under water** nothing works at all, and your jets go out.
+- **Cold hurts you half as much again.** An Ice Blast or a solid freeze stops your breath: whatever you're doing ends, and every dark
+  foe is simply out.
+- **Rooms and corridors help.** With walls on three sides or more a burst has nowhere else to go, and reaches up to twice as far.
 
-- Dodges have a 0.9 s cooldown and also work during Flame Flight, where the jet step is a quick sideways burst.
-- Your landing is cushioned for two seconds after any dodge.
-- **Evasion:** for the first 8 ticks (0.4 s) of a dodge, blows from creatures, players and projectiles miss you.
-- **Counterflame:** the first blow you evade in a dodge gives 10 Heat and loads your rear fist, which glows. Your
-  next click within two seconds is a free cross that throws a fireball: twice as wide, 2.2× damage, a heavier
-  knockback, and it bursts over nearby enemies if the target was already burning. Dodge through an attack and punish
-  it straight away.
+## Skill tree
 
-Both controls can be switched off in the client config (Mods → Heroes Evolved → Config: `fightingStyleStrikes` and
-`fightingStyleDodges`, shared with Electrokinesis's and Hydrokinesis's styles). Server owners can change the stamina
-costs and the dodge cooldown under `pyrokinesis` in the common config.
+Three branches, all open from Level 1. Any earlier skill in a branch opens the next. Where two share a line you pick one: they
+are versions of the same core move, for good until a respec. Capstones open at 18, and Evolving at 20 holds a second.
 
-Firebending was the first fighting style, and the others are built on it: Electrokinesis fights with sparks and flashes
-of lightning ([electrokinesis.md](electrokinesis.md#fighting-style-lightning)) and Hydrokinesis as a waterbender
-([hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style)). The controls, the evasion window and the cushioned
-landing work the same for all three.
+### Kindler: many
 
-## Flame Flight and Heat
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Kindling** | A burning foe sets light to any other it touches |
+| 3 | **Flashpoint** | A burst drags in air from 8 blocks round it, not 5 |
+| 6 | **Ember Lash** (active) | A rope of fire round one foe, up to 20 blocks off. It lands three blocks in front of you, wherever you're looking by then, and arrives dark |
+| 10 | **Sparks Fly** or **Pull the Pin** | Cinder Spear throws three sparks where it lands, each at somebody who isn't alight; or it stays stuck in them, and pressing again brings it home with their air |
+| 10 | **Ember Mine** (active) | An ember pushed into the ground, already dark. Two at once, for 40 seconds. Any fire of yours opens it, or any foe that steps on it |
+| 14 | **Flashover** (active) | Every burning foe you can see within 16 blocks goes dark at once, and 0.6 seconds later they all open. It uses none of your bars |
+| 14 | **Kiln** or **Loose Ring** | Firestorm holds three more dark for you, off your bars; or kick the ring, or puff at it, and it rolls away until it hits something |
+| 18 | **Wildfire** (capstone) | The last burst of a chain sets everybody still standing alight again |
 
-- **X or double-tap Jump** toggles Flame Flight. Double-tap Jump always selects the base flight
-  action even if a learned technique occupies X.
-- **Scroll the mouse wheel** to choose throttle, like Flight. Level 1 unlocks settings 0–1, and each
-  Power Level up to 4 opens the next, so level 4 has all of 0–4. Setting 0 allows slow positioning; release movement to hover. Flight starts at setting 1.
-- **Settings 1–4 cruise at 1.35, 1.9, 2.45 and 3 blocks a tick** (27 to 60 blocks a second) with the default
-  cruise speed, and the jets hold that speed in climbs and dives as well as level flight. Before December 2026,
-  vanilla's air friction quietly held the top setting to 2.27 blocks a tick and a straight climb to 1.24. While
-  the world ahead is still loading, cruise waits at 2.2 blocks a tick, as Flight's does.
-- **WASD** steers relative to your view. Hold Forward to cruise along your aim, including climbs
-  and dives. Release movement to brake into a hover. Cruise eases into a streamlined flying pose
-  and banks smoothly through turns while the camera stays level.
-- **Space** rises; **Shift** descends, at half a block a tick (0.65 with Pillar of Flame). Flames stream from
-  both hands and feet in hover and cruise.
-- The on-screen throttle, Momentum and Heat readouts show your selected speed and reserves.
-- **Hover control improves with level:** level 3 gently sways and bobs, level 4 has less drift,
-  and level 5 holds steady. The drift is smooth and fades while steering.
-- **Sprint while holding Forward** ignites the afterburner, paying **8 Heat up front** for each
-  second of boost. It reaches full thrust in 5 ticks: about 5.1 blocks a tick at the top throttle, rising to
-  5.8 with banked Momentum. Attacks build
-  Heat, so fighting replenishes fuel for another burst of speed. Moving or boosting costs 10
-  stamina per second; hovering costs 6.
-- **Momentum (0–100)** builds from real forward travel at a cruise throttle. Faster settings and
-  boosting build it faster; hovering lets it bleed away. Pushing into a wall does not build it.
-  Momentum adds to afterburner speed and is spent on a wider, harder Meteor Dive.
-- **X** ends flight. **Shift + X** while airborne starts **Meteor Dive**. Hang for 0.4 s as flame folds
-  inward, then steer the accelerating plunge. On contact, flame washes out in a circle and nearby
-  players feel the impact. Exposed enemies burn and get thrown clear.
-- Past an empty bar Flame Flight [over-exertion](stamina-balance.md#over-exertion)s and keeps you up on your health. Stopping flight, your body giving
-  out, or being quenched by water or rain gives **6 seconds of Slow Falling**. Death, logout, dimension changes and loss of the power clear flight state.
-- **Pillar of Flame** reduces hover drain to 4 stamina per second and strengthens vertical thrust.
+### Blue Flame: one
 
-Place Firestorm, then feed it with Dragon's Breath to gather a wider group. Collapse the fed circle
-or take off, afterburn around the group and dive back into it. For a ranged setup, plant Ember Mines
-along a route and light them from a distance with Blue Lance or a fully charged Cinder Spear.
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Stoke** | Hit a dark foe with anything that isn't fire and its burst is a quarter stronger, up to three times |
+| 3 | **Short of Air** | A dark foe hits a third less hard |
+| 6 | **Heat Mantle** (active) | For 8 seconds shots burn up before they reach you, and foes who stand close catch fire. Each shot is a breath you're holding: breathe out, and each flies at somebody |
+| 10 | **Long Draught** or **Full Lungs** | The puff goes on for 24 blocks and opens everything on the way; or breathing in reaches all the way round you |
+| 14 | **White Heat** | They turn blue after 2 seconds, and stay dark for 8 |
+| 14 | **Heavy Air** or **Two Suns** | Nobody under the black sun can walk out; or hang a black one and drop a burning one, and bring them together |
+| 18 | **Flint's Fury** (capstone) | Hold just one foe dark and its burst is a quarter stronger for each bar left empty |
 
-## Feel and effects
+### Phoenix: friends, and yourself
 
-- Every flame is pixel fire: ragged, flickering tongues in crisp bands from a dark red rim through orange and gold
-  to a small white-gold heart, with embers winking off the tips. Fists, jets, breath, fireballs, walls, ground fire,
-  the Phoenix and the sparks Backdraft throws all burn the same way. At blue Heat the same tongues burn indigo at the
-  rim, blue in the body and white-blue at the heart, and blue fire gives off no smoke. Cinder Spear gathers at the casting hand, then a fireball pulls a curling
-  trail out along the aim. Dragon's Breath rolls outward in overlapping tongues of flame.
-- Firestorm marks its footprint before raising a turning wall of fire. Collapse folds the wall inward,
-  then throws flame back across its footprint. Sunfall burns above the warning ring, accelerates
-  into it, then sends a column and a wave across the marked area.
-- In flight the flame streams follow your palms and boots as you bank. The afterburner opens a longer
-  exhaust and leaves a fading wake along your path. Meteor Dive gathers a collar of flame before it
-  releases. The flight camera stays level.
-- **Firebending.** A jab or cross flares at the knuckles, then a tight fist of flame with a combed tail flies along
-  your aim and splashes back where it lands. Your shoulders turn into each punch while the other fist guards your
-  chin. The roundhouse chambers your rear leg and swings it round as your hips twist with it. A crescent of flame
-  tongues unrolls behind the foot, with a bright leading lip, and flies outward. The sweep kick spins your body once
-  on one planted leg and rolls a wheel of fire out across the ground. A jet step leans you into the dash, with jets
-  from both feet and the far palm, a launch blast behind you and two scorched skid marks. The flip kick turns a full
-  backflip as an arc of fire rises in front of you. A Counterflame snaps a ring of flame round your body, and your
-  rear fist burns until you throw it.
-- Ember Lash curls from hand to target as it reels. The Mantle turns around the caster, and mines mark
-  their blast radius when triggered. Cauterizing Flame climbs around its recipient. Fire Shepherd draws
-  streams from fires and rescued allies into the caster's palm. The Phoenix folds its wings on a dive.
+| Level | Skill | What it does |
+| --- | --- | --- |
+| 1 | **Warm Blood** | Standing in fire gives you stamina, and your breath back sooner |
+| 3 | **Cauterizing Flame** (active) | Closes a friend's wounds within 8 blocks, or your own, and clears what's wrong with them |
+| 6 | **Fire Shepherd** (active) | Calls in every fire near you, off friends, walls and trees. Each heals you a little |
+| 10 | **Hearthkeeper** | Your bursts throw friends too, unharmed, and they land softly |
+| 10 | **Phoenix** (signature) | A bird of fire out of your chest, with a black feather for each foe you're holding dark. It dives on each and opens it. If it opened them all it comes home blue and heals you twice as much |
+| 14 | **Wingbeat** (active) | Wings of flame and one beat, five blocks up. What was under you opens. Press again in the air for a second |
+| 14 | **Contrail** or **Night Flight** | Your exhaust hangs in the air for 6 seconds: light one end; or with the jets dark you're as fast as you are burning, 4 seconds at a time |
+| 18 | **Pillar of Flame** (capstone) | Fall while you hold three foes dark or more, and you go out, and come back burning with 4 hearts. It takes every breath. Not in rain or water, and once every 10 minutes |
+
+The three Supers are on the [Classes](classes.md) page: **Rising Sun**, whose fifth blow puts them out and whose sixth opens them;
+**Living Flame**, when whoever strikes you goes dark until it ends; and **Bonfire Vigil**, which takes the air from burning foes who
+come near.
+
+## What nobody tells you
+
+A few things this power does are never explained in the game. They're found by trying, and once found they're yours for good. They
+all follow from the rule: ask what else has fire in it, or a door.
+
+<details><summary>The seven of them (spoilers)</summary>
+
+| Technique | How | What it does |
+| --- | --- | --- |
+| **Lights, Please** | Breathe in, in a room with six torches or more | They all go dark. Breathe out and they come back, one after another |
+| **Open Door** | Leave a fire in a closed room, and go out | It starves in there. The next one to open the door opens the fire |
+| **Up the Flue** | Set off a backdraft at the foot of a shaft | All of it goes up, and so does anybody standing in it |
+| **Firebreak** | Breathe in for 3 seconds at the edge of a burning forest | 32 blocks of it go out at once |
+| **Back in the Forge** | Puff on a lit furnace | It finishes what's in it, straight away |
+| **Breathe Together** | Two people with Pyrokinesis: one breathes in, the other out | The burst belongs to both, and is twice as wide |
+| **Chimney Sweep** | Fight on in the smoke your bursts leave | You see everyone in it by their cracks. They can't see you |
+
+</details>
 
 ## Real fire
 
@@ -198,71 +191,16 @@ shares are in [power-combos.md](power-combos.md).
 | **Firewhirl** | Superspeed | The speedster runs a funnel of wind round the foe; you drive fire into its foot and the whirl lifts the foe and flings it out burning. |
 | **Eruption** | Geokinesis | The geokinetic closes a cone of stone over the foe; you fill it with fire until it blows its top and throws the foe up on a column of flame. |
 
-## Skill tree (18 nodes)
-
-The nine active techniques use distinct gestures and interact with Heat and the base kit. The opening
-and mastery nodes now improve specific maneuvers. Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
-
-| Branch | Active skill | Technique → upgrade → capstone |
-| --- | --- | --- |
-| **Kindler** | **Ember Lash** sets a foe burning and reels them toward you until they reach three blocks or break cover. **Kindling** grants 4 extra Heat when a Cinder Spear hits. **Flashpoint** refunds 8 Heat per cast that detonates a burning enemy. | **Ember Mine** hides two embers. Foes, charged Cinder Spear and Blue Lance can prime them. **Flashover** makes every burning foe in sight flare: a ring marks where each stands and bursts 0.6 seconds later, and your armed mines go off. **Wildfire** leaves real fire and primes nearby mines in sight, each with its own warning. |
-| **Blue Flame** | **Heat Mantle** grants Resistance and burns exposed foes and hostile projectiles. Each consumed shot feeds 2 Heat, capped at 8 per pulse. **Stoke** grants 2 extra Heat per successful Breath pulse. **Searing Glare** gathers a point of fire between your palms and lets it burn white: foes in front of you that face it are seared and blinded. | **Blue Lance** pierces 96 blocks and leaves a brief damaging seam. It primes armed mines along its path. **White Heat** lowers the blue threshold to 60. **Flint's Fury** makes Sunfall blue and three blocks wider. |
-| **Phoenix** | **Cauterizing Flame** heals, cleanses and extinguishes a friend in sight or yourself. Spend Heat for absorption. **Warm Blood** generates 5 Heat per second in fire or lava. **Hearthkeeper** halves the absorption cost and banks Heat when Fire Shepherd rescues burning friends. | **Fire Shepherd** extinguishes nearby fires for stamina, health and Heat, and helps burning friends. **Wingbeat** throws you up on wings of flame and bursts the ground you left; press again in the air to beat once more. **Pillar of Flame** strengthens vertical flight thrust, reduces hover drain and makes Wingbeat throw you higher. |
-
-### The new actives (December 2026)
-
-| Skill | Kind | What it does |
-| --- | --- | --- |
-| **Flashover** (Kindler, under Ember Mine) | Active (27 stamina, 12 s) | Sweep your arms open and every burning enemy you can see within 16 blocks flares. An ember flies from your hand to where each one stands and lights a ring of flame round it; a fuse of fire runs round the ring, and when it closes, 0.6 seconds after the cast, the ring bursts. Everything in it takes 2 + level fire damage, plus 1 for every second that enemy had left to burn (up to 4 more), and burns for three seconds; a foe caught by two rings is hit once, by the stronger. Your armed Ember Mines in sight within 16 blocks go off too, each with its own warning. **Step out of a ring before it closes** to escape it. With nothing burning in sight and no mine armed, it is refused and costs nothing. |
-| **Searing Glare** (Blue Flame, under Heat Mantle) | Active (25 stamina, 14 s) | Cup your palms round a point of fire for 0.4 seconds, then throw them open: it burns white for an instant. Every enemy within 12 blocks in front of you (a wide cone, drawn faintly while you gather it) that is **facing you** is seared for 2 + half a point per level, burns for two seconds and is blinded: a creature loses its target and can't find one for three seconds, and a player can't see for three seconds. Anyone who looks away in time is spared. A boss is dazzled for only one second. It is always blue fire. |
-| **Wingbeat** (Phoenix, under Fire Shepherd) | Active (25 stamina, 11 s) | Wings of flame burst from your back and beat once, throwing you about five blocks up, and you drift down slowly with your landing cushioned. The downbeat drives fire into the ground where you stood: a ring 3.5 blocks across is marked at once and bursts 0.4 seconds later, hitting enemies still in it for 2 + half a point per level, burning them for three seconds and throwing them out (a boss stays where it is). **Press again in the air** within 2.5 seconds (free) for a second beat that lifts you again and carries you forward. Not while Flame Flight carries you, nor in water. |
-
-**Rank rewards.** Long Fuse, Furnace and Thaw are no longer on the tree (December 2026): each only made one move
-bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold the three
-new actives above. A save that had bought one gets its point back. The move's card says what its Rank III brings, and
-chat tells you when it comes.
-
-| Rank reward (Rank III) | Earned by | What it does |
-| --- | --- | --- |
-| **Long Fuse** | Ember Mine | Keep three Ember Mines at once, and widen each eruption from 2.5 to 4 blocks. |
-| **Furnace** | Dragon's Breath | Blue Dragon's Breath keeps a Firestorm fanned for 2.4 seconds instead of 1.2. |
-| **Thaw** | Fire Shepherd | Fire Shepherd also thaws frozen and chilled friends within five blocks. |
-
-**Combos worth learning.** Ember Lash or Dragon's Breath first, then **Flashover**: the longer they have left to burn,
-the harder each ring bursts. **Searing Glare** before a Cinder Spear or Ember Lash: a blinded creature stands without a
-target while you line up the shot. **Wingbeat** out of a crowd closing in, then the second beat over their heads while
-the ring bursts behind you.
-
-Mines remain private while dormant; their warning and eruption become visible to everyone when
-triggered. Blue Lance's drilling seam stays on its original line rather than following a changing
-aim. Ember Lash visibly reels its target instead of ending with a single shove.
-
-### Signature: Phoenix
-
-The Phoenix branch's signature ability hangs under **Hearthkeeper** (3 points,
-55 stamina, 30 s cooldown). The fire takes wing.
-
-A firebird tears itself out of your chest and climbs: a white-hot body, wings whose leading edges
-burn brightest with tongues of flame trailing off them as flight feathers, a crest, and three long
-plumes of tail that ripple as it flies, shedding embers. It wheels once over your head, then hunts
-enemies it can see within 24 blocks, favoring burning targets. Each dive strikes for 7 + level fire damage, sets the
-target burning for six seconds, throws it along the dive and lights real fire where it stood (subject
-to the same fire rules as the rest of the kit). Anything else it brushes past on the way is singed.
-It pulls up and dives at the next one: three in all, or four at tier 5. Cast at blue Heat for blue
-wings and stronger dives.
-
-When it returns, it heals 2 health plus 2 per strike, gives 5 Heat plus 5 per strike and grants
-ten seconds of Fire Resistance. Water smothers it and solid cover can interrupt its hunt.
-
 ## Reactions
 
 | Reaction | How | Result |
 | --- | --- | --- |
-| **Thermal Shock** | Any pyrokinetic hit on an enemy a Cryokinetic has frozen solid | Uses up the freeze. A steam explosion deals 10 damage (4 to players) and blinds anything within 3 blocks. |
-| **Steam Veil** | Cinder Spear or Dragon's Breath hits water, ice or snow, including Cryo's ice walls and paths | A steam cloud for 6 s. Mobs can't target anyone inside it, and mobs inside can't see out. |
-| **Firestorm** | A Flight **Tempest** or Superspeed **Whirlwind** passes through a Firestorm circle | The vortex catches fire for 5 s, igniting and damaging everything nearby. |
+| **Fresh Air** | A friend with Flight, Superspeed or Sonic Resonance strikes a foe you've put out | The wind of it lets the air in: they burst, and the backdraft is yours |
+| **Thermal Shock** | Any pyrokinetic hit on an enemy a cryokinetic has frozen solid | Uses up the freeze. A steam explosion deals 10 damage (4 to players) and blinds anything within 3 blocks |
+| **Steam Veil** | Your fire hits water, ice or snow, a cryokinetic's included | A steam cloud for 6 seconds. Mobs can't target anyone inside it, and mobs inside can't see out |
+| **Firestorm** | A Flight **Tempest** or Superspeed **Whirlwind** passes through a Firestorm ring | The vortex catches fire for 5 seconds, igniting and damaging everything nearby |
 
-Each reaction gives two training points the first time you discover it, the same as the existing reactions.
+Each gives two training points the first time you discover it.
 
 ## Awakening
 
@@ -271,7 +209,11 @@ Then **FLASHPOINT**: two rings of real fire burst outward, at radii 5 and 8, and
 blocks are burned for 14, thrown back and set alight. Woken for a friend, the ring rises round them
 instead. You're protected throughout, and the intro only ever plays once.
 
-Sylar can learn Pyrokinesis. His copied version throws fire bolts that set you alight.
+## Others who have it
+
+Gifted villagers, illagers and renegades with Pyrokinesis play by the same rule. One that has set you alight can breathe in, and you
+go dark; two and a half seconds later it breathes out. Get wet, stand still and sneak for a second, get out of its sight, or make it
+reel. And step away from your friends. Sylar's copy throws bolts that set you alight.
 
 ## Helixite
 
@@ -294,27 +236,3 @@ That rarity is deliberate. Building the two lab blocks should feel like a real m
 Formula should cost something, without needing an endgame grind.
 
 Regenerate the textures with `python3 tools/generate-helixite-textures.py`.
-
-## Verification
-
-Firebending's game tests (`PyroCombatGameTests`) cover the jab–cross–roundhouse combo and its timing, the level-1
-loop, the empty-hand rule, the sweep kick tripping enemies on every side and fanning a Firestorm, evasion and
-Counterflame, the flip kick's launch and cushion, and running out of stamina. The preview
-`./gradlew runClient --offline --init-script tools/firebending-preview.init.gradle` photographs every strike, kick
-and dodge from behind, in front and in first person into `build/firebending-preview/screenshots/`.
-
-Game tests cover aimed casts, charge cancellation, the Firestorm warning and Breath interaction,
-Sunfall's locked impact, and the collision sweep for Meteor Dive. They also check flight permissions,
-fuel, input expiry, braking, support effects and the mine warning, and that cruise, a straight climb and the
-afterburner really fly their speeds with vanilla's air friction applied between ticks.
-
-The isolated live-client preview checks the real flight key, wheel-selected cruise, pitched
-climbing, banking, real-travel Momentum, the real afterburner speed against what the jets ask (it logs
-`PYRO_CLIENT_REAL_SPEED`), wheel braking, steady level-five hover and gentle
-level-three drift. It also checks double-tap Jump, Cinder Spear hits and Shift + flight-key
-Meteor Dive impact, and captures the poses, flame trails, Cinder Spear, Sunfall and Meteor Dive. Run it with
-`./gradlew runClient --offline --init-script tools/pyro-preview.init.gradle` under Java 21.
-
-## Damage and stamina
-
-Blue Lance hits for (3 + 0.5 per tier) × 1.5; its seam hits for 0.5 every four ticks. Heat Mantle deals 0.1 each second plus refreshed burning. Firebending kicks ignite for one second; ordinary jabs do not ignite. The loaded Counterflame still multiplies a jab by 2.2. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

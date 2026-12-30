@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.telepathy;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
@@ -23,31 +22,21 @@ public final class SuggestionService {
         Pending pending=PENDING.remove(p.getUUID());long now=p.serverLevel().getGameTime();
         if(pending==null||pending.until<now||command<0||command>4||!PowerRules.canAct(p))return;
         Mob m=pending.mob;if(!m.isAlive()||m.level()!=p.level()||m.distanceToSqr(p)>48*48||!p.hasLineOfSight(m))return;
-        if(command==4&&TelepathyFocus.focus(p,m)<60){p.displayClientMessage(Component.literal("Defend Me needs a deeper mind thread: 60 Focus."),true);return;}
-        order(p,m,command);TelepathyFocus.strain(p,5);
+        if(command==4&&Reads.depth(p,m)<Reads.DEEP){p.displayClientMessage(Component.translatable("telepathy.heroesevolved.not_deep"),true);return;}
+        order(p,m,command);
     }
     /** The menu's commands, by the number it sends. */
     public static final int LOOK=0,COME=1,LEAVE=2,FORGET=3,DEFEND=4;
-    /**
-     * A suggestion planted without its menu, for a power using itself: an awakening's surge fights through an owner who
-     * only watches, so nobody chooses on screen (it once opened this menu over the owner's view mid-fight, and the menu
-     * stayed). Defend Me still needs the menu's Focus, so it isn't offered.
-     */
-    public static boolean plant(ServerPlayer p,Mob m,int command){
-        if(command<LOOK||command>FORGET||!m.isAlive()||m.level()!=p.level())return false;
-        order(p,m,command);return true;
-    }
     /** Whether the menu is open for {@code p}, waiting for a choice. */
     public static boolean choosing(ServerPlayer p){return PENDING.containsKey(p.getUUID());}
-    /** Whether {@code m} is following a telepath's suggestion. */
-    public static boolean ordered(Mob m){return ORDERS.containsKey(m.getUUID());}
     private static void order(ServerPlayer p,Mob m,int command){
         long now=p.serverLevel().getGameTime();
         Vec3 point=command==LOOK?p.pick(20,0,false).getLocation():command==LEAVE?m.position().add(m.position().subtract(p.position()).normalize().scale(12)):p.position();
         ORDERS.put(m.getUUID(),new Order(p,m,command,point,now+TelepathySkills.suggestionTicks(p,m,200)));m.setTarget(null);m.getNavigation().stop();
+        // It goes in like any other thought, and which one says what they were told.
+        ThoughtKind said=switch(command){case COME->ThoughtKind.WAIT_FOR_ME;case LEAVE->ThoughtKind.RUN;case DEFEND->ThoughtKind.GET_THEM;case FORGET->ThoughtKind.NOTHING;default->ThoughtKind.WAIT_HERE;};
+        TelepathyMoves.show(p,com.jayptucker.heroesevolved.styles.Piece.MIND_GIVE,TelepathyGeometry.hand(p,1,.55),Minds.head(m),1+said.ordinal(),m);
     }
-    /** Shock Therapy (Power Amplification) jolts a creature out of a telepath's command. Returns whether it was under one. */
-    public static boolean release(Mob m){Order o=ORDERS.remove(m.getUUID());if(o==null)return false;m.getNavigation().stop();return true;}
     // Clearing a target must remain possible: cancelling a null target preserves the old attacker.
     public static boolean forbidden(Mob m,LivingEntity target){if(target==null)return false;Order o=ORDERS.get(m.getUUID());return o!=null&&(o.command!=4||target==o.owner||target instanceof net.minecraft.world.entity.player.Player);}
     public static void tick(MinecraftServer server){
@@ -57,7 +46,6 @@ public final class SuggestionService {
             if(now%5!=0)continue;
             if(o.command==4){LivingEntity threat=o.mob.level().getEntitiesOfClass(Mob.class,o.owner.getBoundingBox().inflate(16),m->m!=o.mob&&m.getTarget()==o.owner).stream().findFirst().orElse(null);o.mob.setTarget(threat);}
             else {o.mob.setTarget(null);if(o.command!=3){Vec3 pt=o.command==1?o.owner.position():o.point;o.mob.getNavigation().moveTo(pt.x,pt.y,pt.z,1.1);o.mob.getLookControl().setLookAt(pt.x,pt.y+1,pt.z);}}
-            if(now%10==0)AbilityEffects.send(o.owner.serverLevel(),AbilityEffectPayload.Kind.MIND_LINK,o.mob.getEyePosition(),o.command==1?o.owner.getEyePosition():o.point.add(0,1,0),.5);
         }
     }
     public static void forget(ServerPlayer p){PENDING.remove(p.getUUID());ORDERS.values().removeIf(o->{if(o.owner==p){o.mob.getNavigation().stop();return true;}return false;});}

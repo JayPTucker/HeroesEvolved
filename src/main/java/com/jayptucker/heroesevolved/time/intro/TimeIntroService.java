@@ -816,7 +816,6 @@ public final class TimeIntroService {
         com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(player);
         com.jayptucker.heroesevolved.flight.DiveBombService.forget(player);
         com.jayptucker.heroesevolved.entity.EntityCarryService.release(player);
-        com.jayptucker.heroesevolved.quake.QuakeService.stopAll(player);
         com.jayptucker.heroesevolved.telekinesis.TelekinesisService.stopAll(player);
     }
 

@@ -435,6 +435,60 @@ public final class AdminEvents {
                         + " / cancel: every line let go, whole server",
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.status(server), com.jayptucker.heroesevolved.electro.ElectroAdmin.active(), player,
                 com.jayptucker.heroesevolved.electro.ElectroAdmin.STARTS));
+        out.add(entry("embers", "Gone dark (Pyrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every waiting fire put out, whole server",
+                com.jayptucker.heroesevolved.pyro.PyroAdmin.status(server), com.jayptucker.heroesevolved.pyro.PyroAdmin.active(), player,
+                com.jayptucker.heroesevolved.pyro.PyroAdmin.STARTS));
+        out.add(entry("parts", "Parts (Shapeshifting)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody gets their own arms and legs back, whole server",
+                com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.status(server), com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.active(server), player,
+                com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.STARTS));
+        out.add(entry("notes", "Notes (Sonic Resonance)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every note and wall of sound stopped, whole server",
+                com.jayptucker.heroesevolved.sonic.SonicAdmin.status(), com.jayptucker.heroesevolved.sonic.SonicAdmin.active(), player, com.jayptucker.heroesevolved.sonic.SonicAdmin.STARTS));
+        out.add(entry("wakes", "Wakes (Superspeed)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody being pulled along put down, whole server",
+                com.jayptucker.heroesevolved.speed.SpeedAdmin.status(), com.jayptucker.heroesevolved.speed.SpeedAdmin.active(), player, com.jayptucker.heroesevolved.speed.SpeedAdmin.STARTS));
+        out.add(entry("thoughts", "Thoughts (Telepathy)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every mind given back to whoever's it is, whole server",
+                com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.status(), com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.active(), player, com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.STARTS));
+        out.add(entry("machines", "Machines (Matter Assembly)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everything anybody has assembled taken apart, whole server",
+                com.jayptucker.heroesevolved.assembly.AssemblyAdmin.status(), com.jayptucker.heroesevolved.assembly.AssemblyAdmin.active(), player, com.jayptucker.heroesevolved.assembly.AssemblyAdmin.STARTS));
+        out.add(entry("far_hands", "Far hands (Telekinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every far hand empty, whole server",
+                com.jayptucker.heroesevolved.telekinesis.KineticAdmin.status(), com.jayptucker.heroesevolved.telekinesis.KineticAdmin.active(), player, com.jayptucker.heroesevolved.telekinesis.KineticAdmin.STARTS));
+        out.add(entry("mimic", "Everyone I've met (Mimicry)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every mimic only themselves again, whole server",
+                com.jayptucker.heroesevolved.mimicry.MimicAdmin.status(), com.jayptucker.heroesevolved.mimicry.MimicAdmin.active(), player, com.jayptucker.heroesevolved.mimicry.MimicAdmin.STARTS));
+        out.add(entry("growths", "Growths (Regeneration)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everything grown on everybody is shed, whole server",
+                com.jayptucker.heroesevolved.regeneration.RegenAdmin.status(server), com.jayptucker.heroesevolved.regeneration.RegenAdmin.active(server), player,
+                com.jayptucker.heroesevolved.regeneration.RegenAdmin.STARTS));
+        out.add(entry("panes", "Panes (Invisibility)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every pane taken down, whole server",
+                com.jayptucker.heroesevolved.invisibility.ForceAdmin.status(), com.jayptucker.heroesevolved.invisibility.ForceAdmin.active(), player,
+                com.jayptucker.heroesevolved.invisibility.ForceAdmin.STARTS));
+        out.add(entry("cores", "Cores (Induced Radioactivity)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody cooled and every dose gone, whole server",
+                com.jayptucker.heroesevolved.radiation.RadiationAdmin.status(), com.jayptucker.heroesevolved.radiation.RadiationAdmin.active(), player,
+                com.jayptucker.heroesevolved.radiation.RadiationAdmin.STARTS));
+        out.add(entry("heights", "Heights (Flight)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every twister let go, whole server",
+                com.jayptucker.heroesevolved.flight.FlightAdmin.status(), com.jayptucker.heroesevolved.flight.FlightAdmin.active(), player,
+                com.jayptucker.heroesevolved.flight.FlightAdmin.STARTS));
+        out.add(entry("stills", "Stills held (Cryokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everything in the ice melted, whole server",
+                com.jayptucker.heroesevolved.cryo.CryoAdmin.status(), com.jayptucker.heroesevolved.cryo.CryoAdmin.active(), player,
+                com.jayptucker.heroesevolved.cryo.CryoAdmin.STARTS));
+        out.add(entry("holes", "Holes open (Geokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: every hole put back, whole server",
+                com.jayptucker.heroesevolved.phasing.GeoAdmin.status(), com.jayptucker.heroesevolved.phasing.GeoAdmin.active(), player,
+                com.jayptucker.heroesevolved.phasing.GeoAdmin.STARTS));
+        out.add(entry("tides", "Water out (Hydrokinesis)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everybody's water home, whole server",
+                com.jayptucker.heroesevolved.hydro.HydroAdmin.status(server), com.jayptucker.heroesevolved.hydro.HydroAdmin.active(server), player,
+                com.jayptucker.heroesevolved.hydro.HydroAdmin.STARTS));
         out.add(entry("beats", "Beats and doors (Vibe)", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: every door shut and every beat forgotten, whole server",
                 com.jayptucker.heroesevolved.vibe.VibeAdmin.status(), com.jayptucker.heroesevolved.vibe.VibeAdmin.active(), player,
@@ -739,6 +793,21 @@ public final class AdminEvents {
             case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.start(target, variant);
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.act(target, variant);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.start(target, variant);
+            case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.start(target, variant);
+            case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.start(target, variant);
+            case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.start(target, variant);
+            case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.start(target, variant);
+            case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.start(target, variant);
+            case "wakes" -> com.jayptucker.heroesevolved.speed.SpeedAdmin.start(target, variant);
+            case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.start(target, variant);
+            case "machines" -> com.jayptucker.heroesevolved.assembly.AssemblyAdmin.start(target, variant);
+            case "far_hands" -> com.jayptucker.heroesevolved.telekinesis.KineticAdmin.start(target, variant);
+            case "mimic" -> com.jayptucker.heroesevolved.mimicry.MimicAdmin.start(target, variant);
+            case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.start(target, variant);
+            case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.start(target, variant);
+            case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.start(target, variant);
+            case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.start(target, variant);
+            case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.start(target, variant);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.start(target, variant);
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
@@ -1015,6 +1084,21 @@ public final class AdminEvents {
             case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.reset(server);
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.cancel(server);
             case "circuits" -> com.jayptucker.heroesevolved.electro.ElectroAdmin.reset();
+            case "embers" -> com.jayptucker.heroesevolved.pyro.PyroAdmin.reset();
+            case "stills" -> com.jayptucker.heroesevolved.cryo.CryoAdmin.reset();
+            case "growths" -> com.jayptucker.heroesevolved.regeneration.RegenAdmin.reset(server);
+            case "parts" -> com.jayptucker.heroesevolved.shapeshift.ShapeAdmin.reset(server);
+            case "notes" -> com.jayptucker.heroesevolved.sonic.SonicAdmin.reset();
+            case "wakes" -> com.jayptucker.heroesevolved.speed.SpeedAdmin.reset();
+            case "thoughts" -> com.jayptucker.heroesevolved.telepathy.TelepathyAdmin.reset();
+            case "machines" -> com.jayptucker.heroesevolved.assembly.AssemblyAdmin.reset();
+            case "far_hands" -> com.jayptucker.heroesevolved.telekinesis.KineticAdmin.reset();
+            case "mimic" -> com.jayptucker.heroesevolved.mimicry.MimicAdmin.reset();
+            case "panes" -> com.jayptucker.heroesevolved.invisibility.ForceAdmin.reset();
+            case "cores" -> com.jayptucker.heroesevolved.radiation.RadiationAdmin.reset();
+            case "heights" -> com.jayptucker.heroesevolved.flight.FlightAdmin.reset();
+            case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.reset();
+            case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.reset(server);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.reset();
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylarultimatum" -> {

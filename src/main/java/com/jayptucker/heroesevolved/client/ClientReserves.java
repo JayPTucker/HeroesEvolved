@@ -67,9 +67,11 @@ public final class ClientReserves {
                     || pose.name().startsWith("DUP_")
                     || pose.name().startsWith("MIRAGE_")
                     || pose.name().startsWith("ELECTRO_")
-                    || pose.name().startsWith("VIBE_")
+                    || pose.name().startsWith("PYRO_") || pose.name().startsWith("FIRE_") && pose != ArmPose.FIRE_COAT
+                    || pose.name().startsWith("VIBE_") || pose.name().startsWith("WATER_")
                     || pose.name().startsWith("TIME_") || pose.name().startsWith("KATANA_")
-                    || pose.name().startsWith("BLUE_"));
+                    || pose.name().startsWith("CRYO_") || pose.name().startsWith("EARTH_") || pose.name().startsWith("DENSITY_")
+                    || pose.name().startsWith("BLUE_") || pose.name().startsWith("MIND_") || pose.name().startsWith("MATTER_") || pose.name().startsWith("FAR_") || pose.name().startsWith("TELE_") || pose.name().startsWith("FLIGHT_") || pose.name().startsWith("RAD_") || pose.name().startsWith("FORCE_") || pose.name().startsWith("REGEN_") || pose.name().startsWith("SHIFT_") || pose.name().startsWith("SONIC_") || pose.name().startsWith("SPEED_"));
             // A Sunborn lights up faster than a field gathers, and cools slowly: shot after shot is one glow, not a flicker.
             litBefore = lit; lit += ((busy ? 1 : 0) - lit) * (!power.equals("sunborn") ? .2F : busy ? .35F : .09F);
             burnBefore = burn; burn = Math.clamp(burn + (burning() ? .012F : -.05F), 0, 1);
@@ -84,31 +86,39 @@ public final class ClientReserves {
     }
 
     private static final int FLAGS = 20, TRAIL = 30;
-    private static final Map<Integer, Held> HELD = new HashMap<>();
+    /** An empath being somebody has two: their own (everybody they remember) and whoever they're being's. */
+    private record Whose(int entity, String power) {}
+    private static final String EMPATH = "empathic_mimicry";
+    private static final Map<Whose, Held> HELD = new HashMap<>();
 
     private ClientReserves() {}
 
     public static void update(ReserveStatePayload p) {
         var level = Minecraft.getInstance().level;
-        Held held = HELD.get(p.entity());
-        if (p.capacity() <= 0) { if (held != null && held.power.equals(p.power())) HELD.remove(p.entity()); return; }
-        if (held == null || !held.power.equals(p.power())) {
+        Whose whose = new Whose(p.entity(), p.power());
+        Held held = HELD.get(whose);
+        if (p.capacity() <= 0) { HELD.remove(whose); return; }
+        if (held == null) {
+            // Nobody else carries two: whatever this body had before has gone.
+            if (!p.power().equals(EMPATH)) HELD.keySet().removeIf(old -> old.entity == p.entity() && !old.power.equals(EMPATH));
             held = new Held(p.entity(), p.power());
             held.shown = p.amount() / 10F; held.glowShown = p.glow() / 50F;
-            HELD.put(p.entity(), held);
+            HELD.put(whose, held);
         }
         held.amount = p.amount() / 10F; held.capacity = p.capacity() / 10F; held.glow = p.glow() / 50F;
         held.mode = p.mode(); held.growth = p.growth(); held.away = p.away(); held.flags = p.flags();
         held.heard = level == null ? 0 : level.getGameTime();
     }
 
-    public static Held get(int entity) { return HELD.get(entity); }
+    /** Theirs: for an empath who's being somebody, that somebody's. */
+    public static Held get(int entity) {
+        Held own = null;
+        for (Held held : HELD.values()) if (held.entity == entity) { if (!held.power.equals(EMPATH)) return held; own = held; }
+        return own;
+    }
 
     /** The one with this power, or null. */
-    public static Held get(int entity, String power) {
-        Held held = HELD.get(entity);
-        return held != null && held.power.equals(power) ? held : null;
-    }
+    public static Held get(int entity, String power) { return HELD.get(new Whose(entity, power)); }
 
     public static List<Held> of(String power) {
         List<Held> out = new ArrayList<>();

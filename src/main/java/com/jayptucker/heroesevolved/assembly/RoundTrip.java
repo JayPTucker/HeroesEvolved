@@ -41,7 +41,7 @@ final class RoundTrip {
                 cutHome = Collections.newSetFromMap(new IdentityHashMap<>());
         Disc(ServerPlayer p, float damage) {
             owner = p; level = p.serverLevel(); this.damage = damage; start = level.getGameTime();
-            position = MatterAssemblyService.hand(p); direction = p.getLookAngle().normalize();
+            position = AssemblyMoves.hand(p); direction = p.getLookAngle().normalize();
         }
     }
 
@@ -52,15 +52,14 @@ final class RoundTrip {
     static boolean cast(ServerPlayer p, int tier) {
         if (DISCS.containsKey(p.getUUID())) return false;
         if (Matter.of(p) < AssemblyGeometry.DISC_MATTER) {
-            MatterAssemblyService.message(p, "Round Trip folds its disc from two Matter: take a construct apart, or wait for it to regrow.");
-            return false;
+            return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_matter");
         }
         for (int i = 0; i < AssemblyGeometry.DISC_MATTER; i++) Matter.take(p);
         Matter.sync(p, false);
         DISCS.put(p.getUUID(), new Disc(p, AssemblyGeometry.discDamage(tier)));
-        ArmPosePayload.show(p, ArmPose.MATTER_FLICK, 8);
-        MatterAssemblyService.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.5F);
-        MatterAssemblyService.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, .7F, 1.7F);
+        ArmPosePayload.show(p, ArmPose.MATTER_BIG_DISC, 16);
+        AssemblyMoves.sound(p, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.5F);
+        AssemblyMoves.sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, .7F, 1.7F);
         return true;
     }
 
@@ -91,7 +90,7 @@ final class RoundTrip {
 
     private static void step(Disc d) {
         Vec3 start = d.position, end;
-        boolean catching = false;
+        boolean catching = false, turned = false;
         if (!d.home) {
             end = start.add(d.direction.scale(Math.min(AssemblyGeometry.DISC_SPEED, AssemblyGeometry.DISC_RANGE - d.travelled)));
             BlockHitResult block = d.level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, d.owner));
@@ -101,23 +100,25 @@ final class RoundTrip {
                 end = block.getLocation().add(normal.scale(.15));
                 SetPiecePayload.send(d.level, Piece.MATTER_BOUNCE, end, end.add(normal), 1, null);
                 d.level.playSound(null, end.x, end.y, end.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .8F, 1.6F);
-                d.home = true;
+                d.home = turned = true;
             }
         } else {
             // Home through anything in its way, straight for the hand.
-            Vec3 hand = MatterAssemblyService.hand(d.owner), to = hand.subtract(start);
+            Vec3 hand = AssemblyMoves.hand(d.owner), to = hand.subtract(start);
             if (to.length() <= AssemblyGeometry.DISC_HOME_SPEED + AssemblyGeometry.DISC_CATCH) { end = hand; catching = true; }
             else end = start.add(to.normalize().scale(AssemblyGeometry.DISC_HOME_SPEED));
         }
         cut(d, start, end);
-        SetPiecePayload.send(d.level, Piece.MATTER_DISC, start, end, d.home ? 2 : 1, null);
+        // Any machine of theirs that it passes, it knocks, and that sets it off.
+        for (Work w : Works.machines(d.owner)) if (w.level == d.level && w.box().inflate(AssemblyGeometry.DISC_RADIUS).clip(start, end).isPresent()) Machines.go(w, null, w.yaw, false);
+        SetPiecePayload.send(d.level, Piece.MATTER_DISC, start, end, (d.home ? 2 : 1) + (catching || turned ? 0 : Shards.GOES_ON), null);
         d.travelled += start.distanceTo(end);
         d.position = end;
         if (catching) { caught(d); return; }
         if (!d.home && d.travelled >= AssemblyGeometry.DISC_RANGE - 1e-3) turn(d);
     }
 
-    /** Every foe the disc's step passes through is cut, once a way; half again on a foe a Launch Pad threw. */
+    /** Every foe the disc's step passes through is cut, once a way. */
     private static void cut(Disc d, Vec3 from, Vec3 to) {
         Vec3 path = to.subtract(from);
         Vec3 dir = path.lengthSqr() < 1e-6 ? d.direction : path.normalize();
@@ -130,7 +131,7 @@ final class RoundTrip {
             Optional<Vec3> hit = body.clip(from, to);
             if (hit.isEmpty() && !body.contains(from)) continue;
             done.add(target);
-            float damage = d.damage * (MatterAssemblyService.airborne(target) ? AssemblyGeometry.AIRBORNE_BONUS : 1);
+            float damage = d.damage;
             if (Signatures.hit(target, d.owner.damageSources().thrown(d.owner, d.owner), damage)) {
                 if (!Signatures.boss(target)) target.knockback(.35, -dir.x, -dir.z);
                 EvolutionTrials.advance(d.owner, ModAbilities.MATTER_ASSEMBLY_ID);
@@ -145,7 +146,7 @@ final class RoundTrip {
     private static void caught(Disc d) {
         DISCS.remove(d.owner.getUUID());
         Matter.returned(d.owner, d.position, AssemblyGeometry.DISC_MATTER);
-        if (d.position.distanceToSqr(MatterAssemblyService.hand(d.owner)) < 9) ArmPosePayload.show(d.owner, ArmPose.MATTER_CALL, 10);
+        if (d.position.distanceToSqr(AssemblyMoves.hand(d.owner)) < 9) ArmPosePayload.show(d.owner, ArmPose.MATTER_CALL, 10);
     }
 
     /** Everything taken apart (Shift plus a key): a disc in the air drops its Matter home at once. */

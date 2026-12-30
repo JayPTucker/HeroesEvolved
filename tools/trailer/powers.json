@@ -20,7 +20,7 @@
     {"shot": "21-chorus", "from": 66, "to": 96, "cues": {"impact": {"kind": "hit", "shift": 3}}},
     {"shot": "27-vital-burst", "from": 96, "to": 126, "look": {"exposure": 1.1}},
     {"shot": "17-microburst", "from": 30, "to": 60, "cues": {"impact": {"kind": "hit", "shift": 3}}},
-    {"shot": "22-overdrive", "from": 52, "to": 80, "look": {"exposure": 1.1}, "cues": {"impact": {"kind": "hit", "shift": 3}}},
+    {"shot": "22-ballista", "from": 52, "to": 80, "look": {"exposure": 1.1}, "cues": {"impact": {"kind": "hit", "shift": 3}}},
     {"shot": "29-crosswave", "from": 38, "to": 64, "look": {"exposure": 1.2}},
     {"shot": "18-standing-wave", "from": 96, "to": 124, "cues": {"impact": {"kind": "hit", "shift": 3}}},
     {"shot": "16-fission-star", "from": 52, "to": 100, "look": {"exposure": 1.15}, "cues": {"impact": {"kind": "braam", "shift": 3}}},

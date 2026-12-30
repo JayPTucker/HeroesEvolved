@@ -1,10 +1,10 @@
 # Fighting styles
 
-Twenty-one powers fight hand to hand on the same controls.
+Twenty-three powers fight hand to hand on the same controls.
 
 - **The new world's (2.0):** Redshift, Aurora, Sunborn, Worldwalking, Heavyweight, Shade, Overgrowth, Entropy,
   Duplication and Mirage, first on this page.
-- **The old world's (1.0):** Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
+- **The old world's (1.0):** Superspeed, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, after
   them. Pyrokinesis (firebending), Electrokinesis (the lightning style), Hydrokinesis (waterbending) and Vibe have theirs on
   their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
   [electrokinesis.md](electrokinesis.md), [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style) and
@@ -38,7 +38,7 @@ hits and burning.
 - **Cost:** 2 stamina a strike, 5 for a finisher or low move, 8 a dodge or lunge (11 for the back dodge), 18 ticks
   between dodges, and the lunge's own cooldown above. The numbers are under `fightingStyles` in the common config; the client config's `fightingStyleStrikes` and
   `fightingStyleDodges` turn the controls off.
-- **Mimicry:** Peter fights in the style of whatever power he is channelling, near or kept.
+- **Mimicry:** when you're being somebody, you fight in their style. When you're yourself, you've one of your own: [Same as You](#same-as-you-empathic-mimicry).
 - **Slowed time:** caught in someone else's Between Seconds or Perception, you fight at the field's rate: your arm
   swings, the wait before your next strike, the combo window, a dodge's dash and its cooldown and evasion all take n
   times as long (seven at Level 1). The field's holder, their guests and anyone who joined it fight at full pace
@@ -202,44 +202,62 @@ Every blow comes with something that isn't there.
 
 ## Blur Boxing (Superspeed)
 
+Every blow's thrown on the way past, and you don't stand in front of anybody ([superspeed.md](superspeed.md)).
+
 | Move | What happens |
 | --- | --- |
-| **Jab** (lead, rear) | Three blows too fast to see, each from a slightly different angle with an afterimage at each, 4.5 blocks. |
-| **Blitz** (finisher) | A streak of gold closes the gap to the foe in front (up to 9 blocks) and you skid to a stop square in front of them as the blow lands (0.8 + 0.2 per level) and drives them back. You never end up behind them. |
-| **Skid Sweep** (low) | A slide in under them that takes their legs (0.6 + 0.2 per level) and slows them. |
-| **Skid Turn** (left, right) | You're thrown sideways at speed, about five blocks, crouched low and leaning away from the slide with your trailing hand flat on the ground, sliding the last stretch to a stop. |
-| **Skid Stop** (back) | You're thrown backward, turn side-on and drop to one knee with your lead hand dragging on the ground in front, sliding to a halt about six blocks back (eight and a half from level 2). |
-| **Too Slow** (counter) | Six blows from afterimages circling the attacker. |
+| **Jabs** (lead) | Three of them, too quick to see, 4.5 blocks. |
+| **The Pass** (rear) | Right by its shoulder. It turns round to look, and it falls in behind you. |
+| **The Skid** (finisher) | From up to 9 blocks off (0.8 + 0.2 per level). You've stopped and it hasn't: it goes on past you, into whatever's there. |
+| **The Slide** (low) | Under its legs (0.6 + 0.2 per level), and it comes down in your wake. |
+| **Skid Turn** (left, right) | About five blocks to the side, crouched low and leaning away from the slide, with your trailing hand flat on the ground. |
+| **Skid Stop** (back) | Side on and down on one knee, a hand dragging, to a halt about six blocks back (eight and a half from Level 2). |
+| **Too Slow** (counter) | Six blows from six sides, and you're not there at the end of it. |
 
 Every dodge moves your real body; nothing teleports. Most of the ground goes in the first few ticks and the rest is a
-short slide, with dust and sparks thrown up where your hand drags, a gold streak while you're fast, and Superspeed's
-stop gust when you halt (two scorched skid marks behind you, dust billowing on). The evasion window and counter are the
-same as every style's.
-
-## Pressure Palm (Quake)
-
-Daisy doesn't punch; she pushes the air. Every palm adds Strain, and a palm on someone frozen solid shatters the ice for
-double.
-
-| Move | What happens |
-| --- | --- |
-| **Palm** (lead, rear) | An open palm drives a short tube of pressure rings into the foe in front, 5 blocks, harder the more Strain she carries. |
-| **Double Palm** (finisher) | Both palms at once: a wide shove (6 blocks, 38° each side) that sends a crowd flying. |
-| **Ground Punch** (low) | A fist into the ground; a small fault cracks open round her (4 blocks) and throws everyone up. |
-| **Air Kick** (side) | She kicks off the air itself, leaving a ring where she pushed. |
-| **Recoil Leap** (back) | A shockwave fired forward throws her back. |
-| **Rebound** (counter) | The evaded blow goes straight back into the attacker, and her next palm is heavier. |
+short slide. The evasion window and counter are the same as every style's.
 
 ## Ice Skater (Cryokinesis)
 
+Long slow lines, and then perfectly still. The blade cuts, and the third cut takes hold of what they were doing
+(see [cryokinesis.md](cryokinesis.md)). Any strike breaks a frozen moment in its reach, so the next thing hit is hit by that too.
+
 | Move | What happens |
 | --- | --- |
-| **Frost Jab** (lead, rear) | An ice-cased fist that chills, 4.5 blocks. A Soaked foe freezes solid at once. |
-| **Ice Uppercut** (finisher) | A spike of ice drives up under the foe in front (6 blocks) and throws them. |
-| **Frost Ring** (low) | A ring of frost pressed into the ground slows everyone within 4 blocks. |
-| **Skate** (side) | You skate sideways on a strip of glittering ice that lingers for three seconds and chills any foe standing on it. |
-| **Spin Glide** (back) | A spinning backward glide that throws frost as it turns. |
-| **Hard Freeze** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
+| **Outside Edge** (lead) | A long low cut as you glide past, 4 blocks. |
+| **Inside Edge** (rear) | Back the other way, with the other foot. |
+| **Toe-Pick** (finisher) | You stop dead on one toe, palm out, and shove them (4.5 blocks). Their own swing freezes in front of it. |
+| **Ring** (low) | One turn on the spot: everyone within 3.5 blocks is cut and sent sliding. |
+| **Glide** (side, back) | One long glide that leaves a strip of ice for three seconds, and foes slide on it. |
+| **Hard Freeze** (counter) | The blow that missed hangs there. Your next strike sends it home. |
+
+## Talon (Flight)
+
+Every blow lands from above, and leaves you higher than it found you ([flight.md](flight.md)). While you fly, the dodge keys Barrel Roll
+instead.
+
+| Move | What happens |
+| --- | --- |
+| **Heel** (lead) | Down on a shoulder, 4 blocks, and you push off it. |
+| **Rake** (rear) | The other foot, across, as you turn over. |
+| **Stoop** (finisher) | You're over their head by now. You fold, and come down with both feet on everyone within 2.3 blocks. |
+| **Skim** (low) | Flat along the grass, and their ankles go from under them. |
+| **Tuck** (side, back) | A roll along the ground, or a flip backwards. |
+| **Six O'Clock** (counter) | You come out behind them, and above. Your next blow counts as a fall from 12 blocks. |
+
+## Hot Hands (Induced Radioactivity)
+
+Every blow gets rid of a little of it, and now it's theirs ([induced-radioactivity.md](induced-radioactivity.md)). Each strike lets out 3
+Core and leaves its print.
+
+| Move | What happens |
+| --- | --- |
+| **Push** (lead) | One flat hand to the chest. A dose of 1. |
+| **Slap** (rear) | The other one, back across. A dose of 1. |
+| **Both** (finisher) | Both hands, with your whole weight behind them. A dose of 2, and they're thrown. |
+| **Shin** (low) | A hand on their shin. They limp for a second. |
+| **Side Vent** (dodge) | It goes out of one side of you, and you go the other way. 5 Core. |
+| **Hold This** (counter) | You take the fist in your open hand. They've had all 5. |
 
 ## Tiger and Crane (Geokinesis)
 
@@ -259,43 +277,110 @@ Root (see [geokinesis.md](geokinesis.md#root-and-footing)).
 
 ## Reckless Brawler (Regeneration)
 
-Claire can't stay hurt, so she doesn't fight like someone who can. Every swing costs her a point of health (never below
-two), and she hits up to half again as hard the more hurt she already is. A broken arm can't swing. While she is
-Indestructible, Reckless adds to every blow.
+They can't stay hurt, so they don't fight like somebody who can. Every swing costs a little health, and hits up to half as hard again the
+worse off they are. **It matters what they're swinging** ([regeneration.md](regeneration.md)): a grown arm changes the blow it throws. An arm
+that isn't there can't swing.
 
 | Move | What happens |
 | --- | --- |
-| **Hook / Haymaker** (lead, rear) | A heavy swing, 4 blocks, 0.8 + 0.2 per level times her rage. |
-| **Headbutt** (finisher) | The foe reels: weak, slowed and dizzy for a few seconds. It costs her two health. |
-| **Tackle** (low) | Shoulder down, she charges; the first foe in 5 blocks is bowled over and slowed. |
-| **Brace** (any direction) | She doesn't dodge. For most of a second, every blow she takes lands at half strength. |
-| **Payback** (counter) | The first braced blow loads her next swing with 80% of everything she took during the brace. |
+| **Hook / Haymaker** (lead, rear) | From much too far back, 4 blocks. Whatever's grown on that arm goes with it. |
+| **Headbutt** (finisher) | The foe reels: weak, slowed and dizzy for a few seconds. It costs a heart. |
+| **Tackle** (low) | Shoulder down, 5 blocks. On bone legs it's a stamp. |
+| **Brace** (any direction) | They don't dodge. For most of a second every blow lands at half strength, and the direction is the part they give. |
+| **Payback** (counter) | The next swing gives back 80% of everything that was braced. |
+
+## Changeling (Shapeshifting)
+
+Every strike in it is a different animal ([shapeshifting.md](shapeshifting.md)). With a part kept on their arm, the strikes are that arm's.
+
+| Move | What happens |
+| --- | --- |
+| **Paw** (lead) | A fast slap that turns their head. |
+| **Claw** (rear) | Down across them, and it gets past a shield. |
+| **Hoof** (finisher) | They're on their back. |
+| **Tail** (low) | You spin, and it takes their feet away. |
+| **Go Small** (any direction) | You're a cat, for half a second, and you go straight between their legs. |
+| **Come Up Big** (counter) | You were small, right behind them. Now you're a bear. |
+
+## Call and Answer (Sonic Resonance)
+
+The first two each send out a small ring, and the shout is where they cross ([sonic-resonance.md](sonic-resonance.md)).
+
+| Move | What happens |
+| --- | --- |
+| **Clap** (lead) | Both hands, by their ear. |
+| **Stamp** (rear) | A step in, and the ground hums. |
+| **Shout** (finisher) | From the chest, and it's the one that hurts. Whoever's in one of your rings when it gets to them is in a crossing. |
+| **Slap** (low) | A flat hand on the ground, and a ring takes their feet away. |
+| **Off the Beat** (any direction) | Half a step, late, and there's a hum where you were. Whoever was after you goes for that. |
+| **Answer Back** (counter) | They made a noise when they swung. You sing it straight back at them. |
+
+## Two Fingers (Telepathy)
+
+There isn't a punch in it. Every blow's a small one, in exactly the right place ([telepathy.md](telepathy.md)).
+
+| Move | What happens |
+| --- | --- |
+| **The Tap** (lead) | Two fingers on the forehead (0.8 + 0.13 per level), and you've read it. |
+| **The Palm** (rear) | Flat on the chest, and it's lost its place. |
+| **The Wrist** (finisher) | You turn its own hand round, and it hits itself: 0.85 + 0.2 per level, and a third of what it hits for. |
+| **A Word** (low) | A word in its ear (0.85 + 0.2 per level), and it looks behind it. There's nobody there. Up to three at once. |
+| **Already Moved** (dodge) | A few inches, before it's swung, looking at where its fist is going to be. |
+| **What Was I Doing** (counter) | It stops, halfway through. You're holding what it was thinking. |
+
+## Toolbox (Matter Assembly)
+
+Whatever tool the job wants. It's made as you swing, and it's gone after ([matter-assembly.md](matter-assembly.md)).
+
+| Move | What happens |
+| --- | --- |
+| **The Hammer** (lead) | Short, from the elbow (0.8 + 0.13 per level). |
+| **The Saw** (rear) | Across, and back the other way: 0.4 + 0.065 per level each time, to up to three. |
+| **The Spanner** (finisher) | Round an ankle, and a turn: 1.3 + 0.2 per level, and it's on its back. |
+| **Under the Car** (low) | Flat on your back on a board with wheels, and out the other side, 6 blocks on: 0.9 + 0.15 per level to whoever you go under. |
+| **Sliding Door** (dodge) | A plate opens beside you and shoves you a step. It's there for a second, and they usually hit it. |
+| **Jack-in-the-Box** (counter) | There's a spring under them. They go up, and the big hammer's waiting when they come down: 1.6 + 0.26 per level. |
 
 ## Force Palm (Invisibility)
 
-While invisible, the lens is the only thing an enemy sees of the blow.
+They're being hit with something they can't see ([invisibility.md](invisibility.md)). From a clear start, the first one lands half as hard
+again.
 
 | Move | What happens |
 | --- | --- |
-| **Lens Jab** (lead, rear) | A small field lens on the knuckles flashes and cracks on impact, 5 blocks. |
-| **Force Burst** (finisher) | A fan of lenses thrown from both palms (6.5 blocks, 40° each side) hurls everything in front. |
-| **Field Slam** (low) | A dome of force snaps out along the ground, 4 blocks. |
-| **Shield Slide** (side) | You slide behind a pane raised on the side the blow would come from. |
-| **Bounce** (back) | A pane under your feet throws you up and over backward like a trampoline. |
-| **Pressure** (counter) | The evaded blow is stored in the lens; the next jab lets it go as five shards. |
+| **Palm** (lead) | It stops short of them, and it gets there anyway: a small pane in front of the knuckles. |
+| **Fan** (rear) | The back of the other hand, and three panes go with it. |
+| **Door** (finisher) | Both palms, and it's as wide as a door. |
+| **Shin** (low) | A pane along the ground, at the height of a shin. |
+| **Shield Slide** (dodge) | You slide off behind a pane, and it stays where you were. |
+| **Sore Hand** (counter) | Their fist meets something. Their next blow is half as hard, and your next one is harder. |
 
-## Puppeteer (Telekinesis)
+## Hands in Pockets (Telekinesis)
 
-A telekinetic never lays a hand on anyone.
+You keep your own hands in your pockets the whole time ([telekinesis.md](telekinesis.md)). If both of the others are full, whatever's in one of
+them does the slapping.
 
 | Move | What happens |
 | --- | --- |
-| **Swat** (lead, rear) | A flick of the hand and the foe in sight, out to 12 blocks, is batted sideways, left then right. Anyone they are batted into is hurt too. |
-| **Lift and Slam** (finisher) | The foe is lifted into the air and slammed down a moment later. |
-| **Repulse** (low) | Everyone within 4.5 blocks is pushed away. |
-| **Shove** (side) | You shove yourself sideways. |
-| **Float Back** (back) | You float up and back. |
-| **Grip** (counter) | The attacker hangs helpless in the air for a second and a half, and the next swat throws them twice as hard. |
+| **A Slap** (lead) | From the left (0.7 + 0.12 per level), and it turns round to see who that was. |
+| **Another** (rear) | From the right, before it's finished turning round. |
+| **The Flick** (finisher) | One finger, cocked against a thumb, on the forehead: 1.3 + 0.2 per level, and it's on its back. |
+| **Mind the Step** (low) | A hand goes along the ground (1.1 + 0.2 per level) and has its feet away. You step over it. |
+| **Scruff of the Neck** (dodge) | One of your own picks you up by the collar and puts you down a step to the side. |
+| **Arm's Length** (counter) | A palm on its forehead. It swings, and it swings, and it can't reach. Then the flick. |
+
+## Same as You (Empathic Mimicry)
+
+Yours, when you're being yourself ([empathic-mimicry.md](empathic-mimicry.md)). It's whoever's in front of you.
+
+| Move | What happens |
+| --- | --- |
+| **Theirs** (lead) | The last punch they threw, with the same hand (0.8 + 0.13 per level). If they haven't thrown one, it's a plain one. |
+| **Theirs, the Other Way Round** (rear) | The same one, in a mirror. |
+| **Yours** (finisher) | An open palm, flat on their chest: 1.5 + 0.22 per level, and it's gold. |
+| **When They Step** (low) | You step when they step, and put your foot where theirs was going (1.1 + 0.18 per level). It stops them for a moment. |
+| **Mirror Step** (dodge) | They go left, so you go left, and you've gone straight past each other. |
+| **After You** (counter) | They swing. You swing the same swing, half a beat behind, and inside it. The harder theirs was, the harder yours is. |
 
 ## For developers
 

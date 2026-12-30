@@ -52,7 +52,7 @@ public final class Cutback {
     /** Ticks after a pass ends that the next press still cuts back; passes in a run. */
     public static final int WINDOW = 60, PASSES = 3;
 
-    /** One pass's damage. */
+    /** One pass's damage, before half of what a fall adds to a blow. */
     public static float damage(int tier) { return 2 + .5F * Mth.clamp(tier, 1, 5); }
 
     /** How far along its line a pass has flown {@code age} ticks after it began. */
@@ -198,7 +198,9 @@ public final class Cutback {
         Vec3 nearest = from.add(pass.dir.scale(Mth.clamp(along, 0, pass.length)));
         if (nearest.distanceTo(foe) > REACH + t.getBbWidth() * .5 + .4) return;
         boolean last = run.passes == PASSES - 1;
-        Signatures.hit(t, p.damageSources().playerAttack(p), damage(run.tier));
+        Signatures.hit(t, p.damageSources().playerAttack(p), damage(run.tier) + (float) (Height.blow(p) - FlightGeometry.BLOW) * .5F);
+        // As long as they hit, it costs them nothing.
+        Height.fought(p);
         if (last) {
             Signatures.fling(t, pass.dir.multiply(1, 0, 1).scale(.9).add(0, .75, 0));
             ArmPosePayload.show(p, ArmPose.FLIGHT_UPPERCUT, 10);

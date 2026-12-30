@@ -27,41 +27,6 @@ final class DetailedAbilityEffects {
         Vec3 axis = delta.lengthSqr() < 0.0001D ? UP : delta.normalize();
         float phase = (float) (level.getGameTime() % 24000 * 0.3D);
         switch (kind) {
-            case SPEED_TRAIL -> {
-                Vec3 from = origin.add(0, .65, 0), to = target.add(0, .65, 0);
-                if (from.distanceToSqr(to) > .001) {
-                    streak(level, from, to, .065F, 32, 0xFFB52E);
-                    streak(level, from.add(0, .65, 0), to.add(0, .65, 0), .03F, 26, 0xFFE9AD);
-                    if (detail) {
-                        Vec3 right = basis(axis);
-                        Vec3 previous = from;
-                        // A fixed jagged ribbon budget, independent of speed or distance.
-                        for (int i = 1; i <= 6; i++) {
-                            Vec3 point = from.lerp(to, i / 6.0).add(right.scale(Math.sin(i * 4.3 + phase) * .20));
-                            streak(level, previous, point, .025F, 20 + i, i % 2 == 0 ? 0xFFF2CE : 0xFF6A20);
-                            previous = point;
-                        }
-                        ring(level, origin.add(0, .9, 0), axis, .34F, .06F, 16, 0, GOLD, .30F);
-                    }
-                }
-            }
-            case SPEED_BURST, SPEED_IMPACT -> {
-                Vec3 point = kind == Kind.SPEED_IMPACT ? target : origin.add(0, .8, 0);
-                ring(level, point, axis, .1F, size, 12, 0, 0xFFD16A, .55F);
-                if (detail) {
-                    burst(level, point, axis, 0xFFE6AB, 8, .18F);
-                    for (int i = 0; i < 3; i++)
-                        add(new PowerParticle(level, ARC, point, new Vec3(i == 0 ? 1 : .1, i == 1 ? 1 : .3, i == 2 ? 1 : .2),
-                                .1F, size * .7F, 15, i, 0xFF8B24, .6F).arc(i * 2.1F, .22F, 3.5F, .025F));
-                }
-            }
-            case SPEED_VORTEX -> {
-                ring(level, origin.add(0, .1, 0), UP, size * .7F, size, 16, 0, GOLD, .35F);
-                for (int i = 0; i < (detail ? 5 : 2); i++)
-                    add(new PowerParticle(level, ARC, origin.add(0, .3 + i * .45, 0), UP,
-                            size * (1 - i * .12F), size * (.8F - i * .10F), 18, 0,
-                            i % 2 == 0 ? 0xFFD881 : 0xD9F4FF, .45F).arc(phase + i * 1.7F, .30F, 4.2F, .06F));
-            }
             case SONIC_WAVE -> {
                 int fronts = detail ? 10 : 4;
                 for (int i = 0; i < fronts; i++) {
@@ -94,28 +59,6 @@ final class DetailedAbilityEffects {
                     burst(level, target, axis.reverse(), 0xFFDC8D, 10, .13F);
                 }
             }
-            case MIND_LINK -> {
-                // Interleaved waveforms converge on a small halo at the target's head.
-                int segments = detail ? 12 : 6;
-                Vec3 right = basis(axis);
-                Vec3 previous = origin;
-                for (int i = 1; i <= segments; i++) {
-                    double t = i / (double) segments;
-                    Vec3 next = origin.lerp(target, t).add(right.scale(Math.sin(t * Math.PI * 4 + phase)
-                            * Math.sin(t * Math.PI) * .14));
-                    streak(level, previous, next, .018F, 16, 0xC2ABEA);
-                    previous = next;
-                }
-                orbit(level, target, UP, .32F, 20, 0xEBDAFF, -.08F, Vec3.ZERO);
-                if (detail) orbit(level, target, axis, .42F, 18, VIOLET, .09F, Vec3.ZERO);
-            }
-            case MIND_PULSE -> {
-                Vec3 head = origin.add(0, 1.65, 0);
-                for (int i = 0; i < (detail ? 3 : 1); i++)
-                    add(new PowerParticle(level, ARC, head, new Vec3(.15 * i, 1, .1),
-                            .2F, size * (.5F + i * .2F), 22, i * 3, 0xCDB6EB, .38F)
-                            .arc(i * 2.1F, -.045F, 4.2F, .018F));
-            }
             case QUAKE_CHANNEL -> {
                 int fronts = detail ? 6 : 3;
                 double length = Math.min(128, delta.length());
@@ -128,14 +71,6 @@ final class DetailedAbilityEffects {
                 if (detail) {
                     coil(level, origin, target, 0.2F, 2, 12, 6, CYAN, phase);
                     orbit(level, origin, axis, 0.28F, 7, 0xEEFCFF, 0.24F, Vec3.ZERO);
-                }
-            }
-            case QUAKE_CONTACT -> {
-                Vec3 center = origin.add(axis.scale(0.035D));
-                ring(level, center, axis, 0.15F, size, 10, 0, CYAN, 0.65F);
-                if (detail) {
-                    orbit(level, center, axis, size * 0.45F, 10, 0xF1FAFF, -0.18F, Vec3.ZERO);
-                    burst(level, center, axis, CYAN, density / 2, 0.08F);
                 }
             }
             case PSYCHIC_TETHER -> {
@@ -162,24 +97,6 @@ final class DetailedAbilityEffects {
                 if (detail) {
                     orbit(level, origin, axis, size * 0.65F, 14, 0xE9D8FF, -0.25F, Vec3.ZERO);
                     shards(level, origin, axis, size, density / 2, VIOLET);
-                }
-            }
-            case HEALING_AURA -> {
-                Vec3 center = origin.add(0, 0.12D, 0);
-                ring(level, center, UP, 0.4F, size, 24, 0, CRIMSON, 0.5F);
-                // The boundary marks the full eight-block healing range.
-                ring(level, center, UP, size, size, 24, 0, GOLD, 0.22F);
-                if (detail) {
-                    orbit(level, center.add(0, 0.05D, 0), UP, size, 24, GOLD, -0.07F, Vec3.ZERO);
-                    orbit(level, center.add(0, 0.18D, 0), UP, size * 0.65F,
-                            24, CRIMSON, 0.1F, Vec3.ZERO);
-                    for (int i = 0; i < density; i++) {
-                        double angle = i * Math.PI * 2 / density + phase;
-                        double radius = size * (i % 2 == 0 ? 0.65D : 0.95D);
-                        mote(level, center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius),
-                                new Vec3(0, 0.04D, 0), 0.055F, 28, i % 2 == 0 ? CRIMSON : GOLD);
-                    }
-                    helix(level, origin, 0.55F, 1.9F, CRIMSON, density / 2, 24);
                 }
             }
             case TEMPORAL_BURST, TEMPORAL_FIELD -> {

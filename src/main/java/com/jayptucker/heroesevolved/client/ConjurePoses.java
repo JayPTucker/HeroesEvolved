@@ -15,7 +15,7 @@ import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * The gestures of coats and conjured armour, in third person ({@link #third}, from {@code PowerArmPoses}) and first
- * person ({@link #first}, from {@code FirstPersonArmGeometry}). The conventions are {@link AmpPoses}'. The timing is
+ * person ({@link #first}, from {@code FirstPersonArmGeometry}). {@code x} negative raises an arm ahead; a positive second number brings the hand in. The timing is
  * {@link ConjureMotion}'s, which bends the body under these arms.
  *
  * <p>A coat: the tool raised across the chest, point up toward the off shoulder, and the free palm stroked along it from

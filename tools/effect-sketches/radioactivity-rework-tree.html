@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Induced Radioactivity rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Induced Radioactivity, a power in a Minecraft mod: the lid of a reactor from above, three channels that light up as you learn, a hot skill for every node, and you in the middle, who can let it all out into them and then feel it build again">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0a08;--panel:#1a1411;--line:#40312a;--ink:#f7f0e6;--dim:#c4b5a6;--hi:#ff9a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0b0806}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#120d0a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffc07a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#2a1d15;border:1px solid #6a4a34;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Induced Radioactivity's skill tree</h1>
+<p>The same compass in the power's own art: the lid of a reactor from above, with three channels in it that light up as you learn, and something hot in them for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to let it all out, and again to let it build. <a href="radioactivity-rework.html">Induced Radioactivity's effect sketches</a> · <a href="radioactivity-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Induced Radioactivity's skill tree drawn as the lid of a reactor seen from above, where each skill learned glows in one of three channels, with you standing in the middle"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Vent, or build</button></div>
+<div id="count"></div>
+<h2>Induced Radioactivity's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Every skill you've learned glows orange, because it's in you. Vent, and it goes white, runs out from the middle, and it's in them. The nearest get 5, and it's one less each time it's passed on. Wait, and it builds again. It always does.</li>
+<li><b>The loops</b> round you are how much you've grown: one, two from Level 10, three at 20.</li>
+<li><b>Orange, white, green</b> mean what they mean in a fight: it's in you, it's coming out, it's in them.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round one</span>
+<b>Active</b><span>three blades</span>
+<b>Signature</b><span>a big one, with three loops going round it</span>
+<b>Evolution</b><span>half a round one ("or"): only one half ever lights</span>
+<b>Capstone</b><span>a big one with a ring round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'fallout', name: 'Fallout', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'reactor', name: 'Reactor', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'melt', name: 'Meltdown', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('melt', 1, 'Searing Palms', 'Passive', 'You have this now. Catch three or more in one vent, and it lets out twice as much, and hits half as hard again'),
+    N('melt', 3, 'Heat Vent', 'Active', 'You have this now. Up to 30 Core at once, in one long roar. The more there was, the wider it is'),
+    N('melt', 6, 'Chain Vent', 'Passive', 'You have this now. Vent on somebody who\'s already got a dose, and it goes off. Whoever\'s next to them is burned'),
+    N('melt', 10, 'Kiln', 'Evolution', 'Radiant Heat evolves: a second in it, and whatever they\'re wearing has gone soft. It\'s only half as good for 5 seconds', 'heat'),
+    N('melt', 10, 'Both Ways', 'Evolution', 'Radiant Heat evolves: it comes out of your back as well', 'heat'),
+    N('melt', 10, 'Stepping Stones', 'Evolution', 'Fission Leap evolves: go again in the air, up to 3 times. Each one\'s a bit smaller', 'leap'),
+    N('melt', 10, 'Hot Landing', 'Evolution', 'Fission Leap evolves: the ground stays hot twice as far out, and for 10 seconds', 'leap'),
+    N('melt', 10, 'Fission Star', 'Signature', 'You have this one now, and it stays: a white core grows between your hands and drifts off slowly, and goes off at a touch, or when you say. What\'s new is that it hasn\'t stopped building either: everyone it drifts past who\'s sick loses their dose to it, and it grows.'),
+    N('melt', 14, 'Fork', 'Evolution', 'Meltdown Beam evolves: it goes through the first of them and comes out as three', 'beam'),
+    N('melt', 14, 'Burn-In', 'Evolution', 'Meltdown Beam evolves: the longer it\'s on the same one, the hotter it gets, up to double', 'beam'),
+    N('melt', 14, 'Straight Through', 'Passive', 'Over 80, your vents don\'t stop for a shield, or for a wall that\'s only one block thick'),
+    N('melt', 18, 'Supercritical', 'Capstone', 'You have this now. Over 80, anybody you finish goes off as well. Everyone round them has what they had, and you get 10 Core back'),
+    N('reactor', 1, 'Hot Start', 'Passive', 'You have this now. You come into a fight with 40 Core, not 10'),
+    N('reactor', 3, 'Lead Skin', 'Active', 'You have this now. 8 seconds of being harder to hurt. Whoever hits you has a dose of 2'),
+    N('reactor', 6, 'Reactor Core', 'Active', 'You have this now. Up to 30 Core turns into stamina, for you and every friend within 6 blocks'),
+    N('reactor', 10, 'Safe Venting', 'Passive', 'You have this now. A vent that doesn\'t touch anyone isn\'t wasted. Half of it comes back as stamina'),
+    N('reactor', 10, 'Fuel Rod', 'Active', 'You have this now. Pull a rod of it out of your chest and throw it, with up to 30 Core inside. It gives a dose to whoever\'s near. Call it back, and you\'ve got the Core again'),
+    N('reactor', 14, 'Cluster', 'Evolution', 'Critical Mass evolves: it breaks up when it lands. Five little ones', 'mass'),
+    N('reactor', 14, 'Fuse', 'Evolution', 'Critical Mass evolves: it doesn\'t go off until you say so, or until somebody treads on it', 'mass'),
+    N('reactor', 14, 'Steady Hands', 'Active', 'Hands together, and it stops. For 6 seconds your Core doesn\'t move, whatever happens to you, or whatever you do'),
+    N('reactor', 18, 'Breeder Reactor', 'Capstone', 'You have this now. Once a minute, going past 100 puts you straight into Red Line, and there\'s no price at the end of it'),
+    N('fallout', 1, 'Geiger', 'Passive', 'You can hear them. Anyone with a dose clicks, and you see them through walls, up to 24 blocks'),
+    N('fallout', 3, 'Decontaminate', 'Active', 'You have this now. Every dose, poison and flame within 8 blocks comes off your friends, and goes into you'),
+    N('fallout', 6, 'Glowing Path', 'Active', 'You have this now. For 8 seconds, everywhere you walk stays hot'),
+    N('fallout', 10, 'Second Wave', 'Evolution', 'Electromagnetic Pulse evolves: another one comes back in, 2 seconds later, and brings them with it', 'pulse'),
+    N('fallout', 10, 'Dead Zone', 'Evolution', 'Electromagnetic Pulse evolves: nothing in it starts up again for 8 seconds. Machines, guns, traps, the lot', 'pulse'),
+    N('fallout', 10, 'Quarantine', 'Active', 'You have this now. A ring, 8 blocks across, for 5 seconds. Nobody who\'s in it gets out, and they\'re all in there together'),
+    N('fallout', 14, 'Carrier', 'Active', 'Point at one who\'s sick. For 6 seconds they give it to everyone they go near, and it doesn\'t get any less'),
+    N('fallout', 14, 'Half-Life', 'Passive', 'You have this now. Hot ground stays hot twice as long, and it\'s a dose of 2, not 1'),
+    N('fallout', 18, 'Catastrophe', 'Capstone', 'You have this now. Slam into hot ground, and every bit of it goes off, all the way to the edge'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Induced Radioactivity</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Radiant Heat and Fission Leap at 1, Electromagnetic Pulse at 3, Meltdown Beam at 6, Critical Mass at 10. So do hot hands, and being the lamp.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // orange is what's in you, white is it coming out, sick green is what's in them: the colours of the power itself
+  const WHITE = [255, 244, 222], CORE = [255, 138, 42], EMBER = [196, 74, 20], SICK = [169, 214, 58], NIGHT = [11, 8, 6], PLATE = [44, 36, 31];
+  const SIZE = { Passive: 10, Active: 11.5, Evolution: 11, Signature: 16, Capstone: 15 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  /** The outline of a node round 0,0, by its kind: a round rod, three blades, half a rod, or a big one. */
+  function trace(n, s, x, y) {
+    ctx.beginPath();
+    if (n.kind === 'Active') for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i / 3 * TAU, w = 0.56; ctx.moveTo(x + Math.cos(a - w) * s * 0.42, y + Math.sin(a - w) * s * 0.42); ctx.arc(x, y, s * 1.35, a - w, a + w); ctx.arc(x, y, s * 0.42, a + w, a - w, true); ctx.closePath(); }
+    else if (n.kind === 'Evolution') { const k = NODES.find(m => m.fork === n.fork) === n ? 1 : 0, a = (sideways(BR[n.b]) ? 0 : Math.PI / 2) + k * Math.PI; ctx.arc(x, y, s * 1.1, a, a + Math.PI); ctx.closePath(); }
+    else ctx.arc(x, y, s * (n.kind === 'Passive' ? 0.95 : 1.08), 0, TAU);
+  }
+
+  // ---- in you, or in them. It leaves from the middle, so whoever's nearest gets the worst of it
+  let gone = false, struck = -99; const SPEED = 1.15;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nothing in there to let out.'; show(picked); return; } gone = !gone; struck = now; picked = null; }
+  document.getElementById('act').addEventListener('click', wave);
+  const since = n => now - struck - Math.hypot(n.x - cx, n.y - cy) / (R * SPEED) - 0.08;
+  /** How much of it a node has got: the middle gives five, and everyone it's passed on to gets one less. */
+  const doseOf = n => ({ 1: 5, 3: 5, 6: 4, 10: 3, 14: 2, 18: 1 })[n.lv];
+
+  // ---- the lid of a reactor from straight above: rows of square caps, and three channels cut through them. Drawn once
+  let GROUND = null;
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang), q = Math.sin((r / R - 0.1) * 5.2 + b.ang * 3) * R * 0.014 * smooth(R * 0.1, R * 0.3, r) + o; return [cx + ca * r - sa * q, cy + sa * r + ca * q]; };
+  const edge = (b, o, r0, r1) => { ctx.beginPath(); for (let r = r0, i = 0; ; r = Math.min(r1, r + R * 0.02), i++) { ctx[i ? 'lineTo' : 'moveTo'](...on(b, r, o)); if (r >= r1) break; } };
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H);
+    const T = Math.max(13, R * 0.062);
+    for (let i = -Math.ceil(cx / T) - 1; cx + i * T < W; i++) for (let j = -Math.ceil(cy / T) - 1; cy + j * T < H; j++) {
+      const x = cx + (i - 0.5) * T, y = cy + (j - 0.5) * T, d = Math.hypot(x + T / 2 - cx, y + T / 2 - cy) / R, v = hash(i + 31, j + 17); if (d < 0.1) continue;
+      const near = Math.max(0, 1 - d / 0.42), c = mix(mix(PLATE, NIGHT, 0.42 + 0.3 * v), EMBER, near * near * 0.3); g.fillStyle = css(c); g.beginPath(); g.roundRect(x + 1, y + 1, T - 2, T - 2, T * 0.12); g.fill();
+      g.fillStyle = css(mix(c, WHITE, 0.06)); g.fillRect(x + 2, y + 1.5, T - 4, 1); if (v > 0.72) { g.strokeStyle = css(mix(c, NIGHT, 0.5)); g.lineWidth = 1.2; g.beginPath(); g.arc(x + T / 2, y + T / 2, T * 0.24, 0, TAU); g.stroke(); }
+    }
+    for (const q of [0.42, 0.72, 1.02]) { g.strokeStyle = css(NIGHT, 0.75); g.lineWidth = Math.max(2, R * 0.009); g.beginPath(); g.arc(cx, cy, R * q, 0, TAU); g.stroke(); }
+    const V = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(W, H) * 0.75); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.8)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+    g.lineCap = 'round'; g.lineJoin = 'round'; for (const b of BRS) { const far = out(b, b.k[b.k.length - 1]); for (const [w, c, a] of [[0.036, NIGHT, 0.95], [0.012, EMBER, 0.28]]) { g.strokeStyle = css(c, a); g.lineWidth = Math.max(3, R * w); g.beginPath(); for (let r = R * 0.1, i = 0; r < far; r += R * 0.02, i++) g[i ? 'lineTo' : 'moveTo'](...on(b, r, 0)); g.stroke(); } }
+  }
+  /** A channel, lit as far out as you've been: orange while it's yours, green once it's theirs, and white where it's going by. */
+  function track(b, t) {
+    const far = topAt[b.id], r0 = R * 0.1, e = now - struck, f = R * 0.1 + e * R * SPEED; if (far < R * 0.13) return; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const seg = (a, z, c) => { if (z <= a) return; edge(b, 0, a, z); for (const [w, k] of [[0.034, 0.22], [0.017, 0.95]]) { ctx.strokeStyle = css(c, k); ctx.lineWidth = Math.max(3, R * w); ctx.stroke(); } ctx.strokeStyle = css(mix(c, WHITE, 0.6), 0.9); ctx.lineWidth = Math.max(1, R * 0.0045); ctx.stroke(); };
+    const was = gone ? CORE : SICK, is = gone ? SICK : CORE, m = Math.max(r0, Math.min(far, f)); seg(r0, m, is); seg(m, far, was);
+    if (f < far && e < 1.6) { edge(b, 0, Math.max(r0, f - R * 0.14), f); ctx.strokeStyle = css(WHITE, 0.95); ctx.lineWidth = Math.max(3, R * 0.02); ctx.stroke(); }
+    // it never stops building: a bright bit creeps out along it all the time
+    if (!reduce && !gone && e > 1.4) for (let i = 0; i < 2; i++) { const r = r0 + ((t * 0.09 + i / 2 + b.ang) % 1 + 1) % 1 * (far - r0), p = on(b, r, 0); ctx.fillStyle = css(WHITE, 0.85); ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(1.6, R * 0.0075), 0, TAU); ctx.fill(); }
+    ctx.lineCap = 'butt';
+  }
+  /** The middle: you from above, with it in your chest, and one more ring round you at Levels 10 and 20. */
+  function middle(t) {
+    const r = R * 0.108, e = now - struck, h = gone ? Math.max(0.14, 1 - e / 0.25) : Math.min(1, 0.14 + e * 0.9), beat = reduce ? 0 : 0.5 + 0.5 * Math.sin(t * (2 + 3 * h)), n = lv >= 20 ? 3 : lv >= 10 ? 2 : 1, C = c => css(c);
+    const G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); G.addColorStop(0, css(CORE, 0.25 + 0.5 * h)); G.addColorStop(0.45, css(CORE, 0.1 + 0.2 * h)); G.addColorStop(1, css(CORE, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = css(NIGHT); ctx.beginPath(); ctx.arc(cx, cy, r * 1.05, 0, TAU); ctx.fill(); ctx.strokeStyle = css(mix(EMBER, CORE, h), 0.95); ctx.lineWidth = Math.max(1.6, r * 0.05); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.strokeStyle = css(mix(CORE, WHITE, 0.25 + 0.35 * beat * h)); ctx.lineWidth = Math.max(2.4, r * 0.09); ctx.beginPath(); ctx.arc(cx, cy, r * 1.22, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.02, h * 0.96)); ctx.stroke();
+    for (let i = 0; i < n; i++) { const a = i * Math.PI / 3 + (reduce ? 0.4 : t * 0.5); ctx.strokeStyle = css(CORE, 0.35 + 0.5 * h); ctx.lineWidth = Math.max(1, r * 0.03); ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.92, r * 0.36, a, 0, TAU); ctx.stroke(); const g = (reduce ? 1 : t * (2.2 + i * 0.4)) + i, x = Math.cos(g) * r * 0.92, y = Math.sin(g) * r * 0.36; ctx.fillStyle = css(WHITE); ctx.beginPath(); ctx.arc(cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a), r * 0.055, 0, TAU); ctx.fill(); }
+    ctx.lineCap = 'butt'; ctx.save(); ctx.translate(cx, cy);
+    for (const q of [-1, 1]) { ctx.save(); ctx.translate(q * r * 0.3, -r * 0.02); ctx.rotate(q * (gone && e < 0.8 ? 1.5 : 0.35)); ctx.fillStyle = C([150, 108, 82]); ctx.beginPath(); ctx.roundRect(-r * 0.075, -r * 0.46, r * 0.15, r * 0.46, r * 0.03); ctx.fill(); ctx.fillStyle = css(mix(CORE, WHITE, 0.4), 0.3 + 0.6 * h); ctx.beginPath(); ctx.arc(0, -r * 0.44, r * 0.1, 0, TAU); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = C([34, 30, 34]); ctx.beginPath(); ctx.roundRect(-r * 0.38, -r * 0.13, r * 0.76, r * 0.28, r * 0.06); ctx.fill(); ctx.fillStyle = C([74, 48, 34]); ctx.beginPath(); ctx.roundRect(-r * 0.17, -r * 0.17, r * 0.34, r * 0.34, r * 0.04); ctx.fill(); ctx.restore();
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    for (const b of BRS) track(b, t);
+    for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z);
+    const e = now - struck; if (e < 1.5) for (let i = 0; i < 3; i++) { const r = R * 0.12 + (gone ? e - i * 0.07 : 1.05 - e - i * 0.07) * R * SPEED; if (r < R * 0.12) continue; ctx.strokeStyle = css(i ? CORE : WHITE, (gone ? 0.75 : 0.4) * (1 - e / 1.5) * (1 - i * 0.25)); ctx.lineWidth = 3 - i * 0.7; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); }
+    middle(t);
+  }
+  /** What ties a node to its branch: a small channel off the big one. */
+  function spur(n, z) { const b = BR[n.b], L = lit(n), A = on(b, n.r - R * 0.055, 0), ca = Math.cos(b.ang), sa = Math.sin(b.ang), M = [A[0] + ca * R * 0.05, A[1] + sa * R * 0.05], run = u => { ctx.beginPath(); for (let i = 0; i <= 12; i++) { const v = i / 12 * u, x = (1 - v) ** 2 * A[0] + 2 * v * (1 - v) * M[0] + v * v * n.x, y = (1 - v) ** 2 * A[1] + 2 * v * (1 - v) * M[1] + v * v * n.y; ctx[i ? 'lineTo' : 'moveTo'](x, y); } ctx.stroke(); }; ctx.strokeStyle = css(NIGHT, 0.95); ctx.lineWidth = 7 * z; run(1); ctx.strokeStyle = css(EMBER, 0.32); ctx.lineWidth = 1.6 * z; run(1); if (L > 0.01) { ctx.strokeStyle = css(mix(CORE, SICK, sick(n)), 0.95); ctx.lineWidth = 3 * z; run(L); } }
+  /** 0 while it's yours, 1 once it's theirs. */
+  const sick = n => { const e = since(n); return gone ? smooth(0.12, 0.55, e) : 1 - smooth(0, 0.4, e); };
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), big = n.kind === 'Capstone' || n.kind === 'Signature', e = since(n), k = struck < 0 && !gone ? 0 : sick(n), x = n.x, y = n.y;
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(CORE, 0.45)); g.addColorStop(1, css(CORE, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    if (L < 0.99) { ctx.fillStyle = css(NIGHT, 0.9); ctx.beginPath(); ctx.arc(x, y, s * 1.5, 0, TAU); ctx.fill(); trace(n, s * 0.86, x, y); ctx.fillStyle = css(far ? mix(PLATE, NIGHT, 0.2) : mix(PLATE, EMBER, 0.28)); ctx.fill(); ctx.strokeStyle = css(far ? mix(PLATE, WHITE, 0.2) : mix(EMBER, WHITE, 0.25)); ctx.lineWidth = 1.5 * z; ctx.stroke(); }
+    if (L > 0.01) {
+      const flash = gone ? Math.max(0, 1 - Math.abs(e - 0.06) / 0.28) : 0, beat = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.4 + n.x), C = mix(mix(CORE, SICK, k), WHITE, flash), q = s * (0.5 + 0.5 * L) * (1 + 0.35 * flash); ctx.save(); ctx.globalAlpha = L;
+      const G = ctx.createRadialGradient(x, y, 0, x, y, q * 3); G.addColorStop(0, css(C, 0.5 + 0.12 * beat + 0.3 * flash)); G.addColorStop(1, css(C, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(x, y, q * 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = css(NIGHT); ctx.beginPath(); ctx.arc(x, y, q * 1.5, 0, TAU); ctx.fill(); trace(n, q, x, y); const F = ctx.createRadialGradient(x, y, 0, x, y, q * 1.4); F.addColorStop(0, css(mix(C, WHITE, 0.8))); F.addColorStop(0.55, css(mix(C, WHITE, 0.15))); F.addColorStop(1, css(mix(C, NIGHT, 0.2))); ctx.fillStyle = F; ctx.fill(); ctx.strokeStyle = css(mix(C, WHITE, 0.45)); ctx.lineWidth = 1.3 * z; ctx.stroke();
+      if (n.kind === 'Active') { ctx.fillStyle = css(mix(C, WHITE, 0.5)); ctx.beginPath(); ctx.arc(x, y, q * 0.24, 0, TAU); ctx.fill(); }
+      if (n.kind === 'Capstone') { ctx.strokeStyle = css(C); ctx.lineWidth = q * 0.17; ctx.beginPath(); ctx.arc(x, y, q * 1.5, 0, TAU); ctx.stroke(); }
+      if (n.kind === 'Signature') { ctx.strokeStyle = css(mix(C, WHITE, 0.35)); ctx.lineWidth = q * 0.09; for (let a = 0; a < 3; a++) { ctx.beginPath(); ctx.ellipse(x, y, q * 1.75, q * 0.62, a * Math.PI / 3 + (reduce ? 0 : t * 0.7), 0, TAU); ctx.stroke(); } }
+      // what they've got: one light for each second left
+      if (k > 0.5) { const c = doseOf(n), up = big ? 2.15 : 1.95; for (let i = 0; i < c; i++) { const a = -Math.PI / 2 + (i - (c - 1) / 2) * 0.36; ctx.fillStyle = css(mix(SICK, WHITE, 0.45), (k - 0.5) * 2); ctx.beginPath(); ctx.arc(x + Math.cos(a) * s * up, y + Math.sin(a) * s * up, Math.max(1.5, s * 0.16), 0, TAU); ctx.fill(); } }
+      ctx.restore();
+    }
+    // you could have this one now: a ring closes in on it
+    if (open) { const u = reduce ? 0.4 : (t * 0.55 + n.x * 0.01) % 1; ctx.strokeStyle = css(CORE, 0.95); ctx.lineWidth = 2 * z; ctx.beginPath(); ctx.arc(x, y, s * 1.55, 0, TAU); ctx.stroke(); ctx.strokeStyle = css(WHITE, 0.75 * u); ctx.lineWidth = 1.5 * z; ctx.beginPath(); ctx.arc(x, y, s * (2.4 - 0.85 * u), 0, TAU); ctx.stroke(); }
+  }
+
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(11,8,6,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(11,8,6,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Straight Through': 'up', 'Burn-In': 'up', 'Stepping Stones': 'down', 'Dead Zone': 'down', Catastrophe: 'up', Carrier: 'up', 'Second Wave': 'up' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#fdf6ea' : !why(n) ? '#ffbe73' : lv < n.lv ? 'rgba(190,172,156,0.95)' : 'rgba(224,208,192,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(190,172,156,0.95)' : '#ffffff'), dim: 'rgba(224,208,192,0.98)', steps: 'rgba(224,208,192,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Searing Palms', 'Heat Vent', 'Chain Vent', 'Hot Start', 'Reactor Core', 'Geiger', 'Decontaminate', 'Quarantine', 'Hot Landing', 'Fission Star']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

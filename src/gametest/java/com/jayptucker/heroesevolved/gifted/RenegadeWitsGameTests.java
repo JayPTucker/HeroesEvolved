@@ -52,7 +52,7 @@ public final class RenegadeWitsGameTests {
         Mob mob = h.spawn(EntityType.PILLAGER, new BlockPos(x, 2, z));
         mob.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
         mob.setNoAi(true);
-        GiftedMobs.bestow(mob, ModAbilities.QUAKE_ID, Rarity.RARE, true, Gift.Origin.RENEGADE, at(h, x, 2, z), "Test Renegade");
+        GiftedMobs.bestow(mob, ModAbilities.PHASING_ID, Rarity.RARE, true, Gift.Origin.RENEGADE, at(h, x, 2, z), "Test Renegade");
         Renegades.disarm(mob);
         return mob;
     }
@@ -160,7 +160,7 @@ public final class RenegadeWitsGameTests {
         first.setPos(Vec3.atBottomCenterOf(at(h, 7, 2, 4)));
         level.addFreshEntity(turning);
         level.addFreshEntity(first);
-        GiftedVillagers.give(turning, ModAbilities.QUAKE_ID);
+        GiftedVillagers.give(turning, ModAbilities.PHASING_ID);
         UUID id = turning.getUUID();
         List<Entity> made = new ArrayList<>(List.of(turning, first));
         h.assertTrue(Renegades.awaken(turning, true) == turning, "The gift begins to turn them");

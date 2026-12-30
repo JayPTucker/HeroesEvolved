@@ -52,7 +52,7 @@ public final class ProgressionReworkGameTests {
 
     @GameTest(template = "rewind_empty", batch = "progress.levels")
     public static void powerLevelsKeepEveryOldTier(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 5);
+        var p = player(h, ModAbilities.PHASING_ID, 5);
         h.assertTrue(PlayerProgressionService.getPowerLevel(p) == 15, "Old Level 5 must be Power Level 15");
         h.assertTrue(PlayerProgressionService.getLevel(p) == 5, "Power Level 15 must still be tier 5");
         for (int tier = 1; tier <= 5; tier++) {
@@ -87,7 +87,7 @@ public final class ProgressionReworkGameTests {
                 && PowerLevels.stage(19) == PowerLevels.Stage.MASTERED && PowerLevels.stage(20) == PowerLevels.Stage.EVOLVED, "Stages");
         PlayerProgressionService.setPowerLevel(p, 9);
         h.assertTrue(PlayerProgressionService.getLevel(p) == 3 && PlayerProgressionService.getPowerLevel(p) == 9, "Level 9 is tier 3");
-        h.assertTrue(SkillTreeService.build(p, ModAbilities.QUAKE_ID).earned() == PowerLevels.points(15),
+        h.assertTrue(SkillTreeService.build(p, ModAbilities.PHASING_ID).earned() == PowerLevels.points(15),
                 "Points earned never shrink: the build remembers the highest level reached");
         h.succeed();
     }
@@ -95,7 +95,7 @@ public final class ProgressionReworkGameTests {
     /** Trello #234: the first defeat of each kind of boss, ours or another mod's, is a skill point, up to four. */
     @GameTest(template = "rewind_empty", batch = "progress.bosses")
     public static void eachNewKindOfBossGivesASkillPoint(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        var p = player(h, ModAbilities.PHASING_ID, 1);
         int before = SkillTreeService.storyPoints(p);
         var zombie = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(5, 2, 5));
         h.assertTrue(com.jayptucker.heroesevolved.progression.BossVictories.kind(zombie) == null, "A zombie is no boss");
@@ -136,18 +136,18 @@ public final class ProgressionReworkGameTests {
 
     @GameTest(template = "rewind_empty", batch = "progress.evolve")
     public static void level20NeedsTheTrialAsWellAsTheMastery(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        var p = player(h, ModAbilities.PHASING_ID, 1);
         MasteryService.grantMastery(p, PowerLevels.masteryFor(PowerLevels.EVOLVED) + 10);
         h.assertTrue(PlayerProgressionService.getPowerLevel(p) == 19, "Mastery alone stops at 19");
         h.assertTrue(!PlayerProgressionService.evolved(p), "Not Evolved before the trial");
-        int goal = EvolutionTrials.trial("quake").goal();
-        for (int i = 0; i < goal - 1; i++) EvolutionTrials.advance(p, ModAbilities.QUAKE_ID);
+        int goal = EvolutionTrials.trial("phasing").goal();
+        for (int i = 0; i < goal - 1; i++) EvolutionTrials.advance(p, ModAbilities.PHASING_ID);
         h.assertTrue(PlayerProgressionService.getPowerLevel(p) == 19, "One defeat short is still 19");
         EvolutionTrials.advance(p, ModAbilities.TELEPATHY_ID);
-        h.assertTrue(EvolutionTrials.progress(p, "quake") == goal - 1, "Another power's feat must not count");
-        EvolutionTrials.advance(p, ModAbilities.QUAKE_ID);
+        h.assertTrue(EvolutionTrials.progress(p, "phasing") == goal - 1, "Another power's feat must not count");
+        EvolutionTrials.advance(p, ModAbilities.PHASING_ID);
         h.assertTrue(PlayerProgressionService.evolved(p) && PlayerProgressionService.getPowerLevel(p) == 20, "Trial plus Mastery Evolves");
-        h.assertTrue(SkillTreeService.build(p, ModAbilities.QUAKE_ID).earned() == PowerLevels.points(20), "Evolving gives its two points");
+        h.assertTrue(SkillTreeService.build(p, ModAbilities.PHASING_ID).earned() == PowerLevels.points(20), "Evolving gives its two points");
 
         // The other order: trial first, Mastery later.
         var q = player(h, ModAbilities.TIME_MANIPULATION_ID, 1);
@@ -160,33 +160,33 @@ public final class ProgressionReworkGameTests {
 
     @GameTest(template = "rewind_empty", batch = "progress.bind")
     public static void anyAbilityCanGoOnAnyKey(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 5);
-        var quake = ModAbilities.QUAKE_ID;
+        var p = player(h, ModAbilities.PHASING_ID, 5);
+        var earth = ModAbilities.PHASING_ID;
         String primary = Loadout.base(AbilitySlot.PRIMARY);
         try {
             h.assertTrue(SkillTreeService.bind(p, 6, primary), "A core ability can go on key 6");
-            var build = SkillTreeService.build(p, quake);
+            var build = SkillTreeService.build(p, earth);
             h.assertTrue(Loadout.binding(build, 6).equals(primary), "Key 6 holds it");
             h.assertTrue(Loadout.binding(build, 1).isEmpty(), "Key 1 is left empty: its default moved");
             h.assertTrue(AbilityUseService.activateKey(p, 1, false) == AbilityUseResult.ACTION_NOT_ASSIGNED, "An empty key casts nothing");
             h.assertTrue(AbilityUseService.activateKey(p, 6, false) == AbilityUseResult.SUCCESS, "Key 6 casts it");
 
             h.assertTrue(SkillTreeService.bind(p, 2, ""), "A key can be emptied");
-            build = SkillTreeService.build(p, quake);
+            build = SkillTreeService.build(p, earth);
             h.assertTrue(Loadout.binding(build, 2).isEmpty() && Loadout.keyOf(build, Loadout.base(AbilitySlot.SECONDARY)) == 0,
                     "Emptied: Secondary is now only on the wheel");
             h.assertTrue(AbilityUseService.activateAction(p, Loadout.base(AbilitySlot.SECONDARY), false) != AbilityUseResult.ACTION_NOT_ASSIGNED,
                     "The wheel casts an ability that is on no key");
 
             h.assertTrue(!SkillTreeService.bind(p, 9, primary), "There is no key 9");
-            h.assertTrue(!SkillTreeService.bind(p, 3, "quake_2_5"), "An unlearned skill cannot be bound");
+            h.assertTrue(!SkillTreeService.bind(p, 3, "phasing_2_5"), "An unlearned skill cannot be bound");
             h.assertTrue(!SkillTreeService.bind(p, 3, "base:NOPE"), "Nonsense is rejected");
             h.assertTrue(AbilityUseService.activateAction(p, "telepathy_0_1", false) == AbilityUseResult.ACTION_NOT_ASSIGNED,
                     "The wheel cannot cast another power's skill");
 
             SkillTreeService.bind(p, 1, null);
-            h.assertTrue(Loadout.binding(SkillTreeService.build(p, quake), 1).equals(primary)
-                    && Loadout.keyOf(SkillTreeService.build(p, quake), primary) == 1, "Restoring a default takes it back from key 6");
+            h.assertTrue(Loadout.binding(SkillTreeService.build(p, earth), 1).equals(primary)
+                    && Loadout.keyOf(SkillTreeService.build(p, earth), primary) == 1, "Restoring a default takes it back from key 6");
         } finally {
             CooldownService.clearAll(p);
         }
@@ -199,38 +199,38 @@ public final class ProgressionReworkGameTests {
      */
     @GameTest(template = "rewind_empty", batch = "progress.lockedbind")
     public static void aLockedCoreMoveCannotBePutOnAKeyUntilItsLevel(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
-        var quake = ModAbilities.QUAKE_ID;
+        var p = player(h, ModAbilities.PHASING_ID, 1);
+        var earth = ModAbilities.PHASING_ID;
         String fifth = Loadout.base(AbilitySlot.QUINARY);
-        var action = AbilityRegistry.ABILITIES.get(quake).actions().get(AbilitySlot.QUINARY);
-        h.assertTrue(!action.definition().isUnlockedAt(PlayerProgressionService.getLevel(p)), "Quake's fifth move is locked at Level 1");
+        var action = AbilityRegistry.ABILITIES.get(earth).actions().get(AbilitySlot.QUINARY);
+        h.assertTrue(!action.definition().isUnlockedAt(PlayerProgressionService.getLevel(p)), "Geokinesis's fifth move is locked at Level 1");
         h.assertTrue(!SkillTreeService.bind(p, 6, fifth), "A locked core move can't go on key 6");
-        var build = SkillTreeService.build(p, quake);
+        var build = SkillTreeService.build(p, earth);
         h.assertTrue(Loadout.binding(build, 6).isEmpty() && Loadout.binding(build, 5).equals(fifth),
                 "Refused: key 6 stays empty and key 5 keeps its default");
         h.assertTrue(SkillTreeService.bind(p, 6, Loadout.base(AbilitySlot.PRIMARY)), "An unlocked core move still can");
         PlayerProgressionService.setLevel(p, 5);
         h.assertTrue(SkillTreeService.bind(p, 7, fifth), "At its Level it can go on any key");
-        h.assertTrue(Loadout.binding(SkillTreeService.build(p, quake), 7).equals(fifth), "Key 7 holds it");
+        h.assertTrue(Loadout.binding(SkillTreeService.build(p, earth), 7).equals(fifth), "Key 7 holds it");
         h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "progress.ranks")
     public static void abilitiesRankUpWithUse(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 5);
-        var action = AbilityRegistry.ABILITIES.get(ModAbilities.QUAKE_ID).actions().get(AbilitySlot.PRIMARY);
+        var p = player(h, ModAbilities.PHASING_ID, 5);
+        var action = AbilityRegistry.ABILITIES.get(ModAbilities.PHASING_ID).actions().get(AbilitySlot.PRIMARY);
         int cooldown = 200, cost = 40;
         // Fourteen levels past this move's Level 1, the practice discount applies on top of the ranks.
         double practice = 1 - AbilityRanks.levelDiscount(p, action);
         int rankOne = (int) Math.ceil(cost * practice - 1e-9), rankThree = (int) Math.ceil(cost * practice * 0.9 - 1e-9);
-        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.QUAKE_ID, action, cooldown) == cooldown, "Rank I is the base");
-        for (int i = 0; i < AbilityRanks.RANK_TWO; i++) AbilityRanks.used(p, ModAbilities.QUAKE_ID, action);
-        h.assertTrue(AbilityRanks.rank(p, ModAbilities.QUAKE_ID, action) == 2, "25 uses is Rank II");
-        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.QUAKE_ID, action, cooldown) == 180
-                && AbilityRanks.energy(p, ModAbilities.QUAKE_ID, action, cost) == rankOne, "Rank II: 10% faster, same stamina");
-        for (int i = AbilityRanks.RANK_TWO; i < AbilityRanks.RANK_THREE; i++) AbilityRanks.used(p, ModAbilities.QUAKE_ID, action);
-        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.QUAKE_ID, action, cooldown) == 160
-                && AbilityRanks.energy(p, ModAbilities.QUAKE_ID, action, cost) == rankThree, "Rank III: 20% faster, 10% cheaper");
+        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.PHASING_ID, action, cooldown) == cooldown, "Rank I is the base");
+        for (int i = 0; i < AbilityRanks.RANK_TWO; i++) AbilityRanks.used(p, ModAbilities.PHASING_ID, action);
+        h.assertTrue(AbilityRanks.rank(p, ModAbilities.PHASING_ID, action) == 2, "25 uses is Rank II");
+        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.PHASING_ID, action, cooldown) == 180
+                && AbilityRanks.energy(p, ModAbilities.PHASING_ID, action, cost) == rankOne, "Rank II: 10% faster, same stamina");
+        for (int i = AbilityRanks.RANK_TWO; i < AbilityRanks.RANK_THREE; i++) AbilityRanks.used(p, ModAbilities.PHASING_ID, action);
+        h.assertTrue(AbilityRanks.cooldown(p, ModAbilities.PHASING_ID, action, cooldown) == 160
+                && AbilityRanks.energy(p, ModAbilities.PHASING_ID, action, cost) == rankThree, "Rank III: 20% faster, 10% cheaper");
         h.assertTrue(p.getData(ModDataAttachments.POWER_JOURNEY).uses("telepathy", action.definition().id().getPath()) == 0,
                 "Uses belong to one power");
         h.succeed();
@@ -238,13 +238,13 @@ public final class ProgressionReworkGameTests {
 
     @GameTest(template = "rewind_empty", batch = "progress.story")
     public static void storyNotesGiveOnePointEach(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
-        var build = SkillTreeService.build(p, ModAbilities.QUAKE_ID);
-        int before = SkillCatalog.available("quake", build, SkillTreeService.storyPoints(p));
+        var p = player(h, ModAbilities.PHASING_ID, 1);
+        var build = SkillTreeService.build(p, ModAbilities.PHASING_ID);
+        int before = SkillCatalog.available("phasing", build, SkillTreeService.storyPoints(p));
         long mastery = PlayerProgressionService.getData(p).mastery();
         h.assertTrue(StoryDiscoveries.found(p, BunkerLogs.lockdown()), "A new note is a discovery");
         h.assertTrue(!StoryDiscoveries.found(p, BunkerLogs.lockdown()), "The same note twice is not");
-        h.assertTrue(SkillCatalog.available("quake", build, SkillTreeService.storyPoints(p)) == before + 1, "It gives a skill point");
+        h.assertTrue(SkillCatalog.available("phasing", build, SkillTreeService.storyPoints(p)) == before + 1, "It gives a skill point");
         h.assertTrue(PlayerProgressionService.getData(p).mastery() == mastery + StoryDiscoveries.MASTERY, "And some Mastery");
 
         ItemStack forged = new ItemStack(Items.WRITTEN_BOOK);
@@ -267,7 +267,7 @@ public final class ProgressionReworkGameTests {
         h.assertTrue(StoryDiscoveries.ORDER.size() == StoryDiscoveries.NOTES.size()
                 && StoryDiscoveries.ORDER.stream().allMatch(note -> note.author().equals(StoryDiscoveries.NOTES.get(note.title()))),
                 "Every note appears once in story order, with its author");
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        var p = player(h, ModAbilities.PHASING_ID, 1);
         int currentRecords = StoryDiscoveries.journalTotal(p);
         // Five in the bunker (orientation, lockdown, Noah's note with his Nullifier, the assay, the testimony), and in the
         // ruins Isaac's note, the survivors' tales, and Claire's note home with her days up top.
@@ -290,7 +290,7 @@ public final class ProgressionReworkGameTests {
                         && StoryDiscoveries.recovered(p).contains("For Claire"),
                 "An archived bunker record remains discoverable and adds to the player's Journal total");
 
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID));
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID));
         h.assertTrue(StoryLead.next(p).equals(lead), "The rescue is available before a power awakens");
         h.succeed();
     }
@@ -301,12 +301,12 @@ public final class ProgressionReworkGameTests {
 
     @GameTest(template = "rewind_empty", batch = "progress.mastery")
     public static void usingThePowerOnSomethingEarnsMastery(GameTestHelper h) {
-        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        var p = player(h, ModAbilities.PHASING_ID, 1);
         var enemy = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(5, 2, 5));
         long start = PlayerProgressionService.getData(p).mastery();
         MasteryService.awardPowerHit(p, enemy, 10);
         h.assertTrue(PlayerProgressionService.getData(p).mastery() == start, "A plain hit without the power earns nothing");
-        MasteryService.markPowerUse(p, ModAbilities.QUAKE_ID);
+        MasteryService.markPowerUse(p, ModAbilities.PHASING_ID);
         MasteryService.awardPowerHit(p, enemy, 10);
         h.assertTrue(PlayerProgressionService.getData(p).mastery() == start + 5, "A power hit earns one per two damage");
         MasteryService.awardPowerHit(p, enemy, 10);

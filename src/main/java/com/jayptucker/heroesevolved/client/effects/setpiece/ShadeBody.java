@@ -587,7 +587,7 @@ public final class ShadeBody {
         double now = c.level.getGameTime() + (double) c.partial;
         for (Lights.Held l : Lights.all(c.level)) {
             Vec3 at = Vec3.atCenterOf(l.pos());
-            if (at.distanceToSqr(c.cx, c.cy, c.cz) > 60 * 60) continue;
+            if (at.distanceToSqr(c.cx, c.cy, c.cz) > 60 * 60 || l.body() == Lights.CARRIED) continue;
             double age = now - l.since(), left = l.until() - now, k = smooth(-2, 5, age) * smooth(0, 7, left);
             if (k <= .01) continue;
             if (l.now() > 0) {
@@ -612,7 +612,7 @@ public final class ShadeBody {
         double now = c.level.getGameTime() + (double) c.partial, t = c.time();
         for (Lights.Held l : Lights.all(c.level)) {
             Vec3 at = Vec3.atCenterOf(l.pos());
-            if (at.distanceToSqr(c.cx, c.cy, c.cz) > 80 * 80) continue;
+            if (at.distanceToSqr(c.cx, c.cy, c.cz) > 80 * 80 || l.body() == Lights.CARRIED) continue;
             double k = smooth(-1, 6, now - l.since()) * smooth(0, 7, l.until() - now);
             // Still burning in there: it shows red between the fingers.
             if (l.now() == 0) { c.glow(at, .3F, FLAME, (float) ((.16 + .03 * Math.sin(t * .4)) * k)); continue; }

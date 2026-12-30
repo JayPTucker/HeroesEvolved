@@ -161,11 +161,6 @@ public final class HudGaugePreview {
                         new com.jayptucker.heroesevolved.network.RadiationStatePayload(mc.player.getId(), mc.player.getUUID(), 72, 0, 1));
                 capture = "06-radiation.png";
             }
-            case 195 -> power(mc, ModAbilities.SONIC_RESONANCE_ID);
-            case 210 -> { call(com.jayptucker.heroesevolved.network.ClientResonance.class, "set", new Class<?>[] {int.class}, 65); capture = "07-sonic.png"; }
-            case 220 -> power(mc, ModAbilities.QUAKE_ID);
-            case 235 -> { call(com.jayptucker.heroesevolved.network.ClientStrain.class, "set", new Class<?>[] {int.class, boolean.class}, 58, false); capture = "08-quake.png"; }
-            case 238 -> { call(com.jayptucker.heroesevolved.network.ClientStrain.class, "set", new Class<?>[] {int.class, boolean.class}, 30, true); capture = "08-quake-fractured.png"; }
             case 250 -> power(mc, ModAbilities.PHASING_ID);
             case 265 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, -50, 40); capture = "09-density-ghost.png"; }
             case 268 -> { call(com.jayptucker.heroesevolved.network.ClientDensity.class, "set", new Class<?>[] {int.class, int.class}, 100, -1); capture = "09-density-dense.png"; }
@@ -173,13 +168,13 @@ public final class HudGaugePreview {
             case 295 -> {
                 call(com.jayptucker.heroesevolved.network.ClientRegenerationState.class, "update",
                         new Class<?>[] {com.jayptucker.heroesevolved.network.RegenerationStatePayload.class},
-                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(64, 0, 600, -1));
+                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(0, 600, -1));
                 capture = "10-regeneration.png";
             }
             case 298 -> {
                 call(com.jayptucker.heroesevolved.network.ClientRegenerationState.class, "update",
                         new Class<?>[] {com.jayptucker.heroesevolved.network.RegenerationStatePayload.class},
-                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(64, 380, 600, 25));
+                        new com.jayptucker.heroesevolved.network.RegenerationStatePayload(380, 600, 25));
                 capture = "10-regeneration-down.png";
             }
             case 310 -> power(mc, ModAbilities.FLIGHT_ID);

@@ -275,7 +275,7 @@ public final class AwakeningSpecGameTests {
     }
 
     /**
-     * A telepath's surge plants its suggestions itself: the attacker is sent away and no menu opens over the owner's view
+     * A telepath's surge asks nobody anything: what the attacker was thinking comes out, and no menu opens over the owner's view
      * (the surge once opened Plant a Suggestion mid-fight, and it stayed open over everything after).
      */
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "AwakeningSpecGameTests.surge")
@@ -289,8 +289,7 @@ public final class AwakeningSpecGameTests {
             try {
                 helper.assertTrue(!com.jayptucker.heroesevolved.telepathy.SuggestionService.choosing(owner),
                         "No suggestion menu waits on the owner");
-                helper.assertTrue(com.jayptucker.heroesevolved.telepathy.SuggestionService.ordered(zombie),
-                        "The attacker is following a planted suggestion");
+                helper.assertTrue(com.jayptucker.heroesevolved.telepathy.Minds.blank(zombie), "There's nothing left in the attacker's head");
                 helper.succeed();
             } finally {
                 com.jayptucker.heroesevolved.telepathy.SuggestionService.forget(owner);
@@ -318,26 +317,6 @@ public final class AwakeningSpecGameTests {
                         "The surge's combo lands with something in hand (" + zombie.getHealth() + ")");
                 helper.succeed();
             } finally { zombie.discard(); remove(owner); }
-        });
-    }
-
-    /** Quake's fracture breaks the ground and drops nothing. */
-    @GameTest(template = "rewind_empty", timeoutTicks = 180, batch = "AwakeningSpecGameTests.quake")
-    public static void quakesFractureDropsNothing(GameTestHelper helper) {
-        ServerPlayer quaker = player(helper, "quaker", 6, 6);
-        BlockPos stone = quaker.blockPosition().offset(3, 0, 0);
-        helper.getLevel().setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
-        PlayerAbilityService.grantAbility(quaker, ModAbilities.QUAKE_ID);
-        int after = com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED + Crater.QUAKE_TICKS + 6;
-        helper.runAfterDelay(after, () -> {
-            try {
-                helper.assertTrue(helper.getLevel().getBlockState(stone).isAir(), "The fracture breaks the stone");
-                // Only what the fracture could have dropped: items younger than the release.
-                List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                        new AABB(quaker.blockPosition()).inflate(14), item -> item.getAge() <= Crater.QUAKE_TICKS + 10);
-                helper.assertTrue(drops.isEmpty(), "Nothing drops from the fracture (" + drops.size() + ")");
-                helper.succeed();
-            } finally { remove(quaker); }
         });
     }
 

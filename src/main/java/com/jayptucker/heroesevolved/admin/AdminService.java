@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
+import com.jayptucker.heroesevolved.mimicry.MimicAdmin;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
 import com.jayptucker.heroesevolved.network.AdminStatePayload;
 import com.jayptucker.heroesevolved.newpower.Choices;
@@ -166,11 +167,10 @@ public final class AdminService {
             AdminActionPayload.Action.SET_CLASS, AdminActionPayload.Action.RESPEC_SKILLS,
             AdminActionPayload.Action.RESET_LOADOUT, AdminActionPayload.Action.ADD_TRAINING,
             AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS,
-            AdminActionPayload.Action.RESET_SKILL_TREE, AdminActionPayload.Action.MIMIC_SET_LEVEL,
-            AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
+            AdminActionPayload.Action.RESET_SKILL_TREE, AdminActionPayload.Action.MIMIC_MEET, AdminActionPayload.Action.MIMIC_FORGET,
             AdminActionPayload.Action.RESET_FORMULA, AdminActionPayload.Action.SHANTI_INFECT,
             AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN,
-            AdminActionPayload.Action.ABSORPTION_RETURN, AdminActionPayload.Action.FRESH_DAY,
+            AdminActionPayload.Action.FRESH_DAY,
             AdminActionPayload.Action.COMPLETE_OBJECTIVE);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
@@ -212,10 +212,10 @@ public final class AdminService {
             }
             // The player's own power says how far it goes (setLevel); a new-world power goes on to 30.
             case SET_LEVEL -> value = Math.clamp(value, 1, PowerLevels.NEW_MAX);
-            case MIMIC_SET_LEVEL, MIMIC_SET_RESET, MIMIC_SET_RESET_TREE -> {
+            case MIMIC_MEET, MIMIC_FORGET -> {
                 ResourceLocation power = ResourceLocation.tryParse(argument);
                 if (power == null || !AbilityRegistry.ABILITIES.containsKey(power)) return "Unknown power: " + argument;
-                value = Math.clamp(value, 1, PowerLevels.maxLevel(power.getPath()));
+                value = 1;
             }
             case ADD_MASTERY -> value = Math.clamp(value, 1, MAXIMUM_MASTERY_GRANT);
             case SET_ATTENTION -> value = Math.clamp(value, 0, 100);
@@ -306,14 +306,12 @@ public final class AdminService {
             case RESET_RANKS -> "Reset ranks";
             case TAKE_SKILL_POINTS -> value >= 0 ? "Take " + value + " skill point" + (value == 1 ? "" : "s")
                     : "Give back " + -value + " taken skill point" + (value == -1 ? "" : "s");
-            case MIMIC_SET_LEVEL -> "Copied " + powerName(argument) + " to Set Level " + value;
-            case MIMIC_SET_RESET -> "Reset copied " + powerName(argument) + " to Set Level 1";
-            case MIMIC_SET_RESET_TREE -> "Reset copied " + powerName(argument) + "'s tree and class";
+            case MIMIC_MEET -> "Met somebody with " + powerName(argument);
+            case MIMIC_FORGET -> "Forgot everybody with " + powerName(argument);
             case RESET_FORMULA -> "Reset Formula history";
             case SHANTI_INFECT -> "Give the Shanti strain";
             case SHANTI_CURE -> "Cure the Shanti strain";
             case SHANTI_WORSEN -> "Worsen the Shanti strain";
-            case ABSORPTION_RETURN -> "Give back a taken power";
             case RESET_RELICS -> "Let the relics be found again";
             case NEW_POWER_SET -> "Set " + powerName(argument) + " for the new world";
             case STORY_GO -> "Go to " + (AdminStory.line(argument) == null ? argument : AdminStory.line(argument).title());
@@ -555,7 +553,7 @@ public final class AdminService {
                         : "Gave " + name + " back " + (before - now) + " skill point" + (before - now == 1 ? "" : "s"))
                         + " (" + now + " taken in all). Learned skills stay; Respec refunds against the new total.";
             }
-            case MIMIC_SET_LEVEL, MIMIC_SET_RESET, MIMIC_SET_RESET_TREE -> mimicSet(target, request.action(), request.argument(), request.value());
+            case MIMIC_MEET, MIMIC_FORGET -> MimicAdmin.memory(target, request.action() == AdminActionPayload.Action.MIMIC_MEET, ResourceLocation.tryParse(request.argument()));
             case RESET_FORMULA -> {
                 target.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.FORMULA_HISTORY,
                         com.jayptucker.heroesevolved.formula.FormulaHistory.NONE);
@@ -575,15 +573,6 @@ public final class AdminService {
                         ? "The strain ran its course in " + name + (PlayerAbilityService.getData(target).assignedPower().isEmpty() ? ": no power left in them." : ".")
                         : name + "'s strain is now at " + stage.name().toLowerCase(java.util.Locale.ROOT) + ".";
             }
-            case ABSORPTION_RETURN -> {
-                var hold = com.jayptucker.heroesevolved.absorption.AbsorptionService.hold(target);
-                if (hold != null) {
-                    com.jayptucker.heroesevolved.absorption.AbsorptionService.letGo(target, "let_go");
-                    yield name + " let go of " + hold.power().getPath() + (hold.person() ? "; it went back to " + hold.name() + "." : "; a creature's gift has nowhere to go.");
-                }
-                yield com.jayptucker.heroesevolved.absorption.AbsorptionService.returnTo(target)
-                        ? name + "'s power came back to them." : name + " holds nothing, and nobody holds theirs.";
-            }
             case RESET_RELICS -> {
                 boolean sword = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.HIRO_SWORD);
                 boolean necklace = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.HAITIAN_NECKLACE);
@@ -595,52 +584,6 @@ public final class AdminService {
             }
             case OPEN, REFRESH, CANCEL_PENDING -> "";
         };
-    }
-
-    /**
-     * The console's controls for an empath's copied set ({@code mimicry/MimicSets}): put it at a Set Level, take it back
-     * to 1, or refund its tree and class. Works on any power they have a set of, carried or not.
-     */
-    private static String mimicSet(ServerPlayer target, AdminActionPayload.Action action, String argument, int value) {
-        String name = target.getName().getString();
-        ResourceLocation power = ResourceLocation.tryParse(argument);
-        if (power == null || !AbilityRegistry.ABILITIES.containsKey(power)) return "Unknown power: " + argument;
-        boolean has = com.jayptucker.heroesevolved.mimicry.MimicSets.data(target).find(power).isPresent();
-        String set = name + "'s copied " + powerName(power.toString());
-        return switch (action) {
-            case MIMIC_SET_LEVEL -> {
-                int level = Math.clamp(value, 1, PowerLevels.maxLevel(power.getPath()));
-                com.jayptucker.heroesevolved.mimicry.MimicSets.setLevel(target, power, level);
-                int shown = com.jayptucker.heroesevolved.mimicry.MimicSets.level(target, power);
-                yield set + " is at Set Level " + level + (shown < level ? " (it shows " + shown + " until their own Power Level reaches it)." : ".");
-            }
-            case MIMIC_SET_RESET -> has && com.jayptucker.heroesevolved.mimicry.MimicSets.reset(target, power)
-                    ? set + " is back to Set Level 1: tree and class cleared." : name + " has no copied " + powerName(power.toString()) + ".";
-            default -> has && com.jayptucker.heroesevolved.mimicry.MimicSets.resetTree(target, power)
-                    ? set + "'s tree and class are refunded; its Set Level stays." : name + " has no copied " + powerName(power.toString()) + ".";
-        };
-    }
-
-    /** An empath's copied sets for the console, carried ones first. Read only. */
-    public static List<AdminStatePayload.MimicSet> mimicSets(ServerPlayer player) {
-        var data = com.jayptucker.heroesevolved.mimicry.MimicSets.data(player);
-        var carried = player.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.MIMIC_MEMORY).powers();
-        int own = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player);
-        List<AdminStatePayload.MimicSet> out = new java.util.ArrayList<>();
-        List<ResourceLocation> powers = new java.util.ArrayList<>(com.jayptucker.heroesevolved.mimicry.MimicSets.known(player));
-        powers.sort(java.util.Comparator.comparing((ResourceLocation p) -> !carried.contains(p)).thenComparing(ResourceLocation::toString));
-        for (ResourceLocation power : powers) {
-            var entry = data.entry(power);
-            int level = com.jayptucker.heroesevolved.mimicry.MimicSets.levelFor(entry.mastery(), own);
-            var build = entry.build();
-            String role = com.jayptucker.heroesevolved.skills.SkillCatalog.chosenStyle(power.getPath(), build)
-                    .map(node -> node.role().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + node.role().substring(1)).orElse("");
-            out.add(new AdminStatePayload.MimicSet(power.toString(), carried.contains(power), level, entry.mastery(),
-                    level >= PowerLevels.MAX ? 0 : com.jayptucker.heroesevolved.mimicry.MimicSets.threshold(level + 1),
-                    com.jayptucker.heroesevolved.skills.SkillCatalog.spent(power.getPath(), build),
-                    com.jayptucker.heroesevolved.mimicry.MimicSets.points(level), role));
-        }
-        return out;
     }
 
     private static String givePower(ServerPlayer target, String powerName, boolean awake, boolean both) {
@@ -891,7 +834,7 @@ public final class AdminService {
                 List.of(),
                 online ? OfflineEdits.applied(player.getUUID()) : List.of(),
                 trees(player, assignment),
-                mimicSets(player),
+                MimicAdmin.met(player),
                 MasteryService.todayStatus(player),
                 com.jayptucker.heroesevolved.journal.Objectives.ALL.stream().map(com.jayptucker.heroesevolved.journal.Objectives.Objective::id)
                         .filter(com.jayptucker.heroesevolved.journal.Objectives.progress(player).done()::contains).toList()
@@ -972,13 +915,7 @@ public final class AdminService {
         SylarData.Stalk s = data.stalkOrNull(player.getUUID());
         return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
                 + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
-                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player) + absorption(player);
-    }
-
-    /** "; Absorption: holds pyrokinesis (from Alex)." or whose hand theirs is in, or nothing. */
-    static String absorption(ServerPlayer player) {
-        String line = com.jayptucker.heroesevolved.absorption.AbsorptionService.describe(player);
-        return line.endsWith("nothing held.") ? "" : "; " + line;
+                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player);
     }
 
     /** "; Shanti strain: fever, 2.0 min in (...)", or nothing for a body it has never touched. */

@@ -121,7 +121,7 @@ public final class RedshiftService {
     static void pose(ServerPlayer p, ArmPose pose, int ticks) { ArmPosePayload.show(p, pose, ticks); }
     /** Swung round something to their right ({@code side} over 0) or left: by their main hand or the other one. */
     static ArmPose swing(ServerPlayer p, double side) { return side > 0 == (p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) ? ArmPose.RS_SWING_RIGHT : ArmPose.RS_SWING_LEFT; }
-    static void say(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable(key), true); }
+    static void say(ServerPlayer p, String key) { com.jayptucker.heroesevolved.ability.service.PowerFeedback.say(p, Component.translatable(key)); }
     static void sound(ServerPlayer p, Vec3 at, SoundEvent sound, float volume, float pitch) { p.serverLevel().playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch); }
     static void show(ServerPlayer p, Piece piece, Vec3 from, Vec3 to, double scale, Entity bound) { SetPiecePayload.send(p.serverLevel(), piece, from, to, (float) scale, bound); }
     static void show(ServerPlayer p, Piece piece, Vec3 from, Vec3 to, double scale, Entity bound, int seed) { SetPiecePayload.sendSeeded(p.serverLevel(), piece, from, to, (float) scale, bound, 0, seed); }

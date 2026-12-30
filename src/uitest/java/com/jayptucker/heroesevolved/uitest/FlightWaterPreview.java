@@ -348,7 +348,7 @@ public final class FlightWaterPreview {
             pass(mc, 1.2, WATER, 0, false, 0);
         }
         // A few ticks after the reset: the press is refused in the tick of the teleport.
-        if (scene == 8) server(mc, p -> { FlightDynamicsService.addMomentum(p, 100); FlightDynamicsService.pressSkyburst(p); });
+        if (scene == 8) server(mc, p -> { FlightDynamicsService.pressSkyburst(p); });
         if (scene == 38) server(mc, FlightDynamicsService::releaseSkyburst);
         if (scene == 38 + after) { pending = name; burst = spray(mc); }
     }

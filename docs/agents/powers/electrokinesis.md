@@ -127,8 +127,6 @@ Matter Assembly bar: show the plan, then the build). Action and node IDs did not
 - **Her awakening is `ELECTRO_AWAKEN`** (it was the shared `ARMS_WIDE`, and the release the shared `ARMS_RAISED`):
   hunched round her fists, jittering harder until `ElectroMotion.AWAKENED` (50, the intro's charge), then thrown up
   in a V at the sky on her toes and held. The intro's release shows the same held gesture.
-- **Arc Lance** (`ELECTRO_LANCE`, a class skill in `skills/SkillActionService`) was missing from `pose-audit.py`'s
-  lists, so it had no "before" strip; the audit now reads each `case "<power>" ->` there.
 - **Read wrong, caught by the lint before any photo:** Ride the Lightning's arms swept back to `xRot` 1.35 rose up
   behind her back once the body leaned 30° into the bolt (`behind`); they now stop at 0.95. Grounding Touch's palm,
   tipped up to pitch −120, left a sliver of arm at the edge; it now stops at −102, and the other hand goes below the
@@ -296,7 +294,7 @@ Dead Trigger and Return to Sender are still there (Counterweight and Winchline a
   `bulletObstructed` also counts entities on the path and refused clean catches. A turned round is remembered so it is
   not caught twice, and its new course goes to clients with `TemporalProjectilePayload` (as `SylarProjectiles` does).
 - **Game-test arenas are walled.** `rewind_empty` is 12 x 6 x 12 inside a barrier. A test round started outside it is
-  rightly refused by the cover check; stage shots inside. Drive catch functions directly (as the Vibe and Quake tests
+  rightly refused by the cover check; stage shots inside. Drive catch functions directly (as the Vibe tests
   do) rather than waiting for a bare TaCZ round to tick.
 
 ## Three actives in place of three passives (December 2026)

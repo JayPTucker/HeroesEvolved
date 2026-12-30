@@ -19,19 +19,19 @@ import static net.minecraft.util.Mth.*;
  * primitives on one hull that follows a body's outline (legs, hips, shoulders, neck and head for an upright body; a low
  * mound for a beast):
  * <ul>
- *   <li>{@code scales}: rows of curved, pointed plates, each hinged at its top edge, slate on the face and brass on the
+ *   <li>{@code scales}: rows of curved, pointed plates, each hinged at its top edge, clay on the face and horn on the
  *       back, so a plate that flips over really shows its underside. Each tucks under the row above (darker at the
  *       hinge) and catches a pale sheen where it turns from the eye.</li>
  *   <li>{@code ripple}: a front that rolls along the hull (feet to head, or out from a touching hand), with a
- *       three-layer brass seam where it is.</li>
+ *       three-layer horn seam where it is.</li>
  *   <li>{@code shed}: plates flipping open, then torn loose to tumble on their own axes and drop away as they shrink.</li>
  * </ul>
- * Palette (iridescent, not neon): {@code 1F2A3D} shadow, {@code 3E6F86} slate-teal, {@code 8FCFC6} sheen,
- * {@code C29A5E} brass underside, {@code F1ECE2} highlight.
+ * Palette, the parts' own ({@code PartArt}): {@code 5A2F2A} the seam's dark ({@code SHADOW}), {@code D98F73} clay, which is
+ * something changing ({@code SLATE}), {@code F0BFA6} its sheen, {@code E7D9A0} horn on the back ({@code BRASS}), {@code F6EFE2} highlight.
  */
 final class ShapeArt {
-    static final float[] SHADOW = rgb(0x1F2A3D), SLATE = rgb(0x3E6F86), SHEEN = rgb(0x8FCFC6),
-            BRASS = rgb(0xC29A5E), HIGHLIGHT = rgb(0xF1ECE2);
+    static final float[] SHADOW = rgb(0x5A2F2A), SLATE = rgb(0xD98F73), SHEEN = rgb(0xF0BFA6),
+            BRASS = rgb(0xE7D9A0), HIGHLIGHT = rgb(0xF6EFE2);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     /**
@@ -209,7 +209,7 @@ final class ShapeArt {
     /** Where a plate's tip is, hanging at rest. */
     static Vec3 tip(Spot s) { return s.hinge.add(0, -s.length * .9F, 0).add(s.out.scale(.04)); }
 
-    /** A three-layer brass seam round the hull at height fraction {@code fy}: halo, body, core. */
+    /** A three-layer horn seam round the hull at height fraction {@code fy}: halo, body, core. */
     private static void seam(Canvas c, Vec3 feet, float bodyYaw, float w, float h, float fy, float alpha, float camLimit) {
         if (!c.glow() || alpha <= .01F) return;
         float a = halfX(w, h, fy) * 1.06F, b = halfZ(w, h, fy) * 1.06F;
@@ -393,9 +393,7 @@ final class ShapeArt {
             case SHIFT_EXPOSED -> ShapeTrickArt.exposed(c, a, t, bound);
             case SHIFT_DAZE -> { if (bound != null) ShapeTrickArt.daze(c, a, t, bound); }
             case SHIFT_PLATES -> { if (bound != null) ShapeTrickArt.plates(c, a, t, bound); }
-            case SHIFT_SKIN -> { if (bound != null) ShapeSkillArt.skin(c, a, t, bound); }
             case SHIFT_SKIN_SLIP -> ShapeSkillArt.slip(c, a, t, bound);
-            case SHIFT_FERAL -> ShapeSkillArt.feral(c, a, t, bound);
             case SHIFT_PECK -> ShapeSkillArt.peck(c, a, t, bound);
             default -> { }
         }
@@ -495,26 +493,10 @@ final class ShapeArt {
     // Ultimates (shapeshift/ShapeUltimates)
     // ------------------------------------------------------------------
 
-    /** Three claw slashes across {@code at}, raked along {@code dir}: slate gouges with a sheen along their edges. */
-    private static void slashes(Canvas c, Vec3 at, Vec3 dir, float size, float k, float alpha, int seed) {
-        if (alpha < .01F) return;
-        Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
-        for (int i = -1; i <= 1; i++) {
-            Vec3 from = at.add(side.scale(i * .18 * size)).add(0, .5 * size, 0).subtract(dir.scale(.1));
-            Vec3 to = from.add(0, -size, 0).add(side.scale(.25 * size)).add(dir.scale(.2));
-            Vec3 tip = from.lerp(to, k);
-            if (c.soft()) c.line(from, tip, .05F * size, SHADOW, alpha * .6F, alpha * .2F);
-            if (c.glow()) {
-                c.line(from, tip, .03F * size, SHEEN, alpha, alpha * .3F);
-                c.line(from, tip, .01F * size, HIGHLIGHT, alpha, alpha * .3F);
-            }
-        }
-    }
-
     /**
-     * Apex Predator ({@code ShapeUltimates.ApexPredator}): the seam of light as the shifter becomes the beast, a slash of
-     * claws at the pounce and every maul, a streak up as the foe is tossed and down as it is slammed, and the ring of the
-     * landing. The beast itself is a real shape decoy; the plates are {@code SHIFT_PLATES}.
+     * Apex Predator ({@code ShapeUltimates.ApexPredator}): the seam of light as the shifter becomes the first of them, a
+     * streak up as the foe is tossed and down as it is slammed, and the ring of the
+     * landing. The beasts are real shape decoys, and their blows {@code PartArt}'s; the plates are {@code SHIFT_PLATES}.
      */
     static void apex(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
@@ -537,15 +519,6 @@ final class ShapeArt {
             c.line(o, o.add(0, 2.2 * k, 0), .12F, SHEEN, f, f);
             c.line(o, o.add(0, 2.2 * k, 0), .04F, HIGHLIGHT, f, f);
             c.ring(o.add(0, .05, 0), UP, .3F + 1.4F * k, .04F, 0, TWO_PI, SLATE, f);
-        }
-        // Claws: the pounce and each maul.
-        for (int i = 0; i <= mauls; i++) {
-            float at = i == 0 ? pounce : maul + (i - 1) * every, age = t - at;
-            if (age < -2 || age > 10) continue;
-            float k = smooth(-2, 1, age), f = 1 - smooth(3, 10, age);
-            Vec3 dir = i % 2 == 0 ? facing : facing.scale(-1);
-            slashes(c, chest, dir, h * .55F, k, f, seed + i);
-            if (age > 0 && c.glow()) c.ring(chest, facing, .2F + .9F * smooth(0, 8, age), .03F, 0, TWO_PI, SHEEN, f);
         }
         // The toss and the slam.
         if (t >= toss && t < slam + 4 && c.glow()) {

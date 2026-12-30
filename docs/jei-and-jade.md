@@ -37,7 +37,7 @@ Jade shows what your eyes see, never what a power is hiding:
 | A Decoy | The body it was left as |
 | A player or creature you can't see (Fade, Vanishing Touch) | Whatever is behind them |
 | A speedster or time traveller moving faster than time | Them, standing where you still see them: at the spot they started from |
-| A flying rock, a carry, a ghost block or quake debris | Nothing: these are effects, not things |
+| A flying rock, a carry, a ghost block or flying rubble | Nothing: these are effects, not things |
 | Anything, while a film plays (the Last Day's ending, the eruption, Sylar's theft) | Nothing: the film has the screen |
 | Anything, while your eyes are still opening in the crater | Nothing, until you are up |
 | Your past selves on the way back, a vision's figures | Nothing: they're a scene, not someone to read hearts off |

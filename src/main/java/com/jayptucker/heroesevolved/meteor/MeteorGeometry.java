@@ -135,7 +135,7 @@ public final class MeteorGeometry {
 
     // ------------------------------------------------------------------
     // What powers do to it beyond their blows (December 2026, step 4 of the rework: Telekinesis holds it back and
-    // steers it, a sonic blow cracks it, fire then ice shatters it, Quake braces the ground, shields cover the village,
+    // steers it, a sonic blow cracks it, fire then ice shatters it, Geokinesis braces the ground, shields cover the village,
     // and an Offense Super has a version for it).
     // ------------------------------------------------------------------
 

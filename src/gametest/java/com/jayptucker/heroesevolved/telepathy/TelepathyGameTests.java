@@ -50,7 +50,7 @@ public final class TelepathyGameTests {
     }
     private static void clean(Actor... actors){for(int i=actors.length-1;i>=0;i--){Actor a=actors[i];TelepathyService.stopAll(a.player);a.player.discard();a.player.server.setPvpAllowed(a.previousPvp);}}
     private static MindStatePayload state(Actor a){return a.packets.stream().filter(p->p instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof MindStatePayload).map(p->(MindStatePayload)((ClientboundCustomPayloadPacket)p).payload()).reduce((x,y)->y).orElseThrow();}
-    private static void focus(GameTestHelper h,Actor a,Actor b){h.assertTrue(TelepathyFocus.start(a.player,5),"Read Mind finds a real mind");for(int i=0;i<35;i++)TelepathyFocus.tick(h.getLevel().getServer());TelepathyFocus.stop(a.player);h.assertTrue(TelepathyFocus.focus(a.player,b.player)>=60,"Holding builds a deep thread");}
+    private static void focus(GameTestHelper h,Actor a,Actor b){h.assertTrue(Reads.read(a.player,b.player,Reads.DEEP),"A real mind can be read");h.assertTrue(Reads.depth(a.player,b.player)==Reads.DEEP,"and it has been, deep");}
 
     @GameTest(template="rewind_empty",batch="telepathy.rules")
     public static void weakerTelepathsAreEasierToResist(GameTestHelper h){
@@ -134,14 +134,14 @@ public final class TelepathyGameTests {
         var mob=net.minecraft.world.entity.EntityType.PILLAGER.create(h.getLevel());mob.setPos(a.player.position().add(0,0,2));mob.setNoAi(true);h.getLevel().addFreshEntity(mob);
         try{
             var c=new com.jayptucker.heroesevolved.ability.AbilityUseContext(a.player,ModAbilities.TELEPATHY_ID,5,false);
-            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillActionService.activate(c,0),"Drop It commands the aimed mob");
+            h.assertTrue(TelepathySkills.activate(c, "drop_it"),"Drop It commands the aimed mob");
             h.assertTrue(TelepathySkills.disarmed(mob),"Drop It leaves the mob unable to fight");
             mob.discard();
-            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillActionService.activate(c,1)&&TelepathySkills.listening(a.player),"Far Hearing starts listening");
-            h.assertTrue(TelepathySkills.followUp(c,1)&&!TelepathySkills.listening(a.player),"A second press stops it");
-            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillActionService.activate(c,2),"Dream Double opens illusion choices for a player");
-            IllusionService.choose(a.player,0);
-            h.assertTrue(b.packets.stream().anyMatch(p->p instanceof ClientboundCustomPayloadPacket cp&&cp.payload() instanceof IllusionPayload i&&i.kind()==0),"Choice creates the private clone scene");h.succeed();
+            h.assertTrue(TelepathySkills.activate(c, "far_hearing")&&TelepathySkills.listening(a.player),"Far Hearing starts listening");
+            h.assertTrue(TelepathySkills.followUp(c,"far_hearing")&&!TelepathySkills.listening(a.player),"A second press stops it");
+            var foe=net.minecraft.world.entity.EntityType.PILLAGER.create(h.getLevel());foe.setPos(a.player.position().add(0,0,3));foe.setNoAi(true);h.getLevel().addFreshEntity(foe);
+            boolean dreams=TelepathySkills.activate(c, "daydream")&&Daydream.dreaming(foe);foe.discard();
+            h.assertTrue(dreams,"Daydream sends the aimed mind miles away");h.succeed();
         }finally{mob.discard();clean(a,b);}
     }
     @GameTest(template="rewind_empty",batch="telepathy.aggro",timeoutTicks=80)
@@ -171,7 +171,7 @@ public final class TelepathyGameTests {
         for(int x=-4;x<=4;x++)for(int z=-2;z<=14;z++)h.getLevel().setBlock(a.player.blockPosition().offset(x,-1,z),net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
         mob.setPos(a.player.position().add(0,0,4));mob.setNoGravity(true);mob.setPersistenceRequired();h.getLevel().addFreshEntity(mob);
         victim.setNoAi(true);victim.setNoGravity(true);
-        h.assertTrue(TelepathyFocus.start(a.player,5),"Read the mob");for(int n=0;n<35;n++)TelepathyFocus.tick(h.getLevel().getServer());TelepathyFocus.stop(a.player);
+        h.assertTrue(!PossessionService.start(a.player,mob,5,false),"Somebody's home");h.assertTrue(Minds.empty(a.player,mob,60,0),"Empty the mob's head");
         h.assertTrue(PossessionService.start(a.player,mob,5,false),"Possess the mob");
         h.runAfterDelay(35,()->{try{
             h.assertTrue(PossessionService.controlling(a.player),"Puppet enters active control");
@@ -188,20 +188,6 @@ public final class TelepathyGameTests {
             h.assertTrue(victim.getHealth()==after,"Repeated attack packets cannot bypass the attack interval");
             PossessionService.end(a.player,"Release");h.assertTrue(!mob.isNoAi(),"Original autonomous AI is restored on release");h.succeed();
         }finally{mob.discard();victim.discard();clean(a);}});
-    }
-    @GameTest(template="rewind_empty",batch="telepathy.illusion")
-    public static void illusionsArePrivateAndNeverReplaceRealBlocks(GameTestHelper h){
-        Actor a=player(h,3),b=player(h,7),observer=player(h,11);
-        try{
-            BlockPos pos=b.player.blockPosition().offset(0,0,3);var before=h.getLevel().getBlockState(pos);
-            h.assertTrue(IllusionService.create(a.player,b.player,3,Vec3.atBottomCenterOf(pos),Vec3.ZERO,100),"A private chest can be woven");
-            var payloads=b.packets.stream().filter(p->p instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof IllusionPayload).map(p->(IllusionPayload)((ClientboundCustomPayloadPacket)p).payload()).toList();
-            h.assertTrue(payloads.size()==1,"Only intended viewer receives the vision");
-            h.assertTrue(observer.packets.stream().noneMatch(p->p instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof IllusionPayload),"Bystander sees no illusion packet");
-            h.assertTrue(h.getLevel().getBlockState(pos)==before,"No server block or chest inventory is created");
-            IllusionService.dissolve(observer.player,payloads.getFirst().id());h.assertTrue(b.packets.stream().filter(p->p instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof IllusionPayload).count()==1,"A bystander cannot dissolve another mind's vision");
-            IllusionService.forget(b.player);h.assertTrue(b.packets.stream().anyMatch(p->p instanceof ClientboundCustomPayloadPacket c&&c.payload() instanceof IllusionPayload i&&i.kind()==-1),"Cleanup explicitly dissolves the private vision");h.succeed();
-        }finally{clean(a,b,observer);}
     }
 
     /** The server's real player list, so chat broadcasts reach both test players' connections. */

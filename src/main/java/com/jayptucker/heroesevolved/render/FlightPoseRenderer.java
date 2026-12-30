@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
+import com.jayptucker.heroesevolved.ability.ArmPose;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,9 @@ public final class FlightPoseRenderer {
     /** What each flyer's render has borrowed from them and not yet given back. */
     private static final Map<Integer, Borrowed> BORROWED = new HashMap<>();
     private static final Map<Integer, FlightAnimation> ANIMATIONS = new HashMap<>();
+
+    private static final java.util.Set<ArmPose> UPRIGHT = java.util.EnumSet.of(ArmPose.FLIGHT_HANG, ArmPose.FLIGHT_BRAKE, ArmPose.FLIGHT_BEAT, ArmPose.FLIGHT_CLIMB, ArmPose.FLIGHT_HEEL,
+            ArmPose.FLIGHT_RAKE, ArmPose.FLIGHT_STOOP, ArmPose.FLIGHT_STALL, ArmPose.FLIGHT_SPEND, ArmPose.FLIGHT_LIFT);
 
     private FlightPoseRenderer() {
     }
@@ -90,18 +94,21 @@ public final class FlightPoseRenderer {
             if (ClientFlightVisualState.isFlipping(id)) flip = -spun;
             else roll = spun * ClientFlightVisualState.rollDirection(player.getId());
         }
-        // Skyhook's spin turns the whole body, and the load with it, round to the throw's direction; afterwards it
-        // unwinds to the facing instead of snapping back.
-        if (ClientFlightVisualState.isSkyhookSpinning(id)) {
-            animation.spin = FlightVisualGeometry.skyhookSpin(viewYaw, ClientFlightVisualState.skyhookDirection(id),
-                    ClientFlightVisualState.phaseAge(id, player.level().getGameTime(), partialTick));
-        } else if (animation.spin != 0) {
-            animation.spin = Mth.lerp(blend, Mth.wrapDegrees(animation.spin), 0);
-            if (Math.abs(animation.spin) < .5F) animation.spin = 0;
+        // Some things aren't flying at all: hanging there, stopping dead, a beat of the arms, feet first onto somebody.
+        ArmPose pose = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(id);
+        animation.stands = Mth.lerp(blend, animation.stands, pose != null && UPRIGHT.contains(pose) ? 1 : 0);
+        if (pose == ArmPose.FLIGHT_OUT) {
+            // On their back, going round slowly.
+            animation.bank = Mth.lerp(blend, animation.bank, 180);
+            animation.pitch = Mth.lerp(blend, animation.pitch, 12);
+        } else if (pose == ArmPose.FLIGHT_FLIP) {
+            float k = Mth.clamp(com.jayptucker.heroesevolved.network.ClientArmPoseState.ageTicks(id) / com.jayptucker.heroesevolved.flight.FlightMotion.FLIPPED, 0, 1);
+            viewYaw = Mth.rotLerp(partialTick, player.yRotO, player.getYRot());
+            animation.pitch = 0; animation.bank = 0;
+            flip = -360 * k;
         }
-        viewYaw += animation.spin;
-        animation.frame = new BodyPose(viewYaw, (90 + animation.pitch) * animation.amount + flip,
-                animation.bank * animation.amount + roll, animation.amount);
+        animation.frame = new BodyPose(viewYaw, (90 + animation.pitch) * animation.amount * (1 - animation.stands) + flip,
+                animation.bank * animation.amount * (1 - animation.stands) + roll, animation.amount * (1 - animation.stands));
         return animation.frame;
     }
 
@@ -192,7 +199,7 @@ public final class FlightPoseRenderer {
         private float amount;
         private float pitch;
         private float bank;
-        private float spin;
+        private float stands;
         private BodyPose frame;
 
         private FlightAnimation(double time, float pitch) {

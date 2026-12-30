@@ -24,8 +24,7 @@ public final class FlightEvents {
             FlightDynamicsService.tick(player);
             FlightSkillService.tick(player);
             DiveBombService.tick(player);
-            SkyhookLift.tick(player);
-            // Momentum and maneuver flags are small, server-owned visual telemetry.
+            // Maneuver flags are small, server-owned visual telemetry.
             if (player.tickCount % 5 == 0 && (FlightService.hasActiveSession(player)
                     || DiveBombService.isDiving(player))) {
                 com.jayptucker.heroesevolved.network.FlightVisualSyncService.syncToTrackingPlayers(player);
@@ -68,7 +67,7 @@ public final class FlightEvents {
 
     private static void clear(ServerPlayer player) {
         FlightSkillService.forget(player);
-        FlightSkillPassives.forget(player);
+        FlightMoves.forget(player);
         DiveBombService.forget(player);
         SkyhookLift.forget(player);
         SoundBarrier.forget(player);
@@ -83,17 +82,16 @@ public final class FlightEvents {
     @SubscribeEvent
     public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         FlightSkillService.clear();
-        FlightSkillPassives.clear();
+        FlightMoves.clear();
         FlightDynamicsService.clear();
-        SkyhookLift.clear();
         SoundBarrier.clear();
         CruiseStrikes.clear();
         FlightService.clearCruises();
     }
 
-    /** Wingtip vortices stand on their own after the flyer has gone on: the server ticks them, not the flyer. */
+    /** What's been left turning goes on whoever has gone: the server ticks it, not the flyer. */
     @SubscribeEvent
     public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
-        CruiseStrikes.serverTick(event.getServer());
+        FlightMoves.tick(event.getServer());
     }
 }

@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.turning;
 
-import com.jayptucker.heroesevolved.amplify.Amplification;
+import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.combat.BossGear;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -95,7 +95,7 @@ public final class NoonMirror extends Monster implements BossLocks.Lockable {
     @Override public void answered(ServerPlayer player, BossLocks.Key key) {
         if (lock() == null) return;
         float share = key.strong() ? BossLocks.STRONG_AIMED : BossLocks.GOOD_AIMED;
-        if (Amplification.surged(player)) share *= BossLocks.SURGED;
+        if (Supercharge.surged(player)) share *= BossLocks.SURGED;
         level().playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.4F, 1.3F);
         take(getMaxHealth() * share, player);
     }

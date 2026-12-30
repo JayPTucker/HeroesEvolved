@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matter Assembly plan</title>
+<meta name="claude:search" content="The design plan for a rework of Matter Assembly, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, the ten machines, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#ffd58a;--mark:#ffe3ad;--edge:#6b4a22;--deep:#1a1008}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Somebody puts a spring down, and then a plate on top of it, and they lock. Two zombies step on it, and up they go. Then it gets the next one, all by itself."></canvas>
+<div>
+<h1>Matter Assembly</h1>
+<p>Put two together, and it’s a third thing.</p>
+</div>
+</div>
+<div class="lead"><p>One of the old world's powers, reworked. This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end. <a href="matter-assembly-rework.html">Watch the effect sketches</a> · <a href="matter-assembly-rework-tree.html">Try the skill tree</a> · <a href="#what-was-settled">See what was settled</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-put-two-together-and-it-s-a-third-thing">The idea</a><a href="#amber-resin-spark">Amber, resin, spark</a><a href="#how-it-plays-measure-twice">How it plays</a><a href="#big-machine-the-overcharge">Big Machine</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-toolbox">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-three-branches">Branches</a><a href="#signature">Signature</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#what-stays-what-changes-what-goes">What stays</a><a href="#what-was-settled">What was settled</a></nav>
+<main>
+<section class="part" id="the-idea-put-two-together-and-it-s-a-third-thing">
+<h2>The idea: put two together, and it's a third thing <a class="watch" href="matter-assembly-rework.html#home">Watch it</a></h2>
+<p>Today this has a wall, a pad, a shard and some turrets, and the best thing about it is an accident: the shards bounce off the wall. It's the only place where two of its things notice each other. Everything else is a clever object on its own, and there are twenty-odd of those.</p>
+<p>Now there's one rule. <b>You've five pieces. Put one down touching another, and they lock, and become a machine.</b> A plate's a wall. A spring's a spring. Put a spring under a plate, and it's a thing that throws people over a house.</p>
+<ul><li><b>What it is for:</b> getting ready. Then standing back with your hands on your hips.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Amber</b> is a piece. <b>Resin,</b> nearly brown, is where two have locked. <b>Spark,</b> nearly white, is the moment they do.</li><li><b>Its shapes</b> are parts, not blocks: a plate with a rim, a coil, a blade, a wheel with six spokes, an eye in a ring. They come out of your hand folded flat, and they open.</li><li><b>Element:</b> made things.</li><li><b>Never</b> a wall for the sake of a wall, never stone, and never a cloud of bits. If it's on the ground, it does something.</li></ul>
+</section>
+<section class="part" id="amber-resin-spark">
+<h2>Amber, resin, spark <a class="watch" href="matter-assembly-rework.html#machines">Watch it</a></h2>
+<p>This is the rule the whole power is made of. <b>Two pieces that touch are a machine.</b> You see which one, drawn in thin lines, before you let go of the key.</p>
+<table class="stack"><thead><tr><th>Together</th><th>They're a</th><th>And what it does</th></tr></thead><tbody>
+<tr><td><b>Plate and blade</b></td><td><b>Chopper</b></td><td>A blade hung in a frame. It comes down on whoever walks under it, and goes up again</td></tr>
+<tr><td><b>Plate and spring</b></td><td><b>Kicker</b></td><td>It tips up, and whoever's on it goes 12 blocks the way it's facing. Friends land softly</td></tr>
+<tr><td><b>Spring and blade</b></td><td><b>Snapper</b></td><td>Jaws, flat on the ground. They shut on one foot, and hold it for 3 seconds</td></tr>
+<tr><td><b>Plate and wheel</b></td><td><b>Cart</b></td><td>Get on, and it goes. Or get behind it, and it's a wall that comes with you</td></tr>
+<tr><td><b>Spring and wheel</b></td><td><b>Runaway</b></td><td>It's wound up, and it's off. It knocks everybody over and turns round at walls, for 6 seconds</td></tr>
+<tr><td><b>Blade and wheel</b></td><td><b>Saw</b></td><td>It runs along the ground, or a wall, or up a tree. It cuts whatever you'd be allowed to</td></tr>
+<tr><td><b>Plate and eye</b></td><td><b>Shutter</b></td><td>It sees a shot coming, and slides across to be in the way</td></tr>
+<tr><td><b>Spring and eye</b></td><td><b>Flinger</b></td><td>A long arm. Whoever comes near it is thrown where you're looking</td></tr>
+<tr><td><b>Blade and eye</b></td><td><b>Thrower</b></td><td>A blade a second, at the nearest foe within 24 blocks</td></tr>
+<tr><td><b>Wheel and eye</b></td><td><b>Errand</b></td><td>It's only small. It runs about and fetches things, and it's pleased to see you</td></tr>
+</tbody></table>
+<ol><li><b>Add a third piece, any piece, and it does it twice.</b> So there are only ever ten things to know.</li><li><b>Pull one out and it all comes apart.</b> Every bit flies home to you.</li><li><b>A piece costs 4 Matter.</b> You've 24 to begin with, going round you, and it always comes back.</li><li><b>Your own blades bounce off all of it,</b> harder each time. That was the best bit, so it's still here.</li></ol>
+</section>
+<section class="part" id="how-it-plays-measure-twice">
+<h2>How it plays: measure twice</h2>
+<ol><li><b>Look at where they'll come in.</b> There's usually a door.</li><li><b>Put one down.</b> On its own it's already some use.</li><li><b>Put the second against it.</b> Clack. Now it's a machine, and it doesn't need you.</li><li><b>Go and stand somewhere they'll have to cross it to reach.</b></li></ol>
+<p>What beats you: being chased, because you need a second to put anything down. Anyone who hits the machine and not you. And a big empty field, with nothing in it to come round the corner of.</p>
+</section>
+<section class="part" id="big-machine-the-overcharge">
+<h2>Big Machine (the overcharge) <a class="watch" href="matter-assembly-rework.html#over">Watch it</a></h2>
+<p>Press Plate and Blade together.</p>
+<ul><li><b>For 8 seconds everything you've got out comes to you,</b> and builds itself round you. It's got legs. You walk it, and it hits as hard as it has pieces in it.</li><li><b>The price:</b> then it falls to bits. All your Matter's on the ground, and it won't come home by itself. You've to walk about and pick it up. It takes 2 seconds to start with, and there's more of it for each second you stayed past 8.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="matter-assembly-rework.html#body">Watch it</a></h2>
+<p>Your Matter goes round you, as it does now, and everybody can count it.</p>
+<table class="stack"><thead><tr><th>Level</th><th>How Matter Assembly looks</th></tr></thead><tbody>
+<tr><td>1</td><td>24 chips of amber, going round your chest in a ring. That's six pieces</td></tr>
+<tr><td>10</td><td>32, in two rings. That's eight, and one of each kind hangs folded at your belt</td></tr>
+<tr><td>20</td><td>40, in three. Ten pieces. Now and then two of the chips touch, turn into something, and think better of it</td></tr>
+</tbody></table>
+<p><b>When you've spent it all</b> there's still a mark: a folding rule in your back pocket, and a pencil behind your ear.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<section class="move"><h3>Plate <small>Level 1</small> <a class="watch" href="matter-assembly-rework.html#plate">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A panel where you look, two wide and two high. Look down, and it's a floor</dd></div><div><dt>Hold</dt><dd>It goes on, one more every quarter second, up to five wide</dd></div><div><dt>In the air</dt><dd>Under your feet, wherever you are</dd></div><div><dt>Sprinting</dt><dd>Flat, in front, at the next height up. It's a step</dd></div><div><dt>Sneaking</dt><dd>Exactly there. Turn it with the mouse wheel, and it stays how you left it</dd></div><div><dt>Right after a dodge</dt><dd>Between you and them. They've already swung</dd></div></dl></section>
+<section class="move"><h3>Blade <small>Level 1</small> <a class="watch" href="matter-assembly-rework.html#blade">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Throw one. It bounces off whatever you've built, a quarter harder each time</dd></div><div><dt>Hold</dt><dd>A long one. It goes through the first, and sticks in whatever's behind</dd></div><div><dt>In the air</dt><dd>Three, straight down, in a row</dd></div><div><dt>Sprinting</dt><dd>A disc. It goes out, and it comes back to your hand</dd></div><div><dt>Sneaking</dt><dd>Set one, edge up. Nobody walks over that twice</dd></div><div><dt>Right after a dodge</dt><dd>It was in the way of their hand</dd></div></dl></section>
+<section class="move"><h3>Spring <small>Level 3</small> <a class="watch" href="matter-assembly-rework.html#spring">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A pad where you look. Friends go along, foes go up</dd></div><div><dt>Hold</dt><dd>Wind it. Up to three times as far, and it ticks</dd></div><div><dt>In the air</dt><dd>Catches you, and sends you on</dd></div><div><dt>Sprinting</dt><dd>One stride, one spring</dd></div><div><dt>Sneaking</dt><dd>Set it for a friend. You choose where they land, and there's a line to show them</dd></div><div><dt>Right after a dodge</dt><dd>Under them</dd></div></dl></section>
+<section class="move"><h3>Wheel <small>Level 6</small> <a class="watch" href="matter-assembly-rework.html#wheel">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It rolls off the way you're looking, and hits something</dd></div><div><dt>Hold</dt><dd>Get on. It's as fast as a horse, and it does stairs</dd></div><div><dt>In the air</dt><dd>You land rolling</dd></div><div><dt>Sprinting</dt><dd>One under each foot</dd></div><div><dt>Sneaking</dt><dd>Set one, turning. Anything of Create's will take it</dd></div><div><dt>Right after a dodge</dt><dd>Over their toes, and on</dd></div></dl></section>
+<section class="move"><h3>Eye <small>Level 10</small> <a class="watch" href="matter-assembly-rework.html#eye">Watch it</a></h3><dl><div><dt>Tap</dt><dd>It sits there and watches. You and your friends see what it sees, through walls</dd></div><div><dt>Hold</dt><dd>It looks where you point, and calls out whatever's coming</dd></div><div><dt>In the air</dt><dd>It hangs in the air, and turns round</dd></div><div><dt>Sprinting</dt><dd>It runs along at your shoulder</dd></div><div><dt>Sneaking</dt><dd>Leave it on guard. It tells you who came by, however far off you are</dd></div><div><dt>Right after a dodge</dt><dd>It's seen that blow before. The next one from them, it'll show you early</dd></div></dl></section>
+<ul><li><b>Put it touching something, and it locks.</b> There isn't a key for making machines. That's all you do.</li><li><b>You always see it first.</b> Hold the key a moment, and it's there in thin lines, with its name. Let go, and it's real.</li><li><b>Three machines at once.</b> A fourth takes the oldest apart, and the bits come home.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-toolbox">
+<h2>Movement and fighting: Toolbox <a class="watch" href="matter-assembly-rework.html#style">Watch it</a></h2>
+<p>It's never had one of its own. Now you fight with <b>whatever tool the job wants. It's made as you swing, and it's gone after.</b></p>
+<ul><li><b>Three strikes:</b> the <b>hammer,</b> short, from the elbow. The <b>saw,</b> across, and back the other way. The <b>spanner:</b> you get it round an ankle, and turn.</li><li><b>Low,</b> you're <b>under the car:</b> flat on your back on a board with wheels, and out the other side.</li><li><b>The dodge is Sliding Door.</b> A plate opens beside you and shoves you a step sideways. It's still there for a second. They usually hit it.</li><li><b>The counter is Jack-in-the-Box.</b> There's a spring under them. They go up, and you're waiting with the big hammer.</li><li><b>At rest</b> you turn a little cog over in your fingers. You straighten things. You look at a door for a while, and nod.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The measure</b></td><td>One eye shut, one thumb up, at arm's length. The rest of you waits</td></tr>
+<tr><td><b>The fit</b></td><td>Both hands bring it in, and a hip pushes it home</td></tr>
+<tr><td><b>The wind</b></td><td>One arm goes round like a handle, and the whole shoulder's in it</td></tr>
+<tr><td><b>The step back</b></td><td>One foot back, hands on hips, and your head goes over to one side</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="matter-assembly-rework.html#travel">Watch it</a></h2>
+<p>Outside the tree, for everyone with Matter Assembly.</p>
+<ul><li><b>Skywalk (Level 3).</b> As now: a plate forms under every step you take on nothing, and comes home when you've left it.</li><li><b>On Wheels (Level 6).</b> Your Wheel, held, isn't only for a fight. It goes as long as you like, and it doesn't eat.</li><li><b>Going Up (Level 10).</b> Put a plate, a spring and a wheel against a wall, and it's a lift. It'll take you and three others to the top, and wait there.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="matter-assembly-rework.html#evolve">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Plate</td><td><b>Hinge:</b> a plate has a hinge down one side. Press again, and it swings, and slaps whoever's behind it 6 blocks off</td><td><b>Trellis:</b> a plate you leave alone grows another beside it every 2 seconds, up to five</td></tr>
+<tr><td>10</td><td>Blade</td><td><b>Bank Shot:</b> four bounces, not two, and each one's a third harder than the last</td><td><b>Splinter Storm:</b> where it hits, it breaks in two, and they go for two different foes</td></tr>
+<tr><td>10</td><td>Spring</td><td><b>Overwound:</b> twice as high. Everything hits them half as hard again, the whole time they're up there</td><td><b>Second Bounce:</b> there's another one waiting where they come down. And another</td></tr>
+<tr><td>14</td><td>Wheel</td><td><b>Up the Wall:</b> anything of yours with a wheel on it can go up walls, and along ceilings</td><td><b>Tow Bar:</b> anything of yours with a wheel on it can pull four others behind it, friends or carts or cows</td></tr>
+<tr><td>14</td><td>Eye</td><td><b>Keyhole:</b> anything of yours with an eye in it sees through walls, up to 16 blocks</td><td><b>Long Look:</b> anything of yours with an eye in it sees twice as far, and its first hit on anybody counts double</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-three-branches">
+<h2>The skill tree: three branches <a class="watch" href="matter-assembly-rework.html#skills">Watch it</a></h2>
+<p>All three open from Level 1. Capstones open at 18, and Evolving at 20 holds a second. Every node is an interaction, not a stat bonus. Skills marked "now" are ones Matter Assembly has today, fitted to the rule. Any earlier skill in the same branch opens the next.</p>
+<h3>Ballistics (things that hit)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Scattershot</b></td><td>Active</td><td>Now: five blades in a fan. Every one of them bounces</td></tr>
+<tr><td>3</td><td><b>Round Trip</b></td><td>Active</td><td>Now, on the rule: a big disc, out and back. It knocks any machine it passes, and sets it off</td></tr>
+<tr><td>6</td><td><b>Unstable Lattice</b></td><td>Passive</td><td>Now, on the rule: take a machine apart, and its pieces go home the long way, through whoever's nearest</td></tr>
+<tr><td>10</td><td><b>Bank Shot / Splinter Storm</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Overwound / Second Bounce</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Ballista</b></td><td>Signature</td><td>See "Signature"</td></tr>
+<tr><td>14</td><td><b>Keyhole / Long Look</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Kaleidoscope</b></td><td>Active</td><td>Now: a ring of mirrors snaps shut round one foe. Throw a blade in, and it rattles about before it lands</td></tr>
+<tr><td>18</td><td><b>One Thing Leads to Another</b></td><td>Capstone</td><td>When a machine goes off, so does whichever machine's nearest to it, and then the one nearest to that</td></tr>
+</tbody></table>
+<h3>Architecture (things that stay up)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Load-Bearing</b></td><td>Passive</td><td>Now: you can fall any distance onto something you've built</td></tr>
+<tr><td>3</td><td><b>Switchback</b></td><td>Active</td><td>Now: a staircase, with a turn in it, and a rail</td></tr>
+<tr><td>6</td><td><b>Felled Span</b></td><td>Active</td><td>Now, on the rule: a wall goes up, and comes down on them, and then it's a bridge. It's all plates, so anything you put on it locks</td></tr>
+<tr><td>10</td><td><b>Hinge / Trellis</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Drawbridge</b></td><td>Active</td><td>Now: twenty blocks, across anything. Press again and it folds away with whoever's on it</td></tr>
+<tr><td>14</td><td><b>Living Blueprint</b></td><td>Passive</td><td>Now, on the rule: knock a piece out of any machine, and it's back in 4 seconds, as long as you're within 16 blocks</td></tr>
+<tr><td>14</td><td><b>Flat Pack</b></td><td>Active</td><td>Fold a whole machine up small. It's in your pocket. Put it down again anywhere, or give it to a friend</td></tr>
+<tr><td>18</td><td><b>From the Drawings</b></td><td>Capstone</td><td>Look at anything you've built, up to six pieces, and remember it. Now it goes up all at once, in one press</td></tr>
+</tbody></table>
+<h3>Refuge (things for friends)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Pressure Valve</b></td><td>Passive</td><td>Now: hit you while you're beside something you've built, and it throws them off</td></tr>
+<tr><td>3</td><td><b>Folded Shelter</b></td><td>Active</td><td>Now: a hut, three by three, with a roof on. The door's behind you</td></tr>
+<tr><td>6</td><td><b>Breakaway</b></td><td>Active</td><td>Now: four plates, folded onto a friend. Each one takes half a blow, and bursts at whoever threw it</td></tr>
+<tr><td>10</td><td><b>Secret Threshold</b></td><td>Active</td><td>Now, on the rule: a door, in anything you've built. It opens for your side, and it looks like a wall to theirs</td></tr>
+<tr><td>10</td><td><b>Rescue Cradle</b></td><td>Active</td><td>Now, on the rule: a floor, under somebody who's falling. There's a spring in it, so back up they come</td></tr>
+<tr><td>14</td><td><b>Up the Wall / Tow Bar</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Anyone Can Work It</b></td><td>Passive</td><td>A friend can set off any machine of yours by hitting it, and it'll do what it does the way they're facing</td></tr>
+<tr><td>18</td><td><b>Second Foundation</b></td><td>Capstone</td><td>Now: once a minute, a blow that'd kill you doesn't. There's a shelter round you, and you've one heart</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signature">
+<h2>Signature <a class="watch" href="matter-assembly-rework.html#signature">Watch it</a></h2>
+<p><b>Ballista (Level 10, Ballistics).</b> You have this one now, and it stays: a crystal ballista folds itself together, nine parts, one after another. It turns on the nearest foe within 18 blocks and looses a bolt every second, for 6 seconds. Then it comes apart and flies home.</p>
+<p><b>What's new:</b> it'll take pieces. <b>Put one against it, and the bolts have got it in them.</b> A spring, and whoever's hit goes up. A wheel, and the bolt runs on along the ground. A plate, and it pins them behind a wall. An eye, and it doesn't miss. A blade, and there are three.</p>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="matter-assembly-rework.html#supers">Watch it</a></h2>
+<p>The three it has now, played on the rule.</p>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Grand Design</b></td><td>As now: one foe's caged, bar by bar, and a great hammer goes up over it, part by part, and comes down. What's new is what it's made of. Everything you've got out goes into it, and it's bigger for every piece</td></tr>
+<tr><td>Defense</td><td><b>Shell of Twelve</b></td><td>As now: twelve panels go together round you, for 12 seconds, and halve every blow. What's new is that they're plates. You can take one off the inside and use it</td></tr>
+<tr><td>Support</td><td><b>Field Hospital</b></td><td>As now: pillars, and a crystal roof over everybody within 4 blocks for 14 seconds, and it mends them. What's new is the floor. It's on springs, and a foe who steps in goes straight out again</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="matter-assembly-rework.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Newton's Cradle</b></td><td>Five plates in a row, touching. Hit the first one</td><td>Nothing happens to it. Whoever's standing at the other end goes 10 blocks</td></tr>
+<tr><td><b>Dominoes</b></td><td>Ten plates on end, in a line. Push the first</td><td>You know what happens. The last one falls on somebody four times as hard</td></tr>
+<tr><td><b>Toaster</b></td><td>A plate and a spring, next to a fire. Put something raw on it</td><td>It goes down. It comes up. It's done</td></tr>
+<tr><td><b>Lighthouse</b></td><td>An eye, on top of six plates</td><td>It turns, all night. Nothing nasty turns up within 24 blocks, and you can see it from 200</td></tr>
+<tr><td><b>Music Box</b></td><td>A wheel with a blade in it, touching a row of note blocks</td><td>It plays them, in order, over and over, until you take the blade out</td></tr>
+<tr><td><b>Scarecrow</b></td><td>A plate, two blades and an eye, in a field</td><td>Phantoms and foxes go round. Nothing treads on your wheat</td></tr>
+<tr><td><b>Unicycle</b></td><td>Stand on one wheel, quite still, for 10 seconds</td><td>You can do anything on it now. It turns out you could've been doing it with your hands full</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="with-other-powers">
+<h2>With other powers <a class="watch" href="matter-assembly-rework.html#friends">Watch it</a></h2>
+<p><b>Railgun</b> with Electrokinesis and <b>Drop Hammer</b> with Geokinesis stay. Two are new:</p>
+<ul><li><b>With Superspeed: Wind-Up.</b> They take hold of your wheel and run round and round with it. For 6 seconds, everything you've built goes three times as fast.</li><li><b>With Invisibility: Nobody Touched It.</b> They put a hand on your machine, and it's not there. It is, though. It can't be broken until it's gone off.</li></ul>
+</section>
+<section class="part" id="the-world-feeds-it">
+<h2>The world feeds it</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Doors, corners, bridges, stairs. Anywhere they've got to go</td><td>Open fields, and anything that flies over the lot</td></tr>
+<tr><td>A minute's warning</td><td>Being chased</td></tr>
+<tr><td>Friends who'll stand where you ask</td><td>Explosions. They get all of it at once, and that Matter's lost</td></tr>
+<tr><td>Create, and anything else with a shaft. It'll take a wheel</td><td>Other people's land. You can't put things on it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>The Matter Assembly there is now</b></td><td>There, each thing's clever by itself. Here, they're all simple, until they touch</td></tr>
+<tr><td><b>Geokinesis's rework</b></td><td>That's the ground, pulled up. It leaves a hole, and it's a rock. This does a job, and goes home</td></tr>
+<tr><td><b>Invisibility's rework</b></td><td>Those things stand on their own and say nothing. These fit together, and tick</td></tr>
+<tr><td><b>Telekinesis</b></td><td>That moves what's there. This makes what isn't, and then leaves it to get on with it</td></tr>
+<tr><td><b>Create</b></td><td>That's machines too, and better ones. This is one you can make while somebody's running at you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-stays-what-changes-what-goes">
+<h2>What stays, what changes, what goes</h2>
+<table class="stack"><thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td><b>Stays as it is</b></td><td>Matter, round you and coming home. The drawing in thin lines before the thing. Blades bouncing off what you've built. Skywalk. Never a block out of your pockets, nothing left behind, and never on somebody else's land. The awakening</td></tr>
+<tr><td><b>Changes</b></td><td>Panel's Plate, Shard Lance is Blade, and Launch Pad's Spring. Sentinel Engine was three turrets, and now it's a blade and an eye. The skills marked "now" are fitted to the rule. It gets a fighting style</td></tr>
+<tr><td><b>Goes into something else</b></td><td>Snap Rails is part of Switchback and Drawbridge. Skywalk's key goes to Wheel, and it's yours without one</td></tr>
+<tr><td><b>Goes</b></td><td>Nothing you'd miss. The one-off things that are left are all made of pieces now, so they lock like the rest</td></tr>
+<tr><td><b>For whoever has it now</b></td><td>They keep the power, their Level and their keys, and get every skill point back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-was-settled">
+<h2>What was settled</h2>
+<p>You told me to do what fits the mod and is fair, so I've chosen instead of asking. Any of these can still be changed.</p>
+<ol><li><b>Ten machines, and never any more.</b> The round one sheet asked if that's a lot to remember. So you see it, with its name, before you let go. And they come one at a time: one at Level 1, three by Level 3, six by Level 6, and all ten at 10.</li><li><b>A third piece doubles it.</b> I tried giving threes their own machines. That's another ten, and nobody'd ever learn them.</li><li><b>Three machines, and they last 60 seconds.</b> A piece on its own lasts 20, like a Panel does now. It's enough for a doorway. It isn't enough for a castle.</li><li><b>They stop when you leave.</b> Go more than 48 blocks off, and they fold up and come home. So nobody can build a farm that works while they're out, and a kill only counts if you're near.</li><li><b>They never break a block.</b> The Saw cuts trees and leaves, and only where you could've done it by hand.</li><li><b>They're made to be broken.</b> A piece has as much health as a Panel's cell has now, and what's knocked out is lost until it grows back. If you couldn't hit the machine, there'd be nothing to do about it.</li><li><b>A thrown player can say no.</b> Kickers and Flingers throw a foe wherever you like. A friend's only thrown if they step on it by themselves, and a crouch means "not me".</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="matter-assembly-rework.js"></script>
+<script src="old-powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "home", "from": 40, "still": 92}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

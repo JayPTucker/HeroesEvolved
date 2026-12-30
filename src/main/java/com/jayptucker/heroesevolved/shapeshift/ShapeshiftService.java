@@ -104,8 +104,8 @@ public final class ShapeshiftService {
     static final int CHOICE_GAP = 10;
 
     private static final Map<UUID, Morph> MORPHS = new HashMap<>();
-    /** The shapes each player wore before the current one, newest first (null entries are their own body). */
-    private static final Map<UUID, java.util.LinkedList<java.util.Optional<ShapeshiftForm>>> HISTORY = new HashMap<>();
+    /** What each player wore before the shape they have now; absent if that was their own body. */
+    private static final Map<UUID, ShapeshiftForm> PREVIOUS = new HashMap<>();
     /** When each player last changed shape (for Ambush Shift), or absent once that change has been spent. */
     private static final Map<UUID, Long> CHANGED = new HashMap<>();
     private static final Map<UUID, Study> STUDIES = new HashMap<>();
@@ -143,7 +143,7 @@ public final class ShapeshiftService {
     /** The traits of the form worn (none in your own body or a person's). */
     public static Set<ShapeshiftTraits.Trait> traits(ServerPlayer player) {
         Morph m = MORPHS.get(player.getUUID());
-        return m == null ? ShapeshiftSkills.hybridTraits(player) : m.traits;
+        return m == null ? Parts.PARTS.traits(player) : m.traits;
     }
 
     /** Whether the form worn keeps hands (your own body always does). */
@@ -168,37 +168,17 @@ public final class ShapeshiftService {
     }
 
     /** The shape worn before the current one (null: their own body, or none at all). */
-    static @Nullable ShapeshiftForm previous(ServerPlayer player) {
-        var history = HISTORY.get(player.getUUID());
-        return history == null || history.isEmpty() ? null : history.getFirst().orElse(null);
+    static @Nullable ShapeshiftForm previous(ServerPlayer player) { return PREVIOUS.get(player.getUUID()); }
+
+    private static void remember(ServerPlayer player, @Nullable ShapeshiftForm left) {
+        if (left == null) PREVIOUS.remove(player.getUUID()); else PREVIOUS.put(player.getUUID(), left);
+        CHANGED.put(player.getUUID(), player.serverLevel().getGameTime());
     }
 
-    /** Every shape worn before the current one, newest first (own body left out). */
-    static List<ShapeshiftForm> history(ServerPlayer player) {
-        var history = HISTORY.get(player.getUUID());
-        return history == null ? List.of() : history.stream().flatMap(java.util.Optional::stream).toList();
-    }
-
-    /** The creature's shape worn most recently, now or before; else the newest creature in the library. */
-    static @Nullable ShapeshiftForm lastCreature(ServerPlayer player) {
-        ShapeshiftForm worn = worn(player);
-        if (worn != null && worn.creature()) return worn;
-        for (ShapeshiftForm f : history(player)) if (f.creature()) return f;
-        List<ShapeshiftForm> forms = forms(player);
-        for (int i = forms.size() - 1; i >= 0; i--) if (forms.get(i).creature()) return forms.get(i);
-        return null;
-    }
-
+    /** When their shape last changed, in world time; -1 once that change has been spent ({@link #spendChange}). */
     static long lastChange(ServerPlayer player) { return CHANGED.getOrDefault(player.getUUID(), -1L); }
 
     static void spendChange(ServerPlayer player) { CHANGED.remove(player.getUUID()); }
-
-    private static void remember(ServerPlayer player, @Nullable ShapeshiftForm left) {
-        var history = HISTORY.computeIfAbsent(player.getUUID(), id -> new java.util.LinkedList<>());
-        history.addFirst(java.util.Optional.ofNullable(left));
-        while (history.size() > 8) history.removeLast();
-        CHANGED.put(player.getUUID(), player.serverLevel().getGameTime());
-    }
 
     /** The worn form's state, for the other classes of this power. */
     static @Nullable Morph wearing(ServerPlayer player) { return MORPHS.get(player.getUUID()); }
@@ -317,9 +297,7 @@ public final class ShapeshiftService {
     /** A press with a creature in sight (or else a block): study it for a second, then take its shape. */
     public static boolean study(ServerPlayer player) {
         if (ShapeshiftSuspicion.locked(player)) { ShapeshiftSuspicion.tellLocked(player); return false; }
-        double people = ShapeshiftSkills.personReach(player);
-        LivingEntity target = Targeting.livingEntityInSight(player, Math.max(STUDY_REACH, people), e -> e != player && e.isAlive()
-                && e.distanceTo(player) <= (e instanceof Player ? people : STUDY_REACH) + e.getBbWidth());
+        LivingEntity target = Targeting.livingEntityInSight(player, ShapeshiftSkills.studyReach(player), e -> e != player && e.isAlive());
         if (target == null) {
             var block = ShapeshiftBlocks.inSight(player, STUDY_REACH);
             if (block != null) return studyBlock(player, block.getBlockPos());
@@ -332,8 +310,8 @@ public final class ShapeshiftService {
             else tell(player, refused);
             return false;
         }
-        // Ambush Shift: in mid-air, a look is enough.
-        if (ShapeshiftSkills.instantStudy(player)) return morph(player, formOf(target));
+        // At a Glance: a look is enough.
+        if (ShapeshiftSkills.glance(player)) return morph(player, formOf(target));
         STUDIES.put(player.getUUID(), new Study(player, target.getUUID(), player.serverLevel().getGameTime() + STUDY_TICKS));
         ArmPosePayload.show(player, ArmPose.SHIFT_STUDY, STUDY_TICKS);
         // Plates trace the creature's outline; only the studier and the studied see them.
@@ -354,7 +332,7 @@ public final class ShapeshiftService {
             else tell(player, refused, state.getBlock().getName());
             return false;
         }
-        if (ShapeshiftSkills.instantStudy(player)) return morph(player, ShapeshiftForm.of(state));
+        if (ShapeshiftSkills.glance(player)) return morph(player, ShapeshiftForm.of(state));
         STUDIES.put(player.getUUID(), new Study(player, null, pos.immutable(), state, player.serverLevel().getGameTime() + STUDY_TICKS));
         ArmPosePayload.show(player, ArmPose.SHIFT_STUDY, STUDY_TICKS);
         // With nothing bound, the study plates trace a block's cube standing on {@code to}.
@@ -364,25 +342,35 @@ public final class ShapeshiftService {
         return true;
     }
 
-    /** A Shift press: open the form wheel with every remembered form. */
+    /** A Shift press: open the form wheel with every remembered form, and every creature they've met for each of the four parts. */
     public static boolean openWheel(ServerPlayer player) {
         List<ShapeshiftForm> forms = forms(player);
-        if (forms.isEmpty()) { tell(player, "empty"); return false; }
         ShapeshiftForm current = worn(player);
+        List<FormLibraryPayload.Part> parts = new ArrayList<>();
+        for (PartKind.Slot slot : PartKind.Slot.ALL) {
+            String chosen = Bestiary.chosen(player, slot).key();
+            for (ShapeshiftForm f : Bestiary.having(player, slot)) parts.add(new FormLibraryPayload.Part(slot.ordinal(), Bestiary.part(player, f, slot).ordinal(), f, f.key().equals(chosen)));
+        }
         PacketDistributor.sendToPlayer(player, new FormLibraryPayload(forms, current == null ? "" : current.key(),
-                capacity(player), PlayerProgressionService.getPowerLevel(player)));
+                capacity(player), PlayerProgressionService.getPowerLevel(player), parts));
         return true;
     }
 
     /**
      * A pick from the form wheel: a remembered form's key, or "" for your own body. Refused when the power is switched
-     * off, the form isn't remembered, or a pick came less than half a second ago.
+     * off, the form isn't remembered, or a pick came less than half a second ago. {@code "arm|<key>"} puts a creature they've met
+     * on the Arm key instead, and so on for the other three parts.
      */
     public static boolean choose(ServerPlayer player, String id) {
         if (com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
         // An empath who opened the wheel with an Echo picks from it too (December 2026: the pick was refused).
         if (!owns(player) && !com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(player, ModAbilities.SHAPESHIFTING_ID)
                 || !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)) return false;
+        int bar = id.indexOf('|');
+        if (bar > 0) {
+            PartKind.Slot slot = PartKind.Slot.of(id.substring(0, bar));
+            return slot != null && Bestiary.choose(player, slot, id.substring(bar + 1));
+        }
         long now = player.serverLevel().getGameTime();
         Long last = LAST_CHOICE.get(player.getUUID());
         if (last != null && now - last < CHOICE_GAP && now >= last) return false;
@@ -413,6 +401,7 @@ public final class ShapeshiftService {
      */
     public static boolean revertOnPress(ServerPlayer player) {
         if (!morphed(player)) return false;
+        if (chickened(player)) { tell(player, "chicken_now"); return true; }
         if (Targeting.livingEntityInSight(player, STUDY_REACH, e -> e != player && e.isAlive()) != null) return false;
         revert(player);
         return true;
@@ -435,8 +424,38 @@ public final class ShapeshiftService {
      */
     static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay) { return morph(player, form, pay, true); }
 
+    /** Something with nothing to do with who they know: a chicken, for a soft landing. It isn't remembered. */
+    static boolean soft(ServerPlayer player, EntityType<?> type) { return morph(player, ShapeshiftForm.of(type), true, true, false); }
+
+    /** Whoever is something only for a while: a friend it was lent to, and until when. */
+    private record Lent(ServerPlayer player, long until) {}
+    private static final Map<UUID, Lent> LENT = new HashMap<>();
+    /** Since when somebody's been a chicken for having been everything else (Menagerie). */
+    private static final Map<UUID, Long> CHICKENS = new HashMap<>();
+
+    /** Mixed Company: a friend, whatever their own power, is this as well for {@code ticks}. They can crouch their way out of it. */
+    static boolean lend(ServerPlayer friend, ShapeshiftForm form, int ticks) {
+        if (morphed(friend) || !morph(friend, form, false, true, false)) return false;
+        LENT.put(friend.getUUID(), new Lent(friend, friend.serverLevel().getGameTime() + ticks));
+        tell(friend, "lent_shape", form.description(), ticks / 20);
+        return true;
+    }
+    /** What everything costs. For as long as {@link Parts} says they're spent; and an egg's got a shell, for the first two seconds. */
+    static void chicken(ServerPlayer player) {
+        ShapeshiftForm chicken = ShapeshiftForm.of(EntityType.CHICKEN);
+        if (morphed(player)) end(player, null, false);
+        if (morph(player, chicken, false, true, false)) CHICKENS.put(player.getUUID(), player.serverLevel().getGameTime());
+    }
+    static boolean chickened(ServerPlayer player) { return CHICKENS.containsKey(player.getUUID()); }
+    static boolean eggshell(ServerPlayer player) {
+        Long since = CHICKENS.get(player.getUUID());
+        return since != null && player.serverLevel().getGameTime() - since < PartGeometry.EGGSHELL;
+    }
+
     /** As {@link #morph(ServerPlayer, ShapeshiftForm, boolean)}; {@code animate} false swaps the body with no plates. */
-    private static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay, boolean animate) {
+    private static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay, boolean animate) { return morph(player, form, pay, animate, true); }
+    private static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay, boolean animate, boolean learn) {
+        if (chickened(player)) { tell(player, "chicken_now"); return false; }
         if (ShapeshiftSuspicion.locked(player)) { ShapeshiftSuspicion.tellLocked(player); return false; }
         EntityType<?> type = form.type();
         ShapeshiftForm current = worn(player);
@@ -475,7 +494,7 @@ public final class ShapeshiftService {
         float fraction = health(player);
         int tier = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID);
         boolean evolved = PlayerProgressionService.evolved(player);
-        apply(player, body, ShapeshiftForms.healthCap(tier, evolved) + ShapeshiftSkills.healthBonus(player),
+        apply(player, body, ShapeshiftForms.healthCap(tier, evolved),
                 ShapeshiftForms.attackCap(tier, evolved), hands);
         restore(player, fraction);
 
@@ -490,7 +509,13 @@ public final class ShapeshiftService {
         if (animate) sync(player); else resync(player);
         ShapeshiftSuspicion.reset(player);
         ArmPosePayload.show(player, ArmPose.SHIFT_SWEEP, 14);
-        if (learn(player, form)) learned(player, form);
+        if (learn) {
+            if (learn(player, form)) learned(player, form);
+            ShapeshiftSkills.met(player, form);
+            ShapeshiftSkills.company(player, form);
+        }
+        Parts.PARTS.morphed(player);
+        ShapeHidden.changed(player, false);
         settle(morph);
         // Social Engineering: a person's pets come running the moment you take their face.
         if (form.person() && ShapeshiftSkills.social(player)) ShapeshiftInstinct.familiar(player);
@@ -503,6 +528,7 @@ public final class ShapeshiftService {
     /** Goes back to your own body if there is room for it (standing or crouched). */
     public static boolean revert(ServerPlayer player) {
         if (!morphed(player)) return false;
+        if (chickened(player)) { tell(player, "chicken_now"); return false; }
         if (!fits(player, Player.STANDING_DIMENSIONS) && !fits(player, EntityDimensions.scalable(0.6F, 1.5F))) {
             tell(player, "no_room_back");
             return false;
@@ -523,9 +549,10 @@ public final class ShapeshiftService {
         ShapeshiftInstinct.forget(player);
         ShapeshiftTricks.forget(player);
         ShapeshiftSkills.forget(player);
+        ShapeMoves.forget(player);
+        CHICKENS.remove(player.getUUID());
         if (morphed(player)) end(player, null);
-        HISTORY.remove(player.getUUID());
-        CHANGED.remove(player.getUUID());
+        CHANGED.remove(player.getUUID()); PREVIOUS.remove(player.getUUID());
     }
 
     private static void end(ServerPlayer player, @Nullable String reason) { end(player, reason, true); }
@@ -562,6 +589,8 @@ public final class ShapeshiftService {
         if (ended == null) return;
         ShapeshiftSkills.endApex(player);
         MORPHS.remove(player.getUUID());
+        CHICKENS.remove(player.getUUID());
+        LENT.remove(player.getUUID());
         ShapeshiftBlocks.forget(player);
         remember(player, ended.form);
         ShapeshiftTraitService.end(player, ended.traits);
@@ -576,6 +605,8 @@ public final class ShapeshiftService {
         MorphBodies.set(player, null);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, payload(player, animate && player.isAlive()));
         ShapeshiftSuspicion.reset(player);
+        Parts.PARTS.morphed(player);
+        ShapeHidden.changed(player, true);
         if (animate && player.isAlive())
             player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE,
                     SoundSource.PLAYERS, 0.7F, 1.2F);
@@ -708,12 +739,15 @@ public final class ShapeshiftService {
         }
         if (blocked(player)) { end(player, "slipped"); return; }
         long now = player.serverLevel().getGameTime();
+        if (chickened(player) && !Parts.PARTS.spent(player)) { end(player, "chicken_over"); return; }
+        Lent lent = LENT.get(player.getUUID());
+        if (lent != null && (now >= lent.until || player.isShiftKeyDown() && player.onGround() && now % 20 == 0 && lent.until - now < PartGeometry.MIXED - 20)) { end(player, null); return; }
         ShapeshiftTraitService.tick(player, morph.traits, now);
         if (!MORPHS.containsKey(player.getUUID())) return;
         if (morph.form.isBlock()) ShapeshiftBlocks.tick(morph);
         ShapeshiftSuspicion.tick(player, morph, now);
         if (!MORPHS.containsKey(player.getUUID())) return;
-        if (now % ShapeshiftSkills.drainPeriod(player) == 0 && morph.size.drainPerSecond > 0 && !com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, morph.size.drainPerSecond)) {
+        if (now % 20 == 0 && morph.size.drainPerSecond > 0 && !com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, morph.size.drainPerSecond)) {
             end(player, "tired");
             return;
         }
@@ -759,14 +793,12 @@ public final class ShapeshiftService {
     }
 
     private static void tell(ServerPlayer player, String key, Object... args) {
-        // What a copy can become follows its Set Level, so that is the Level to name.
-        if (key.equals("too_big") && !owns(player) && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)) key = "too_big_copy";
         player.displayClientMessage(Component.translatable("shapeshift.heroesevolved." + key, args), true);
     }
 
     // ---- Events ----
 
-    @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
+    @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); Parts.PARTS.tick(event.getServer()); }
 
     /** Kin don't pick a fight with one of their own, and nobody picks one with a block that has settled. */
     @SubscribeEvent public static void target(LivingChangeTargetEvent event) {
@@ -794,6 +826,7 @@ public final class ShapeshiftService {
         if (!player.getMainHandItem().isEmpty() || !owns(player) || !(event.getTarget() instanceof LivingEntity target)) return;
         if (refusal(player, target) != null) return;
         ShapeshiftForm form = formOf(target);
+        ShapeshiftSkills.met(player, form);
         if (!learn(player, form)) return;
         learned(player, form);
         ArmPosePayload.show(player, ArmPose.SHIFT_TOUCH, 10);
@@ -832,8 +865,10 @@ public final class ShapeshiftService {
         ShapeshiftSuspicion.clear();
         ShapeshiftTricks.clear();
         ShapeshiftSkills.clear();
+        ShapeMoves.clear();
+        CHICKENS.clear();
+        LENT.clear();
         ShapeshiftBlocks.clear();
-        HISTORY.clear();
-        CHANGED.clear();
+        CHANGED.clear(); PREVIOUS.clear();
     }
 }

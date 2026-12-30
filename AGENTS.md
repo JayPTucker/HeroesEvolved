@@ -2,7 +2,7 @@
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
 `com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
-world and the old world's twenty-one), story bosses, gifted mobs, village emergencies and two playable
+world and the old world's eighteen), story bosses, gifted mobs, village emergencies and two playable
 stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
@@ -15,9 +15,9 @@ These notes are split across files because one was too big to read (Codex reads 
   other agents read the `SKILL.md` named in the table below.
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
-**Before you start a task, find its rows in the table below and read those files:** code that ignores
-their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
-anything new.
+**Before a task, find its rows in the table below and read those files:** code that ignores
+their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's classes before writing
+anew.
 
 **When you review, reorganise or add to these notes, read every file in `docs/agents/` and `.claude/skills/` first**,
 so nothing is duplicated or lost, and keep the index complete.
@@ -41,7 +41,7 @@ so nothing is duplicated or lost, and keep the index complete.
 | The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story (both chapters): beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
 | A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
-| Relics (worn, on a key), their sealed dungeons (freighter and its map, lighthouse, the 9:14's tunnel), the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
+| Relics, sealed dungeons (freighter, lighthouse, the 9:14's tunnel), the Endborn, unbreakable ground | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
 | Scattered Overworld ruins and their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins": edit the generators it names, never their output |
@@ -56,7 +56,7 @@ so nothing is duplicated or lost, and keep the index complete.
 | TaCZ guns, machines and their screens (RF, Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
 | Force fields: a player's generator, the walls round the ship and Noonday that only True Blue tears, sealing a quest until its people are there | [force-field.md](docs/agents/force-field.md); players: [force-field.md](docs/force-field.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
-| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
+| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own tracks score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
 | The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
@@ -87,12 +87,11 @@ so nothing is duplicated or lost, and keep the index complete.
 | Duplication | [powers/duplication.md](docs/agents/powers/duplication.md) (one health, many bodies; crowds that aren't entities) | [duplication.md](docs/duplication.md) |
 | Mirage | [powers/mirage.md](docs/agents/powers/mirage.md) (lies: no entity, no block) | [mirage.md](docs/mirage.md) |
 
-**The old world's twenty-one (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
+**The old world's eighteen (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
-Invisibility, Power Amplification, Pyrokinesis, Quake, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
-time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly, Telekinesis and Power
-Absorption. Read it before touching one: their look and motion are not a model
-(but Electrokinesis's, Vibe's and Space-Time's are: all three were remade on 2.0's kit).
+Invisibility, Pyrokinesis, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
+time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly and Telekinesis.
+All of them were made again on 2.0's kit in December 2026. Read it before touching one; never bring back what they looked like before.
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
@@ -111,7 +110,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
-[a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
+[a-future-unwritten.md](docs/a-future-unwritten.md) (what is left of an older expansion). Decided but not
 built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
 [2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
 
@@ -133,10 +132,9 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 ## Where things are
 
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
-  `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
+  `flight`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth` (on `newpower`),
-  `entropy`, `duplication`, `mirage`, `amplify` for Power
-  Amplification) and shared ones:
+  `entropy`, `duplication`, `mirage`) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
@@ -163,7 +161,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
 - **Previews:** `py -3 tools/preview.py <name> [-P...]`, with `--stay` while you work (3x faster); pictures land in
   `build/<name>-preview/screenshots/`. Rules, list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
 - **A running game:** `py -3 tools/live.py` starts a server and games, swaps code in, runs Java inside, finds hangs
-  (previews.md, "Looking into a running game"). Try it before a log line.
+  (previews.md, "Looking into a running game"). Try it before logging.
 - **In the cloud** plain `./gradlew` compiles and Python is `python3`. **On this Windows machine** it is `py -3` (or `python`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
   has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a
@@ -197,8 +195,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   its own motion payload ([powers/flight.md](docs/agents/powers/flight.md)).
 - **Keep action and node IDs when reworking; change only names** in `en_us.json`, so loadouts, balance, configs and
   poses still match ([powers/radiation.md](docs/agents/powers/radiation.md)).
-- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw. A new gesture
-  also loses its old row in `effects/ArmPoseActions`, which runs last and would replace it.
+- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw.
 - **A set piece's `scale` is clamped to 0.05 to 64 on the client.** Flags packed into it must stay inside that; send
   anything bigger through synced entity data.
 - **Fighting strikes never place blocks;** only a kit's casts light real fire or freeze terrain.

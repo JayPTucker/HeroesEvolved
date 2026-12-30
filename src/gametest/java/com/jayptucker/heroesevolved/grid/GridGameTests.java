@@ -57,6 +57,8 @@ public final class GridGameTests {
     }
 
     static BlockEntity machine(GameTestHelper h, BlockPos relative, net.minecraft.world.level.block.Block block) {
+        // A pulse outlives the test that made it, and the next one's machines stand where it was.
+        GridDisruption.clear();
         BlockPos pos = h.absolutePos(relative);
         h.getLevel().setBlock(pos, block.defaultBlockState(), 3);
         return h.getLevel().getBlockEntity(pos);

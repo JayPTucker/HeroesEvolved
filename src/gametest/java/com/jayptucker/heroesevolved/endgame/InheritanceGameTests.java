@@ -399,7 +399,7 @@ public final class InheritanceGameTests {
     @GameTest(template = "rewind_empty", batch = "inherit_15", timeoutTicks = 200)
     public static void aThrownStoneStandsOrGoesBack(GameTestHelper h) {
         fight(h, 2, (e, f, p) -> {
-            power(p, ModAbilities.QUAKE_ID);
+            power(p, ModAbilities.PHASING_ID);
             begin(h, f, p, "towerfall");
             h.assertTrue(f.stones.size() >= 2, "He tears loose one for each of them and one more");
             var stone = f.stones.getFirst();
@@ -723,7 +723,7 @@ public final class InheritanceGameTests {
     @GameTest(template = "rewind_empty", batch = "inherit_26", timeoutTicks = 200)
     public static void tornGroundIsThrownOneAtATimeAndCanGoBack(GameTestHelper h) {
         fight(h, 1, (e, f, p) -> {
-            power(p, ModAbilities.QUAKE_ID);
+            power(p, ModAbilities.PHASING_ID);
             begin(h, f, p, "hurl");
             h.assertTrue(f.rocks.size() == rocks(1), "Three of them out of the ground");
             var first = f.rocks.getFirst();

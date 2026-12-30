@@ -113,7 +113,7 @@ public final class PyroFlightClient {
         if (mc.player == null || mc.level == null || mc.options.hideGui || !state.pyro()
                 || mc.level.getGameTime() - seen > 20 || ClientPowerState.getSnapshot().abilities().stream()
                 .noneMatch(a -> a.unlocked() && a.abilityId().equals(ModAbilities.PYROKINESIS_ID))) return;
-        // Heat and flight Momentum are rings in the ability HUD's row (gauges); only the controls stay as words.
+        // Flight Momentum is a ring in the ability HUD's row (gauges); only the controls stay as words.
         int center = gui.guiWidth() / 2;
         int color = state.blue() ? 0xFF68C5FF : 0xFFFF943D;
         if (active()) {
@@ -122,17 +122,11 @@ public final class PyroFlightClient {
         }
     }
 
-    /** Heat (blue when the flames are), and in flame flight its Momentum with pips for the speed setting. */
+    /** In flame flight, its Momentum with pips for the speed setting. The breaths held are the bars in their ribs ({@code SoarClient}). */
     public static void gauges(java.util.List<com.jayptucker.heroesevolved.gui.HudGauges.Gauge> gauges) {
         Minecraft mc = Minecraft.getInstance();
-        // Heat shows for whoever can use it: a pyrokinetic, or an empath carrying Pyrokinesis (the server's state says so too).
-        if (mc.player == null || mc.level == null || !state.pyro() || mc.level.getGameTime() - seen > 20
-                || !ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.HEAT))
-            return;
-        int heat = Math.clamp(state.heat(), 0, 100);
+        if (mc.player == null || mc.level == null || mc.level.getGameTime() - seen > 20) return;
         int color = state.blue() ? 0xFF68C5FF : 0xFFFF943D;
-        gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(heat / 100F, color).middle(Integer.toString(heat))
-                .label(state.blue() ? "BLUE HEAT" : "HEAT"));
         if (active()) {
             int maximum = FlightSpeedControl.maximumStep(pyroLevel()), step = Math.clamp(state.speedStep(), 0, maximum);
             int momentum = Math.clamp(state.momentum(), 0, 100);

@@ -2,14 +2,12 @@ package com.jayptucker.heroesevolved.duplication;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
-import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.duplication.One.Job;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
-import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Techniques;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +16,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -390,7 +387,7 @@ public final class DuplicationGameTests {
     public static void aFullHouseAndWhatItCosts(GameTestHelper h) {
         NewHero hero = hero(h, 30);
         Pillager foe = hero.foe(0, 2.4, true);
-        hero.check(() -> { FullHouse.boost(hero.p); hero.ok(FullHouse.HOUSE.ready(hero.p), "Fixture: the pages stand open"); hold(hero, STEP); hero.press(ALL); hero.ok(FullHouse.HOUSE.surging(hero.p), "Both at once, and they are all out"); });
+        hero.check(() -> { FullHouse.HOUSE.overcharge(hero.p); hero.ok(FullHouse.HOUSE.ready(hero.p), "Fixture: the pages stand open"); hold(hero, STEP); hero.press(ALL); hero.ok(FullHouse.HOUSE.surging(hero.p), "Both at once, and they are all out"); });
         hero.after(2, () -> { hero.release(STEP); hero.release(ALL); });
         hero.after(48, () -> {
             hero.ok(FullHouse.extras(hero.p) + s(hero).count() == CROWD, "Up to sixteen: " + FullHouse.extras(hero.p) + " and " + s(hero).count());

@@ -11,7 +11,7 @@ A speedster can run rings round a radioactive player to cool them or hold in the
 on another, and these are the patterns to reuse for the next one.
 
 - **One key, two meanings by context.** The Cyclone key starts a containment run when a hot radioactive player is
-  in reach (`SuperspeedAbility.CycloneOrArms.activate` tries `SpeedContainment.start` first), and a Cyclone
+  in reach (`SpeedMoves.press` tries `SpeedContainment.start` first), and a Cyclone
   otherwise. Its release goes to whichever is running.
 - **The other power exposes a small API, not its internals.** `RadiationService.critical(player)`,
   `hold(player)` (push the warning and the charge back a tick) and `defuse(player, core)` are all the speedster

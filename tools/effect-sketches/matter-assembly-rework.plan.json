@@ -1,0 +1,98 @@
+{
+  "name": "Matter Assembly",
+  "start": "## The idea",
+  "lead": "One of the old world's powers, reworked.",
+  "hero": "Put two together, and it’s a third thing.",
+  "search": "The design plan for a rework of Matter Assembly, a power in a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, the ten machines, five core moves with six presses each, evolutions, three skill branches, the signature, supers, hidden techniques, what stays and what changes, and what was settled. A dark page with a moving sketch of the power at the top.",
+  "scene": "Somebody puts a spring down, and then a plate on top of it, and they lock. Two zombies step on it, and up they go. Then it gets the next one, all by itself.",
+  "play": {
+    "id": "home",
+    "from": 40,
+    "still": 92
+  },
+  "colours": {
+    "main": "#ffd58a",
+    "mark": "#ffe3ad",
+    "edge": "#6b4a22",
+    "deep": "#1a1008"
+  },
+  "sketch": {
+    "The idea: put two together, and it's a third thing": "home",
+    "Amber, resin, spark": "machines",
+    "Big Machine (the overcharge)": "over",
+    "A body that grows": "body",
+    "Movement and fighting: Toolbox": "style",
+    "Getting around": "travel",
+    "Move evolutions": "evolve",
+    "The skill tree: three branches": "skills",
+    "Signature": "signature",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "With other powers": "friends",
+    "Plate": "plate",
+    "Blade": "blade",
+    "Spring": "spring",
+    "Wheel": "wheel",
+    "Eye": "eye"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-put-two-together-and-it-s-a-third-thing"
+    ],
+    [
+      "Amber, resin, spark",
+      "amber-resin-spark"
+    ],
+    [
+      "How it plays",
+      "how-it-plays-measure-twice"
+    ],
+    [
+      "Big Machine",
+      "big-machine-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-toolbox"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-three-branches"
+    ],
+    [
+      "Signature",
+      "signature"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "What stays",
+      "what-stays-what-changes-what-goes"
+    ],
+    [
+      "What was settled",
+      "what-was-settled"
+    ]
+  ],
+  "state": "This is a design to review. Nothing has been changed in the game. The choices I made for you are listed at the end.",
+  "ask": [
+    "what-was-settled",
+    "See what was settled"
+  ],
+  "list": "old-powers.js"
+}

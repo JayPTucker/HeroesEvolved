@@ -134,7 +134,7 @@ them: it holds only what Chandra saw in Isaac Mendez's paintings.
 
 | Phase | Its locks |
 | --- | --- |
-| **Threefold Hunger** | **The Star Ward.** While three hearts feed it, it takes a quarter of every blow (two hearts a half, one three quarters) and cannot be brought below seven tenths of its health. A broken heart re-forms in thirty seconds while the ward stands; break all three and the ward shatters off its ribs and throws it down (3 s, chest open). **Its skulls.** Any skull sent back (a punch works; Wind Arms, Bullet Catch, a force field, a quake's push, a sonic wall or stopped time do it better) shatters a heart outright and hits the Wither for a twenty-fifth of its health, past the ward. While its ward stands, a side head turns on whoever goes for a heart. |
+| **Threefold Hunger** | **The Star Ward.** While three hearts feed it, it takes a quarter of every blow (two hearts a half, one three quarters) and cannot be brought below seven tenths of its health. A broken heart re-forms in thirty seconds while the ward stands; break all three and the ward shatters off its ribs and throws it down (3 s, chest open). **Its skulls.** Any skull sent back (a punch works; Wind Arms, Telekinesis's Catch, a force field, a sonic wall or stopped time do it better) shatters a heart outright and hits the Wither for a twenty-fifth of its health, past the ward. While its ward stands, a side head turns on whoever goes for a heart. |
 | **The Broken Vessel** | **Its mending brood.** A skeleton that has stood seven seconds walks back to it carrying bone (a pale thread to its star); one that reaches it climbs into its cage and mends 3% of its health and a crack in its stance. Clear them, hold them or turn them first. **A feeding heart.** The hearts re-form asleep; when it winds up a heavy move the sleeping heart nearest its focus lights and drinks for seven seconds. Break it and its hunger backfires: 8% of its health, its chain cancelled, reeling. Each heart backfires once a phase. **The Hunger Mark.** Its bite and its hook leave a violet thread to its star: while it can see you it drinks a point of health a second from you and heals itself. Put stone between you for three seconds, drink milk, or let a cleansing power lift it. |
 | **Critical Mass** | **Event Horizon.** Cover still saves you. A shield power holds it; a power used as the white ring closes on the star carries a dodging or time-stopping power out of it; a regenerator outlasts it. **Its open star.** A shot that lands on the star, a blow from up at its height or one aimed straight at it does 60% more (a power whose answer is its blows, its full answer); three in quick succession make it reel. **The hearts** re-form and feed again. |
 
@@ -273,10 +273,9 @@ What each power does to it (the fight, the glints, the Guide and the tests all r
 | Hydrokinesis | Water cuts hearts (blows) | Lifts the Hunger Mark (aimed); holds the brood (good) | Douses the star (blows) |
 | Superspeed | Wind Arms send skulls back; breaks hearts (good) | Blitz clears the brood; reaches a feeding heart first (good) | Blurs out of the discharge |
 | Flight | Its winds turn skulls away; reaches hearts (good) | Its storms lift the brood off the floor | Flies out of the discharge; reaches the star (blows) |
-| Quake | Shakes hearts apart (blows); sends skulls back (good) | Fault Line clears the brood; breaks a feeding heart (blows) | Breaks a feeding heart (blows) |
 | Sonic Resonance | Shatters hearts (blows); sends skulls back (good) | Clears the brood | Its shield holds the discharge |
 | Telepathy | Severs hearts (aimed) | Breaks the Mark's hold (aimed); severs a feeding heart (aimed); turns the brood (good) | Severs a feeding heart (aimed) |
-| Telekinesis | Bullet Catch sends skulls back; tears hearts out (blows) | Grips the brood | Its shield holds the discharge; Vector Lance on the star (good) |
+| Telekinesis | Catch sends skulls back; tears hearts out (blows) | Grips the brood | Its shield holds the discharge; Pin on the star (good) |
 | Space-Time | Catches skulls and sends them back; freezes a heart's feed (aimed, good) | Rewinds the Mark (aimed); freezes a feeding heart (aimed, good) | Stops the moment the discharge lands |
 | Induced Radioactivity | Melts hearts (blows) | Fallout clears the brood; breaks a feeding heart (good) | The beam on the star (blows) |
 | Regeneration | Poisons a heart's hunger with living blood (aimed) | Lifts the Mark (aimed); a feeding heart (aimed, good) | Outlasts the discharge |
@@ -284,9 +283,8 @@ What each power does to it (the fight, the glints, the Guide and the tests all r
 | Invisibility | Force fields send skulls back; breaks hearts (good) | Bubbles hold the brood | Its shield holds the discharge |
 | Empathic Mimicry | Turns a heart's hunger back on it (aimed) | Turns a feeding heart's hunger back (aimed) | Turns a feeding heart's hunger back (aimed); and whatever its channelled power answers |
 | Shapeshifting | A form's body tears hearts out (blows) | Breaks a feeding heart (blows); walks among the brood (good) | A tall or flying form reaches the star (blows) |
-| Matter Assembly | Foldwall stops skulls; Skywalk to the hearts (good) | Sentinel Engine turns on the brood | Its shield holds the discharge; Skywalk to the star (good) |
+| Matter Assembly | A Plate or a Shutter stops skulls; Skywalk to the hearts (good) | Throwers and a Ballista turn on the brood | Its shield holds the discharge; Skywalk to the star (good) |
 | Vibe | Desyncs hearts (aimed) | Desyncs a feeding heart (aimed) | Hops out of the discharge through a breach |
-| Power Amplification | Overloads hearts (aimed) | Overloads a feeding heart (aimed); lifts the Mark (aimed, good) | Overloads a feeding heart (aimed) |
 
 A supercharged ally's answers count for a quarter more. The boss itself cannot be frozen solid, lifted, embedded or
 grabbed, and neither can its hearts.

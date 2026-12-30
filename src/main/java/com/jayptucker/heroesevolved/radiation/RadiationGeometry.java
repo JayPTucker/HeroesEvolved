@@ -42,34 +42,42 @@ public final class RadiationGeometry {
         return e.getPosition(partial).add(-Math.sin(yaw) * .12, e.getBbHeight() * .66, Math.cos(yaw) * .12);
     }
 
-    /** Between both palms pushed out along the look: where a two-handed blast leaves (Blowback). */
+    /** Between both palms pushed out along the look: where most of it leaves. */
     public static Vec3 palms(LivingEntity e, float partial) {
         return hand(e, partial).add(offHand(e, partial)).scale(.5);
     }
 
-    // ------------------------------------------------------------------
-    // December 2026: the actives in the places of Focused Beam, Power Transfer and Second Leap (now Rank III rewards)
-    // ------------------------------------------------------------------
+    // ------------------------------------------------------------------ What a vent is worth, and how far each one goes
 
-    /**
-     * Blowback ({@code radiation/Blowback}): how far in front the blast reaches, the cosine of its half-angle, and the
-     * caster's push the other way: its speed along the aim, the least lift that carries it (about nine blocks from level
-     * ground) and the most it can throw them up.
-     */
-    public static final double BLOWBACK_REACH = 6, BLOWBACK_CONE = .7, BLOWBACK_SPEED = 1.25, BLOWBACK_LIFT = .45, BLOWBACK_UP = 1.1;
+    /** 3, and one more for every fifteen Core there was, up to four and half their Level. */
+    public static double worth(double core, int level) { return 3 + Math.min(core / 15, 4 + level / 2.0); }
 
-    /** The push Blowback gives its caster: the other way from {@code look}, lifted so it carries. Aimed down, it throws them up. */
-    public static Vec3 blowback(Vec3 look) {
-        Vec3 v = look.normalize().scale(-BLOWBACK_SPEED);
-        return new Vec3(v.x, Mth.clamp(v.y, BLOWBACK_LIFT, BLOWBACK_UP), v.z);
+    /** Radiant Heat: its reach and the cosine of its half-angle, tapped and left open; straight down; and the wave ahead of a runner. */
+    public static final double HEAT = 6, HEAT_CONE = .78, OPEN_CONE = .56, DOWN = 9, DOWN_WIDE = 2.6, FRONT = 11, FRONT_WIDE = 1.7;
+    public static final int FRONT_TICKS = 12;
+    /** Fission Leap: under the feet, and where a slam lands; hot ground round it. */
+    public static final double KICK = 3, SLAM = 4.2, HOT_GROUND = 3.2;
+    /** The Pulse: out, and kept in a moment; the bell, and how long; what goes ahead of a runner. */
+    public static final double PULSE = 12, KEPT = 24, BELL = 4, AHEAD = 14;
+    public static final int BELL_FALLS = 8, BELL_TICKS = 40, AHEAD_TICKS = 10, PULSE_TICKS = 100, DEAD_ZONE = 160;
+    /** The Beam: how wide it hits, a sweep's reach, half its arc and its ticks, and how far a wire cuts. */
+    public static final double BEAM_WIDE = .55, SWEEP = 14, SWEEP_ARC = Math.toRadians(58), WIRE = 7;
+    public static final int SWEEP_TICKS = 14;
+    /** Critical Mass: a piece's speed, what pulls it down, and how wide it goes off. */
+    public static final double THROW = 1.15, FALLS = .05, PIECE = 4.2, SMALL = 2, IN_HANDS = 6;
+
+    /** Which way a sweep points {@code age} ticks in, from one side of {@code way} to the other. */
+    public static Vec3 sweep(Vec3 way, double age) {
+        double k = Mth.clamp((age - 1) / (SWEEP_TICKS - 1), 0, 1), turn = SWEEP_ARC * (1 - 2 * k * k * (3 - 2 * k));
+        return way.yRot((float) turn);
     }
 
     /**
      * Fuel Rod ({@code radiation/FuelRod}): its reach and speed (blocks a tick), how far it radiates, the Core it carries
-     * out, how long it radiates once it lands, and how long it takes to fly home to the hand.
+     * out at most, how long it radiates once it lands, and how long it takes to fly home to the hand.
      */
     public static final double ROD_RANGE = 32, ROD_SPEED = 3.2, ROD_REACH = 3;
-    public static final int ROD_CORE = 15, ROD_TICKS = 160, ROD_HOME = 8, ROD_MAX_FLIGHT = 10;
+    public static final int ROD_CORE = 30, ROD_TICKS = 160, ROD_HOME = 8, ROD_MAX_FLIGHT = 10;
 
     /** Ticks the rod takes to fly {@code distance} blocks: the server lands it then, and the drawing arrives then. */
     public static int rodFlight(double distance) {

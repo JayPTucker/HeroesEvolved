@@ -98,7 +98,7 @@ public final class MotionPreview {
 
     /** Each part of the rig on its own, two ticks apiece, on the palm; and a wind-up and a blow, on the punch. */
     private static BodyPose trial(ArmPose pose, float age) {
-        if (pose == ArmPose.QUAKE_PALM) {
+        if (pose == ArmPose.EARTH_STRIKE) {
             BodyPose[] each = {
                     BodyPose.NONE, BodyPose.torso(40, 0, 0), BodyPose.torso(-25, 0, 0), BodyPose.torso(0, 45, 0),
                     BodyPose.torso(0, -45, 0), BodyPose.torso(0, 0, 25), BodyPose.torso(0, 0, -25),
@@ -116,7 +116,7 @@ public final class MotionPreview {
     private static void list() {
         String set = System.getProperty("heroes.motion.set", "moves");
         if (set.contains("rig")) {
-            addRig("r1-each-part", ArmPose.QUAKE_PALM, 40, Look.PLAIN, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23);
+            addRig("r1-each-part", ArmPose.EARTH_STRIKE, 40, Look.PLAIN, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23);
             for (Look look : Look.values())
                 if (look != Look.FIRST)
                     addRig("r2-" + look.name().toLowerCase(Locale.ROOT), ArmPose.QUAKE_PUNCH_DOWN, 12, look,
@@ -125,7 +125,7 @@ public final class MotionPreview {
         if (set.contains("first")) {
             addFirst("f1-punch-down", ArmPose.QUAKE_PUNCH_DOWN, 12, null, 0, -1, .25F, 1, 2, 4, 8, 11.75F, 13, 14, 16, 19);
             addFirst("f2-one-hand", ArmPose.TWO_HANDS, 12, null, 0, -1, .25F, 1, 2, 4, 8, 11.75F, 13, 14, 16, 19);
-            addFirst("f3-pin-to-fling", ArmPose.KINETIC_PIN, 14, ArmPose.KINETIC_FLING, 5, -1, 2, 4.75F, 5, 5.5F, 6, 7, 10, 18.75F, 20.5F, 23);
+            addFirst("f3-pin-to-fling", ArmPose.FAR_PIN, 14, ArmPose.FAR_THROW, 5, -1, 2, 4.75F, 5, 5.5F, 6, 7, 10, 18.75F, 20.5F, 23);
         }
         if (!set.contains("moves")) return;
         String only = System.getProperty("heroes.motion.gestures", "");
@@ -143,15 +143,15 @@ public final class MotionPreview {
             return;
         }
         add("01-quake-punch-down", ArmPose.QUAKE_PUNCH_DOWN, 12, -1, .25F, 1, 2, 3, 5, 8, 11.75F, 12.25F, 14, 17);
-        add("02-quake-palm", ArmPose.QUAKE_PALM, 8, -1, .25F, 1, 2, 3, 5, 7.75F, 8.25F, 9, 11, 14);
+        add("02-earth-strike", ArmPose.EARTH_STRIKE, 8, -1, .25F, 1, 2, 3, 5, 7.75F, 8.25F, 9, 11, 14);
         add("03-sonic-cry", ArmPose.SONIC_CRY, 10, -1, .25F, 1, 2, 3, 5, 8, 9.75F, 10.25F, 12, 16);
-        add("04-telekinesis-pin", ArmPose.KINETIC_PIN, 14, -1, .25F, 1, 2, 3, 6, 10, 13.75F, 14.25F, 16, 20);
+        add("04-telekinesis-pin", ArmPose.FAR_PIN, 14, -1, .25F, 1, 2, 3, 6, 10, 13.75F, 14.25F, 16, 20);
         add("05-radiation-flare", ArmPose.RAD_FLARE, 12, -1, .25F, 1, 2, 3, 6, 9, 11.75F, 12.25F, 14, 18);
         add("06-fire-jab", ArmPose.FIRE_JAB, 8, -1, .25F, 1, 2, 3, 5, 7.75F, 8.25F, 9, 11, 14);
         add("07-telepathy-read", ArmPose.TELE_READ, 14, -1, .25F, 1, 2, 4, 8, 12, 13.75F, 14.25F, 16, 20);
-        STRIPS.add(new Strip("08-interrupted-pin-to-fling", ArmPose.KINETIC_PIN, 14, ArmPose.KINETIC_FLING, 5, Look.PLAIN, false,
+        STRIPS.add(new Strip("08-interrupted-pin-to-fling", ArmPose.FAR_PIN, 14, ArmPose.FAR_THROW, 5, Look.PLAIN, false,
                 ages(-1, 2, 4, 4.75F, 5, 5.25F, 6, 7, 9, 11, 14)));
-        STRIPS.add(new Strip("09-running-quake-palm", ArmPose.QUAKE_PALM, 8, null, 0, Look.RUN, false,
+        STRIPS.add(new Strip("09-running-earth-strike", ArmPose.EARTH_STRIKE, 8, null, 0, Look.RUN, false,
                 ages(-1, .25F, 1, 2, 3, 5, 7.75F, 8.25F, 9, 11, 14)));
     }
 
@@ -576,7 +576,7 @@ public final class MotionPreview {
             for (int f = -8; f <= 100; f++) {
                 time = began + Math.round(f * 12.5F);
                 if (f == 0) ClientArmPoseState.set(player.getId(), ArmPose.QUAKE_PUNCH_DOWN, 12);
-                if (f == 24) ClientArmPoseState.set(player.getId(), ArmPose.KINETIC_FLING, 10);
+                if (f == 24) ClientArmPoseState.set(player.getId(), ArmPose.FAR_THROW, 10);
                 if (run == 1) for (int k = 0; k < 5; k++) copy.setupAnim(player, k * 1.6F, 1, 400, 0, 12);
                 model.setupAnim(player, 0, 0, 400, 0, 0);
                 seen.add(ends(model));

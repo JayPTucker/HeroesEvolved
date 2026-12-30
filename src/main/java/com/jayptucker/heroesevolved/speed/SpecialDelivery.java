@@ -70,7 +70,7 @@ public final class SpecialDelivery {
             grab = reached;
         } else grab = start;
 
-        ArmPosePayload.show(p, ArmPose.SPEED_THROW, 14);
+        ArmPosePayload.show(p, ArmPose.SPEED_RESCUE, 14);
         level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1, .8F);
         if (!carriable(t)) {
             // It keeps its feet: the run ends in one blow where it stands.
@@ -79,6 +79,7 @@ public final class SpecialDelivery {
             SpeedService.hit(p, t, drop(tier));
             SetPiecePayload.sendSeeded(level, Piece.SPEED_ROUND_HIT, t.getBoundingBox().getCenter(), grab.add(0, 1.1, 0),
                     t.getBbHeight(), null, 0, t.getId());
+            SpeedSkills.onto(p, t, 4);
             return true;
         }
 
@@ -103,12 +104,14 @@ public final class SpecialDelivery {
         t.invulnerableTime = 0;
         SpeedService.hit(p, t, drop(tier) + (walled ? wall(tier) : 0));
         if (t.isAlive()) {
-            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZE, 3), p);
-            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DAZE, 1), p);
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, DAZE, 3, false, false, true), p);
+            t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DAZE, 1, false, false, true), p);
             if (t instanceof Mob mob) mob.getNavigation().stop();
             // Let go at a run, it skids on a step; against a wall it simply drops.
             if (!walled) Signatures.fling(t, heading.scale(.35).add(0, .15, 0));
         }
+        // Put down, and everything else they had comes down on top of it.
+        SpeedSkills.onto(p, t, 4);
         if (walled) level.playSound(null, t.blockPosition(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.PLAYERS, .9F, .7F);
         level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1, .9F);
         return true;

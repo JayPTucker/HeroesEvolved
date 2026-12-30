@@ -24,13 +24,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Counterpoint (Harmonist, December 2026, in Long Silence's old place): she hums one held note for
- * {@link SonicGeometry#COUNTER_TICKS} ticks. The first blow or shot in that time that reaches her, or a friend
- * ({@link Allies#allied}) within {@link SonicGeometry#COUNTER_RADIUS} of her, doesn't land: the note answers it. Whoever
+ * Counterpoint (Harmonist): they hum one held note for
+ * {@link SonicGeometry#COUNTER_TICKS} ticks. The first blow or shot in that time that reaches them, or a friend
+ * ({@link Allies#allied}) within {@link SonicGeometry#COUNTER_RADIUS} of them, doesn't land: the note answers it. Whoever
  * threw it (a shot's shooter, up to {@link SonicGeometry#COUNTER_REACH} blocks off with a clear line) takes
- * {@link SonicGeometry#counterDamage} through {@code SonicService.hit}, is left Ringing and, if close, is thrown back
+ * {@link SonicGeometry#counterDamage} through {@code SonicService.hit}, has a note left on them, and if close is thrown back
  * (never a boss). Then the note is spent. Blows that pass any guard (falls, the void, {@code BYPASSES_INVULNERABILITY})
- * and blows from her side still land.
+ * and blows from their own side still land.
  *
  * <p>The hum keeps its {@code ServerPlayer} and ticks on the server tick ({@code SonicSkills.tick}).
  */
@@ -48,7 +48,7 @@ public final class Counterpoint {
 
     private Counterpoint() {}
 
-    /** Whether her note is held now, waiting for a blow. */
+    /** Whether their note is held now, waiting for a blow. */
     public static boolean humming(ServerPlayer p) { return HUMS.containsKey(p.getUUID()); }
 
     public static boolean canUse(ServerPlayer p) { return !humming(p); }
@@ -92,21 +92,21 @@ public final class Counterpoint {
         answer(hum, victim, striker);
     }
 
-    /** The note answers: it strikes whoever struck, rings it, and throws it back if it is close. */
+    /** The note answers: it strikes whoever struck, stays on them, and throws them back if they're close. */
     private static void answer(Hum hum, LivingEntity victim, LivingEntity striker) {
         ServerPlayer p = hum.owner;
         Vec3 from = victim.getBoundingBox().getCenter(), to = striker.getBoundingBox().getCenter();
         double distance = from.distanceTo(to);
         boolean reaches = striker.level() == victim.level() && distance <= SonicGeometry.COUNTER_REACH
                 && Signatures.clear(hum.level, from, to);
-        ArmPosePayload.show(p, ArmPose.SONIC_CRY, 9);
+        ArmPosePayload.show(p, ArmPose.SONIC_ANSWER, 12);
+        Notes.voice(p);
         SonicGeometry.show(hum.level, Piece.SONIC_COUNTER_ANSWER, from, reaches ? to : from.add(to.subtract(from).normalize().scale(2)), 1, p);
         SonicService.sound(hum.level, from, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.1F, 1.4F);
         SonicService.voice(p, false);
         if (!reaches) return;
         SonicService.hit(p, striker, SonicGeometry.counterDamage(hum.tier));
-        SonicService.ring(p, striker);
-        SonicService.addResonance(p, 4);
+        Notes.put(new Note(p, Note.Kind.STUCK, to, SonicGeometry.STUCK).on(striker));
         SonicService.sound(hum.level, to, SoundEvents.BELL_BLOCK, 1.0F, 1.6F);
         if (distance <= THROWN_WITHIN && !Signatures.boss(striker)) {
             Vec3 away = to.subtract(from).multiply(1, 0, 1);

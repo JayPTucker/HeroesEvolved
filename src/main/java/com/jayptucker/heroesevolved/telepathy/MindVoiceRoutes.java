@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li><b>Far Hearing</b>: a voice beyond normal voice range reaches the listener from a point a few blocks away in
  *   the speaker's direction, fainter the farther the speaker is and clear when the listener faces it.</li>
  *   <li><b>Mind Link, Hive Link</b> (and Hive Mind): linked minds hear each other inside their heads, from anywhere.</li>
- *   <li><b>Mind Network</b>: a telepath's voice reaches inside the head of every mind they hold a deep thread to, and
+ *   <li><b>Mind Network</b>: a telepath's voice reaches inside the head of every mind whose thought they have (read, or carried), and
  *   that mind's voice comes back to them.</li>
  * </ul>
  * A route is only made when the two players can't already hear each other (another dimension, or beyond voice range),

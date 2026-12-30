@@ -46,7 +46,7 @@ public final class Breakaway {
         int mask; long lastSent = -1000; boolean dirty = true;
         Brace(ServerPlayer owner, LivingEntity wearer, int plates, float spall) {
             this.owner = owner; level = owner.serverLevel(); this.wearer = wearer; this.spall = spall;
-            from = MatterAssemblyService.hand(owner); start = level.getGameTime();
+            from = AssemblyMoves.hand(owner); start = level.getGameTime();
             until = start + AssemblyGeometry.BRACE_TICKS; mask = (1 << plates) - 1;
         }
         boolean landed(int plate) { return (mask & 1 << plate) != 0 && level.getGameTime() - start >= AssemblyGeometry.braceArrival(plate); }
@@ -62,12 +62,11 @@ public final class Breakaway {
     }
 
     static boolean cast(ServerPlayer p, int tier) {
-        LivingEntity friend = MatterAssemblyService.aimAlly(p, AssemblyGeometry.BRACE_RANGE);
+        LivingEntity friend = AssemblyMoves.friend(p, AssemblyGeometry.BRACE_RANGE);
         LivingEntity wearer = friend != null ? friend : p;
         int plates = Math.min(AssemblyGeometry.BRACE_PLATES, Matter.of(p));
         if (plates < 1) {
-            MatterAssemblyService.message(p, "Breakaway needs a Matter a plate: take a construct apart, or wait for it to regrow.");
-            return false;
+            return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_matter");
         }
         // A second cast replaces the first set: its plates fly home first.
         Brace old = BRACES.remove(p.getUUID());
@@ -75,8 +74,8 @@ public final class Breakaway {
         for (int i = 0; i < plates; i++) Matter.take(p);
         Matter.sync(p, false);
         BRACES.put(p.getUUID(), new Brace(p, wearer, plates, AssemblyGeometry.spallDamage(tier)));
-        ArmPosePayload.show(p, ArmPose.MATTER_FORM, 12);
-        MatterAssemblyService.sound(p, SoundEvents.AMETHYST_CLUSTER_PLACE, .9F, 1.4F);
+        ArmPosePayload.show(p, ArmPose.MATTER_PLATES_ON, 16);
+        AssemblyMoves.sound(p, p.position(), SoundEvents.AMETHYST_CLUSTER_PLACE, .9F, 1.4F);
         p.serverLevel().playSound(null, wearer.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, .7F, 1.3F);
         return true;
     }

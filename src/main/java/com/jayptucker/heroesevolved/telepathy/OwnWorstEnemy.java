@@ -35,7 +35,7 @@ import static com.jayptucker.heroesevolved.telepathy.TelepathyGeometry.*;
  * Own Worst Enemy (Puppet Master, December 2026): a thread from two fingers seizes the arm of the enemy you aim at, up to
  * {@link TelepathyGeometry#SEIZE_RANGE} blocks away, and it strikes itself ({@link TelepathyGeometry#seizeDamage}). Two
  * more presses within {@link TelepathyGeometry#SEIZE_WINDOW} ticks (free follow-ups) make it strike itself again; each
- * blow threads its mind {@link TelepathyGeometry#SEIZE_FOCUS} deeper, and the last leaves it reeling (never a boss).
+ * blow reads it, and the last leaves it reeling with nothing in its head (never a boss).
  *
  * <p>The press sends the drawing (the thread whips out, the arm is hauled round into the face); the blow lands
  * {@link TelepathyGeometry#SEIZE_LAND} ticks later, as the drawn fist arrives. The body really swings then ({@code swing}
@@ -124,10 +124,11 @@ public final class OwnWorstEnemy {
         ServerLevel level = p.serverLevel();
         t.swing(InteractionHand.MAIN_HAND, true);
         Signatures.hit(t, PowerDamage.of(p), seizeDamage(l.tier));
-        TelepathyFocus.deepen(p, t, SEIZE_FOCUS, 100);
+        Reads.read(p, t, l.last ? Reads.DEEP : Reads.READ);
         level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .9F, .8F + .1F * l.index);
         if (!l.last || !t.isAlive() || TelepathySkills.boss(t)) return;
-        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SEIZE_REEL, 3), p);
+        Minds.empty(p, t, Minds.EMPTY, 0);
+        t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SEIZE_REEL, 3, false, false, true), p);
         if (t instanceof Mob mob) mob.getNavigation().stop();
     }
 

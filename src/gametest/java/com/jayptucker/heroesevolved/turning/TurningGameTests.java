@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.turning;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
-import com.jayptucker.heroesevolved.absorption.AbsorptionGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.combat.BossBars;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.flare.FlareNews;
@@ -42,7 +42,7 @@ public final class TurningGameTests {
     private TurningGameTests() {}
 
     private static ServerPlayer player(GameTestHelper h, String name) {
-        ServerPlayer p = AbsorptionGameTests.player(h, name);
+        ServerPlayer p = TestPlayers.player(h, name);
         p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
         return p;

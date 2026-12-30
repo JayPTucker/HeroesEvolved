@@ -46,14 +46,18 @@ public final class FlightContrails {
     private static final float[] CONDENSATION = Canvas.rgb(0xDCDDD5);
 
     /** Where both boots were drawn, when, how fast the flyer went, and whether the strand breaks behind this point. */
-    private record Point(Vec3 left, Vec3 right, double time, int id, float speed, boolean cut) {}
+    private record Point(Vec3 left, Vec3 right, double time, int id, float speed, float swift, boolean cut) {}
+    /** The ribbons come in pairs: the boots, then (Level 10) the hands, then (Level 20) the shoulders. How high, and how far out. */
+    private static final double[][] PAIRS = {{.05, .18}, {.8, .42}, {1.42, .3}};
 
     private static final class Trail {
         final ArrayDeque<Point> points = new ArrayDeque<>();
         int next;
         boolean flying;
         Vec3 left, right;
-        float speed;
+        float speed, swift;
+        /** Which pair these are. */
+        int pair;
     }
 
     private static final Map<Integer, Trail> TRAILS = new HashMap<>();
@@ -66,6 +70,15 @@ public final class FlightContrails {
     static boolean visible() { return !TRAILS.isEmpty(); }
 
     public static void clear() { TRAILS.clear(); world = null; sampled = Double.NaN; }
+
+    private static float swift(int id) { return Mth.clamp(ClientFlightVisualState.momentum(id) / (float) com.jayptucker.heroesevolved.flight.FlightGeometry.FULL, 0, 1); }
+    /** How many pairs somebody's Level gives them, read back out of how much height they can hold. */
+    private static int pairs(int id) {
+        var held = com.jayptucker.heroesevolved.client.ClientReserves.get(id, "flight");
+        if (held == null) return 1;
+        int level = Math.round((held.capacity / (float) com.jayptucker.heroesevolved.flight.FlightGeometry.PER - 4) * 2);
+        return com.jayptucker.heroesevolved.flight.FlightGeometry.ribbons(level) / 2;
+    }
 
     private static boolean flying(Player player) {
         int id = player.getId();
@@ -80,20 +93,22 @@ public final class FlightContrails {
         sampled = now;
         if (world != c.level) { TRAILS.clear(); world = c.level; }
         for (Player player : c.level.players()) {
-            int id = player.getId();
-            Trail trail = TRAILS.get(id);
+            int id = player.getId(), pairs = pairs(id);
+            for (int pair = 0; pair < PAIRS.length; pair++) {
+            Trail trail = TRAILS.get(id * 4 + pair);
             Vec3 at = player.getPosition(c.partial);
             float speed = (float) FlightVisualGeometry.travel(player).length();
-            if (!flying(player) || speed < .3F || at.distanceToSqr(c.camera()) > 192 * 192) {
+            if (pair >= pairs || !flying(player) || speed < .3F || at.distanceToSqr(c.camera()) > 192 * 192) {
                 if (trail != null) trail.flying = false;
                 continue;
             }
-            if (trail == null) TRAILS.put(id, trail = new Trail());
+            if (trail == null) { TRAILS.put(id * 4 + pair, trail = new Trail()); trail.pair = pair; }
+            float swift = swift(id);
             boolean cyclone = ClientFlightVisualState.isCycloneActive(id);
             // Yaw supplies a steady sideways axis even in a vertical climb; the body frame tips it with the pitch and bank.
             double yaw = Math.toRadians(FlightVisualGeometry.yaw(player, cyclone, c.partial));
             Vec3 side = new Vec3(Math.cos(yaw), 0, Math.sin(yaw));
-            Vec3 left = new Vec3(0, .05, 0).subtract(side.scale(.18)), right = new Vec3(0, .05, 0).add(side.scale(.18));
+            Vec3 left = new Vec3(0, PAIRS[pair][0], 0).subtract(side.scale(PAIRS[pair][1])), right = new Vec3(0, PAIRS[pair][0], 0).add(side.scale(PAIRS[pair][1]));
             var frame = FlightPoseRenderer.frame(player, c.partial);
             if (frame != null) {
                 left = frame.carryPosition(left, frame.yaw());
@@ -104,12 +119,14 @@ public final class FlightContrails {
             Point last = trail.points.peekFirst();
             boolean cut = last == null || !trail.flying || last.left.distanceToSqr(left) > CUT * CUT;
             if (cut || now - last.time >= INTERVAL || last.left.distanceToSqr(left) >= SPACING * SPACING)
-                trail.points.addFirst(new Point(left, right, now, trail.next++, speed, cut));
+                trail.points.addFirst(new Point(left, right, now, trail.next++, speed, swift, cut));
             trail.flying = true;
             trail.left = left;
             trail.right = right;
             trail.speed = speed;
+            trail.swift = swift;
             while (trail.points.size() > MOST) trail.points.removeLast();
+            }
         }
         for (Iterator<Map.Entry<Integer, Trail>> it = TRAILS.entrySet().iterator(); it.hasNext(); ) {
             Trail trail = it.next().getValue();
@@ -119,7 +136,7 @@ public final class FlightContrails {
     }
 
     /** One stretch of trail, newest first: positions on each side, age and speed. */
-    private record Node(Vec3 left, Vec3 right, float age, float speed, int id) {}
+    private record Node(Vec3 left, Vec3 right, float age, float speed, float swift, int id) {}
 
     /** The strand being gathered: one at a time, reused (it was a fresh list per trail and per cut, every pass). */
     private static final List<Node> STRAND = new ArrayList<>();
@@ -132,15 +149,15 @@ public final class FlightContrails {
         List<Node> strand = STRAND;
         for (Trail trail : TRAILS.values()) {
             strand.clear();
-            if (trail.flying) strand.add(new Node(trail.left, trail.right, 0, trail.speed, -1));
+            if (trail.flying) strand.add(new Node(trail.left, trail.right, 0, trail.speed, trail.swift, -1));
             for (Point p : trail.points) {
-                strand.add(new Node(p.left, p.right, (float) (now - p.time), p.speed, p.id));
+                strand.add(new Node(p.left, p.right, (float) (now - p.time), p.speed, p.swift, p.id));
                 if (p.cut) {
-                    strand(c, strand, minimal, detail);
+                    strand(c, strand, minimal || trail.pair > 0, detail, trail.pair);
                     strand.clear();
                 }
             }
-            strand(c, strand, minimal, detail);
+            strand(c, strand, minimal || trail.pair > 0, detail, trail.pair);
         }
         strand.clear();
     }
@@ -167,8 +184,11 @@ public final class FlightContrails {
         return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
-    private static void strand(Canvas c, List<Node> nodes, boolean minimal, boolean detail) {
+    private static void strand(Canvas c, List<Node> nodes, boolean minimal, boolean detail, int pair) {
         if (nodes.size() < 2) return;
+        // Slate when it's slow and gold when it's fast: what they've got, for everybody to read. It's the newest of it that says so.
+        float swift = nodes.get(Math.min(nodes.size() - 1, 2)).swift, thin = pair == 0 ? 1 : .55F, wet = c.level.isRaining() ? 1.35F : 1;
+        float[] tint = Canvas.mix(VAPOR, WindArt.pace(swift), pair == 0 ? .72F : .85F), core = Canvas.mix(CORE, WindArt.SUN, .75F * swift);
         // At most six points between each pair of samples, and the last.
         fit((nodes.size() - 1) * 6 + 1);
         double[] lx = leftX, ly = leftY, lz = leftZ, rx = rightX, ry = rightY, rz = rightZ;
@@ -202,7 +222,7 @@ public final class FlightContrails {
         Vec3 camera = c.camera();
         for (int i = 0; i < n; i++) {
             float age = ages[i], f = Mth.clamp(age / LIFE, 0, 1);
-            float strength = Mth.clamp((speeds[i] - .3F) / 1.7F, .15F, 1);
+            float strength = Mth.clamp((speeds[i] - .3F) / 1.7F, .15F, 1) * thin;
             // Thin at the boot, swelling over a few ticks, then spreading steadily as it thins away (a contrail widens
             // all along its length; the first squared spread left a hairline for most of it).
             width[i] = (.06F + .07F * strength) * (.35F + .65F * Canvas.smooth(0, 3, age)) + f * (.4F + .6F * f) * .85F * strength;
@@ -217,8 +237,8 @@ public final class FlightContrails {
             if (c.soft()) {
                 for (int i = 0; i < n; i++) { w[i] = width[i] * 2.4F; a[i] = alpha[i] * .11F; }
                 c.ribbon(x, y, z, n, a, w, SHADOW);
-                for (int i = 0; i < n; i++) { w[i] = width[i]; a[i] = alpha[i] * .78F; }
-                c.ribbon(x, y, z, n, a, w, VAPOR);
+                for (int i = 0; i < n; i++) { w[i] = width[i]; a[i] = Math.min(1, alpha[i] * .78F * wet); }
+                c.ribbon(x, y, z, n, a, w, tint);
             } else if (c.glow()) {
                 float light = Mth.lerp(c.daylight, .6F, .35F);
                 // The bright core is only the fresh vapour at the boot: it fades within a few blocks of it. Fading
@@ -227,7 +247,7 @@ public final class FlightContrails {
                     w[i] = width[i] * .34F;
                     a[i] = alpha[i] * light * (1 - Canvas.smooth(2, 12, ages[i])) * (1 - Canvas.smooth(1.5F, 9, along[i]));
                 }
-                c.ribbon(x, y, z, n, a, w, CORE);
+                c.ribbon(x, y, z, n, a, w, core);
             }
         }
         // Its older half breaks into billows of cloud that lift and spread off the line.

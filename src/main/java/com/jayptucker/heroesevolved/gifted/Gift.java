@@ -51,9 +51,14 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
         CompoundTag data = entity.getPersistentData();
         if (!data.contains(TAG)) return null;
         CompoundTag tag = data.getCompound(TAG);
-        // A retired power (Technopathy) loads as the one that took it over.
+        // A retired power (Technopathy) loads as the one that took it over. One that nothing took over (Power Amplification)
+        // loads as some power that is still in the game, always the same one for the same mob.
         ResourceLocation power = com.jayptucker.heroesevolved.ability.registry.RetiredPowers.current(ResourceLocation.tryParse(tag.getString("power")));
         if (power == null) return null;
+        if (com.jayptucker.heroesevolved.ability.registry.RetiredPowers.retired(power)) {
+            var open = GiftedMobs.powers();
+            power = open.get(Math.floorMod(entity.getUUID().hashCode(), open.size()));
+        }
         Origin origin;
         try { origin = Origin.valueOf(tag.getString("origin")); } catch (IllegalArgumentException e) { origin = Origin.WILD; }
         return new Gift(power, Rarity.of(tag.getInt("rarity")), tag.getBoolean("evil"), tag.getString("name"), origin,

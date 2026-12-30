@@ -35,11 +35,19 @@ final class CycloneArt {
             c.shell(o, r, r * 0.55F, r, Mth.HALF_PI, AIR, 0.14F * f, 0.03F, Canvas.PLAIN, now * 0.02F);
         }
         if (c.glow()) {
-            // Rings of thinning air closing on the eye, one after another, at three heights.
-            for (int k = 0; k < 6; k++) {
-                float phase = (now * 0.035F + k / 6F) % 1;
-                float rr = r * (1 - phase) + 0.4F, h = 0.2F + (k % 3) * 0.75F;
-                c.ring(o.add(0, h, 0), UP, rr, 0.06F + 0.05F * phase, 0, TWO_PI, k % 2 == 0 ? PALE : AIR, 0.5F * phase * f);
+            // The air going in, in long bent draughts, and lifting as it gets to the eye. There's less of it every time.
+            for (int k = 0; k < 11; k++) {
+                float cycle = (now * 0.028F + hash(seed, k + 60)) % 1, from = k * TWO_PI / 11 + hash(seed, k + 80) * 0.5F, h = 0.12F + hash(seed, k + 100) * 1.1F;
+                Vec3[] p = new Vec3[12];
+                float[] w = new float[12], al = new float[12];
+                for (int i = 0; i < 12; i++) {
+                    float on = Mth.clamp(cycle * 1.35F - 0.35F * (1 - i / 11F), 0, 1), d = r * (1 - on) + 0.25F, ang = from + 2.1F * on * on;
+                    p[i] = o.add(cos(ang) * d, h + 1.5 * on * on * on, sin(ang) * d);
+                    float thick = sin(Mth.PI * i / 11F);
+                    w[i] = 0.05F + 0.16F * thick;
+                    al[i] = 0.55F * f * thick * sin(Mth.PI * Math.min(1, cycle * 1.05F));
+                }
+                c.ribbon(p, w, k % 3 == 0 ? PALE : AIR, al);
             }
             // Motes sucked in from the edge, spiralling a little with the run.
             for (int i = 0; i < 16; i++) {

@@ -50,6 +50,36 @@ public final class CompassTreePreview {
             {"mirage", 30, 2, 33, "fata_morgana", 0, 0}, {"mirage", 30, 4, 33, "straight_face", 0, 0}, {"mirage", 16, 4, 12, "red_handed", 52, 70},
             {"electrokinesis", 1, 3, 0, "twitch", 0, 0}, {"electrokinesis", 10, 3, 9, "blackout", 45, 60}, {"electrokinesis", 14, 3, 14, "slow_blow", 30, 35}, {"electrokinesis", 20, 3, 28, "spare_fuse", 0, 0},
             {"electrokinesis", 20, 2, 28, "beach_ball", 0, 0}, {"electrokinesis", 20, 4, 28, "opposites_attract", 0, 0},
+            {"pyrokinesis", 1, 3, 0, "short_of_air", 0, 0}, {"pyrokinesis", 10, 3, 9, "flashover", 45, 60}, {"pyrokinesis", 14, 3, 14, "white_heat", 30, 35}, {"pyrokinesis", 20, 3, 28, "pillar_of_flame", 0, 0},
+            {"pyrokinesis", 20, 2, 28, "wildfire", 0, 0}, {"pyrokinesis", 20, 4, 28, "two_suns", 0, 0},
+            {"hydrokinesis", 1, 3, 0, "undertow", 0, 0}, {"hydrokinesis", 10, 3, 9, "geyser", 45, 60}, {"hydrokinesis", 14, 3, 14, "all_aboard", 30, 35}, {"hydrokinesis", 20, 3, 28, "tsunami_heart", 0, 0},
+            {"hydrokinesis", 20, 2, 28, "endless_tide", 38, 49}, {"hydrokinesis", 20, 4, 28, "spirit_water", 0, 0},
+            {"phasing", 1, 3, 0, "loose_edges", 0, 0}, {"phasing", 10, 3, 9, "fault_line", 45, 60}, {"phasing", 14, 3, 14, "wrong_hole", 30, 35}, {"phasing", 20, 3, 28, "epicenter", 0, 0},
+            {"phasing", 20, 2, 28, "mountain_armor", 38, 49}, {"phasing", 20, 4, 28, "swallow", 0, 0},
+            {"cryokinesis", 1, 3, 0, "2_0", 0, 0}, {"cryokinesis", 10, 3, 9, "frost_wheel", 45, 60}, {"cryokinesis", 14, 3, 14, "glass_house", 30, 35}, {"cryokinesis", 20, 3, 28, "absolute_zero", 0, 0},
+            {"cryokinesis", 20, 2, 28, "shattered_sky", 38, 49}, {"cryokinesis", 20, 4, 28, "cold_storage", 0, 0},
+            {"radiation", 1, 3, 0, "1_0", 0, 0}, {"radiation", 10, 3, 9, "cluster", 45, 60}, {"radiation", 14, 3, 14, "steady_hands", 30, 35}, {"radiation", 20, 3, 28, "fuse", 0, 0},
+            {"radiation", 20, 2, 28, "reactor", 38, 49}, {"radiation", 20, 4, 28, "containment_dome", 0, 0},
+            {"regeneration", 1, 3, 0, "1_0", 0, 0}, {"regeneration", 10, 3, 9, "take_the_wound", 45, 60}, {"regeneration", 14, 3, 14, "give_it_here", 30, 35},
+            {"regeneration", 20, 2, 28, "perfect_adaptation", 38, 49}, {"regeneration", 20, 4, 28, "martyr", 0, 0},
+            {"shapeshifting", 1, 3, 0, "ambush", 0, 0}, {"shapeshifting", 10, 3, 9, "2_1", 45, 60}, {"shapeshifting", 14, 3, 14, "doppelganger", 30, 35}, {"shapeshifting", 20, 3, 28, "apex_form", 0, 0},
+            {"shapeshifting", 20, 2, 28, "chimera", 38, 49}, {"shapeshifting", 20, 4, 28, "trophy_room", 0, 0},
+            {"superspeed", 1, 3, 0, "0_0", 0, 0}, {"superspeed", 10, 3, 9, "short_fuse", 45, 60}, {"superspeed", 14, 3, 14, "eye_of_it", 30, 35}, {"superspeed", 20, 3, 28, "flash_time", 0, 0},
+            {"superspeed", 20, 2, 28, "pass_it_on", 38, 49}, {"superspeed", 20, 4, 28, "infinite_mass", 0, 0},
+            {"telepathy", 1, 3, 0, "0_0", 0, 0}, {"telepathy", 10, 3, 9, "carbon_copy", 45, 60}, {"telepathy", 14, 3, 14, "two_hats", 30, 35}, {"telepathy", 20, 3, 28, "puppeteer", 0, 0},
+            {"telepathy", 20, 2, 28, "hive_link", 38, 49}, {"telepathy", 20, 4, 28, "between_the_lines", 0, 0},
+            {"matter_assembly", 1, 3, 0, "0_0", 0, 0}, {"matter_assembly", 10, 3, 9, "round_trip", 45, 60}, {"matter_assembly", 14, 3, 14, "hinge", 30, 35}, {"matter_assembly", 20, 3, 28, "ballista", 0, 0},
+            {"matter_assembly", 20, 2, 28, "felled_span", 38, 49}, {"matter_assembly", 20, 4, 28, "cradle", 0, 0},
+            {"telekinesis", 1, 3, 0, "flick", 0, 0}, {"telekinesis", 10, 3, 9, "0_1", 45, 60}, {"telekinesis", 14, 3, 14, "round_of_applause", 30, 35}, {"telekinesis", 20, 3, 28, "skyfall", 0, 0},
+            {"telekinesis", 20, 2, 28, "hands_up", 38, 49}, {"telekinesis", 20, 4, 28, "weightless", 0, 0},
+            {"empathic_mimicry", 1, 3, 0, "0_1", 0, 0}, {"empathic_mimicry", 10, 3, 9, "chorus", 45, 60}, {"empathic_mimicry", 14, 3, 14, "simon_says", 30, 35}, {"empathic_mimicry", 20, 3, 28, "dance_partner", 0, 0},
+            {"empathic_mimicry", 20, 2, 28, "i_remember_you", 38, 49}, {"empathic_mimicry", 20, 4, 28, "all_of_us", 0, 0},
+            {"sonic_resonance", 1, 3, 0, "0_0", 0, 0}, {"sonic_resonance", 10, 3, 9, "echo_map", 45, 60}, {"sonic_resonance", 14, 3, 14, "sing_along", 30, 35}, {"sonic_resonance", 20, 3, 28, "standing_wave", 0, 0},
+            {"sonic_resonance", 20, 2, 28, "bell_jar", 38, 49}, {"sonic_resonance", 20, 4, 28, "cartographer", 0, 0},
+            {"invisibility", 1, 3, 0, "0_0", 0, 0}, {"invisibility", 10, 3, 9, "blindfold", 45, 60}, {"invisibility", 14, 3, 14, "squeeze", 30, 35}, {"invisibility", 20, 3, 28, "on_edge", 0, 0},
+            {"invisibility", 20, 2, 28, "there_all_along", 38, 49}, {"invisibility", 20, 4, 28, "never_here", 0, 0},
+            {"flight", 1, 3, 0, "1_0", 0, 0}, {"flight", 10, 3, 9, "loop_the_loop", 45, 60}, {"flight", 14, 3, 14, "no_fly_zone", 30, 35}, {"flight", 20, 3, 28, "sound_barrier", 0, 0},
+            {"flight", 20, 2, 28, "pressure_front", 38, 49}, {"flight", 20, 4, 28, "guardian_angel", 0, 0},
             {"vibe", 1, 3, 0, "sand_on_a_plate", 0, 0}, {"vibe", 10, 3, 9, "left_humming", 45, 60}, {"vibe", 14, 3, 14, "second_sight", 30, 35}, {"vibe", 20, 3, 28, "friends_on_the_dial", 0, 0},
             {"vibe", 20, 2, 28, "wide_load", 0, 0}, {"vibe", 20, 4, 28, "somewhere_else", 0, 0}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
@@ -82,6 +112,8 @@ public final class CompassTreePreview {
         if (!ONLY.isEmpty() && !ONLY.equals(s[0])) { frames += FRAMES - 1; return; }
         if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
+        // The middle is pressed too: Hydrokinesis's water is out on a river when this one is taken, Geokinesis's stones are down, Cryokinesis's ice is broken, Superspeed is off round the lanes and Telepathy has everybody's thoughts.
+        if (step == FRAMES - 24 && (s[0].equals("hydrokinesis") || s[0].equals("phasing") || s[0].equals("cryokinesis") || s[0].equals("superspeed") || s[0].equals("telepathy") || s[0].equals("matter_assembly") || s[0].equals("telekinesis") || s[0].equals("empathic_mimicry")) && (Integer) s[2] == 2) mc.screen.mouseClicked(mc.getWindow().getGuiScaledWidth() * .377, mc.getWindow().getGuiScaledHeight() * .493, 0);
         if (step == FRAMES - 2)
             Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
     }

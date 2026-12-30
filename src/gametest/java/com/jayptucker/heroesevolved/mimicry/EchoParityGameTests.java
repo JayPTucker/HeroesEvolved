@@ -39,8 +39,8 @@ import java.util.UUID;
 /**
  * Every move a power's owner can start, an empath's Echo of it starts too, and what still holds for the owner half a
  * second later still holds for the empath (December 2026: a tester found borrowed moves that "don't work fully"). Both
- * run at the same tier: the owner at Level 15, the empath at Level 15 with a Set Level 15 copy, overcharged, so the Echo
- * runs at the set's own tier. Only an owner-only gate can then tell them apart.
+ * run at the same tier: the owner at Level 15, the empath at Level 15 as well, overcharged, so the Echo
+ * runs at their own tier. Only an owner-only gate can then tell them apart.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -71,7 +71,6 @@ public final class EchoParityGameTests {
     private static ServerPlayer empath(GameTestHelper h, ResourceLocation power) {
         ServerPlayer p = player(h, "empath", ModAbilities.MIMICRY_ID);
         MimicryService.remember(p, power, TIER);
-        MimicSets.setLevel(p, power, LEVEL);
         return p;
     }
 
@@ -91,7 +90,7 @@ public final class EchoParityGameTests {
     }
 
     private static AbilityAction action(Press press, boolean echo) {
-        return AbilityRegistry.ABILITIES.get(echo ? ModAbilities.MIMICRY_ID : press.power).actions().get(press.slot);
+        return (echo ? com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes() : AbilityRegistry.ABILITIES.get(press.power).actions()).get(press.slot);
     }
     private static AbilityUseContext context(ServerPlayer p, Press press, boolean echo) {
         return new AbilityUseContext(p, echo ? ModAbilities.MIMICRY_ID : press.power, TIER, press.shift);
@@ -143,7 +142,7 @@ public final class EchoParityGameTests {
         List<Press> presses = new ArrayList<>();
         for (var entry : AbilityRegistry.ABILITIES.entrySet()) {
             ResourceLocation power = entry.getKey().location();
-            if (power.equals(ModAbilities.MIMICRY_ID) || power.equals(ModAbilities.ABSORPTION_ID)) continue;
+            if (power.equals(ModAbilities.MIMICRY_ID)) continue;
             for (AbilitySlot slot : AbilitySlot.values()) {
                 if (entry.getValue().actions().get(slot) == null) continue;
                 presses.add(new Press(power, slot, false));

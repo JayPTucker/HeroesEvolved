@@ -574,7 +574,7 @@ public final class AdminPreview {
         test("ADMIN_OFFLINE", "one cancelled from the menu, three wait", () -> selected(MC) != null && selected(MC).pending().size() == 3);
         scale(3); photo("offline-3-compact"); scale(2);
         press("Reset tree…"); press("Confirm reset");
-        test("ADMIN_TREE", "an offline reset waits for their login", () -> selected(MC) != null && selected(MC).pending().stream().anyMatch(line -> line.startsWith("Reset Quake skill tree")));
+        test("ADMIN_TREE", "an offline reset waits for their login", () -> selected(MC) != null && selected(MC).pending().stream().anyMatch(line -> line.startsWith("Reset Geokinesis skill tree")));
         then(() -> click(MC, MC.player.getName().getString())); pause(8);
         test("ADMIN_TREE", "live status shows the tree before the reset", () -> mine(MC) != null && !mine(MC).trees().isEmpty() && mine(MC).trees().getFirst().learned().size() == 4 && mine(MC).trees().getFirst().role().equals("Support"));
         press("Reset tree…");
@@ -592,28 +592,28 @@ public final class AdminPreview {
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.SUPERSPEED_ID).unlock(ModAbilities.SUPERSPEED_ID));
             var owners = com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(p.getServer());
             owners.claim(ModAbilities.SUPERSPEED_ID, p.getUUID());
-            owners.claim(ModAbilities.QUAKE_ID, away("Away_Hero"));
+            owners.claim(ModAbilities.PHASING_ID, away("Away_Hero"));
         });
         pause(5);
         open(() -> AdminScreen.showPart(Side.OLD, Part.POWER));
         press("○ Away_Hero");
-        choose("Quake");
-        test("ADMIN_MOVE", "nobody else has it: nothing to share", () -> reveal(MC, "Move Quake to " + me));
+        choose("Geokinesis");
+        test("ADMIN_MOVE", "nobody else has it: nothing to share", () -> reveal(MC, "Move Geokinesis to " + me));
         photo("move-1-away");
-        press("Move Quake to " + me);
+        press("Move Geokinesis to " + me);
         photo("move-2-asks");
-        press("Yes: Move Quake to " + me);
-        test("ADMIN_MOVE", "it is theirs, asleep as it was, and gone from the one who left", () -> mine(MC).powerId().endsWith(":quake") && !mine(MC).awakened() && selected(MC).powerId().isEmpty() && selected(MC).pending().stream().noneMatch(line -> line.contains("Quake")));
+        press("Yes: Move Geokinesis to " + me);
+        test("ADMIN_MOVE", "it is theirs, asleep as it was, and gone from the one who left", () -> mine(MC).powerId().endsWith(":phasing") && !mine(MC).awakened() && selected(MC).powerId().isEmpty() && selected(MC).pending().stream().noneMatch(line -> line.contains("Geokinesis")));
         photo("move-3-moved");
         scale(3); photo("move-3-compact"); scale(2);
         // And back to the one who left, beside whoever has it now.
-        choose("Quake");
+        choose("Geokinesis");
         photo("share-1-who-has-it");
         press("Dormant");
-        test("ADMIN_SHARE", "it asks first", () -> has("Yes: both") && selected(MC).pending().stream().noneMatch(line -> line.contains("Quake")));
+        test("ADMIN_SHARE", "it asks first", () -> has("Yes: both") && selected(MC).pending().stream().noneMatch(line -> line.contains("Geokinesis")));
         photo("share-2-asks");
         press("Yes: both");
-        test("ADMIN_SHARE", "waits for their login, as shared", () -> selected(MC).pending().stream().anyMatch(line -> line.startsWith("Give Quake (dormant, shared)")));
+        test("ADMIN_SHARE", "waits for their login, as shared", () -> selected(MC).pending().stream().anyMatch(line -> line.startsWith("Give Geokinesis (dormant, shared)")));
         photo("share-3-waits");
         press("Cancel all waiting");
         then(() -> click(MC, me)); pause(8);
@@ -716,7 +716,7 @@ public final class AdminPreview {
         server(p -> {
             CrossedPreviewLink.crossed(p.getServer(), away("Claire_B"), "Claire_B", ModAbilities.CRYOKINESIS_ID);
             CrossedPreviewLink.crossed(p.getServer(), away("Hiro_N"), "Hiro_N", ModAbilities.TIME_MANIPULATION_ID);
-            CrossedPreviewLink.crossed(p.getServer(), p.getUUID(), p.getGameProfile().getName(), ModAbilities.QUAKE_ID);
+            CrossedPreviewLink.crossed(p.getServer(), p.getUUID(), p.getGameProfile().getName(), ModAbilities.PHASING_ID);
             p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
             EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
         });
@@ -817,7 +817,7 @@ public final class AdminPreview {
         var profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("Away_Hero".getBytes()), "Away_Hero");
         var body = new net.neoforged.neoforge.common.util.FakePlayer(server.overworld(), profile);
         body.setPos(1520.5, -60, 12.5);
-        body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID));
+        body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID));
         PlayerProgressionService.setPowerLevel(body, 7);
         save(server, body);
         com.jayptucker.heroesevolved.admin.OfflineEdits.get(server).seen(profile.getId(), profile.getName());

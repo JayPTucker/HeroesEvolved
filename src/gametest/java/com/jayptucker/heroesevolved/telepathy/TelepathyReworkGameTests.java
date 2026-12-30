@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.skills.SkillActionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.mojang.authlib.GameProfile;
@@ -153,20 +152,20 @@ public final class TelepathyReworkGameTests {
     // ------------------------------------------------------------------
 
     @GameTest(template = "rewind_empty", batch = "telepathy.drop_it")
-    public static void dropItDisarmsAMobAndAThreadedOneLetsGoOfItsWeapon(GameTestHelper h) {
+    public static void dropItDisarmsAMobAndABlankOneLetsGoOfItsWeapon(GameTestHelper h) {
         Actor a = telepath(h, 2, "drop-it");
         var pillager = mob(h, EntityType.PILLAGER, a.player, 3);
         pillager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
         try {
             learn(a.player, TelepathySkills.DROP_IT);
-            TelepathyFocus.deepen(a.player, pillager, 60, 100);
+            Minds.empty(a.player, pillager, Minds.EMPTY, 0);
             pillager.setTarget(a.player);
             var c = context(a.player);
-            h.assertTrue(SkillActionService.canUse(c, 0) && SkillActionService.activate(c, 0), "Drop It finds the aimed mob");
+            h.assertTrue(TelepathySkills.canUse(c, "drop_it") && TelepathySkills.activate(c, "drop_it"), "Drop It finds the aimed mob");
             h.assertTrue(TelepathySkills.disarmed(pillager) && pillager.getTarget() == null, "The mob forgets its target and can't fight");
             pillager.setTarget(a.player);
             h.assertTrue(pillager.getTarget() == null, "A disarmed mob can't pick a target again");
-            h.assertTrue(pillager.getMainHandItem().isEmpty(), "A mob you hold a deep thread to drops its weapon");
+            h.assertTrue(pillager.getMainHandItem().isEmpty(), "A blank one lets go of its weapon");
             h.assertTrue(!h.getLevel().getEntitiesOfClass(ItemEntity.class, pillager.getBoundingBox().inflate(3),
                     i -> i.getItem().is(Items.CROSSBOW)).isEmpty(), "The weapon lands on the ground, not into nothing");
             h.assertTrue(!pieces(a, Piece.TELE_COMMAND).isEmpty(), "Everyone nearby sees the word land");
@@ -220,41 +219,7 @@ public final class TelepathyReworkGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "telepathy.edens_voice")
-    public static void aDeeplyReadMindTurnsAtOnceAndEdensVoiceReachesEveryThread(GameTestHelper h) {
-        Actor a = telepath(h, 2, "eden");
-        var aimed = mob(h, EntityType.ZOMBIE, a.player, 4);
-        var aside = mob(h, EntityType.ZOMBIE, a.player, 3);
-        aside.setPos(a.player.position().add(3, 0, 3));
-        try {
-            learn(a.player, TelepathySkills.PERSUASION, TelepathySkills.OWN_WORST_ENEMY, TelepathySkills.EDENS_VOICE);
-            rankThree(a.player, TelepathySkills.PERSUASION);
-            TelepathyFocus.deepen(a.player, aimed, 60, 100);
-            TelepathyFocus.deepen(a.player, aside, 60, 100);
-            h.assertTrue(ExpansionSkills.activate(context(a.player), "persuasion"), "Persuasion speaks");
-            h.assertTrue(TelepathySkills.persuaded(aimed), "A mind you hold a 60+ thread to turns at once");
-            h.assertTrue(TelepathySkills.persuaded(aside), "Eden's Voice reaches every threaded mind, not just the aimed one");
-            h.succeed();
-        } finally { aimed.discard(); aside.discard(); clean(a); }
-    }
 
-    @GameTest(template = "rewind_empty", batch = "telepathy.strings")
-    public static void stringsAttachedAndWhisperedOrdersKeepMindsOnYourSide(GameTestHelper h) {
-        Actor a = telepath(h, 2, "strings");
-        var zombie = mob(h, EntityType.ZOMBIE, a.player, 4);
-        try {
-            TelepathySkills.released(a.player, zombie);
-            h.assertTrue(!TelepathySkills.persuaded(zombie), "Without Strings Attached a released body is free");
-            learn(a.player, TelepathySkills.STRINGS_ATTACHED, TelepathySkills.WHISPERED_ORDERS);
-            TelepathySkills.released(a.player, zombie);
-            h.assertTrue(TelepathySkills.persuadedBy(zombie) == a.player, "With it, the mob you let go keeps fighting for you");
-            h.assertTrue(TelepathySkills.suggestionTicks(a.player, zombie, 200) == 200, "Whispered Orders needs a thread first");
-            TelepathyFocus.deepen(a.player, zombie, 40, 100);
-            h.assertTrue(TelepathySkills.suggestionTicks(a.player, zombie, 200) == 400, "A threaded mind keeps a Suggestion twice as long");
-            h.assertTrue(TelepathyFocus.focus(a.player, zombie) == 60, "Giving the order deepens the thread by 20");
-            h.succeed();
-        } finally { zombie.discard(); clean(a); }
-    }
 
     // ------------------------------------------------------------------
     // Mind Reader
@@ -295,7 +260,7 @@ public final class TelepathyReworkGameTests {
         try {
             learn(a.player, TelepathySkills.FAR_HEARING, TelepathySkills.EAVESDROPPER);
             var c = context(a.player);
-            h.assertTrue(SkillActionService.activate(c, 1) && TelepathySkills.listening(a.player), "Far Hearing starts listening");
+            h.assertTrue(TelepathySkills.activate(c, "far_hearing") && TelepathySkills.listening(a.player), "Far Hearing starts listening");
             h.assertTrue(TelepathySkills.hearingRange(a.player) == TelepathyGeometry.HEARING_LONG, "Eavesdropper hears out to 320 blocks");
             b.player.setPos(a.player.position().add(0, 0, 20));
             TelepathySkills.tick(h.getLevel().getServer());
@@ -307,8 +272,8 @@ public final class TelepathyReworkGameTests {
                 try {
                     h.assertTrue(!pieces(a, Piece.TELE_VOICE).isEmpty(), "A heard voice is marked for the listener alone");
                     h.assertTrue(pieces(b, Piece.TELE_VOICE).isEmpty(), "The speaker doesn't see the mark");
-                    h.assertTrue(TelepathyFocus.focus(a.player, b.player) > 0, "A faced voice is threaded");
-                    h.assertTrue(TelepathySkills.followUp(c, 1) && !TelepathySkills.listening(a.player), "A second press stops listening");
+                    h.assertTrue(Reads.has(a.player, b.player), "A voice they turn to face has been read");
+                    h.assertTrue(TelepathySkills.followUp(c, "far_hearing") && !TelepathySkills.listening(a.player), "A second press stops listening");
                     h.succeed();
                 } finally { MindVoiceRoutes.voiceDistance(was); clean(a, b); }
             });
@@ -332,7 +297,7 @@ public final class TelepathyReworkGameTests {
             h.assertTrue(trail.size() >= 3, "The path shows as trail pieces");
             h.assertTrue(trail.stream().anyMatch(s -> s.scale() >= TelepathyGeometry.FLAG_HURT), "Where it was hurt is marked");
             h.assertTrue(!pieces(a, Piece.TELE_ECHO).isEmpty(), "An echo stands where the memory began");
-            h.assertTrue(TelepathyFocus.focus(a.player, zombie) >= 40, "Deep Read leaves a 40-Focus thread");
+            h.assertTrue(Reads.depth(a.player, zombie) == Reads.ALL_THE_WAY, "With Deep Read a mind they've walked has been read all the way");
             h.succeed();
         } finally { zombie.discard(); MindMemory.forget(zombie.getUUID()); clean(a); }
     }
@@ -382,10 +347,16 @@ public final class TelepathyReworkGameTests {
             pillager.setHealth(pillager.getMaxHealth());
             pillager.invulnerableTime = 0;
             learn(a.player, TelepathySkills.OPEN_BOOK);
-            TelepathyFocus.deepen(a.player, pillager, 60, 100);
+            Reads.read(a.player, pillager, Reads.READ);
             pillager.hurt(a.player.damageSources().playerAttack(a.player), 5);
             float read = pillager.getMaxHealth() - pillager.getHealth();
-            h.assertTrue(Math.abs(read - plain * 1.4F) < .05F, "A deeply read mind takes 40% more (" + plain + " → " + read + ")");
+            h.assertTrue(Math.abs(read - plain * 1.2F) < .05F, "One they've read takes a fifth more (" + plain + " → " + read + ")");
+            pillager.setHealth(pillager.getMaxHealth());
+            pillager.invulnerableTime = 0;
+            Thoughts.add(a.player, new Thought(ThoughtKind.GET_THEM, pillager), false);
+            pillager.hurt(a.player.damageSources().playerAttack(a.player), 5);
+            float carried = pillager.getMaxHealth() - pillager.getHealth();
+            h.assertTrue(Math.abs(carried - plain * 1.4F) < .05F, "and one whose thought they're carrying two fifths (" + plain + " → " + carried + ")");
             h.succeed();
         } finally { pillager.discard(); clean(a); }
     }
@@ -632,7 +603,7 @@ public final class TelepathyReworkGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "telepathy.mind_network")
-    public static void mindNetworkSpeaksIntoEveryDeeplyThreadedMind(GameTestHelper h) {
+    public static void mindNetworkSpeaksIntoEveryMindTheyveRead(GameTestHelper h) {
         Actor a = telepath(h, 2, "network"), b = telepath(h, 6, "threaded");
         double was = nearVoices();
         try {
@@ -640,7 +611,7 @@ public final class TelepathyReworkGameTests {
             b.player.setPos(a.player.position().add(0, 0, 20));
             TelepathySkills.tick(h.getLevel().getServer());
             h.assertTrue(MindVoiceRoutes.current(a.player.getUUID()).isEmpty(), "An unread mind can't be reached");
-            TelepathyFocus.deepen(a.player, b.player, TelepathyGeometry.PROJECT_FOCUS, 100);
+            Reads.read(a.player, b.player, Reads.READ);
             TelepathySkills.tick(h.getLevel().getServer());
             h.assertTrue(MindVoiceRoutes.current(a.player.getUUID()).stream().anyMatch(r -> r.inHead() && r.listener().equals(b.player.getUUID())),
                     "The telepath's voice reaches inside the threaded mind");
@@ -650,42 +621,7 @@ public final class TelepathyReworkGameTests {
         } finally { MindVoiceRoutes.voiceDistance(was); clean(a, b); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "telepathy.burden", timeoutTicks = 120)
-    public static void sharedBurdenEasesStrainWhileLinked(GameTestHelper h) {
-        Actor a = telepath(h, 2, "burden"), alone = telepath(h, 9, "alone"), friend = telepath(h, 4, "friend");
-        try {
-            learn(a.player, TelepathySkills.SHARED_BURDEN, TelepathySkills.HIVE_LINK);
-            learn(alone.player, TelepathySkills.SHARED_BURDEN);
-            friend.player.setShiftKeyDown(true);
-            alone.player.setPos(a.player.position().add(0, 0, 40));
-            h.assertTrue(ExpansionSkills.activate(context(a.player), "hive_link"), "The telepath links with a friend");
-            h.assertTrue(TelepathySkills.sharesBurden(a.player) && !TelepathySkills.sharesBurden(alone.player), "Only a linked telepath shares the burden");
-            TelepathyFocus.strain(a.player, 60);
-            TelepathyFocus.strain(alone.player, 60);
-        } catch (RuntimeException e) { clean(a, alone, friend); throw e; }
-        h.runAfterDelay(61, () -> {
-            try {
-                h.assertTrue(TelepathyFocus.strain(a.player) < TelepathyFocus.strain(alone.player) - 6,
-                        "Strain falls faster while linked (" + TelepathyFocus.strain(a.player) + " vs " + TelepathyFocus.strain(alone.player) + ")");
-                h.succeed();
-            } finally { clean(a, alone, friend); }
-        });
-    }
 
-    @GameTest(template = "rewind_empty", batch = "telepathy.fright")
-    public static void wakingFrightThrowsAMindBackAndShakesIt(GameTestHelper h) {
-        Actor a = telepath(h, 2, "weaver"), b = telepath(h, 6, "dreamer");
-        try {
-            TelepathySkills.fright(a.player, b.player, b.player.position().add(0, 0, 1));
-            h.assertTrue(!TelepathySkills.shaken(b.player), "Without Waking Fright, touching an illusion only dissolves it");
-            learn(a.player, TelepathySkills.WAKING_FRIGHT);
-            b.player.setDeltaMovement(Vec3.ZERO);
-            TelepathySkills.fright(a.player, b.player, b.player.position().add(0, 0, 1));
-            h.assertTrue(TelepathySkills.shaken(b.player), "The mind is Shaken");
-            h.assertTrue(b.player.getDeltaMovement().z < 0, "And thrown back from the illusion");
-            h.succeed();
-        } finally { clean(a, b); }
-    }
 
     // ------------------------------------------------------------------
     // Deep reading
@@ -703,44 +639,18 @@ public final class TelepathyReworkGameTests {
             c.player.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PYROKINESIS_ID));
             h.assertTrue(TelepathySkills.sensedPower(b.player).filter(ModAbilities.PYROKINESIS_ID::equals).isPresent(), "An awakened power can be found");
             h.assertTrue(TelepathySkills.sensedPower(c.player).isEmpty(), "A dormant one can't");
-            h.assertTrue(TelepathyFocus.start(a.player, 5), "Read Mind finds the player");
+            a.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, b.player.getEyePosition());
+            h.assertTrue(Looks.look(a.player), "Read Mind finds the player");
             long before = systemMessages(a);
-            for (int i = 0; i < 20; i++) TelepathyFocus.tick(h.getLevel().getServer());
-            h.assertTrue(TelepathyFocus.focus(a.player, b.player) < TelepathySkills.REVEAL_FOCUS && systemMessages(a) == before,
-                    "A shallow read gives nothing away");
-            for (int i = 0; i < 20; i++) TelepathyFocus.tick(h.getLevel().getServer());
-            h.assertTrue(systemMessages(a) == before + 1, "Read to 60 Focus, their mind gives up its power, once");
-            for (int i = 0; i < 20; i++) TelepathyFocus.tick(h.getLevel().getServer());
-            h.assertTrue(systemMessages(a) == before + 1, "and doesn't repeat itself while the thread holds");
+            h.assertTrue(Reads.depth(a.player, b.player) == Reads.READ, "One look gives nothing away");
+            Looks.deep(a.player, b.player);
+            h.assertTrue(systemMessages(a) == before + 1, "Read deep, their mind gives up its power, once");
+            Looks.deep(a.player, b.player);
+            h.assertTrue(systemMessages(a) == before + 1, "and doesn't repeat itself");
             h.succeed();
         } finally { clean(a, b, c); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "telepathy.read_drain")
-    public static void holdingReadMindPaysEverySecondAndLetsGoWhenEmpty(GameTestHelper h) {
-        Actor a = telepath(h, 2, "reader"), b = telepath(h, 6, "read");
-        try {
-            a.player.setData(ModDataAttachments.PLAYER_UNLIMITED_ENERGY, false);
-            PlayerEnergyService.restore(a.player, PlayerEnergyService.getMaximumEnergy(a.player));
-            h.assertTrue(TelepathyFocus.start(a.player, 5), "Read Mind finds the player");
-            h.assertTrue(com.jayptucker.heroesevolved.energy.StaminaDrain.active(a.player, "telepathy_read_mind"), "A held read drains");
-            double before = PlayerEnergyService.getStamina(a.player);
-            for (int i = 0; i < 20; i++) com.jayptucker.heroesevolved.energy.StaminaDrain.tick(h.getLevel().getServer());
-            double perSecond = com.jayptucker.heroesevolved.ability.PowerBalance.drain("telepathy_read_mind", 2);
-            h.assertTrue(Math.abs(before - PlayerEnergyService.getStamina(a.player) - perSecond) < .0001,
-                    "A second of reading costs " + perSecond + " stamina");
-            TelepathyFocus.stop(a.player);
-            h.assertTrue(!com.jayptucker.heroesevolved.energy.StaminaDrain.active(a.player, "telepathy_read_mind"), "Letting go ends the drain");
-            h.assertTrue(TelepathyFocus.start(a.player, 5), "A second read");
-            PlayerEnergyService.drain(a.player, PlayerEnergyService.getStamina(a.player) - .01);
-            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(h.getLevel().getServer());
-            h.assertTrue(TelepathyFocus.reading(a.player) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(a.player), "Past an empty bar the read over-exerts");
-            com.jayptucker.heroesevolved.energy.OverexertionService.collapse(a.player);
-            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(h.getLevel().getServer());
-            h.assertTrue(!TelepathyFocus.reading(a.player), "A body that gives out breaks the read");
-            h.succeed();
-        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(a.player); com.jayptucker.heroesevolved.energy.OverexertionService.forget(a.player); clean(a, b); }
-    }
 
     @GameTest(template = "rewind_empty", batch = "telepathy.minds_eye")
     public static void mindsEyeShowsWhatTheyCarryAndSayButNeverLetsGo(GameTestHelper h) {
@@ -751,7 +661,7 @@ public final class TelepathyReworkGameTests {
             TelepathySkills.said(b.player, "Meet me at the tower.");
             h.assertTrue(!TelepathySkills.mindsEye(a.player, 3), "Below tier 4, the eyes stay shut");
             h.assertTrue(!TelepathySkills.mindsEye(a.player, 5), "A mind not read all the way stays shut");
-            TelepathyFocus.deepen(a.player, b.player, 100, 100);
+            Reads.read(a.player, b.player, Reads.ALL_THE_WAY);
             long before = systemMessages(a);
             h.assertTrue(TelepathySkills.mindsEye(a.player, 5), "Read to 100 at tier 5, Mind's Eye opens");
             // A FakePlayer ignores openMenu, so the test builds the same view Mind's Eye opens.

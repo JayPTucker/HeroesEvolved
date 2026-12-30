@@ -153,6 +153,7 @@ public final class SetPieceClient {
     public static void add(SetPiecePayload payload) {
         ClientLevel level = Minecraft.getInstance().level;
         Piece piece = Piece.byId(payload.piece());
+        com.jayptucker.heroesevolved.client.ClientGeiger.heard(piece, payload.entity());
         if (level == null || piece == null || !Double.isFinite(payload.origin().lengthSqr()) || !Double.isFinite(payload.target().lengthSqr())
                 || !Float.isFinite(payload.scale())) return;
         if (world != level) { ACTIVE.clear(); world = level; }
@@ -200,6 +201,9 @@ public final class SetPieceClient {
                 return;
             }
         }
+        // Radioactivity's thrown piece is told again as it goes: the new telling takes the old one's place.
+        if (piece == Piece.FORCE_KEPT || piece == Piece.FORCE_PLATE) ACTIVE.removeIf(a -> a.piece == piece && a.seed == payload.seed());
+        if (piece == Piece.RAD_PIECE) ACTIVE.removeIf(a -> a.piece == piece && a.seed >> 1 == payload.seed() >> 1);
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));
@@ -262,6 +266,12 @@ public final class SetPieceClient {
             if (o == a) after = true;
             else if (after && o.piece == a.piece && o.origin.equals(a.origin) && o.target.equals(a.target)) return true;
         }
+        return false;
+    }
+
+    /** Whether {@code a} is one that was already playing on the same body, sent again: it has nothing to open, and goes straight on. */
+    static boolean goesOn(Active a) {
+        for (Active o : ACTIVE) if (o != a && o.piece == a.piece && o.entity == a.entity && o.start < a.start) return true;
         return false;
     }
 
@@ -377,18 +387,19 @@ public final class SetPieceClient {
         if (!solid && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
-                && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
+                && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !WaterArt.live() && !PitArt.live() && !StillArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live() && !ChargeArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
+                && !SlowTimeArt.live() && !SuperchargeArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
-                && !HeavyweightBody.live()
+                && !HeavyweightBody.live() && !PaneArt.live()
                 && !InheritanceArt.live()
                 && !ShadeBody.live()
                 && !OvergrowthBody.live()
                 && !EntropyBody.live()
                 && !DupBody.live()
                 && !MirageBody.live()
+                && !AssemblyWorks.live() && !FarHandsArt.live() && !MimicBody.live()
                 && !CircuitArt.live() && !SecondArt.live() && !TimeFieldArt.live()
                 && !BeatArt.live()
                 && !GirdersArt.live()
@@ -409,6 +420,7 @@ public final class SetPieceClient {
             if (solid) {
                 // Whose outlines Shade's shadows need, and the world from beneath: before the passes, each with a mesh of its own.
                 ShadeBody.prepare(c);
+                MimicFigures.prepare(c);
                 ShadeBeneath.draw(c);
                 RenderSystem.enableDepthTest();
                 RenderSystem.disableCull();
@@ -442,6 +454,8 @@ public final class SetPieceClient {
                 RenderSystem.enableBlend();
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 pass(c, Canvas.Pass.GLOW);
+                NoteArt.ores(c);
+                AssemblyActs.through(c);
             }
         } finally {
             com.jayptucker.heroesevolved.client.effects.EffectShaders.light(false);
@@ -557,10 +571,18 @@ public final class SetPieceClient {
             SpeedArt.drawLive(c);
             RewindArt.drawLive(c);
             FlightArt.drawLive(c);
+            WindArt.drawLive(c);
+            CoreArt.drawLive(c);
+            PaneArt.drawLive(c);
             PyroArt.drawLive(c);
+            EmberArt.drawLive(c);
             ShapeArt.drawLive(c);
-            HydroArt.drawLive(c);
-            AssemblyArt.drawLive(c);
+            WaterArt.drawLive(c);
+            PitArt.drawLive(c);
+            StillArt.drawLive(c);
+            AssemblyWorks.drawLive(c);
+            FarHandsArt.draw(c);
+            MimicBody.draw(c);
             ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);
@@ -607,8 +629,11 @@ public final class SetPieceClient {
             TemporalProjectileArt.draw(c);
             SlowTimeArt.drawLive(c);
             TimeArt.guests(c);
-            AmpArt.drawLive(c);
+            SuperchargeArt.drawLive(c);
             SonicArt.drawLive(c);
+            NoteArt.drawLive(c);
+            TowArt.drawLive(c);
+            ThoughtArt.drawLive(c);
             LastCutArt.drawLive(c);
             GirdersArt.drawLive(c);
             BeamArt.drawLive(c);

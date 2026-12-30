@@ -267,10 +267,10 @@ public final class OfflineAdminGameTests {
 
     @GameTest(template = "rewind_empty", batch = "admin.offline.codec", timeoutTicks = 40)
     public static void offlineEntriesSurviveTheNetworkCodecAndTheSave(GameTestHelper helper) {
-        var entry = new AdminStatePayload.PlayerEntry(UUID.randomUUID(), "Away", "heroesevolved:quake", true, 4, 900, 4800,
+        var entry = new AdminStatePayload.PlayerEntry(UUID.randomUUID(), "Away", "heroesevolved:phasing", true, 4, 900, 4800,
                 0, 0, false, false, "offline, saved 3 h ago", "", "", false, "Class Offense  |  2 skills, 1 point free",
                 java.util.List.of("Set Level 6  (op)", "/heroesevolved power give Away x"), java.util.List.of(),
-                java.util.List.of(new AdminStatePayload.Tree("heroesevolved:quake", true, "Offense", 9, 2, 1, 1, 0, 7, 5,
+                java.util.List.of(new AdminStatePayload.Tree("heroesevolved:phasing", true, "Offense", 9, 2, 1, 1, 0, 7, 5,
                         java.util.List.of("Aftershock", "Fault Line"))));
         var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess());
         try {

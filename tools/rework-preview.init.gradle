@@ -1,4 +1,4 @@
-// Tempest, a standing tornado, Matter Assembly and Starfall, photographed. Never bundled into the mod JAR.
+// Tempest and a standing tornado, photographed. Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

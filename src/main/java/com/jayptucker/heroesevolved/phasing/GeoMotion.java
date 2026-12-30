@@ -55,13 +55,6 @@ public final class GeoMotion {
             .hold(SETTLING)
             .to(SETTLED, FOOTING, Ease.SMOOTH);
 
-    /** The rear fist across: the hips turn further than for a strike. */
-    private static final Beats CROSS = Beats
-            .from(BodyPose.torso(6, -14, -2).head(0, .2))
-            .to(STRUCK, BodyPose.torso(10, 30, 6).hips(0, .7).head(-2, .3).aim(1, 0), Ease.SNAP)
-            .hold(SETTLING)
-            .to(SETTLED, FOOTING, Ease.SMOOTH);
-
     /** The tiger claw raked across with the other hand: the body turns the other way behind it. */
     private static final Beats CLAW = Beats
             .from(FOOTING)
@@ -225,7 +218,6 @@ public final class GeoMotion {
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {
             case EARTH_STRIKE, EARTH_GAUNTLET -> STRIKE.at(age);
-            case EARTH_CROSS -> CROSS.at(age);
             case EARTH_CLAW -> CLAW.at(age);
             case EARTH_SHOVE -> SHOVE.at(age);
             case EARTH_LIFT -> LIFT.at(age);

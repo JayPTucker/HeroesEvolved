@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superspeed rework skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for the rework of Superspeed, a power in a Minecraft mod: a field with three lanes worn into it, every skill leaning into the wind, and you in the middle, ready to run">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b08;--panel:#16150f;--line:#3c3825;--ink:#f4f1e6;--dim:#bdb8a4;--hi:#f6ca50}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--hi)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#090906}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#100f0a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--hi);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#e3eaee}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#25221a;border:1px solid #575037;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--hi)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--hi);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Superspeed's skill tree</h1>
+<p>The same compass in the power's own art: a field at dusk with three lanes worn into it, and something leaning into the wind for every skill. Hover a node to read it, click to learn it, move the Level to see what opens. Then click yourself, in the middle, to run. Every skill you’ve learned falls in behind you. Then you stop, and they don’t. <a href="superspeed-rework.html">Superspeed's effect sketches</a> · <a href="superspeed-rework-plan.html">The whole plan</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Superspeed's skill tree drawn as a field seen from above with three lanes worn into it, where each skill learned falls in behind you when you run"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="20" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="act">Run</button></div>
+<div id="count"></div>
+<h2>Superspeed's theme</h2>
+<ul>
+<li><b>Try the rule.</b> Run. You go down all three lanes, and whatever you've learned falls in behind you. Then you stop. Watch where they go.</li>
+<li><b>At your heels</b> there's a spark for each one you can drag without noticing: three, five from Level 10, seven at 20.</li>
+<li><b>Gold, grey and red</b> mean what they mean in a fight: you, the air you're pulling, and where you stopped.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>an arrowhead</span>
+<b>Active</b><span>two, one after the other</span>
+<b>Signature</b><span>a very big one, with six coming in to it</span>
+<b>Evolution</b><span>half of one ("or"): you only get one half</span>
+<b>Capstone</b><span>a big one, with the wind going round it</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two from there.</p>
+</aside>
+</main>
+<script src="tree-words.js"></script>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'perception', name: 'Perception', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+    { id: 'courier', name: 'Courier', ang: -Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'fighter', name: 'Momentum Fighter', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4.05, 5.05] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b])), LATE = '';
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('fighter', 1, 'Kinetic Force', 'Passive', 'You have this now. A punch at a run has your pace in it, and whoever it lands on falls into your wake'),
+    N('fighter', 3, 'Momentum Strike', 'Active', 'You have this now. One foe, up to 40 blocks off. Whoever you pass on the way arrives just after you do'),
+    N('fighter', 6, 'Pile-Up', 'Passive', 'Every time two of them bump in your wake, both of them take 2'),
+    N('fighter', 10, 'Shunt', 'Evolution', 'Blitz evolves: whoever you go through is knocked into the next one, and then you\'ve got both', 'blitz'),
+    N('fighter', 10, 'Tow Rope', 'Evolution', 'Blitz evolves: whoever you Blitz doesn\'t find its feet. It\'s in your wake until you stop', 'blitz'),
+    N('fighter', 10, 'All in One', 'Evolution', 'Full Stop evolves: they go as one lump, in a straight line, and it knocks over whoever it meets', 'stop'),
+    N('fighter', 10, 'Every Which Way', 'Evolution', 'Full Stop evolves: they go out in a fan, twice as far, and each one lands on its own', 'stop'),
+    N('fighter', 10, 'Lightning Round', 'Signature', 'You have this one now, and it stays: every foe within 16 blocks, up to six, one after another, and you can\'t be touched. What\'s new is that everybody you visited comes home with you. You get there first.'),
+    N('fighter', 14, 'Eye of It', 'Evolution', 'Cyclone evolves: it\'s calm in the middle. Friends can stand there, and nothing gets in', 'cyclone'),
+    N('fighter', 14, 'Two of Them', 'Evolution', 'Cyclone evolves: a second one starts beside it, turning the other way. They throw people to each other', 'cyclone'),
+    N('fighter', 14, 'Delayed Reaction', 'Active', 'You have this now. You hit it, and you\'re back before it\'s noticed. Three blows, all landing together, a second and a half later'),
+    N('fighter', 18, 'Infinite Mass Punch', 'Capstone', 'You have this now. With four or more behind you, your next punch has all of them in it'),
+    N('courier', 1, 'Efficient Stride', 'Passive', 'You have this now. Friends, animals and boats in your wake don\'t weigh anything'),
+    N('courier', 3, 'Slipstream Rescue', 'Active', 'You have this now. One loop, out to 12 blocks and back. Every friend you pass is with you, and nothing hits them on the way'),
+    N('courier', 6, 'Special Delivery', 'Active', 'You have this now. Seize one and run it 16 blocks. You drop it there, and your wake lands on top of it'),
+    N('courier', 10, 'Long Haul', 'Evolution', 'Accelerate evolves: the wake\'s half as long again, and there are three more sparks at your heels', 'accelerate'),
+    N('courier', 10, 'Short Fuse', 'Evolution', 'Accelerate evolves: press twice, and you\'re at full pace from nothing for 3 seconds. The wake snaps out to its whole length at once', 'accelerate'),
+    N('courier', 10, 'Lost Property', 'Passive', 'Items, arrows and experience in your wake are in your pockets when you stop'),
+    N('courier', 14, 'Pass It On', 'Passive', 'Run close by a friend, and they can take your wake off you. It\'s theirs to stop with, for 5 seconds'),
+    N('courier', 14, 'Speed Mirage', 'Active', 'You have this now. Three copies of you tear off, for 6 seconds. Each has a short wake, and foes chase it'),
+    N('courier', 18, 'Time Remnant', 'Capstone', 'You have this now. When you stop, one of you doesn\'t. It runs on for 3 seconds, and goes round again for whoever you missed'),
+    N('perception', 1, 'Second Look', 'Passive', 'The first blow that would\'ve hit you at full pace slows right down, for you. Once every 10 seconds'),
+    N('perception', 3, 'Reflex Focus', 'Active', 'You have this now. For 6 seconds you step round shots. Every one you step round is in your wake'),
+    N('perception', 6, 'Perception', 'Active', 'You have this now, and nothing\'s taken out of it: the world at a third of its pace. What\'s new is that your wake slows down too, so you can walk round it, and turn each one to face where it\'ll go.'),
+    N('perception', 10, 'Sleight of Hand', 'Passive', 'In Perception, you can take what\'s in their hand, and put something else there. A carrot, say'),
+    N('perception', 10, 'Close Call', 'Active', 'You have this now. For 8 seconds, the first thing that would hit your friend misses. You were there. You aren\'t any more'),
+    N('perception', 14, 'Good Hands', 'Evolution', 'Wind Arms evolves: shots don\'t turn round. You catch them, every one, and they\'re in your wake till you stop', 'arms'),
+    N('perception', 14, 'Fair Wind', 'Evolution', 'Wind Arms evolves: friends in front of your arms run half as fast again, and jump twice as high, for 6 seconds', 'arms'),
+    N('perception', 14, 'Stepping Stones', 'Passive', 'In Perception, whatever\'s hanging in the air holds your weight. Arrows, sand, zombies. Up you go'),
+    N('perception', 18, 'Flash Time', 'Capstone', 'You have this now: in Perception, the world runs at a sixth of its pace, not a third.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was learned
+  const leaving = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k), sideways = b => Math.abs(Math.cos(b.ang)) > 0.5;
+  /** How far out a step of a branch stands. The east and west branches stretch into a wide window, so long names have room. */
+  let SX = 1;
+  const out = (b, k) => ringR(k) * (sideways(b) ? 1 + (SX - 1) * Math.min(1, 0.45 + 0.11 * k) : 1);
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  // ---- where everything is
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = out(b, b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap * (at.length > 3 && sideways(b) ? 0.86 : 1); n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    if (typeof art === 'function') art();
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(W < 560 ? H * 0.62 : H * 0.73); R = Math.max(120, Math.min(W / 2 - 40, H * 0.695 - 34)); SX = Math.max(0.6, Math.min(1.45, (W / 2 - (R < 200 ? 30 : 66)) / ringR(5.2)));
+    layout();
+  }
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === LATE && lv < 20 ? '' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    const sig = n.kind === 'Signature' && all().find(m => m !== n && m.kind === 'Signature');
+    if (sig) return `You have ${sig.name}: you keep one signature or the other until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : 'You hold two capstones, the most there are.';
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { leaving.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); leaving.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Superspeed</h3><div class="kind">Three branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Accelerate and Blitz at 1, Full Stop at 3, Wind Arms at 6, Cyclone at 10. So does the running itself.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+  /** How lit a node is, 0 to 1: up when learned, down when let go. */
+  function lit(n) {
+    if (has(n)) return smooth(0, 0.5, now - learned.get(n));
+    if (leaving.has(n)) { const e = (now - leaving.get(n)) / 0.6; if (e >= 1) { leaving.delete(n); return 0; } return 1 - e; }
+    return 0;
+  }
+  /** How far out each branch is live. It runs out to a new node, and draws back. */
+  const topAt = {};
+  function fronts(dt) { for (const b of BRS) { let want = R * 0.12; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 7 : 5)); } }
+
+  // gold is you, pale grey is the air you pull, burnt red is where you stopped: the colours of the power itself
+  const WHITE = [255, 255, 255], GOLD = [250, 206, 82], AIR = [214, 224, 230], SKID = [226, 104, 62], NIGHT = [11, 11, 8], GRASS = [42, 54, 26], WORN = [92, 84, 52], IDLE = [128, 126, 104];
+  const SIZE = { Passive: 12.5, Active: 13.5, Evolution: 13.5, Signature: 20, Capstone: 16 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  const on = (b, r, o) => { const ca = Math.cos(b.ang), sa = Math.sin(b.ang); return [cx + ca * r - sa * o, cy + sa * r + ca * o]; };
+  const k01 = x => Math.max(0, Math.min(1, x)), half = n => NODES.find(m => m.fork === n.fork) === n ? 0 : 1, mixp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+  // ---- run. You go down every lane, whatever you've learned falls in behind you, and then you stop
+  let struck = -99, path = null; const RUN = 3.4, BACK = 1.5;
+  function wave() { if (!all().length) { note = 'Learn something first: there\'s nobody to come with you yet.'; show(picked); return; } struck = now; picked = null; lap(); }
+  document.getElementById('act').addEventListener('click', wave);
+  function lap() {
+    const E = BRS.map(b => Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r))), P = [[cx, cy]], put = (b, k) => P.push(on(BRS[b], E[b] * k, 0)), side = (a, b, k) => { const A = on(BRS[a], E[a], 0), B = on(BRS[b], E[b], 0), m = mixp(A, B, 0.5), l = Math.hypot(m[0] - cx, m[1] - cy) || 1, r = (E[a] + E[b]) / 2 * k; P.push([cx + (m[0] - cx) / l * r, cy + (m[1] - cy) / l * r]); };
+    put(0, 0.5); put(0, 1); side(0, 1, 0.85); put(1, 1); put(1, 0.5); P.push([cx, cy]); put(2, 0.5); put(2, 1); side(2, 0, 0.6); P.push([cx, cy]);
+    const L = [], m = 26; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)]; for (let j = 0; j < m; j++) { const u = j / m, u2 = u * u, u3 = u2 * u; L.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u3))); } } L.push([cx, cy]);
+    const S = [0]; for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); path = { L, S, len: S[S.length - 1], met: new Map() };
+    const got = all().map(n => { let k = 0, best = 1e9; L.forEach((q, i) => { const d = Math.hypot(q[0] - n.x, q[1] - n.y); if (d < best) { best = d; k = i; } }); return { n, s: S[k] }; }).sort((a, b) => b.s - a.s); got.forEach((g, i) => path.met.set(g.n, { s: g.s, lag: R * (0.12 + 0.045 * i), side: (i % 2 ? 1 : -1) * R * 0.028 }));
+  }
+  /** Where the path is after d of it, and which way it's going. */
+  function along(d) { const { L, S, len } = path; d = Math.max(0, Math.min(len, d)); let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= d) a = m; else b = m; } const u = (d - S[a]) / (S[b] - S[a] || 1), p = mixp(L[a], L[b], u); return [p[0], p[1], Math.atan2(L[b][1] - L[a][1], L[b][0] - L[a][0])]; }
+  const gone = () => { const u = k01((now - struck) / RUN); return path.len * (u < 0.12 ? u * u / 0.24 : u - 0.06) / 0.94; };
+  /** Where a skill is now: at home, in the wake, or on its way past you. */
+  function whereabouts(n) {
+    const e = now - struck, m = path && path.met.get(n); if (!m || reduce || e < 0 || e > RUN + BACK) return [n.x, n.y, null, 0]; const d = gone(), late = d - m.s; if (late <= 0) return [n.x, n.y, null, 0];
+    const w = along(d - Math.min(m.lag, late)), k = smooth(0, R * 0.35, late), p = mixp([n.x, n.y], [w[0] - Math.sin(w[2]) * m.side, w[1] + Math.cos(w[2]) * m.side], k); if (e < RUN) return [p[0], p[1], w[2], k];
+    const f = e - RUN, a = along(path.len)[2] + m.side / R * 9, far = R * 0.55 * (1 - Math.exp(-5 * f)), q = [p[0] + Math.cos(a) * far, p[1] + Math.sin(a) * far], h = smooth(0.45, BACK, f); return [...mixp(q, [n.x, n.y], h), a, 1 - h];
+  }
+
+  // ---- the field, at dusk, from above. Drawn once
+  let GROUND = null;
+  function art() {
+    GROUND = document.createElement('canvas'); GROUND.width = Math.round(W * dpr); GROUND.height = Math.round(H * dpr); const g = GROUND.getContext('2d'); g.scale(dpr, dpr); g.fillStyle = css(NIGHT); g.fillRect(0, 0, W, H); path = null; struck = -99;
+    const E = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.35); E.addColorStop(0, css(mix(GRASS, WORN, 0.35))); E.addColorStop(0.5, css(mix(GRASS, NIGHT, 0.3))); E.addColorStop(1, css(NIGHT, 0)); g.fillStyle = E; g.fillRect(0, 0, W, H); g.lineCap = 'round';
+    // three lanes, worn into it, and all the grass lying over the way somebody went
+    for (const b of BRS) { const end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)) + R * 0.05; g.strokeStyle = css(WORN, 0.2); for (const w of [0.1, 0.065, 0.035]) { g.lineWidth = R * w; g.beginPath(); g.moveTo(cx, cy); g.lineTo(...on(b, end, 0)); g.stroke(); } }
+    for (let i = 0; i < 2600; i++) { const x = hash(i, 1) * W, y = hash(i, 2) * H, dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), q = r / R, a = 0.6 * (1 - smooth(0.55, 1.4, q)) * (0.3 + 0.7 * hash(i, 5)); if (a < 0.03) continue; let near = 0, way = -1.35 + 0.5 * (hash(i, 3) - 0.5); for (const b of BRS) { const al = dx * Math.cos(b.ang) + dy * Math.sin(b.ang), ac = Math.abs(-dx * Math.sin(b.ang) + dy * Math.cos(b.ang)); if (al > 0) { const k = 1 - smooth(R * 0.05, R * 0.17, ac); if (k > near) { near = k; way = b.ang + 0.25 * (hash(i, 3) - 0.5); } } } if (near > 0.85 && hash(i, 9) < 0.6) continue; const L = R * (0.014 + 0.018 * hash(i, 6)) * (1 + 0.8 * near); g.strokeStyle = css(mix(mix(GRASS, [120, 138, 62], 0.25 + 0.6 * hash(i, 4)), WORN, 0.4 * near), a); g.lineWidth = 0.8 + 0.9 * hash(i, 7); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(way) * L, y + Math.sin(way) * L); g.stroke(); }
+    const V = g.createRadialGradient(cx, cy, R * 0.5, cx, cy, Math.max(W, H) * 0.74); V.addColorStop(0, css(NIGHT, 0)); V.addColorStop(1, css(NIGHT, 0.92)); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  }
+
+  /** A lane for each branch. The air moves in it as far out as you've learned, and takes leaves with it. */
+  function trail(b, t) {
+    const far = topAt[b.id] ?? 0, r0 = R * 0.13, end = Math.max(...NODES.filter(n => n.b === b.id).map(n => n.r)) + R * 0.03; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = css(IDLE, 0.35); ctx.lineWidth = 1.2; for (const q of [1, -1]) { ctx.beginPath(); ctx.moveTo(...on(b, r0, q * R * 0.026)); ctx.lineTo(...on(b, end, q * R * 0.026)); ctx.stroke(); } if (far < r0 + 4) return;
+    for (const q of [1, -1]) { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const r = r0 + (far - r0) * i / 40; ctx[i ? 'lineTo' : 'moveTo'](...on(b, r, q * R * (0.026 + (reduce ? 0 : 0.0035 * Math.sin(r / R * 26 - t * 6 + q))))); } ctx.strokeStyle = css(AIR, 0.22); ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = css(AIR, 0.85); ctx.lineWidth = 1.7; ctx.stroke(); }
+    ctx.strokeStyle = css(mix(AIR, NIGHT, 0.25), 0.75); ctx.lineWidth = 1.5; for (let i = 0; i < 9; i++) { const u = (hash(i, b.ang * 10 | 0) + (reduce ? 0 : t * (0.16 + 0.1 * hash(i, 8)))) % 1, r = r0 + (far - r0) * u, L = R * 0.045, o = (hash(i, 12) - 0.5) * R * 0.036; ctx.beginPath(); ctx.moveTo(...on(b, r, o)); ctx.lineTo(...on(b, Math.min(far, r + L), o)); ctx.stroke(); }
+  }
+  /** What ties a node to its lane: a footpath off it. */
+  function spur(n, z) { const A = on(BR[n.b], n.r, 0), L = lit(n); ctx.lineCap = 'round'; ctx.strokeStyle = css(IDLE, 0.4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(n.x, n.y); ctx.stroke(); if (L > 0.01) { ctx.strokeStyle = css(AIR, 0.85); ctx.lineWidth = 1.8 * z; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(A[0] + (n.x - A[0]) * L, A[1] + (n.y - A[1]) * L); ctx.stroke(); } }
+  const running = () => path && !reduce && now - struck >= 0 && now - struck < RUN;
+  /** The wake itself, and the mark you leave when you stop. */
+  function wake() {
+    if (!path || reduce) return; const e = now - struck; if (e < 0 || e > RUN + BACK) return; const d = gone(), a = 1 - smooth(RUN, RUN + 0.5, e); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [o, w, k] of [[0.055, 2.4, 0.9], [-0.055, 2.4, 0.9], [0.02, 1.2, 0.5], [-0.025, 1.2, 0.5]]) { const len = R * (o > 0.05 || o < -0.05 ? 1.5 : 1.1), m = 30; for (let i = 0; i < m; i++) { const s0 = d - len * i / m, s1 = d - len * (i + 1) / m; if (s1 < 0) break; const A = along(s0), B = along(s1), f = 0.35 + 0.65 * Math.min(1, i / 5); ctx.strokeStyle = css(AIR, k * a * (1 - i / m)); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(A[0] - Math.sin(A[2]) * o * R * f, A[1] + Math.cos(A[2]) * o * R * f); ctx.lineTo(B[0] - Math.sin(B[2]) * o * R * f, B[1] + Math.cos(B[2]) * o * R * f); ctx.stroke(); } }
+    if (e > RUN) { const g = along(path.len)[2], L = R * 0.14 * smooth(RUN, RUN + 0.12, e), b = 1 - smooth(RUN + 0.6, RUN + BACK, e); ctx.strokeStyle = css(SKID, b); ctx.lineWidth = R * 0.02; for (const q of [1, -1]) { const x = cx - Math.sin(g) * q * R * 0.028, y = cy + Math.cos(g) * q * R * 0.028; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(g) * (L + R * 0.06), y - Math.sin(g) * (L + R * 0.06)); ctx.stroke(); } for (let i = 0; i < 4; i++) { const r = R * (0.16 + 0.1 * i + 0.1 * (e - RUN)); chevron(cx + Math.cos(g) * r, cy + Math.sin(g) * r, R * 0.028, g, SKID, b * (1 - i * 0.2), 3); } }
+  }
+  function chevron(x, y, s, a, c, al, w) { ctx.strokeStyle = css(c, al); ctx.lineWidth = w; ctx.beginPath(); const p = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v]; ctx.moveTo(...p(-0.5 * s, -s)); ctx.lineTo(...p(0.5 * s, 0)); ctx.lineTo(...p(-0.5 * s, s)); ctx.stroke(); }
+  /** You from above, with a spark at your heels for each one you can carry. */
+  function middle(t) {
+    const r = R * 0.105, go = running(), e = now - struck, W0 = go ? along(gone()) : [cx, cy, path && e < RUN + 0.8 && e > 0 ? along(path.len)[2] : -Math.PI / 2], k = lv >= 20 ? 7 : lv >= 10 ? 5 : 3;
+    const G = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.9); G.addColorStop(0, css(mix(GRASS, WORN, 0.7), 0.95)); G.addColorStop(0.6, css(mix(GRASS, NIGHT, 0.3), 0.8)); G.addColorStop(1, css(GRASS, 0)); ctx.fillStyle = G; ctx.beginPath(); ctx.arc(cx, cy, r * 1.9, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(W0[0], W0[1]); ctx.rotate(W0[2] + Math.PI / 2 + (go || reduce ? 0 : 0.05 * Math.sin(t * 0.7))); const box = (x, y, w, h, c, a = 0) => { ctx.save(); ctx.translate(x * r, y * r); ctx.rotate(a); ctx.fillStyle = css(NIGHT, 0.5); ctx.beginPath(); ctx.roundRect(-w * r / 2 - 1.2, -h * r / 2 - 1.2, w * r + 2.4, h * r + 2.4, r * 0.05); ctx.fill(); ctx.fillStyle = css(c); ctx.beginPath(); ctx.roundRect(-w * r / 2, -h * r / 2, w * r, h * r, r * 0.04); ctx.fill(); ctx.restore(); };
+    const s = go ? Math.sin(t * 34) : 0; for (const q of [-1, 1]) { box(q * 0.17, 0.22 + (go ? 0.3 * q * s : 0), 0.2, 0.42, [24, 26, 34]); box(q * 0.5, -0.02 - (go ? 0.34 * q * s : 0), 0.18, 0.56, [170, 122, 94], q * 0.12); }
+    for (let i = 0; i < k; i++) { const u = (i - (k - 1) / 2) / 3, st = reduce ? 0 : Math.floor(t * 14), x0 = u * 0.75, y0 = 0.62 + 0.14 * Math.abs(u); ctx.strokeStyle = css(GOLD); ctx.lineWidth = r * 0.055; ctx.beginPath(); ctx.moveTo(x0 * r, y0 * r); for (let j = 1; j < 4; j++) ctx.lineTo((x0 + 0.16 * (hash(i * 5 + j, st) - 0.5)) * r, (y0 + (go ? 0.3 : 0.13) * j) * r); ctx.stroke(); }
+    box(0, go ? -0.12 : 0, 0.82, 0.32, [30, 34, 48]); box(0, go ? -0.3 : -0.02, 0.38, 0.38, [74, 48, 34]); ctx.restore();
+  }
+
+  function paint(t) {
+    ctx.drawImage(GROUND, 0, 0, W, H); const z = Math.max(0.7, Math.min(1.25, R / 340));
+    for (const b of BRS) trail(b, t); for (const n of NODES) if (n.of > 1 && Math.abs(n.o) > 1) spur(n, z);
+    wake(); for (const n of [...NODES].sort((a, b) => a.y - b.y)) nodeArt(n, t, z); middle(t);
+  }
+  /** One skill: something on its way. side: which half of it an evolution is. */
+  function mark(n, x, y, s, side, c, a, wob, ang, w) {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const p = (u, v) => [x + Math.cos(ang) * u * s - Math.sin(ang) * v * s, y + Math.sin(ang) * u * s + Math.cos(ang) * v * s]; const L = (P, lw, al = 1) => { ctx.strokeStyle = css(c, a * al); ctx.lineWidth = lw * s; ctx.beginPath(); P.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](...p(...q))); ctx.stroke(); };
+    const tail = (v, l) => L([[-0.75 - 0.2 * Math.abs(v), v], [-0.75 - l - wob, v * 1.05]], 0.13, 0.75);
+    if (n.kind === 'Evolution') { const q = side ? 1 : -1; L([[0.85, q * 0.16], [-0.35, q * 1.1]], 0.36); L([[0.1, q * 0.16], [-0.8, q * 0.8]], 0.2, 0.8); if (w) tail(q * 0.2, 0.6); return; }
+    L([[-0.35, -0.95], [0.75, 0], [-0.35, 0.95]], 0.36); if (n.kind !== 'Passive') L([[-1, -0.95], [0.1, 0], [-1, 0.95]], 0.24, 0.85); if (w) { tail(0.5, 0.5); tail(-0.5, 0.5); tail(0, 0.9); }
+    if (n.kind === 'Signature') for (let i = 0; i < 6; i++) { const g = i / 6 * TAU + ang, X = x + Math.cos(g) * s * 1.55, Y = y + Math.sin(g) * s * 1.55; chevron(X, Y, s * 0.26, g + Math.PI, c, a, 0.13 * s); }
+    if (n.kind === 'Capstone') { ctx.strokeStyle = css(c, a * 0.9); ctx.lineWidth = 0.12 * s; for (let i = 0; i < 3; i++) { const g = i / 3 * TAU + (reduce ? 0 : now * 1.4); ctx.beginPath(); ctx.arc(x, y, s * 1.65, g, g + 1.6); ctx.stroke(); } }
+  }
+  function nodeArt(n, t, z) {
+    const L = lit(n), w = why(n), open = !has(n) && !w, far = lv < n.lv, s = sizeOf(n), x = n.x, y = n.y, side = n.kind === 'Evolution' ? half(n) : 0, A = BR[n.b].ang, [X, Y, way, k] = whereabouts(n), e = now - struck;
+    if (hover === n) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * 4); g.addColorStop(0, css(GOLD, 0.4)); g.addColorStop(1, css(GOLD, 0)); ctx.fillStyle = g; ctx.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); }
+    ctx.fillStyle = css(mix(GRASS, NIGHT, 0.72), 0.92); ctx.beginPath(); ctx.arc(x, y, s * 1.45, 0, TAU); ctx.fill();
+    if (L < 0.99) mark(n, x, y, s * 0.72, side, mix(NIGHT, IDLE, far ? 0.6 : 0.95), 1 - L, 0, A, false);
+    if (L > 0.01) { const T = Math.max(k, reduce && e < 2 ? 1 : 0, 1 - smooth(0.3, 1, L)), big = n.kind === 'Signature' || n.kind === 'Capstone', C = e > RUN && k > 0 ? mix(AIR, SKID, k) : mix(big ? GOLD : AIR, big ? WHITE : GOLD, T * 0.8), q = s * (0.55 + 0.35 * L), g = ctx.createRadialGradient(X, Y, 0, X, Y, q * 2.6); g.addColorStop(0, css(C, 0.22 + 0.2 * T)); g.addColorStop(1, css(C, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, q * 2.6, 0, TAU); ctx.fill(); mark(n, X, Y, q, side, C, 1, reduce ? 0 : 0.2 * Math.sin(t * 9 + n.x), way === null ? A : A + Math.atan2(Math.sin(way - A), Math.cos(way - A)) * k, true); }
+    // you could have this one now: it's straining at the line
+    if (open) for (const f of [0, 0.5]) { const u = reduce ? 0.4 : (t * 0.8 + f + n.x * 0.01) % 1; for (const q of [0]) chevron(x + Math.cos(A) * s * (1.2 + 0.9 * u), y + Math.sin(A) * s * (1.2 + 0.9 * u), s * 0.5, A, GOLD, 0.95 * (1 - u), 2 * z); ctx.strokeStyle = css(GOLD, 0.55); ctx.lineWidth = 1.5 * z; ctx.beginPath(); ctx.arc(x, y, s * 1.45, 0, TAU); ctx.stroke(); }
+  }
+  /** A label with a dark edge, so it reads over the picture too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(11,11,8,0.94)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  const words = TreeWords(ctx, NODES, BRS);
+  function labels() {
+    words.draw({ W, H, cx, cy, R, reach: out(BRS[0], 5.1), lv, font: R < 260 ? 10.5 : 12.5, edge: 'rgba(11,11,8,0.94)', arm: R * 0.03, heart: R * 0.15,
+      size: n => sizeOf(n) * (sideways(BR[n.b]) ? 2.35 : 1.5),
+      place: n => (!sideways(BR[n.b]) ? null : ({ 'Flash Time': 'down', 'Fair Wind': 'up', 'Good Hands': 'down', 'Sleight of Hand': 'up', 'Close Call': 'down', 'Delayed Reaction': 'up', 'Two of Them': 'down', 'Eye of It': 'down', 'All in One': 'down' })[n.name] || (n.of < 2 ? (n.kind === 'Capstone' ? 'down' : 'up') : 1)),
+      colour: n => (has(n) ? '#f4f1e6' : !why(n) ? '#f8d673' : lv < n.lv ? 'rgba(172,168,146,0.95)' : 'rgba(214,210,192,0.98)'),
+      title: b => (lv < b.opens ? 'rgba(172,168,146,0.95)' : '#ffffff'), dim: 'rgba(214,210,192,0.98)', steps: 'rgba(214,210,192,0.98)',
+      ring: (b, i) => out(b, b.k[i]), learned: has, only: R < 200 ? [hover, picked] : null });
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); paint(now, dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onMiddle = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onMiddle(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onMiddle(x, y)) wave(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  new ResizeObserver(resize).observe(cv);
+  for (const name of ['Kinetic Force', 'Momentum Strike', 'Pile-Up', 'Efficient Stride', 'Slipstream Rescue', 'Second Look', 'Reflex Focus', 'Shunt', 'All in One', 'Lightning Round']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

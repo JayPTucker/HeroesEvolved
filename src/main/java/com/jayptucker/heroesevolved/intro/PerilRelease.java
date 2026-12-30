@@ -70,8 +70,7 @@ public final class PerilRelease {
                         if (explosive instanceof Creeper creeper) creeper.setSwellDir(-1);
                         Danger.push(explosive, power.equals("telekinesis") ? away.scale(.7).add(0, 1.8, 0) : away.scale(2.2).add(0, .6, 0));
                         if (power.equals("telekinesis")) {
-                            AbilityEffects.send(level, Kind.PSYCHIC_BIND, explosive.position(), explosive.position().add(0, 1, 0), 1);
-                            grip(level, by, explosive);
+                            com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, by, explosive, 24);
                         }
                     }
                 } else Danger.disarm(saved, 8);
@@ -82,9 +81,7 @@ public final class PerilRelease {
                 saved.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, power.equals("telekinesis") ? 160 : 60));
                 switch (power) {
                     case "telekinesis" -> {
-                        AbilityEffects.send(level, Kind.PSYCHIC_BIND, saved.position(), saved.position().add(0, 1, 0),
-                                Math.max(.6, saved.getBbWidth()));
-                        grip(level, by, saved);
+                        com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, by, saved, 50);
                     }
                     case "matter_assembly" -> AbilityEffects.send(level, Kind.MATTER_WEAVE, saved.position().add(0, -1, 0), saved.position(), 2);
                     case "cryokinesis" -> level.sendParticles(ParticleTypes.SNOWFLAKE, saved.getX(), saved.getY(), saved.getZ(), 40, .6, .3, .6, .05);
@@ -128,7 +125,7 @@ public final class PerilRelease {
                     if (explosive instanceof PrimedTnt tnt) tnt.setFuse(Math.max(tnt.getFuse(), 25));
                     if (explosive instanceof Creeper creeper) creeper.setSwellDir(-1);
                     Danger.push(explosive, away.scale(0.7).add(0, 1.8, 0));
-                    AbilityEffects.send(level, Kind.PSYCHIC_BIND, explosive.position(), explosive.position().add(0, 1, 0), 1);
+                    com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, owner, explosive, 24);
                 }
             }
             case "cryokinesis" -> {
@@ -174,8 +171,7 @@ public final class PerilRelease {
                 // Held in mid-air, then let down gently.
                 Danger.push(saved, Vec3.ZERO);
                 saved.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160));
-                AbilityEffects.send(level, Kind.PSYCHIC_BIND, saved.position(), saved.position().add(0, 1, 0),
-                        Math.max(0.6, saved.getBbWidth()));
+                com.jayptucker.heroesevolved.telekinesis.KineticMoves.holds(level, owner, saved, 50);
             }
             case "cryokinesis" -> {
                 // A drift of powder snow where they were going to land.
@@ -192,8 +188,7 @@ public final class PerilRelease {
             case "matter_assembly" -> {
                 // A platform assembles under their feet.
                 BlockPos under = saved.blockPosition().below();
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                    TemporaryBlocks.place(level, under.offset(dx, 0, dz), Blocks.WAXED_COPPER_GRATE.defaultBlockState(), 20 * 12, owner);
+                com.jayptucker.heroesevolved.assembly.MatterAssemblyService.landing(owner, under);
                 Danger.push(saved, Vec3.ZERO);
                 AbilityEffects.send(level, Kind.MATTER_WEAVE, Vec3.atCenterOf(under), saved.position(), 2);
                 sound(level, saved, SoundEvents.COPPER_PLACE, 1.4F, 0.8F);
@@ -294,17 +289,6 @@ public final class PerilRelease {
     private static void carpet(ServerLevel level, BlockPos at, BlockState state, int ticks, ServerPlayer owner) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             TemporaryBlocks.place(level, at.offset(dx, 0, dz), state, ticks, owner);
-    }
-
-    /**
-     * The telekinetic grip the gifted kits draw (gifted/MobMoves), from {@code by}'s hand to {@code held}: a friend's
-     * catch comes from the one who saves them, not out of the air.
-     */
-    private static void grip(ServerLevel level, LivingEntity by, Entity held) {
-        Vec3 look = by.getLookAngle();
-        Vec3 flat = new Vec3(look.x, 0, look.z);
-        Vec3 hand = by.getEyePosition().add(flat.lengthSqr() < 1e-4 ? Vec3.ZERO : flat.normalize().scale(.5)).subtract(0, .45, 0);
-        AbilityEffects.send(level, Kind.TK_GRIP, hand, held.position().add(0, held.getBbHeight() * .6, 0), .8);
     }
 
     private static Vec3 away(Entity entity, LivingEntity from) {

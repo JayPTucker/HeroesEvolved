@@ -7,10 +7,8 @@ import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,7 +24,7 @@ import java.util.List;
  * and snapping in ({@link #lands}, the same schedule the drawing keeps), so it only starts shooting once the drawing has
  * finished it. For six seconds it turns on the nearest foe within 18 blocks and looses a bolt every {@link #SHOT}
  * ticks, 2 + tier/2 each, landing when the drawn bolt reaches it. When it is done, or on a second press, it comes apart and
- * its Matter flies home.
+ * its Matter flies home. Put a piece against it ({@link #load}) and its bolts have that in them.
  */
 public final class Ballista {
     public static final String ID = "ballista";
@@ -58,12 +56,10 @@ public final class Ballista {
 
     public static boolean canUse(ServerPlayer p) {
         if (Matter.of(p) < COST) {
-            p.displayClientMessage(Component.literal("Ballista needs " + COST + " Matter.").withStyle(ChatFormatting.GRAY), true);
-            return false;
+            return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_matter");
         }
         if (spot(p) != null) return true;
-        p.displayClientMessage(Component.literal("Nowhere to stand a ballista.").withStyle(ChatFormatting.GRAY), true);
-        return false;
+        return AssemblyMoves.refuse(p, "assembly.heroesevolved.no_room");
     }
 
     public static boolean activate(ServerPlayer p, int tier) {
@@ -76,8 +72,27 @@ public final class Ballista {
         Vec3 face = base.subtract(p.position()).multiply(1, 0, 1);
         run.facing = face.lengthSqr() < 1e-4 ? p.getLookAngle().multiply(1, 0, 1).normalize() : face.normalize();
         SetPiecePayload.send(run.level, Piece.MATTER_BALLISTA, base, base.add(run.facing.scale(5)), 1, p);
-        ArmPosePayload.show(p, ArmPose.MATTER_FORM, BUILD);
+        ArmPosePayload.show(p, ArmPose.MATTER_BALLISTA, BUILD);
         run.level.playSound(null, BlockPos.containing(base), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, .8F);
+        return true;
+    }
+
+    /** Whether a piece put down there would go into theirs. */
+    static boolean near(ServerPlayer p, Vec3 at) {
+        Run run = Signatures.get(ID, p);
+        return run != null && !run.folded && run.loaded == null && run.level == p.level() && at.subtract(run.base).horizontalDistance() < 1.9 && Math.abs(at.y - run.base.y) < 2;
+    }
+    /** Put one against it, and the bolts have got it in them. */
+    static boolean load(ServerPlayer p, BitKind kind) {
+        Run run = Signatures.get(ID, p);
+        if (run == null || run.loaded != null || !Matter.take(p, Matter.PIECE)) return false;
+        run.loaded = kind;
+        SetPiecePayload.send(run.level, Piece.MATTER_LOADED, run.base, run.base.add(run.facing), 1 + kind.ordinal(), null);
+        // On it at once, not on the next bolt.
+        SetPiecePayload.sendSeeded(run.level, Piece.MATTER_TURRET, run.base, run.base.add(run.facing.scale(5)).add(0, MUZZLE, 0), run.carries(), null, 0, 0);
+        AssemblyMoves.say(p, "assembly.heroesevolved.loaded." + kind.name().toLowerCase(java.util.Locale.ROOT));
+        AssemblyMoves.sound(p, run.base, SoundEvents.COPPER_PLACE, 1.2F, .8F);
+        Matter.sync(p, false);
         return true;
     }
 
@@ -89,6 +104,8 @@ public final class Ballista {
         final List<Bolt> bolts = new ArrayList<>();
         int shots, hits;
         boolean folded;
+        /** The piece that's in it. */
+        BitKind loaded;
 
         Run(ServerPlayer player, int tier, Vec3 base) { super(player, tier); this.base = base; }
 
@@ -110,15 +127,47 @@ public final class Ballista {
                     if (push.lengthSqr() > 1e-4) Signatures.fling(b.target(), b.target().getDeltaMovement().add(push.normalize().scale(.35)).add(0, .15, 0));
                     SetPiecePayload.send(level, Piece.MATTER_BOUNCE, b.target().getBoundingBox().getCenter(), muzzle(), 2, null);
                     hits++;
+                    with(b.target(), push.lengthSqr() < 1e-4 ? facing : push.normalize());
                 }
             }
             if (live >= ACTIVE && bolts.isEmpty()) { fold(); return false; }
             return true;
         }
 
+        /** What the piece in it does to whoever's hit. */
+        private void with(LivingEntity t, Vec3 way) {
+            if (loaded == null || !t.isAlive()) return;
+            switch (loaded) {
+                case SPRING -> Throws.up(player, t, 5);
+                case PLATE -> com.jayptucker.heroesevolved.newpower.Captives.hold(player, t, com.jayptucker.heroesevolved.newpower.Captives.How.ROOTED, 30);
+                case WHEEL -> {
+                    // It runs on, along the ground.
+                    Vec3 from = t.position().add(way.scale(.8));
+                    for (LivingEntity o : Signatures.foes(player, from.add(way.scale(4)), 6, true)) {
+                        Vec3 off = o.position().subtract(from);
+                        if (o == t || off.dot(way) < 0 || off.dot(way) > 9 || off.subtract(way.scale(off.dot(way))).horizontalDistance() > 1.3) continue;
+                        Signatures.hit(o, PowerDamage.of(player), 2 + tier / 2F);
+                        Signatures.fling(o, way.scale(.5).add(0, .2, 0));
+                    }
+                    SetPiecePayload.send(level, Piece.MATTER_RUNS_ON, from, from.add(way.scale(9)), 1, null);
+                }
+                default -> {}
+            }
+        }
+
+        /** Which piece is in it, for whoever sees it: one if there isn't, and two and up for the five. */
+        private float carries() { return loaded == null ? 1 : 2 + loaded.ordinal(); }
+
         private void shoot() {
             LivingEntity target = null;
-            for (LivingEntity t : Signatures.foes(player, muzzle(), RANGE, true)) { target = t; break; }
+            // An eye in it, and it sees twice as far, whatever's in the way.
+            List<LivingEntity> foes = Signatures.foes(player, muzzle(), loaded == BitKind.EYE ? RANGE * 2 : RANGE, loaded != BitKind.EYE);
+            for (LivingEntity t : foes) { target = t; break; }
+            // A blade, and there are three.
+            if (loaded == BitKind.BLADE) for (LivingEntity t : foes.stream().skip(1).limit(2).toList()) {
+                bolts.add(new Bolt(t, age + flight(muzzle().distanceTo(t.getBoundingBox().getCenter()))));
+                SetPiecePayload.sendSeeded(level, Piece.MATTER_TURRET, base, t.getBoundingBox().getCenter(), carries(), null, 0, 1);
+            }
             Vec3 aim = target != null ? target.getBoundingBox().getCenter() : muzzle().add(facing.scale(5));
             if (target != null) {
                 Vec3 flat = aim.subtract(base).multiply(1, 0, 1);
@@ -127,7 +176,7 @@ public final class Ballista {
                 shots++;
                 level.playSound(null, BlockPos.containing(base), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1, 1.4F);
             }
-            SetPiecePayload.sendSeeded(level, Piece.MATTER_TURRET, base, aim, 1, null, 0, target != null ? 1 : 0);
+            SetPiecePayload.sendSeeded(level, Piece.MATTER_TURRET, base, aim, carries(), null, 0, target != null ? 1 : 0);
         }
 
         @Override protected boolean press() {
@@ -137,12 +186,15 @@ public final class Ballista {
             return true;
         }
 
-        @Override protected void cancel() { if (!folded) { folded = true; Matter.give(player, COST); } }
+        private int inIt() { return COST + (loaded != null ? Matter.PIECE : 0); }
+        @Override protected void cancel() { if (!folded) { folded = true; SetPiecePayload.sendSeeded(level, Piece.MATTER_TURRET, base, base.add(facing), 1, null, 0, 2); Matter.give(player, inIt()); } }
 
         void fold() {
             if (folded) return;
             folded = true;
-            Matter.returned(player, base.add(0, .8, 0), COST);
+            // It isn't there any more.
+            SetPiecePayload.sendSeeded(level, Piece.MATTER_TURRET, base, base.add(facing), 1, null, 0, 2);
+            Matter.returned(player, base.add(0, .8, 0), inIt());
         }
     }
 

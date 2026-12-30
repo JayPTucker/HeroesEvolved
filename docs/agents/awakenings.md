@@ -59,7 +59,7 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   change; the client drops a bender whose state comes back empty.
 - **Watching awakenings live:** `tools/awakening-preview.init.gradle` (`uitest/AwakeningPreview`, flag
   `heroes.preview.awakening`) plays every power's awakening and every danger in one run and closes itself.
-  `-Ponly=cryokinesis,quake` keeps some, `-Pdanger=fight,blast` some dangers; `-Psound` keeps the sound on (every other preview is silent).
+  `-Ponly=cryokinesis,phasing` keeps some, `-Pdanger=fight,blast` some dangers; `-Psound` keeps the sound on (every other preview is silent).
 - **Every awakening flies the Ultimate camera, from one class** (December 2026: "similar to a super; 3rd person").
   `intro/AwakeningCamera` has the shots: `charge` (over the shoulder, round to the side, low in front), then a release
   that starts on the charge's last key in the same frame (`Session.frame`, `Session.facing`, taken as the charge
@@ -73,7 +73,7 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   `Ultimates.Cam.end` before the blackout. A rescue that ends early (`FlightRescue.finish`) ends its camera itself.
 - **One kill line, one place.** `Danger.LETHAL` (30, absorption counted; never a player or a `Signatures.boss`) and
   `Danger.strike(owner, threat, source, damage)` (kills under the line, else the blow; true if it died). Superspeed's
-  lap, Hydrokinesis's wave, Quake's crush and Electrokinesis's chain all use it; a new "cuts down the weak" release
+  lap, Hydrokinesis's wave, Electrokinesis's chain all use it; a new "cuts down the weak" release
   must too, not a number of its own (Superspeed's 50 was the old second copy).
 - **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
   (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking, Redshift, Shade, Entropy, Duplication, Mirage) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
@@ -84,10 +84,18 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **A power can stage its own waking** (`intro/AwakeningScene`, December 22, 2026; Heavyweight, Shade, Overgrowth, Entropy, Duplication and Mirage do). The session,
   shield, second wind, camera and music stay `PowerIntroService`'s; the scene has each tick. Prefer it to another branch in
   that class's switches: [new-powers.md](new-powers.md), "How they wake".
+- **An awakening is one long drawing, not a flicker sent every four ticks** (`intro/Wakes`, December 2026). Telepathy, Regeneration,
+  Sonic Resonance, Invisibility and Shapeshifting still woke in thin gold and violet rings long after their powers had stopped using any,
+  because their `Spec` sent an old `Kind` every four ticks and each could only start again. Now `Wakes.gather` sends one piece on the first tick
+  (`MIND_WAKING`, `REGEN_WAKING`, `NOTE_WAKING`, `FORCE_WAKING`, `SHIFT_WAKING`: as long as the wind-up, bound to whoever is waking), so it can
+  build: everything in it starts at `life * pow(i / n, .6)`, which is slow and then faster and faster. A friend it's for gets the same piece at
+  scale .6 with the owner in `target`, and draws the power's own line between them instead of the gold `PROPHECY_THREAD`. `Wakes.goes` sends
+  what it goes as, from both. The release is watched from `PowerIntroService.reach` away, so what was right beside a body is a speck there:
+  ThoughtArt grows its pictures with the camera's distance (up to 2.4 times).
 - **Somebody is always standing where the camera wants to be.** An awakening in a fight has attackers all round it: the
   first photographs were an armoured back, or the inside of a zombie. Three things answer it, and a new scene's shots
   get all three by using them: `AwakeningCamera.seen(who, shot)` asks for the shot from both sides and keeps the one
-  with fewer bodies in it (`Ultimates.Cam.hidden`), and the answer is `Who.side()`, which every sideways number in
+  with fewer bodies in it (`Ultimates.Cam.hidden`; the powers without a scene ask the same through `AwakeningCamera.side`), and the answer is `Who.side()`, which every sideways number in
   `charging` and `releasing` is multiplied by; a path from `Cam.of` leaves out whoever has the lens inside them or
   all but (`UltimateCamera.lens`; an Ultimate's own path doesn't, its foe is framed on purpose); and the one who
   attacks stands straight ahead of the owner, so a shot from the front starts 2 blocks or more to the side.
@@ -123,9 +131,8 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **A surge fights whatever is in its owner's hand** (`FightingStyles.handsFree`): a new player wakes holding
   Guynorman's photo, and a fighting power's surge once did nothing with it there. Test: `aSurgeFightsWhateverIsInHand`.
 - **A surge uses its owner's moves with nobody at the controls,** so no move it throws may open a screen. Telepathy's
-  Plant a Suggestion opens a menu; `Surge.kit` plants it with `SuggestionService.plant` instead (Leave, on each
-  attacker), which shares the order with the menu's own choice. The menu once opened mid-fight and stayed over every
-  later scene of the preview. A new kit move that asks the player anything needs the same: test
+  old Plant a Suggestion opened a menu mid-fight, and it stayed over every later scene of the preview (its surge now takes and
+  gives, which ask nothing). A new kit move that asks the player anything needs a way in that doesn't: test
   `aTelepathsSurgeOpensNoMenu`; the preview fails a shot taken with any screen open.
 - **Ally effects that outlast the session ride `PowerCombos.later`.** Geokinesis's shell bursts at
   `EarthGeometry.SHELL_TICKS`, Electrokinesis's chain leaps every `WardRelease.CHAIN_STEP`, Hydrokinesis's geysers fire
@@ -134,8 +141,8 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   of a paced release waits for its beat (`runAfterDelay(AWAKEN_DROP + 2, ...)`): Vibe's kit tests once asserted the
   ward had moved the moment `awaken` returned and failed when the breach began waiting for its drop
   (`theAwakeningBreachesAWardToItsOwner`).
-- **The ground an awakening breaks is a `Crater`.** `Crater.quake` (the sphere, no drops, a footing) and
-  `Crater.takeoff` (Flight's bowl, drops) share the budgeted, permission-checked breaking; add a shape, not a class.
+- **The ground an awakening breaks is a `Crater`.** `Crater.takeoff` (Flight's bowl, drops) has the
+  budgeted, permission-checked breaking; add a shape, not a class.
 - **Drawn rocks follow the server's beat.** Geokinesis's solo rocks fly on `EarthGeometry.awakenRock` and the server
   throws at `AWAKEN_THROW`; the body's drive (`GeoMotion.THROWN`) and both arm poses read the same constant.
 - **Hold back one system's start for another.** Space-Time's danger awakening stops time (`intro/TimeAwakening`)

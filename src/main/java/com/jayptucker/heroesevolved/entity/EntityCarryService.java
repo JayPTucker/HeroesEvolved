@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.entity;
 
+import com.jayptucker.heroesevolved.newpower.Lent;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import net.minecraft.nbt.CompoundTag;
@@ -108,6 +109,7 @@ public final class EntityCarryService {
     }
 
     private static boolean attach(ServerPlayer player, Entity target) {
+        active(player.getUUID());
         Vec3 seat = CarryGeometry.position(player, target);
         CarryAnchorEntity anchor = new CarryAnchorEntity(ModEntities.CARRY_ANCHOR.get(), player.serverLevel());
         anchor.bind(player, target);
@@ -136,8 +138,7 @@ public final class EntityCarryService {
     }
 
     public static boolean isCarrying(ServerPlayer player) {
-        Carry carry = active(player.getUUID());
-        return carry != null;
+        return holding(player.getUUID()) != null;
     }
 
     public static boolean isBeingCarried(Entity entity) {
@@ -147,7 +148,7 @@ public final class EntityCarryService {
     /** Who has {@code entity} in their arms, or null. */
     public static ServerPlayer carrierOf(Entity entity) {
         UUID carrier = CARRIERS_BY_CARGO.get(entity.getUUID());
-        Carry carry = carrier == null ? null : active(carrier);
+        Carry carry = carrier == null ? null : holding(carrier);
         return carry != null && carry.cargo == entity ? carry.carrier : null;
     }
 
@@ -281,6 +282,15 @@ public final class EntityCarryService {
         entity.resetFallDistance();
     }
 
+    /**
+     * What they really have in their arms, and only a question: every "is this a foe" asks it, often while the world is looking through its
+     * entities, and letting go then (it takes the anchor out of the world) brought the server down. The next {@link #tick} lets go.
+     */
+    private static Carry holding(UUID owner) {
+        Carry carry = CARRIES.get(owner);
+        return carry != null && valid(carry) ? carry : null;
+    }
+
     private static Carry active(UUID owner) {
         Carry carry = CARRIES.get(owner);
         if (carry != null && !valid(carry)) {
@@ -394,7 +404,7 @@ public final class EntityCarryService {
 
     private record Original(boolean noGravity, boolean noPhysics, boolean invulnerable, boolean noAi) {
         static Original capture(Entity entity) {
-            return new Original(entity.isNoGravity(), entity.noPhysics, entity.isInvulnerable(), entity instanceof Mob mob && mob.isNoAi());
+            return new Original(Lent.WEIGHT.without(entity), entity.noPhysics, entity.isInvulnerable(), Lent.WILL.without(entity));
         }
         void store(Entity entity) {
             CompoundTag tag = new CompoundTag();

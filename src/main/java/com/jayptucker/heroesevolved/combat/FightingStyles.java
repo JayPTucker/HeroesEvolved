@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.ability.service.Elements;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
@@ -87,13 +86,16 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.pyro.PyroCombat.STYLE,
             com.jayptucker.heroesevolved.electro.ElectroCombat.STYLE,
             com.jayptucker.heroesevolved.hydro.HydroCombat.STYLE,
-            com.jayptucker.heroesevolved.speed.SpeedStyle.STYLE,
-            com.jayptucker.heroesevolved.quake.QuakeStyle.STYLE,
+            com.jayptucker.heroesevolved.speed.SpeedStyle.STYLE, com.jayptucker.heroesevolved.telepathy.TelepathyStyle.STYLE, com.jayptucker.heroesevolved.assembly.ToolboxStyle.STYLE,
             com.jayptucker.heroesevolved.cryo.CryoStyle.STYLE,
             com.jayptucker.heroesevolved.phasing.EarthStyle.STYLE,
             com.jayptucker.heroesevolved.regeneration.RegenStyle.STYLE,
+            com.jayptucker.heroesevolved.shapeshift.ChangelingStyle.STYLE,
             com.jayptucker.heroesevolved.invisibility.ForceStyle.STYLE,
-            com.jayptucker.heroesevolved.telekinesis.KineticStyle.STYLE,
+            com.jayptucker.heroesevolved.flight.TalonStyle.STYLE,
+            com.jayptucker.heroesevolved.radiation.HotHandsStyle.STYLE,
+            com.jayptucker.heroesevolved.telekinesis.PocketStyle.STYLE,
+            com.jayptucker.heroesevolved.mimicry.SameAsYou.STYLE,
             com.jayptucker.heroesevolved.vibe.VibeStyle.STYLE,
             com.jayptucker.heroesevolved.time.TimeCombat.STYLE,
             com.jayptucker.heroesevolved.aurora.LodestoneStyle.STYLE,
@@ -102,6 +104,7 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.redshift.PassingStyle.STYLE,
             com.jayptucker.heroesevolved.heavyweight.GrapplerStyle.STYLE,
             com.jayptucker.heroesevolved.shade.ShadowboxingStyle.STYLE,
+            com.jayptucker.heroesevolved.sonic.SonicStyle.STYLE,
             com.jayptucker.heroesevolved.overgrowth.WillowStyle.STYLE,
             com.jayptucker.heroesevolved.entropy.OpenHandStyle.STYLE,
             com.jayptucker.heroesevolved.duplication.TagStyle.STYLE,
@@ -117,14 +120,14 @@ public final class FightingStyles {
     }
 
     /**
-     * {@link #hasPower}, or the power an empath is channeling (or an absorber holds) right now: for answers that belong
+     * {@link #hasPower}, or the power an empath is channeling right now: for answers that belong
      * to a power whoever wields it (Telekinesis gripping a meteor, Trello #251).
      */
     public static boolean wields(ServerPlayer player, ResourceLocation power) {
-        return hasPower(player, power) || power.equals(borrowed(player));
+        return hasPower(player, power) || power.equals(borrowed(player)) || MimicryService.loan(player, power) != null && PowerRules.canAct(player);
     }
 
-    /** The power an empath is channeling (or an absorber holds) right now, if they may use it. */
+    /** The power an empath is channeling right now, if they may use it. */
     private static ResourceLocation borrowed(ServerPlayer player) {
         if (!PowerRules.canAct(player)) return null;
         return MimicryService.channel(player);
@@ -135,9 +138,10 @@ public final class FightingStyles {
      * channeling (an Echo of firebending fights like a firebender).
      */
     public static Style of(ServerPlayer player) {
-        for (Style style : STYLES) if (style.owns(player)) return style;
+        // Whoever they're being comes first: a mimic has a style of their own as well, for when they're themselves.
         ResourceLocation channel = borrowed(player);
         if (channel != null) for (Style style : STYLES) if (style.power().equals(channel)) return style;
+        for (Style style : STYLES) if (style.owns(player)) return style;
         return null;
     }
 
@@ -172,12 +176,9 @@ public final class FightingStyles {
         // vanilla attack on one of them, or on a boat/item frame. The fallback below still checks ordinary reach.
         boolean punch = target != null && (target instanceof ArmorStand || !(target instanceof LivingEntity living)
                 || style != null && !style.canStrike(player, living));
-        // A rained-out firebender or a waterbender in the Nether only fizzles, then throws a plain punch.
-        boolean snuffed = style != null && Elements.snuffed(player, style.power());
-        if (snuffed) Elements.fizzle(player, style.power(), false);
-        int thrown = style == null || snuffed || punch ? -1 : style.strike(player);
+        int thrown = style == null || punch ? -1 : style.strike(player);
         if (thrown == 1) com.jayptucker.heroesevolved.sounds.PowerSounds.strike(player, style.power());
-        if (thrown == 1) Fists.raise(player);
+        if (thrown == 1) { Fists.raise(player); com.jayptucker.heroesevolved.mimicry.SameAsYou.threw(player); }
         if (thrown >= 0) return;
         if (target != null && target != player && target.isAlive() && target.isAttackable()
                 && player.canInteractWithEntity(target, 1)) {
@@ -190,10 +191,6 @@ public final class FightingStyles {
         // A dodge (and the counter it may earn) is the fighter's own too: a cast's Charge boost ends with it.
         com.jayptucker.heroesevolved.electro.ChargeBoost.end(player);
         Style style = of(player);
-        if (style != null && Elements.snuffed(player, style.power())) {
-            Elements.fizzle(player, style.power(), false);
-            return false;
-        }
         if (style == null) return false;
         boolean lunge = dodge == Dodge.FORWARD;
         if (lunge && lungeWait(player) > 0) return false;

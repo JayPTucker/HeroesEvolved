@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.guynorman;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
-import com.jayptucker.heroesevolved.absorption.AbsorptionGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.guynorman.GuyKite.Said;
 import com.jayptucker.heroesevolved.reborn.KiteGeometry;
@@ -50,7 +50,7 @@ public final class GuyKiteGameTests {
         chunks.forEach(c -> level.setChunkForced(c.x, c.z, true));
         for (BlockPos at : BlockPos.betweenClosed(middle.offset(-26, -1, -26), middle.offset(26, -1, 26))) level.setBlock(at, Blocks.SMOOTH_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         for (BlockPos at : BlockPos.betweenClosed(middle.offset(-26, 0, -26), middle.offset(26, 7, 26))) if (!level.getBlockState(at).isAir()) level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        ServerPlayer p = AbsorptionGameTests.player(h, name);
+        ServerPlayer p = TestPlayers.player(h, name);
         p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
         p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(60);

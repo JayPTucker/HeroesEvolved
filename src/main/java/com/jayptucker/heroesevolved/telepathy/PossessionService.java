@@ -6,7 +6,6 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.MinecraftServer;
@@ -31,8 +30,8 @@ public final class PossessionService {
     private static final Map<UUID, Long> RESISTANT = new HashMap<>();
     private static boolean forwarding, mirroring;
     static final class Session {
-        final ServerPlayer owner; final LivingEntity body; final int tier; final long started; final Vec3 anchor;
-        final boolean sight; final boolean noAi;
+        final ServerPlayer owner; final LivingEntity body; final int tier; final long started; Vec3 anchor;
+        final boolean sight;
         int resistance, cue, nonce; long lastPress = -100, lastInput, lastAttack = -100; boolean active;
         float forward, strafe; boolean jump, sneak; String typed="";
         /** Held keys for a body's held trick (a creeper's swell). */
@@ -45,11 +44,14 @@ public final class PossessionService {
          */
         long lastMove = -100; int snap; Vec3 expected = Vec3.ZERO, steadied;
         /** Whether Puppet switched the body's gravity off (a bee or a parrot flies for you), to give it back. */
-        boolean lifted;
+        /** Which way their own body goes on running while they're in here (null when it stands), and how long it hasn't got anywhere. */
+        Vec3 going; int stuck;
+        /** Two Hats: another empty head, doing what this one does. */
+        Mob second;
         final Set<Integer> heldKeys = new HashSet<>(); final Set<String> heldActions = new HashSet<>();
         Session(ServerPlayer p, LivingEntity b, int t, boolean sight) {
             owner=p; body=b; tier=t; this.sight=sight; started=now(p); anchor=p.position();
-            noAi=b instanceof Mob m && m.isNoAi(); cue=p.getRandom().nextInt(4); nonce=p.getRandom().nextInt(Integer.MAX_VALUE-1000);
+            cue=p.getRandom().nextInt(4); nonce=p.getRandom().nextInt(Integer.MAX_VALUE-1000);
         }
     }
     private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
@@ -70,18 +72,25 @@ public final class PossessionService {
         if(!sight && SESSIONS.values().stream().anyMatch(s -> !s.sight && s.body==body))return false;
         if (body instanceof ServerPlayer p && (occupied(p) || p.isCreative() || p.isSpectator() || !PowerRules.canAct(p)
             || !sight && (!owner.canHarmPlayer(p) || !owner.server.isPvpAllowed() || RESISTANT.getOrDefault(p.getUUID(),0L)>now(owner)))) return false;
-        if (!sight && TelepathyFocus.focus(owner,body)<60) {
-            owner.displayClientMessage(Component.literal("Hold Read Mind until the thread reaches 60 Focus."),true); return false;
-        }
+        // There has to be room in there: nobody home, or a player they've read deep.
+        if (!sight && !Puppets.open(owner,body,true)) return false;
         owner.closeContainer();
         Session s=new Session(owner,body,tier,sight); SESSIONS.put(owner.getUUID(),s);
         if (sight) s.active=true;
         sync(s); return true;
     }
+    /** Their own body goes on the way it was going: it's walked by their client, and stops where it can't. */
+    static void keepsGoing(ServerPlayer p, Vec3 way) { Session s=SESSIONS.get(p.getUUID()); if(s!=null){s.going=way.multiply(1,0,1).normalize();sync(s);} }
+    static boolean going(ServerPlayer p) { Session s=SESSIONS.get(p.getUUID()); return s!=null && s.going!=null; }
+    /** The last mind each of them walked. */
+    private static final Map<UUID, LivingEntity> LAST = new HashMap<>();
+    /** Whether somebody is in there, doing the hitting for it. */
+    static boolean held(LivingEntity body) { for (Session s : SESSIONS.values()) if (s.body==body && s.active && !s.sight) return true; return false; }
+    static LivingEntity last(ServerPlayer p) { return LAST.get(p.getUUID()); }
+    static Mob second(ServerPlayer p) { Session s=SESSIONS.get(p.getUUID()); return s==null?null:s.second; }
+
     public static void input(ServerPlayer p, MindInputPayload in) {
         if(in.operation()==3){SuggestionService.choose(p,in.cue());return;}
-        if(in.operation()==4){IllusionService.dissolve(p,in.cue());return;}
-        if(in.operation()==5){IllusionService.choose(p,in.cue());return;}
         if (in.operation()==1) {
             Session s=victim(p);
             if (s==null || in.nonce()!=s.nonce || now(p)-s.lastPress<5 || in.cue()<0 || in.cue()>3) return;
@@ -89,11 +98,17 @@ public final class PossessionService {
             if(in.cue()==s.cue) s.resistance=Math.min(100,s.resistance+MentalContest.gain(com.jayptucker.heroesevolved.mimicry.MimicryService.workingLevel(s.owner,com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEPATHY_ID),PlayerProgressionService.getPowerLevel(p)));
             else s.resistance=Math.max(0,s.resistance-5);
             s.cue=(s.cue+1+p.getRandom().nextInt(3))%4; s.nonce++;
-            if(s.resistance>=100) end(s.owner,"The mind thread snaps. You are free."); else sync(s);
+            if(s.resistance>=100) end(s.owner,"The strings snap. You are free."); else sync(s);
             return;
         }
         Session s=SESSIONS.get(p.getUUID()); if(s==null) return;
-        if(in.operation()==2) { end(p,"You return to your own mind."); return; }
+        if(in.operation()==2) {
+            // Let go of it crouching, and there's something left behind.
+            boolean leaves=s.active && !s.sight && s.sneak; LivingEntity body=s.body;
+            end(p,"You return to your own mind.");
+            if(leaves && body.isAlive()) Puppets.behind(p,body);
+            return;
+        }
         if((in.operation()==6 || in.operation()==7) && s.active && !s.sight && s.body instanceof Mob mob){
             if(!Float.isFinite(in.yaw()) || !Float.isFinite(in.pitch()))return;
             PuppetBodies.Trick trick=in.operation()==6?PuppetBodies.attack(mob):PuppetBodies.use(mob);
@@ -104,6 +119,7 @@ public final class PossessionService {
                 return;
             }
             s.lastAttack=now(p);
+            if(s.second!=null){ Mob other=s.second; TelepathyMoves.after(p,BEHIND,()->{ if(other.isAlive()) Puppets.strike(p,other,1); }); }
             Vec3 from=mob.getEyePosition(), to=from.add(mob.getLookAngle().scale(3));
             var hit=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(mob,from,to,mob.getBoundingBox().expandTowards(mob.getLookAngle().scale(3)).inflate(1),
                 target->target instanceof LivingEntity && target!=mob && target!=p && target.isAlive() && mob.hasLineOfSight(target)
@@ -191,11 +207,39 @@ public final class PossessionService {
         double practice = Math.clamp((powerLevel - unlock) / (double) (top - unlock), 0, 1);
         return base * (1 - .5 * practice);
     }
-    /** Mental Strain a second while this telepath holds a mind: only shared sight builds it; Puppet is paid in stamina. */
-    public static int strainPerSecond(ServerPlayer p, boolean shared){
-        Session s=SESSIONS.get(p.getUUID());
-        if(s==null || !s.sight) return 0;
-        return shared?2:4;
+    /** Two Hats: how far off the other one can be, how far behind it walks, and how long after it does what the first one did. */
+    static final double HAT = 10, HAT_BEHIND = 1.8;
+    static final int BEHIND = 5;
+    /** Another empty head comes along, and does everything a step behind. */
+    private static void second(Session s, long age) {
+        if(s.second!=null && (!s.second.isAlive() || s.second.isRemoved() || s.second.level()!=s.body.level() || s.second.distanceToSqr(s.body)>24*24 || !Minds.blank(s.second))) s.second=null;
+        if(s.second==null) {
+            if(age%10!=0 || !TelepathySkills.has(s.owner,TelepathySkills.TWO_HATS)) return;
+            s.second=s.body.level().getEntitiesOfClass(Mob.class,s.body.getBoundingBox().inflate(HAT),m->m!=s.body && m.isAlive() && Minds.blank(m) && !Minds.strong(m)).stream()
+                .min(Comparator.comparingDouble(m->m.distanceToSqr(s.body))).orElse(null);
+            if(s.second==null) return;
+        }
+        Mob m=s.second;
+        Minds.longer(s.owner,m,12);
+        Vec3 behind=s.body.position().subtract(Vec3.directionFromRotation(0,s.body.getYRot()).scale(HAT_BEHIND+(m.getBbWidth()+s.body.getBbWidth())/2)), d=behind.subtract(m.position()).multiply(1,0,1);
+        double step=Math.min(d.length(),.3);
+        if(step>.05) { m.move(MoverType.SELF,d.normalize().scale(step)); if(m.horizontalCollision && m.onGround()) m.setDeltaMovement(m.getDeltaMovement().add(0,.42,0)); }
+        m.setYRot(s.body.getYRot()); m.setYHeadRot(s.body.getYHeadRot()); m.setYBodyRot(s.body.getYRot());
+        if(age%6==0) com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(s.owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_STRINGS,m.position(),s.owner.position(),m.getBbHeight(),m,0,s.owner.getId());
+    }
+    /** Where their own body is while they're elsewhere: put back if it's moved, unless it's falling, or running on by itself. */
+    private static void stay(Session s) {
+        ServerPlayer p=s.owner;
+        if(s.going!=null) {
+            Vec3 on=p.position().subtract(s.anchor).multiply(1,0,1);
+            s.stuck=on.length()<.04?s.stuck+1:0;
+            if(on.length()<1.2 && s.stuck<30) { s.anchor=p.position(); return; }
+            s.going=null; sync(s);
+        }
+        // Down to the ground, if that's where they were going.
+        if(p.getY()<s.anchor.y) s.anchor=new Vec3(s.anchor.x,p.getY(),s.anchor.z);
+        p.setDeltaMovement(0,Math.min(0,p.getDeltaMovement().y),0);
+        if(p.position().distanceToSqr(s.anchor)>.01) p.connection.teleport(s.anchor.x,s.anchor.y,s.anchor.z,p.getYRot(),p.getXRot());
     }
 
     public static void tick(MinecraftServer server) {
@@ -212,14 +256,13 @@ public final class PossessionService {
                 || s.body instanceof ServerPlayer p && !PowerRules.canAct(p)
                 || s.sight && age>SIGHT_TICKS) { end(s.owner,"The connection fades."); continue; }
             if(!s.active && !s.owner.hasLineOfSight(s.body)) {end(s.owner,"The mind slips out of reach.");continue;}
-            s.owner.setDeltaMovement(Vec3.ZERO);
-            if(s.owner.position().distanceToSqr(s.anchor)>.01) s.owner.connection.teleport(s.anchor.x,s.anchor.y,s.anchor.z,s.owner.getYRot(),s.owner.getXRot());
+            stay(s);
             if(!s.active && age>=MentalContest.windup(s.tier)) {
                 s.active=true;
                 if(s.body instanceof Mob m) {
-                    m.setNoAi(true);m.getNavigation().stop();m.setTarget(null);
+                    com.jayptucker.heroesevolved.newpower.Lent.WILL.take(m);m.getNavigation().stop();m.setTarget(null);
                     // A bee or a parrot holds itself up with its AI; held, it flies for you.
-                    if(m instanceof net.minecraft.world.entity.animal.FlyingAnimal && !m.isNoGravity()){m.setNoGravity(true);s.lifted=true;}
+                    if(m instanceof net.minecraft.world.entity.animal.FlyingAnimal && !m.isNoGravity()) com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.take(m);
                 }
                 if(s.body instanceof ServerPlayer b) {
                     b.closeContainer(); b.stopUsingItem();
@@ -232,7 +275,9 @@ public final class PossessionService {
                 // At once, so the controller's view flies in and their client starts walking the body now.
                 sync(s);
             }
+            if(s.active) TelepathyTravel.crow(s.owner,s.body,now(s.owner));
             if(s.active && !s.sight) {
+                second(s,age);
                 if(now(s.owner)-s.lastInput>5) {s.forward=0;s.strafe=0;s.jump=false;s.attackHeld=false;s.useHeld=false;}
                 s.body.setShiftKeyDown(s.sneak);
                 if(now(s.owner)-s.lastMove>STEP_TIMEOUT) {
@@ -248,11 +293,11 @@ public final class PossessionService {
             }
             if(age%4==0) {
                 // Entering, a thread of thought reaches into the mind; held, the body hangs on a marionette's strings.
-                if(!s.active || s.sight) AbilityEffects.send(s.owner.serverLevel(),AbilityEffectPayload.Kind.MIND_LINK,s.owner.getEyePosition(),s.body.getEyePosition(),s.active?1.4:.7);
+                if(!s.active || s.sight) TelepathyGeometry.show(s.owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.MIND_INTO,s.owner.getEyePosition(),s.body.getEyePosition(),s.active?2:Math.min(1,age/(double)MentalContest.windup(s.tier)),s.body,s.owner);
                 com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.owner,s.sight?com.jayptucker.heroesevolved.ability.ArmPose.TELE_READ:com.jayptucker.heroesevolved.ability.ArmPose.TELE_PUPPET,8);
                 sync(s);
             }
-            if(s.active && !s.sight && age%10==0)
+            if(s.active && !s.sight && age%6==0)
                 com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(s.owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_STRINGS,
                     s.body.position(),s.owner.position(),s.body.getBbHeight(),s.body,0,s.owner.getId());
         }
@@ -305,19 +350,19 @@ public final class PossessionService {
     }
     private static void sync(Session s) {
         int left=left(s);
-        PacketDistributor.sendToPlayer(s.owner,new MindStatePayload(s.sight?4:s.active?2:1,s.body.getId(),left,s.resistance,s.cue,s.nonce,TelepathyFocus.focus(s.owner,s.body),TelepathyFocus.strain(s.owner)));
+        PacketDistributor.sendToPlayer(s.owner,new MindStatePayload(s.sight?4:s.active?2:1,s.body.getId(),left,s.resistance,s.cue,s.nonce,0,s.going==null?0:1+(int)Math.round(Math.toDegrees(Math.atan2(-s.going.x,s.going.z))+360)%360));
         if(!s.sight && s.body instanceof ServerPlayer p) PacketDistributor.sendToPlayer(p,new MindStatePayload(3,s.owner.getId(),left,s.resistance,s.cue,s.nonce,s.active?1:0,0));
     }
     public static void hurt(ServerPlayer p,float amount) { if(amount>=2 && SESSIONS.containsKey(p.getUUID())) end(p,"Pain tears you back into your own body."); }
-    public static void forget(ServerPlayer p) { Session v=victim(p); if(v!=null) end(v.owner,"The connection ends."); end(p,"The connection ends."); }
-    public static void clear() { for(Session s:List.copyOf(SESSIONS.values())) end(s.owner,"The connection ends."); RESISTANT.clear(); PuppetVoice.clear(); }
+    public static void forget(ServerPlayer p) { Session v=victim(p); if(v!=null) end(v.owner,"The connection ends."); end(p,"The connection ends."); LAST.remove(p.getUUID()); }
+    public static void clear() { for(Session s:List.copyOf(SESSIONS.values())) end(s.owner,"The connection ends."); RESISTANT.clear(); LAST.clear(); PuppetVoice.clear(); }
     public static void end(ServerPlayer owner,String reason) {
         Session s=SESSIONS.remove(owner.getUUID()); if(s==null)return;
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner,DRAIN);
-        if(!s.sight && s.active) TelepathySkills.released(owner, s.body);
+        if(!s.sight && s.active) { TelepathySkills.released(owner, s.body); LAST.put(owner.getUUID(), s.body); }
         PuppetVoice.drop(owner.getUUID());
         if(!s.sight) {
-            if(s.body instanceof Mob m) {m.setNoAi(s.noAi); if(s.lifted) m.setNoGravity(false);}
+            if(s.body instanceof Mob m) {com.jayptucker.heroesevolved.newpower.Lent.WILL.back(m);com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.back(m);}
             if(s.body instanceof net.minecraft.world.entity.monster.Creeper creeper && creeper.isAlive()) creeper.setSwellDir(-1);
             s.body.setShiftKeyDown(false); s.body.setSprinting(false);
             // The strings are cut where everyone can see.
@@ -340,9 +385,9 @@ public final class PossessionService {
         owner.connection.send(new ClientboundSetCarriedItemPacket(owner.getInventory().selected));
         owner.connection.send(new ClientboundSetHealthPacket(owner.getHealth(),owner.getFoodData().getFoodLevel(),owner.getFoodData().getSaturationLevel()));
         PlayerPowerSyncService.forget(owner); PlayerPowerSyncService.sync(owner);
-        PacketDistributor.sendToPlayer(owner,new MindStatePayload(0,-1,0,0,0,0,TelepathyFocus.focus(owner,s.body),TelepathyFocus.strain(owner)));
+        PacketDistributor.sendToPlayer(owner,new MindStatePayload(0,-1,0,0,0,0,0,0));
         owner.displayClientMessage(Component.literal(reason),true);
-        AbilityEffects.send(owner.serverLevel(),AbilityEffectPayload.Kind.MIND_PULSE,s.body.getEyePosition(),owner.getEyePosition(),1.5);
+        TelepathyMoves.show(owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.MIND_WAKE,Minds.head(s.body),s.body.getEyePosition(),s.body.getBbWidth(),s.body);
     }
     public static void action(ServerPlayer sender, ActionInputPayload p) {
         ServerPlayer actor=actionActor(sender); if(actor==null)return;
@@ -366,7 +411,7 @@ public final class PossessionService {
     }
     private static boolean mirrored(Packet<?> p) {
         if(p instanceof ClientboundBlockChangedAckPacket || p instanceof ClientboundContainerSetContentPacket || p instanceof ClientboundContainerSetSlotPacket || p instanceof ClientboundContainerSetDataPacket || p instanceof ClientboundOpenScreenPacket || p instanceof ClientboundContainerClosePacket || p instanceof ClientboundSetCarriedItemPacket || p instanceof ClientboundSetHealthPacket) return true;
-        if(p instanceof ClientboundCustomPayloadPacket c) return c.payload() instanceof PlayerPowerSyncPayload || c.payload() instanceof LoadoutPayload || c.payload() instanceof MomentumPayload || c.payload() instanceof ResonancePayload || c.payload() instanceof StrainPayload || c.payload() instanceof DensityPayload || c.payload() instanceof RadiationStatePayload || c.payload() instanceof RegenerationStatePayload || c.payload() instanceof PyroStatePayload || c.payload() instanceof OpticalStatePayload;
+        if(p instanceof ClientboundCustomPayloadPacket c) return c.payload() instanceof PlayerPowerSyncPayload || c.payload() instanceof LoadoutPayload || c.payload() instanceof MomentumPayload || c.payload() instanceof DensityPayload || c.payload() instanceof RadiationStatePayload || c.payload() instanceof RegenerationStatePayload || c.payload() instanceof PyroStatePayload || c.payload() instanceof OpticalStatePayload;
         return false;
     }
     /** Returns true only for the controller's superseded personal UI updates. */

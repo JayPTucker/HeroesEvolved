@@ -12,26 +12,19 @@ public final class ClientFlightVisualState {
     private static final java.util.Map<Integer, Long> ROLL_TIMES = new java.util.HashMap<>();
     private static final java.util.Map<Integer, Long> PHASE_TIMES = new java.util.HashMap<>();
     private static final java.util.Map<Integer, Integer> TELEMETRY = new java.util.HashMap<>();
-    private static final int ANIMATED_PHASES = 128 | 256 | FlightVisualStatePayload.DIVE_RELEASED
-            | FlightVisualStatePayload.VACUUM | FlightVisualStatePayload.SKYHOOK_SPIN;
+    private static final int ANIMATED_PHASES = 128 | 256 | FlightVisualStatePayload.DIVE_RELEASED;
     public static boolean isFlightEnabled(int id) { return ENABLED.contains(id); }
     public static int speedStep(int id) { return SPEEDS.getOrDefault(id, 0); }
+    /** A flyer's height, in blocks fallen; Flame Flight's own momentum. */
     public static int momentum(int id) { return Math.min(100, TELEMETRY.getOrDefault(id, 0) & 127); }
     public static boolean isCharging(int id) { return (TELEMETRY.getOrDefault(id, 0) & 128) != 0; }
     public static boolean isDiving(int id) { return (TELEMETRY.getOrDefault(id, 0) & 256) != 0; }
     public static boolean isTakingOff(int id) { return hasFlag(id, FlightVisualStatePayload.TAKEOFF); }
     public static boolean isBursting(int id) { return hasFlag(id, FlightVisualStatePayload.BURST); }
     public static boolean isPlunging(int id) { return hasFlag(id, FlightVisualStatePayload.DIVE_RELEASED); }
-    public static boolean isGatheringVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.VACUUM); }
-    public static boolean hasWideVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.WIDE_VACUUM); }
     public static boolean isFlipping(int id) { return hasFlag(id, FlightVisualStatePayload.FLIP); }
     /** Would this flyer's next crossing of the sound barrier boom (and throw foes)? */
     public static boolean isBarrierReady(int id) { return hasFlag(id, FlightVisualStatePayload.BARRIER_READY); }
-    public static boolean isSkyhookSpinning(int id) { return hasFlag(id, FlightVisualStatePayload.SKYHOOK_SPIN); }
-    public static int skyhookDirection(int id) {
-        return (TELEMETRY.getOrDefault(id, 0) >> FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT) & 63;
-    }
-
     private static boolean hasFlag(int id, int flag) { return (TELEMETRY.getOrDefault(id, 0) & flag) != 0; }
 
     public static float phaseAge(int id, long now, float partial) {

@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.shapeshift.ShapeDecoy;
-import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -49,7 +48,8 @@ public final class SpeedUltimates {
      * A jab to the face drops the foe into slowed time. The speedster is gone: a ring of gold lightning races once round
      * the whole horizon while the foe hangs there, the sky going to night and back as the lap crosses the far side of
      * the world. They arrive in a sonic boom, wind a fist full of lightning, and an uppercut throws the foe into the sky.
-     * They run up the air in a spiral after it and hammer it back down into the ground.
+     * They run up the air in a spiral after it and hammer it back down into the ground. Whatever they ran past on the way
+     * round ({@code WakeArt.world}) arrives when they do.
      */
     public static final class AroundTheWorld extends Run {
         /** The jab lands; they leave; the lap runs from LAP to LAP_END; they arrive; the uppercut; the climb; the slam. */
@@ -89,7 +89,7 @@ public final class SpeedUltimates {
             cue();
             pose(ArmPose.SPEED_LUNGE, 8);
             piece(Piece.SPEED_ULT_WORLD, origin, base, 1);
-            AbilityEffects.send(level, Kind.SPEED_ZIP, origin, front(), 1);
+            piece(Piece.WAKE_DASH, origin, front(), 1);
             double d = reach;
             cinema(cam()
                     .key(0, -2.4, 2.3, 1.9, d * .6, 0, 1.3)
@@ -120,7 +120,7 @@ public final class SpeedUltimates {
             }
             if (age == LEAVE) {
                 Vec3 out = player.position().add(facing.scale(-20)).add(side.scale(6));
-                AbilityEffects.send(level, Kind.SPEED_ZIP, player.position(), out, 1.4F);
+                piece(Piece.WAKE_DASH, player.position(), out, 1.4F);
                 hide();
                 sound(player.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, .7F, 1.6F);
             }
@@ -135,7 +135,9 @@ public final class SpeedUltimates {
             if (age == ARRIVE) {
                 show();
                 face(foeCentre());
-                AbilityEffects.send(level, Kind.SPEED_BOOM, around(base, -6, 0, 1), player.position(), 1.6F);
+                // They've been everywhere, and some of it's come back with them.
+                piece(Piece.WAKE_WORLD, player.position(), player.position().add(facing), 1);
+                for (LivingEntity t : StyleOps.foes(player, player.position(), 7)) if (t != foe) shove(t, player.position().subtract(facing.scale(3)), 1.2, .3);
                 sound(player.position(), SoundEvents.GENERIC_EXPLODE.value(), .8F, 1.7F);
                 shake(player.position(), 16, .35F, 8);
                 pose(ArmPose.SPEED_THROW, 18);
@@ -153,7 +155,7 @@ public final class SpeedUltimates {
                 if (age == UPPER + 1) hover(true);
                 float k0 = (age - 1 - UPPER) / (float) (CLIMB_END - UPPER), k1 = (age - UPPER) / (float) (CLIMB_END - UPPER);
                 glide(climb(base, facing, k0), climb(base, facing, k1));
-                if (age % 3 == 0) AbilityEffects.send(level, Kind.SPEED_ZIP, climb(base, facing, k0), climb(base, facing, k1), .8F);
+                if (age % 3 == 0) piece(Piece.WAKE_DASH, climb(base, facing, k0), climb(base, facing, k1), .8F);
             }
             if (age == CLIMB_END + 1) {
                 still();
@@ -177,7 +179,7 @@ public final class SpeedUltimates {
                 sound(at, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, .7F);
                 sound(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2F, .8F);
                 shake(at, 24, .6F, 12);
-                AbilityEffects.send(level, Kind.SPEED_IMPACT, at, at.add(0, 1, 0), 2.2F);
+                piece(Piece.WAKE_HITS, at, at.add(0, 1, 0), 2.2F);
                 release();
             }
         }
@@ -193,7 +195,7 @@ public final class SpeedUltimates {
      * Between Heartbeats. The speedster vibrates so fast that they come apart: for a breath they blur in place, then
      * three illusions of them (their own face, armour and held items) tear loose and run. For twelve seconds the
      * illusions fight every enemy within 32 blocks of the speedster, each picking its own, striking from one side and
-     * then another as they blur round it, and turning on themselves everything that was hunting the speedster. An illusion
+     * then another as they blur round it, dragging it off away from the speedster after every blow, and turning on themselves everything that was hunting the speedster. An illusion
      * takes {@link #BLOWS} blows (stepping aside from each) before it breaks. The speedster, still vibrating, takes every
      * blow at half (the Ultimate engine halves blows on any caster whose run opens on its camera). When it ends, the
      * illusions run home into them.
@@ -208,6 +210,8 @@ public final class SpeedUltimates {
         public static final float DAMAGE = 2;
 
         private final List<Illusion> illusions = new ArrayList<>();
+        /** Whoever has turned on an illusion: they're the illusions' until they go home. */
+        private final java.util.Set<java.util.UUID> drawn = new java.util.HashSet<>();
 
         /** One illusion: its body, the enemy it fights, the side it comes at it from, and how many blows it has left. */
         private final class Illusion {
@@ -215,7 +219,7 @@ public final class SpeedUltimates {
             final int lane;
             LivingEntity mark;
             double side;
-            int blows = BLOWS, next, stuck, dodged = -100;
+            int blows = BLOWS, next, stuck, dodged = -100, haul = -100;
 
             Illusion(ShapeDecoy body, int lane) {
                 this.body = body;
@@ -248,7 +252,7 @@ public final class SpeedUltimates {
             if (age == SPLIT) split();
             if (age > SPLIT && age < HOME) {
                 for (Illusion illusion : illusions) if (illusion.standing()) fight(illusion, age);
-                if (age % 10 == 0) draw();
+                if (age % 5 == 0) draw();
             }
             if (age == HOME) home();
         }
@@ -269,9 +273,9 @@ public final class SpeedUltimates {
                 illusions.add(self[0]);
                 double a = Math.atan2(facing.z, facing.x) + i * Math.PI * 2 / ILLUSIONS;
                 Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a)).scale(3);
-                AbilityEffects.send(level, Kind.SPEED_ZIP, at, body.runToward(out), .8F);
+                piece(Piece.WAKE_DASH, at, body.runToward(out), .8F);
             }
-            AbilityEffects.send(level, Kind.SPEED_BURST, at, at.add(0, 1, 0), 1);
+            piece(Piece.WAKE_OFF, at, at.add(0, 1, 0), 1);
             sound(at, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.2F, 1.3F);
             sound(at, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .9F, 1.5F);
             shake(at, 10, .2F, 6);
@@ -284,6 +288,7 @@ public final class SpeedUltimates {
             if (illusion.mark == null || age % 10 == 0 || !fightable(illusion.mark)) illusion.mark = pick(illusion);
             LivingEntity mark = illusion.mark;
             Vec3 at = body.position();
+            if (mark != null && age < illusion.haul) { haul(illusion, mark); return; }
             if (mark == null) {
                 // Nothing to fight: guard the speedster, running a ring round them.
                 double a = age * .2 + illusion.lane * Math.PI * 2 / ILLUSIONS;
@@ -302,6 +307,17 @@ public final class SpeedUltimates {
             if (age >= illusion.next && flat <= reach + .9 && Math.abs(now.y - mark.getY()) < 2.5) strike(illusion, mark, age);
         }
 
+        /** Off with it, away from whoever they came out of, and it's dragged along behind. */
+        private void haul(Illusion illusion, LivingEntity mark) {
+            Vec3 out = mark.position().subtract(player.position()).multiply(1, 0, 1);
+            if (out.length() > RANGE - 14) { illusion.haul = age; return; }
+            Vec3 way = out.lengthSqr() < 1e-3 ? facing : out.normalize();
+            Vec3 now = move(illusion, mark.position().add(way.scale(3)), 1.5), pull = now.subtract(way.scale(1.3)).subtract(mark.position());
+            mark.setDeltaMovement(pull.scale(Math.min(1, 1.1 / Math.max(.1, pull.length()))).multiply(1, 0, 1).add(0, Math.max(mark.getDeltaMovement().y, .04), 0));
+            mark.hurtMarked = true;
+            if (mark instanceof Mob mob) mob.getNavigation().stop();
+        }
+
         /** Runs an illusion toward a spot (at most {@code speed} this tick), leaving a gold streak when it moves fast. */
         private Vec3 move(Illusion illusion, Vec3 spot, double speed) {
             ShapeDecoy body = illusion.body;
@@ -310,7 +326,7 @@ public final class SpeedUltimates {
             if (d < .05) return from;
             Vec3 to = body.runToward(want.scale(Math.min(speed, d) / d));
             if (to.distanceToSqr(from) > 1 && age % 2 == 0)
-                AbilityEffects.send(level, Kind.SPEED_TRAIL, from, to, .6F);
+                piece(Piece.WAKE_DASH, from, to, .6F);
             return to;
         }
 
@@ -326,7 +342,7 @@ public final class SpeedUltimates {
                 body.teleportTo(spot.x, spot.y, spot.z);
                 illusion.side = a;
                 illusion.stuck = 0;
-                AbilityEffects.send(level, Kind.SPEED_ZIP, from, spot, .8F);
+                piece(Piece.WAKE_DASH, from, spot, .8F);
                 return;
             }
             illusion.mark = null;
@@ -346,6 +362,7 @@ public final class SpeedUltimates {
             piece(Piece.SPEED_ULT_DODGE, body.position(), mark.getBoundingBox().getCenter(), .7F, player, 2);
             sound(mark.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .6F, 1.7F);
             illusion.next = age + STRIKE;
+            if (!Wake.heavy(mark)) illusion.haul = age + 9;
             // Round to another side for the next blow (the run there leaves afterimages).
             illusion.side += Math.PI * 2 / 3 * (illusion.lane % 2 == 0 ? 1 : -1);
         }
@@ -366,7 +383,7 @@ public final class SpeedUltimates {
             toward = toward.lengthSqr() < 1e-4 ? side : toward.normalize();
             Vec3 aside = new Vec3(-toward.z, 0, toward.x).scale(illusion.blows % 2 == 0 ? 1.8 : -1.8);
             Vec3 to = body.runToward(aside);
-            AbilityEffects.send(level, Kind.SPEED_DODGE, from, to, 1);
+            piece(Piece.WAKE_DASH, from, to, 1);
             sound(from, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .45F, 1.9F);
             // It answers at once.
             illusion.next = Math.min(illusion.next, age + 2);
@@ -377,8 +394,8 @@ public final class SpeedUltimates {
         private void breakApart(Illusion illusion) {
             ShapeDecoy body = illusion.body;
             Vec3 at = body.position();
-            AbilityEffects.send(level, Kind.SPEED_MIRAGE, at, at.add(0, 1.6, 0), 1);
-            AbilityEffects.send(level, Kind.SPEED_BURST, at, at.add(0, 1, 0), .8F);
+            piece(Piece.WAKE_ROUND, at, at.add(0, 1.6, 0), 1);
+            piece(Piece.WAKE_OFF, at, at.add(0, 1, 0), .8F);
             sound(at, SoundEvents.ILLUSIONER_MIRROR_MOVE, .8F, 1.8F);
             forgetTargets(body);
             body.discard();
@@ -424,8 +441,9 @@ public final class SpeedUltimates {
             List<Illusion> up = illusions.stream().filter(Illusion::standing).toList();
             if (up.isEmpty()) return;
             List<LivingEntity> friends = friends(RANGE + 4);
+            // One that was drawn and has lost sight of its illusion (its own goals let go of it) is drawn again.
             for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RANGE),
-                    m -> m.isAlive() && m.getTarget() != null && friends.contains(m.getTarget()))) {
+                    m -> m.isAlive() && (m.getTarget() == null ? drawn.contains(m.getUUID()) : friends.contains(m.getTarget())))) {
                 Illusion near = up.stream().min(java.util.Comparator.comparingDouble(i -> i.body.distanceToSqr(mob))).orElseThrow();
                 turn(mob, near.body);
             }
@@ -433,6 +451,7 @@ public final class SpeedUltimates {
 
         private void turn(Mob mob, ShapeDecoy body) {
             if (Signatures.boss(mob)) return;
+            drawn.add(mob.getUUID());
             mob.setTarget(body);
             if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
                 mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, body);
@@ -452,11 +471,11 @@ public final class SpeedUltimates {
             Vec3 at = player.position();
             for (Illusion illusion : illusions) {
                 if (!illusion.standing()) continue;
-                AbilityEffects.send(level, Kind.SPEED_ZIP, illusion.body.position(), at, .8F);
+                piece(Piece.WAKE_DASH, illusion.body.position(), at, .8F);
                 forgetTargets(illusion.body);
                 illusion.body.discard();
             }
-            AbilityEffects.send(level, Kind.SPEED_BURST, at, at.add(0, 1, 0), .9F);
+            piece(Piece.WAKE_OFF, at, at.add(0, 1, 0), .9F);
             pose(ArmPose.SPEED_STILL, 12);
             sound(at, SoundEvents.ILLUSIONER_MIRROR_MOVE, .9F, .9F);
         }
@@ -464,7 +483,7 @@ public final class SpeedUltimates {
         @Override protected void tidy(boolean broken) {
             for (Illusion illusion : illusions) {
                 if (!illusion.standing()) continue;
-                if (broken) AbilityEffects.send(level, Kind.SPEED_BURST, illusion.body.position(), illusion.body.position().add(0, 1, 0), .7F);
+                if (broken) piece(Piece.WAKE_OFF, illusion.body.position(), illusion.body.position().add(0, 1, 0), .7F);
                 forgetTargets(illusion.body);
                 illusion.body.discard();
             }
@@ -482,14 +501,16 @@ public final class SpeedUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * In the space of a breath the speedster runs to every friend within 32 blocks and brings them back: each one is set
-     * down beside them (never inside a wall), healed, cleansed and quickened, and every hostile shot in the air nearby
-     * is plucked out on the way. They stop in a gust that throws anyone close back.
+     * One lap, round every friend within 32 blocks, and they all come in behind the speedster in a line, holding on: healed,
+     * cleansed and quickened, and never set down inside a wall. Every hostile shot in the air nearby is plucked out on the way.
+     * They stop in a gust that throws anyone close back.
      */
     public static final class RescueRun extends Run {
         public static final int STEP = 3, START = 2, MAX = 8, TICKS = 40;
         public static final double RANGE = 32;
         private final List<LivingEntity> route = new ArrayList<>();
+        private final List<LivingEntity> picked = new ArrayList<>();
+        private Vec3 last;
 
         public RescueRun(ServerPlayer p, int tier, LivingEntity unused) { super(p, tier, POWER, "relay_run", null); }
 
@@ -504,7 +525,7 @@ public final class SpeedUltimates {
             cinema(cam().key(0, -3, 1.6, 2, 0, 0, 1.2).key(10, -8, 0, 16, 2, 0, 0).key(TICKS - 8, -7, 3, 11, 0, 0, .6).until(TICKS - 4));
             pose(ArmPose.SPEED_ESCORT, 10);
             hide();
-            AbilityEffects.send(level, Kind.SPEED_ZIP, player.position(), player.position(), 1);
+            piece(Piece.WAKE_DASH, player.position(), player.position(), 1);
             for (Projectile shot : shots(player.position(), 16)) {
                 piece(Piece.SPEED_ULT_DODGE, shot.position(), player.getBoundingBox().getCenter(), .4F, player, 1);
                 shot.discard();
@@ -518,10 +539,11 @@ public final class SpeedUltimates {
             return Mth.positiveModulo(a, Math.PI * 2);
         }
 
-        /** The spot beside the speedster the {@code i}th of {@code n} friends is set down at. */
-        public static Vec3 spot(Vec3 at, int i, int n) {
-            double a = i * Math.PI * 2 / Math.max(1, n);
-            return at.add(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6);
+        /** Where the {@code i}th of them ends up: behind the speedster, in a line, and it curls the way they came in. */
+        public static Vec3 spot(Vec3 at, Vec3 facing, int i) {
+            double k = i * .22;
+            Vec3 back = facing.reverse(), side = new Vec3(-facing.z, 0, facing.x);
+            return at.add(back.scale(1.5 + i * 1.15 * Math.cos(k))).add(side.scale(i * 1.15 * Math.sin(k)));
         }
 
         @Override protected void beat(int age) {
@@ -529,16 +551,12 @@ public final class SpeedUltimates {
             if (age >= START && (age - START) % STEP == 0 && i < route.size()) {
                 LivingEntity friend = route.get(i);
                 if (friend.isAlive() && friend.level() == level) {
-                    Vec3 was = friend.position(), want = spot(origin, i, route.size());
-                    Vec3 to = SpeedService.safe(friend, want) ? want : was;
-                    piece(Piece.SPEED_ULT_RESCUE, origin, was, 1, player, i);
-                    if (to != was) {
-                        AbilityEffects.send(level, Kind.SPEED_ZIP, was, to, 1);
-                        if (friend instanceof ServerPlayer other) com.jayptucker.heroesevolved.combat.StyleHits.blink(other, to);
-                        else { friend.teleportTo(to.x, to.y, to.z); friend.resetFallDistance(); }
-                    }
+                    Vec3 was = friend.position();
+                    piece(Piece.SPEED_ULT_RESCUE, last == null ? origin : last, was, 1, player, i);
+                    last = was;
+                    picked.add(friend);
                     aid(friend);
-                    sound(to, SoundEvents.PLAYER_ATTACK_SWEEP, .6F, 2);
+                    sound(was, SoundEvents.PLAYER_ATTACK_SWEEP, .6F, 2);
                 }
             }
             int done = START + route.size() * STEP + 2;
@@ -546,11 +564,24 @@ public final class SpeedUltimates {
                 show();
                 aid(player);
                 Vec3 at = player.position();
+                if (last != null) piece(Piece.SPEED_ULT_RESCUE, last, at, 1, player, route.size());
+                int n = 0;
+                for (LivingEntity friend : picked) if (friend.isAlive() && friend.level() == level) bring(friend, at, n++);
                 com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, Piece.SPEED_GUST, at, at.add(facing), 1.4F, null);
                 for (LivingEntity t : StyleOps.foes(player, at, 6)) shove(t, at, 1.2, .4);
                 sound(at, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.2F, .8F);
                 pose(ArmPose.SPEED_STILL, 14);
             }
+        }
+
+        /** In the line, or the nearest there's room to it. */
+        private void bring(LivingEntity friend, Vec3 at, int n) {
+            Vec3 was = friend.position(), to = spot(at, facing, n);
+            for (int k = n; k >= 0 && !SpeedService.safe(friend, to); k--) to = spot(at, facing, k);
+            if (!SpeedService.safe(friend, to)) return;
+            piece(Piece.WAKE_DASH, to.subtract(facing.scale(4)), to, .8F, friend, 0);
+            if (friend instanceof ServerPlayer other) com.jayptucker.heroesevolved.combat.StyleHits.blink(other, to);
+            else { friend.teleportTo(to.x, to.y, to.z); friend.resetFallDistance(); }
         }
 
         private void aid(LivingEntity friend) {

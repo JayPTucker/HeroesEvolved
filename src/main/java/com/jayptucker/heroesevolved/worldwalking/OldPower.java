@@ -33,9 +33,9 @@ public enum OldPower {
         return switch (MimicColors.power(index)) {
             case "pyrokinesis", "hydrokinesis", "radiation", "regeneration", "empathic_mimicry", "aurora", "sunborn" -> JET;
             case "cryokinesis", "matter_assembly", "phasing" -> LANCES;
-            case "electrokinesis", "power_amplification" -> BOLT;
-            case "quake", "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
-            case "telekinesis", "telepathy", "time_manipulation", "power_absorption" -> GRIP;
+            case "electrokinesis" -> BOLT;
+            case "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
+            case "telekinesis", "telepathy", "time_manipulation" -> GRIP;
             default -> SLASHES;
         };
     }

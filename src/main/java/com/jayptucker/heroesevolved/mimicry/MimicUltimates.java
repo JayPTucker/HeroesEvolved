@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Empathic Mimicry's three Ultimates, each sung in the powers the empath remembers (the same voices as Chorus: every
- * one remembered, filled up to three from the easiest echoes); {@code MimicArt} draws them from these beats.
+ * Empathic Mimicry's three Supers, each from everybody they remember (the same as Chorus: filled up to three from the easiest); {@code MimicArt}
+ * draws them from these beats.
  */
 public final class MimicUltimates {
     private MimicUltimates() {}
@@ -41,7 +41,7 @@ public final class MimicUltimates {
             case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.CryoService.chill(t, 60, p);
             case "electrokinesis" -> com.jayptucker.heroesevolved.weapons.Jamming.jam(t, 60, p);
             case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroService.soak(t, 120);
-            case "quake", "telekinesis", "phasing" -> StyleOps.push(t, new Vec3(0, .6, 0));
+            case "telekinesis", "phasing" -> StyleOps.push(t, new Vec3(0, .6, 0));
             case "sonic_resonance" -> StyleOps.effect(t, MobEffects.WEAKNESS, 80, 0);
             case "telepathy" -> StyleOps.effect(t, MobEffects.CONFUSION, 80, 0);
             case "time_manipulation", "superspeed" -> StyleOps.effect(t, MobEffects.MOVEMENT_SLOWDOWN, 80, 1);
@@ -58,7 +58,7 @@ public final class MimicUltimates {
             case "hydrokinesis" -> MobEffects.DOLPHINS_GRACE;
             case "regeneration" -> MobEffects.REGENERATION;
             case "electrokinesis", "time_manipulation" -> MobEffects.DIG_SPEED;
-            case "quake", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
+            case "phasing", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
             case "telepathy", "vibe", "sunborn" -> MobEffects.NIGHT_VISION;
             case "matter_assembly", "invisibility" -> MobEffects.ABSORPTION;
             // The new world's: what they lift, they weigh.
@@ -72,13 +72,16 @@ public final class MimicUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Gold threads take hold of the foe and lift it. The empath runs through every power he remembers, one strike each,
-     * each in its own colour and with its own touch (a burn, a chill, a jam, a soaking...). Then all the colours braid
-     * into one rope of light and he drives it through the foe.
+     * Gold threads take hold of the foe and lift it. Everybody they remember strikes it once, each in their own colour and with their own
+     * touch (a burn, a chill, a jam, a soaking...). Whatever a friend does to it meanwhile goes in as well. Then it's all plaited into one rope
+     * of light, and driven through it.
      */
     public static final class EverythingAtOnce extends Run {
         public static final int HOLD = 10, FIRST = 14, EVERY = 12, BRAID = 76, LANCE = 92, TICKS = 120;
+        /** The most friends' blows can add to it, and what share of each goes in. */
+        static final float ROPE = 16, SHARE = .5F;
         private final List<String> voices;
+        private float rope;
 
         public EverythingAtOnce(ServerPlayer p, int tier, LivingEntity foe) {
             super(p, tier, POWER, "prismatic_overflow", foe);
@@ -108,17 +111,17 @@ public final class MimicUltimates {
             int n = Math.min(5, voices.size());
             if (age >= FIRST && age < FIRST + n * EVERY && (age - FIRST) % EVERY == 0) {
                 int i = (age - FIRST) / EVERY;
-                pose(i % 2 == 0 ? ArmPose.MIMIC_SHIFT : ArmPose.MIMIC_TOUCH, 6);
+                pose(ArmPose.MIMIC_EACH, 11);
                 zap(foe, 2.5F);
                 rider(player, foe, voices.get(i));
                 PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.AMETHYST_CLUSTER_HIT, 1.2F, .8F + i * .15F);
                 sound(foeCentre(), SoundEvents.ILLUSIONER_CAST_SPELL, .6F, 1.2F + i * .1F);
             }
-            if (age == BRAID) { pose(ArmPose.MIMIC_OPEN, LANCE - BRAID); sound(player.position(), SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F); }
+            if (age == BRAID) { pose(ArmPose.MIMIC_PLAIT, LANCE - BRAID); sound(player.position(), SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F); }
             if (age == LANCE) {
-                pose(ArmPose.MIMIC_SHIFT, 10);
-                zap(foe, 14);
+                pose(ArmPose.MIMIC_DRIVE, 14);
+                zap(foe, 14 + rope);
                 for (String v : voices) rider(player, foe, v);
                 for (LivingEntity t : others(foeAt(), 4)) { zap(t, 4); shove(t, foeAt(), .9, .3); }
                 sound(foeCentre(), SoundEvents.BEACON_DEACTIVATE, 1.4F, 1.6F);
@@ -128,7 +131,19 @@ public final class MimicUltimates {
             }
         }
 
+        /** A friend has hit it as well: that goes into the rope. */
+        void friend(ServerPlayer p, LivingEntity t, float hard) {
+            if (t != foe || age >= LANCE || rope >= ROPE) return;
+            rope = Math.min(ROPE, rope + hard * SHARE);
+            piece(Piece.MIMIC_THREAD, MimicMoves.chest(p), foeCentre(), 1, player, p.getId());
+            sound(foeCentre(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1 + rope / ROPE);
+        }
+        public float rope() { return rope; }
         public List<String> voices() { return voices; }
+    }
+    /** Somebody has hurt somebody: if a friend of theirs has it up there, it goes into the rope. */
+    static void hit(ServerPlayer p, LivingEntity t, float hard) {
+        for (Run run : com.jayptucker.heroesevolved.combat.Ultimates.live()) if (run instanceof EverythingAtOnce it && it.player != p && com.jayptucker.heroesevolved.team.Allies.allied(it.player, p)) it.friend(p, t, hard);
     }
 
     // ------------------------------------------------------------------
@@ -136,9 +151,8 @@ public final class MimicUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * For twelve seconds the empath's remembered powers circle him as rings of their own colour. He feels every blow
-     * only half, and the other half goes straight back at whoever struck, a bolt in the colour of the power he is
-     * channeling.
+     * For twelve seconds everybody they remember goes round them. They feel only half of every blow, and the other half goes back at whoever
+     * struck it, as the same blow: an axe goes back an axe.
      */
     public static final class MirrorSoul extends Run {
         public static final int TICKS = 240, INTRO = 22;
@@ -172,9 +186,14 @@ public final class MimicUltimates {
             int last = answered.getOrDefault(attacker.getUUID(), -100);
             if (age - last < 20) return;
             answered.put(attacker.getUUID(), age);
-            zap(attacker, Math.min(8, half));
+            // The same blow: an axe goes back an axe.
+            float hard = Math.min(8, half);
+            pose(ArmPose.MIMIC_SOUL, 16);
+            com.jayptucker.heroesevolved.combat.StyleHits.hurt(attacker, new net.minecraft.world.damagesource.DamageSource(event.getSource().is(DamageTypeTags.BYPASSES_ARMOR) ? player.damageSources().magic().typeHolder() : event.getSource().typeHolder(), player), hard);
+            if (event.getSource().is(DamageTypeTags.IS_FIRE)) attacker.igniteForSeconds(3);
             String voice = voices.get((age / 20) % voices.size());
             piece(Piece.MIMIC_VOICE, player.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(), MimicColors.index(voice), null, age);
+            piece(Piece.MIMIC_RETURNS, player.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(), 1, player, attacker.getId());
         }
     }
 
@@ -183,14 +202,16 @@ public final class MimicUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Gold threads run from the empath to every friend within fourteen blocks, each carrying one of the powers he
-     * remembers. They heal (more for every power he holds), lose their harmful effects, and for fifteen seconds wear a
-     * little of that power: a firebender's warmth, a speedster's legs, a healer's blood.
+     * A thread to every friend within fourteen blocks, each with one of the powers they remember going down it. They mend (more for every power),
+     * whatever's wrong with them comes off, and for fifteen seconds they wear a little of that power. If they'd rather have another, they crouch.
      */
     public static final class SharedGift extends Run {
         public static final int TICKS = 300, INTRO = 22;
         public static final double RANGE = 14;
         private final List<String> voices;
+        /** Which each friend's wearing, and whether they were crouched last time: crouch, and it's the next one. */
+        private final Map<UUID, Integer> wears = new HashMap<>();
+        private final java.util.Set<UUID> crouched = new java.util.HashSet<>();
 
         public SharedGift(ServerPlayer p, int tier, LivingEntity unused) {
             super(p, tier, POWER, "kindred_light", null);
@@ -209,12 +230,33 @@ public final class MimicUltimates {
                 String voice = voices.get(i % voices.size());
                 StyleOps.heal(f, 8 + voices.size());
                 StyleOps.cleanse(f);
+                wears.put(f.getUUID(), i % voices.size());
                 StyleOps.effect(f, boon(voice), TICKS, 0);
+                if (f instanceof ServerPlayer q && q != player) MimicMoves.tell(q, "mimicry.heroesevolved.gift", MimicryService.name(Glimpses.id(voice)));
                 piece(Piece.MIMIC_ULT_GIFT, player.position(), f.position(), MimicColors.index(voice), f, player.getId());
             }
             sound(player.position(), SoundEvents.PLAYER_LEVELUP, .7F, 1.4F);
         }
 
-        @Override protected void beat(int age) {}
+        @Override protected void beat(int age) {
+            if (age >= TICKS || voices.size() < 2) return;
+            for (LivingEntity f : friends(RANGE * 2)) {
+                if (!(f instanceof ServerPlayer q) || !wears.containsKey(q.getUUID())) continue;
+                if (!q.isCrouching()) { crouched.remove(q.getUUID()); continue; }
+                if (!crouched.add(q.getUUID())) continue;
+                swaps(q, TICKS - age);
+            }
+        }
+        /** They'd rather have the next one. */
+        public void swaps(ServerPlayer q, int left) {
+            int was = wears.getOrDefault(q.getUUID(), 0), next = (was + 1) % voices.size();
+            q.removeEffect(boon(voices.get(was)));
+            wears.put(q.getUUID(), next);
+            StyleOps.effect(q, boon(voices.get(next)), Math.max(20, left), 0);
+            piece(Piece.MIMIC_ULT_GIFT, player.position(), q.position(), MimicColors.index(voices.get(next)), q, player.getId());
+            MimicMoves.tell(q, "mimicry.heroesevolved.gift", MimicryService.name(Glimpses.id(voices.get(next))));
+            sound(q.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.3F);
+        }
+        public String wears(LivingEntity f) { Integer i = wears.get(f.getUUID()); return i == null ? null : voices.get(i); }
     }
 }

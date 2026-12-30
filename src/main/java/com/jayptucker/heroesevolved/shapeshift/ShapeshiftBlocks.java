@@ -42,6 +42,8 @@ public final class ShapeshiftBlocks {
         @Nullable Vec3 last;
         int ticks;
         @Nullable BlockPos cell;
+        /** Watched Pot: off somewhere, and nobody's looking. */
+        boolean sly;
     }
 
     private static final Map<UUID, Still> STILL = new HashMap<>();
@@ -102,7 +104,8 @@ public final class ShapeshiftBlocks {
     /** A settled block goes unnoticed by any mob that wasn't already hunting it when it settled. */
     static boolean unnoticed(ServerPlayer player, Mob mob) {
         ShapeshiftService.Morph m = ShapeshiftService.wearing(player);
-        return m != null && m.form.isBlock() && settled(player) && !m.hunters.containsKey(mob.getUUID());
+        Still s = STILL.get(player.getUUID());
+        return m != null && m.form.isBlock() && s != null && (s.cell != null || s.sly) && !m.hunters.containsKey(mob.getUUID());
     }
 
     /** Every tick a block form is worn: count the stillness, settle at three seconds, wake on any move. */
@@ -112,6 +115,9 @@ public final class ShapeshiftBlocks {
         Vec3 now = player.position();
         boolean moved = s.last == null || now.distanceToSqr(s.last) > 1.0E-4;
         s.last = now;
+        // Watched Pot: at a run while nobody's looking, and no time at all to be a block again when somebody does.
+        boolean pot = ShapeHidden.knows(player, "watched_pot"), sly = pot && s.cell == null && !seen(player);
+        if (sly != s.sly) { s.sly = sly; hurry(player, sly); }
         if (s.cell != null) {
             double dx = now.x - (s.cell.getX() + .5), dz = now.z - (s.cell.getZ() + .5), dy = now.y - s.cell.getY();
             // Position alone decides: the snap is a teleport, and until the client answers it the server may think the
@@ -120,7 +126,22 @@ public final class ShapeshiftBlocks {
             return;
         }
         if (moved || !player.onGround() || player.isPassenger() || player.isSwimming() || player.isInWater()) { s.ticks = 0; return; }
+        if (pot && !sly) s.ticks = Math.max(s.ticks, SETTLE_TICKS - 2);
         if (++s.ticks >= SETTLE_TICKS) settle(morph, s);
+    }
+    /** Whether anybody has their eyes on it: anything at all, facing it, with nothing in the way. */
+    private static boolean seen(ServerPlayer player) {
+        Vec3 middle = player.getBoundingBox().getCenter();
+        return !player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(24), e -> e != player && e.isAlive() && !e.isSpectator()
+                && (e instanceof Mob || e instanceof net.minecraft.world.entity.player.Player) && !(e instanceof ShapeDecoy)
+                && e.getViewVector(1).dot(middle.subtract(e.getEyePosition()).normalize()) > .35 && e.hasLineOfSight(player)).isEmpty();
+    }
+    private static final net.minecraft.resources.ResourceLocation SLY = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "watched_pot");
+    private static void hurry(ServerPlayer player, boolean on) {
+        var speed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        speed.removeModifier(SLY);
+        if (on) speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(SLY, .9, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
     /** Snaps the body into the grid cell it stands in, if it stands on a block's top and the cell is free. */
@@ -163,7 +184,7 @@ public final class ShapeshiftBlocks {
     }
 
     /** Stops tracking stillness (the form ended or changed). */
-    static void forget(ServerPlayer player) { STILL.remove(player.getUUID()); }
+    static void forget(ServerPlayer player) { if (STILL.remove(player.getUUID()) != null) hurry(player, false); }
 
     static void clear() { STILL.clear(); }
 

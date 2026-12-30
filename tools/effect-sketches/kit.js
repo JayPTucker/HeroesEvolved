@@ -289,14 +289,15 @@ const K = (() => {
    * Draws a blocky figure at pos (its feet), facing yaw (0 faces +x; positive turns toward +z), in pose:
    * raiseR/raiseL (arm forward, radians), spreadR/spreadL (arm out to the side), legR/legL (forward swing),
    * lean (forward), headPitch, roll (whole body about its forward axis), tumble (whole body about its side axis,
-   * for things thrown), drop (feet lowered), armour {helmet, chest} and hurt (0 to 1, the red flash).
+   * for things thrown), drop (feet lowered), armour {helmet, chest} hurt (0 to 1, the red flash)
+   * soot (0 to 1, blackened), wet (0 to 1, soaked through) and ice (0 to 1, rimed over).
    */
   /** NEW: a canvas that draws solid things in their own colours, even where a scene's light runs slow. */
   const own = c => ({ solid: () => c.solid(), camera: () => c.camera(), boxM: (at, h, M, col) => c.boxM(at, h, M, col, 0.5) });
   function figure(c, kind, pos, yaw, pose = {}) {
     if (!c.solid()) return;
     const s = SKIN[kind] || SKIN.hero, thin = kind === 'skeleton';
-    const tint = col => pose.hurt ? mixc(col, HURT, 0.55 * pose.hurt) : col;
+    const sooty = col => pose.soot ? mixc(col, [0.07, 0.05, 0.05], 0.72 * pose.soot) : col, damp = col => pose.wet ? mixc(sooty(col), [0.05, 0.16, 0.22], 0.45 * pose.wet) : sooty(col), cold = col => pose.ice ? mixc(damp(col), [0.66, 0.86, 0.95], 0.5 * pose.ice) : damp(col), tint = col => pose.hurt ? mixc(cold(col), HURT, 0.55 * pose.hurt) : cold(col);
     const W = mm(mm(rotY(-yaw), rotX(pose.roll || 0)), rotZ(-(pose.tumble || 0)));
     const hip = [0, 12 * PX, 0];
     const L = mm(W, rotZ(-(pose.lean || 0)));

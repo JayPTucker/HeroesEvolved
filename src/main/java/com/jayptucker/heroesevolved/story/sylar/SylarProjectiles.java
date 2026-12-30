@@ -85,7 +85,7 @@ public final class SylarProjectiles {
     /** He takes it out of the air at {@code at}; with his hands full already, it is only knocked aside. */
     private static void take(ServerLevel level, Projectile shot, SylarEntity boss, Vec3 at, Vec3 way) {
         if (HELD.values().stream().filter(other -> other.boss == boss).count() >= MAX_HELD) { aside(level, shot, boss, at, way); return; }
-        HELD.put(shot, new Caught(boss, shot.getOwner(), shot.getDeltaMovement(), shot.isNoGravity(), level.getGameTime() + HOLD_TICKS));
+        HELD.put(shot, new Caught(boss, shot.getOwner(), shot.getDeltaMovement(), com.jayptucker.heroesevolved.newpower.Lent.WEIGHT.without(shot), level.getGameTime() + HOLD_TICKS));
         boss.catching(true);
         shot.setPos(at); shot.setNoGravity(true); shot.setDeltaMovement(Vec3.ZERO);
         sync(level, shot, 0, way.normalize());

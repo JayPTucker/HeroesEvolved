@@ -314,7 +314,7 @@ public final class ElectroTreeGameTests {
 
     @GameTest(template = "rewind_empty", batch = "electro.pvp", timeoutTicks = 60)
     public static void aPlayerCanCrouchTheLineIntoTheGround(GameTestHelper h) {
-        NewHero hero = real(h, 12), other = new NewHero(h, ModAbilities.QUAKE_ID, 5, true);
+        NewHero hero = real(h, 12), other = new NewHero(h, ModAbilities.PHASING_ID, 5, true);
         hero.check(() -> {
             hero.pvp();
             other.p.setPos(hero.p.position().add(1, 0, 5));

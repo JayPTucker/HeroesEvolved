@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Drop Hammer (Matter Assembly and Quake): the engineer throws up a drop hammer over the foe, its plan first, then two
- * posts, a beam and a great ram flying from the hand and snapping in; the quaker stamps, the shock runs through the
+ * Drop Hammer (Matter Assembly and Geokinesis): the engineer throws up a drop hammer over the foe, its plan first, then two
+ * posts, a beam and a great ram flying from the hand and snapping in; the geokinetic stamps, the shock runs through the
  * ground and up the posts, the ram shakes loose and drives the foe into the ground; the frame shatters and its Matter
  * flies home.
  *
@@ -71,19 +71,19 @@ public final class DropHammer implements PowerCombos.Combo {
 
     @Override public String id() { return "drop_hammer"; }
     @Override public ResourceLocation first() { return ModAbilities.MATTER_ASSEMBLY_ID; }
-    @Override public ResourceLocation second() { return ModAbilities.QUAKE_ID; }
+    @Override public ResourceLocation second() { return ModAbilities.PHASING_ID; }
     @Override public int ticks() { return TICKS; }
     @Override public int landAt() { return LAND; }
     @Override public double rise() { return 6; }
 
     @Override public void start(Run run) {
-        ServerPlayer engineer = run.first, quake = run.second;
+        ServerPlayer engineer = run.first, earth = run.second;
         ArmPosePayload.show(engineer, ArmPose.MATTER_FORM, 8);
         int foe = run.target.getId();
         // Both halves are told where the engineer stood: the frame is square to that line. It stands on the ground, under
         // a foe hovering a little way up too, tall enough for the ram to clear it.
         PowerCombos.show(run.level(), Piece.COMBO_HAMMER_FRAME, run.ground, engineer.position(), run.tall(), engineer, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_SHOCK, run.ground, engineer.position(), run.tall(), quake, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_SHOCK, run.ground, engineer.position(), run.tall(), earth, foe);
         PowerCombos.sound(run.level(), engineer.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.2F);
     }
 
@@ -107,14 +107,14 @@ public final class DropHammer implements PowerCombos.Combo {
     }
 
     @Override public void land(Run run) {
-        ServerPlayer engineer = run.first, quake = run.second;
-        // The ram is the engineer's, the shock that drove it the quaker's.
+        ServerPlayer engineer = run.first, earth = run.second;
+        // The ram is the engineer's, the shock that drove it the geokinetic's.
         PowerCombos.strike(run, engineer, damage -> {
             StyleHits.hurt(engineer, run.target, damage * .55F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            StyleHits.hurt(quake, run.target, damage * .45F);
+            StyleHits.hurt(earth, run.target, damage * .45F);
         });
-        PowerCombos.splash(run, quake, (other, damage) -> StyleHits.hurt(quake, other, damage));
+        PowerCombos.splash(run, earth, (other, damage) -> StyleHits.hurt(earth, other, damage));
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.ANVIL_LAND, 1.2F, .5F);
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.4F, .6F);
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.GENERIC_EXPLODE.value(), .8F, .8F);

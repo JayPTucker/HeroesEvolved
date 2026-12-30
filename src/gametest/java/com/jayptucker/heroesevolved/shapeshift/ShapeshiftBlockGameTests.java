@@ -80,8 +80,6 @@ public final class ShapeshiftBlockGameTests {
             h.assertTrue(Math.abs(p.getMaxHealth() - 20) < 1.0E-3, "A block keeps a person's health");
             h.assertTrue(ShapeshiftInstinct.move(p) == InstinctMove.STRIKE, "A block's Instinct is a plain strike");
             h.assertTrue(ShapeshiftService.forms(p).stream().anyMatch(f -> f.key().equals("block:minecraft:stone")), "Stone is remembered");
-            ShapeshiftForm creature = ShapeshiftService.lastCreature(p);
-            h.assertTrue(creature != null && creature.type() == EntityType.COW, "Hybrid's last creature skips the block");
             h.assertTrue(ShapeshiftService.revert(p), "Back to your own body");
         } finally { ShapeshiftService.forget(p); }
         h.succeed();

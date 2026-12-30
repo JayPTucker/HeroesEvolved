@@ -648,7 +648,7 @@ public final class BunkerAndPowersGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "invisibility")
-    public static void fadeHidesFromMobsAndDamageRevealsIt(GameTestHelper h) {
+    public static void fadeHidesFromMobsAndABlowFindsSomeOfIt(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.INVISIBILITY_ID, 5);
         var zombie = EntityType.ZOMBIE.create(h.getLevel());
         zombie.setNoAi(true); zombie.moveTo(p.getX(), p.getY(), p.getZ() + 6, 0, 0);
@@ -658,7 +658,7 @@ public final class BunkerAndPowersGameTests {
             zombie.setTarget(p);
             h.assertTrue(zombie.getTarget() == null, "A mob six blocks away cannot pick out an unseen player");
             p.hurt(p.damageSources().generic(), 1);
-            h.assertTrue(!InvisibilityService.isUnseen(p) && InvisibilityService.isFaded(p), "Damage flickers you visible without ending the fade");
+            h.assertTrue(InvisibilityService.isFaded(p) && InvisibilityService.exposure(p) > 0, "A blow finds a bit of you, and doesn't end the fade");
             h.assertTrue(InvisibilityService.toggleFade(p) && !InvisibilityService.isFaded(p), "Pressing again reappears");
             h.succeed();
         } finally { InvisibilityService.forget(p); zombie.discard(); }
@@ -671,15 +671,18 @@ public final class BunkerAndPowersGameTests {
         try {
             h.assertTrue(MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 3), "A power can be remembered");
             h.assertTrue(!MimicryService.remember(p, ModAbilities.MIMICRY_ID, 3), "Mimicry cannot copy itself");
-            var echo = AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(AbilitySlot.PRIMARY);
+            var echo = com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().get(AbilitySlot.PRIMARY);
             var context = new AbilityUseContext(p, ModAbilities.MIMICRY_ID, 3, false);
             float health = victim.getHealth();
             h.assertTrue(echo.canUse(context) && echo.activate(context) == AbilityActivationResult.SUCCESS, "Echo I charges the borrowed Cinder Spear");
             echo.release(context);
-            h.assertTrue(victim.getHealth() < health, "The borrowed fire actually burns");
             h.assertTrue(MimicryService.memory(p).powers().size() == 1, "Memories are kept");
-            h.succeed();
-        } finally { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); }
+            // The spear is in the air for a moment.
+            h.runAfterDelay(6, () -> {
+                try { h.assertTrue(victim.getHealth() < health, "The borrowed fire actually burns"); h.succeed(); }
+                finally { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); }
+            });
+        } catch (RuntimeException | AssertionError e) { victim.discard(); MimicryService.forget(p); com.jayptucker.heroesevolved.pyro.PyroService.forget(p); throw e; }
     }
 
     /** Every technique in every tree can be cast without error, with an enemy and a friend nearby. */
@@ -713,7 +716,8 @@ public final class BunkerAndPowersGameTests {
             }
         }
         // A floor and not the number itself, which moves with every tree that is redone: this only catches a loop that skips them all.
-        h.assertTrue(tried > 70, "Expected most of the other fifteen powers' techniques, tried " + tried);
+        // A power made again on the 2.0 kit casts its own skills too, and has tests of its own, so fewer come through here each time.
+        h.assertTrue(tried > 30, "Expected most of the other fifteen powers' techniques, tried " + tried);
         h.succeed();
     }
 }

@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +36,7 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FeralHand {
-    /** The three strikes, in order: what the drawing's scale names (1, 2, 3). */
+    /** The three strikes, in order: what the drawing's told (a claw, a horn, a jaw). */
     public static final int CLAW = 0, HORN = 1, JAW = 2;
 
     private static final class Run {
@@ -90,10 +89,13 @@ public final class FeralHand {
         Vec3 shoulder = ShapeshiftGeometry.shoulder(p, 1);
         Vec3 middle = t.position().add(0, t.getBbHeight() * .6, 0);
         Vec3 at = t.getBoundingBox().clip(shoulder, middle).orElse(middle);
-        // The body before the effect: the arm thrown out to rake, the horned fist driven down, the palm closing as a jaw.
-        ArmPosePayload.show(p, strike == CLAW ? ArmPose.SHIFT_LUNGE : strike == HORN ? ArmPose.SHIFT_SLAM : ArmPose.SHIFT_TOUCH,
-                strike == HORN ? 12 : 10);
-        SetPiecePayload.send(level, Piece.SHIFT_FERAL, shoulder, at, strike + 1, p);
+        // The body before the effect: the paw across, the horn up from low down, the palm open and shutting.
+        ArmPosePayload.show(p, strike == CLAW ? ArmPose.SHIFT_PAW : strike == HORN ? ArmPose.SHIFT_RAKE : ArmPose.SHIFT_TOUCH, strike == HORN ? 12 : 10);
+        PartKind kind = strike == CLAW ? PartKind.CLAW : strike == HORN ? PartKind.HORNS : PartKind.JAWS;
+        ShapeshiftForm of = Bestiary.of(p, kind);
+        Parts.PARTS.flash(p, PartKind.Slot.ARM, of != null && strike == CLAW ? of : Bestiary.chosen(p, PartKind.Slot.ARM), PartKind.CLAW, 16);
+        ShapeMoves.show(p, Piece.SHIFT_REACH, shoulder, at, 9, p, kind.ordinal());
+        ShapeMoves.show(p, Piece.SHIFT_BLOW, at, at.add(ShapeMoves.away(p.position(), t.position(), ShapeMoves.forward(p))), .8 + .1 * strike, null, kind.ordinal());
         Signatures.hit(t, p.damageSources().mobAttack(p), ShapeshiftGeometry.feralDamage(tier));
         Vec3 look = p.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, p.getYRot()) : look.normalize();
@@ -101,7 +103,7 @@ public final class FeralHand {
         switch (strike) {
             case CLAW -> {
                 level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .9F, 1.3F);
-                level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, .8F, 1.7F);
+                level.playSound(null, t.getX(), t.getY(), t.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, .8F, 1.7F);
             }
             case HORN -> {
                 if (!boss) ShapeshiftInstinct.knock(t, look.scale(ShapeshiftGeometry.FERAL_THROW).add(0, .32, 0));

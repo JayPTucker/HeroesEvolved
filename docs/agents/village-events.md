@@ -75,7 +75,7 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   powers, the blackout, raids, no sunburn) asks for `TOTALITY`, and so leaves a ring alone with no change. What happens at the height of either (powers handed out,
   Helixite, the armour) asks `phase.middle()`; what hurts to look at asks `phase.burns()`. Phases are saved by number, so `RING` stands last. Which one is a ring is counted, not worked out from the
   day (`EclipseSavedData.nextIsRing`, `counted`), so a calendar that moves loses none; only the calendar's own Eclipses count, never an admin's. The wall calendar says it from the
-  first day of the cycle. What it gives is `events/Ringlight`, a mob effect (`ModItems.RINGLIT`) that `amplify/Amplification` reads for costs. A game test's players aren't ticked, so their effects never run out: check
+  first day of the cycle. What it gives is `events/Ringlight`, a mob effect (`ModItems.RINGLIT`) that `combat/Supercharge` reads for costs. A game test's players aren't ticked, so their effects never run out: check
   how long is left instead. Tests: `RingEclipseGameTests`.
 - **Whether somebody looks at the sun is asked of the sun they see.** A shader pack may tilt the sun's path (Complementary: 40 degrees), which only the client knows
   (`IrisLink.sunPathRotation`), so `client/SunLeanClient` tells the server the tilt and `helix/EclipseGlasses.sun` turns the server's sun the same way. The server clamps it, and it only
@@ -357,7 +357,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
     `elapsed += pace`, so a slowed one is drawn where it is.
   - **The far hand is a held thing** (`MeteorGrips`): a map of `ServerPlayer` to meteor, ticked from the meteor's own
     tick, paid with `StaminaDrain` (the Grip's table drain times `gripCost`, never `tryConsume`), dropped by `holds()`
-    (out of reach, can't act, power lost). `TelekinesisAbility.GripAction` asks `MeteorGrips` first in `canUse`,
+    (out of reach, can't act, power lost). Grip (`telekinesis/KineticMoves`) asks `MeteorGrips` first in `canUse`,
     `activate` (fling if holding) and `deactivate` (Shift lets go). Steering moves `land` toward the aim a step a tick,
     clamped to `steerMost` from `aimed` (where it was first going), and looks the ground up again only when the spot
     crosses a block. A great one steered 16+ blocks takes a ticket on its new spot (`landKey`), as a falling star
@@ -367,7 +367,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
     `BossLocks.gifted(by) && !BossLocks.plain(source)`); ringing multiplies the blow and both caps by `CRACKED`; cold on
     a hot rock calls `quench` (a `whole` blow of `thermal(max)`, half credited to the heater). They go to the client as
     bits in `MeteorPayload.marks`, drawn by `MeteorAnswerArt.live`.
-  - **Bracing asks the lock table's clock:** `Meteors.bracer` is the nearest Quake user inside the ring who can act and
+  - **Bracing asks the lock table's clock:** `Meteors.bracer` is the nearest geokinetic inside the ring who can act and
     `BossLocks.usedWithin(p, BRACE_TICKS)`; `Impact` takes `braced` and scales harm, shove, fire and crater. It is
     decided in the meteor's last `BRACE_LEAD` (14) ticks and kept in `Meteor.bracedBy`, because the brace's plates take
     that long to lock: sent at the landing, they were laid under the impact's flash and dust and never seen.

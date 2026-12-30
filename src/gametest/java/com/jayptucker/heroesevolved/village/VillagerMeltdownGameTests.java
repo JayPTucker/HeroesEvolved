@@ -389,7 +389,9 @@ public final class VillagerMeltdownGameTests {
             int before = m.fuse();
             com.jayptucker.heroesevolved.cryo.CryoService.coldHit(cryo, him, 3);
             helper.assertTrue(m.fuse() == before, "Cold is not a blow: it takes no time off (" + m.fuse() + ")");
-            helper.onEachTick(() -> aimAt(cryo, him.getBoundingBox().getCenter()));
+            // Both feet on the ground: in the air the same key makes a floe.
+            helper.onEachTick(() -> { aimAt(cryo, him.getBoundingBox().getCenter()); cryo.setOnGround(true); });
+            cryo.setOnGround(true);
             aimAt(cryo, him.getBoundingBox().getCenter());
             helper.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(cryo,
                             com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY, false)
@@ -401,8 +403,8 @@ public final class VillagerMeltdownGameTests {
             try {
                 helper.assertTrue(com.jayptucker.heroesevolved.cryo.CryoBlastService.isStreaming(cryo),
                         "Held on him, Ice Blast doesn't stop at its usual eight seconds");
-                helper.assertTrue(VillagerMeltdown.critical(him) && m.fuse() >= fuse - 5,
-                        "While the stream is on him his countdown waits: " + m.fuse() + " of " + fuse);
+                helper.assertTrue(VillagerMeltdown.critical(him) && m.fuse() >= fuse - 10,
+                        "Once the stream is on him (a held breath first) his countdown waits: " + m.fuse() + " of " + fuse);
             } catch (RuntimeException e) { cleanup(cryo, him); throw e; }
         });
         helper.runAfterDelay(275, () -> {
@@ -571,25 +573,17 @@ public final class VillagerMeltdownGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "village.meltdown.tier2")
-    public static void belowTierThreeTheCycloneKeyIsLocked(GameTestHelper helper) {
+    public static void belowTierFourTheCycloneKeyIsLocked(GameTestHelper helper) {
         Villager him = villager(helper, 545, 0);
-        ServerPlayer p = runner(helper, him, 2, 4);
+        ServerPlayer p = runner(helper, him, 3, 4);
         try {
             VillagerMeltdown.start(him, 600);
             var result = cyclone(p);
             helper.assertTrue(result == com.jayptucker.heroesevolved.ability.AbilityUseResult.ACTION_LOCKED && !SpeedContainment.running(p),
-                    "A tier-2 speedster can't run rings round him yet, suit or not: " + result);
+                    "A tier-3 speedster can't run rings round him yet, suit or not: " + result);
             helper.assertTrue(VillagerMeltdown.critical(him), "And he is still going to blow");
             helper.succeed();
         } finally { cleanup(p, him); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "village.meltdown.tier3")
-    public static void aSuitedTierThreeSpeedsterHoldsHimIn(GameTestHelper helper) {
-        run(helper, 635, 3, 4, false, 0, (p, him) -> holding(helper, p, him), (p, him) -> {
-            helper.assertTrue(!VillagerMeltdown.critical(him) && him.isAlive(), "The first tier with the Cyclone key, in the suit: he's cool and alive");
-            helper.assertTrue(p.isAlive() && !SpeedContainment.burningAway(p), "And the runner comes out of it (health " + p.getHealth() + ")");
-        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "village.meltdown.tier4")

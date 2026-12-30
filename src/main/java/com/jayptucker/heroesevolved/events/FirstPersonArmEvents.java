@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.BodyVisuals;
 import com.jayptucker.heroesevolved.client.HandMotion;
 import com.jayptucker.heroesevolved.client.ShardBlade;
 import com.jayptucker.heroesevolved.client.CarryVisuals;
@@ -96,7 +97,6 @@ public final class FirstPersonArmEvents {
         ClientArmPoseState.clear();
         HandMotion.clear();
         com.jayptucker.heroesevolved.network.ClientMimicMemory.clear();
-        com.jayptucker.heroesevolved.network.ClientAbsorption.clear();
     }
 
     private static void renderArm(
@@ -106,6 +106,7 @@ public final class FirstPersonArmEvents {
             HumanoidArm side,
             HandMotion.Shown frame
     ) {
+        if (BodyVisuals.missing(player, BodyVisuals.arm(player, side))) return;
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance()
                 .getEntityRenderDispatcher().getRenderer(player);
         var arm = side == HumanoidArm.RIGHT ? renderer.getModel().rightArm : renderer.getModel().leftArm;
@@ -153,14 +154,18 @@ public final class FirstPersonArmEvents {
             arm.setPos(0, 0, 0);
             arm.setRotation(0, 0, 0);
             sleeve.copyFrom(arm);
+            // Somebody else's: that's drawn, and theirs isn't.
+            if (com.jayptucker.heroesevolved.client.PartLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick())) return;
+            // Asked for after that and not before: a part asks for a buffer of its own, and that finishes with this one.
             var buffer = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(player.getSkin().texture()));
             arm.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             if (showSleeve) sleeve.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
+            com.jayptucker.heroesevolved.client.PartLayer.firstPersonGround(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, arm, sleeve, event.getPartialTick());
             // The dirt and blood of the fall into the new world.
             com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
             // A relic it is using.
             com.jayptucker.heroesevolved.client.RelicLayer.firstPersonArm(poseStack, view, event.getMultiBufferSource(), event.getPackedLight(), player, side, frame.pose(), frame.age());
-            float heat = RadiationVisuals.heat(player);
+            float heat = RadiationGlowLayer.arms(player, RadiationVisuals.heat(player));
             if (heat > 0) {
                 var glow = event.getMultiBufferSource().getBuffer(RenderType.eyes(RadiationGlowLayer.TEXTURE));
                 int color = RadiationGlowLayer.color(heat, player.tickCount + event.getPartialTick());
@@ -178,8 +183,14 @@ public final class FirstPersonArmEvents {
             ShardBlade.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // Heavyweight's chalk, from the hands up.
             com.jayptucker.heroesevolved.client.ChalkArms.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // A geokinetic's plates, up the forearm.
+            com.jayptucker.heroesevolved.client.StonePlates.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // A cryokinetic's bands of rime.
+            com.jayptucker.heroesevolved.client.RimeBands.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // An Overgrowth's rings of bark.
             com.jayptucker.heroesevolved.client.BarkSkin.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // What a wound has grown on it.
+            com.jayptucker.heroesevolved.client.GrowthLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // The grey in an Entropy's, and the rust on one an Entropy has touched.
             com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {
