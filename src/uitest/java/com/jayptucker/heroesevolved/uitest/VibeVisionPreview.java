@@ -52,6 +52,7 @@ import java.util.function.Consumer;
  * someone stepping through and coming out beside the lava they died in). {@code -Pwayback} shoots only the last two.
  * {@code -Pcramped} shoots only a vision from a nook (Trello #232): what its last line says there, a hold refused, and
  * the breach turning to the open side and coming out in a cave room beside the friend.
+ * {@code -Pclose} checks only that every way a vision closes takes its blur off the screen ({@link #close}).
  * {@code -Pvillage} shoots only a vision of a gift about to wake in a real generated village ({@link #village}).
  * Flag {@code heroes.preview.vibevision}; shots in {@code build/vibe-vision-preview/screenshots/}.
  */
@@ -219,6 +220,49 @@ public final class VibeVisionPreview {
         });
     }
 
+    /** How each vision of {@code -Pclose} ends. */
+    private enum Closing { BY_ITSELF, LEFT, LEFT_IN_THE_FLICKER, LEFT_WITH_THE_CLOCK_STOPPED, LEFT_WITH_THE_BLUR_LOADED_AGAIN }
+    private static final int ROUND = 130, LONG_ROUND = 280;
+    private static int round, roundAge = -20;
+
+    /** Whether the vision's blur and blue grade are over the view now, whoever loaded them. */
+    private static boolean blurred(Minecraft mc) {
+        var effect = mc.gameRenderer.currentEffect();
+        return effect != null && effect.getName().contains("vibe_vision");
+    }
+
+    /** Every way a vision can close ({@code -Pclose}): each must take its blur and blue grade off the screen with it. */
+    private static void close(Minecraft mc) {
+        com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
+        int at = ++roundAge;
+        if (at == -19) {
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            server(mc, p -> {
+                reset(p, 272, 0, 6000);
+                other = stranger(p, "Claire", new Vec3(272.5, -60, 44.5), 180);
+            });
+        }
+        if (at < 0) return;
+        Closing how = Closing.values()[round];
+        int length = how == Closing.BY_ITSELF ? LONG_ROUND : ROUND;
+        if (at == 0) server(mc, p -> { reset(p, 272, 0, 6000); other.setHealth(4); VibeVisions.trigger(p); });
+        if (how == Closing.LEFT_WITH_THE_CLOCK_STOPPED && at == 40) server(mc, p -> p.getServer().tickRateManager().setFrozen(true));
+        if (how == Closing.LEFT_WITH_THE_BLUR_LOADED_AGAIN && at == 62)
+            mc.gameRenderer.loadEffect(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "shaders/post/vibe_vision.json"));
+        if (at == (how == Closing.LEFT_IN_THE_FLICKER ? 9 : 45) && !blurred(mc)) PreviewQuiet.report("FAIL close " + how + ": the vision never blurred the view");
+        if (how != Closing.BY_ITSELF && at == (how == Closing.LEFT_IN_THE_FLICKER ? 10 : 50)) server(mc, p -> VibeVisions.press(p, true));
+        if (at == length - 20) {
+            PreviewQuiet.report((blurred(mc) || com.jayptucker.heroesevolved.client.effects.VibeVisionClient.active() ? "FAIL" : "PASS") + " close " + how + ": the blur is gone with the vision");
+            capture = "110-closed-" + how.name().toLowerCase(java.util.Locale.ROOT) + ".png";
+        }
+        if (at < length) return;
+        server(mc, p -> p.getServer().tickRateManager().setFrozen(false));
+        mc.gameRenderer.shutdownEffect();
+        roundAge = -5;
+        if (++round == Closing.values().length) PreviewQuiet.quit();
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!on()) return;
         var mc = Minecraft.getInstance();
@@ -241,6 +285,7 @@ public final class VibeVisionPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         if (VILLAGE) { village(mc); return; }
+        if (Boolean.getBoolean("heroes.preview.close") && age > 112 && round < Closing.values().length) { close(mc); return; }
         if (age == 112 && Boolean.getBoolean("heroes.preview.wayback")) age = 579;
         if (age == 112 && Boolean.getBoolean("heroes.preview.angles")) age = 799;
         if (age == 112 && Boolean.getBoolean("heroes.preview.cramped")) age = 999;
