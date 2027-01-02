@@ -769,6 +769,9 @@ public final class ForceFieldService {
         // A held foe cannot reach out of its bubble.
         if (source instanceof LivingEntity attacker && contained(attacker) && attacker != victim) { event.setCanceled(true); return; }
         if (Sore.stops(event)) return;
+        // A dodge comes first: the blow misses them and never gets as far as a pane. (FightingStyles.incoming listens at HIGH too, and which
+        // of the two is asked first is whichever class the loader found first.)
+        if (victim instanceof ServerPlayer dodger && com.jayptucker.heroesevolved.combat.StyleMotion.evades(dodger, harm)) return;
         if (event.getAmount() <= 0 || !guarded(harm)) return;
         Vec3 from = harm.getSourcePosition();
         boolean blast = harm.is(DamageTypeTags.IS_EXPLOSION);

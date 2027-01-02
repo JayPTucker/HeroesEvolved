@@ -1,13 +1,16 @@
 # Meltdowns, friction and the suits that keep them off
 
-Someone melting down is now dangerous to stand near, and a speedster's top speeds are dangerous to run at. Two suits,
+**Who needs them now:** the struck sun of [the new world](the-new-world.md#the-day-the-sun-is-struck) is what the radiation suit is for. Meltdowns
+and friction belong to two of [Volume One's powers](1.0-powers.md), which nobody has in a new world.
+
+Someone melting down is dangerous to stand near, and a speedster's top speeds are dangerous to run at. Two suits,
 made at a new bench from a new metal, keep it off. The code is in `hazard/` (suits, the bench, burning bodies),
 `radiation/MeltdownField` (what pours off a meltdown), `radiation/RadiationDeaths` (bodies burning away) and
 `speed/SpeedFriction`.
 
 ## What a meltdown does to everything round it
 
-While a radioactive player's Critical Mass charges (voluntary or not) and while a villager's meltdown counts down, the
+While a radioactive player's Critical Mass charges (voluntary or not), the
 heat builds with the countdown:
 
 | | At the start | At the end |
@@ -20,8 +23,7 @@ heat builds with the countdown:
   Anyone without protection who comes near is told how close is too close.
 - Something holding the meltdown in (a speedster's containment run, a freeze, stopped time, a radioactive player drawing
   the heat) weakens the waves to about a third, slows them to half as often, and shrinks the near-field a little.
-- A player's meltdown breaks only what they could break; a villager's follows `mobGriefing`, like a creeper's. The
-  block under their feet always holds.
+- A meltdown breaks only what the player could break. The block under their feet always holds.
 - The waves don't throw a speedster running the containment ring, a radioactive player crouched beside them drawing the
   heat, or whoever is carrying them.
 - Server owners can turn all of this off with `hazards.meltdownHazards`.
@@ -30,7 +32,7 @@ heat builds with the countdown:
 immune: it is their own power. **Regeneration** users are the only ones who can stand in it without a suit: the heat
 burns them, their skin peels away and grows back, and it can never take them below half a heart. Everyone else needs
 the suit: a speedster to run rings round it, a cryokinetic to get close enough to freeze it (Ice Blast reaches 12
-blocks, and so does the near-field at the end), anyone to carry the villager away.
+blocks, and so does the near-field at the end).
 
 ## Burning up
 
@@ -67,8 +69,8 @@ healing. Their burnt skin grows back faster than anyone's but a Regeneration use
 tier 1, 3 at tier 5 (12 for anyone else, under 2 for Regeneration), and you can watch the peeled pixels fill back in. Server owners can turn
 friction off with `hazards.frictionBurns`.
 
-**Holding in a blast needs the suit.** A speedster who runs rings round someone about to go off (a radioactive player
-or a villager in meltdown) without the whole velocity suit burns up on the ring for three and a half seconds, harder and
+**Holding in a blast needs the suit.** A speedster who runs rings round someone about to go off (a radioactive player)
+without the whole velocity suit burns up on the ring for three and a half seconds, harder and
 harder, then burns away, and the blast goes on: the suit is what lets the containment run work. In the suit, the hold
 lasts ten seconds and builds to a climax, the run strains them less (60% of the heat), and if their body still gives
 out they run on, burning, until the hold is done, then burn away taking the blast with them. Cooling a radioactive
@@ -179,7 +181,7 @@ costs goes up the next time, as it would at an anvil.
 Not a suit against a hazard but armour above netherite, charged by the Eclipse (Trello #247). A **Helix Plate** is a
 Block of Helixite between four lead ingots on a crafting table; at the Fabricator the plates are laid over a netherite
 piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). The chestplate
-also sets a **Nether Star** behind its emblem, so a set needs the Wither beaten once. A whole set is a netherite set,
+also sets a **Nether Star** behind its emblem, so a set needs one Wither beaten. A whole set is a netherite set,
 twelve Blocks of Helixite (108 shards), 48 lead and a Nether Star.
 
 | | |
@@ -237,9 +239,7 @@ menu's Eclipse armour row (Fill, Half, Totality on or off; cancel drains).
 ## Tests and textures
 
 `radiation/MeltdownFieldGameTests` (who the heat hurts and how much a suit keeps off, Regeneration surviving, the waves,
-telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` and the new cases in
-`village/VillagerMeltdownGameTests` (a speedster without a suit burns away and the blast goes on; late-comers count;
-the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
+telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests`, and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
 cell pours in; lightning fills to half, for friends only; the chestplate needs its Nether Star; a charged set lengthens the
 stamina bar and strengthens powers but not plain weapons, and only with the chestplate charged) and `helix/TotalityGameTests` (what the armour is worth; whom Totality quiets and

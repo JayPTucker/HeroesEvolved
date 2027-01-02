@@ -1,5 +1,8 @@
 # The Living Seal and Inheritance
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 The End is the mod's largest encounter: the native Dragon over its main island, its fall, then the truth: the Dragon
 was Sylar all along, and he fights on in his own shape. Both fights were rebuilt from the ground up on December 22, 2026.
 The central island stays where it is; player builds are left alone. All dialogue, effects and new artwork are original.

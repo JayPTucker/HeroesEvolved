@@ -1,5 +1,8 @@
 # The solar flare
 
+How it began is the end of [Volume One](volume-one/README.md), which is asleep: nobody plays it now. A new world begins just before
+the sun is struck.
+
 Sylar spent years taking: twenty powers from the people he killed, and the light of every Eclipse, which he kept in the
 Dragon's shape he wore, a mouthful at a time (Claire heard him call it his savings). When he dies for the last time at
 the end of the Inheritance ([the-living-seal.md](the-living-seal.md)), he is pulled into his own black hole, and inside

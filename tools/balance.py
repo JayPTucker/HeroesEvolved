@@ -1747,12 +1747,12 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w(f"Touching your own past self takes {h['touch_share']:.0%} of the bar at once. The grip slips each time the bar "
       f"falls past another {h['slip_every']:.0%}, and on each touch; each slip brings the frozen dust "
       f"{h['creep_per_slip']:g} block nearer, {h['creep_max']:g} at most. These values generate `way_back_hold.json`; "
-      "see [the plan](time-travel-plan.md), \"The holder\".")
+      "see [the plan](volume-one/way-back-plan.md), \"The holder\".")
     w("")
     w(f"In Sylar's second fight every stagger and crash he suffers gives the holder back {h['stagger_refund']:.0%} of the bar; "
       f"his Reach for the Holder, if nobody cuts it, takes {h['wrench_share']:.0%} at once and slips the grip; and while he "
       f"is on the avenue within {h['pressed_reach']:g} blocks of the holder, a standing holder's bar drains {h['pressed_multiplier']:g} "
-      "times as fast. See [the fight](time-travel-plan.md), \"The fight as designed for step 5\".")
+      "times as fast. See [the fight](volume-one/way-back-plan.md), \"The fight as designed for step 5\".")
     w("")
     return "\n".join(lines)
 

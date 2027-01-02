@@ -46,7 +46,7 @@ numbers, and how to charge cells under an Eclipse: [helixite.md](helixite.md).
 | **Suit Fabricator** | Makes every piece of our armour, lines any armour with lead, and repairs anything with one ingot ([protective-suits.md](protective-suits.md#the-suit-fabricator)) |
 | **Centrifuge** | Spins raw metal into two ingots, enchantments onto a book, sand, gravel and ash into finds, and blood for the Formula (below) |
 | **Synthesis Station** | Brews flasks, doses and the Formula, and grows ore ([new-ores.md](new-ores.md#the-synthesis-station), [formula.md](formula.md)) |
-| **Cryochamber** | A respawn point, and with power a healing pod ([the-past.md](volume-one/the-bunker.md#the-cryochamber)) |
+| **Cryochamber** | A respawn point, and with power a healing pod ([how it works](volume-one/the-bunker.md#the-cryochamber)) |
 | **Ability Dampener** | No powers inside its field ([ability-dampener.md](ability-dampener.md)) |
 | **Fallfinder** | Points to whatever is falling, or fell, near you ([new-ores.md](new-ores.md#older-things-with-a-new-job)) |
 | **Sky Shield** | A dome that shoots down falling stars, takes lightning and keeps the heat off ([new-ores.md](new-ores.md#older-things-with-a-new-job)) |

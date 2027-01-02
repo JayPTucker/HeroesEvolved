@@ -83,13 +83,6 @@ limit) and `percentPastDailyMastery` (50; 0 makes everyday Mastery stop for the 
 Operators can give someone a fresh day from the admin menu (Player → Level → **Fresh day**), which also shows how much of
 today still counts in full.
 
-### Too fast
-
-Once in a player's life, after their Power Level first passes **6**, Sylar comes for them at home, alone, dressed
-as a Company agent, and takes them back down to 6 ([Sylar](volume-one/sylar.md#too-fast)). What they learned stays learned and their points stay theirs (points follow the
-highest Level ever reached): the abilities and skills above Level 6 wait behind their padlocks until they climb back,
-and the climb back never pays the same points twice.
-
 ### What "Level N" means in older docs
 
 The power guides were written when there were five levels. Their "Level 1" to "Level 5" are now
@@ -100,7 +93,7 @@ use the tier, so a formula's numbers at old "Level 5" are what you get from Powe
 
 Nothing needs to be done. Each time levels slowed down (December 2026), every player's saved Mastery was moved to the
 same level and the same share of the way to the next on the new curve, so nobody lost a level, an ability or a skill
-point to the change; the next level simply takes longer. Players already past Level 6 will meet Sylar once, as above. Saves from the five-level days come forward the same way: each tier starts at the
+point to the change; the next level simply takes longer. Saves from the five-level days come forward the same way: each tier starts at the
 level that needs that tier's Mastery, so an old Level 5 player loads in at **Level 15** with every ability,
 every skill they bought, and their key setup. They get the larger point total (21 instead of 11) to
 spend on top.
@@ -119,7 +112,7 @@ counts half ([A day's Mastery](#a-days-mastery)).
 | Boss defeats | At least 120 Mastery before the recent-power bonus, or four times the toughness reward if higher. Gifted bosses also include their rarity reward. The local encounter limit still applies. |
 | Power practice | Hits and stamina spent share a budget of 6 Mastery per active minute. Hits earn one per two fresh damage; healing a captive cannot create fresh damage. Stamina earns half a point per point actually spent. |
 | Rescues and story | Genuine rescues reward Mastery; each first-read story note gives 40. |
-| Village troubles | Ending a village's trouble (a meltdown, a renegade, an overload, a great meteor, a raid, the Company's convoy) pays 120 Mastery to whoever ended it and 60 to everyone else there when the village is saved, half when it was hit, nothing when it fell ([How a call ends](emergency-band.md#how-a-call-ends)). A village remembers one raid a day, so raid farms earn it once. |
+| Village troubles | Ending a village's trouble (a renegade or a raid) pays 120 Mastery to whoever ended it and 60 to everyone else there when the village is saved, half when it was hit, nothing when it fell ([How a call ends](emergency-band.md#how-a-call-ends)). A village remembers one raid a day, so raid farms earn it once. |
 
 Spawner and trial-spawner mobs, spawn eggs, command summons, bred mobs, reinforcements and friendly summons give no combat Mastery. Ordinary mob farms cannot level you indefinitely: their encounter allowance runs out and waiting or relogging does not reset it. Explore and take on new encounters to keep progressing.
 
@@ -146,18 +139,14 @@ counts alone. Creative and spectating players don't count.
 - **Fixed when it appears.** The level is worked out once, when the mob first appears, and saved on it. Walking away
   and back, or a weaker friend arriving later, changes nothing for a mob already out.
 - **What scales.** Hostile mobs that appear naturally, with the land, in a structure, in a patrol, from a spawner or
-  trial spawner, as reinforcements or jockeys, and a raid's raiders (gifted ones included). Also the Company's agents
-  on their operations (investigators, door knocks, pursuits, convoys, camps, salvage, raids) and the renegades who
+  trial spawner, as reinforcements or jockeys, and a raid's raiders (gifted ones included). Also the renegades who
   ambush a caravan, by the players near where they are sent.
 - **Summons fight at their summoner's level.** An evoker's vexes and a gifted mob's followers are exactly as tough as
   whoever summoned them.
-- **Bosses scale their own way.** The Wither, the Living Seal, Sylar (in the duel, his Collection and the End), renegades,
-  the people the Company has taken and great meteors are sized to who fights them: each fighter counts by their power and
+- **Bosses scale their own way.** The new world's bosses, renegades, the Living Seal and Sylar in the End are sized to who fights them: each fighter counts by their power and
   Power Level, and a friend with no power counts for half (see [Bosses come back harder](#bosses-come-back-harder) for
   re-fights). Their minions come in greater numbers for bigger parties instead of growing tougher.
-- **What never scales.** The Warden and other mods' bosses (they keep their own numbers), story scenes (the Last Day, the
-  past), anything inside the mod's own places (the Collection, the Ossuary, the Asylum), the dark's things at an Eclipse
-  (powers are silenced then), the Company's drones (they watch, they don't fight), and mobs from spawn eggs, commands,
+- **What never scales.** The Warden and other mods' bosses (they keep their own numbers), story scenes, and mobs from spawn eggs, commands,
   breeding or conversion. Animals, villagers and pets never scale.
 - **Blasts don't grow.** A creeper's blast is already deadly, so it isn't scaled; a tougher creeper just takes longer
   to bring down. Its blows, arrows, fireballs and fangs are.
@@ -242,8 +231,7 @@ their power, turning into somebody else keeps the count, and nothing they do cou
 
 ## Story notes
 
-The logs, letters and notes hidden in the world's structures (the bunker, the Bennet house, Isaac's
-studio, the ruins) count the first time you pick one up or read it on a lectern: a skill point (up
+The logs, letters and notes hidden in the world's structures (the relay stations, Noonday, the ship and the lighthouse) count the first time you pick one up or read it on a lectern: a skill point (up
 to 3) and 40 Mastery. A book you signed yourself never counts.
 
 ## Bosses
@@ -251,8 +239,7 @@ to 3) and 40 Mastery. A book you signed yourself never counts.
 The **first time you defeat each kind of boss** you get a skill point, up to **4** in all, and chat names the boss.
 Everyone who hurt it during the fight shares the victory, not only whoever struck last. What counts:
 
-- **Any mod's bosses**: everything tagged as a boss (`#c:bosses`): the Ender Dragon, the Wither, Sylar and Containment
-  Failure here, and the bosses of L_Ender's Cataclysm, Twilight Forest, the Aether, Iron's Spells 'n Spellbooks, Ars
+- **Any mod's bosses**: everything tagged as a boss (`#c:bosses`): the Ender Dragon, the Wither and the new world's own bosses, and the bosses of L_Ender's Cataclysm, Twilight Forest, the Aether, Iron's Spells 'n Spellbooks, Ars
   Nouveau, the Undergarden and any other mod that tags its own. The Warden counts too, and Mowzie's Mobs' and
   Bosses'Rise's big bosses, which aren't tagged.
 - **Apotheosis** bosses only at its very top tier: a **Mythic** invader (or Ancient, where a pack adds it) counts once;
@@ -270,9 +257,7 @@ Each time you beat one of this mod's bosses, the next fight with it is harder, t
 
 | Boss | A win counts when |
 | --- | --- |
-| The Wither (Containment Failure) | it dies in the Ossuary, for everyone in the fight |
 | The End (the Living Seal and Sylar's Inheritance) | the rupture begins, for everyone in the fight |
-| Sylar in his Collection | he is beaten, for everyone in the hall |
 | Renegades (all of them together) | one is brought back or stopped, for everyone fighting it and whoever ended it |
 
 - **Each win adds a fifth to its health and a tenth to its blows,** up to five wins: twice the health and half again the

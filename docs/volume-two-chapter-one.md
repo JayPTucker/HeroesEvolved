@@ -179,7 +179,7 @@ all in the room with her.
 - **The four who opened it are written down.** If one of them is offline when the black hole takes the rest, it takes them too, the next time they join. The story
   waits for them, as it does for everyone who crossed.
 - **One who is online but not in the End** is taken after the others. A line tells them first: *"You gave the ring your strength, and what it opened has taken the
-  others. Now it is coming for you."* Ten seconds later it does. If their last life sent them to the Asylum, nothing is said and nothing takes them until they are home.
+  others. Now it is coming for you."* Ten seconds later it does.
 - **An admin has the last word.** Undo somebody's crossing and the black hole doesn't come for them again. One that is opened from the admin menu comes for nobody.
 - **More than four is fine.** Everyone in the room is taken. Peter and Claire don't count: it has to be four of you.
 - **An admin can change the number,** or switch the rule off, for a test world or a group that can never be four.

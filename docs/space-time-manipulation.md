@@ -1,5 +1,8 @@
 # Space-Time Manipulation
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 Inspired by [Hiro Nakamura's powers](https://heroes.fandom.com/wiki/Hiro_Nakamura#Powers): spatial travel, carrying someone by touch, relative time, stopped time, reversal, and being in two places at once. This is a gameplay adaptation; it does not simulate every possible past or future.
 
 Space-Time is always the first power a world sees: the first Eclipse gives it, dormant, to a random
@@ -651,16 +654,8 @@ all. A friend's second given to you stops their blow like anyone's. See [gifted-
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](volume-one/combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Thousand Thunders** | Electrokinesis | You fold space open round the foe, six times; a copy of the electrokinetic steps out of each fold, and on one tick every one of them fires a bolt into it. |
-| **Ice Age** | Cryokinesis | A clock under the foe races while the cryokinetic's ice grows up round it, age on age; you snap your fingers, the hands race back, the ice crushes in and bursts. |
-| **Elsewhen** | Vibe | Vibe opens four breaches round the foe; you set a clock in each to another moment, the foe's own past selves step out and walk in on it, and every moment lands at once. |
+Its two-player combos (Thousand Thunders, Ice Age and Elsewhen) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).
 
 One thing needs no key at all. **Missed Beat**, with a friend who has Vibe: while you hold a foe still in stopped time, the ring they
 see closing on it stops too, shut, so any blow of theirs is in time and counts. When it has its time back the ring goes on from there.

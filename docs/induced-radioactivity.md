@@ -182,7 +182,7 @@ Found by experimenting, not bought. The journal of skills shows a blank row for 
 
 ## With other powers
 
-Besides its [power combos](#power-combos):
+With a friend:
 
 - **With Hydrokinesis: Cooling Tower.** Stand in their water, and it takes 40 Core off you. It all goes up as steam. It scalds every foe
   in it, and hides the two of you.
@@ -271,13 +271,5 @@ ground shake. It only hurts other players where the server has PvP on.
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](volume-one/combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Containment** | Invisibility | The force-field maker seals the foe in a sphere of force, and you pour your heat into it until it goes critical. The blast goes straight up out of its top: the foe takes all of it, with the sickness, and nothing round it is hurt. |
-| **Ground Zero** | Regeneration | The regenerator seizes the foe and holds on, and you throw a core of heat at the two of them. It goes off: the foe takes the blast and the sickness, foes in the ring take some too, and the regenerator gets up mended. |
-| **Bottled Sun** | Superspeed | You go critical beside the foe while the speedster runs a ring round you both until the wind stands up into a funnel. The funnel holds your blast and vents it straight up: foes inside take it, with the sickness, and nothing outside is hurt. |
+Its two-player combos (Containment, Ground Zero and Bottled Sun) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).

@@ -29,13 +29,12 @@ The Formula in one hand + an Empty Syringe in the other ──(use)──► For
 | --- | --- |
 | **Empty Syringe** ×2 | Glass pane, glass bottle and iron nugget in a diagonal |
 | **Centrifuge** | Iron, a **Helix Coil**, iron / a Helixite Shard, a comparator, a Helixite Shard / 3 smooth stone |
-| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](volume-one/wither.md)): until someone has beaten it, the only station is the one in the bunker's lab. A Block of Dayglass will do in the star's place |
+| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is a Wither's. A Block of Dayglass will do in the star's place |
 
 Both run on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): a Helix Coil is a Block of Helixite wound in
 copper, and the cells are charged under an Eclipse. Both do a great deal more than the Formula now: the Centrifuge spins raw metal into two
 ingots, and the Station brews flasks, doses and more ore ([new-ores.md](new-ores.md)). Every three Formulas cost one more Helixite Shard (see below).
-Helixite is about a quarter as common as diamonds; see [Pyrokinesis and Helixite](pyrokinesis.md#helixite). Starfall
-nights bring more down from the sky ([Starfall](volume-one/starfall.md)).
+Helixite is about a quarter as common as diamonds; see [Pyrokinesis and Helixite](pyrokinesis.md#helixite).
 
 ## Getting blood
 
@@ -87,9 +86,6 @@ healer counts as Level 1, Rare as 3, Epic as 6 and Mythic as 10 for the success 
 switched gifted villagers on: *"The Formula does nothing in this world, so their blood is no use to you."* A sample that came through
 the fall can still be spun into catalyst, but the Synthesis Station makes no Formula of it there and says *Does nothing here*.
 
-**Other sources.** The stasis bunker's lab keeps a donated sample for a world where no one owns
-Regeneration. Older bunkers may still contain Noah Bennet's sample in his former office.
-
 A blood sample can also be injected directly (use it) for 6 health and 10 seconds of Regeneration II.
 That spends it, though.
 
@@ -133,8 +129,6 @@ The same station brews the [Shanti strain](#the-shanti-strain) and its cure:
 | Centrifuge | Whatever is to be spun | Corona Cell, and Books | What came out, and a cell too empty to spin |
 | Synthesis Station | Ingredient | Bottles and Corona Cell | Finished bottles, and a cell too empty to brew |
 
-Every completed catalyst or Formula draws Sylar's attention to any powered player within 16 blocks.
-
 ## Injection
 
 The Formula only goes in by syringe. Hold the vial in one hand and an **Empty Syringe** in the other and use either:
@@ -157,10 +151,9 @@ it draws up into a **Formula Syringe** (which keeps the vial's donor and purity)
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had
 above 1. For example, donated blood from a level 5 Regeneration owner has a 93% chance. Then:
 
-- **+10%** sealed in a stasis pod ([the Helix Ward](volume-one/the-bunker.md#the-helix-ward)).
 - **−20% for each power the Formula has already woken in your body** (tolerance), never below 10%.
 
-The vial's (and the loaded syringe's) tooltip shows the blood's own chance, before the pod and tolerance.
+The vial's (and the loaded syringe's) tooltip shows the blood's own chance, before tolerance.
 
 ## What wakes: your blood order
 

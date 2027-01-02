@@ -30,7 +30,7 @@ shows instead, with Heroes Evolved as one line in it.
 - **The new world's ground (2.0):** `config/heroesevolved-new-world.toml` sets the new world's terrain and which mods
   its generation leaves out ([the-new-world.md](the-new-world.md), "For server owners"). It is the server's too.
 - **Away from the keys:** a player who hasn't moved, looked round, clicked or typed for five minutes is left out of
-  story and world events (Sylar, the Company, village calls, storms, meteors, travellers, visions, Isaac's paintings).
+  story and world events (village calls, travellers, the night the tall ones come).
   Nothing new starts for them, though what is already under way carries on. Servers can change the time or switch
   it off (`events.afkMinutes`, 0 for off).
 - **Comfort settings belong to each player:** camera shake, flashes, cold fog, severed limbs, the fighting-style mouse

@@ -1,18 +1,21 @@
-# Village events, radio and meltdowns: notes for agents
+# Village events and the radio: notes for agents
 
-Distress calls over Simple Radio, the villager meltdown and keeping far villages loaded (`radio/`, `village/`, `VillageArt`). Gifted mobs, renegades and raids are in the bosses skill: [gifted-mobs.md](../../.claude/skills/minecraft-bosses/references/gifted-mobs.md). What the player sees: [emergency-band.md](../emergency-band.md).
+Distress calls over Simple Radio, towns, travellers and keeping far villages loaded (`radio/`, `village/`, `travel/`, `VillageArt`). Gifted mobs, renegades and raids are in the bosses skill: [gifted-mobs.md](../../.claude/skills/minecraft-bosses/references/gifted-mobs.md). What the player sees: [emergency-band.md](../emergency-band.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
-**People in stasis pods are never part of a village event.** A village can stand right over the bunker, and a box search
-finds the bodies 32 blocks down. `Villages.belongs` already refuses them, so `Villages.members` is safe. Any new search
+**Volume One's events are gone** (January 2027: meltdowns, overload storms, the blackout, the Company, Starfall, Isaac's paintings).
+What was learned building them is in [village-emergencies.md](../volume-one/notes/village-emergencies.md) and
+[the-company.md](../volume-one/notes/the-company.md). Where a rule below names one of their classes (`VillagerMeltdown`, `Overloads`, `CompanyOps`,
+`Starfall`, `Pursuit`), the rule still stands and the class to copy is in commit `73bb94f4` (`git show 73bb94f4:<path>`).
+
+**People in stasis pods are never part of a village event.** A box search finds bodies far underfoot. `Villages.belongs` already refuses them, so `Villages.members` is safe. Any new search
 with `getEntitiesOfClass(Villager.class, ...)` that counts, picks, moves, names or wakes someone must also ask
 `Villagers.inStasis`.
 
-## Reusable patterns from village distress calls (radio and meltdowns)
+## Reusable patterns from village distress calls
 
-Villages call for help over Simple Radio, and the first event that calls is a villager's meltdown (`radio/`,
-`village/VillagerMeltdown`, art in `client/effects/setpiece/VillageArt`). What the player sees is in
+Villages call for help over Simple Radio (`radio/`, flares in `client/effects/setpiece/VillageArt`). What the player sees is in
 [docs/emergency-band.md](../../docs/emergency-band.md). Use these patterns for the next village event (a raid, a boss).
 
 - **Required mods, fetched by Gradle.** Simple Voice Chat comes from `maven.maxhenkel.de` (its API is `compileOnly`).
@@ -59,14 +62,10 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   - The audio is synthesised each tick: low-passed static that drifts, plus a keyed SOS tone.
   - Listeners get a subtitle every 60 ticks with the bearing and distance to the call.
   - Don't ship sound files for calls: there is no OGG encoder here (see the intro audio notes).
-- **State lives on the entity.** A meltdown saves its countdown, bell and safe point in the villager's
+- **State lives on the entity.** A villager's trouble (its countdown, bell and safe point) is saved in its
   `getPersistentData()` every ten ticks. `EntityJoinLevelEvent` queues the villager, and the next server tick
-  resumes the meltdown; don't do the work inside the join event, while the chunk is still loading. An unloaded
-  villager pauses: the call and the bar stop, and they resume when he loads again.
-- **An event the Eclipse rolls.** `VillagerMeltdown.eclipse(server)` watches `EclipseService.phase` change. On
-  `DEPARTURE` it rolls a config chance and schedules the awakening for a random moment later. If no village is near
-  a player, it retries every ten seconds, up to twelve times. Give every rare event an admin command too
-  (`/heroesevolved eclipse meltdown [seconds]`).
+  resumes it; don't do the work inside the join event, while the chunk is still loading. An unloaded
+  villager pauses: the call and the bar stop, and they resume when it loads again.
 - **There are two suns** (`data/EclipseSky`: `OLD`, `NEW`), each with its own saved timeline, calendar and moon. The new
   world's gives new powers and silences them there, and nothing else: the blackout, the meltdowns, the Company and the
   raids ask the old one. A call that names no sky means the old world's. `EclipseSky.over(level)` is the sun you can see
@@ -80,17 +79,13 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
 - **Whether somebody looks at the sun is asked of the sun they see.** A shader pack may tilt the sun's path (Complementary: 40 degrees), which only the client knows
   (`IrisLink.sunPathRotation`), so `client/SunLeanClient` tells the server the tilt and `helix/EclipseGlasses.sun` turns the server's sun the same way. The server clamps it, and it only
   ever decides whether that player's own eyes burn. It then casts a ray at the sun: "open sky overhead" is not "can see the sun".
-- **The calendar has an anchor; ask it, never do the arithmetic.** The first walk out of the bunker
-  (`BunkerService.music`, beside "What happened...?") calls `EclipseService.storyEnded`, which anchors the world's
-  first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while
-  `neverEclipsed`). Everything that schedules by Eclipse (the moon, admin status) asks
-  `EclipseCalendar.isEclipseDay` / `nextEclipseDay` / `firstEclipseDay`; a test that assumes day 9 must clear the
+- **The calendar has an anchor; ask it, never do the arithmetic.** Everything that schedules by Eclipse (the moon, admin
+  status) asks `EclipseCalendar.isEclipseDay` / `nextEclipseDay` / `firstEclipseDay`; a test that assumes day 9 must clear the
   anchor (`setAnchorDay(UNANCHORED)`) and restore it. The days between are `eclipse.daysApart` (20; `intervalDays`, 10, until
   December 25, 2026: a default changed under the same name does nothing for a config file already written, so the setting was
   renamed), and the count a world was last run by is saved with the anchor: when it changes, `EclipseService.keepNext` anchors the
   calendar on the Eclipse everyone is already waiting for. The anchor rides in `EclipseStatePayload` so the client's moon
-  matches, and a test that walks a player out of the bunker puts the saved anchor back in the same tick
-  (`BunkerAndPowersGameTests.theWakingMusicPlaysUntilTheyLeaveTheBunker`), or every calendar suite after it shifts.
+  matches, and a test that moves it puts the saved one back in the same tick, or every calendar suite after it shifts.
 - **A day jumped over is not a day lived (Trello #288).** The calendar reads `getDayTime`, which `/time add` moves; an
   Eclipse only begins on a tick whose day time falls inside its window, so a jump past noon skipped it and its powers
   for a whole cycle. `EclipseService.tick` remembers last tick's day time and calls `catchUp(data, from, to)` on a jump of more
@@ -108,37 +103,19 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
 - **A chosen player's advancement gives nothing away.** "Feels different…" (`something_feels_different`) is a hidden
   task with no chat announcement and a neutral icon: a challenge frame, `announce_to_chat` or a clock icon told the
   whole server who had been chosen, and for what. Keep any advancement awarded while a power is dormant the same way.
-- **Countdown UI.** A `ServerBossEvent` shown to players near the event is the countdown (`Meltdown 0:42  Safe 3/9`);
-  the radio carries the words. A world marker that must be found from afar (the safe point) is a re-sent set
-  piece: a tall column of light plus a ground ring.
-- **Powers that answer an NPC.** The event exposes the same small API as a radioactive player: `critical(entity)`,
-  `hold(entity)` (the countdown skips a tick) and `defuse(entity, by)`.
-  - `SpeedContainment` targets any `LivingEntity` and picks the player or villager version in three small
-    helpers, so the containment run works on both without a second copy.
-  - Freeze and time stop are read with `CryoService.isFrozen` / `TimeStopService.isStopped`.
-  - Carrying uses the existing sneak + use carry, which works on any villager.
 - **A blast from something that isn't a player.** `NuclearFallout.begin(LivingEntity, …)` accepts any owner.
   - With no player, terrain follows `mobGriefing`, like a creeper.
   - It skips `BreakEvent` and `mayInteract`, which need a player.
   - It sends the shockwave with `AbilityEffects.send` instead of `at(player)`.
-- **A crowd running from something looks like Odessa's.** Copy `time/intro/VisionCrowd` for any crowd that flees
-  (the meltdown's `VillagerMeltdown.flee` does).
+- **A crowd running from something looks like Odessa's.** Copy `time/intro/VisionCrowd` for any crowd that flees.
   - **Running:** every five ticks, set the brain's `WALK_TARGET` to a point out of reach at speed 0.95, and erase
     `LOOK_TARGET`. Don't call `getNavigation()` directly: the brain overwrites it.
   - **Shouting:** `effects/SpeechBubble.show(...)` puts bold red words in a text display that rides the speaker.
     Have one runner near a player shout every 26 ticks, and keep each bubble up 50 ticks.
   - **Screaming:** the recorded voices on the client (`PanicSounds`) ride the runners: `PanicSounds.village(mc,
-    center)` plays them without the city's crowd sound underneath. `client/sound/VillagePanic` finds the center from
-    the active set piece with `SetPieceClient.where(piece)`.
+    center)` plays them without the city's crowd sound underneath.
   - **Bubbles left behind:** a bubble rides its speaker, so an unloaded chunk saves it with them. Record each one's
     UUID before it is added (`show`'s `beforeAdd`), and turn away any bubble-tagged display that loads without one.
-- **Make "just kill it" the wrong answer.** The meltdown villager cancels incoming damage (except
-  `BYPASSES_INVULNERABILITY`, so `/kill` still works), and each hit takes ten seconds off the countdown. His death
-  sets him off at once.
-- **A rewind over his blast brings him back** (December 2026). The crater is real block changes, so Rewind and Overrun
-  put it back, and the villagers it killed; he returns with his meltdown in his data, so it resumes from the fuse he had
-  then. A rewind once crashed dedicated servers here (two quadratic steps over 160,000 blocks): see
-  [powers/time.md](powers/time.md), "A rewind must cost in proportion to what it puts back".
 - **Time fields start at a safe sentinel.** `now - Long.MIN_VALUE` overflows to a negative number, so a "last hit"
   check of `now - hitAt < 20` with `hitAt = Long.MIN_VALUE` is always true. Start such fields at `-1000`.
 
@@ -240,12 +217,11 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
 
 ## Reusable patterns from the living radio
 
-Villages chatting on 101.10 between calls (`radio/BandChatter`) and the bunker's tuned radios
-(`story/bunker/BunkerRadios`). Built November 2026. What the player sees: [living-radio.md](../living-radio.md).
+Villages chatting on 101.10 between calls (`radio/BandChatter`). Built November 2026. What the player sees: [living-radio.md](../living-radio.md).
 
 - **One news board.** Anything that happened and is worth talking about calls `BandChatter.news(level, at, line,
   ticks)`; the village nearest `at` says it. State that is already queryable (a village's history, open favours,
-  guardians, renegades, live Company operations, live distress calls, weather, Starfall, the Eclipse) is read when a
+  guardians, renegades, live distress calls, weather, the Eclipse) is read when a
   beat is picked, not posted: posting a favour as news as well counted it twice, and favours drowned out everything else.
 - **Weighted, newest first, never twice running.** Each beat collects every possible line with a weight (a live call
   8, posted news 6, fresh history 4, the Company 5, renegades 3, small talk 1) and drops the last 16 lines said.
@@ -264,11 +240,6 @@ Villages chatting on 101.10 between calls (`radio/BandChatter`) and the bunker's
   vowel resonators, cut into syllables, band-limited to 300 Hz to 3 kHz, over static, with squelch clicks, softly
   limited (`tanh`) so it never clips (it did at first: a test checks the peak). Pushed through a transmitter opened at the
   bell for the line's length, like a distress call's SOS.
-- **Bunker radios are counted, not rolled.** `BunkerRadios.owed(players)` is one for every two (rounded up);
-  `BunkerData.counted` (with `pods`) holds who has woken or been told, `BunkerData.radios` how many went in. `stock`
-  runs on each waking and every second from the bunker tick, so radios owed while the chest wasn't loaded (or from worlds
-  older than the radios) arrive later. The chest is found from the room blueprints' `loot:records` marker, never in
-  `BunkerBuilder.finish` (which also fills the past's bunkers). A chest gone or full leaves the radio on the floor.
 
 ## Reusable patterns from gifted villagers at work
 
@@ -345,8 +316,7 @@ where each lives:
   seen and is moved home when nobody is near and home is ticking (`GiftedWork.goHome`); a freed prisoner's home is set
   to their own bell (`Renegades.guard(villager, power, bell)`), not wherever they were freed.
 - **What reads only loaded things says so.** The radio's chatter reads saved state (village history, posted news) for
-  any village in range, but guardians and favours only for loaded villages (`getEntitiesOfClass`); bunker radios wait
-  until the Records chest is loaded (`BunkerRadios.stock`, retried every second).
+  any village in range, but guardians and favours only for loaded villages (`getEntitiesOfClass`).
 
 ## Reusable patterns for multiplayer and singleplayer
 
@@ -389,8 +359,7 @@ Every world event was checked for collisions, multiplayer scaling and sleep in N
 
 ## Reusable patterns from travellers on the road
 
-Parties walking between villages (`travel/Travellers`, `travel/Party` and its kinds; the Company's hunt is
-`company/Pursuit`). Built November 2026. What the player sees: [travellers.md](../travellers.md).
+Parties walking between villages (`travel/Travellers`, `travel/Party` and its kinds). Built November 2026. What the player sees: [travellers.md](../travellers.md).
 
 - **One walking party, four kinds.** `Party` moves a point along a straight road at a walking pace, waiting for its
   lead, and walks each member to a slot round it (villagers through `WALK_TARGET`, a wandering trader through
@@ -407,13 +376,6 @@ Parties walking between villages (`travel/Travellers`, `travel/Party` and its ki
   appearing out of sight (40 to 70 blocks off, 24 from anyone) on ground that ticks.
 - **Danger only with someone there.** A caravan's ambush rolls only after a player has walked with it 30 seconds;
   refugees are pursued only once a player has met them. Rewards go to whoever was within reach at the end.
-- **A Company hunt that isn't about attention** is still a `CompanyOps.Op` (`Pursuit`, kind `PURSUIT`), so its agents
-  get the errand rules, tickets, the leftover check and the HUD for free. Its subject is the player the family asked.
-  Agents need a gap between takes and catch a player with them once a pursuit, or a huddled family went at once and the
-  penalty doubled.
-- **Recheck a capture target after the previous agent acts.** `Pursuit.tick` walks a snapshot of the family, but an
-  earlier agent can remove someone in that same tick. Skip dead or removed targets inside the loop, or both agents
-  count the same refugee as taken (`PursuitLifecycleGameTests.twoAgentsCannotTakeTheSameRefugee`).
 - **A gifted traveller isn't a guardian at work:** `GiftedWork.tick` skips anyone tagged a traveller. A power run
   directly from a party's tick must still ask `Dampening.dampened`: `Healer.business` once bypassed the gifted-mob
   gate and kept mending under suppression (`TravellerLifecycleGameTests.aDampenedHealerCannotMendUntilTheirGiftReturns`).
@@ -538,16 +500,16 @@ A home of your own (`village/Homes`), market days (`village/Markets`) and leavin
   to build on asks it**, in either world: `near(level, box, r)` for one place, or `round(level, land, r)` once for a search, whose answer any thread
   may ask (`beside` leaves height out, `within` doesn't). `BESIDE` (24) for what a village or a town builds and what falls, `FAR` (64) for a whole place of
   its own, `STEP` (6) for what must stand by a bell. Asked by `Growth`, `Projects.site`, `Markets`, `Statues`, `VillageMemory`'s stones, `Paths`,
-  `TownLanes`, `Camp`, `Dungeons`, `CrashSite`, `BuildGround`, `BunkerBuilder.under`, `OdessaRuins` and `LevelFive`. Not asked by what is generated with the
+  `TownLanes`, `Dungeons`, `CrashSite` and `BuildGround`. Not asked by what is generated with the
   land, before anybody can stand there, nor by meteors.
   - It keeps one number for each chunk players have built in (how many whole blocks, a bed, a door, a store, the box round them), saved apart from the
     chunks, so a search over a kilometre of land loads nothing. `PlayerBuilt` tells it what changed; a chunk is counted again when it is asked about, a few each
     tick, and before it unloads.
   - **Say what happens when there is nowhere left.** A search that only refuses can stop a story: `CrashSite` looks again, nearer from the fourth time
-    on; a camp isn't pitched; a village's board stands at your door rather than nowhere; `Growth.spot` looks 24 blocks further out.
+    on; a village's board stands at your door rather than nowhere; `Growth.spot` looks 24 blocks further out.
   - Homes a village gave away (`Homes.Owned`) are left out, or a town would stop growing round every house it sold.
   - An old house nobody marked is known by its bed, or furnace and chest, and only where it is loaded: whoever builds at a fixed
-    place (`BunkerBuilder.under`, `OdessaRuins`) loads the land first. What came with a structure, a village's own houses, a camp and the bunker don't count (`ours`).
+    place loads the land first. What came with a structure and a village's own houses don't count (`ours`).
   - A test puts one down with `PlayerHomesTestSupport.house` and must take it up again (`clear`), marks and all.
 - **Clear a mark when its block goes, not when someone asks to break it.** `BreakEvent` is also posted as a probe
   (`WorldMutationPolicy.canEdit`), so it can't clear marks. `BlockEvent.NeighborNotifyEvent` with an air state fires on
@@ -630,136 +592,54 @@ villages showed (`uitest/RealVillagePreview`). Built November 2026.
   already elevated cottage again (small house 8 needs its approach repaired instead). Keep the lifted base in
   `Rebuild.Site.base` and grade against it; the preview photographs the exposed bottom tread at eye height.
 - **One shelter-or-escape decision.** `Shouts.shelterOrRun` uses the villager's loaded, roofed HOME bed, outside the
-  danger and in the escape direction; blizzards allow roofs within their reach. It sets HIDING_PLACE, HIDE and a fast
+  danger and in the escape direction. It sets HIDING_PLACE, HIDE and a fast
   WALK_TARGET, then holds them indoors. `runFrom` clears the bell/hiding memories, or vanilla sends an evacuee back
   into the unsafe house. Both end any chat or courtship first, on both sides (`Shouts.dropEverything`): vanilla's
   gossip and trade (TradeWithVillager) and breeding walk the pair toward each other every tick, so a neighbour chatting
-  with a villager in meltdown stood beside him to the end, his side of the chat pulling hers back (December 19, 2026;
-  `VillagerMeltdownGameTests.aNeighbourChattingWithHimStillRuns`). Any order given through WALK_TARGET must end
-  whatever else is writing it each tick. Renegades respond from the turning flash and throughout their siege; overloads keep safe
-  hiding places refreshed after people leave the storm's reach. `VillagePanic` reuses the positional panic voices for
-  turns, renegade distress and live storms, following nearby moving villagers rather than only the event's centre.
+  with whoever is the danger stood beside him to the end, his side of the chat pulling hers back (December 19, 2026). Any order given through WALK_TARGET must end
+  whatever else is writing it each tick. Renegades respond from the turning flash and throughout their siege. `VillagePanic` reuses the positional panic voices for
+  turns and renegade distress, following nearby moving villagers rather than only the event's centre.
 
-## Reusable patterns from events in the wild (December 2026)
+## Lessons from events in the wild
 
-The salvage race (`company/Salvage`), holding camps (`company/Camp`), the fugitive (`travel/Fugitive`) and Isaac's
-paintings (`foretold/`). What the player sees: [company-notices.md](../volume-one/company-notices.md) ("Where the taken are held",
-"The salvage race"), [travellers.md](../travellers.md) ("A fugitive"), [isaacs-paintings.md](../volume-one/isaacs-paintings.md).
+From Volume One's camps, salvage teams, fugitives and paintings. Their full notes are in [the-company.md](../volume-one/notes/the-company.md).
 
-- **An operation of a place has no subject.** `CompanyOps.Op.subject` may be null (a crater, a camp): it then takes no
-  player's one-operation slot, `finish` sets nobody's next operation, `subjectGone` is false, and the log says `who(op)`.
-  `stops(agent, p)` decides who it fights (a salvage team: anyone within `GUARDING` of the crater while they dig; a
-  camp: whoever fought it, or was seen inside). `hurtBy(p, agent)` and `holds(entity)` are the hooks for "someone hit one
-  of mine" and "this villager is my prisoner" (`CompanyOps.joined` turns away a `Camp.PRISONER` loaded without its camp).
 - **Scenery that must go away is `TemporaryBlocks`.** Each block remembers what was there and comes back at expiry, at
   `restore`, across a restart (chunk attachment) and at server stop. Never `setBlock` scenery an event must take down.
   A whole site goes through `TemporaryBlocks.scenery(level, pos, state, duration[, quiet])`, which builds over any
-  ground (not logs, leaves, unbreakable blocks or fluids but water); `MAXIMUM_PLACED` is 12,000 so a camp fits.
-- **A site is a blueprint with markers, placed as scenery (the camp, December 2026).** `company_camp.blueprint` is
-  drafted by `tools/draft-company-camp.py` (change the script, never the file). `Camp.build` reads every spot the
-  operation needs from markers (`@guard`, `@patrol`, `@drone`, `@prisoner`, `@suppressor`, `@cell:gate`, `@cell:bar`,
-  `@lamp`, `@sign:*`) through `Blueprint.cells()`, and `CampLayout` holds the numbers the server and `CompanyArt`'s
-  floodlight beams both read; `theCampsPlanMarksEverySpotItReads` fails when a marker and `CampLayout` disagree. Place
-  solid cells first, then what hangs or stands on them (lanterns, signs, carpets, ladders, buttons), and restore in
-  reverse order (`Camp.unbuild`), or a lantern pops off before its post comes back.
-- **Level the pad, ease its edge, keep each column's soil.** `Camp.level` brings every column inside the fence to the
-  camp's floor and eases the next `CampLayout.FEATHER` blocks out to the land (a rounded lerp), filling with the
-  column's own soil under its own surface, or cutting from the top and putting the surface back; it skips water, logs,
-  leaves and block entities, and `Camp.suitable` refuses ground rougher than `ROUGH`, a trunk in the fence, or leaves
-  over the yard.
-- **Find a site's floor with `Camp.land`, not `CompanyOps.ground`.** `ground` finds the first place to stand near a
-  height; searched from where someone was taken, in a wood that was the canopy, and after six refused tries the camp
-  was pitched there anyway, on the treetops (December 2026). `land` takes the surface without leaves and walks down
-  any trunk to the soil. The automatic search and both admin commands use it; tests that place a camp on a chosen spot
-  call `Camp.pitch` with that spot (`aCampStandsOnTheLandUnderTreesNotOnTheirLeaves`). Blueprint columns past the fence
-  ride the eased ground, so the ruts outside the gate sit on the slope.
-- **Clear plants quietly before building over them.** Flowers are `BushBlock`s, not `canBeReplaced`, so a flower left
-  on a column that was cut popped as an item and was never recorded; and taking one half of tall grass away with
-  neighbour updates turned the other half to air unrecorded. `Camp.clearPlant` clears both halves through
-  `TemporaryBlocks.scenery(..., quiet)`, which sets `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE` (`UPDATE_CLIENTS` alone still
-  reshapes neighbours). For the same reason `TemporaryBlocks.melt` puts half of a pair (a door, tall grass) back
-  without reshaping the other half: the field office's door, restored upper half first, collapsed its lower half and
-  the grass under it was never put back. The camp's blocks drop nothing when broken (`Camp.drops`, a
-  `BlockDropsEvent`), so a camp is never a farm for iron bars and sea lanterns.
-- **Photograph a site on rolling ground with trees.** `tools/camp-preview.init.gradle` (`uitest/CampPreview`, flag
-  `heroes.preview.camp`) raises hills, grass, flowers and trees far from spawn, pitches a camp with its guards,
-  Suppressor, drones and prisoner, shoots it by day and night from the air, the road, the yard and the side, then
-  strikes it and counts every block that differs from before (it must be 0).
-- **A world event that happens far from its cause skips game tests.** A camp 96 to 160 blocks off, or a recovery team
-  for a test's meteor, lands in another test's arena. `Camp.taken` and `Salvage.landed` return on a `GameTestServer`
-  (as `Growth` does); tests call `Camp.pitch` and `Salvage.start` directly, where they choose the spot.
-- **Who helped them is spared.** A pursuit that a player cooperated with (`Pursuit.cooperated`) never targets them; one
-  that is `hold`ing (questioning) targets only who fought; a hidden fugitive (`Pursuit.HIDING`) is skipped by every
-  agent; one who fights back (`Pursuit.RESISTS`) is fought down to `WORN` health before being taken. `MobMoves.foe`
-  makes a good gift a foe of exactly the agents whose pursuit is `after` it, so a guardian fugitive fights back.
-- **A party sets its own pace** (`Party.pace()`; the fugitive runs at `Fugitive.RUN`, stops for the dialogue and while
-  hiding). A choice made in a dialogue is one method (`Fugitive.choose`) that tests call through `decide`, so a test
-  never needs the dialogue screen; `Dialogue.start`'s `onEnd` makes walking away a choice too.
-- **Start a conversation close by.** `Dialogue` left anyone more than `Dialogue.REACH` (10) from the
-  speaker (it now holds whoever it began with where they stood), so a talk begun at a party's `TOLD` (24) shut the box at once and its `onEnd` sent the fugitive running.
-  Met far off, they call out and run up first (`Fugitive.approach`, asking within `ASK`); copy it for anyone who
-  starts a talk on sight. Test from across the room (`metFromFurtherThanTalkReachesTheyRunUpToYouToAsk`).
-- **Light is drawn in the glow pass only.** A set piece's art runs in every `Canvas` pass; the camp's floodlight
-  cones, drawn in the solid pass too, were opaque cream posts. Return unless `c.glow()` (as the drone's
-  searchlight does), and fade a beam to nothing at its far end with its end circle square to it (`CompanyArt.beam`).
-- **Search for footing from the floor under a roof.** `CompanyOps.ground` looks from two blocks up, so under the
-  first camp's canopy it found the roof and a guard stood on it; `Camp` asks from `y - 2` for its guards, the
-  Suppressor and the patrol corners (the pens and tents have roofs too).
-- **A painting is a locked map.** `Painting.make` creates map data with `MapItem.create`, locks it (`data.locked()`, so
-  `MapItem.inventoryTick` never redraws it), writes 128 by 128 colours raycast from the real terrain (`Land` reads
-  loaded heightmaps and `MapColor`s, and a coarse generator height where nothing is loaded), and tags the stack with
-  `CUSTOM_DATA` (`Painting.TAG`: id, kind, day, hours) that the server (`Foretold.carries`) and the tooltip
-  (`client/PaintingTooltips`) both read. A map colour byte is `MapColor.id * 4 + brightness`.
-- **Loot for our own chests is a global loot modifier keyed by table.** `IsaacLoot` (registered on
-  `GLOBAL_LOOT_MODIFIER_SERIALIZERS`, listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`) reads a map
-  of table id to chance and makes the item from the chest's `ORIGIN` when it is first filled, so the painting shows the
-  land round that chest. The ruins' loot tables themselves stay as the generator wrote them.
-- **A foretold event waits for a witness.** `Foretold.tick` fires only on its day (or up to `LAPSE_DAYS` after), in its
-  hours, with a player within `WITNESS` and the spot entity-ticking; then it calls the event's own start
-  (`Meteors.greatAt`, `Travellers.start`, `VillageIncidents.requestAt`), never a copy of it. Tests `hurry` their own
-  prophecy and `forget` it after (the list is saved data shared by every test running).
-- **Admin rows:** company (Salvage team = `CompanyCommands.salvageFor`, Holding camp = `campFor`; cancel also clears
-  camps and teams waiting, through `CompanyOps.callOffAll`), travellers (one button per kind, cancel =
-  `Travellers.clearAll`), foretold (Paint a meteor/fugitive/trouble, Due now; cancel = `Foretold.clear`). Commands:
-  `/heroesevolved company salvage|camp [hurry]`, `/heroesevolved travel fugitive`, `/heroesevolved foretell ...`.
+  ground (not logs, leaves, unbreakable blocks or fluids but water).
+- **Clear plants quietly before building over them,** both halves, or a flower pops as an item and the other half of tall grass
+  is gone unrecorded: `scenery(..., quiet)` sets `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE`.
+- **A site stands on the land, not on the trees:** take the surface without leaves and walk down any trunk to the soil, level the
+  pad, ease its edge over the next few blocks, and keep each column's own soil. Ground under a roof is searched from the floor
+  (`y - 2`), not from two blocks up.
+- **A world event that happens far from its cause skips game tests,** or it lands in another test's arena.
+- **Start a conversation close by:** met far off, they run up first. A choice made in a dialogue is one method that tests call, and
+  `Dialogue.start`'s `onEnd` makes walking away a choice too.
+- **Light is drawn in the glow pass only** (`if (!c.glow()) return;`), or a beam is an opaque post.
+- **A picture of a place is a locked map** (`MapItem.create`, `data.locked()`, colours `MapColor.id * 4 + brightness`).
+- **An event that was foretold waits for a witness,** and calls the event's own start, never a copy of it.
 
 ## Reusable patterns from keeping village troubles up to date with every power (Trello #147, December 2026)
 
-- **What each power does for a trouble lives in one table: `village/PowerAnswers`.** `row(path, trouble)` has a case
+- **What each power does for a trouble lives in one table: `village/PowerAnswers`.** `row(path)` has a case
   for every power's path; a power with nothing of its own returns `null` (it is told so, then what anyone can do), and
   the `default` returns `UNDECIDED`. `PowerAnswersGameTests.everyPowerHasDecidedWhatItDoesForAVillageInTrouble` fails
   for any registered, non-retired power still undecided, so **a new power must add its case** (a line or `null`) for
-  meltdowns, the three storms and renegades. Before this, nine powers added since the events were written (Matter
+  renegades, the one trouble powers change since January 2027. Before this, nine powers added since the events were written (Matter
   Assembly, Telekinesis, Vibe, the new Electro nodes...) had no say in any of them.
-- **A lesson must not promise what the server doesn't do.** The table test ties the words to the code: a line says
-  "twice as fast" exactly when `Overloads.twice(player, storm)` is true, and the meltdown shield sentence is appended
-  exactly when `NuclearShields.makesShields(power)`. Change the rule there and the words follow (or the test fails).
 - **Teach once per event, to whoever sees or hears it.** `PowerAnswers.teach(player, trouble, taught)` sends the
   power's line (aqua) then what anyone can do (gray) and records the UUID in the event's own `taught` set
-  (`Meltdown.taught`, `Overload.taught`, `Terror.taught`). Each event calls it from its bar update for
+  (`Terror.taught`). Each event calls it from its bar update for
   `EmergencyBand.sawOrHeard(...)`, so a radio listener far off learns it too and nobody is told twice.
-- **"Calms twice as fast" is one question: `Overloads.twice`** (telepath, the storm's own power, a Mimic, Pyrokinesis
-  against a blizzard, Hydrokinesis against a wildfire). `calm()` reads it; never write a second list.
-- **A countdown that can run at a fraction of the pace keeps an accumulator,** not a rounded step: `Overload.pace`
-  adds `Overloads.pace(o)` each tick (soaked wildfire 0.5, slowed time `1 / interval`) and takes one off the fuse per
-  whole point, as `Meltdown.pace` already did. Slowed time is asked once, through `VillagerMeltdown.slowed(entity)`
-  (`1 / TimeSlowService.mobInterval`), by both countdowns: a countdown that runs on the server tick is not slowed by
-  the entity-tick skipping Between Seconds does, so it must ask.
 - **A blast covers the village through `NuclearShields.cover(target, center, damage, COVER)`,** the same call meteors
   use; `brace` alone only saved the shield-maker. `NuclearFallout`'s wave uses `cover` for every nuclear blast, so a
-  meltdown, a Critical Mass and the awakening all let a shield-maker cover villagers and allies within 6 blocks.
+  Critical Mass and the awakening both let a shield-maker cover villagers and allies within 6 blocks.
 - **New holds join `Mercy.held`,** the renegade's one question for "can it act on its mark or be reached": a
   telekinetic's Grip (`TelekinesisService.isHeld`), an Earth Gauntlet pin (`Stones.pinned`), a shapeshifter's grab
   (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), and `Captives.bound` for everything on 2.0's kit (a Dead Short kept
   closed among them). When a power gains a hold on creatures, add its branch there.
-- **A trouble that isn't the village's own still goes through the band.** Sylar's Ultimatum (Trello #241) added
-  `Trouble.SYLAR` (brass flare in `VillageArt.FLARE`, by ordinal, so append): `EmergencyBand.call` while his clockwork
-  or collar ticks, `PowerAnswers` rows for every power and an `anyone` line from `SylarUltimatum`'s constants, and
-  `VillageMemory.record` / `Rebuild` for the ending. Its notes are in the bosses skill's built-bosses.md.
-- **Tests:** `PowerAnswersGameTests` (the table, the lesson, the holds), `VillagerMeltdownGameTests`
-  (`slowedTimeSlowsHisCountdown`, `aShieldCoversHisNeighboursFromTheBlast`), `OverloadGameTests`
-  (`waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt`, `slowedTimeSlowsAStormsCountdown`). The meltdown tests borrow
-  `radiation/MeltdownFieldGameTests.suit`, so a focused run with the structure script must include that file.
+- **Tests:** `PowerAnswersGameTests` (the table, the lesson, the holds).
 
 ## What is a village, and how far it reaches (December 21, 2026)
 
@@ -824,8 +704,7 @@ post signs in `village/Projects` (`Board.postSign`, `posts`), coordinates and fa
   through `enter` (MCA swaps it), and an MCA person is added as is. Clear `HOME`/`JOB_SITE`/`MEETING_POINT` from the
   saved brain before adding them, or they walk back to a bed in a town they left. If their old UUID is somehow still
   in the world, give them a new one. An entity already removed by unloading is saved but not discarded again.
-- **Every party kind is appended to `Party.Kind`,** because the admin's Travellers buttons map to it by ordinal
-  (`ForetoldGameTests` checks the count matches). A party a player leads (`Party.led`) skips the road, staying and
+- **Every party kind is appended to `Party.Kind`,** because the admin's Travellers buttons map to it by ordinal. A party a player leads (`Party.led`) skips the road, staying and
   leaving altogether, and moves its own `center` in `business`, or the unseen check (which measures from `center`)
   sends it away while the player is right beside it.
 - **A dialogue menu that comes back to itself** is a method that adds an `ask` whose options each say their answer
@@ -860,18 +739,6 @@ post signs in `village/Projects` (`Board.postSign`, `posts`), coordinates and fa
   audio goes off the air once every listener on the band has silenced it (Simple Radio mixes one stream for everyone, so
   per-player audio is impossible). The SOS is also quieter (`STATIC` 0.06, `TONE` 0.075) and keyed only for its first
   `OPENING` rounds, then one round in `EVERY` (`EmergencyBand.burst`).
-- **Cuffs after a relog (#279).** Static client timers (`CuffsClient.lastSent`, `pausedUntil`) and server timers saved
-  ahead of the clock blocked the struggle after logging back in: both sides reset them when they sit in the future, on
-  login, and the server re-syncs at `tickCount == 20` to beat the login race.
-- **Walk up from open ground; talk only face to face (#277).** `CompanyOps.ground` takes the first standable cell in a
-  column, which can be a cave, a roof or the next house. Agents (`Canvass.start`) and Sylar (`SylarDrain.approach`) now
-  start from `CompanyOps.approach`: the heightmap top, under open sky, dry, loaded, within 8 of the goal's height, fanning
-  round the wanted angle. Talking asks `CompanyOps.faceToFace`: eye-to-eye and body-to-body sight plus a short path
-  (`createPath`, at most `reach * 2 + 3` nodes) when further than 2.5 blocks, so a wall, window or floor is never talked
-  through; the no-door call needs sight, and Sylar's "stuck" step-in only lands where the player can see him.
-- **Anyone caught goes to a cell (#275).** `Pursuit.take` holds every villager it catches: with a gift through
-  `Taken.add` (kept, to come back as an asset), without one through `Taken.held` (a `Person` with a null power, never
-  stored, so it never takes an asset's place). `Camp.freedPlain` frees them without a gift or a guard post.
 - **Asked to be taken to a town (#276) and moving in at once (#280).** Freed without a gift, they ask the freer to walk
   them to `Settlers.nearestStanding` and `Settlers.escort` makes them follow (`WANTS_HOME` tag, kept `ServerPlayer`,
   `Settlers.escorts` every 10 ticks); inside any town (`Settlers.townAt`, the village radius) they `moveIn` as

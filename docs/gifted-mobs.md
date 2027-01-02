@@ -2,25 +2,25 @@
 
 Powers aren't only for players. Any villager can carry one, any power at all, and so can the illagers who raid them
 (pillagers, vindicators, evokers and illusioners). **Nothing else does:** no zombies, skeletons, witches, piglins or other mobs; powers belong to people,
-until the Wither is first beaten (hard mode, below). A mob with a power uses it, for or against you. The strongest are mini-bosses
+but for what [fallen light](the-new-world.md#old-powers-in-monsters) gets into at night. Village awakenings and gifted raiders are off in the new world until an admin
+[switches them on](admin-menu.md#switching-events-on-and-off). A mob with a power uses it, for or against you. The strongest are mini-bosses
 in the spirit of Apotheosis's bosses and Cataclysm's fights: named, graded, readable, and worth beating.
 
 Code: `gifted/` (`GiftedMobs`, `GiftedMob`, `MobMoves`, `Renegades`, `GiftedRaids`, `Rarity`, `GiftNames`), village
 events in `village/` (`VillageIncidents`, `VillageTickets`, `Villages`), art in `client/effects/setpiece/GiftArt` and
 `VillageArt`. Tests: `GiftedMobGameTests` (`./gradlew runGameTestServer --init-script tools/gifted-gametest.init.gradle`
-runs them with the village and radiation tests).
+runs them with the village tests).
 
 ## Where they come from
 
 | Who | How | Rarity |
 | --- | --- | --- |
 | A **villager or wandering trader** | 5% are born with a dormant gift (`eclipse.giftedVillagerChance`): any power, Empathic Mimicry included. A stray mote drifts off them now and then; an Empathic Mimic sees them glow and can copy it. | rolled when it wakes |
-| A **gift waking** | Village incidents (every 20 minutes, 50%, in a village up to 640 blocks from a player) and the end of each Eclipse wake dormant gifts. See [the emergency band](emergency-band.md#where-they-happen). | Guardian: Uncommon or better. Renegade: Rare or better. |
+| A **gift waking** | Village incidents (every 20 minutes, 50%, in a village up to 640 blocks from a player) wake dormant gifts. See [the emergency band](emergency-band.md#where-they-happen). | Guardian: Uncommon or better. Renegade: Rare or better. |
 | A **raid's champion** | Each wave's leader (the one with the banner) has a 30% chance (`villages.giftedRaidChampionChance`), more in later waves. **The last wave's leader always is.** | Rare or better from the second half; the last wave Epic or better |
 | A **patrol leader** | 35% of pillager patrol leaders (`villages.giftedPatrolLeaderChance`): a named mini-boss crossing the land, perhaps past your home. | Rare or better |
 | A **wild one** | 1% of illagers that spawn on their own, outside a raid or patrol (`villages.giftedWildChance`); vanilla rarely spawns them that way. | any |
 | A **monster with fallen light** (the new world) | After dark, about one a night near each group of players: [the new world after dark](the-new-world.md#old-powers-in-monsters) | Mostly Uncommon and Rare; a mini-boss only from about Power Level 8 |
-| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](volume-one/wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. | 70% Uncommon, 25% Rare, 5% Epic |
 
 ## A gift wakes: guardian or renegade
 
@@ -35,18 +35,13 @@ When a villager's gift wakes, it goes one of two ways: three times in four a gua
   they fall onto their back, still and past hurting, chat says "Wren is down. Their body is already mending itself.",
   and everything that was after them walks away. When their body has mended (as long as a Regeneration player's at the
   Power Level their rarity is tuned for: Uncommon 2, Rare 3, Epic 4, Mythic 5) they get back up half healed, with a
-  flash of green. `/kill`, the void, Sylar and a Drain still end them.
+  flash of green. `/kill`, the void and a Drain still end them.
 - **A renegade.** The gift goes to their head. Crimson cracks climb them, a ring of crimson closes in on them, and they
   turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Geokinesis,
   Regeneration, Geokinesis, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
   Vibe), a pillager for the rest. They keep a name ("Hollis the Ashen") and wear it overhead, glow for a minute, and
   wear a crown of crimson thorns. They carry no crossbow, axe or bow and cast no illager spells: a renegade fights only
   with its power, closing in until its moves can reach. Then they lay siege to their own village.
-- A **radioactive** gift that wakes good can't be held by anyone good: that villager melts down
-  ([the emergency band](emergency-band.md#a-villagers-meltdown)).
-- A **storm's** gift (Pyrokinesis, Flight, Cryokinesis) that wakes good may wake too strong to hold (40%,
-  `villages.overloadChance`): an overload, a wildfire, a supercell or a blizzard round them, until someone calms them.
-  Calmed, they guard their village as above ([Overloads](volume-one/overloads.md)).
 
 ## A renegade's siege
 
@@ -107,11 +102,6 @@ produce a guardian leave the village at peace.
 
 The siege is saved on the renegade, so it carries on through a restart or an unloaded chunk.
 
-Every renegade, besieging or not, leaves a trail of its power's marks behind it, which fade over a day. A telepath (or
-anyone with Vibe, Mimicry or Space-Time Manipulation) notices it ("Vesna Stormcaller passed near here not long ago."),
-and crouching by a mark tells anyone which way it went ("Vesna Stormcaller passed this way, heading east, about an hour ago.").
-See [Power traces](volume-one/power-traces.md).
-
 ## Rarity
 
 Like Apotheosis's bosses, every gifted mob is graded. Its name is in its rarity's colour, and the beads on its sigil
@@ -125,7 +115,7 @@ count its rarity.
 | Mythic | gold | +130, +10 armor | ×1.7 | 35% faster | two and its signature | boss bar, two followers |
 
 Damage also scales with difficulty (Easy ×0.75, Hard ×1.25). Gifted mobs move faster than their kind (15–30%) and never
-despawn, except monsters the Wither's light touched (its hard mode), which despawn like their own kind.
+despawn.
 
 **More players, more of it.** A hostile gifted mob (a renegade, a raid champion, a patrol leader, a wild one) gains half
 its health again for each player past the first fighting it within 32 blocks, up to three times its health with five,
@@ -215,7 +205,7 @@ vindicator, then a pillager) answer the call.
 
 ## Fighting a renegade
 
-A renegade (a turned villager) or one of the Company's taken people is a mini-boss with someone still inside. It
+A renegade (a turned villager) is a mini-boss with someone still inside. It
 carries the whole of its gift: **twice the health** of a gifted mob of its rarity, and a fight in three phases.
 
 | Phase | When | What changes |
@@ -241,7 +231,7 @@ windups run up to 15% longer.
 - No single blow takes more than **7%** of its health (6 at least), and no second more than **12%**.
 - Blows from **more than 24 blocks** away weaken, and from 40 do nothing.
 - Its blows partly **pass armour** (30%).
-- It never strays more than **56 blocks** from its bell (a taken asset: from where the Company set it down); past that
+- It never strays more than **56 blocks** from its bell; past that
   it drops you and walks home. Left alone far from home for ten seconds, a renegade whose gift really teleports
   (Space-Time or Vibe) steps there through it; every other renegade has to walk, so one you wall in stays walled in.
   Nor does any other gift take it through walls in a fight: Invisibility's vanish walks round behind you unseen and
@@ -320,7 +310,7 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
   plants its feet, and snaps through the strike before settling.
 - Hostile gifts glow for a minute when they appear, so you can find them. Patrol leaders, raid champions and gifts
   waking in a village also say so in chat to players within 140 blocks: "**Vesna Stormcaller** (Rare Electrokinesis)
-  leads a patrol nearby." Wild and touched ones rise without a chat line; their glow and crown give them away.
+  leads a patrol nearby." Wild ones rise without a chat line; their glow and crown give them away.
 
 ## Admin commands
 

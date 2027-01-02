@@ -504,6 +504,15 @@ public final class InvisibilityService {
             if (clear(attacker)) event.setAmount((float) (event.getAmount() * Panes.nowhere(attacker, true) * ForceHidden.behind(attacker, event.getEntity())));
             attack(attacker);
         }
+    }
+    /**
+     * What a blow finds of whoever is hidden. After everything that stands round them has had its say (Vanishing Act's bubble, which
+     * {@code Ultimates.incoming} asks at LOW): with both at LOW the order was whichever class the loader found first, so the
+     * same blow broke a bubble on one machine and not on another.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST) public static void found(LivingIncomingDamageEvent event) {
+        if (event.getAmount() <= 0) return;
+        var harm = event.getSource();
         if (event.getEntity() instanceof ServerPlayer victim && FADES.get(victim.getUUID()) instanceof Fade fade) {
             long time = now(victim.getServer());
             if (time < fade.smearUntil && fade.misses > 0 && harm.getDirectEntity() instanceof LivingEntity) {

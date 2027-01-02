@@ -357,3 +357,45 @@ What the player sees: [gifted-mobs.md](../../gifted-mobs.md) (the Mark, bringing
   totality's waves until the light is back); gifts (Mark now = `Renegades.hurry`, Bring back = `Mercy.bringBack`; cancel
   also `CallAnswers.clear`); company (taken count, Bring the taken). Commands: `/heroesevolved eclipse blackout [stop]`,
   `/heroesevolved company taken [bring|release]`.
+
+## From village-events.md (taken out of the live notes, January 2027)
+
+- **An event the Eclipse rolls.** `VillagerMeltdown.eclipse(server)` watches `EclipseService.phase` change. On
+  `DEPARTURE` it rolls a config chance and schedules the awakening for a random moment later. If no village is near
+  a player, it retries every ten seconds, up to twelve times. Give every rare event an admin command too
+  (`/heroesevolved eclipse meltdown [seconds]`).
+- **A lesson must not promise what the server doesn't do.** The table test ties the words to the code: a line says
+  "twice as fast" exactly when `Overloads.twice(player, storm)` is true, and the meltdown shield sentence is appended
+  exactly when `NuclearShields.makesShields(power)`. Change the rule there and the words follow (or the test fails).
+- **"Calms twice as fast" is one question: `Overloads.twice`** (telepath, the storm's own power, a Mimic, Pyrokinesis
+  against a blizzard, Hydrokinesis against a wildfire). `calm()` reads it; never write a second list.
+- **A countdown that can run at a fraction of the pace keeps an accumulator,** not a rounded step: `Overload.pace`
+  adds `Overloads.pace(o)` each tick (soaked wildfire 0.5, slowed time `1 / interval`) and takes one off the fuse per
+  whole point, as `Meltdown.pace` already did. Slowed time is asked once, through `VillagerMeltdown.slowed(entity)`
+  (`1 / TimeSlowService.mobInterval`), by both countdowns: a countdown that runs on the server tick is not slowed by
+  the entity-tick skipping Between Seconds does, so it must ask.
+- **A trouble that isn't the village's own still goes through the band.** Sylar's Ultimatum (Trello #241) added
+  `Trouble.SYLAR` (brass flare in `VillageArt.FLARE`, by ordinal, so append): `EmergencyBand.call` while his clockwork
+  or collar ticks, `PowerAnswers` rows for every power and an `anyone` line from `SylarUltimatum`'s constants, and
+  `VillageMemory.record` / `Rebuild` for the ending. Its notes are in the bosses skill's built-bosses.md.
+- **Bunker radios are counted, not rolled.** `BunkerRadios.owed(players)` is one for every two (rounded up);
+  `BunkerData.counted` (with `pods`) holds who has woken or been told, `BunkerData.radios` how many went in. `stock`
+  runs on each waking and every second from the bunker tick, so radios owed while the chest wasn't loaded (or from worlds
+  older than the radios) arrive later. The chest is found from the room blueprints' `loot:records` marker, never in
+  `BunkerBuilder.finish` (which also fills the past's bunkers). A chest gone or full leaves the radio on the floor.
+- **Make "just kill it" the wrong answer.** The meltdown villager cancels incoming damage (except
+  `BYPASSES_INVULNERABILITY`, so `/kill` still works), and each hit takes ten seconds off the countdown. His death
+  sets him off at once.
+- **A rewind over his blast brings him back** (December 2026). The crater is real block changes, so Rewind and Overrun
+  put it back, and the villagers it killed; he returns with his meltdown in his data, so it resumes from the fuse he had
+  then. A rewind once crashed dedicated servers here (two quadratic steps over 160,000 blocks): see
+  [powers/time.md](../../agents/powers/time.md), "A rewind must cost in proportion to what it puts back".
+- **Powers that answer an NPC.** The event exposes the same small API as a radioactive player: `critical(entity)`,
+  `hold(entity)` (the countdown skips a tick) and `defuse(entity, by)`.
+  - `SpeedContainment` targets any `LivingEntity` and picks the player or villager version in three small
+    helpers, so the containment run works on both without a second copy.
+  - Freeze and time stop are read with `CryoService.isFrozen` / `TimeStopService.isStopped`.
+  - Carrying uses the existing sneak + use carry, which works on any villager.
+- **Countdown UI.** A `ServerBossEvent` shown to players near the event is the countdown (`Meltdown 0:42  Safe 3/9`);
+  the radio carries the words. A world marker that must be found from afar (the safe point) is a re-sent set
+  piece: a tall column of light plus a ground ring.

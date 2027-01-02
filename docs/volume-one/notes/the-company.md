@@ -227,3 +227,107 @@ Players: [company-notices.md](../company-notices.md), "Downed and captured". Cod
   `hasLineOfSight` through bars fails.
 - **A puzzle needs a readable window:** the Suppressor paces away from the cell (`Camp.pace`) so the captive can struggle
   while his back is turned.
+
+## From village-events.md (taken out of the live notes, January 2027)
+
+### Reusable patterns from events in the wild (December 2026)
+
+The salvage race (`company/Salvage`), holding camps (`company/Camp`), the fugitive (`travel/Fugitive`) and Isaac's
+paintings (`foretold/`). What the player sees: [company-notices.md](../company-notices.md) ("Where the taken are held",
+"The salvage race"), [travellers.md](../../travellers.md) ("A fugitive"), [isaacs-paintings.md](../isaacs-paintings.md).
+
+- **An operation of a place has no subject.** `CompanyOps.Op.subject` may be null (a crater, a camp): it then takes no
+  player's one-operation slot, `finish` sets nobody's next operation, `subjectGone` is false, and the log says `who(op)`.
+  `stops(agent, p)` decides who it fights (a salvage team: anyone within `GUARDING` of the crater while they dig; a
+  camp: whoever fought it, or was seen inside). `hurtBy(p, agent)` and `holds(entity)` are the hooks for "someone hit one
+  of mine" and "this villager is my prisoner" (`CompanyOps.joined` turns away a `Camp.PRISONER` loaded without its camp).
+- **Scenery that must go away is `TemporaryBlocks`.** Each block remembers what was there and comes back at expiry, at
+  `restore`, across a restart (chunk attachment) and at server stop. Never `setBlock` scenery an event must take down.
+  A whole site goes through `TemporaryBlocks.scenery(level, pos, state, duration[, quiet])`, which builds over any
+  ground (not logs, leaves, unbreakable blocks or fluids but water); `MAXIMUM_PLACED` is 12,000 so a camp fits.
+- **A site is a blueprint with markers, placed as scenery (the camp, December 2026).** `company_camp.blueprint` is
+  drafted by `tools/draft-company-camp.py` (change the script, never the file). `Camp.build` reads every spot the
+  operation needs from markers (`@guard`, `@patrol`, `@drone`, `@prisoner`, `@suppressor`, `@cell:gate`, `@cell:bar`,
+  `@lamp`, `@sign:*`) through `Blueprint.cells()`, and `CampLayout` holds the numbers the server and `CompanyArt`'s
+  floodlight beams both read; `theCampsPlanMarksEverySpotItReads` fails when a marker and `CampLayout` disagree. Place
+  solid cells first, then what hangs or stands on them (lanterns, signs, carpets, ladders, buttons), and restore in
+  reverse order (`Camp.unbuild`), or a lantern pops off before its post comes back.
+- **Level the pad, ease its edge, keep each column's soil.** `Camp.level` brings every column inside the fence to the
+  camp's floor and eases the next `CampLayout.FEATHER` blocks out to the land (a rounded lerp), filling with the
+  column's own soil under its own surface, or cutting from the top and putting the surface back; it skips water, logs,
+  leaves and block entities, and `Camp.suitable` refuses ground rougher than `ROUGH`, a trunk in the fence, or leaves
+  over the yard.
+- **Find a site's floor with `Camp.land`, not `CompanyOps.ground`.** `ground` finds the first place to stand near a
+  height; searched from where someone was taken, in a wood that was the canopy, and after six refused tries the camp
+  was pitched there anyway, on the treetops (December 2026). `land` takes the surface without leaves and walks down
+  any trunk to the soil. The automatic search and both admin commands use it; tests that place a camp on a chosen spot
+  call `Camp.pitch` with that spot (`aCampStandsOnTheLandUnderTreesNotOnTheirLeaves`). Blueprint columns past the fence
+  ride the eased ground, so the ruts outside the gate sit on the slope.
+- **Clear plants quietly before building over them.** Flowers are `BushBlock`s, not `canBeReplaced`, so a flower left
+  on a column that was cut popped as an item and was never recorded; and taking one half of tall grass away with
+  neighbour updates turned the other half to air unrecorded. `Camp.clearPlant` clears both halves through
+  `TemporaryBlocks.scenery(..., quiet)`, which sets `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE` (`UPDATE_CLIENTS` alone still
+  reshapes neighbours). For the same reason `TemporaryBlocks.melt` puts half of a pair (a door, tall grass) back
+  without reshaping the other half: the field office's door, restored upper half first, collapsed its lower half and
+  the grass under it was never put back. The camp's blocks drop nothing when broken (`Camp.drops`, a
+  `BlockDropsEvent`), so a camp is never a farm for iron bars and sea lanterns.
+- **Photograph a site on rolling ground with trees.** `tools/camp-preview.init.gradle` (`uitest/CampPreview`, flag
+  `heroes.preview.camp`) raises hills, grass, flowers and trees far from spawn, pitches a camp with its guards,
+  Suppressor, drones and prisoner, shoots it by day and night from the air, the road, the yard and the side, then
+  strikes it and counts every block that differs from before (it must be 0).
+- **A world event that happens far from its cause skips game tests.** A camp 96 to 160 blocks off, or a recovery team
+  for a test's meteor, lands in another test's arena. `Camp.taken` and `Salvage.landed` return on a `GameTestServer`
+  (as `Growth` does); tests call `Camp.pitch` and `Salvage.start` directly, where they choose the spot.
+- **Who helped them is spared.** A pursuit that a player cooperated with (`Pursuit.cooperated`) never targets them; one
+  that is `hold`ing (questioning) targets only who fought; a hidden fugitive (`Pursuit.HIDING`) is skipped by every
+  agent; one who fights back (`Pursuit.RESISTS`) is fought down to `WORN` health before being taken. `MobMoves.foe`
+  makes a good gift a foe of exactly the agents whose pursuit is `after` it, so a guardian fugitive fights back.
+- **A party sets its own pace** (`Party.pace()`; the fugitive runs at `Fugitive.RUN`, stops for the dialogue and while
+  hiding). A choice made in a dialogue is one method (`Fugitive.choose`) that tests call through `decide`, so a test
+  never needs the dialogue screen; `Dialogue.start`'s `onEnd` makes walking away a choice too.
+- **Start a conversation close by.** `Dialogue` left anyone more than `Dialogue.REACH` (10) from the
+  speaker (it now holds whoever it began with where they stood), so a talk begun at a party's `TOLD` (24) shut the box at once and its `onEnd` sent the fugitive running.
+  Met far off, they call out and run up first (`Fugitive.approach`, asking within `ASK`); copy it for anyone who
+  starts a talk on sight. Test from across the room (`metFromFurtherThanTalkReachesTheyRunUpToYouToAsk`).
+- **Light is drawn in the glow pass only.** A set piece's art runs in every `Canvas` pass; the camp's floodlight
+  cones, drawn in the solid pass too, were opaque cream posts. Return unless `c.glow()` (as the drone's
+  searchlight does), and fade a beam to nothing at its far end with its end circle square to it (`CompanyArt.beam`).
+- **Search for footing from the floor under a roof.** `CompanyOps.ground` looks from two blocks up, so under the
+  first camp's canopy it found the roof and a guard stood on it; `Camp` asks from `y - 2` for its guards, the
+  Suppressor and the patrol corners (the pens and tents have roofs too).
+- **A painting is a locked map.** `Painting.make` creates map data with `MapItem.create`, locks it (`data.locked()`, so
+  `MapItem.inventoryTick` never redraws it), writes 128 by 128 colours raycast from the real terrain (`Land` reads
+  loaded heightmaps and `MapColor`s, and a coarse generator height where nothing is loaded), and tags the stack with
+  `CUSTOM_DATA` (`Painting.TAG`: id, kind, day, hours) that the server (`Foretold.carries`) and the tooltip
+  (`client/PaintingTooltips`) both read. A map colour byte is `MapColor.id * 4 + brightness`.
+- **Loot for our own chests is a global loot modifier keyed by table.** `IsaacLoot` (registered on
+  `GLOBAL_LOOT_MODIFIER_SERIALIZERS`, listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`) reads a map
+  of table id to chance and makes the item from the chest's `ORIGIN` when it is first filled, so the painting shows the
+  land round that chest. The ruins' loot tables themselves stay as the generator wrote them.
+- **A foretold event waits for a witness.** `Foretold.tick` fires only on its day (or up to `LAPSE_DAYS` after), in its
+  hours, with a player within `WITNESS` and the spot entity-ticking; then it calls the event's own start
+  (`Meteors.greatAt`, `Travellers.start`, `VillageIncidents.requestAt`), never a copy of it. Tests `hurry` their own
+  prophecy and `forget` it after (the list is saved data shared by every test running).
+- **Admin rows:** company (Salvage team = `CompanyCommands.salvageFor`, Holding camp = `campFor`; cancel also clears
+  camps and teams waiting, through `CompanyOps.callOffAll`), travellers (one button per kind, cancel =
+  `Travellers.clearAll`), foretold (Paint a meteor/fugitive/trouble, Due now; cancel = `Foretold.clear`). Commands:
+  `/heroesevolved company salvage|camp [hurry]`, `/heroesevolved travel fugitive`, `/heroesevolved foretell ...`.
+- **A Company hunt that isn't about attention** is still a `CompanyOps.Op` (`Pursuit`, kind `PURSUIT`), so its agents
+  get the errand rules, tickets, the leftover check and the HUD for free. Its subject is the player the family asked.
+  Agents need a gap between takes and catch a player with them once a pursuit, or a huddled family went at once and the
+  penalty doubled.
+- **Recheck a capture target after the previous agent acts.** `Pursuit.tick` walks a snapshot of the family, but an
+  earlier agent can remove someone in that same tick. Skip dead or removed targets inside the loop, or both agents
+  count the same refugee as taken (`PursuitLifecycleGameTests.twoAgentsCannotTakeTheSameRefugee`).
+- **Cuffs after a relog (#279).** Static client timers (`CuffsClient.lastSent`, `pausedUntil`) and server timers saved
+  ahead of the clock blocked the struggle after logging back in: both sides reset them when they sit in the future, on
+  login, and the server re-syncs at `tickCount == 20` to beat the login race.
+- **Walk up from open ground; talk only face to face (#277).** `CompanyOps.ground` takes the first standable cell in a
+  column, which can be a cave, a roof or the next house. Agents (`Canvass.start`) and Sylar (`SylarDrain.approach`) now
+  start from `CompanyOps.approach`: the heightmap top, under open sky, dry, loaded, within 8 of the goal's height, fanning
+  round the wanted angle. Talking asks `CompanyOps.faceToFace`: eye-to-eye and body-to-body sight plus a short path
+  (`createPath`, at most `reach * 2 + 3` nodes) when further than 2.5 blocks, so a wall, window or floor is never talked
+  through; the no-door call needs sight, and Sylar's "stuck" step-in only lands where the player can see him.
+- **Anyone caught goes to a cell (#275).** `Pursuit.take` holds every villager it catches: with a gift through
+  `Taken.add` (kept, to come back as an asset), without one through `Taken.held` (a `Person` with a null power, never
+  stored, so it never takes an asset's place). `Camp.freedPlain` frees them without a gift or a guard post.

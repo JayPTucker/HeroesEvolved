@@ -40,6 +40,8 @@ public final class BeginningGameTests {
         NewWorldData data = NewWorldData.get(server);
         Runnable back = NewWorldGameTests.alone(server);
         data.begins(true);
+        // Nobody in this world has them yet, whatever an earlier test left.
+        data.bearer(null, "");
         ServerPlayer p = nobody(h), q = nobody(h);
         h.assertTrue(server.getLevel(Beginning.SKY) != null, "There is a sky for them to hang in");
         h.assertTrue(Beginning.join(p) && Beginning.join(q), "Nothing else begins for whoever joins such a world");

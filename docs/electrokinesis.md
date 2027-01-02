@@ -247,16 +247,5 @@ Loadout. The details: [conjuring.md](conjuring.md).
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](volume-one/combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Thousand Thunders** | Space-Time Manipulation | The time-bender folds space open round the foe and a copy of you steps out of each fold; on one tick every one of you fires a bolt into it. |
-| **Live Water** | Hydrokinesis | The waterbender closes a sphere of water round the foe; you drive a lance of lightning into it, it bursts, and the current runs on through every soaked foe near. |
-| **Ice Storm** | Cryokinesis | The cryokinetic gathers a hail cloud over the foe; you send a leader up into it, light it from inside and bring three bolts down out of it. |
-| **Stormgate** | Vibe | Vibe tears a breach open over the foe into a storm somewhere else; you call it through, three small bolts and then the great one. |
-| **Railgun** | Matter Assembly | The engineer builds rails toward the foe; your current leaps over it to them, ladders up their length and fires the slug through the foe and on down the line. |
-| **Synapse** | Telepathy | The telepath maps the foe's nerves; your bolt runs down every one of them and locks it up for 3 seconds. |
+Its two-player combos (Thousand Thunders, Live Water, Ice Storm, Stormgate, Railgun and Synapse) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).

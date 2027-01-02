@@ -97,8 +97,11 @@ public final class BetweenHeartbeatsGameTests {
         var hunter = mob(h, EntityType.ZOMBIE, p, -3, 3, true);
         hunter.setTarget(p);
         SpeedUltimates.BetweenHeartbeats run = cast(h, p);
-        step(h, p, SpeedUltimates.BetweenHeartbeats.SPLIT - 2, () ->
-                h.assertTrue(run.illusions().isEmpty(), "The speedster vibrates in place before splitting"));
+        step(h, p, SpeedUltimates.BetweenHeartbeats.SPLIT - 2, () -> {
+                h.assertTrue(run.illusions().isEmpty(), "The speedster vibrates in place before splitting");
+                // Still after them as it happens: on a busy server its own goals may have let go of a target it can't see.
+                hunter.setTarget(p);
+        });
         step(h, p, SpeedUltimates.BetweenHeartbeats.SPLIT + 3, () -> {
             List<ShapeDecoy> illusions = run.illusions();
             h.assertTrue(illusions.size() == SpeedUltimates.BetweenHeartbeats.ILLUSIONS, "Three illusions tear loose, got " + illusions.size());

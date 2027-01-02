@@ -47,6 +47,10 @@ structures, music, textures, tests and previews are all there.
 | The eighteen powers | Cryokinesis to Vibe, all made again on Volume Two's kit in December 2026 | [1.0-powers.md](../1.0-powers.md) | Asleep |
 | Peter and Claire at home | Companions who follow, fight and talk | [peter.md](../peter.md), [claire.md](../claire.md) | Asleep. Peter keeps his shop in the new world |
 
+## For admins
+
+What the admin menu had for Volume One, and what is left asleep in it: [its side of the menu](admin-menu.md).
+
 ## Every word of it
 
 Taken out of the code by a script, class by class, with the language file's lines in their places:

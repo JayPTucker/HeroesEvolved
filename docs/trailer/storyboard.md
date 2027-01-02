@@ -1,7 +1,7 @@
 # Trailer storyboard
 
 **2.0 has no storyboard yet.** When the user asks for a trailer, plan it here first, and let them see the plan before
-anything is filmed: 2.0's eight powers, the new world and Volume Two's story, in 2.0's own look
+anything is filmed: 2.0's ten powers, the new world and Volume Two's story, in 2.0's own look
 ([animation-guide.md](../animation-guide.md)). How to film, cut and score one is the
 [trailer skill](../../.claude/skills/minecraft-trailer/SKILL.md).
 

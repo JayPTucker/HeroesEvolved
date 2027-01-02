@@ -1,6 +1,6 @@
 # Gifted villagers at work
 
-A villager whose gift woke good (a guardian: an awakening, a calmed overload, a prisoner freed from the Company) does not
+A villager whose gift woke good (a guardian) does not
 just stand guard. By day they use their power for their village's work, where you can see it, and now and then they ask
 a passing player for a favour.
 
@@ -9,7 +9,7 @@ Code: `village/GiftedWork` (each power's job), `village/Favours` (asking and tha
 ## Their work
 
 Each guardian works every minute or so during the day (from morning until dusk), and goes back to ordinary village life
-in between. A guardian fighting, asleep, or near a Suppressor or a Dampener doesn't work.
+in between. A guardian fighting, asleep, or near an Ability Dampener doesn't work.
 
 | Gift | Job | What you see |
 | --- | --- | --- |

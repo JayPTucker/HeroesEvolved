@@ -2,7 +2,7 @@
 
 Heroes Evolved requires [TaCZ (Timeless and Classics Zero)](https://modrinth.com/mod/timeless-and-classics-zero)
 for NeoForge 1.21.1 (the official 1.2.0 build). Its gun smith table makes four weapons that imitate the powers, a
-little weaker than the real thing, two guns that switch powers off, and the Company's guards carry TaCZ guns.
+little weaker than the real thing, and two guns that switch powers off.
 
 All of them are crafted at TaCZ's **gun smith table**, in its usual tabs.
 
@@ -55,15 +55,6 @@ TaCZ gun, crafted at the gun smith table through a `custom` recipe result.
 
 Players are hit only where PvP is on, like every other power.
 
-## Company agents
-
-A Company guard in the present carries a TaCZ **Glock 17** and the **Company Taser** (see
-[company-agents.md](volume-one/company-agents.md)). At range he raises the pistol (the same red sight-line as the dart rifle)
-and fires a pair, then waits two seconds; he changes magazines when he runs dry. Anyone who comes within seven blocks
-gets the taser instead, then he swaps back to the pistol while it recharges for four seconds. A guard held by a taser
-does nothing until it wears off. In the past guards keep their tranquilizer rifles: nobody may be killed
-there.
-
 ## For builders and modders
 
 - The guns are a TaCZ gun pack in our own jar: `data/heroesevolved/index/guns`, `data/heroesevolved/data/guns`,
@@ -83,7 +74,7 @@ java tools/GenerateWeaponTextures.java
 ```
 
 `WeaponGameTests` covers the pack loading with its recipes, heat, cold and taser rounds (called directly and through
-real TaCZ shots), the EMP grenade killing redstone, and armed guards shooting at range and tasing up close. The
+real TaCZ shots), and the EMP grenade killing redstone. The
 preview stages a firing range 1500 blocks from spawn:
 
 ```bash

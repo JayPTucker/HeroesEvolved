@@ -179,17 +179,8 @@ the foe alight, and what you dig comes out smelted). Water puts it out. Put it o
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](volume-one/combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Thermal Shock** | Cryokinesis | The cryokinetic seals the foe in a prism of ice; you drive a palm of fire into it and it bursts into shards and steam. |
-| **Comet** | Telekinesis | The telekinetic lifts the foe high; you set it alight and the far hand brings it down in a burning arc that lands in a ring of fire. |
-| **Firewhirl** | Superspeed | The speedster runs a funnel of wind round the foe; you drive fire into its foot and the whirl lifts the foe and flings it out burning. |
-| **Eruption** | Geokinesis | The geokinetic closes a cone of stone over the foe; you fill it with fire until it blows its top and throws the foe up on a column of flame. |
+Its two-player combos (Thermal Shock, Comet, Firewhirl and Eruption) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).
 
 ## Reactions
 

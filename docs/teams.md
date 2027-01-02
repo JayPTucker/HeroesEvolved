@@ -45,7 +45,7 @@ The same things can be done in chat:
 With PvP off, no player can hurt another anyway. Your help then also reaches players who are not on a team, but not
 players on a different team.
 
-**Hazards are not blows.** A meltdown's heat or a nuclear blast still hurts allies, just as it hurts you. Get them
+**Hazards are not blows.** A reactor's heat or a nuclear blast still hurts allies, just as it hurts you. Get them
 clear.
 
 ## Sparring (Team PvP)

@@ -1,12 +1,13 @@
 # The builds that fall with you
 
-When the black hole takes everyone to the [new world](the-new-world.md), their builds are torn loose with them. You see
-them adrift in space, and later yours comes down out of the sky and crashes near you, broken open. **At least half of it
+What you built in an old world can come with you into the [new one](the-new-world.md). You see it adrift in space as you
+fall, and later it comes down out of the sky and crashes near you, broken open. **At least half of it
 survives.** Nobody keeps a finished base, and nobody's base is simply gone.
 
 **A build can be any size,** a hut or a whole walled town ([how big](#how-big)).
 
-For now an **admin marks the builds**. Later the game will find them by itself, from your bed ([below](#later-the-game-finds-them-itself)).
+**A new world begins with nothing in it from the old one.** An admin brings builds over from the admin menu: see
+[Bringing builds from an old world](#for-admins-bringing-builds-from-an-old-world).
 
 ## What players see
 
@@ -23,7 +24,7 @@ For now an **admin marks the builds**. Later the game will find them by itself, 
    how far. It is yours to pick through or build on. A great one leaves no crater: it is driven into the ground where it
    lands and stands there as a ruin, with streets, lawns and yards under what is left of it.
 
-Your build in the old world is **not touched**. What falls is a copy.
+Your old world is **not touched**. What falls is a copy.
 
 - It comes down **120 to 260 blocks away**, on open land: never within 80 blocks of a player, on anything a player has
   built, or on a town or other structure. In steep country it may go further to find level ground, a few hundred blocks more.
@@ -42,7 +43,7 @@ Your build in the old world is **not touched**. What falls is a copy.
 - **Whoever comes to the new world later** doesn't land on a build that has already come down there.
 - It comes **once**. If you have more than one, the next follows 45 seconds later or more.
 - Leave before it comes and it waits for you.
-- **A build whose owner stays in the old world** is still seen in space. It falls only if they come through.
+- **Brought over while its owner is already in the new world,** it comes down a minute or so later, wherever they are then.
 - **A build shared by several players** falls once, for whichever of them is there first.
 - **Everyone's builds** (a spawn town, a shared arena) are seen in space and **never fall**.
 
@@ -95,7 +96,42 @@ to it over 32 blocks all round.
 
 What is left counts as built by a player, so towns leave it alone.
 
+## For admins: bringing builds from an old world
+
+On the admin menu's **World** page, pick **Import old builds**. It reads another world's folder while this one runs. That
+world is never changed, and nobody has to start it.
+
+1. **Put the old world where it can be found.** In singleplayer there is nothing to do: every world in your list of worlds is
+   offered. On a server, put the old world's folder beside the new one's, in the server's own folder. If it can't go there,
+   `heroesevolved/old-worlds` in the game's folder does too.
+2. **Look in "Old world".** It finds two kinds of build:
+   - **every build an admin marked there** ([below](#for-admins-marking-the-builds)), with its name and its owners;
+   - **every home somebody has a bed in,** marked or not. It follows what was built out from the bed, over gaps of two blocks,
+     up to 64 blocks each way, and takes three blocks of the ground under it. Two beds in one home make one shared build. It is
+     named for whoever sleeps there, `jo_home`.
+3. **Bring all that was found,** or press one of them. Each is then one of this world's builds, and falls once, near whoever it
+   belongs to: a minute or so after they are on their feet in the new world, or after you bring it if they already are.
+
+| Command | What it does |
+| --- | --- |
+| `builds import` | The old worlds there are, what was found and what was brought |
+| `builds import <world>` | Looks through one |
+| `builds import <world> all` | Brings everything that was found in it |
+| `builds import <world> bring <name> [player]` | Brings one. Name a player to make it theirs: that is how you change whose it is |
+| `builds import <world> box <dimension> <from> <to> <name> [player]` | Brings whatever stands between two corners there, if it was neither marked nor lived in. The corners are the ones F3 shows in the old world |
+| `builds share <name> <player>` | Gives one that was brought another owner. A build with no owner never falls |
+
+- **Half of what is in its chests is ash,** as for any build that falls ([What is left](#what-is-left-after-the-crash)).
+- **Keep the old world's mods in the pack until you have brought its builds,** or their blocks come as nothing.
+- **Storage that keeps its things in the world and not in the block comes empty:** Refined Storage disks and Mekanism's QIO. Take
+  what you want out of them, into chests, before you copy the old world.
+- With nothing but `data/heroesevolved_builds.dat` and the `heroesevolved_builds` folder of an old world, its marked builds
+  can still be brought, as they were when they were last copied.
+
 ## For admins: marking the builds
+
+Marking is done in the old world, before its folder is copied. It is only needed for what nobody sleeps in, or for a base you
+want cut to an exact box.
 
 Everything is under `/heroesevolved builds` (permission level 2), and the admin menu's World page (New world) has **Old builds, falling**.
 
@@ -125,7 +161,7 @@ Everything is under `/heroesevolved builds` (permission level 2), and the admin 
 - **There is no largest box.** Mark the whole base ([how big](#how-big)).
 - **Take a few blocks of ground under the floor.** The ground hangs under the build in space, its underside rounded off,
   and never comes through as part of the wreck.
-- **Every build is copied again whenever anyone goes to the End,** even one player, by portal or command. Nothing needs to
+- **Every build is copied again whenever anyone goes to the End** of the world it stands in, even one player. Nothing needs to
   be loaded or online. They are done one after another, a little each tick, so nobody feels it. If nothing is left of a
   build by then, its last copy stands.
 - **Don't let two boxes overlap:** what is in both, chests too, would come down twice. `save` warns you.
@@ -161,31 +197,3 @@ memory. The biggest tried, on a test server with four processor cores:
   always the real blocks.
 - Something the size of a whole world (over two thousand million blocks in the box) can't be marked.
 
-## Later: the game finds them itself
-
-**Decided (December 22, 2026), not built yet:** after that the game records each player's build on its own: the one their
-**bed** is in, from the record of blocks players have placed.
-
-**Which record.** Vibe's block history can't do it: it forgets after three in-game days and keeps only the newest 64
-changes in a chunk. But the mod already has a second record that never forgets, the one that stops villages building over
-players' blocks (`village/PlayerBuilt`). It knows every block a player put down that still stands. It doesn't know which
-player, and it doesn't need to: the bed says whose build it is.
-
-**Proposed:**
-
-- Start at the bed you wake in, and take every player-placed block joined to it, stepping over gaps of up to two blocks.
-  Stop 32 blocks out each way, so a road or a rail line doesn't drag in the neighbours. Add three blocks of the ground
-  underneath.
-- **Found as you sleep,** at most once an in-game day; copied again with the rest when anyone goes to the End.
-- **Two beds in one build** make one shared build.
-- **An admin's mark always wins** over what the game found.
-- Only in the old Overworld.
-
-**What it will miss,** and why marking by hand comes first:
-
-- Blocks placed before the record existed (it was added on November 21, 2026).
-- A home dug into a mountain: its walls are natural stone nobody placed, so only the furniture counts.
-- Blocks placed by a machine that doesn't act as a player. Create's Schematicannon may be one; to be tested.
-
-The space scene is still 11 seconds. A longer one, so the builds have the sky to themselves for longer, was proposed and
-isn't decided.

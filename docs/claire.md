@@ -1,5 +1,8 @@
 # Claire Bennet: the call, the cage, and home
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar learns from
 the time traveller's own later self that his power can travel, folds away, and the first thing he does with it is come
 back for Claire. This page is what the player sees from then

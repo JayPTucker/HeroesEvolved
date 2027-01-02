@@ -59,7 +59,7 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, moves, powers, items; and jump, never by itself: it takes the player to
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers, items; import, the builds of an old world; and jump, neither unasked: jump takes the player to
  * every stop of the story, or to {@code -Pjumps=reveal:cut,town,...}, in that order, from a brand new world).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -134,6 +134,7 @@ public final class AdminPreview {
         if (wants("moves")) moves();
         if (wants("powers")) powers();
         if (wants("items")) items();
+        if (wants("import")) imported();
         if (wants("jump")) jumps();
         then(PreviewQuiet::quit);
     }
@@ -528,6 +529,27 @@ public final class AdminPreview {
         then(() -> { var me = mine(MC); objectivesBefore = me == null ? -1 : me.objectives().size(); });
         press("Complete"); fresh();
         test("ADMIN_OBJECTIVES", "Complete marks one objective done", () -> mine(MC) != null && mine(MC).objectives().size() == objectivesBefore + 1);
+    }
+
+    /** As in a real game, with Volume One untold: the World page, and an old world's builds looked for and brought. By itself: it goes by a menu with one side. */
+    private static void imported() {
+        then(() -> com.jayptucker.heroesevolved.story.VolumeOne.tell(false));
+        server(com.jayptucker.heroesevolved.builds.ImportPreviewLink::make);
+        pause(40);
+        open(() -> AdminScreen.show(Side.NEW, Page.WORLD));
+        photo("import-1-world");
+        turn(() -> AdminScreen.showPlace("builds_import"));
+        photo("import-2-old-worlds");
+        press("Look in \"" + com.jayptucker.heroesevolved.builds.ImportPreviewLink.WORLD + "\"");
+        until("the old world to be looked through", com.jayptucker.heroesevolved.builds.ImportPreviewLink::looked);
+        fresh();
+        test("ADMIN_IMPORT", "the marked build and the home round a bed are found", () -> com.jayptucker.heroesevolved.builds.ImportPreviewLink.found() == 2);
+        photo("import-3-found");
+        press("Bring all 2 found");
+        until("both to be read", () -> com.jayptucker.heroesevolved.builds.ImportPreviewLink.brought(MC.getSingleplayerServer().getPlayerList().getPlayers().getFirst()) == 2);
+        fresh();
+        photo("import-4-brought");
+        for (Page page : new Page[] {Page.PLAYER, Page.STORY, Page.POWERS, Page.FIGHTS, Page.SERVER}) { turn(() -> AdminScreen.show(Side.NEW, page)); photo("import-5-" + page.name().toLowerCase(java.util.Locale.ROOT)); pause(20); }
     }
 
     /** Somebody who isn't here: found, read from their file, edited, the edits waiting; and the skill tree's reset. */

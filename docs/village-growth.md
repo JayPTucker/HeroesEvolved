@@ -47,7 +47,6 @@ Each village keeps a score from what it remembers ([Lasting consequences](lastin
 | A family of refugees it took in (each) | +2 |
 | Every 2 days with no trouble (up to +5) | +1 |
 | Hit by something it lived through (each, in the last 10 days) | -4 |
-| One of its people taken by the Company (each, in the last 10 days) | -3 |
 
 | Score | The village | What it does |
 | --- | --- | --- |
@@ -271,7 +270,7 @@ Where you live, everything this mod builds keeps its distance too, in the old wo
 | --- | --- |
 | A village's or a town's new houses, its rebuilt ones and a town's new streets | 24 blocks |
 | [Builds that fall](falling-builds.md) from the old world | 24 blocks |
-| Whole places: the Company's [holding camps](volume-one/company-notices.md), the [freighter and the lighthouse](relics-and-dungeons.md), where the light of Chapter Two comes down | 64 blocks, or 24 where there is nowhere else for a camp or the light |
+| Whole places: the [freighter and the lighthouse](relics-and-dungeons.md), where the light of Chapter Two comes down | 64 blocks, or 24 where there is nowhere else for the light |
 | What has to stand by a village's bell: its notice board, market stalls, statues and memorial stones | 6 blocks |
 | A path to a new house | 3 blocks from your walls, where there is any way round |
 
@@ -288,9 +287,7 @@ would have. A village that has nowhere left to put its notice board but your doo
 
 A home a village built for you is the exception: it stays one of the village's houses, so its neighbours still go up beside it, never in it.
 
-**The Company's bunker and Odessa's ruins** belong at the world's spawn. In a world that was lived in before the mod came to it, they
-go round you: the bunker is dug under the nearest place where nobody lives, and whichever of the ruined city's blocks has a home in it, or within
-24 blocks, is left as it was. What was built there already stays. The first town, Noonday and the relay stations are there before anybody
+The first town, Noonday and the relay stations are there before anybody
 lands, so nobody can have built in their way. Meteors aren't built by anyone: they still fall where they fall.
 
 ## A home of your own
@@ -311,8 +308,7 @@ over two days like any project. When it's done:
 - No villager can claim its beds, and nobody else moves in.
 - Its bed is where you wake from now on (if you were away when it was finished, you're told when you're next online).
 
-One home per player in each village. Your home counts as home for anything that comes looking for you there
-([The Company notices](volume-one/company-notices.md)).
+One home per player in each village.
 
 ## Market days
 
@@ -336,8 +332,7 @@ the market packs up for the evening, when nobody has been near for two minutes, 
 ## How many live there
 
 A town counts its people and its beds while it is loaded (the board's Population sign, the radio and the admin console
-say them). Anyone passing through isn't counted: travellers, the Company's prisoners, anyone in a scene, sleepers in
-pods. Everyone living there when a town is first counted is its own.
+say them). Anyone passing through isn't counted: travellers and anyone in a scene. Everyone living there when a town is first counted is its own.
 
 **People move in.** Anyone from elsewhere who stays well inside a town for half a minute moves in (within 48 blocks of a
 small one's bell, further out in one that has grown):

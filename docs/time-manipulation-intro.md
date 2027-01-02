@@ -1,5 +1,8 @@
 # Time Manipulation introduction
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 The first unlocked Time Manipulation assignment queues a one-time vision of
 Odessa on the Last Day, at 6:14 PM, which in this world happened 103 years before [The Last Signal](volume-one/the-bunker.md)
 (and is the evening new players live as [the Last Day](volume-one/the-last-day.md)).

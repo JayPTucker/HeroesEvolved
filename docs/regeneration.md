@@ -223,7 +223,7 @@ Found by experimenting, not bought. The journal of skills shows a blank row for 
 
 ## With other powers
 
-Besides its [power combo](#power-combos):
+With a friend:
 
 - **With Pyrokinesis: Walking Bonfire.** A friend sneaks up with a hand on your back, and sets light to you, all over. You're char from
   head to foot, you don't go out for 10 seconds, and everything you walk into catches.
@@ -248,14 +248,8 @@ Besides its [power combo](#power-combos):
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](volume-one/combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Ground Zero** | Induced Radioactivity | You charge in, seize the foe and hold on while the radioactive player throws a core of heat at you both. It goes off: the foe takes the blast and the sickness, and foes in the ring take some. You burn in it, your heart stops, then starts again, and you get up mended; the blast itself never harms you. |
+Its two-player combos (Ground Zero) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).
 
 ## Awakening
 

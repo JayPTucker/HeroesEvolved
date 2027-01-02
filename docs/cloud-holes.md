@@ -19,10 +19,9 @@ the same holes. Each client cuts them out of its own clouds, so it doesn't matte
 | **A shot at the sky**, about 40 degrees up or steeper: fire bolts and streams, lightning arcs, cryo bolts, radiation beams, sonic waves and screams, Vibe's stream, force pushes, pressure waves | A hole where the shot's line crosses the clouds, 12 blocks across, widening to 44 | 1 minute |
 | **A heavy shot at the sky:** Nuclear Ray, Radiation Lance, a pyro lance, Skyburst, lightning from the sky (Sky Bolt, Strike, Lance) | 20 blocks, widening to 68 | 1 minute |
 | **A meteor landing** | A hole straight above the crater, 2.5 times as wide as the blast (80 to 360 blocks across), opening in 7 s | 2 minutes |
-| **A nuclear blast** (Induced Radioactivity's shockwave) or **a great meteor landing**, or **the Wither's death blast** | The same, and in Create: Sky the cloud it cleared is pushed out into a thick ring round the hole | 3 minutes |
+| **A nuclear blast** (Induced Radioactivity's shockwave) or **a great meteor landing** | The same, and in Create: Sky the cloud it cleared is pushed out into a thick ring round the hole | 3 minutes |
 | **Breaking the sound barrier** (Flight's boom) inside a cloud | A round hole along your path, 16 blocks across, widening to 60 in 3 s; in Create: Sky a ring of cloud round it | 45 s |
 | **A tornado** (a speedster's Cyclone, Flight's Tempest) | An eye in the clouds over the storm that follows it, 40 to 180 blocks across | 30 s after it passes |
-| **The Last Day's blast** | The sky over Odessa is torn open as the light goes up | |
 
 A held beam tears the sky once and not again on every tick (once every 1.5 s from the same spot), and a tornado's eye
 is cut again every 2 s as it moves. Holes only form where there is a sky: never in the Nether or the End, or anywhere

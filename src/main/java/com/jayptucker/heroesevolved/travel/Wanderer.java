@@ -53,11 +53,11 @@ public final class Wanderer extends Party {
             "They say there are people sleeping under the hills. Sealed in, waiting. A story to keep children in bed, I thought, till I saw one of the doors.",
             "Before the sun first went dark, nobody could do what folk do now. Fire from the hands, walking through walls. It all started with the sky.",
             "There was a company, back then. Men in suits who watched the gifted and took the ones they wanted. Some say they never went away. I'd believe it.",
-            "A painter, long dead, drew things before they happened. Folk still turn up his canvases in old houses. Look close, if you find one. They're not done happening.",
+            "A painter, long dead, drew things before they happened. One was the sun with a bite out of it. I don't like to think what the others were.",
             "Old towers out in the wilds still hum on the radio, if you listen. Calling for somebody. Nobody's answered in a hundred years.",
             "There was a man who took gifts from other people. Opened them up like clocks, the story goes. I hope that one stays a story.",
             "The old world didn't end in a day, whatever they tell you. It ended over a hundred years, one empty town at a time. That's why I tell folk: stay together.",
-            "There are ruins on the coast with whole rooms still standing, journals and all. People wrote down the first days after the light. Worth a read, if you can stomach it.",
+            "There's a lighthouse out past the hills with no sea for miles. Nobody I've met will say who lights it. I went a day out of my way not to sleep near it.",
             "My grandfather swore the sun went dark the same day every few weeks, regular as a clock, even back then. He said it was looking for someone.",
     };
 
