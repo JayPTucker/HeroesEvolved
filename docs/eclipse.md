@@ -47,7 +47,7 @@ It never crosses the sun while the first of you falls into [the new world](the-n
 already on its way, comes the day after instead, with the powers it hands out.
 
 Starfall is not tied to the Eclipse: since December 2026 meteor showers come on rare random nights (see
-[Starfall](meteor-shower.md)).
+[Starfall](volume-one/starfall.md)).
 
 ## The Eclipse Calendar
 

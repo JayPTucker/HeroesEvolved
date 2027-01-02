@@ -171,7 +171,7 @@ places) has one chest of what its people left: signed books of their years after
 log of her days up top, from Day 1 to Day 3892. A chest gives you the next of Claire's days you haven't read, so you
 read her in order wherever you find her. Each signed book is a story discovery in your Journal. *Activating
 Evolution* says nothing of the ruins, Claire's log or the years after the Last Day, which Chandra never saw
-([the-past.md](the-past.md#ruins-on-the-surface) has the list).
+([the-past.md](volume-one/the-bunker.md#ruins-on-the-surface) has the list).
 
 Ruined houses and Odessa's ordinary supply caches have an additional 40% chance to contain one of six civilian
 journals. These are vanilla **Book and Quills**, with a named cover, the writer's name and three short entries. The

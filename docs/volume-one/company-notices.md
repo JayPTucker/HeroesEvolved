@@ -24,7 +24,7 @@ Each player has a Company attention from 0 to 100, shown as a ring under the abi
 | 80 to 100 | **Hunted**: raids your home at night, in four waves | red, "HUNTED" |
 
 While an operation is under way the ring says so ("ASKING", "KNOCK" while agents are at your door, "CONVOY", "RAID",
-or "CHASE" while agents hunt refugees you met on the road: [Travellers](travellers.md)). Crossing into each band, and falling
+or "CHASE" while agents hunt refugees you met on the road: [Travellers](../travellers.md)). Crossing into each band, and falling
 back below Noticed, gets one line in chat.
 
 ### What raises it
@@ -57,7 +57,7 @@ held powers, flying and fighting-style blows never count: it is the big moves pe
 - **A village that covers for you.** An investigator who asks questions in a village you have saved (one that thanks you
   as its hero) is told nothing: -8.
 - **The Haitian's necklace.** Whoever wears it slips the Company's notice: their attention doesn't rise and no new
-  operation is sent after them ([relics.md](relics.md)).
+  operation is sent after them ([relics.md](../relics.md)).
 - **A mind wiped.** A telepath who takes what the investigator's thinking, or reads him deep, has the afternoon out of his head:
   he leaves with nothing, -10.
 - **His notebook lifted.** Take the investigator's notebook without his seeing (below) and he leaves with empty
@@ -165,7 +165,7 @@ get there: 160 blocks takes it nearly three minutes.
   outside his quiet (a gun, a bow, a long-range power from 10 blocks or more), and the rest of the fight is yours.
 - **Freed** when every agent is down: the prisoner thanks you, walks home as their village's guardian (a gift of Induced
   Radioactivity stays asleep: nobody good can hold it), and the village remembers it and thanks you as for any trouble
-  it was saved from (Mastery and Hero of the Village; [How a call ends](emergency-band.md#how-a-call-ends)). The agents' gear is left at the prisoner's feet: taser cartridges, Dampener rounds and emeralds.
+  it was saved from (Mastery and Hero of the Village; [How a call ends](../emergency-band.md#how-a-call-ends)). The agents' gear is left at the prisoner's feet: taser cartridges, Dampener rounds and emeralds.
 - **Gone** if the convoy walks its 160 blocks out: the prisoner is taken, and the village remembers that too. It walks
   the whole way whether or not anyone is near, so a player coming from far off has the full three minutes.
 - If nobody is left to fight (everyone who alarmed it is dead, gone or 32 blocks off for ten seconds), the agents gather
@@ -185,7 +185,7 @@ walk in behind the agents, glowing, a crown of thorns on them and their gift tur
 power, the same name). The agents say so: "They brought someone. Wren of Elmwood, wearing the Company's crown."
 
 - **Beat the raid** and they stand lost with nobody giving orders (ten seconds, dazed).
-- **Reach them** as you would a renegade ([Bringing them back](gifted-mobs.md#a-renegades-siege)): crouch beside them
+- **Reach them** as you would a renegade ([Bringing them back](../gifted-mobs.md#a-renegades-siege)): crouch beside them
   while they are lost, held or faltering (a telepath from 16 blocks; a telepath, the same power or a Mimic twice as
   fast). They come back to themselves, go home to the village they were taken from as its guardian, and you are thanked
   as for a village saved (+10 attention: the Company notices).
@@ -197,7 +197,7 @@ power, the same name). The agents say so: "They brought someone. Wren of Elmwood
 Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, a fugitive handed over, gift or not) is held for a day
 in a **holding camp** out in the wild, 96 to 160 blocks from where they were taken, on fairly level dry ground, about ten
 seconds after. Up to two camps stand at once. It is pitched 64 blocks or more from any player's
-[home](village-growth.md#nothing-is-built-at-your-door), or at least 24 where there is no room for that; where there isn't
+[home](../village-growth.md#nothing-is-built-at-your-door), or at least 24 where there is no room for that; where there isn't
 even that, there is no camp.
 
 - **The camp:** a Company field site 27 blocks square behind a fence of iron bars on dark posts, with a 5-wide gate on
@@ -240,7 +240,7 @@ power, and **30 seconds**. Chat tells everyone within 48 blocks.
 - **Nobody comes:** you bleed out, an ordinary death. Logging out while down is the same.
 
 **Dampener Cuffs.** Agents carry them, and players can craft them (chain, iron and a Helix Coil;
-[helixite.md](helixite.md)). Cuffed, you can walk, run, crouch and jump, but your hands are behind your back: you can't
+[helixite.md](../helixite.md)). Cuffed, you can walk, run, crouch and jump, but your hands are behind your back: you can't
 hit, use, open, mine, place, pick up or fire a gun, and your power is off. A player can cuff someone downed, asleep or
 dampened, or who crouches to let them; a friend crouching with an empty hand unlocks them (a player's pair drops to be
 used again; the Company's doesn't). Dying takes the cuffs off.
@@ -264,7 +264,7 @@ road (or being freed by an operator) calls the camp off.
 - **The doctor** (a named Company doctor in the field office) comes to the bars after about 20 seconds and talks to you
   in the dialogue box: your abilities are a disease, and he will cure it soon.
 - **Held five minutes** (a bar counts it down), he comes into the cell and injects you with the **Shanti strain**
-  ([formula.md](formula.md)). The cuffs come off, the gate stands open, the locker is unlocked for you and you can go.
+  ([formula.md](../formula.md)). The cuffs come off, the gate stands open, the locker is unlocked for you and you can go.
 
 **Getting out alone.**
 
@@ -321,7 +321,7 @@ attention.
 
 The first night you spend within 64 blocks of where you sleep (your bed or respawn point; where you stand, if you have
 none), the Company comes. **An Eclipse's totality counts as night**: with every power silent, they can come at noon
-([The blackout](eclipse.md#the-blackout)). Thirty seconds before, a radio crackles somewhere out in the dark, and a calm voice says: "All teams,
+([The blackout](../eclipse.md#the-blackout)). Thirty seconds before, a radio crackles somewhere out in the dark, and a calm voice says: "All teams,
 the house is lit. Suppressor goes in first." Then they come out of the dark 36 blocks away, **in four waves**, each from
 a new side a quarter turn round the house, with fifteen quiet seconds between them.
 

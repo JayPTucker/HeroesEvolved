@@ -182,7 +182,7 @@ the foe alight, and what you dig comes out smelted). Water puts it out. Put it o
 From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
 you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
 costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
+shares are in [power-combos.md](volume-one/combos.md).
 
 | Combo | With | What happens |
 |---|---|---|
@@ -227,7 +227,7 @@ two shards for the Centrifuge, one for the Synthesis Station, and one for each b
 - **Mining:** iron pickaxe or better. Drops one **Helixite Shard** plus experience. Fortune adds
   more shards; Silk Touch gives the ore block.
 - **From the sky:** on starfall nights, which come rarely and at random, falling stars leave **Helixite
-  Meteorite** in their craters: two to four shards a block (see [Starfall](meteor-shower.md)).
+  Meteorite** in their craters: two to four shards a block (see [Starfall](volume-one/starfall.md)).
 - **How rare:** two vein attempts per chunk, of up to four blocks, and veins exposed to air are
   often discarded. That works out to **about a quarter as common as diamonds**. An hour of
   deepslate strip-mining should find roughly 6–12 shards.

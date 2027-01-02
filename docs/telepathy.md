@@ -322,7 +322,7 @@ everything else keeps working.
   eight.
 - **With Superspeed: Special Delivery.** Give with nobody in front of you, and you hold one up. They take it out of your hand as they go by, and
   six people have had it before you've put your arm down.
-- **The combos** ([power-combos.md](power-combos.md)): **Synapse** with Electrokinesis and **Worst Fear** with Shapeshifting.
+- **The combos** ([power-combos.md](volume-one/combos.md)): **Synapse** with Electrokinesis and **Worst Fear** with Shapeshifting.
 
 | Stronger | Weaker |
 | --- | --- |

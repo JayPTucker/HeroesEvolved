@@ -291,7 +291,7 @@ is not held by it.
 
 **Sylar steps into it.** He controls time too: a field, a stasis or a seal has him for one second, then he moves in it
 at his own pace and comes for whoever made it, and nothing of time's catches him again for eight seconds. A Super does
-hold him ([What can hold him](sylar.md#what-can-hold-him)).
+hold him ([What can hold him](volume-one/sylar.md#what-can-hold-him)).
 
 Slowed creatures fight at their slowed pace: melee recovery, AI, gifted windups, pulses, flurries and delayed moves
 advance with their body ticks. Their client-side walking, swings, casting poses and bound ability effects use that
@@ -530,7 +530,7 @@ From Level 3, Rewrite the Moment can undo your death. For **fifteen seconds afte
 - **In a boss fight** the fight waits for you while your death can still be undone: it doesn't reset or call
   itself abandoned, and the boss doesn't mend as if nobody were fighting. The rewind carries you back into the
   same fight, with the same boss as wounded as you left it, and you are one of its fighters again. The
-  [life](the-asylum.md) that death cost against the Wither or the Living Seal is given back, and the chat says so.
+  [life](volume-one/the-asylum.md) that death cost against the Wither or the Living Seal is given back, and the chat says so.
   Dying in the Ossuary it is offered only while the Wither still fights. Your last life is not a death (it is the
   last light), so it is never offered then, and a rewind never gives it back.
 
@@ -646,7 +646,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 a whole one), and the marks light behind their shoulders where you can count them. A move that stops everyone near spends what
 they have, for longer the more there is, and whatever they do to you in it lands all at once when it ends. The same body can't be
 robbed again for eight seconds, whoever does it, and nobody who has Space-Time themselves, or a speedster at a run, can be robbed at
-all. A friend's second given to you stops their blow like anyone's. See [gifted-mobs.md](gifted-mobs.md), [sylar.md](sylar.md) and
+all. A friend's second given to you stops their blow like anyone's. See [gifted-mobs.md](gifted-mobs.md), [sylar.md](volume-one/sylar.md) and
 [peter.md](peter.md).
 
 ## Power combos
@@ -654,7 +654,7 @@ all. A friend's second given to you stops their blow like anyone's. See [gifted-
 From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
 you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
 costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
+shares are in [power-combos.md](volume-one/combos.md).
 
 | Combo | With | What happens |
 |---|---|---|
@@ -667,7 +667,7 @@ see closing on it stops too, shut, so any blow of theirs is in time and counts. 
 
 ## Story: The Way Back
 
-The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Combo key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
+The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](volume-one/the-bunker.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Combo key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
 
 1. **The Last Day** — stand in Odessa at 6:14 PM and escape the light.
 2. **No One Left Behind** — carry a companion through space or share stopped time by touch.
@@ -770,7 +770,7 @@ mid-combo; the pull simply doesn't come and Freeze works as usual. A viber may h
 went ([vibe.md](vibe.md), "Visions").
 
 **After the stab, Sylar wakes in the stopped moment** (a short film; hold Sneak to skip) **and turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
-others across the frozen city, from the breach down the avenue to Primatech Paper ([sylar.md](sylar.md), "The second fight").
+others across the frozen city, from the breach down the avenue to Primatech Paper ([sylar.md](volume-one/sylar.md), "The second fight").
 It touches the hold three ways: every time he reels or crashes, the holder gets 8% of their bar back with a chime; on
 the avenue he reaches for the holder with a brass line, and if nobody cuts it a fifth of the bar is torn away and the
 grip slips; and while he is on the avenue within 24 blocks of the holder, a standing holder's bar drains half again as
@@ -781,7 +781,7 @@ goes with the fight through the smoke; one kneeling stays where they are. The ho
 fight's sense: a killing blow on them still loses the hold. Their Trade Places on a
 friend who is down lifts that friend at once. Once Sylar is beaten, everyone goes to Peter and takes him
 home ([peter.md](peter.md)). What you do with Sylar himself comes later
-([time-travel-plan.md](time-travel-plan.md)).
+([time-travel-plan.md](volume-one/way-back-plan.md)).
 
 ### Cracked time (after Sylar's death)
 

@@ -113,7 +113,7 @@ short-out, charge and siphon effects) at night from a fixed camera, run
 `./gradlew runClient --init-script tools/signature-preview.init.gradle`; screenshots land in
 `build/signature-preview/screenshots/`. Gameplay checks are in `SignatureAbilityGameTests` and `GridGameTests`.
 See
-[A Future Unwritten](a-future-unwritten.md) for new techniques, capstones, respecialization
+[A Future Unwritten](volume-one/a-future-unwritten.md) for new techniques, capstones, respecialization
 and discovery points.
 
 ### Levels 15 to 20

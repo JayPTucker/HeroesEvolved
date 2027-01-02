@@ -4,13 +4,13 @@ Villages in trouble call for help, and the calls carry hundreds of blocks. Six k
 
 - **A meltdown:** a villager whose gift is Induced Radioactivity, and who can't hold it (below).
 - **An overload:** a villager whose gift woke too strong to hold, at the centre of their own storm: a wildfire, a
-  supercell or a blizzard (see [Overloads](overloads.md)).
+  supercell or a blizzard (see [Overloads](volume-one/overloads.md)).
 - **A renegade:** a villager whose gift turned them evil; they become an illager and lay siege to their own village (see
   [Gifted mobs](gifted-mobs.md)).
 - **A raid:** raiders at the village, for as long as the raid lasts.
-- **A great meteor:** on a starfall night, one coming down on the village in eighty seconds (see [Starfall](meteor-shower.md)).
+- **A great meteor:** on a starfall night, one coming down on the village in eighty seconds (see [Starfall](volume-one/starfall.md)).
   Its flare is Helixite teal.
-- **The Company:** agents walking someone with a gift out of the village (see [The Company notices](company-notices.md)).
+- **The Company:** agents walking someone with a gift out of the village (see [The Company notices](volume-one/company-notices.md)).
   Its flare is steel blue, and the call says which way they went.
 
 ## Required mods
@@ -44,7 +44,7 @@ standing within 8 blocks of a radio tuned to 101.10 FM.
 - sees a **flare** over the village: a tall column of light, wide enough to pick out from hundreds of blocks, with a
   flare shell climbing it every two seconds and bursting into a ring at the top. Its colour says what the trouble is:
   amber for a meltdown, crimson for a renegade, violet for a raid, Sylar's brass for his clockwork or a hostage he
-  holds ([the Ultimatum](sylar.md#the-ultimatum)). It stays visible however far off it is (past about
+  holds ([the Ultimatum](volume-one/sylar.md#the-ultimatum)). It stays visible however far off it is (past about
   320 blocks it is drawn nearer the camera and smaller in proportion, so it covers the same part of the sky and the far
   plane never clips it), and thins out once you are in the village (an overload's flare is ember orange for a wildfire,
   slate green for a supercell and ice blue for a blizzard);
@@ -117,7 +117,7 @@ full share; everyone else who was there gets a share too:
 | Fallen | nothing | nothing |
 
 Mastery goes only to players with an awakened power. A great meteor pays its Mastery by each striker's share of the rock
-instead ([Starfall](meteor-shower.md)); its village still gives Hero of the Village.
+instead ([Starfall](volume-one/starfall.md)); its village still gives Hero of the Village.
 
 **Raids are remembered too.** When a raid ends, its village remembers it like any other trouble: won, it was saved
 (the chat line says how many were lost); lost, it was hit; with nobody left, it has fallen (and lies in ruins). Whoever
@@ -248,7 +248,7 @@ a restart its village isn't held loaded again until a player goes there, and its
 - `/heroesevolved village incident [awakening|renegade|guardian|meltdown|overload|meteor]` starts an incident in a village up
   to 1,280 blocks away; it begins once the village has loaded.
 - `/heroesevolved village overload [wildfire|supercell|blizzard]` overloads the nearest grown villager within 64 blocks
-  ([Overloads](overloads.md)).
+  ([Overloads](volume-one/overloads.md)).
 - `/heroesevolved village turn|guardian|wake` wakes the nearest grown villager's gift evil, good, or by the usual roll.
 - `/heroesevolved village calm` ends every renegade's siege (the renegades stay).
 - `/heroesevolved village memory` and `village forget`: what the nearest village remembers, and making it forget

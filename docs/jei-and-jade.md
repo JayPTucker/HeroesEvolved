@@ -56,7 +56,7 @@ And a few things worth knowing:
 | A Block of Aerolite ([the lift](aerolite.md#the-lift)) | How many blocks it lifts, or that something above blocks it |
 | A Centrifuge, Synthesis Station or Suit Fabricator | What is inside, and how far the work has got |
 | Any of our machines, or a Cryochamber | The Corona left in its cell, and what it is waiting for (no cell, cell empty, no power) |
-| Sylar's clockwork, or his collar on a hostage ([the Ultimatum](sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |
+| Sylar's clockwork, or his collar on a hostage ([the Ultimatum](volume-one/sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |
 | Ice from Cryokinesis | An ice icon |
 
 Each of these can be switched off in Jade's settings, under Heroes Evolved.

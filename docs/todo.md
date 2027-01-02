@@ -11,7 +11,7 @@ the code: Claire's call, her freeing, Sylar's last words, the drift in space and
 black hole opening, an old world's hole tearing open and the hole beginning to eat the End, and from 2.0 the fall into
 the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`, `endgame/LastCut`,
 `endgame/hole/BlackHole`, `endgame/hole/HoleEater`, `newworld/Landfall`). What was decided and built:
-[time-travel-plan.md](time-travel-plan.md), [the-living-seal.md](the-living-seal.md).
+[time-travel-plan.md](volume-one/way-back-plan.md), [the-living-seal.md](the-living-seal.md).
 
 ## 2.0
 

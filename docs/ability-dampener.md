@@ -100,7 +100,7 @@ gifted evoker or illusioner can't cast its own spells while it lasts. An Empathi
 finds nothing to copy in a dampened body.
 
 **Sylar stops its rounds,** and the Longshot's, as he stops every bullet: in all of his fights one reaches him only in the
-few openings listed in [sylar.md](sylar.md). An Ability Dampener's field still works on him.
+few openings listed in [sylar.md](volume-one/sylar.md). An Ability Dampener's field still works on him.
 
 It does almost no damage (2). It is for shutting a power off, not for killing.
 

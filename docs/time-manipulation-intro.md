@@ -1,8 +1,8 @@
 # Time Manipulation introduction
 
 The first unlocked Time Manipulation assignment queues a one-time vision of
-Odessa on the Last Day, at 6:14 PM, which in this world happened 103 years before [The Last Signal](the-past.md)
-(and is the evening new players live as [the Last Day](the-last-day.md)).
+Odessa on the Last Day, at 6:14 PM, which in this world happened 103 years before [The Last Signal](volume-one/the-bunker.md)
+(and is the evening new players live as [the Last Day](volume-one/the-last-day.md)).
 The HUD reads PAST · ODESSA, THE LAST DAY for everyone there. Natural awakening,
 `/heroes` grants, and admin replacements all enter through `PlayerAbilityService`.
 Dormant assignment alone does not trigger it. An existing unlocked time user who

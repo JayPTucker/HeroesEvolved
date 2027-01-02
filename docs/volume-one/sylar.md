@@ -8,7 +8,7 @@ every number here are our own.
 
 **What he wants from you:** to see how your power works, and to keep it.
 
-**Where you fight him for real: the End.** He is the finale of [The Living Seal](the-living-seal.md): he was the Ender
+**Where you fight him for real: the End.** He is the finale of [The Living Seal](../the-living-seal.md): he was the Ender
 Dragon all along. He killed the real one long ago, on its island, and has worn its shape ever since; when it falls, it
 laughs and changes back into him (nothing hints at it before). Before that he
 never takes you anywhere you can't get your things back from. He watches you, now and then, and once he has seen enough
@@ -23,7 +23,7 @@ where it lands.
 bullets, a Nullifier's and a Longshot's dampener rounds too, from any distance and however many come at once. Outside the
 End he takes each one in a telekinetic grip just before it reaches him: it hangs for a little over half a second, then
 flies back at whoever fired it (past 32 at once he knocks the rest out of the air). In the End he claws them aside, or
-catches a handful and sends them all back ([the-living-seal.md](the-living-seal.md)). The first time he stops one of
+catches a handful and sends them all back ([the-living-seal.md](../the-living-seal.md)). The first time he stops one of
 yours in a fight you are told: *He stops every bullet. Use your power, or a blade.*
 
 | When a bullet does reach him | |
@@ -222,7 +222,7 @@ won: he comes back for another look in two days (`sylar.rematchDays`). A restart
 **Win it** and each fighter gets a Brass Movement, and the first time, **Sylar's Watch**. He stops watching you. A duel
 win is not a Collection win: the Repair Ticket still waits for the End. The **first duel won in the world** also leaves
 **Hiro Nakamura's sword** point down in the ground as he yields: there is only one, and it goes to the first of the fighters
-([relics.md](relics.md)).
+([relics.md](../relics.md)).
 
 Someone wearing the Haitian's necklace is hidden from him: no sighting comes for them while it is on.
 
@@ -304,7 +304,7 @@ frequency, heard by anyone nearby tuned to it, and with the friend's voice under
 
 ## The End remembers
 
-At the finale of [The Living Seal](the-living-seal.md) he starts:
+At the finale of [The Living Seal](../the-living-seal.md) he starts:
 
 - **lower on health**: 3% for each time any fighter caught him watching (five at most) and 10% more if any of them won
   the duel, a quarter at most;
@@ -314,9 +314,9 @@ At the finale of [The Living Seal](the-living-seal.md) he starts:
 When he is beaten at the End, the people he emptied get their gifts back, and his name is crossed off the list. **How he
 dies:** the one who finishes him (shown as the Space-Time owner, whoever landed the last hit) runs him through with
 Hiro's sword; he takes hold of the blade, it bursts off the hilt into them and cracks time for good
-([relics.md](relics.md)), and he cracks. After his last words he opens a black hole over the island and is pulled into
-it, and its inrush sweeps in everyone in the End with him. Inside it he explodes, and the players taken fall into a new world, their powers torn out ([the-new-world.md](the-new-world.md))
-([the-living-seal.md](the-living-seal.md), "His death and the black hole"). **Gray & Sons opens:** from then on the
+([relics.md](../relics.md)), and he cracks. After his last words he opens a black hole over the island and is pulled into
+it, and its inrush sweeps in everyone in the End with him. Inside it he explodes, and the players taken fall into a new world, their powers torn out ([the-new-world.md](../the-new-world.md))
+([the-living-seal.md](../the-living-seal.md), "His death and the black hole"). **Gray & Sons opens:** from then on the
 Repair Ticket takes anyone still in the world to his Collection for a re-fight.
 
 ## The Collection
@@ -436,7 +436,7 @@ its echo is out (and the echo goes too).
   A dampener round does the same for 8 seconds, but he stops every one except while he reels: make the opening
   first, then shoot.
 - **Power combos hit him hard, not past his rules.** Two fighters whose powers fit can play a combo on him (see
-  [power-combos.md](power-combos.md)). He is not held still for it: he keeps fighting, and the combo's blow goes
+  [power-combos.md](combos.md)). He is not held still for it: he keeps fighting, and the combo's blow goes
   through his caps like any other heavy hit. There are no finishing windows at his thresholds any more.
 
 ## What each power does to him
@@ -459,7 +459,7 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Rule | Value |
 | --- | --- |
 | Health | 320 for one fighter at Power Level 12 (the duel's), sized to who came with you: each fighter counts by their power and Power Level, as for every boss (a little more or less for each Level above or below, half with no power), from 70% to three times. His blows land up to a fifth softer on a weak party and a tenth harder on a strong one |
-| Rematches | Each time someone in the hall has beaten him here before, a fifth more health and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
+| Rematches | Each time someone in the hall has beaten him here before, a fifth more health and a tenth harder blows, up to five wins ([Bosses come back harder](../progression.md#bosses-come-back-harder)) |
 | Per-hit cap | No hit takes more than 6% of his health (at least 10). A backfire, Claire's case, `/kill` and the void are exempt; another mod's "true damage" is not |
 | Per-second cap | After a first hit, no 20 ticks take more than 4% of his health |
 | Gear from other mods | 30% of each of his blows goes through armour; Hurl, Every Hour and the Light at 6:14 also take 5% of your maximum health; his blows grow with your hearts (twice as hard at 40, at most 2.5 times); weapon blows that run far past his per-second cap tighten his caps on weapons, down to half, for the rest of the attempt (powers keep the full caps). Until December 18, 2026 his Collection blows met armour in full |
@@ -606,7 +606,7 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 /heroesevolved sylar status                   the story, the fight, his wins, and which of the past's cases stand full
 ```
 
-The [admin menu](admin-menu.md)'s Story page has, each on its own line, **Sylar: the stalker** (the selected player's record and what is running now; Next
+The [admin menu](../admin-menu.md)'s Story page has, each on its own line, **Sylar: the stalker** (the selected player's record and what is running now; Next
 sighting, Start duel, Forget record, and Call him off), **Sylar: the Ultimatum** (what is running and where; Clockwork,
 Hostage, Lie, Run out the clock, Undo it, and Call off the Ultimatum), **Sylar's Collection** (Start fight, Give Repair
 Ticket, Close the Collection), and **Sylar: too fast** (the selected player's drain record and what is running; Drain now, Due now,
@@ -619,7 +619,7 @@ the people he emptied keep their gifts, and whoever beat him counts as having wo
 ## The second fight: the frozen city
 
 When the owner of Space-Time takes everyone back to the last seconds of the Last Day with Hiro's sword
-([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter, and
+([the way back](way-back-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter, and
 everything is held still. Then something in it moves. In a short film (hold Sneak to skip; it ends when everyone has) a clock
 stands up behind Sylar and the stillness breaks off him like glass. He draws the sword back out of Peter, flicks the blood off
 it (the drops stop in the air, and hang there), walks round to you and tells you what he thinks of it: *"Well. This is new."*
@@ -663,7 +663,7 @@ and the rest of the string misses.
 | The Drawn Cut | a few steps off | he folds over the sword, then is past you, down a 9-block lane: 11. Cornered, he turns and comes back |
 | From Above | mid | he leaps and comes down where you stood: 14, and it throws you. Cornered, a cut all round as he lands |
 | Full Circle | close, above all with two of you there | all round him: 9. From phase 2, twice, the second wider |
-| Stolen Second | from phase 2 | he stops one second and leaves three cuts of steel hanging in the air across the road round you, the way [Hiro's sword](relics.md#hiros-sword) leaves them, a violet lane under each; they land one after another while he is already doing something else: 11 each |
+| Stolen Second | from phase 2 | he stops one second and leaves three cuts of steel hanging in the air across the road round you, the way [Hiro's sword](../relics.md#hiros-sword) leaves them, a violet lane under each; they land one after another while he is already doing something else: 11 each |
 | Out of Reach | crowded | a hop back, often with something behind it |
 
 **From phase 2 he sometimes cuts his breath short** and starts another string at once: count to be sure before you commit.
@@ -739,7 +739,7 @@ top of his phase.
 
 | How it ends | What happens |
 | --- | --- |
-| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, and **your own later self folds in shouting "NO!"**, fades out of a time that no longer leads to them, and shows him by coming that his power can travel. He laughs and folds away. A moment later he folds back in at the breach, crosses to the hall below and takes Claire out of Noah's arms, a second short film ([claire.md](claire.md), "Sylar takes her"); then everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
+| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, and **your own later self folds in shouting "NO!"**, fades out of a time that no longer leads to them, and shows him by coming that his power can travel. He laughs and folds away. A moment later he folds back in at the breach, crosses to the hall below and takes Claire out of Noah's arms, a second short film ([claire.md](../claire.md), "Sylar takes her"); then everyone goes to Peter ([peter.md](../peter.md)). What you do with Sylar himself comes later |
 | Everyone down | *All of you, on your knees.* Everyone goes home |
 | The hold is lost | the holder's body gives out, or a killing blow lands on them: time runs, the dust comes, everyone goes home |
 

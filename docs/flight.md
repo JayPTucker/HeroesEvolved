@@ -301,7 +301,7 @@ Besides its [power combos](#power-combos):
 From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
 you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
 costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
+shares are in [power-combos.md](volume-one/combos.md).
 
 | Combo | With | What happens |
 |---|---|---|

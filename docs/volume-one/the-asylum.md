@@ -4,7 +4,7 @@
 times. Spend the last chance against the Wither and your gift burns out of you in one great light that helps your friends
 finish the fight, and you wake in the Asylum, where the universe decides whether you are worth sending home. You do go home,
 but with nothing your power gave you. **The End takes nothing from you:** out of lives there, you are down on one knee
-([Out of lives](the-living-seal.md#out-of-lives)).
+([Out of lives](../the-living-seal.md#out-of-lives)).
 
 ## Three lives in each great fight
 

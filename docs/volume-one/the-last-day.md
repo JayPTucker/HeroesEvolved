@@ -3,12 +3,12 @@
 Every new player's story starts on the Last Day in Odessa, 103 years before they wake in the bunker under spawn. You
 live the evening the city ended. You wake in your own apartment, walk its streets and are thrown flat when the light
 goes up. You look for a neighbour's wife, carry him through a breach Peter Petrelli tears into the bunker under
-Primatech, and watch, from the other side, what it cost. Then the [usual waking](the-past.md#the-first-five-minutes)
+Primatech, and watch, from the other side, what it cost. Then the [usual waking](the-bunker.md#the-first-five-minutes)
 begins, in the pod with the same number.
 
 When you emerge from a newly built bunker in the present, you can retrace these same streets through Odessa's ruins.
 The buildings keep their original locations; the surviving rooms hold scavenged supplies and civilian journals from
-the first days after the blast. See [the surface ruins](the-past.md#the-first-five-minutes).
+the first days after the blast. See [the surface ruins](the-bunker.md#the-first-five-minutes).
 
 ## What happens
 
@@ -132,7 +132,7 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    - **Dust and blood.** Everyone the wave went over is grey with dust from then on, in patches over their hair,
      shoulders, back and feet, and about half of Odessa's people (and everyone pinned under stone) carry cuts from the
      flying debris, in four sets, so they aren't all hurt alike. Whoever falls into the new world years later wears the
-     same, in brown earth, for a day ([the-new-world.md](the-new-world.md)).
+     same, in brown earth, for a day ([the-new-world.md](../the-new-world.md)).
    - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
      his legs under a block of stone that won't move by hand (try, and a note over your hotbar says so). The thread of light
      leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
@@ -261,12 +261,12 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      Nakamura's sword**: the blade goes in at his back and out through his belly, and Sylar **lifts him on it**, limp,
      the sword running from Sylar's fist through Peter's middle. Claire screams (*"NOO! PETER!"*). From the hall, past
      her, you see him held up on the blade through the breach, the dust a few steps behind them.
-   - **In a world where the way back took Peter home** (see [peter.md](peter.md), "What the world remembers"), it goes
+   - **In a world where the way back took Peter home** (see [peter.md](../peter.md), "What the world remembers"), it goes
      differently for anyone who lives the day afterwards. At **43 s**, just after the sword goes in, Sylar folds away in
      a violet flash, and the ones who took Peter stand round him for an instant, hands on him, in their own skins and
      with no names over them (strangers, to you). At **44 s** a second flash, and they and he are gone. Nobody is lifted
      on the sword: from the hall, past Claire, the street beyond the breach is empty, and the dust finds nobody.
-   - **In a world where Sylar took Claire** (the way back's theft, [claire.md](claire.md), "Sylar takes her"), at
+   - **In a world where Sylar took Claire** (the way back's theft, [claire.md](../claire.md), "Sylar takes her"), at
      **43 s** a second Sylar stands in front of her in the hall, his hand on her shoulder, and at **44 s** they fold away
      together. Noah's arms hold nobody, and the blast throws only him.
    - **49 s.** **Time comes back.** The dust takes them both, fills the breach and burns white in it as it starts to
@@ -289,7 +289,7 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    the stair, and if there weren't enough of them, people who came down earlier. Pods that belong to players who lived
    an earlier Last Day are left for them. If two or more of you lived the day together and the Helix Ward is still
    waiting for its one sleeper, one of you, drawn at random, is carried somewhere else while out cold: a small white ward
-   of your own, where you're dosed and where you'll wake (see [the Helix Ward](the-past.md#the-helix-ward)).
+   of your own, where you're dosed and where you'll wake (see [the Helix Ward](the-bunker.md#the-helix-ward)).
    - **Going under.** Against the wall your vision swims out of focus, your eyes close, open a little, close for longer,
      open less, and shut. From then on there is only the dark: no hotbar, no hearts, no hand, nothing of the game's
      screen, and nothing of the city reaches you, not the sirens or the screaming.
@@ -300,7 +300,7 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      open over a second and a half on the inside of your pod, still blurred, and the blur clears over the next few
      seconds. The hotbar comes back as your eyes open.
 7. **Waking.** The bunker under spawn wakes you in the pod with the same number (*STASIS FAILURE*, the alarm, and the
-   pod counter reading 37,620 days), and the story carries on as [The Last Signal](the-past.md).
+   pod counter reading 37,620 days), and the story carries on as [The Last Signal](the-bunker.md).
 
 The final blast is heard once. Falling masonry has its own stone and gravel sounds; reaching shelter does not replay the
 explosion.
@@ -366,9 +366,9 @@ Our own skins, drawn to be recognisable without copying anyone's photo or costum
 ### Hiro Nakamura's sword
 
 Sylar runs Peter through with **Hiro Nakamura's Sword**, a katana: a gently curved single-edged blade with a long
-black-wrapped grip ([relics.md](relics.md)). It is a real item: one of a kind, and it never wears down. It is the prize of the world's
+black-wrapped grip ([relics.md](../relics.md)). It is a real item: one of a kind, and it never wears down. It is the prize of the world's
 first won duel against Sylar: as he yields he leaves it point down in the ground ([sylar.md](sylar.md), "The duel on open
-ground"). In a Space-Time owner's hand it is the way back ([time-travel-plan.md](time-travel-plan.md)).
+ground"). In a Space-Time owner's hand it is the way back ([time-travel-plan.md](way-back-plan.md)).
 
 ### Noah's glasses
 

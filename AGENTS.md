@@ -93,24 +93,24 @@ Invisibility, Pyrokinesis, Regeneration, Shapeshifting, Sonic Resonance, Space-T
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly and Telekinesis.
 All of them were made again on 2.0's kit in December 2026. Read it before touching one; never bring back what they looked like before.
 
-Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
+Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/volume-one/combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
 [power-intros.md](docs/power-intros.md), [power-sounds.md](docs/power-sounds.md), [gifted-mobs.md](docs/gifted-mobs.md),
-[sylar.md](docs/sylar.md), [company-agents.md](docs/company-agents.md),
-[wither.md](docs/wither.md) (Containment Failure: the breach it is dragged through, the Ossuary, its death blast and exit),
+[sylar.md](docs/volume-one/sylar.md), [company-agents.md](docs/volume-one/company-agents.md),
+[wither.md](docs/volume-one/wither.md) (Containment Failure: the breach it is dragged through, the Ossuary, its death blast and exit),
 [the-living-seal.md](docs/the-living-seal.md) (the End Dragon, Sylar's finale),
-[the-asylum.md](docs/the-asylum.md) (three lives per great fight, the last light, the Asylum's trials),
+[the-asylum.md](docs/volume-one/the-asylum.md) (three lives per great fight, the last light, the Asylum's trials),
 [eclipse.md](docs/eclipse.md) (the rare ring of fire, its blackout and villager meltdowns),
-[emergency-band.md](docs/emergency-band.md), [overloads.md](docs/overloads.md), [meteor-shower.md](docs/meteor-shower.md),
-[lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/company-notices.md),
-[living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/power-traces.md),
-[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
-[the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
-[the-past.md](docs/the-past.md), [peter.md](docs/peter.md) (Peter on the way back, always saved, and Peter at home),
+[emergency-band.md](docs/emergency-band.md), [overloads.md](docs/volume-one/overloads.md), [meteor-shower.md](docs/volume-one/starfall.md),
+[lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/volume-one/company-notices.md),
+[living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/volume-one/power-traces.md),
+[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/volume-one/isaacs-paintings.md),
+[the-last-day.md](docs/volume-one/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
+[the-past.md](docs/volume-one/the-bunker.md), [peter.md](docs/peter.md) (Peter on the way back, always saved, and Peter at home),
 [claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
-[a-future-unwritten.md](docs/a-future-unwritten.md) (what is left of an older expansion). Decided but not
+[a-future-unwritten.md](docs/volume-one/a-future-unwritten.md) (what is left of an older expansion). Decided but not
 built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
 [2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
 

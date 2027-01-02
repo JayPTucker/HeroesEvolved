@@ -2,20 +2,20 @@
 
 **2.0 part one, built December 20, 2026, changes the last beats:** the Dragon is Sylar, his death shatters Hiro's sword
 and closes the way back for good, and the flare no longer comes to this world: he opens a black hole instead, which
-takes everyone in the End ([the-living-seal.md](the-living-seal.md), [2.0-plan.md](2.0-plan.md)). Beats 8 and 9 below
+takes everyone in the End ([the-living-seal.md](../the-living-seal.md), [2.0-plan.md](../2.0-plan.md)). Beats 8 and 9 below
 are as they were built for 1.6.
 
 **Peter is always saved (the user, December 23, 2026: "I want to make it to where we save peter regardless after the
 first sylar fight and take him from the past. No choice this time. Just so that way our storyline can go smoother").** The
 vote on him, his last words and everything that follows leaving him in the street are gone, wherever this page still
-describes them; the trip is won, and he comes home, from the moment Sylar goes down ([peter.md](peter.md)).
+describes them; the trip is won, and he comes home, from the moment Sylar goes down ([peter.md](../peter.md)).
 
 **Status: built to its last event (December 18, 2026); Sylar's theft of Claire built December 19, 2026. The whole story is settled and built to the solar flare ("The
 story to the flare", just below). Build steps 1 to 5, Peter, Claire and the flare are built; steps 6 to 8 are dropped;
 what is still open is at the end of this chapter's build order.** **Decided** means the user chose it. **Decided in detail** was
 proposed and then approved by the user as a whole (December 11, 2026). **Settled** was recommended to the user with the
 open questions and kept. Lines marked as drafts can still be reworded. **Open** is not decided yet. When something is
-built, move it into the player doc and the agent notes, and take its line off [todo.md](todo.md).
+built, move it into the player doc and the agent notes, and take its line off [todo.md](../todo.md).
 
 ## The story to the flare (decided December 18, 2026)
 
@@ -29,7 +29,7 @@ shown, and is marked *settled*.
 | # | Beat | Requires | Unlocks |
 | --- | --- | --- | --- |
 | 1 | **The Last Day**, the bunker, the first Eclipse (always Space-Time) | a new player | everything |
-| 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](relics.md)) | Sylar's chapter | the sword |
+| 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](../relics.md)) | Sylar's chapter | the sword |
 | 3 | **The way back:** the Space-Time owner holds the sword and Freezes; the frozen city, Sylar's second fight | the sword in a Space-Time owner's hand | beat 4 |
 | 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene follows: he always comes home with everyone (built) | Sylar at one hit | Peter; Sylar now knows how to travel, and has Claire |
 | 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. The cut Sylar took her through never closed, because the second it went through was held still; as she says so its near end shows itself as a crack in the air, a short walk from the Space-Time owner, and as the call ends her radio, jammed into her end, breaks it open: a Wither breach (December 23, 2026) | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
@@ -145,7 +145,7 @@ already fought the first time without her)."* Asked the same day, the user answe
 - **Peter:** *He notices* (the recommendation). The stopped time takes him in looking at the breach, and his first words
   are that she is gone from Noah's arms; his warning and his drawing follow from it.
 
-What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
+What is built (the player's page is [claire.md](../claire.md), "Sylar takes her"):
 
 - **The film,** about ten seconds, right after the butterfly effect, for everyone in the past (hold Sneak to skip it): he folds in at
   the street's mouth of the breach, steps into it, comes out of the hall's mouth, walks to her, lays a hand on her
@@ -186,7 +186,7 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
   what it is (a stopped second, broken like glass) and has a reason (the user: "open a bit further from the players in a
   random location, but make the portal look cooler overall and we need a better reasoning for how the portal opens"): Sylar's
   cut went through a second the owner was holding still, so it never closed, and her radio breaks it. Claude picked the reason
-  and the user agreed to it the same day ([claire.md](claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
+  and the user agreed to it the same day ([claire.md](../claire.md), "Her call"). If a Wither fight is already open, her call opens nothing new: she is in that fight.
 - **One flare a world.** A re-fight of the End (a Worldline Sigil) never starts another.
 - **What the countdown looks like:** shader packs draw over the sky, so the sun alone can't carry the warning. A large
   HUD countdown under the top of the screen (days, hours and minutes of the world's clock), chat beats as it passes
@@ -230,11 +230,11 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 
 **Changed for 2.0** (December 20, 2026): the flare never reaches the old world. Sylar opens a black hole as he dies,
 and the flare starts in the new world beyond it. What follows is how it was built for 1.x; see
-[2.0-plan.md](2.0-plan.md).
+[2.0-plan.md](../2.0-plan.md).
 
 - **It starts** when Sylar dies for good at the end of the Inheritance (`EndBattle` victory), once a world: his last
   words, the rupture, then the eruption film ("The eruption and the countdown", above; since December 21, 2026 the sun is
-  struck as they drift in space instead: [solar-flare.md](solar-flare.md)).
+  struck as they drift in space instead: [solar-flare.md](../solar-flare.md)).
 - **The storm** (from its start until it hits): radio static from the first minutes; auroras at night and brownouts
   round each player (machines, Create's rotation and redstone stop for a few seconds, nothing drained, nothing broken)
   that start faint and rare and build toward the end; the sun's disc swelling a little and ringed. No heat.
@@ -315,7 +315,7 @@ appraoching earth as time goes down. When it's close, again just like it would i
 catching on fire will do more damage, the ground will scorch over time, and at some point, water will boil and anything
 in it may take damage, grass will die, mobs will all lay down due to fatigue. There is no way around this just yet."*
 Then three answers: **"Roofs still protect"**, **"Fires start in the open"**, and **"Its last day, building"**. Built
-the same day ([solar-flare.md](solar-flare.md)).
+the same day ([solar-flare.md](../solar-flare.md)).
 
 - **The sun stays square (decided)** without a shader pack, and under a pack whose sun is square; round, as before,
   under a pack that draws a round sun (Complementary Unbound).
@@ -374,13 +374,13 @@ the same day ([solar-flare.md](solar-flare.md)).
    `client/FlareClient`, `render/FlareSkyRenderer`, `gui/FlareHudOverlay`. The start, the countdown and its HUD, the
    stages (auroras, the sun, static, brownouts, heat, undead), held at its peak, admin controls (start, heat, arrive,
    clear), the Guide and the Journal, tests, the multiplayer check's `story` step, photographs.
-6. **Docs and notes** (done): [claire.md](claire.md), [solar-flare.md](solar-flare.md), the pages they touch, the
-   agent notes ([story-and-scenes.md](agents/story-and-scenes.md), "After the way back"), todo.md.
+6. **Docs and notes** (done): [claire.md](../claire.md), [solar-flare.md](../solar-flare.md), the pages they touch, the
+   agent notes ([story-and-scenes.md](../agents/story-and-scenes.md), "After the way back"), todo.md.
 7. **The eruption and the countdown** (built, December 18, 2026, second round; "The eruption and the countdown" above):
    his last words (`endgame/EndBattle`'s VICTORY lead-in, `EndGeometry.WORDS_TICKS` and `WORD_AT`), the film
    (`flare/EruptionGeometry`, shared by the server and the drawing; `network/EruptionPayload`;
    `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`; all three
-   replaced on December 21, 2026 by the drift in space, [new-world.md](agents/new-world.md)), its
+   replaced on December 21, 2026 by the drift in space, [new-world.md](../agents/new-world.md)), its
    protection and late logins (`SolarFlare.watch`, `spared`, `login`), the countdown of four Minecraft days counted
    only while someone is online (`FlareData.advance`), the storm with no heat until it hits (`FlareGeometry.heat`),
    brownouts closing in (`brownoutGap`), the new chat beats, Journal lead and Guide lines, the console's row and
@@ -412,7 +412,7 @@ space and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireC
 
 ## Peter (built, December 13, 2026)
 
-**Built** (`time/wayback/WayBackPeter`, `story/companion/`; the player's page is [peter.md](peter.md)). Sylar kneels
+**Built** (`time/wayback/WayBackPeter`, `story/companion/`; the player's page is [peter.md](../peter.md)). Sylar kneels
 and folds away, the hold goes calm, the thread leads to Peter, the holder's touch starts his talk with the loophole,
 he takes their hand and comes home (a vote decided it until December 23, 2026), and he talks like a townsperson, follows, waits, goes home, takes a
 bed and fights beside his leader. Guarding his bed, sleeping, crossing portals and his bed as a spawn point were built on
@@ -482,7 +482,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
 
 - **Not an ability.** Walk the Past stays gone. Going back is a story event.
 - **The key: a Space-Time owner holding Hiro's sword.** There is one sword per world, won in the first duel with Sylar
-  ([relics.md](relics.md)); whoever won it can hand it to the Space-Time owner.
+  ([relics.md](../relics.md)); whoever won it can hand it to the Space-Time owner.
 - **The trigger.** The next time that player tries to stop time (Freeze, Shift + H), time doesn't stop: the sword pulls
   them into the past instead.
 - **Going back again.** From then on, whenever the Space-Time owner holds the sword, they can choose to go back, at any
@@ -491,7 +491,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
   brings them along. If the traveller isn't on a team, up to two other players online are taken at random. Nobody else
   has to be online: a Space-Time owner can go alone.
 - **Where: the Last Day's ending, the instant before Sylar runs Peter through.** It is the frame the Space-Time
-  awakening vision holds still in its first act ([time-manipulation-intro.md](time-manipulation-intro.md)), and the
+  awakening vision holds still in its first act ([time-manipulation-intro.md](../time-manipulation-intro.md)), and the
   stab at 41 s in the Last Day's ending film ([the-last-day.md](the-last-day.md), "What it cost").
 - **You watch your earlier visit.** The awakening vision's first act took place in this same frozen moment. So the trip
   shows the past version of the Space-Time owner and the allies on their team walking up to Sylar while time is frozen
@@ -501,7 +501,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
   Space-Time player holds it, down on one knee the way Peter knelt to hold the blast back. Their stamina drains the
   whole time, and they can use their powers only as far as that stamina goes.
 - **Everyone else fights Sylar.** This is the second Sylar fight: the duel on open ground is the first, the End
-  ([the-living-seal.md](the-living-seal.md)) the last.
+  ([the-living-seal.md](../the-living-seal.md)) the last.
 - **He knows you,** as he did on the Last Day, when his power closed on your throat in the street and he said
   *"You..."*. He isn't meeting strangers.
 - **The fight is explosive, large and hard.** It spreads through a large part of the city, and Sylar switches between
@@ -559,7 +559,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
 
 ### The Vibe vision
 
-- **It is one of Vibe's own visions of the future** ([vibe.md](vibe.md), "Visions"): the viber leaves their body for ten
+- **It is one of Vibe's own visions of the future** ([vibe.md](../vibe.md), "Visions"): the viber leaves their body for ten
   seconds in the cold blue world, tinted violet as Vibe's visions of the future are, unseen, free to walk round within
   24 blocks, and **Shift + any power key** brings them back. What's new is where: the frozen city, not somewhere in their
   own world.
@@ -672,7 +672,7 @@ to burn if we attempt to go into that"). So the fight runs away from it, south f
 - **Explosive:** his blows break the frozen city (walls burst, frozen debris scatters), and `FractureCity.rebuild` puts
   it back after every attempt.
 - **Hard:** Souls-like numbers, the per-hit and per-second caps, party scaling. Built to the bosses skill and its
-  [fight-design.md](../.claude/skills/minecraft-bosses/references/fight-design.md): locks every power can answer,
+  [fight-design.md](../../.claude/skills/minecraft-bosses/references/fight-design.md): locks every power can answer,
   and every area hit telegraphed.
 - **Down on one knee:** a fighter who would die drops to one knee and can't fight or use powers. A friend lifts them by
   standing beside them and holding use for three seconds, or the holder pulls them clear with Trade Places.
@@ -684,8 +684,8 @@ to burn if we attempt to go into that"). So the fight runs away from it, south f
 The user: *"improve this fight overall to where it feels like a Souls-like boss"*, using Peter's fighting AI if it helps.
 Built as strings of cuts with a breath after each, a guard to break, footwork that never waits, and answers for a
 shield and a dodge ([sylar.md](sylar.md), "The sword"; the rules for building one are in
-[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar got the same,
-stronger, on December 22 ([the-living-seal.md](the-living-seal.md)).
+[agents/story-and-scenes.md](../agents/story-and-scenes.md), "The second fight"). The End's Sylar got the same,
+stronger, on December 22 ([the-living-seal.md](../the-living-seal.md)).
 
 **He throws people through buildings** (the user, the same day: *"we want to make sure he throws people into buildings
 with telekenesis destroying them. It's ok to have destructive powers here"*). Through the Wall was a phase 2 move down
@@ -709,7 +709,7 @@ whatever line he happened to stand on, and rarely met a wall. Now he picks the n
 Built to the bosses skill and its fight-design; the code is `story/sylar/FrozenCity*` (the fight, its moves, its
 geometry), Sylar's own entity in a new mode, and his brass schematics (`SylarArt`). What the player sees is in
 [sylar.md](sylar.md), "The second fight: the frozen city"; the build notes are in
-[agents/powers/time.md](agents/powers/time.md), "Sylar's second fight".
+[agents/powers/time.md](../agents/powers/time.md), "Sylar's second fight".
 
 **The idea** is the Collection's: *he sees how it works*. Every telegraph is his brass schematic assembling and the move
 lands as the last part seats. In stopped time he takes the moment itself apart: what hangs still in the air is his to
@@ -999,7 +999,7 @@ go?** becomes **We found her**, and he asks to see her.
 ### Later trips
 
 **Dropped** (the user, December 20, 2026): in 2.0 the sword shatters as Sylar dies in the End, closing the way back for good, so no trip can
-open after it ([2.0-plan.md](2.0-plan.md)). Kept below for reference.
+open after it ([2.0-plan.md](../2.0-plan.md)). Kept below for reference.
 
 - **They open once the End is won** (the Dragon, then Sylar carrying its energy), as Claire says ("After the End"
   below).
@@ -1020,7 +1020,7 @@ is in every fight from her call until she is freed, and can't be freed before th
 
 The Wither's fight is [wither.md](wither.md) (Containment Failure: the breach, the Ossuary, its three phases, its death
 and the hard mode it leaves). Its agent notes are in the bosses skill's
-[built-bosses.md](../.claude/skills/minecraft-bosses/references/built-bosses.md). This chapter changes it.
+[built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md). This chapter changes it.
 
 ### Decided
 
@@ -1131,14 +1131,14 @@ If someone tries a syringe on her: *"No. Nobody takes my blood again. That's how
   pet never does. They go home on their own when their leader logs out or dies, or leaves them behind in another
   dimension, so they are never left in unloaded ground.
 - **One entity for both,** with a role each (Peter, Claire): a style, not a second system. It goes through
-  [compat.md](agents/compat.md) (JEI and Jade), the Guide and the admin console (where each is, who leads them, send
+  [compat.md](../agents/compat.md) (JEI and Jade), the Guide and the admin console (where each is, who leads them, send
   home, reset).
 
 ### In a fight: Peter and Claire
 
 Their AI is a guardian's (they go for monsters, raiders and evil gifts, never people, villagers, golems or animals),
 with a renegade's way of closing in until their moves can reach. They fight with powers only, cast as the gifted mobs'
-kits are ([gifted-mobs.md](gifted-mobs.md), "How they fight"), with the same telegraphs.
+kits are ([gifted-mobs.md](../gifted-mobs.md), "How they fight"), with the same telegraphs.
 
 - **Peter: Empathic Mimicry,** so nearly any ability that helps. He picks the power that answers what is in front of
   him: against a boss, the power that opens its current lock (`BossLocks.key`, so he helps break the Wither's hearts or
@@ -1178,7 +1178,7 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
 - **Follow me is a promise** (December 21, 2026; the user: "Make sure Claire and Peter cannot get lost between dimensions
   if told to follow you"). It replaces what the next two bullets said about being near, and about being left behind: from
   any distance, and after anything that came between them, a follower ends up beside its leader, or waits at home until it
-  can. It ends with another order, or when Peter is beaten and goes home to mend. Players: [peter.md](peter.md),
+  can. It ends with another order, or when Peter is beaten and goes home to mend. Players: [peter.md](../peter.md),
   "Following you anywhere".
 - **They cross with you.** Following, they cross at once
   to their leader's side on the other side of any change of world: Nether and End portals, the End's way out (its
@@ -1236,7 +1236,7 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
     then a faint heartbeat thread with a ring of the power's colour round its owner's chest; Jade says "Using Ana's
     Pyrokinesis". He makes the players' own gestures, keeps his power's range, flanks off his leader's line, never stands
     still, and steps out of every marked hit (`combat/Telegraphs`) and waits there until it lands. Player page:
-    [peter.md](peter.md).
+    [peter.md](../peter.md).
   - **They count in a boss's party scaling.** Each companion following someone in the fight weighs a third of a
     fighter (`BossScaling.COMPANION`, the same third they strike a boss for), added to the boss's health weight (the
     Wither, the Living Seal and its knots, Inheritance Sylar, Sylar's duel, renegades), raised as they join and never
@@ -1249,7 +1249,7 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
 everywhere and the way back reopening wait until the story continues past it.
 
 
-Today Sylar's final death sends a wave of the twenty gifts across the island ([the-living-seal.md](the-living-seal.md),
+Today Sylar's final death sends a wave of the twenty gifts across the island ([the-living-seal.md](../the-living-seal.md),
 "The light breaks"). That stays, and this follows it.
 
 ### Decided
@@ -1285,7 +1285,7 @@ Today Sylar's final death sends a wave of the twenty gifts across the island ([t
 Proposed to settle the last open questions, and approved (December 11, 2026).
 
 1. **The butterfly effect of taking Peter:** the world remembers it differently, without punishing anyone. *(Built
-   December 19, 2026; [peter.md](peter.md), "What the world remembers". Claire's note in Pod 14 follows it too.)*
+   December 19, 2026; [peter.md](../peter.md), "What the world remembers". Claire's note in Pod 14 follows it too.)*
    - **The Last Day changes** for anyone who plays it afterwards: its ending film shows Peter vanishing in a violet flash
      with strangers round him, instead of the dust taking him.
    - **Claire's days change:** her journals in the ruins (`story/bunker/ClaireJournals`) stop mourning Peter and start

@@ -29,13 +29,13 @@ The Formula in one hand + an Empty Syringe in the other ──(use)──► For
 | --- | --- |
 | **Empty Syringe** ×2 | Glass pane, glass bottle and iron nugget in a diagonal |
 | **Centrifuge** | Iron, a **Helix Coil**, iron / a Helixite Shard, a comparator, a Helixite Shard / 3 smooth stone |
-| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](wither.md)): until someone has beaten it, the only station is the one in the bunker's lab. A Block of Dayglass will do in the star's place |
+| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](volume-one/wither.md)): until someone has beaten it, the only station is the one in the bunker's lab. A Block of Dayglass will do in the star's place |
 
 Both run on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): a Helix Coil is a Block of Helixite wound in
 copper, and the cells are charged under an Eclipse. Both do a great deal more than the Formula now: the Centrifuge spins raw metal into two
 ingots, and the Station brews flasks, doses and more ore ([new-ores.md](new-ores.md)). Every three Formulas cost one more Helixite Shard (see below).
 Helixite is about a quarter as common as diamonds; see [Pyrokinesis and Helixite](pyrokinesis.md#helixite). Starfall
-nights bring more down from the sky ([Starfall](meteor-shower.md)).
+nights bring more down from the sky ([Starfall](volume-one/starfall.md)).
 
 ## Getting blood
 
@@ -157,7 +157,7 @@ it draws up into a **Formula Syringe** (which keeps the vial's donor and purity)
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had
 above 1. For example, donated blood from a level 5 Regeneration owner has a 93% chance. Then:
 
-- **+10%** sealed in a stasis pod ([the Helix Ward](the-past.md#the-helix-ward)).
+- **+10%** sealed in a stasis pod ([the Helix Ward](volume-one/the-bunker.md#the-helix-ward)).
 - **−20% for each power the Formula has already woken in your body** (tolerance), never below 10%.
 
 The vial's (and the loaded syringe's) tooltip shows the blood's own chance, before the pod and tolerance.

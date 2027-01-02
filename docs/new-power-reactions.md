@@ -15,7 +15,7 @@ Night button. It is also on the private page with the powers' own sketches, link
 ## The rules they all keep
 
 - **Nobody presses a new button.** Each player makes a move they already have, and the two rules meet. (Two-player
-  moves on the C key are [power combos](power-combos.md), and are a different thing.)
+  moves on the C key are [power combos](volume-one/combos.md), and are a different thing.)
 - **Each needs both players, and both powers' own rules.** Neither could do it alone.
 - **Ten different events.** The first ideas were too alike: three were something carried down Redshift's road, and four
   were something casting a shadow. Most have been changed for that reason.

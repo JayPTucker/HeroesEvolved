@@ -220,7 +220,7 @@ Found by trying things, not bought. Found once, they're yours for good. The Jour
 
 ## With a friend
 
-From Power Level 3 you and a friend whose power fits yours can strike as one ([power-combos.md](power-combos.md)).
+From Power Level 3 you and a friend whose power fits yours can strike as one ([power-combos.md](volume-one/combos.md)).
 
 | Combo | With | What happens |
 | --- | --- | --- |

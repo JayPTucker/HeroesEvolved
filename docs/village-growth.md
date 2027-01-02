@@ -271,7 +271,7 @@ Where you live, everything this mod builds keeps its distance too, in the old wo
 | --- | --- |
 | A village's or a town's new houses, its rebuilt ones and a town's new streets | 24 blocks |
 | [Builds that fall](falling-builds.md) from the old world | 24 blocks |
-| Whole places: the Company's [holding camps](company-notices.md), the [freighter and the lighthouse](relics-and-dungeons.md), where the light of Chapter Two comes down | 64 blocks, or 24 where there is nowhere else for a camp or the light |
+| Whole places: the Company's [holding camps](volume-one/company-notices.md), the [freighter and the lighthouse](relics-and-dungeons.md), where the light of Chapter Two comes down | 64 blocks, or 24 where there is nowhere else for a camp or the light |
 | What has to stand by a village's bell: its notice board, market stalls, statues and memorial stones | 6 blocks |
 | A path to a new house | 3 blocks from your walls, where there is any way round |
 
@@ -312,7 +312,7 @@ over two days like any project. When it's done:
 - Its bed is where you wake from now on (if you were away when it was finished, you're told when you're next online).
 
 One home per player in each village. Your home counts as home for anything that comes looking for you there
-([The Company notices](company-notices.md)).
+([The Company notices](volume-one/company-notices.md)).
 
 ## Market days
 

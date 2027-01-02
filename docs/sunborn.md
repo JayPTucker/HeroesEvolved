@@ -70,7 +70,7 @@ the wrists, eased up as you fill and draining back down as you spend.
 round you from the feet to over the head, and warm light on everything near. It comes up at once and cools slowly, so shot
 after shot is one steady glow. It is Aurora's field in gold, and it stands further off the body as you grow. In your own view
 only a few faint currents and the light on the ground show. Sunspent, it is a dull ember. Flying and Zenith have their own,
-brighter glow, and it stays with you through [True Blue](power-combos.md#true-blue).
+brighter glow, and it stays with you through [True Blue](volume-one/combos.md#true-blue).
 
 ## Movement and fighting: Sunshot style
 
@@ -242,7 +242,7 @@ The first time each one happens, a gold line in chat tells you both what it is.
 
 **Aurora isn't one of them.** Your light goes through an Aurora's Lens and Curtain as if they weren't there, and nothing
 either of you does sets anything off in the other, unless you both choose it: then you take hands and fire
-[True Blue](power-combos.md#true-blue), a beam that goes through walls.
+[True Blue](volume-one/combos.md#true-blue), a beam that goes through walls.
 
 ## The flare
 
@@ -253,7 +253,7 @@ Its part in the story. The turning is still to come, in Chapter Three.
   its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
 - **Awakening:** the story's ([How it wakes](#how-it-wakes)).
 - **At the observatory, and in the Endborn's ship:** the blue beam wakes you both at Guynorman's tracker, and [the ship](the-new-world.md#the-ship-the-needle-points-at)
-  teaches the two of you to do it on purpose, at any Power Level: [True Blue](power-combos.md#true-blue) (built; anywhere else it opens at Level 10).
+  teaches the two of you to do it on purpose, at any Power Level: [True Blue](volume-one/combos.md#true-blue) (built; anywhere else it opens at Level 10).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky; Sunborn holds Second Dawn under it,
   drinking what breaks through, and sends it back up as the pillar.
 - **What the scientist says:** he explains how sunlight is stored in plants and how lenses focus it. He thinks Daylight

@@ -181,7 +181,7 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
   ([the chart room](relics-and-dungeons.md#the-chart-room)). It is worth reading before you go on.
 - **Her last hold is colder than the others.** There are people behind glass there. Wait for each other at its door: what happens inside, you should all see.
 - **The Navigator is afraid of one thing,** and only the two of you can do it. In that hold Aurora and Sunborn can do **True Blue** at any Power Level
-  ([power-combos.md](power-combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
+  ([power-combos.md](volume-one/combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
   her in the story, it is yours from then on.
 - **Then get them out.** Put your hands on the glass (use it with an empty hand) and hold on until it clears. Two of you on one is twice as quick, and any power is
   quicker still. The others are taken one by one while you work. **Three will always be left for you,** so nobody can be too slow.

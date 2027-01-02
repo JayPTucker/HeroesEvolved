@@ -160,8 +160,8 @@ See [classes.md](classes.md).
   up on the way, until it hits something.
 - **With Flight: Hammer Throw.** You take them by the ankles, and round, and round, and let go. They leave as fast as if they'd dived 40
   blocks, and what they hit gets all of it.
-- **The combo** ([power-combos.md](power-combos.md)): **Comet** with Pyrokinesis.
-- **A meteor.** You can take hold of one as it comes down, and hold it up, or throw it somewhere else ([meteor-shower.md](meteor-shower.md)).
+- **The combo** ([power-combos.md](volume-one/combos.md)): **Comet** with Pyrokinesis.
+- **A meteor.** You can take hold of one as it comes down, and hold it up, or throw it somewhere else ([meteor-shower.md](volume-one/starfall.md)).
 
 | Stronger | Weaker |
 | --- | --- |

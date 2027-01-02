@@ -9,7 +9,7 @@ pyrokinetic becomes the heart of a wildfire, a flyer the eye of a tornado, a cry
 don't mean it and can't stop it. The storm grows for four minutes and then breaks over their village, unless someone
 reaches them through it and calms them down.
 
-A villager's meltdown ([the emergency band](emergency-band.md#a-villagers-meltdown)) is the same kind of trouble for
+A villager's meltdown ([the emergency band](../emergency-band.md#a-villagers-meltdown)) is the same kind of trouble for
 Induced Radioactivity. Overloads are the other powers' version.
 
 Code: `village/overload/` (`Overloads`, `Storm`, `OverloadGeometry`, `Wildfire`, `Supercell`, `Blizzard`), art in
@@ -29,7 +29,7 @@ Code: `village/overload/` (`Overloads`, `Storm`, `OverloadGeometry`, `Wildfire`,
 - **A gift waking too strong.** When a villager's gift wakes good (not as a renegade) and it is one of the powers above,
   there is a 40% chance (`villages.overloadChance`) that it overloads instead of making them their village's guardian.
   Gifts wake from village incidents (every 20 minutes, a roll, in a village up to 640 blocks away) and as each Eclipse
-  leaves (see [the emergency band](emergency-band.md#where-they-happen)).
+  leaves (see [the emergency band](../emergency-band.md#where-they-happen)).
 - **Admins:** `/heroesevolved village overload [wildfire|supercell|blizzard]` starts one in the nearest grown villager
   within 64 blocks; `/heroesevolved village incident overload` starts one in a village up to 640 blocks away.
 
@@ -79,8 +79,8 @@ tells them once what their power can do for it, then what anyone can do (stay wi
 nothing of its own for that storm is told so.
 
 **Calmed:** the storm dies away over a few seconds. They keep their gift, under control now, and guard their village
-with it (a guardian, as in [Gifted mobs](gifted-mobs.md)). The village thanks whoever calmed them most, and everyone near
-too ([How a call ends](emergency-band.md#how-a-call-ends)), and its flare bursts all clear.
+with it (a guardian, as in [Gifted mobs](../gifted-mobs.md)). The village thanks whoever calmed them most, and everyone near
+too ([How a call ends](../emergency-band.md#how-a-call-ends)), and its flare bursts all clear.
 
 ## If nobody gets there: the storm breaks
 
@@ -159,4 +159,4 @@ the village made it.
 
 An overload is saved in the villager's own data, so it carries on through a restart or an unloaded chunk. Its village
 remembers how it ended, a wildfire's burn blooms and a supercell's track grows back
-([Lasting consequences](lasting-consequences.md)).
+([Lasting consequences](../lasting-consequences.md)).

@@ -6,7 +6,7 @@ plate, sliding slowly from one pattern to the next. There are two kinds:
 - **[Your own](#the-force-field-generator-block)**, round a generator you craft and feed with power.
 - **[The two in Volume Two's story](#the-walls-in-the-story)**, round the Halcyon Drift and round Noonday.
 
-**Only one thing breaks either:** [True Blue](power-combos.md#true-blue), the beam Aurora and Sunborn make together. No other
+**Only one thing breaks either:** [True Blue](volume-one/combos.md#true-blue), the beam Aurora and Sunborn make together. No other
 power, weapon, explosion or machine so much as marks it.
 
 ## What stops at it

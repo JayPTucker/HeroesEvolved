@@ -187,7 +187,7 @@ the Bureau's name out.
   At half her health two of them light again.
 - A heavy blow while she winds up a Bearing or a Deadfall breaks it.
 - After True North she is spent, and takes more.
-- **True Blue** ([power-combos.md](power-combos.md#true-blue)) bursts every coil at once and throws her off balance for six and a half seconds, once every twenty. It never
+- **True Blue** ([power-combos.md](volume-one/combos.md#true-blue)) bursts every coil at once and throws her off balance for six and a half seconds, once every twenty. It never
   lands the last blow.
 
 ## New ores

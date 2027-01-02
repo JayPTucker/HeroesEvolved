@@ -1,10 +1,10 @@
 # The Last Signal
 
 For controls and a repeatable starting point, read **Activating Evolution**, Dr. Chandra Suresh's book: several
-copies wait in the Records supply chest, and Claire left her own beside Pod 14 ([player-guidance.md](player-guidance.md)). [Civilian journals](player-guidance.md)
+copies wait in the Records supply chest, and Claire left her own beside Pod 14 ([player-guidance.md](../player-guidance.md)). [Civilian journals](../player-guidance.md)
 found while scavenging can also hint at the dangers beyond the bunker.
 
-You wake in the Company’s Odessa stasis bunker 103 years after the city burned. You were there: on [the Last Day](the-last-day.md) you ran for this bunker when the light appeared, and Noah Bennet sealed you in a pod for your own good. At 6:14 PM Ted Sprague lost control downtown, and the stasis pods kept their occupants alive. The [Space-Time Manipulation awakening](time-manipulation-intro.md) lets its owner and nearby companions stand on the avenue, witness the explosion, and see the city run backwards before returning home.
+You wake in the Company’s Odessa stasis bunker 103 years after the city burned. You were there: on [the Last Day](the-last-day.md) you ran for this bunker when the light appeared, and Noah Bennet sealed you in a pod for your own good. At 6:14 PM Ted Sprague lost control downtown, and the stasis pods kept their occupants alive. The [Space-Time Manipulation awakening](../time-manipulation-intro.md) lets its owner and nearby companions stand on the avenue, witness the explosion, and see the city run backwards before returning home.
 
 ## Follow the signal
 
@@ -92,7 +92,7 @@ as reading a lectern does).
 | **Generator hall** (east) | The core, a column of light behind glass and copper; fourteen power cells (three still charged, one blown and scorched); a catwalk round three walls; the main breaker by the door. The power comes back from here |
 | **Infirmary** (west) | Four screened cots with monitors, medical cabinets, a sink and an operating table under its lamp. Mara and Ivo recover here after the rescue |
 | **Containment** (west) | Six barred cells and a watch desk. Cell 3 was Gabriel Gray's: the bars he unmade on the third night are still gone. Once his story begins, a hatch in its floor leads down to Level 5, where the Company kept him afterwards (see [Sylar](sylar.md)) |
-| **Maintenance** (under the airlock) | Down the hatch in the security booth: a workbench, a map desk, a cot, storage, and Noah Bennet's own notes on Sublevel 4-R. Under a trapdoor by the cot is his floor safe: the Nullifier he signed out and never returned, with one magazine left in its battery, and his note *If One Wakes Wrong* (what it's for: stopping a sleeper who wakes the way Ted did, without killing them). Charge it at any Ability Dampener ([ability-dampener.md](ability-dampener.md)) |
+| **Maintenance** (under the airlock) | Down the hatch in the security booth: a workbench, a map desk, a cot, storage, and Noah Bennet's own notes on Sublevel 4-R. Under a trapdoor by the cot is his floor safe: the Nullifier he signed out and never returned, with one magazine left in its battery, and his note *If One Wakes Wrong* (what it's for: stopping a sleeper who wakes the way Ted did, without killing them). Charge it at any Ability Dampener ([ability-dampener.md](../ability-dampener.md)) |
 | **Sublevel 4-R, the Helix Ward** (behind the blast door off the east corridor) | See below |
 | **The vault and the stair** (north of the airlock) | The vault door the Last Day's survivors came through, stuck open a hundred years, cracked and grown over with vines, moss and roots. Behind it a switchback stair climbs to a ruined lobby at world spawn, where it comes up through a railed slot in the floor under the old SUBLEVEL 4 sign. The lobby stands at the ground's middle height over its footprint, and the land round it is graded to meet its floor (cut back where a hill rose, filled where it fell away, trees cleared), so it sits in a clearing on the surface rather than in a pit. Glow lichen and glow berries light the way. (A world too shallow for the stair, such as a superflat one, gets a ladder to a hatch instead.) |
 

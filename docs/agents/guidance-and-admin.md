@@ -104,7 +104,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   at what it means. A painting shows a moment, never a rule, a number or an answer. The sun's page (`world.21`) is his
   research (the storm of 1859) and two canvases Isaac began beside his black sun, with no cause. Tie a painted page to
   a painting players can meet where one fits (*The Black Sun* in his studio, the explosion, the sleeper, the foretold
-  canvases in `foretold/`, [isaacs-paintings.md](../isaacs-paintings.md)); a canvas that exists only in the book is
+  canvases in `foretold/`, [isaacs-paintings.md](../volume-one/isaacs-paintings.md)); a canvas that exists only in the book is
   one he saw in the loft, and the book never promises it can be found. What he knew from his own research before that
   night (his accounts of gifted people in *The Gifts*) stays as research, and must not hint at what becomes of anyone.
   The way back, Peter and Claire are not in it at all (a myth of the sword and Peter and Claire as names on his list

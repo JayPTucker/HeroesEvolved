@@ -173,7 +173,7 @@ See [classes.md](classes.md).
   three times as fast.
 - **With Invisibility: Nobody Touched It.** They put a hand on your machine, and it's not there. It is, though. It can't be broken until
   it's gone off.
-- **The combos** ([power-combos.md](power-combos.md)): **Railgun** with Electrokinesis and **Drop Hammer** with Geokinesis.
+- **The combos** ([power-combos.md](volume-one/combos.md)): **Railgun** with Electrokinesis and **Drop Hammer** with Geokinesis.
 
 | Stronger | Weaker |
 | --- | --- |

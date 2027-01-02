@@ -181,7 +181,7 @@ anyone can carry the villagers out. (The Guide, written before the explosion, sa
   reward) for a quarter of it or more, less for less, at least 1. If it lands anyway they earn half. A falling star
   struck down rains its 3 shards where it was going and teaches whoever broke it 6 Mastery. Only players with an
   awakened power earn it. Its village then thanks everyone there with Hero of the Village, by how it came through, as
-  for any trouble ([How a call ends](emergency-band.md#how-a-call-ends)); a great meteor broken in the sky counts as the
+  for any trouble ([How a call ends](../emergency-band.md#how-a-call-ends)); a great meteor broken in the sky counts as the
   village saved by whoever broke it.
 - **Striking it fills your Super**, as striking a boss does, so an Offense fighter can bring their Super to it.
 - **Anyone** can carry the village out of the ring (sneak + use). Telepathy, Regeneration, Superspeed, Vibe and the
@@ -189,7 +189,7 @@ anyone can carry the villagers out. (The Guide, written before the explosion, sa
 
 ### Machines that watch the sky
 
-Both run on RF and a charged Corona Cell ([helixite.md](helixite.md)).
+Both run on RF and a charged Corona Cell ([helixite.md](../helixite.md)).
 
 - **Fallfinder** (called the Meteor Radar until 2.0). While stars are falling it sweeps 160 blocks round it (its dish turns). The moment a meteor sets
   out it sounds a siren and tells everyone within 96 blocks where it will land and how long it has; it gives a full
@@ -203,7 +203,7 @@ Both run on RF and a charged Corona Cell ([helixite.md](helixite.md)).
   A star shot costs 12,000 RF and 4 Corona, a great shot 40,000 RF and 10 Corona. Each Range Upgrade adds 16 blocks to
   what it guards, and it shows its dome when you use it with an empty hand.
 
-What both do in the new world, where no meteor falls, is on [new-ores.md](new-ores.md).
+What both do in the new world, where no meteor falls, is on [new-ores.md](../new-ores.md).
 
 ### What each power can do about it
 
@@ -246,7 +246,7 @@ Supers are for the people under it.
 
 Where any meteor will land stays loaded until it has landed, so one you walk away from still leaves its crater and
 meteorite to come back to. Craters heal over the next days, and a village a great meteor hit rebuilds
-([Lasting consequences](lasting-consequences.md)).
+([Lasting consequences](../lasting-consequences.md)).
 
 ## Admin commands
 

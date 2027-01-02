@@ -19,7 +19,7 @@ stranger he can see within sixteen blocks (anyone in survival or adventure), say
 ### Armed guards in the present
 
 Outside the past a guard carries TaCZ guns instead of the dart rifle: a **Glock 17** and the **Company Taser**
-(see [weapons.md](weapons.md)). He aims the pistol the same way (stop, raise, red line), fires a pair of real
+(see [weapons.md](../weapons.md)). He aims the pistol the same way (stop, raise, red line), fires a pair of real
 rounds, waits two seconds, and changes magazines when he runs dry. Come within seven blocks and he swaps to the taser:
 one cartridge that locks you up for a second and a half, then back to the pistol while it recharges. Tased himself,
 he does nothing until it wears off. If TaCZ can't make the guns he falls back to the dart rifle.
@@ -73,7 +73,7 @@ grey motes on the floor marks the edge of his quiet, and trying to use a power i
 close he still hits you. Put him down and the quiet lifts at once.
 
 His quiet was the **Haitian's necklace**: the first Suppressor killed in the world drops it, and no other Suppressor
-ever does ([relics.md](relics.md)). Wearing it quiets your own power and hides you from the Company.
+ever does ([relics.md](../relics.md)). Wearing it quiets your own power and hides you from the Company.
 
 ## In the past
 

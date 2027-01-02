@@ -544,111 +544,12 @@ the references' voices sit (round vowels, most energy near 300 Hz).
 - **Music steps aside for a cue.** `IntroDirector.cue` stops the vanilla background track first, so a beat never plays
   under a song.
 
-## Reusable patterns from the Last Day's music
-
-The Last Day's music is the user's own two tracks (below, and "The user's own tracks"); its synthesized stems
-(`lastday_evening`, `lastday_run`, `client/sound/LastDayMusic`) were deleted on December 3, 2026. What's left of
-`tools/generate-lastday-music.py` makes the crash of every window bursting (`lastday_shatter`) and the ringing in your
-ears after it (`lastday_ringing`), played by `client/DazeView`.
-
-- **Stems that join at any moment are started together** (a lesson from the deleted stems): two loops on one chord
-  chart start in the same tick, the second silent (`canStartSilent`, or a zero-volume sound never starts), and only its
-  volume moves when it should come in. Starting the second stem later lands it anywhere in the bar.
-- **Reverb with filters, not Python loops.** `fast_reverb` is the story cues' Schroeder room built from `lfilter` combs and
-  allpasses.
-- **Muffling the world without touching settings.** See `DazeView` in [story-and-scenes.md](story-and-scenes.md): the
-  ringing plays on the master channel, which the duck leaves alone, and so do the wave's rumble (`WaveRumble`) and the
-  screams heard while out cold (`PanicSounds.dazed`).
-- **Distortion from our own recordings, made live.** `PanicSounds.Dazed` reads the same CC0 crowd and scream clips as the
-  panic, slowed to about two thirds with a wandering rate, low-passed at a drifting 600 to 900 Hz, through a big reverb,
-  swelling with a 70 bpm double-thump pulse. `WaveRumble` is pure synthesis: a sub-bass sine rising from 32 to 48 Hz,
-  low-passed noise for the ground, band-passed noise for the roar, and sparse rattles, all building to the moment of
-  impact. Nothing from the reference library is in either.
-- **Screams are single performers, never a crowd filtered down.** The first panic voices were cut from one crowd
-  recording with a harmonic mask; the user heard them as poor quality, and a runner switched voices between screams.
-  Since December 2026 `tools/prepare-screams.py` cuts clean CC0 Freesound recordings, one performer each (fetched once
-  with the user's permission into `build/scream-sources/`, never committed): a loudness gate with hysteresis finds the
-  utterances, anything under 20 dB over the recording's own floor or clipped is dropped (four of eighteen sources
-  were), and the rest are high-passed, levelled to -17 dBFS RMS and written as Ogg Vorbis (`audio/panic/<voice>_<n>.ogg`,
-  `audio/cry/` for Lily, who was cut in December 2026; nothing plays those now). `PanicSounds` groups them by voice and gives each runner one; the crowd bed also lets a whole
-  scream carry from far off. Credits: `audio/panic/credits.txt`.
-- **The user's own tracks (m4a) become Ogg without ffmpeg or Blender** (neither is on this machine):
-  `powershell -ExecutionPolicy Bypass -File tools/m4a-to-wav.ps1 IN.m4a OUT.wav` (Windows' MediaTranscoder; copy the
-  file out of OneDrive first, or it fails with "Unknown"), then `PYTHONPATH=build/audio-tools py -3 tools/wav-to-ogg.py
-  OUT.wav OUT.ogg`. libsndfile's Vorbis encoder overflows its stack (0xC00000FD) on one big write, so the script writes
-  in 4096-frame blocks. Their music is never remixed, only peak-limited. The Last Day film's song is
-  `story/story_peter.ogg`, played by `client/sound/FinaleMusic` (fades in over 3 s, out over 2 s, on the music channel,
-  keeping vanilla's music away). Over Ted's shot the user's `ted-explodes.m4a` (`story/story_ted.ogg`, 11.7 s,
-  `--normalize --peak 0.9`, about -12 dBFS) plays as `FinaleMusic.TedTrack`: in over 2 s from `Finale.TED`, out over
-  2.25 s from `Finale.DETONATE` (`tedLevel`, from the film's clock `LastDayCinematic.clock()`), at most `TED_PEAK` (0.7),
-  with the song dipped only to `DUCK` (0.55) under it, so the two blend (the first cut, at full volume with the song
-  down to a quarter over 1 s fades, was "a bit" loud and didn't blend). It arrived with an even level all through (no climax to line up), so it follows the shot. **Never `SoundManager.play` from inside a
-  tickable sound's `tick()`:** the engine is walking its list of ticking sounds and the new one joins it mid-walk
-  (ConcurrentModificationException in `SoundEngine.tickNonPaused`, a game crash). Queue it with `mc.tell` (`FinaleMusic.cueTed`). It was turned up with `--normalize` (one gain to a 0.95 peak, +6.6 dB) because it
-  arrived peaking at 0.45. While the film plays, every other sound stops (`IntroDirector`, PROLOGUE_FINALE) and stays
-  out (`LastDayCinematic.hush`, a `PlaySoundEvent` filter that lets through only the song and the film's own `ui`
-  sounds): the user wanted no screaming and a silent explosion under the song. The film's start stops every sound
-  category except MUSIC (`SoundManager.stop(null, source)`), so music already playing can fade instead of being cut.
-- **The user's tracks by place** (December 3, 2026; all made with `wav-to-ogg.py --normalize --peak 0.9`, which
-  reads FLAC as well as WAV): `story_leaving` (leaving-apartment.flac) from the street doors opening on "I'm ready"
-  until the wave, and `story_after_blast` after it, both `client/sound/StoryTrack` (one class for a looped story track:
-  fade in and out, 0.8 underground, once a day); `story_peter` for the film (`FinaleMusic`); `story_exploring`
-  (exploring-bunker.flac) for the present-day waking, played by `BunkerMusic` in place of the synthesized
-  `story_wake_music` (its file and generator are left, unused).  At the head of the stair (`BunkerService.atStairHead`: the last
-  three steps and up, over the ruin's lot, known only where the bunker lies its full `BunkerBuilder.DEPTH` down) the
-  server sends `BUNKER_TOP` once (`SURFACED`); `BunkerMusic.surface()` fades the exploring loop out over 5 s while
-  `story_exit` (exit-the-bunker.m4a, December 6, 2026; 5 min 24 s, -23 dBFS) fades in over 2 s and plays once, not
-  looped. Walking out of the ruin (`BUNKER_EXIT`, with *What happened...?*) runs the same crossfade if the stair head
-  didn't, and never restarts it; the exploring music won't restart over it while the player is up there. Both FLACs arrived quiet (-24 and -26 dBFS), so even at
-  full peak they sit near -21 and -20 dBFS: if they're too quiet in game, only a limiter can take them further.
-- **After the wave, the user's second track** (`after-explosion-1.m4a` → `story/story_after_blast.ogg`, made with
-  `wav-to-ogg.py --normalize --peak 0.9`, about -14 dBFS: a first cut at -19, "a smidge" under the film's -17 as asked,
-  was "really quiet" in game, so a track's dBFS against another's is no guide to how loud it feels over the game;
-  a ceiling of 0.95 overshoots to 1.03 after Vorbis encoding, so 0.9)
-  is `client/sound/StoryTrack.AFTER_BLAST`: started once at `WAVE + DAZE` (on your feet) by `IntroDirector`, taking over
-  looped, dipped to 0.8 underground, faded out over 3 s for the film, Noah's scene or the pods.
-- **Slowed time's three sounds are the user's own** (December 7, 2026: `sfx_ablty_timeslow_strt/loop/stop_01.wav`
-  from `OneDrive\Desktop\Music-HeroesEvolved`, their own folder, not the reference library) as
-  `ability/time_slow_start`, `time_slow_loop` (9.94 s, joins without a seam as delivered: the step across the join
-  was under the 99th-percentile step inside it) and `time_slow_end`, each through `wav-to-ogg.py --peak 0.9` and
-  nothing else. `client/sound/TimeSlowLoop` plays them on each client from `ClientTimeFlow.slowed(player)` (a field
-  slower than 1 and not stopped reaches the player, or they hold it), so one rule covers Between Seconds, Perception,
-  the holder, those caught and server-wide reach: start once as it turns true, the loop eased in over 2 s under it and
-  looped (`looping`, not streamed), and as it turns false the loop out over 0.75 s under the end. The server's old
-  slowed-time cues (`TIME_SLOW_STOP` at start and end, Perception's beacon and warden sounds) were removed so nothing
-  doubles; stopped time keeps `TIME_SLOW_STOP` and its own loop.
-- **A dimension change stops every sound** (`Minecraft.setLevel` calls `soundManager.stop()`). A cue that must finish
-  plays before a teleport across dimensions, not across it.
-- **The Company raid's track** (December 7, 2026: the user's `agents-raid.flac`, 81.6 s, arrived at -20.8 dBFS with a
-  0.66 peak) is `sounds/music/company_raid.ogg` (`COMPANY_RAID_MUSIC`), made with `wav-to-ogg.py --normalize --peak 0.9
-  --loop` (about -17 dBFS, 80.8 s). It ended with 0.8 s of ring-out after the music stops, which looped as-is drops out
-  for that long every turn; `--loop` finds where the music stops (the last 20 ms window within `LOOP_DROP`, 9 dB, of the
-  track's median level), ends the file there and adds the tail onto the start, the way a loop rendered here folds its
-  tail (nothing else changes). Check a loop by playing it twice end to end: the level across the join stayed at about
-  -20 dB and the step across it was smaller than a typical sample step. `client/sound/RaidMusic` plays it looped on the
-  music channel (in over 2 s, out over 3 s, vanilla's music held off with `SelectMusicEvent`) while `ClientCompany.op()`
-  is RAID, which the server says to the raided and to anyone within `Raid.REACH` of their home (`CompanyOps.kind`,
-  `Raid.around`); coming back while it fades brings it up where it is rather than from the top.
-
-- **The way back's three tracks** (December 21, 2026: the user's `sylar-wayback-intro`, `-fight` and `-fight-end` FLACs) are
-  `sounds/music/sylar_wayback_{intro,fight,end}.ogg`, made with `wav-to-ogg.py --normalize --peak 0.9 --loop` like the
-  raid's. `client/sound/WayBackMusic` asks one question each tick, `wanted()`: INTRO from landing in the frozen city, FIGHT
-  from the stab (`IntroScene.fightAt`), END from the blow that beats him until everyone is home (the butterfly effect, the
-  theft and Peter's scene). Each fades over the one before it; a lost hold fades whatever plays. His Collection's theme
-  (`SylarMusic`) now plays only in his hall.
-- **The End's two fights play the user's own tracks** (December 22, 2026). The Dragon has `end-dragon-fight.flac` as
-  `sounds/music/end_dragon_fight.ogg`; Sylar has the way back's `sylar_wayback_fight`. `client/sound/EndBattleMusic` loops one for
-  the whole of each fight and fades between them; the synthesized arrangements for each phase no longer play. Still
-  synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`) and the record. `MUSIC HOOK` in
-  the code marks where a cue is wanted; the reveal has none. From Sylar's last hit to the crater it is ours ("The whole ending" above);
-  `end_last_light` only plays when his death has no film.
-
 ## Reusable patterns from Sylar's theme
 
 Sylar's boss theme (`tools/generate-sylar-music.py`: three phase loops, a stinger, a last chord and the record in
 `sounds/music/sylar_*.ogg`, played by `client/sound/SylarMusic` and, for the record, a jukebox) is modelled on the
 library's gameplay score states (Score 04's Exploration, Combat and Stealth, and the Combat states of Scores 06
-and 08). What the player hears is in [sylar.md](../sylar.md#music).
+and 08). What the player hears is in [sylar.md](../volume-one/sylar.md#music).
 
 - **Import the synthesis, don't copy it.** The generator loads `generate-story-cues.py` and `generate-lastday-music.py` as
   modules (both guard their `__main__`) for their voices, choir, drums, ostinato, brass, reverb and `finish`, and points
@@ -767,41 +668,6 @@ like a fart, please". The second rebuild is `tools/generate-electro-audio.py` as
   until the decoded peak is under 0.95.
 - **The power generator re-sorts `sounds.json` and `en_us.json`** when it runs. When no cue is added or renamed,
   restore both files and run only `generate-electro-audio.py`, so the diff is the new keys alone.
-
-## Reusable patterns from the Wither's theme
-
-`tools/generate-wither-music.py` ("The Hungry Cage": three phase loops, stinger, last chord, record) imports Sylar's kit
-and orchestra (`generate-sylar-music.py`, guarded `__main__`) and adds bone rattles, chain clanks, a growling staccato
-bass and a rising sub. What the player hears is in [wither.md](../wither.md#music-the-hungry-cage).
-
-- **The first score failed on numbers anyone could have measured.** It measured a 137 Hz centroid, 78% of its energy at
-  60 to 250 Hz, under 1% above 1 kHz and 25% percussion, and its three phases measured alike: a drone with thumps, which
-  the user heard as "so bad". The library's Combat states measure a 310 to 860 Hz centroid, 5 to 10% at 1 to 4 kHz and
-  34 to 44% percussion. The rebuild measures 406, 649 and 767 Hz for its three phases with 2 to 8% at 1 to 4 kHz.
-  Measure every loop against a reference before wiring it in, and make each phase measurably different.
-- **`finish` squashes anything that peaks over 0.78** with a tanh, so a drum-heavy loop normalised on the band above
-  150 Hz came out 3 dB louder and flattened. Pick targets that leave every loop unlimited (peak under 0.75), stepping up
-  a little per phase; the Wither's land at -21.0, -20.8 and -20.0 dBFS.
-- **Hold the last chord for the moment it belongs to.** `WitherMusic` silences the fight when the death scene starts and
-  plays the last chord at the detonation, so it rises out of the `DazeView` ringing instead of under the death throes.
-- **Rebuilt to the user's own picks** (November 25, 2026): two `Music_06` layers for the fight (183300580, 432375702),
-  a third for after it dies (1048779095) and Score 01's Stinger 03; the measurements are in the generator's docstring.
-  The score moved from E at 100 bpm to A minor with a Phrygian B-flat at 75 bpm driven in sixteenths (the references'
-  key and pulse, still the Wither's half-step hunger), 24 bars (76.8 s), and every loop takes the first layer's shape: a
-  hush, an impact at bar 4, a build, full stops on the last beat of bars 15 and 19 (`stops()` gates the dry mix, so the
-  reverb rings into the hole) and a rise back round. The second layer (one impact, then a throbbing drone) became the
-  section-turn `impact` plus `drone_pulse`. Threefold Hunger measures 440 Hz centroid against the reference's 444, 62%
-  against 60% at 60-250 Hz, 21% against 22% percussion; the stinger 541 Hz against 478, 67% against 74% at 250 Hz-1 kHz.
-  `WitherMusic`'s bar is now 64 ticks.
-- **A new aftermath loop** (`wither_aftermath`) plays from 130 ticks after the detonation (as the last chord fades) for as
-  long as the player is in the Ossuary, fading in over five seconds, and gives way if a new fight starts. A sound's own
-  `rise` in `WitherMusic.Stem` sets how fast it fades in.
-- **A low pulse fools the band-limited levelling.** `finish` measures above 150 Hz; with a sixteenth-note bass under
-  everything, the full-band loudness came out about 6 dB above the target and hit the limiter. Set the target from the
-  first measured render (the Wither's are now -25.8, -23.9 and -23.4 for -22.3, -21.6 and -21.4 dBFS).
-- **Slow low chords read as percussion and onsets** to the median-filter split and the flux counter: equal-tempered
-  thirds and fifths beat a few times a second in the low band. The aftermath measures 22% percussion against the
-  reference's 11% though it has no drums to speak of; judge it by the spectrogram's blocks, not that number.
 
 ## Reusable patterns from the trailer's score
 

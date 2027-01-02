@@ -43,7 +43,7 @@ breaking the spool (every power has an answer) cuts the thread for 15 seconds an
 until it dies. Your three lives come back once when you first enter her fight, and past wins count for at most one.
 Its death frees her: once everyone is back on their feet, anyone far off is drawn to stand in front of her, she
 talks, then comes home with you. Everything about her, her call and her home:
-[claire.md](claire.md).
+[claire.md](../claire.md).
 
 ### The title over her fight
 
@@ -236,7 +236,7 @@ strength:
 | How hard it hits | by the average strength of the fighters in the Ossuary now: as listed against level-16 powers, up to a tenth harder against stronger ones, up to a fifth softer against weaker ones |
 | How long it warns | weaker fighters get up to 15% longer to read each move (never under its reading floor); strong ones get the listed time |
 | Its side heads | 8% sooner for each extra fighter, to 70% of the gap |
-| Each time you've beaten it | a fifth more health and a tenth harder blows, up to five wins; whoever in the fight has beaten it most sets this ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
+| Each time you've beaten it | a fifth more health and a tenth harder blows, up to five wins; whoever in the fight has beaten it most sets this ([Bosses come back harder](../progression.md#bosses-come-back-harder)) |
 | Its brood | one more skeleton for every two extra fighters, and more may stand at once (as above) |
 
 The admin console's live status shows the party's worth and the multipliers in force.
@@ -322,7 +322,7 @@ long arcs onto the land all round, each streak landing in a flash and a ring; th
 From then on, **some of the monsters that spawn on their own in the Overworld rise with a power in them**: zombies,
 husks, drowned, zombie villagers, skeletons, strays, bogged and witches (`villages.witherTouchedChance`, 5% by default; 0 turns
 it off; a modpack can add kinds to the `heroesevolved:wither_touchable` tag). They are gifted mobs like any other (see
-[gifted-mobs.md](gifted-mobs.md)): named, graded Uncommon to Epic (never Mythic), they use their power against you, and
+[gifted-mobs.md](../gifted-mobs.md)): named, graded Uncommon to Epic (never Mythic), they use their power against you, and
 they drop a gifted mob's prize. Unlike other gifted mobs, they despawn like their own kind when no one is near, so they
 never pile up. Spawner monsters stay plain. A world whose Wither was beaten before this existed is already in hard mode.
 

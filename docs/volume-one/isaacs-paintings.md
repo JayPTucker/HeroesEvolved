@@ -25,8 +25,8 @@ sky, with what is coming drawn in.
 | Painting | When | What happens |
 | --- | --- | --- |
 | A great fire falling out of the night sky | at night | A great meteor comes down on that spot (and then, in the wild, a Company recovery team: [the salvage race](company-notices.md#the-salvage-race)) |
-| Someone running at dusk, men in dark suits behind them | at dusk | [A fugitive](travellers.md#a-fugitive) sets out from that spot for the nearest village |
-| Smoke over a village, a red ring on the ground | by day | A gift in that village turns renegade ([a renegade's siege](gifted-mobs.md)) |
+| Someone running at dusk, men in dark suits behind them | at dusk | [A fugitive](../travellers.md#a-fugitive) sets out from that spot for the nearest village |
+| Smoke over a village, a red ring on the ground | by day | A gift in that village turns renegade ([a renegade's siege](../gifted-mobs.md)) |
 
 It happens 50 to 110 blocks from where the canvas was found (a siege at the nearest village's bell), one or two days
 after it was found, in its hours. The tooltip says when: "Tomorrow, at night, by the look of the light."

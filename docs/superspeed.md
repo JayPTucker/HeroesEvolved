@@ -481,7 +481,7 @@ Villagers, animals and other creatures nobody is fighting are left alone. An ill
 - **With Flight: Tow Launch.** They fold their wings in your wake, and hold on. You stop. They don't, and they're 40 blocks up before
   they've opened them again.
 - **With Hydrokinesis: Bow Wave.** They pour their water in behind you. You run, and it stands up, as wide as a street. Then you stop.
-- **The combos** ([power-combos.md](power-combos.md)): **Many Doors** with Vibe, **Firewhirl** with Pyrokinesis and **Bottled Sun** with
+- **The combos** ([power-combos.md](volume-one/combos.md)): **Many Doors** with Vibe, **Firewhirl** with Pyrokinesis and **Bottled Sun** with
   Induced Radioactivity.
 - **In somebody else's slowed time** you're still fast, but you wade (see [Perception](#perception)). Standing still doesn't help you.
 - Being frozen solid, suppressed, riding, or changing dimension puts everything in your wake down.

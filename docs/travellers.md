@@ -82,12 +82,12 @@ A family (two or three villagers, one with a gift) running from the Company. Whe
 - **If the agents reach them,** they take them, one at a time (each agent needs a few seconds between them). Anyone
   within 16 blocks when one is taken was caught with them: +10 Company attention, once a pursuit.
   Once the last refugee is taken, the agents leave with them. A taken refugee with a gift joins
-  [the taken](company-notices.md#the-taken-come-back), and may come back with a raid.
+  [the taken](volume-one/company-notices.md#the-taken-come-back), and may come back with a raid.
 
 ## A fugitive
 
 Someone alone on the road, running hard, their gift a week old. They head for a haven if there is one (a village that
-has taken refugees in), or the nearest village. One of [Isaac's paintings](isaacs-paintings.md) may show one coming.
+has taken refugees in), or the nearest village. One of [Isaac's paintings](volume-one/isaacs-paintings.md) may show one coming.
 
 The first time you come within 24 blocks they call out ("You! Please, wait!"), run up to you and talk face to face: what
 happened to them (each power has its own story: "the river froze under my feet", "every lamp in the house blew when I
@@ -106,7 +106,7 @@ Walking away from the conversation counts as "keep running".
   band talks about it.
 - **Handed over** (you told the agents where to look, or which way they went), the Company thinks better of you (-10
   attention), the lead agent hands you an envelope of 4 emeralds, and they are taken: held in a camp for a day
-  ([Where the taken are held](company-notices.md#where-the-taken-are-held)), where anyone can still get them out.
+  ([Where the taken are held](volume-one/company-notices.md#where-the-taken-are-held)), where anyone can still get them out.
 - **Taken** by a fight lost, they join the taken the same way.
 - Agents never go for a player who helped them; only whoever fights them.
 

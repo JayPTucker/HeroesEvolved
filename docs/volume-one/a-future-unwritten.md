@@ -1,6 +1,6 @@
 # A Future Unwritten
 
-This expansion introduced deeper trees, shared power reactions, and the original Hourglass Annex rescue. [The Last Signal](the-past.md) is the current campaign. What is below is what is left of it: every power's tree has been made again since ([skill trees](skill-trees.md)), with three of its Cryokinesis techniques kept.
+This expansion introduced deeper trees, shared power reactions, and the original Hourglass Annex rescue. [The Last Signal](the-bunker.md) is the current campaign. What is below is what is left of it: every power's tree has been made again since ([skill trees](../skill-trees.md)), with three of its Cryokinesis techniques kept.
 
 ## Build choices and progression
 
@@ -26,7 +26,7 @@ Reactions have target limits and a short recovery interval. Secondary reaction h
 
 ## The paintings
 
-Precognition, the power that painted these canvases, was removed from the game in November 2026. The bunker's receiver now hands over The Last Signal canvas the first time it records the call. The artwork for the original Annex vision now also depicts the sleepers and hot copper relay of The Last Signal. Copies of the current painting share an identity and update when the sleepers are safe. Older *Unfinished Hour* canvases keep their own map identity and stay as they were last drawn. Artwork sources and provenance are in the [artwork notes](artwork/README.md).
+Precognition, the power that painted these canvases, was removed from the game in November 2026. The bunker's receiver now hands over The Last Signal canvas the first time it records the call. The artwork for the original Annex vision now also depicts the sleepers and hot copper relay of The Last Signal. Copies of the current painting share an identity and update when the sleepers are safe. Older *Unfinished Hour* canvases keep their own map identity and stay as they were last drawn. Artwork sources and provenance are in the [artwork notes](../artwork/README.md).
 
 ## Verification
 

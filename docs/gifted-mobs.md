@@ -20,7 +20,7 @@ runs them with the village and radiation tests).
 | A **patrol leader** | 35% of pillager patrol leaders (`villages.giftedPatrolLeaderChance`): a named mini-boss crossing the land, perhaps past your home. | Rare or better |
 | A **wild one** | 1% of illagers that spawn on their own, outside a raid or patrol (`villages.giftedWildChance`); vanilla rarely spawns them that way. | any |
 | A **monster with fallen light** (the new world) | After dark, about one a night near each group of players: [the new world after dark](the-new-world.md#old-powers-in-monsters) | Mostly Uncommon and Rare; a mini-boss only from about Power Level 8 |
-| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. | 70% Uncommon, 25% Rare, 5% Epic |
+| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](volume-one/wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. | 70% Uncommon, 25% Rare, 5% Epic |
 
 ## A gift wakes: guardian or renegade
 
@@ -46,7 +46,7 @@ When a villager's gift wakes, it goes one of two ways: three times in four a gua
   ([the emergency band](emergency-band.md#a-villagers-meltdown)).
 - A **storm's** gift (Pyrokinesis, Flight, Cryokinesis) that wakes good may wake too strong to hold (40%,
   `villages.overloadChance`): an overload, a wildfire, a supercell or a blizzard round them, until someone calms them.
-  Calmed, they guard their village as above ([Overloads](overloads.md)).
+  Calmed, they guard their village as above ([Overloads](volume-one/overloads.md)).
 
 ## A renegade's siege
 
@@ -110,7 +110,7 @@ The siege is saved on the renegade, so it carries on through a restart or an unl
 Every renegade, besieging or not, leaves a trail of its power's marks behind it, which fade over a day. A telepath (or
 anyone with Vibe, Mimicry or Space-Time Manipulation) notices it ("Vesna Stormcaller passed near here not long ago."),
 and crouching by a mark tells anyone which way it went ("Vesna Stormcaller passed this way, heading east, about an hour ago.").
-See [Power traces](power-traces.md).
+See [Power traces](volume-one/power-traces.md).
 
 ## Rarity
 
