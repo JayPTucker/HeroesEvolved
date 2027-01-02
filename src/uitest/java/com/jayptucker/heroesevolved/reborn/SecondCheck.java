@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * Volume Two, Chapter Two, for {@link ChapterCheck}: from the morning after the note to Theresa beside his bed. As there, the four of them are only taken where the
- * Journal sends them, the hour is brought on, and what has to be beaten is struck; every film plays on four real screens, and every talk is read by a real client.
+ * tracker sends them, the hour is brought on, and what has to be beaten is struck; every film plays on four real screens, and every talk is read by a real client.
  */
 final class SecondCheck {
     private SecondCheck() {}
@@ -265,7 +265,7 @@ final class SecondCheck {
         for (ServerPlayer p : all) {
             List<Deed> not = new java.util.ArrayList<>();
             for (Deed d : Deed.values()) if (!Reborn.did(p, d)) not.add(d);
-            line(p.getScoreboardName() + " at the end of Chapter Two: not done " + not + "; Journal: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
+            line(p.getScoreboardName() + " at the end of Chapter Two: not done " + not + "; next: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
         }
         line("Chapter Two is over: " + RebornAdmin.status(server));
     }

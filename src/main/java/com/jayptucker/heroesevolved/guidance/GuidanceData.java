@@ -12,35 +12,39 @@ public record GuidanceData(boolean enabled, long seen) {
 
     // These numbers are save data: append new hints without changing existing IDs.
     public enum Hint {
-        WELCOME(0, "start"), AWAKENED(1, "controls"), STAMINA(2, "growth"),
-        SKILLS(3, "growth"), STYLE(4, "combat"), PORTAL(5, "portal"),
-        DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
-        MOVEMENT(11, "combat"),
+        WELCOME(0), AWAKENED(1), STAMINA(2),
+        SKILLS(3), STYLE(4), PORTAL(5),
+        DISTRESS(6), EVOLVE(7), TEAM(8), GIFTS(9), SUPER(10),
+        MOVEMENT(11),
         /** Worldwalking's: what a seam is for, with the first one open; and the hilt, once it answers (from Level 20). */
-        SEAMS(12, null), BROKEN_BLADE(13, null),
+        SEAMS(12), BROKEN_BLADE(13),
         /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
          *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
          *  load does, One More with every place full, and a friend near with another of these powers ({@code newpower/Together}). */
-        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null), TOGETHER(20, null),
+        LATE_LIGHT(14), SHADOWS(15), OLD_THINGS(16), RIPE(17), LOAD(18), ONE_MORE(19), TOGETHER(20),
         /** The new world's, each when it first comes up, power or no power: on their feet after the fall, in a town, and with
          *  one of the tall ones in sight ({@link #HERE}). */
-        LANDING(21, null), FIRST_TOWN(22, null), TALL_ONES(23, null),
+        LANDING(21), FIRST_TOWN(22), TALL_ONES(23),
         /** Duplication's: what being more than one means, the first time another of them is out ({@link #OWN}). */
-        SELVES(24, null),
+        SELVES(24),
         /** A Mirage's: the first lie of theirs that is believed all the way. */
-        BELIEF(25, null),
+        BELIEF(25),
         /** The two old powers made again ({@code newpower/Remade}): Electrokinesis's first line and Vibe's first ring, somebody
          *  else's line on you (whatever your own power), and a Vibe who has just fallen a long way ({@link #OWN}). */
-        CIRCUIT(26, null), BEAT(27, null), THEIR_LINE(28, null), FELL(29, null),
+        CIRCUIT(26), BEAT(27), THEIR_LINE(28), FELL(29),
         /** Space-Time's: the first second on the dial, the first cut Hiro's sword leaves hanging, and the dial full with the
          *  thirteenth mark lit. */
-        SECONDS(30, null), HANGING(31, null), THIRTEENTH(32, null),
+        SECONDS(30), HANGING(31), THIRTEENTH(32),
         /** The first time somebody wears a whole charged set of Eclipse armour: the key it has ({@code helix/Totality}). */
-        TOTALITY(33, null),
+        TOTALITY(33),
         /** The first time somebody stands in a ring of fire's light ({@code events/Ringlight}). */
-        RINGLIT(34, null),
+        RINGLIT(34),
         /** The first relic somebody has in a hand or on that isn't their own power's: the key it has for them ({@code relic/RelicMoves}). */
-        RELIC(35, null);
+        RELIC(35),
+        /** Carrying somebody, the first time another player is at arm's length: nothing on screen says it can be done. */
+        CARRY(36),
+        /** That monsters keep pace with Power Levels ({@code gifted/MobScaling}), once theirs has begun to count. */
+        PACE(37);
 
         /** The new powers' own notes, in the order they are given. */
         private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, BELIEF, RIPE, LOAD, ONE_MORE, THEIR_LINE, CIRCUIT, BEAT, FELL, SECONDS, HANGING, THIRTEENTH, TOGETHER, SELVES);
@@ -49,11 +53,8 @@ public record GuidanceData(boolean enabled, long seen) {
         private static final java.util.List<Hint> HERE = java.util.List.of(TALL_ONES, RINGLIT, TOTALITY, RELIC, LANDING, FIRST_TOWN);
 
         public final int id;
-        /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
-         *  explosion, which Chandra never wrote about (December 19, 2026). */
-        public final String topic;
-        Hint(int id, String topic) { this.id = id; this.topic = topic; }
-        public String key() { return "guide.heroesevolved.hint." + name().toLowerCase(java.util.Locale.ROOT); }
+        Hint(int id) { this.id = id; }
+        public String key() { return "tip.heroesevolved." + name().toLowerCase(java.util.Locale.ROOT); }
         public static Hint byId(int id) {
             for (Hint hint : values()) if (hint.id == id) return hint;
             return null;
@@ -110,6 +111,7 @@ public record GuidanceData(boolean enabled, long seen) {
         if (c.awake && c.needsRest && !hasSeen(Hint.STAMINA)) return Hint.STAMINA;
         if (c.distress && !hasSeen(Hint.DISTRESS)) return Hint.DISTRESS;
         if (!hasSeen(Hint.WELCOME)) return Hint.WELCOME;
+        if (c.own.contains(Hint.CARRY) && !hasSeen(Hint.CARRY)) return Hint.CARRY;
         if (!c.awake) return null;
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
         if (c.seams && !hasSeen(Hint.SEAMS)) return Hint.SEAMS;
@@ -120,6 +122,7 @@ public record GuidanceData(boolean enabled, long seen) {
         if (c.skills && !hasSeen(Hint.SKILLS)) return Hint.SKILLS;
         if (c.styled && !hasSeen(Hint.STYLE)) return Hint.STYLE;
         if (c.mover && !hasSeen(Hint.MOVEMENT)) return Hint.MOVEMENT;
+        if (c.own.contains(Hint.PACE) && !hasSeen(Hint.PACE)) return Hint.PACE;
         if (c.evolve && !hasSeen(Hint.EVOLVE)) return Hint.EVOLVE;
         if (c.gifts && !hasSeen(Hint.GIFTS)) return Hint.GIFTS;
         return null;

@@ -29,7 +29,7 @@
 // runs) and -PcheckOnly=builds (2.0: the box round a build, the biggest and most
 // mixed one there can be adrift in space, one coming down and its wreck; both runs) and -PcheckOnly=titles (a chapter's title on
 // a real trip to the past: it waits for the client's world to load, then plays; both runs) and -PcheckOnly=reborn (Volume Two, Chapter One:
-// the tracker and the Journal at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) and -PcheckOnly=heads
+// the panel at every beat, the ship's dark, Noonday's light and a showing of each film; both runs) and -PcheckOnly=heads
 // (what two players see of each other in a film while one moves the mouse, skips it and walks off; all three runs, with -PcheckPlayers=2 and -PcheckName=HeroCheck2) and -PcheckOnly=chapter (all of Volume Two, Chapter One, from the fall
 // to the note on the door, as four real games meet it: every box read and answered by a client, one of them left behind at every scene
 // to be asked, one of them dying on the first night; every run, with -PcheckPlayers=4 and three companions, -PcheckSize=400x300 for

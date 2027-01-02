@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.admin.AdminService;
 import com.jayptucker.heroesevolved.client.ClientTeam;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.gui.screen.TeamScreen;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -37,7 +36,7 @@ import java.util.function.Consumer;
 
 /**
  * The Team page ({@code tools/team-preview.init.gradle}, flag {@code heroes.preview.team}): alone, then leading a team
- * of three with an invitation waiting, at two GUI scales; the Guide's Teams topic; and the admin console's Hero team
+ * of three with an invitation waiting, at two GUI scales; and the admin console's Hero team
  * controls, clicked for real.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -125,11 +124,10 @@ public final class TeamPreview {
             }
             case 220 -> { onServer(mc, p -> HeroTeams.friendlyFire(p, false)); mc.options.guiScale().set(3); mc.resizeDisplay(); }
             case 230 -> shot("3-compact");
-            case 235 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null).topic("team")); }
-            case 245 -> shot("4-guide");
+            case 235 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }
             case 250 -> { AdminScreen.show(com.jayptucker.heroesevolved.admin.AdminLayout.Side.OLD, com.jayptucker.heroesevolved.admin.AdminLayout.Page.PLAYER); onServer(mc, AdminService::open); }
             case 265 -> shot("5-admin-player");
-            case 268 -> { AdminScreen.showPart(com.jayptucker.heroesevolved.admin.AdminLayout.Side.OLD, com.jayptucker.heroesevolved.admin.AdminLayout.Part.JOURNAL); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 268 -> { AdminScreen.showPart(com.jayptucker.heroesevolved.admin.AdminLayout.Side.OLD, com.jayptucker.heroesevolved.admin.AdminLayout.Part.OBJECTIVES); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
             case 275 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width - 25, s.height / 2.0, 0, -100); }
             case 278 -> shot("6-admin-debug");
             case 282 -> click(mc, "Remove from team");

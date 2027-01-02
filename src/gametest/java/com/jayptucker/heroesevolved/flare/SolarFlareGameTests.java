@@ -34,7 +34,7 @@ import java.util.UUID;
  * it is a storm with no heat; once it hits, the heat reaches only those in the open by day (shade and the suits keep it
  * off) and past its top it burns; the undead burn; brownouts stop machines and drain nothing and come closer together
  * as it nears; the sun struck plays for everyone online and keeps its watchers safe, late arrivals see the rest, and
- * the console replays it; the console's row and the Journal follow it; at its arrival it holds at its peak.
+ * the console replays it; the console's row and the tracker follow it; at its arrival it holds at its peak.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -96,7 +96,7 @@ public final class SolarFlareGameTests {
             FakePlayer lead = player(h, "fl-lead", new BlockPos(1, 2, 1));
             String said = com.jayptucker.heroesevolved.story.StoryLead.next(lead);
             lead.serverLevel().removePlayerImmediately(lead, Entity.RemovalReason.DISCARDED);
-            h.assertTrue(said != null && said.contains("roof"), "The Journal says to take cover: " + said);
+            h.assertTrue(said != null && said.contains("roof"), "The tracker says to take cover: " + said);
             SolarFlare.jump(server, 1);
             h.assertTrue(SolarFlare.arrived(server) && data.remaining() == 0, "It arrives");
             data.advance(day + 100_000, true);

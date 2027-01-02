@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * December 2026: "Cancel all events" stops what is running and takes no progress away. It used to forget the selected
- * player's Journal objectives, send every online player out of an Asylum they were never in (to their bed), and, through
+ * player's objectives, send every online player out of an Asylum they were never in (to their bed), and, through
  * the End's row, mark the End as never won with its checkpoint cleared even when no fight was running.
  */
 @GameTestHolder("heroesevolved")

@@ -27,7 +27,7 @@ public final class StoryDiscoveries {
     public static final int MASTERY = 40;
 
     /**
-     * Where a note comes from: the Bureau of Meridian Survey's papers are in the new world, and enter the Journal's total once
+     * Where a note comes from: the Bureau of Meridian Survey's papers are in the new world, and count towards the total once
      * its player has crossed; what somebody hands over (GIVEN) enters it when it is theirs.
      */
     public enum Place { MERIDIAN, GIVEN }
@@ -46,7 +46,7 @@ public final class StoryDiscoveries {
             new Note("Not To Be Sent", "The Director", Place.MERIDIAN),
             new Note("From the Mirror Deck", "L. Quill, glazier", Place.MERIDIAN));
 
-    /** Every story note the mod places, in the order the story reads best (the journal's order). */
+    /** Every story note the mod places, in the order the story reads best (the order they are counted in). */
     public static final List<Note> ORDER = notes(
             MERIDIAN_PAPERS,
             new Note(com.jayptucker.heroesevolved.reborn.Notebook.TITLE, com.jayptucker.heroesevolved.reborn.Notebook.AUTHOR, Place.GIVEN)
@@ -79,7 +79,7 @@ public final class StoryDiscoveries {
     }
 
     /** How many there are for {@code player} to find. */
-    public static int journalTotal(ServerPlayer player) {
+    public static int total(ServerPlayer player) {
         boolean crossed = com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player);
         return (int) ORDER.stream().filter(note -> note.place() == Place.MERIDIAN && crossed || has(player, note.title())).count();
     }
@@ -90,7 +90,7 @@ public final class StoryDiscoveries {
         for (ItemStack stack : player.getInventory().items) { found(player, stack); watch(player, stack); }
     }
 
-    /** Miriam Vale's unfinished journal, of which there are many copies: not a note of the Journal's, but Tomas is in it ({@code reborn/Ship}). */
+    /** Miriam Vale's unfinished journal, of which there are many copies: not one of the notes, but Tomas is in it ({@code reborn/Ship}). */
     private static final String WATCH = "A Watch at Dusk", WATCH_READ = "read:a_watch_at_dusk";
     private static void watch(ServerPlayer player, ItemStack stack) {
         if (stack.is(net.minecraft.world.item.Items.WRITABLE_BOOK) && WATCH.equals(stack.getHoverName().getString())) com.jayptucker.heroesevolved.data.LifelongFlags.set(player, WATCH_READ);
@@ -114,7 +114,7 @@ public final class StoryDiscoveries {
         player.setData(ModDataAttachments.POWER_JOURNEY, journey.discover(title));
 
         int found = recovered(player).size();
-        player.displayClientMessage(Component.literal("Story found: " + title + " (" + found + "/" + journalTotal(player) + ")")
+        player.displayClientMessage(Component.literal("Story found: " + title + " (" + found + "/" + total(player) + ")")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), false);
         if (point) player.displayClientMessage(Component.literal(" + 1 skill point for your power")
                 .withStyle(ChatFormatting.AQUA), false);

@@ -32,8 +32,8 @@ import java.util.UUID;
  * Getting everyone to a scene of Volume Two, Chapter One (docs/volume-two-chapter-one.md, "Everyone has to be there"): a
  * scene that is ready asks {@link #here} each second until it says yes. Whoever the story waits for ({@link Reborn#cast}) and
  * is somewhere else in the new world gets one question in the box, "be there?", and <b>nobody is moved without saying yes</b>.
- * They aren't asked again about the same scene until {@link #due}, however often they come and go: the Journal and the tracker say where to be.
- * Somebody who is away altogether holds the scene up, as the Journal says, until an admin takes them off the list.
+ * They aren't asked again about the same scene until {@link #due}, however often they come and go: the tracker says where to be.
+ * Somebody who is away altogether holds the scene up, as the tracker says, until an admin takes them off the list.
  *
  * <p><b>A scene that takes particular powers ({@link Team.Quest}) waits only for the people who have them</b> (decided,
  * 2026-12-23). The others are asked too, and it holds on {@link #GRACE} ticks for whoever could still come, no longer.</p>

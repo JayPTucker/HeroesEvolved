@@ -7,8 +7,8 @@ other move.
 ## Putting them on a key
 
 Open your powers page, go to **Loadout**, and put the coat (and the armour, if your power has it) on one of the keys
-1 to 8. The Loadout lists them as **Gift (always yours)**. The Guide's *Gear* topic says
-the same in game.
+1 to 8. The Loadout lists them as **Gift (always yours)**. A tip says
+so the first time your coat opens.
 
 | Power | Coat (Power Level 3) | Armour (Power Level 6) |
 | --- | --- | --- |

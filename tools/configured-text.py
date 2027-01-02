@@ -20,11 +20,11 @@ How it finds them:
   as "N stamina a second" (or "per block") in that action's own description.
 It reads en_us.json and the skill tree descriptions in skill_trees.json.
 
-It also checks ConfiguredText's table: every filled key exists and has as many placeholders as values (a Guide entry's
-start at %15$s, after the 14 key names GuideScreen.text passes).
+It also checks ConfiguredText's table: every filled key exists and has as many placeholders as values (a tip's
+start at %15$s, after the 14 key names KeyText.text passes).
 
 A flagged phrase that is not that option (another radius that happens to be 128 too) goes into ALLOWED with the reason.
-Otherwise fill it: put %s (%15$s in a Guide entry) in the text, add a value("<config key>", ...) to ConfiguredText if
+Otherwise fill it: put %s (%15$s in a tip) in the text, add a value("<config key>", ...) to ConfiguredText if
 there is none, and list it under the key in its fill(...) lines.
 """
 
@@ -39,7 +39,7 @@ LANG = ROOT / "src/main/resources/assets/heroesevolved/lang/en_us.json"
 TREES = ROOT / "src/main/resources/data/heroesevolved/skill_trees.json"
 BALANCE = ROOT / "src/main/resources/data/heroesevolved/power_balance.json"
 ARGS = ROOT / "src/main/java/com/jayptucker/heroesevolved/ability/ConfiguredText.java"
-GUIDE_KEYS = 14  # GuideScreen.text's key names, %1$s..%14$s
+TIP_KEYS = 14  # KeyText.text's key names, %1$s..%14$s
 
 # Extra words that show a text is about an option, beyond its section and the words of its name.
 SUBJECTS = {
@@ -61,9 +61,6 @@ ALLOWED = {
     ("radiation_hot_landing", "flight.safeLandingSeconds"): "the same ground",
     ("jei.heroesevolved.info.eclipse_cores", "sylar.fightMinutes"): "how long an Inheritance Core rests (ore/Inheritance.RESTS), a constant",
     ("jei.heroesevolved.info.eclipse_cores", "progression.mobKillWindowTicks"): "the same rest",
-    ("guide.heroesevolved.growth.9", "time.fieldRadius"): "MobScaling.REACH, a constant: the players a monster counts",
-    ("guide.heroesevolved.growth.9", "time.perceptionRadius"): "MobScaling.REACH, a constant",
-    ("guide.heroesevolved.combat.5", "awakening.combatWindowSeconds"): "switching class out of combat, a constant",
     ("vibe_1_1", "awakening.combatWindowSeconds"): "a Breach window lasts its own ten seconds",
     ("sonic_vault", "flight.safeLandingSeconds"): "Sonic's own landing window (and safeLandingSeconds is unused)",
     ("hydro_rain_call", "time.stopLevel3DurationSeconds"): "the rain cloud's own twenty seconds ('stop burning')",
@@ -271,13 +268,13 @@ def table_problems(fills):
         if text is None:
             found.append(f"{key}: ConfiguredText fills it, but there is no such text key or skill node")
             continue
-        guide = key.startswith("guide.heroesevolved.")
+        tip = key.startswith("tip.heroesevolved.")
         placeholders = re.findall(r"%(?:(\d+)\$)?s", text)
-        if guide:
-            wanted = {str(GUIDE_KEYS + i + 1) for i in range(len(values))}
-            have = {p for p in placeholders if p and int(p) > GUIDE_KEYS}
+        if tip:
+            wanted = {str(TIP_KEYS + i + 1) for i in range(len(values))}
+            have = {p for p in placeholders if p and int(p) > TIP_KEYS}
             if have != wanted:
-                found.append(f"{key}: a Guide entry with {len(values)} configured value(s) needs exactly "
+                found.append(f"{key}: a tip with {len(values)} configured value(s) needs exactly "
                              f"{', '.join('%' + w + '$s' for w in sorted(wanted, key=int))}; it has {sorted(have, key=int)}")
         else:
             numbered = [p for p in placeholders if p]

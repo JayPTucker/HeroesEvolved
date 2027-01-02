@@ -130,7 +130,7 @@ public final class WayBackPeterGameTests {
         check(h, c.landing() > 0, "He goes down as they land");
         check(h, PeterHome.status(server).startsWith("Taken home"), "The console says so: " + PeterHome.status(server));
         check(h, Objectives.progress(owner).done().contains(Objectives.WAY_BACK) && Objectives.progress(friend).done().contains(Objectives.WAY_BACK),
-                "The Journal marks it for both");
+                "Their objectives mark it for both");
         check(h, ClaireData.get(server).stage() == ClaireData.Stage.CALLING, "And Claire's call is on its way");
         FrozenCityGameTests.cleanUp(server, owner, friend);
     }

@@ -26,7 +26,7 @@ import java.util.function.Predicate;
 
 /**
  * Whoever can be talked to at any time knows how far the story has got: at every beat of both chapters, what Peter, Theresa, Guynorman's
- * street and the Journal say of Lily and of him is still so. (Each of these had a line that was right when it was written, and stayed on.)
+ * street and the tracker say of Lily and of him is still so. (Each of these had a line that was right when it was written, and stayed on.)
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

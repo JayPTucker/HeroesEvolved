@@ -363,7 +363,7 @@ public final class NoonGameTests {
                     h.assertTrue(NoonFight.story() && Reborn.at(s.server, Beat.NOONDAY) && Yard.bars(s.server) && NoonFight.now().fighters().size() == 3, "He has come out to them: " + NoonFight.status());
                     h.assertTrue(!NoonFight.sheltered(one) && turning.masts.isEmpty(), "There is no dome over it");
                     com.jayptucker.heroesevolved.newworld.NewWorldTestSupport.crossed(s.server, one.getUUID(), "crossed", NewPowers.REDSHIFT);
-                    h.assertTrue(Yard.lead(s.server).contains("mirrors") && Reborn.lead(one).contains("mirrors"), "The Journal says how he is beaten: " + Reborn.lead(one));
+                    h.assertTrue(Yard.lead(s.server).contains("mirrors") && Reborn.lead(one).contains("mirrors"), "The tracker says how he is beaten: " + Reborn.lead(one));
                     return true;
                 },
                 () -> NoonFight.now().stage() == NoonFight.Stage.FIGHT,
@@ -469,7 +469,7 @@ public final class NoonGameTests {
                     com.jayptucker.heroesevolved.newworld.NewWorldTestSupport.crossed(s.server, runner.getUUID(), "crossed", NewPowers.REDSHIFT);
                     String lead = com.jayptucker.heroesevolved.story.StoryLead.next(runner);
                     com.jayptucker.heroesevolved.newworld.NewWorldTestSupport.forget(s.server, runner.getUUID());
-                    h.assertTrue(lead.startsWith(Beat.RUN.lead) && lead.contains("real time") && !lead.contains("ask people"), "The Journal says where to run first, and the flare after it: " + lead);
+                    h.assertTrue(lead.startsWith(Beat.RUN.lead) && lead.contains("real time") && !lead.contains("ask people"), "The tracker says where to run first, and the flare after it: " + lead);
                     return true;
                 },
                 // Up. The dark steps aside for somebody, a lamp bursts, and whoever falls is back at the last stairs they got to.
@@ -726,7 +726,7 @@ public final class NoonGameTests {
                         for (int i = 0; i < 20 && Dialogue.of(p) != null; i++) if (Dialogue.of(p).asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
                         h.assertTrue(s.data.flag(Aftermath.TOLD), "He knows");
                         h.assertTrue(p.getInventory().items.stream().filter(Notebook::is).count() == 1, "and Guynorman's notebook is theirs");
-                        h.assertTrue(com.jayptucker.heroesevolved.progression.StoryDiscoveries.found(p, Notebook.book()) && com.jayptucker.heroesevolved.progression.StoryDiscoveries.recovered(p).contains(Notebook.TITLE), "which is a page of the Journal");
+                        h.assertTrue(com.jayptucker.heroesevolved.progression.StoryDiscoveries.found(p, Notebook.book()) && com.jayptucker.heroesevolved.progression.StoryDiscoveries.recovered(p).contains(Notebook.TITLE), "which counts as one of the notes");
                         h.assertTrue(DialogueTestSupport.lines(OldPeter.script(p, him)).stream().noneMatch(l -> l.contains("copied it out")), "Nobody is handed a second");
                         p.getInventory().clearContent();
                         h.assertTrue(DialogueTestSupport.lines(OldPeter.script(p, him)).stream().anyMatch(l -> l.contains("copied it out")), "unless they have lost it, or somebody else told him");

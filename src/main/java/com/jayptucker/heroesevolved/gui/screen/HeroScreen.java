@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * The frame every page of the hero menu shares: your power and level along the top, the tabs (Loadout,
- * Build, Team, Journal, Settings; before your gift wakes only Team, Journal and Settings) under it, your Mastery and stamina along the bottom, and a few small
+ * Build, Team, Settings; before your gift wakes only Team and Settings) under it, your Mastery and stamina along the bottom, and a few small
  * drawing helpers so every page looks like the same book.
  */
 public abstract class HeroScreen extends Screen {
@@ -33,7 +33,7 @@ public abstract class HeroScreen extends Screen {
     public static final int OFFENSE = 0xFFE3685A, DEFENSE = 0xFF5FA8E0, SUPPORT = 0xFF7ACB6A, UTILITY = 0xFFB8A99A;
 
     public enum Tab {
-        LOADOUT("LOADOUT"), BUILD("BUILD"), TEAM("TEAM"), JOURNAL("JOURNAL"), SETTINGS("SETTINGS");
+        LOADOUT("LOADOUT"), BUILD("BUILD"), TEAM("TEAM"), SETTINGS("SETTINGS");
         final String label;
         Tab(String label) { this.label = label; }
     }
@@ -58,12 +58,14 @@ public abstract class HeroScreen extends Screen {
 
     protected abstract void renderPage(GuiGraphics g, int mouseX, int mouseY, float partial);
 
+    /** What the Powers key opens: the player's power, or the Team page (with Settings beside it) while they have none awake. */
+    public static Screen opened() { return awakened() ? new PowersScreen() : new TeamScreen(null); }
+
     /** Switches to another tab. Pages of the abilities screen switch in place; the others open their own screen. */
     protected void open(Tab tab) {
         Screen root = parent;
         switch (tab) {
             case TEAM -> minecraft.setScreen(new TeamScreen(root));
-            case JOURNAL -> JournalScreen.open(root);
             case SETTINGS -> minecraft.setScreen(new EffectsSettingsScreen(this));
             default -> {
                 if (this instanceof PowersScreen powers) powers.page(tab);
@@ -88,11 +90,10 @@ public abstract class HeroScreen extends Screen {
     protected int contentBottom() { return height - 24; }
 
     /**
-     * The tabs shown: all of them once the player's gift is awake; before that only Team, Journal and Settings (the
-     * Journal key still opens the frame). The Guide is a book now, Activating Evolution (guidance/EvolutionBookItem).
+     * The tabs shown: all of them once the player's gift is awake; before that only Team and Settings ({@link #opened}).
      */
     public static Tab[] tabs() {
-        return awakened() ? Tab.values() : new Tab[] {Tab.TEAM, Tab.JOURNAL, Tab.SETTINGS};
+        return awakened() ? Tab.values() : new Tab[] {Tab.TEAM, Tab.SETTINGS};
     }
 
     private int tabX(Tab[] tabs, int index) {
@@ -117,6 +118,18 @@ public abstract class HeroScreen extends Screen {
         renderFooter(g);
         super.render(g, mouseX, mouseY, partial);
         renderTooltips(g, mouseX, mouseY);
+        renderMasteryHelp(g, mouseX, mouseY);
+    }
+
+    /** With the mouse on the Mastery bar: where Mastery comes from, and the feat that Level 20 takes as well. */
+    private void renderMasteryHelp(GuiGraphics g, int mouseX, int mouseY) {
+        int x = contentLeft(), y = height - 18;
+        if (!awakened() || mouseX < x || mouseX >= x + (contentWidth() - 12) / 2 || mouseY < y - 2 || mouseY >= y + 16) return;
+        LoadoutPayload loadout = ClientLoadout.get();
+        List<net.minecraft.util.FormattedCharSequence> lines = new ArrayList<>(font.split(Component.translatable("screen.heroesevolved.hero.mastery_help"), 220));
+        if (!loadout.evolved() && !loadout.trial().isEmpty())
+            lines.addAll(font.split(Component.translatable("screen.heroesevolved.hero.trial_help", loadout.trial(), loadout.trialProgress(), loadout.trialGoal()).withStyle(ChatFormatting.GOLD), 220));
+        g.renderTooltip(font, lines, mouseX, mouseY);
     }
 
     /** The menu's colours for the player's awake power; the gold book before it wakes, so a dormant gift stays hidden. */
@@ -161,14 +174,6 @@ public abstract class HeroScreen extends Screen {
             boolean active = tabs[i] == tab(), over = mouseY >= 30 && mouseY < 44 && mouseX >= tx - 6 && mouseX < tx + tw + 6;
             if (active) g.fill(tx - 6, 29, tx + tw + 6, 44, theme.tabFill());
             g.drawString(font, tabs[i].label, tx, 33, active ? theme.accent() : over ? theme.text() : theme.muted(), false);
-            // A reward waiting in the Journal's Objectives: a gold badge with the count.
-            int waiting = tabs[i] == Tab.JOURNAL ? com.jayptucker.heroesevolved.client.ClientObjectives.claimable() : 0;
-            if (waiting > 0) {
-                String count = String.valueOf(waiting);
-                int bx = tx + tw + 2, bw = font.width(count) + 4;
-                g.fill(bx, 28, bx + bw, 37, 0xFFE8C766);
-                g.drawString(font, count, bx + 2, 29, 0xFF2A2010, false);
-            }
             if (active) g.fill(tx - 6, 43, tx + tw + 6, 44, theme.accent());
             Tab target = tabs[i];
             hits.add(new Hit(tx - 6, 29, tw + 12, 15, () -> { if (target != tab()) open(target); }, null));
@@ -215,8 +220,8 @@ public abstract class HeroScreen extends Screen {
     // ------------------------------------------------------------------
 
     /**
-     * Whether the local player's gift has woken. The hero menu (the inventory's eclipse button and the Powers key) opens
-     * only then; before it, Activating Evolution is the guide and the Journal key the way into the frame.
+     * Whether the local player's gift has woken. The inventory's eclipse button is there only then; before it the Powers key
+     * opens the frame on the pages everybody has.
      */
     public static boolean awakened() {
         AbilitySnapshot power = power();

@@ -67,7 +67,7 @@ public final class IntroDirector {
             case TimeIntroPayload.RETURN -> {
                 clear();
                 TimeIntroCaption.show(stage);
-                instruct("vision_home", 300, JOURNAL);
+                TimeIntroCaption.clearHint();
             }
             case TimeIntroPayload.ARRIVAL -> {
                 clear();
@@ -209,15 +209,14 @@ public final class IntroDirector {
         TimeIntroCaption.show(TimeIntroPayload.FREEZE);
     }
 
-    private static final Object JOURNAL = new Object(), COMBO_KEY = new Object();
-    /** The instruction line, by key: what to do now. {@code JOURNAL} in the arguments becomes the Journal key. */
+    private static final Object COMBO_KEY = new Object();
+    /** The instruction line, by key: what to do now. {@code COMBO_KEY} in the arguments becomes the key for it. */
     private static String instruction;
 
     private static void instruct(String key, int ticks, Object... args) {
         Object[] resolved = new Object[args.length];
         for (int i = 0; i < args.length; i++)
-            resolved[i] = args[i] == JOURNAL ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.open_journal")
-                    : args[i] == COMBO_KEY ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.combo") : args[i];
+            resolved[i] = args[i] == COMBO_KEY ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.combo") : args[i];
         instruction = key;
         TimeIntroCaption.hint(net.minecraft.network.chat.Component.translatable("hint.heroesevolved." + key, resolved), ticks);
     }

@@ -498,10 +498,10 @@ public final class SolarFlare {
     public static void stop(ServerStoppingEvent event) { BODIES.clear(); WATCHING.clear(); announceAt = -1; filmAt = -1; }
 
     // ------------------------------------------------------------------
-    // The Journal
+    // What to do next
     // ------------------------------------------------------------------
 
-    /** The Journal's lead while the flare is on its way or here; null before it began. */
+    /** What to do next while the flare is on its way or here; null before it began. */
     public static @Nullable String lead(MinecraftServer server) {
         FlareData data = FlareData.get(server);
         if (!data.begun()) return null;

@@ -7,7 +7,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | Built | Where |
 | --- | --- |
 | The story's record: which beat, who it waits for, what each player did | `reborn/Reborn` (ask it, never `RebornData`), `Beat`, `Deed`, `RebornData` |
-| What to do next, in the Journal and on the tracker | `Beat.lead`, `Beat.track`, sent by `RebornLeadPayload` to `client/reborn/RebornClient` |
+| What to do next, on the panel at the right of the screen | `Beat.track` (shut: a few words) and `Beat.lead` (opened out), sent by `RebornLeadPayload` to `client/reborn/RebornClient`, drawn by `journal/ClientObjectives.Tracker` |
 | The chapter's objectives | `journal/Objectives` (`Part.REBORN`, `listed`), done by a `Deed` |
 | The town's rumours of the tall ones | `town/TownTalk` (`TALL_TALES`, `TALL_CHILD`, `TALL_POLICE`) |
 | Lily's map of the town (the tour's reward) | `reborn/TownMap` |
@@ -23,7 +23,7 @@ is in [new-world.md](new-world.md#the-first-town).
 | "NO!": the sun struck, the girders, the film of it, who runs | `reborn/Girders` (the blow itself is [new-world.md](new-world.md#the-day-the-sun-is-struck)'s), numbers in `GirdersGeometry`, film in `client/reborn/GirdersFilm`, iron and dust in `client/effects/setpiece/GirdersArt`, Redshift's first run in `redshift/FirstRun`; the building is `town/PictureHouse` (standing and fallen) |
 | The run out of town, Peter in front | `reborn/Leaving`, numbers in `LeavingGeometry`, film in `client/reborn/LeavingFilm`; its music is written to its beats (`LeavingScore`) |
 | Peter showing them his barn, its first night and first light | `reborn/BarnNight` (`arrived`, `script`, `dawnScript`) |
-| Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and the Journal's "Something Else" |
+| Which powers are kept asleep for the story | `reborn/Holding`: the one question, asked by `AwakeningService.answers`, `Sleepers.wake` and what the panel tells whoever has none (`Reborn.tell`) |
 | Aurora and Sunborn stirring (crater, first light, his call) | `reborn/Stirring`, drawn by `client/effects/setpiece/StirArt` |
 | The quiet days on the radio, and the call for help | `reborn/RadioCalls`, which counts days from `RebornData.fell` (the girders) |
 | The tracker, the beam, the hole in his wall | `reborn/TrackerScene`, numbers in `BeamGeometry`, gestures in `RebornMotion` and `client/RebornPoses`, film in `client/reborn/BeamFilm`, light in `client/effects/setpiece/BeamArt`, wall in `town/LabWall`; its music is written to its beats, and goes on under what he says after (`BeamScore`) |
@@ -53,7 +53,7 @@ is in [new-world.md](new-world.md#the-first-town).
 - **It runs only in a world with a first town** (`Reborn.on`). Everybody else who crossed gets a lead of their own
   (`elsewhere`), so no step may assume the town: ask `on`, or `at`, first.
 - **`Beat.BUILT` is the last beat anyone can play.** Move it on in the same change that makes the next beat's scene. Past
-  it the Journal falls back to what can be done, because a lead nobody can follow is worse than none. `Deed.over` is the beat by which an objective can't be done any more: whoever joins after it is never sent to do it (somebody new was told to let Lily show them round after she had died).
+  it the panel falls back to what can be done, because a lead nobody can follow is worse than none. `Deed.over` is the beat by which an objective can't be done any more: whoever joins after it is never sent to do it (somebody new was told to let Lily show them round after she had died).
 - **Who it waits for** is `Reborn.cast`: everyone who crossed within two hours of the first, and anyone who helped open the
   End's portal and is still to come. Newcomers and those who came late are never waited for. It is worked out fresh
   until the kitchen table, where `settle` fixes it. A scene that needs everybody asks `Reborn.missing(server)` (their names, for
@@ -65,7 +65,7 @@ is in [new-world.md](new-world.md#the-first-town).
 - **Ask it before whatever leads up to the quest, not only at the quest.** Lily's tour ends under the girders, which take Redshift, and only the girders
   asked: she showed a group without it round the whole town, then called them back over the radio, and only then were they told (Jay, December 28, 2026).
   `Tour.waits` asks at her first word, at every step (`holds`) and once it is over; `Team.next` names the quest from the beat *before* its lead-in, so the
-  Journal and the console say it too; and `Girders` calls nobody while its people aren't in the world (a saved world may already stand there).
+  panel and the console say it too; and `Girders` calls nobody while its people aren't in the world (a saved world may already stand there).
 - **What a player did is a `Deed`**, given with `Reborn.credit(player, deed)`: once each, whoever asks again. It marks its
   objective and teaches its Mastery. Nobody has a power for most of the chapter, so the Mastery is **owed** until their new power
   wakes, and paid then. (Without that the first evening of the story would have taught nothing.)
@@ -91,7 +91,7 @@ is in [new-world.md](new-world.md#the-first-town).
   `RebornAdmin.to` calls every one of them before it moves the story. Finished later, a talk left open moved the story on from where the console had just put it.
 - **Peter is only old in a world whose Peter crossed** (`OldPeter.here`). Anything about him asks that first; without him the shop has a
   keeper of `town/Shops` and the tour says one line at its door and goes on.
-- **So does anything the Journal says.** `Reborn.lead` has a second line for every beat that would send them to him;
+- **So does anything the panel says.** `Reborn.lead` has a second line for every beat that would send them to him;
   `BeamGameTests.nobodyIsSentToAPeterWhoIsNotThere` walks every beat in both kinds of world.
 - **A person's idle talk has to know how the story stands.** From the call until they come back without her, Guynorman and Peter have a menu of their own
   (`Neighbour.missing`, `OldPeter.gone`): the first version offered to talk about gulls while his daughter was gone. A new beat asks both what they'd say in it.
@@ -171,7 +171,7 @@ is in [new-world.md](new-world.md#the-first-town).
 
 - **The Director is a gate, not an ending** (`Yard`; the user, December 23, 2026: "the director fight should be before this... we find lily at the end"). `Yard` only decides when he comes out and what he
   stands in the way of; the fight is `turning/NoonFight` with `Why.STORY`: no dome, no push, its own words, nobody dies of it (`carry`, `breath`), and it can be lost any number
-  of times without the story moving. **`Yard.bars` is the one question** whether he is still in the way: `DeepHall` asks it before the iron, the Journal and the console before
+  of times without the story moving. **`Yard.bars` is the one question** whether he is still in the way: `DeepHall` asks it before the iron, the panel and the console before
   what they say. `TurningData.beaten` is the one place that remembers he is beaten, for both the story and the flare, so a world that beat him before the story reached Noonday has an empty yard.
 - **The blast is held, and the building stays** (the user, same day: "otherwise I like your idea", of a blast that is huge but held). If Noonday went, she would have died for nothing, and the mirror
   is needed later. So the size of it is shown by what gets round the door: the room filling behind the window (`FILLS`, `WHITE`), the bulge, the shaking, and the shield nearly going (`NEARLY`).
@@ -224,7 +224,7 @@ is in [new-world.md](new-world.md#the-first-town).
   base"). Until `Beat.RUN` readings found on their own tell people and start no clock (`FlareWatch.waits`). It is told to everyone in the cast, and `RebornData`
   remembers that the story started it (`DeepHall.CLOCK`), so the console can take it back.
   **It holds at one day left, and Chapter Two moves it** (`FlareWatch.hold(Beat)`: 24, 18, 12, 6 hours): to bring it nearer, give a beat its hours there, and nothing else. It waits while anyone
-  watches a scene, tells everybody who knows (`flare_watch.nearer.N`), and stands still again (`stands`: fewer fires, other talk in the towns). Moving the day by hand below that lets it land (`loose`). The Journal says the story first and the flare after it (`StoryLead.beyond`).
+  watches a scene, tells everybody who knows (`flare_watch.nearer.N`), and stands still again (`stands`: fewer fires, other talk in the towns). Moving the day by hand below that lets it land (`loose`). The panel says the story first and the flare after it (`StoryLead.beyond`).
 
 
 ## The nights
@@ -465,7 +465,7 @@ What a dungeon beside the story looks like: nothing waits for it, and nothing af
 
 ## Rules for its words
 
-- A beat's `lead` is one instruction and at most 260 characters: it goes beside what the Journal says of a missing power, and
+- A beat's `lead` is one instruction and at most 260 characters: it goes beside what the panel says of a missing power, and
   the packet holds 512 between them. `track` is at most 60.
 - **Nobody may name what is coming to the sun, Sylar, or the Endborn** until the story has. Townspeople say "the tall ones".
   `RebornGameTests.everyBeatSaysWhatToDoNextAndNothingGivesTheSunAway` reads every line.
@@ -516,7 +516,7 @@ What a dungeon beside the story looks like: nothing waits for it, and nothing af
 - **`Run.cleared` waits for the locker in the room after the boss.** To ask whether the boss is beaten, ask how many rooms are open.
 - **People freed at a player's feet walk clear before they talk,** or three of them speak from inside each other.
 
-- **Crossing into the new world ends the old one's story.** Everything the Journal said after Volume One was reached by falling
+- **Crossing into the new world ends the old one's story.** Everything a lead said after Volume One was reached by falling
   through `StoryLead.later`, so someone in the new world was told to go back and free Claire. A lead is now for one world or the other
   (`StoryLead.beyond`), and so is an objective (`Objectives.listed`: state 3 in the packet is "not this player's").
   Ask `listed` before showing, tracking or counting one.
@@ -615,7 +615,7 @@ What a dungeon beside the story looks like: nothing waits for it, and nothing af
 - **A mark behind a post is a face behind a post.** The lens along the faces in "NO!" is a block and a half in front of each mark, so
   look at the drawing for anything between the two (`GirdersGeometry.mark`).
 - **New messages: raise `VersionMismatch.NETWORK`, cap every string where the message is made,** and run
-  `RebornPacketGameTests` and the multiplayer check's `reborn` step. A page of the Journal one letter over its limit
+  `RebornPacketGameTests` and the multiplayer check's `reborn` step. A line one letter over its limit
   disconnects whoever it is sent to, and single-player never shows it.
 - **Clean up a test's players and their powers:** a power given in one test stays claimed by that player (`PowerOwnershipSavedData`), and a later test in another
   class can't give it to anybody. `PowerOwnershipTestSupport.release` in the stage's `close`.

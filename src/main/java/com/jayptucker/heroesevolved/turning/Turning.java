@@ -52,7 +52,7 @@ public final class Turning {
     /** The middle of the ring on its forecourt, where people stand. */
     public static BlockPos middle(OutpostStructure.Site site) { return BlockPos.containing(NoonGeometry.centre(site)); }
 
-    /** What to do next about the flare, for the Journal's objective ({@code FlareWatch.lead}). */
+    /** What to do next about the flare, for the tracker ({@code FlareWatch.lead}). */
     public static String lead(MinecraftServer server, ServerPlayer p) {
         TurningData data = TurningData.get(server);
         // (In the story there is one person who could say, and he has gone to look for his daughter: nobody is sent to ask. That he has is on his door, for them to find.)

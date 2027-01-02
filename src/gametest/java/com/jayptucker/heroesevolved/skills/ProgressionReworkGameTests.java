@@ -259,16 +259,16 @@ public final class ProgressionReworkGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "progress.story")
-    public static void theJournalCountsTheSurveysPapersOnceTheyHaveCrossed(GameTestHelper h) {
+    public static void theSurveysPapersCountOnceTheyHaveCrossed(GameTestHelper h) {
         h.assertTrue(StoryDiscoveries.ORDER.size() == StoryDiscoveries.NOTES.size()
                 && StoryDiscoveries.ORDER.stream().allMatch(note -> note.author().equals(StoryDiscoveries.NOTES.get(note.title()))),
                 "Every note appears once in story order, with its author");
         var p = player(h, ModAbilities.PHASING_ID, 1);
-        h.assertTrue(StoryDiscoveries.journalTotal(p) == 0, "The Survey's papers wait for whoever is in the new world: " + StoryDiscoveries.journalTotal(p));
+        h.assertTrue(StoryDiscoveries.total(p) == 0, "The Survey's papers wait for whoever is in the new world: " + StoryDiscoveries.total(p));
         discover(p, "From the Mirror Deck");
         discover(p, "Night Watch");
-        h.assertTrue(StoryDiscoveries.recovered(p).equals(List.of("Night Watch", "From the Mirror Deck")) && StoryDiscoveries.journalTotal(p) == 2,
-                "The Journal lists what they have in story order, not the order it was found: " + StoryDiscoveries.recovered(p));
+        h.assertTrue(StoryDiscoveries.recovered(p).equals(List.of("Night Watch", "From the Mirror Deck")) && StoryDiscoveries.total(p) == 2,
+                "What they have is kept in story order, not the order it was found: " + StoryDiscoveries.recovered(p));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID));
         boolean told = com.jayptucker.heroesevolved.story.VolumeOne.tell(false);
         try { h.assertTrue(StoryLead.next(p).contains("Volume One isn't told"), "With Volume One asleep the old world says where the story is: " + StoryLead.next(p)); }

@@ -22,8 +22,7 @@ years she would have lived after that night (waking in Pod 14, her refuge, her l
   walls.
 - **Her books fade.** Anything she wrote (her log's days, her note beside Pod 14, her note to her father) fades as soon
   as you hold it or open a chest it is in: a gray line in chat, the words lifting off the pages a few at a time, and
-  ten seconds later it crumbles to ash in your hands. The few lines she wrote inside her copy of *Activating Evolution*
-  fade from its cover; the book itself stays.
+  ten seconds later it crumbles to ash in your hands.
 - **The night remembers it.** The hall shows Noah holding nobody on any later trip (Sylar doesn't take her twice), and
   anyone who plays the Last Day afterwards sees a second Sylar with his hand on her at the moment time holds, then both
   gone.
@@ -65,7 +64,7 @@ air.
 
 - With **Simple Radio**, the call also crackles through any radio you carry tuned in. Everyone online hears it;
   nobody needs to hold anything. The bunker's receiver plays it back the same way.
-- **Chat gives the breach's coordinates**, and the Journal keeps them (see "Journal and Guide" below).
+- **Chat gives the breach's coordinates**, and the panel on the right of the screen keeps them (see "What the story's lead says" below).
 - **The breach** opens at random somewhere 16 to 28 blocks from the player who held time on the way back (if they are
   offline, whoever was in the party, then anyone online). It is always somewhere they can walk to, on dry land under the open
   sky if there is any, and never on top of another player. Shut in a room with no way out, they get it in the room with
@@ -181,17 +180,15 @@ What is hers alone:
 | Blood thread | Out of a fight, every five seconds she mends one of her friends within 8 blocks who is below 70% health, by 2 hearts. Her friends: whoever freed her, whoever she follows, and anyone on a team with them. |
 | She catches you | Once every five minutes, a killing blow on one of her friends within 12 blocks of her leaves them standing instead, with Regeneration, and chat says so. Never against the void or `/kill`, and not while she is down or asleep. |
 
-## Journal and Guide
+## What the story's lead says
 
-| Where | What it says |
+| When | What it says |
 | --- | --- |
-| Journal objective **The Way Back** | Done when you come home from the past with Sylar beaten |
-| Journal's next step, before her call | Keep a radio close |
-| Journal's next step, while she's caged | Where her breach is (its coordinates), or to build a Wither if none opened, and to break the spool |
-| Journal objective **Claire** | Done when the Wither dies with her in its fight |
-| Journal's next step, after | The End: her instructions |
-| Guide, *The End portal* and *The Hungry Cage* | Nothing of her: the book was written long before, and holds only what Chandra saw in Isaac's paintings of both |
-| Guide, anywhere else | Nothing of her, her log, her theft or the way back: Chandra wrote it before the explosion |
+| The objective **The Way Back** | Done when you come home from the past with Sylar beaten |
+| Before her call | Keep a radio close |
+| While she's caged | Where her breach is (its coordinates), or to build a Wither if none opened, and to break the spool |
+| The objective **Claire** | Done when the Wither dies with her in its fight |
+| After | The End: her instructions |
 
 **The End waits for Claire.** The portal's eyes refuse offerings until she is freed (*something is still missing*). A
 world whose End was already won stays open.

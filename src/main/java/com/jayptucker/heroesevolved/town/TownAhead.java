@@ -76,6 +76,7 @@ public final class TownAhead {
                     || com.jayptucker.heroesevolved.newworld.Landfall.falling(p) || !FirstTown.in(plan, p.blockPosition(), EDGE)) continue;
             FirstTown.arrive(world, p.getUUID());
             tell(p);
+            com.jayptucker.heroesevolved.reborn.Reborn.caughtUp(p);
         }
     }
 

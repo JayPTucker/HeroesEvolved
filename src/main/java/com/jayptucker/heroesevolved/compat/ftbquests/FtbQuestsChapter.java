@@ -23,19 +23,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A Heroes Evolved chapter for FTB Quests (Trello #295), written when FTB Quests is installed: one quest per Journal
+ * A Heroes Evolved chapter for FTB Quests (Trello #295), written when FTB Quests is installed: one quest per
  * objective ({@code journal/Objectives}), in the same parts and order.
  * <ul>
  *     <li><b>No FTB Quests code.</b> It is a file FTB Quests reads, so an FTB update can't crash us. Each quest's task is
- *     FTB's own advancement task on the objective's criterion of {@link Objectives#ADVANCEMENT}, which the Journal
- *     grants when the objective is done: one question, answered in one place.</li>
- *     <li><b>One reward.</b> Each quest's reward is a command reward that runs {@code /heroesevolved objectives claim},
- *     the Journal's own claim, so a reward taken in either place is never paid twice.</li>
+ *     FTB's own advancement task on the objective's criterion of {@link Objectives#ADVANCEMENT}, which is
+ *     granted when the objective is done: one question, answered in one place.</li>
+ *     <li><b>No reward of its own.</b> The objective pays the moment it is done; the quest only says what.</li>
  *     <li><b>Written before FTB Quests loads</b> ({@link ServerAboutToStartEvent} at the highest priority; FTB Quests
  *     loads its file on the same event at normal priority), only if the file is missing, so a pack's edited copy is
- *     kept. Config {@code compat.ftbQuestsChapter} turns it off.</li>
+ *     kept. One we wrote while rewards were claimed is set aside and written again ({@link #outdated}). Config {@code compat.ftbQuestsChapter} turns it off.</li>
  * </ul>
- * Volume Two's quests are invisible until they are done, whoever looks; the Journal lists each when the story gets near it.
+ * Volume Two's quests are invisible until they are done, whoever looks; the tracker has each when the story gets near it.
  * Titles and text are written in English from our own lang file (inline titles, which FTB Quests moves into its lang
  * files the first time someone edits the chapter in game).
  */
@@ -53,7 +52,10 @@ public final class FtbQuestsChapter {
     /** Writes the chapter to {@code file} if it isn't there; true if it was written. */
     public static boolean write(Path file) {
         try {
-            if (Files.exists(file)) return false;
+            if (Files.exists(file)) {
+                if (!outdated(Files.readString(file, StandardCharsets.UTF_8))) return false;
+                Files.move(file, file.resolveSibling(file.getFileName() + ".old"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             Files.createDirectories(file.getParent());
             Files.writeString(file, snbt(), StandardCharsets.UTF_8);
             HeroesEvolved.LOGGER.info("Wrote the Heroes Evolved chapter for FTB Quests: {}", file);
@@ -63,6 +65,9 @@ public final class FtbQuestsChapter {
             return false;
         }
     }
+
+    /** Whether {@code chapter} is one of ours as we wrote it before January 2027, with rewards to claim. (FTB Quests takes the text out of a chapter the first time somebody edits it.) */
+    static boolean outdated(String chapter) { return chapter.contains("Claim it here or in your Journal; it is paid once."); }
 
     // ------------------------------------------------------------------
     // The chapter, in FTB's SNBT
@@ -76,7 +81,7 @@ public final class FtbQuestsChapter {
         line(out, 1, "default_quest_shape: \"\"");
         line(out, 1, "filename: " + quote(FILE));
         line(out, 1, "group: \"\"");
-        line(out, 1, "icon: " + item("heroesevolved:activating_evolution", 1));
+        line(out, 1, "icon: " + item("heroesevolved:eclipse_calendar", 1));
         line(out, 1, "id: " + quote(id("chapter")));
         line(out, 1, "order_index: 0");
         line(out, 1, "quest_links: [ ]");
@@ -90,24 +95,16 @@ public final class FtbQuestsChapter {
                     "",
                     text(lang, "objective.heroesevolved." + o.id() + ".hint"),
                     "",
-                    "Reward: " + rewards(lang, o) + ". Claim it here or in your Journal; it is paid once.");
+                    "Reward: " + rewards(lang, o) + ". It is paid the moment this is done.");
             line(out, 2, "{");
             line(out, 3, "description: [" + String.join(" ", description.stream().map(FtbQuestsChapter::quote).toList()) + "]");
-            // The Journal's own toast says where the reward is waiting; FTB's would be a second one for the same moment.
+            // The objective's own toast says what it paid; FTB's would be a second one for the same moment.
             line(out, 3, "disable_toast: true");
             line(out, 3, "icon: " + item(o.icon(), 1));
             line(out, 3, "id: " + quote(id("quest/" + o.id())));
             // (FTB shows one chapter to everybody: these would tell the story before it happens.)
             if (part.volumeTwo()) line(out, 3, "invisible: true");
-            line(out, 3, "rewards: [{");
-            line(out, 4, "command: " + quote("/heroesevolved objectives claim {p} " + o.id()));
-            line(out, 4, "elevate_perms: true");
-            if (!o.rewards().isEmpty()) line(out, 4, "icon: " + item(o.rewards().getFirst().item(), o.rewards().getFirst().count()));
-            line(out, 4, "id: " + quote(id("reward/" + o.id())));
-            line(out, 4, "silent: true");
-            line(out, 4, "title: " + quote(rewards(lang, o)));
-            line(out, 4, "type: \"command\"");
-            line(out, 3, "}]");
+            line(out, 3, "rewards: [ ]");
             line(out, 3, "subtitle: " + quote(text(lang, "objective.heroesevolved." + o.id() + ".hint")));
             line(out, 3, "tasks: [{");
             line(out, 4, "advancement: " + quote(Objectives.ADVANCEMENT.toString()));

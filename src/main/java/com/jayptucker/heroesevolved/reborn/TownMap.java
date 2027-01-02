@@ -20,7 +20,7 @@ public final class TownMap {
 
     private TownMap() {}
 
-    /** It as the Journal shows it: a map, with its name. */
+    /** It before it is drawn, for what a reward is called: a map, with its name. */
     public static ItemStack blank() {
         ItemStack stack = new ItemStack(Items.FILLED_MAP);
         stack.set(DataComponents.CUSTOM_NAME, Component.translatable("reborn.heroesevolved.town_map").withStyle(s -> s.withItalic(false)));

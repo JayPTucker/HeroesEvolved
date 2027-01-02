@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
-import com.jayptucker.heroesevolved.guidance.EvolutionBookItem;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.story.Books;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
@@ -228,10 +227,9 @@ public final class WayBackTheftGameTests {
             String before = day.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().getFirst().raw().getString();
             inv.setItem(0, day);
             inv.setItem(1, Books.book("Field Notes", "Noah", "Not hers. Nothing of this should fade."));
-            inv.setItem(2, EvolutionBookItem.claires());
             inv.setItem(3, Books.book("Dad", ClaireEchoes.AUTHOR, "Find Peter. Tell him I waited."));
-            check(h, ClaireEchoes.hers(inv.getItem(0)) && ClaireEchoes.hers(inv.getItem(2)) && ClaireEchoes.hers(inv.getItem(3))
-                    && !ClaireEchoes.hers(inv.getItem(1)), "Hers: her day, her guide, her note; not Noah's");
+            check(h, ClaireEchoes.hers(inv.getItem(0)) && ClaireEchoes.hers(inv.getItem(3))
+                    && !ClaireEchoes.hers(inv.getItem(1)), "Hers: her day and her note; not Noah's");
 
             long now = h.getLevel().getGameTime();
             check(h, ClaireEchoes.look(p, now) == 0, "Nothing crumbles at first sight");
@@ -248,7 +246,6 @@ public final class WayBackTheftGameTests {
             check(h, ClaireEchoes.look(p, now + ClaireEchoes.FADE) == 2, "Her day and her note crumble");
             check(h, !inv.getItem(0).is(Items.WRITTEN_BOOK) && !inv.getItem(3).is(Items.WRITTEN_BOOK), "Gone from the inventory");
             check(h, inv.getItem(1).is(Items.WRITTEN_BOOK), "Noah's book stays");
-            check(h, !inv.getItem(2).isEmpty() && !EvolutionBookItem.claires(inv.getItem(2)), "The guide stays, without her lines");
         } finally {
             ClaireStory.reset(server);
         }

@@ -5,11 +5,9 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.AdminService;
 import com.jayptucker.heroesevolved.client.ClientObjectives;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
-import com.jayptucker.heroesevolved.gui.screen.JournalScreen;
+import com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen;
 import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
-import com.jayptucker.heroesevolved.network.ObjectiveActionPayload;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -33,15 +31,13 @@ import java.nio.file.Files;
 import java.util.function.Consumer;
 
 /**
- * Photographs Trello #295: the book's two tabs and a power's chapter in The Gifts (prose, then its catalogue), and the
- * Journal's Objectives (the toast, the tracker, the Objectives page with a reward to claim and after claiming, the
- * badge on the Journal tab, the admin row). With {@code -PftbQuests=<mods folder>} it also opens FTB Quests' book on
+ * Photographs the Objectives (Trello #295): the toast, the tracker shut and opened out, its switch in Settings, the admin row. With {@code -PftbQuests=<mods folder>} it also opens FTB Quests' book on
  * the chapter {@code compat/ftbquests} wrote. Flag {@code heroes.preview.objectives}; shots in
  * {@code build/objectives-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ObjectivesPreview {
-    private static final int PHOTOS = 14;
+    private static final int PHOTOS = 8;
     private static boolean started, failed;
     private static int startup, age, photos;
     private static String capture;
@@ -107,14 +103,14 @@ public final class ObjectivesPreview {
                 Objectives.reset(p);
                 check(PlayerAbilityService.assignDormantAbility(p, ModAbilities.PYROKINESIS_ID), "a dormant gift is assigned");
             });
-            // The Journal opens before awakening; its frame must not name the dormant gift or wear its colours.
-            case 135 -> JournalScreen.open(null);
+            // The hero menu opens before awakening, on the Team page; its frame must not name the dormant gift or wear its colours.
+            case 135 -> mc.setScreen(com.jayptucker.heroesevolved.gui.screen.HeroScreen.opened());
             case 147 -> {
                 var power = com.jayptucker.heroesevolved.gui.screen.HeroScreen.power();
                 check(power != null && !power.unlocked(), "the gift is dormant on the client");
                 check(com.jayptucker.heroesevolved.gui.screen.HeroScreen.theme() == com.jayptucker.heroesevolved.gui.MenuTheme.CLASSIC,
-                        "a dormant gift leaves the gold book's colours");
-                capture = "00-journal-dormant.png";
+                        "a dormant gift leaves the old gold colours");
+                capture = "00-menu-dormant.png";
             }
             case 152 -> {
                 mc.setScreen(null);
@@ -124,43 +120,32 @@ public final class ObjectivesPreview {
                     com.jayptucker.heroesevolved.intro.PowerIntroService.cancel(p);
                 });
             }
-            // The book: Field Notes on its first chapter's last page (the new line on the two parts), then The Gifts.
-            case 160 -> mc.setScreen(new GuideScreen(null).topic("start").last());
-            case 172 -> capture = "01-book-field-notes.png";
-            case 180 -> mc.setScreen(new GuideScreen(null).gift(ModAbilities.PYROKINESIS_ID));
-            case 192 -> capture = "02-book-gifts-yours.png";
-            case 200 -> mc.setScreen(new GuideScreen(null).gift(ModAbilities.PYROKINESIS_ID).last());
-            case 212 -> capture = "03-book-gift-catalogue.png";
-            case 220 -> mc.setScreen(new GuideScreen(null).topic("power:telepathy"));
-            case 232 -> capture = "04-book-gift-telepathy.png";
-            case 240 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null).topic("power:time_manipulation")); }
-            case 252 -> capture = "05-book-gifts-scale3.png";
             case 260 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); mc.setScreen(null); }
-            // An objective done: its toast, then the tracker with the reward waiting.
+            // An objective done: its toast with what it paid, then the tracker shut and opened out.
             case 280 -> {
                 check(ClientObjectives.known(), "the objectives reached the client");
                 check(ClientObjectives.state(Objectives.find("awaken")) == 1, "waking a gift is an objective done");
                 mc.getToasts().clear();
             }
             case 300 -> server(p -> check(Objectives.complete(p, Objectives.COMBO), "a combo reports its objective"));
-            case 318 -> capture = "06-toast.png";
-            case 340 -> capture = "07-tracker.png";
-            case 350 -> JournalScreen.open(null);
-            case 364 -> capture = "08-journal-objectives.png";
-            case 370 -> ObjectiveActionPayload.send(Objectives.COMBO, true);
-            case 378 -> { for (int i = 0; i < 14; i++) mc.screen.mouseScrolled(600, 300, 0, -1); }
-            case 384 -> {
-                check(ClientObjectives.state(Objectives.find(Objectives.COMBO)) == 2, "claiming marks it claimed");
-                server(p -> check(p.getInventory().countItem(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE) == 16, "the reward reached the inventory"));
-                capture = "09-journal-claimed.png";
+            case 318 -> capture = "01-toast.png";
+            case 340 -> capture = "02-tracker.png";
+            case 346 -> mc.options.keyPlayerList.setDown(true);
+            case 364 -> capture = "03-tracker-opened.png";
+            case 370 -> {
+                mc.options.keyPlayerList.setDown(false);
+                check(ClientObjectives.state(Objectives.find(Objectives.COMBO)) == 1, "the client has it done");
+                server(p -> {
+                    check(p.getInventory().countItem(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE) == 16, "the reward is in the pack at once");
+                    check(Objectives.track(p, "level_5"), "one can be followed");
+                });
             }
-            case 390 -> ObjectiveActionPayload.send("level_5", false);
-            case 400 -> { for (int i = 0; i < 9; i++) mc.screen.mouseScrolled(600, 300, 0, 1); }
-            case 410 -> capture = "10-journal-tracking.png";
-            case 420 -> { mc.setScreen(null); check("level_5".equals(ClientObjectives.tracked()), "Track follows the one picked"); }
-            case 432 -> capture = "11-tracker-picked.png";
+            case 384 -> { check("level_5".equals(ClientObjectives.tracked()), "the client follows the one picked"); capture = "04-tracker-picked.png"; }
+            case 400 -> mc.setScreen(new EffectsSettingsScreen(null));
+            case 412 -> capture = "05-settings.png";
+            case 420 -> mc.setScreen(null);
             case 440 -> { AdminScreen.showPlace("objectives"); server(AdminService::open); }
-            case 462 -> capture = "12-admin-objectives.png";
+            case 462 -> capture = "06-admin-objectives.png";
             case 470 -> {
                 mc.setScreen(null);
                 if (ftb()) {
@@ -175,7 +160,7 @@ public final class ObjectivesPreview {
             // Opening a screen puts the cursor back in the middle, over a quest; move it after.
             case 490 -> { if (ftb()) cursor(mc, 4, 4); }
             case 500 -> {
-                if (ftb()) capture = "13-ftb-quests.png";
+                if (ftb()) capture = "07-ftb-quests.png";
                 else { photos++; PreviewQuiet.report("OBJECTIVES no FTB Quests in this run (-PftbQuests=<mods folder> adds it)"); }
             }
             case 520 -> {

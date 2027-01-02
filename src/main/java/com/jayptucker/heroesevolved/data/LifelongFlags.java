@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
  * <p>
  * {@link Player#getPersistentData()} is not kept when a player respawns or comes back from the End. Only its
  * {@value Player#PERSISTED_NBT_TAG} part is copied to the new body ({@code ServerPlayer.restoreFrom}). Marks kept at the top
- * level were lost at every death, so Activating Evolution was handed out again at the next login (December 2026).
+ * level were lost at every death, so a book everybody is given once was handed out again at the next login (December 2026).
  * Marks written there before this fix are still read, and moved across when they are.
  */
 public final class LifelongFlags {

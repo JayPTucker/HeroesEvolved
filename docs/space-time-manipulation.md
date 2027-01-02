@@ -466,8 +466,8 @@ time."). The lines are in `en_us.json` under `time.heroesevolved.veil`.
 
 While time holds you, a small note sits at the top of your screen (below any boss bars, and below a toast it would
 reach under), cold violet when time is stopped ("You can't move... almost like someone is messing with time.") and
-amber when it is slowed ("Your body won't keep up with your thoughts..."). It fades in as time takes you and out when it lets go, and the field notes at the top
-of the screen wait until it is gone. The Guide's "When you're stuck" topic explains it.
+amber when it is slowed ("Your body won't keep up with your thoughts..."). It fades in as time takes you and out when it lets go, and the tips at the top
+of the screen wait until it is gone.
 
 **Those caught in it hear nothing of those moving through it.** Someone who moves in time (the one who bent it, a
 traveller sharing it, a speedster at speed) can walk round you, place and break blocks and swing at the air, and you

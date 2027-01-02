@@ -1,16 +1,15 @@
 package com.jayptucker.heroesevolved.story;
 
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** The Journal's lead: what the story asks for next. */
+/** What the story asks for next, in full: what the panel on the right of the screen says when it is opened out ({@code client/reborn/RebornClient}). */
 public final class StoryLead {
     private StoryLead() {}
 
     public static String next(ServerPlayer player) {
         // (Nothing of the old world's is any use to whoever has left it.)
         String later = com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player) ? beyond(player) : later(player), powerless = powerless(player);
-        // (The Journal's page and its packet hold 512 characters: the older story waits if both don't fit.)
+        // (Its packet holds 512 characters: the older story waits if both don't fit.)
         if (powerless != null) return later == null || powerless.length() + later.length() > 500 ? powerless : powerless + "\n\n" + later;
         if (later != null) return later;
         return "Volume One isn't told in this world any more. The story goes on in the new one: whoever runs this server can have everyone fall into it, on the admin menu's World page.";
@@ -71,10 +70,5 @@ public final class StoryLead {
         String watch = com.jayptucker.heroesevolved.flare.FlareWatch.lead(player);
         String story = watch == null || com.jayptucker.heroesevolved.flare.FlareWatch.waits(player.server) ? com.jayptucker.heroesevolved.reborn.Reborn.lead(player) : com.jayptucker.heroesevolved.reborn.Reborn.story(player);
         return story == null ? watch : watch == null || story.length() + watch.length() > 500 ? story : story + "\n\n" + watch;
-    }
-
-    /** The key the player has bound to the Journal, shown as their own key on their screen. */
-    public static Component journalKey() {
-        return Component.keybind("key.heroesevolved.open_journal");
     }
 }

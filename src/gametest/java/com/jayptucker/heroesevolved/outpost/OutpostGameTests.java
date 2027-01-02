@@ -247,7 +247,7 @@ public final class OutpostGameTests {
                 if (book == null) continue;
                 titles.add(book.title().raw());
                 String text = String.join(" ", book.pages().stream().map(p -> p.raw().getString()).toList());
-                h.assertTrue(book.author().equals(StoryDiscoveries.NOTES.get(book.title().raw())), "The Journal knows " + book.title().raw());
+                h.assertTrue(book.author().equals(StoryDiscoveries.NOTES.get(book.title().raw())), "One of the notes that count: " + book.title().raw());
                 if (!struck && name.startsWith("relay")) h.assertTrue(!text.contains("sun ") && !text.contains("sun.") && !text.contains("flare"), "At a station nobody has written of a struck sun yet: " + book.title().raw());
                 for (String unheard : List.of("Company", "Sylar", "Eclipse", "Primatech", "Odessa")) h.assertTrue(!text.contains(unheard), book.title().raw() + " names " + unheard);
             }

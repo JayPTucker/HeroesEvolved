@@ -137,7 +137,7 @@ public final class AdminService {
 
     /**
      * Rows "Cancel all events" passes over: it stops what is running and never takes progress away. Until December 2026
-     * it forgot the selected player's Journal objectives, drained their Eclipse armour and, through the End's row,
+     * it forgot the selected player's objectives, drained their Eclipse armour and, through the End's row,
      * marked the End as never won and cleared its checkpoint even with no fight running (Sylar's Collection re-fight
      * needs it won); and it forgot the masts, the Director's defeat and the new world's countdown, whose rows cancel the
      * world's story, not a run. The prologue and raids are cancelled their own way below; the End and Noonday only while

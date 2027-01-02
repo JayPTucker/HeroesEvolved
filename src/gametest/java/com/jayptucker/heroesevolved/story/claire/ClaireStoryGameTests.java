@@ -31,7 +31,7 @@ import java.util.UUID;
 /**
  * Claire's story (story/claire): a won trip schedules her call a minute on; it comes in beats to everyone and breaks a
  * breach open a short walk from the Space-Time owner (or, with a Wither fight already open, she is in that one); the bunker's
- * receiver and the Journal keep it; freed, she lands beside her leader, talks, and lives at home; the End waits for her;
+ * receiver and the tracker keep it; freed, she lands beside her leader, talks, and lives at home; the End waits for her;
  * the console's row works; an old world gets its call once.
  */
 @GameTestHolder("heroesevolved")
@@ -83,7 +83,7 @@ public final class ClaireStoryGameTests {
         h.assertTrue(owner.getUUID().equals(data.anchor()), "Beside the Space-Time owner");
         ClaireStory.schedule(server, owner, List.of(owner));
         h.assertTrue(Math.abs(data.callAt() - (now + ClaireStory.CALL_DELAY)) <= 1, "Only once");
-        h.assertTrue(StoryLead.next(owner).contains("radio"), "The Journal says to keep a radio close: " + StoryLead.next(owner));
+        h.assertTrue(StoryLead.next(owner).contains("radio"), "The tracker says to keep a radio close: " + StoryLead.next(owner));
         data.moveCall(now);
         Vec3[] crack = {null};
         h.startSequence()
@@ -172,9 +172,9 @@ public final class ClaireStoryGameTests {
             h.assertTrue(AdminEvents.describe(server, a).stream().anyMatch(e -> e.id().equals("claire") && e.active()), "The console's row shows her caged");
             h.assertTrue(AdminEvents.start(server, a, "claire", 2).startsWith("Claire is free"), "The console frees her beside Ana");
             ClaireData data = ClaireData.get(server);
-            h.assertTrue(data.freed() && Objectives.progress(a).done().contains(Objectives.CLAIRE), "Freed, and the Journal marks it");
+            h.assertTrue(data.freed() && Objectives.progress(a).done().contains(Objectives.CLAIRE), "Freed, and the objective marks it");
             h.assertTrue(com.jayptucker.heroesevolved.endgame.EndBattle.storyReady(server), "The End is open to the story");
-            h.assertTrue(StoryLead.next(a).contains("End"), "The Journal's lead turns to the End: " + StoryLead.next(a));
+            h.assertTrue(StoryLead.next(a).contains("End"), "The tracker's lead turns to the End: " + StoryLead.next(a));
             CompanionEntity c = ClaireHome.find(server);
             h.assertTrue(c != null && c.role() == CompanionEntity.Role.CLAIRE && c.distanceTo(a) < 5, "She lands beside Ana");
             h.assertTrue(c.getName().getString().equals("Claire Bennet"), "Named for herself");

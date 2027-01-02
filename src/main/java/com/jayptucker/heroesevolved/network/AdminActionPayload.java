@@ -91,8 +91,7 @@ public record AdminActionPayload(
         // Today's everyday Mastery counts in full again (progression/MasteryService.freshDay).
         FRESH_DAY,
         /**
-         * Marks a Journal objective done as if earned (its FTB Quests quest with it): {@code argument} is its id, or "all".
-         * The reward waits to be claimed in the Journal or the quest book.
+         * Marks an objective done as if earned (its reward and its FTB Quests quest with it): {@code argument} is its id, or "all".
          */
         COMPLETE_OBJECTIVE,
         /**

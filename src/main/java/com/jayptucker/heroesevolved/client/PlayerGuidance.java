@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.guidance.GuidanceData;
 import com.jayptucker.heroesevolved.guidance.GuidanceData.Hint;
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.network.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,7 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** A small, non-modal field note. No queues of stale advice, repeated nags, or story overlays. */
+/** A tip: a small card that never stops the game. No queues of stale advice, repeated nags, or story overlays. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class PlayerGuidance {
     /** How long a field note stays up, counted while it is drawn: thirty seconds, shown as a bar draining under it. */
@@ -144,6 +143,8 @@ public final class PlayerGuidance {
         if (com.jayptucker.heroesevolved.helix.Totality.ready(mc.player)) due.add(Hint.TOTALITY);
         // (In the sky's own ring, not somebody's armour's.)
         if (com.jayptucker.heroesevolved.events.Ringlight.lit(mc.player) && com.jayptucker.heroesevolved.network.ClientEclipseState.ringUp()) due.add(Hint.RINGLIT);
+        for (var other : mc.level.players()) if (other != mc.player && other.isAlive() && !other.isSpectator() && !other.isPassenger() && other.distanceToSqr(mc.player) < 4 * 4) { due.add(Hint.CARRY); break; }
+        if (ClientLoadout.known() && ClientLoadout.get().level() >= 3) due.add(Hint.PACE);
         int me = mc.player.getId();
         if (!com.jayptucker.heroesevolved.network.ClientRelicsWorn.forKey(mc.player).isEmpty()) due.add(Hint.RELIC);
         if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
@@ -188,19 +189,16 @@ public final class PlayerGuidance {
     public static void draw(GuiGraphics g, Hint hint, float left) {
         Minecraft mc = Minecraft.getInstance();
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
-        // (Its key is nobody else's, so it is no part of the Guide's own words.)
+        // (Its key is nobody else's, so it is none of the numbered ones in KeyText.)
         var own = hint == Hint.TOTALITY ? com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY : hint == Hint.RELIC ? com.jayptucker.heroesevolved.input.ModKeyMappings.RELIC : null;
-        var lines = mc.font.split(own != null ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(own))
-                : GuideScreen.text(hint.key()), width - 18);
-        // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
-        var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
+        var lines = mc.font.split(own != null ? net.minecraft.network.chat.Component.translatable(hint.key(), KeyText.key(own))
+                : KeyText.text(hint.key()), width - 18);
+        var footer = mc.font.split(KeyText.text("tip.heroesevolved.off"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;
         cardLeft = x; cardBottom = y + height;
         g.fill(x, y, x + width, y + height, 0xF018100C);
         g.fill(x, y, x + 2, y + height, 0xFFF2D27A);
-        Component title = Component.translatable("guide.heroesevolved.note");
-        if (hint.topic != null) title = title.copy().append(" · ").append(Component.translatable("guide.heroesevolved." + hint.topic + ".title"));
-        g.drawString(mc.font, title, x + 9, y + 7, 0xFFF2D27A, false);
+        g.drawString(mc.font, Component.translatable("tip.heroesevolved.title"), x + 9, y + 7, 0xFFF2D27A, false);
         int lineY = y + 21;
         for (var line : lines) { g.drawString(mc.font, line, x + 9, lineY, 0xFFEDE3D6, false); lineY += 10; }
         for (var line : footer) { g.drawString(mc.font, line, x + 9, lineY + 5, 0xFFB8A99A, false); lineY += 10; }
@@ -213,7 +211,7 @@ public final class PlayerGuidance {
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e) {
-            e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "field_notes"), (g, delta) -> {
+            e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "tips"), (g, delta) -> {
                 cardLeft = cardBottom = 0;
                 if (known && data.enabled() && current != null && shown(Minecraft.getInstance())) {
                     draw(g, current, (remaining - delta.getGameTimeDeltaPartialTick(false)) / NOTE_TICKS);

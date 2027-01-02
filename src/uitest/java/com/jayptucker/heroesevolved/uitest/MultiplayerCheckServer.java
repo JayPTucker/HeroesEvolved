@@ -257,7 +257,7 @@ public final class MultiplayerCheckServer {
             t += 100;
             at(t, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
         } else {
-            // After the client's own screens (the Guide and Team pages, up to its tick 200): opening one replaces the
+            // After the client's own screens (the Settings and Team pages, up to its tick 200): opening one replaces the
             // box, which is leaving the conversation, and with the drill skipped the talk would start under them.
             t = Math.max(t, 300);
         }
@@ -392,9 +392,8 @@ public final class MultiplayerCheckServer {
     }
 
     /**
-     * The Journal's objectives over the network (Trello #295): one done on the server goes out with its toast
-     * (ObjectivesPayload); the client claims it and tracks another (ObjectiveActionPayload, twice) and the server sees
-     * both. A codec that can't carry them disconnects the client.
+     * The objectives over the network (Trello #295): one done on the server is paid at once and goes out with its toast, and
+     * then which one the tracker follows (ObjectivesPayload, twice). A codec that can't carry them disconnects the client.
      */
     private static void objectives(ServerPlayer p, int t) {
         at(t, "objective done", () -> {
@@ -402,11 +401,11 @@ public final class MultiplayerCheckServer {
             if (!com.jayptucker.heroesevolved.journal.Objectives.complete(p, com.jayptucker.heroesevolved.journal.Objectives.COMBO))
                 fail("the combo objective wasn't marked done");
         });
-        at(t + 200, "objective claimed", () -> {
+        at(t + 80, "objective tracked", () -> com.jayptucker.heroesevolved.journal.Objectives.track(p, "team"));
+        at(t + 200, "objective paid", () -> {
             var progress = com.jayptucker.heroesevolved.journal.Objectives.progress(p);
-            if (!progress.claimed().contains(com.jayptucker.heroesevolved.journal.Objectives.COMBO)) fail("the client's Claim never reached the server");
-            else if (p.getInventory().countItem(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE) < 16) fail("the claim paid nothing");
-            if (!"team".equals(progress.tracked())) fail("the client's Track never reached the server (tracking " + progress.tracked() + ")");
+            if (!progress.paid().contains(com.jayptucker.heroesevolved.journal.Objectives.COMBO)) fail("the objective was never paid");
+            else if (p.getInventory().countItem(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE) < 16) fail("its reward never reached the pack");
             line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.journal.Objectives.describe(p));
             com.jayptucker.heroesevolved.journal.Objectives.reset(p);
         });

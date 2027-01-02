@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.story.claire;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
-import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.radio.RadioVoice;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
@@ -249,7 +248,6 @@ public final class ClaireStory {
             ScreenTintPayload.send(p, 0x50B8F0E0, 12, ScreenTintPayload.Style.FLASH);
             p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.call." + end, holder).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             p.sendSystemMessage(where(p, data).withStyle(ChatFormatting.YELLOW));
-            StoryJournalPayload.send(p);
         }
         HeroesEvolved.LOGGER.info("Claire's call ended: she is caged{}", breach == null ? " (no breach of her own)" : " (her breach at " + breach.toShortString() + ")");
     }
@@ -265,12 +263,10 @@ public final class ClaireStory {
     /** Where her breach is, for this player: its place, or that she has none. */
     static MutableComponent where(ServerPlayer p, ClaireData data) {
         BlockPos at = data.breach();
-        if (at == null) return Component.translatable("story.heroesevolved.claire.where.none", journal());
+        if (at == null) return Component.translatable("story.heroesevolved.claire.where.none");
         String world = data.breachWorld().equals(Level.NETHER) ? " (the Nether)" : "";
-        return Component.translatable("story.heroesevolved.claire.where", at.getX() + " " + at.getY() + " " + at.getZ() + world, journal());
+        return Component.translatable("story.heroesevolved.claire.where", at.getX() + " " + at.getY() + " " + at.getZ() + world);
     }
-
-    private static Component journal() { return com.jayptucker.heroesevolved.story.StoryLead.journalKey(); }
 
     /**
      * The call's static on a radio: noise through a soft low-pass that drops out and crackles, as a signal does at
@@ -371,7 +367,6 @@ public final class ClaireStory {
         data.freed(ids, leader == null ? ids.isEmpty() ? null : ids.getFirst() : leader.getUUID());
         for (ServerPlayer p : savers) com.jayptucker.heroesevolved.journal.Objectives.complete(p, "claire");
         ClaireHome.land(server, leader);
-        for (ServerPlayer p : server.getPlayerList().getPlayers()) StoryJournalPayload.send(p);
     }
 
     /**

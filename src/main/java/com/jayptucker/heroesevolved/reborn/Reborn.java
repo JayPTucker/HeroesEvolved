@@ -41,7 +41,7 @@ import java.util.UUID;
 
 /**
  * Volume Two (docs/volume-two-chapter-one.md, docs/volume-two-chapter-two.md): the one place that knows how far the story is, who it
- * waits for, and what each player should do next. The Journal ({@code story/StoryLead}), the tracker, the objectives, the
+ * waits for, and what each player should do next. The tracker ({@code story/StoryLead} has the whole of what it says), the objectives, the
  * townspeople, the nights and the console all ask here, and the scenes move it on with {@link #go}.
  * <p>
  * It is one story for a whole world, moving for everyone who crossed together ({@link #cast}); whoever joins later comes
@@ -237,7 +237,7 @@ public final class Reborn {
     }
 
     /**
-     * Whether the Journal lists {@code p} the objective {@code deed} does: it can be done by now, and still can, and naming it
+     * Whether {@code p} is given the objective {@code deed} does: it can be done by now, and still can, and naming it
      * gives nothing away. What doesn't belong to the town's story (the Navigator, a power waking) is listed in any new world.
      */
     public static boolean listed(ServerPlayer p, Deed deed) {
@@ -252,7 +252,7 @@ public final class Reborn {
     // What to do next
     // ------------------------------------------------------------------
 
-    /** The Journal's lead for someone who crossed, or null for anyone else. */
+    /** What to do next, in full, for someone who crossed, or null for anyone else. */
     public static @Nullable String lead(ServerPlayer p) {
         if (p.getServer() == null || !NewWorld.crossed(p)) return null;
         String story = story(p);
@@ -317,39 +317,36 @@ public final class Reborn {
         return "This isn't the world you left, but there are people in it. Find a town, and ask anyone there who to see about the sky.";
     }
 
-    /** What the others had been through before {@code p} joined them, for the Journal, or "" for whoever was there. */
-    public static String sofar(ServerPlayer p) {
-        MinecraftServer server = p.getServer();
-        if (server == null || !NewWorld.crossed(p) || !running(server) || waitsFor(server, p.getUUID())) return "";
-        Beat beat = beat(server);
-        StringBuilder out = new StringBuilder();
-        if (beat.before(Beat.PATCHED)) return "";
-        out.append("The others fell before you did. They found a town with a white dome, where a man called Guynorman patched them up and asked them no questions twice.");
-        if (beat.from(Beat.GIRDERS)) out.append(" His daughter Lily showed them the town. Then the girders came down in the street, and one of them got her out from under faster than anybody could see. They have kept their heads down since.");
-        if (beat.from(Beat.VISITED)) out.append(" The tall ones have been at night, and they knew names.");
-        if (beat.from(Beat.TRACKER)) out.append(" Now Lily is gone, and there was a tracker sewn in her bag.");
-        if (beat.from(Beat.FAR)) out.append(" She was on a wreck called the Halcyon Drift, and they were a minute too late.");
-        if (beat.from(Beat.AFTER)) out.append(" They got her out at Noonday. She shut the reactor's door from the inside.");
-        if (beat.from(Beat.CLAIRE)) out.append(" Then one more light came down, and it was Claire.");
-        if (beat.from(Beat.QUIET)) out.append(" They told Guynorman. He threw all of them out and bolted his door.");
-        if (beat.from(Beat.PLAN)) out.append(" When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
-        if (beat.from(Beat.TAKEN)) out.append(" He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
-        if (beat.from(Beat.MORNING)) out.append(" They found them under a lighthouse with no sea, and nine more people with them, off the board in the town hall.");
-        if (RedLamp.in(server)) out.append(" One of the nine was called Hugh. A train with his daughter on it was half way through a crash in a tunnel, and had been since he was thirty-one. They got her off.");
-        if (beat.from(Beat.KITE)) out.append(" They turned three of the Bureau's masts round to push at the sun.");
-        if (beat.from(Beat.FOLLOWS)) out.append(" Guynorman tried to wind the third one in like the string of a kite, until they made him let go.");
-        if (beat.from(Beat.FOLLOWS) && beat.before(Beat.WORN)) out.append(" Now he is on his way to where the lights come down.");
-        if (beat.from(Beat.WORN)) out.append(" On the last night at Noonday they put a shield up over the whole Earth, and got the shard out of him. The shield held for about as long as a breath, and the flare slid back.");
-        if (beat.from(Beat.MENDING)) out.append(" They had supper round him in Peter's barn, and Peter has started to mend him.");
-        return out.toString();
+    /** Somebody has come into the first town for the first time: whoever fell after the others is told what they missed, a line to each part of it. */
+    public static void caughtUp(ServerPlayer p) {
+        for (String line : sofar(p)) com.jayptucker.heroesevolved.nights.Nights.tell(List.of(p), net.minecraft.network.chat.Component.literal(line));
     }
 
-    /** Who came down together, for the Journal: "+Mia" is in the town, "-Tom" isn't. Empty where the story doesn't wait for anyone. */
-    public static List<String> roll(MinecraftServer server) {
-        ServerLevel world = NewWorld.world(server);
+    /** What the others had been through before {@code p} joined them, in order; empty for whoever was there. */
+    public static List<String> sofar(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        if (server == null || !NewWorld.crossed(p) || !running(server) || waitsFor(server, p.getUUID())) return List.of();
+        Beat beat = beat(server);
         List<String> out = new ArrayList<>();
-        if (world != null && running(server) && beat(server).before(Beat.DONE)) cast(server).forEach((id, name) -> out.add((here(server, world, id) ? "+" : "-") + name));
-        return out.size() < 2 ? List.of() : out;
+        if (beat.before(Beat.PATCHED)) return out;
+        out.add("The others fell before you did. They found a town with a white dome, where a man called Guynorman patched them up and asked them no questions twice.");
+        if (beat.from(Beat.GIRDERS)) out.add("His daughter Lily showed them the town. Then the girders came down in the street, and one of them got her out from under faster than anybody could see. They have kept their heads down since.");
+        if (beat.from(Beat.VISITED)) out.add("The tall ones have been at night, and they knew names.");
+        if (beat.from(Beat.TRACKER)) out.add("Now Lily is gone, and there was a tracker sewn in her bag.");
+        if (beat.from(Beat.FAR)) out.add("She was on a wreck called the Halcyon Drift, and they were a minute too late.");
+        if (beat.from(Beat.AFTER)) out.add("They got her out at Noonday. She shut the reactor's door from the inside.");
+        if (beat.from(Beat.CLAIRE)) out.add("Then one more light came down, and it was Claire.");
+        if (beat.from(Beat.QUIET)) out.add("They told Guynorman. He threw all of them out and bolted his door.");
+        if (beat.from(Beat.PLAN)) out.add("When it went quiet in there they found the rooms under his kitchen, and a hole in the wall where he had gone out.");
+        if (beat.from(Beat.TAKEN)) out.add("He came to town that night and knocked on every door in the street, until somebody rang him six o'clock. In the morning one of them wasn't there.");
+        if (beat.from(Beat.MORNING)) out.add("They found them under a lighthouse with no sea, and nine more people with them, off the board in the town hall.");
+        if (RedLamp.in(server)) out.add("One of the nine was called Hugh. A train with his daughter on it was half way through a crash in a tunnel, and had been since he was thirty-one. They got her off.");
+        if (beat.from(Beat.KITE)) out.add("They turned three of the Bureau's masts round to push at the sun.");
+        if (beat.from(Beat.FOLLOWS)) out.add("Guynorman tried to wind the third one in like the string of a kite, until they made him let go.");
+        if (beat.from(Beat.FOLLOWS) && beat.before(Beat.WORN)) out.add("Now he is on his way to where the lights come down.");
+        if (beat.from(Beat.WORN)) out.add("On the last night at Noonday they put a shield up over the whole Earth, and got the shard out of him. The shield held for about as long as a breath, and the flare slid back.");
+        if (beat.from(Beat.MENDING)) out.add("They had supper round him in Peter's barn, and Peter has started to mend him.");
+        return out;
     }
 
     // ------------------------------------------------------------------
@@ -404,9 +401,9 @@ public final class Reborn {
         return new RebornLeadPayload(line.length() > 120 ? line.substring(0, 119) + "…" : line, Optional.ofNullable(place(world, beat.to)), beat.chapter());
     }
 
-    /** Tells {@code p}'s game what the tracker says, if that has changed. */
+    /** Tells {@code p}'s game what the tracker says, short and in full, if that has changed. */
     static void tell(ServerPlayer p) {
-        RebornLeadPayload now = track(p);
+        RebornLeadPayload now = track(p).with(com.jayptucker.heroesevolved.story.StoryLead.next(p));
         if (now.equals(TOLD.getOrDefault(p.getUUID(), RebornLeadPayload.NOTHING))) return;
         TOLD.put(p.getUUID(), now);
         PacketDistributor.sendToPlayer(p, now);

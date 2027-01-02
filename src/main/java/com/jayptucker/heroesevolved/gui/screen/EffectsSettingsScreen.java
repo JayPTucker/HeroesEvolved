@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
 import com.jayptucker.heroesevolved.ability.PowerResources.Resource;
+import com.jayptucker.heroesevolved.client.PlayerGuidance;
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.gui.MenuTheme;
@@ -14,14 +15,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Per-player comfort settings for power effects: camera shake, flashes,
- * cold fog, photosensitivity, how far a runner's view bends, holes torn in the clouds and where the ability keys sit. Only affects what this player sees.
+ * cold fog, photosensitivity, how far a runner's view bends, holes torn in the clouds, where the ability keys sit, the panel that says what to do next, the tips and the way to the key bindings. Only affects what this player sees.
  */
 public final class EffectsSettingsScreen extends Screen {
     private static final double[] STEPS = {1.0D, 0.75D, 0.5D, 0.25D, 0.0D};
     /** A row and the gap under it, the title above them, and the Done button below. */
     private static final int ROW = 24, HEAD = 34, FOOT = 36, MARGIN = 20, GAP = 6;
     private static final int COLUMN = 220, NARROW = 172;
-    private static final Component NOTE = Component.literal("Only changes this computer, but for your voice. Click to cycle."),
+    private static final Component NOTE = Component.literal("Only for this computer, but for your voice and the tips."),
             VANILLA = Component.literal("Minecraft's Hide Lightning Flashes and Distortion Effects options are respected too.");
     /** Where the ability keys can start, down from the top-left corner (hudKeysY), for a pack whose other mods draw there. */
     private static final int[] KEY_ROWS = {8, 40, 72, 104};
@@ -97,6 +98,24 @@ public final class EffectsSettingsScreen extends Screen {
                                 + " bar, Simple Voice Chat's group heads and FTB Ultimine's panel make room by themselves.")))
                 .build());
 
+        addRenderableWidget(toggle(x, top + 262, buttonWidth, "What to do next", ClientVisualSettings.QUEST_PANEL, "On screen", "Hidden",
+                "The panel on the right of the screen: what to do next, and which way it is."));
+
+        // The tips are saved with the character on the server, not in this computer's settings like the rest.
+        Button tips = Button.builder(tipsLabel(), button -> { PlayerGuidance.toggle(); button.setMessage(tipsLabel()); })
+                .bounds(x, top + 266, buttonWidth, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "The small cards that explain a control the first time it matters. Each comes up once. Turning them on again doesn't repeat any.")))
+                .build();
+        tips.active = PlayerGuidance.known();
+        addRenderableWidget(tips);
+        addRenderableWidget(Button.builder(Component.literal("Key bindings..."), button ->
+                        minecraft.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(this, minecraft.options)))
+                .bounds(x, top + 270, buttonWidth, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "Every key Minecraft and its mods use. Ours are under Heroes Evolved. Ability keys 6 to 8 start with none.")))
+                .build());
+
         Button speed = cycle(x, top + 274, buttonWidth, "Speed view", ClientVisualSettings.SPEED_VIEW, 0.0D);
         speed.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                 "Redshift: how much the world bends toward where you run. Turn it down if it makes you feel sick. Off, the"
@@ -151,6 +170,8 @@ public final class EffectsSettingsScreen extends Screen {
         int y = ClientVisualSettings.HUD_KEYS_Y.get();
         return Component.literal("Ability keys: " + (y <= KEY_ROWS[0] ? "Top-left corner" : "Moved down " + (y - KEY_ROWS[0])));
     }
+
+    private static Component tipsLabel() { return Component.literal("Tips: " + (PlayerGuidance.enabled() ? "On" : "Off")); }
 
     private static Component ultimateLabel() {
         return Component.literal("Ultimate camera: " + (ClientVisualSettings.ULTIMATE_CAMERA.get() ? "Cinematic" : "Your own eyes"));

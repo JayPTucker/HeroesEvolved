@@ -14,7 +14,7 @@ public final class FlareGeometry {
      * nearly here, and (added last, so a world's saved beats keep their meaning) its heat reaching the ground.
      */
     public static final float[] BEATS = {0, .3F, .6F, .9F, .75F};
-    /** Its last hours (the Journal's warning), and its last day, from which its heat reaches the ground. */
+    /** Its last hours (the tracker's warning), and its last day, from which its heat reaches the ground. */
     public static final float LAST_HOURS = .9F, CLOSE = .75F;
 
     public enum Stage { NONE, STORM, ARRIVED }

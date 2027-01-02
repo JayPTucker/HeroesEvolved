@@ -97,7 +97,7 @@ public final class FlareWatchGameTests {
             h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofHours(17 * 24 + 12).toMillis(), "The readings do: two and a half weeks from now");
             h.assertTrue(FlareWatch.knows(server, a.getUUID()) && FlareWatch.knows(server, b.getUUID()) && !FlareWatch.knows(server, c.getUUID()), "The finder and their team see it; a stranger doesn't");
             h.assertTrue(b.told.stream().anyMatch(s -> s.contains("fw-finder")) && c.told.isEmpty(), "Their teammate is told who found it: " + b.told + c.told);
-            h.assertTrue(StoryLead.next(b).contains("Noonday Readings") && !StoryLead.next(c).contains("Noonday Readings"), "The Journal has it too: " + StoryLead.next(b));
+            h.assertTrue(StoryLead.next(b).contains("Noonday Readings") && !StoryLead.next(c).contains("Noonday Readings"), "The tracker has it too: " + StoryLead.next(b));
 
             // Real time, not the world's: thirteen days and a half on, whatever the server did meanwhile.
             now[0] += Duration.ofHours(13 * 24 + 12).toMillis();

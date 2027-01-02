@@ -152,7 +152,7 @@ public final class RadioCalls {
                         Dialogue.option("We'll come and tell you.", then -> then.say("Tell me what? ...No. All right. I'm here. I'm not going anywhere.")));
     }
 
-    /** He calls until they come: whoever has lost theirs reads it in the Journal. */
+    /** He calls until they come: whoever has lost theirs reads it on the tracker. */
     static void help(List<ServerPlayer> hear, long now) {
         for (ServerPlayer p : hear) {
             Called last = CALLED.get(p.getUUID());

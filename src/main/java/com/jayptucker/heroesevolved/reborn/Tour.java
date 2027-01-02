@@ -96,7 +96,7 @@ public final class Tour {
     /** Whether {@code stop} is behind them, or the whole tour is. */
     static boolean past(MinecraftServer server, Stop stop) { return Reborn.beat(server).from(Beat.GIRDERS) || Reborn.beat(server) == Beat.TOUR && RebornData.get(server).stop > stop.ordinal(); }
 
-    /** What the Journal and the tracker say while it is on. */
+    /** What the tracker says while it is on: all of it, and in a few words. */
     static String lead(MinecraftServer server) {
         Stop next = next(server);
         if (next == null) return "Lily has shown you the whole town.";

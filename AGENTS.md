@@ -69,7 +69,7 @@ anew.
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
 | The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
-| Player guidance, the Guide (the book *Activating Evolution*, its Gifts), the Journal's Objectives (and FTB Quests), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
+| Player guidance, tips, Objectives (and FTB Quests), the panel that says what to do next, civilian journals, admin controls or debug commands (**no Journal, no guide book**) | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves; Camera Mod; drawing on armor another mod draws itself (the MekaSuit) | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
 | Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu, the Discord link | [servers.md](docs/agents/servers.md), [multiplayer.md](docs/multiplayer.md), [discord.md](docs/discord.md) |
@@ -139,7 +139,7 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `newworld` (where a world begins, the fall), `builds` (old builds, brought in and falling), `reborn` (Volume Two's story), `town`, `turning`, `flare`, `outpost`, `nights`, `keeper`,
   `story` (`VolumeOne`, Sylar, actors, dialogue, companions), `gifted`, `village`, `meteor`, `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `forcefield`, `hazard`, `structure` (blueprints),
-  `mixin`, `compat` (the optional JEI and Jade plugins), `admin` (the console), `guidance` (the Guide, tips), `journal`,
+  `mixin`, `compat` (the optional JEI and Jade plugins), `admin` (the console), `guidance` (tips), `journal` (Objectives),
   `gui`, `team`, `conjure`, `dungeon`, `relic`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `endgame` and `endportal` (the End), `expansion` (Signatures,
   power reactions), `formula`, `grid`, `events` (awakenings), `input` (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.
@@ -251,9 +251,9 @@ how it is built", before touching a cost.
 
 ## Finishing a piece of work
 
-- **Keep player guidance current in the same change.** Every new or changed player-facing feature needs an entry or
-  updated explanation in game: an ability card, item help, a tip or a line where it happens. The Guide's writer
-  lived before the explosion: it holds only gifts and controls, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
+- **Keep player guidance current in the same change.** Every new or changed player-facing feature needs an
+  explanation in game where it happens: an ability card, item help, a tip or a line. There is no Journal and no guide book in the new
+  world (the user, January 1, 2027): never add one. Explain hidden inputs, prerequisites and recovery from refusal.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
 - **Tell Peter in the same change.** Whatever is new in the 2.0 world that he would know about gets a line in `reborn/PeterLand`

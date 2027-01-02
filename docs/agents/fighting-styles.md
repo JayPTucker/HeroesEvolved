@@ -71,7 +71,7 @@ What they share, and a new one needs:
 - **A held item stops a strike only if it is a weapon or tool (`combat/Fists`).** Styles used to need an empty hand, so
   a block, food or a torch in hand silently turned every click back into a punch. `Fists.blocksStrikes(stack)` is the
   one rule, asked by the client click (`FightingStyleClient`), `strikeInput`, `FightingStyles.handsFree` (which every
-  `strike` asks) and the Guide's hint: tiered tools and swords, tridents, maces, bows and crossbows, the
+  `strike` asks) and its tip: tiered tools and swords, tridents, maces, bows and crossbows, the
   `c:tools/melee_weapon`, `ranged_weapon` and `mining_tool` tags, anything with an attack-damage modifier, a TaCZ gun,
   and our tag `#heroesevolved:blocks_style_strikes`. Never test `getMainHandItem().isEmpty()` for a style again.
   `handsFree` also passes anything while the power fights through its owner on its own (`Surge.active`): every new

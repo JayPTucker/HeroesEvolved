@@ -134,7 +134,7 @@ dial, the cuts, what is being held), `TimeArt` (folds, skills, Supers), `TimeFie
     then says `HOME`, and `PeterHome.land` puts him down beside the first of his savers who has been in the world
     `SETTLED` ticks and is in the Overworld or the Nether (`ClaireStory.standing`). It used to be the world's spawn.
   - **Old worlds are owed him.** A save's `LEFT` loads as `NONE`, and once per world (`checkedOld`) a way back won with
-    nobody taken calls `PeterHome.owed`: `arriving` `LATE`, beside the Space-Time owner or anyone whose Journal has
+    nobody taken calls `PeterHome.owed`: `arriving` `LATE`, beside the Space-Time owner or anyone who has the objective
     `WAY_BACK` done; already `crossed` if the owner is in `NewWorldData`. The console's `wayback finish` (`WayBack.finish`)
     goes the same way, and schedules Claire's call, which it never did. Test:
     `PeterGameTests.heLandsBesideTheFirstOfThemBackAndAnOldWorldIsOwedHim`.
@@ -1092,7 +1092,7 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   buttons do all but `cast`).
 - **After the trip.** Beaten, Sylar learns to travel from the holder's later self (`WayBackButterfly`, a film on
   `ButterflyGeometry`'s clock; the story in [story-and-scenes.md](../story-and-scenes.md), "The butterfly effect"), and
-  `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the Journal's **The Way
+  `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the objective **The Way
   Back** for everyone who landed. The chapter that follows (her call, her cage, the flare) is in
   [story-and-scenes.md](../story-and-scenes.md), "After the way back".
 - **Photographs:** `tools/way-back-preview.init.gradle` (`uitest/.../time/wayback/WayBackPreview`, flag

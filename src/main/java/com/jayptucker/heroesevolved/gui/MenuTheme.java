@@ -21,8 +21,6 @@ public record MenuTheme(
         int backgroundTop, int backgroundBottom,
         int tabFill, int chipFill,
         int button, int buttonHover, int buttonPicked, int buttonOff, int buttonPickedOff, int buttonOffEdge,
-        /* A chosen row in a side list (the Journal's chapters), and one under the mouse. */
-        int rowActive, int rowHover,
         /* A class card that is yours, and one under the mouse. */
         int cardMine, int cardOver,
         /* A lit line between two learned skills. */
@@ -36,7 +34,7 @@ public record MenuTheme(
     public static final MenuTheme CLASSIC = new MenuTheme(0xFFF2D27A, 0xFFEDE3D6, 0xFFB8A99A, 0xFF77695E, 0xFF8A7A6C,
             0x66000000, 0x33F2D27A, 0xEE140A07, 0xF4281008, 0x55F2D27A, 0xAA6A4A14,
             0x88302620, 0xCC7A4A1A, 0xAA6A3A14, 0x88201A16, 0xAA5A3A14, 0xFF4A3F37,
-            0x996A4A14, 0x66403020, 0x88302010, 0x77201810, 0xFFD08A4A, 0xFFE8C27A, 0xFF57B6E0,
+            0x88302010, 0x77201810, 0xFFD08A4A, 0xFFE8C27A, 0xFF57B6E0,
             0xFF6B101D, 0xFF16090D);
 
     private static final int DARK = 0xFF0A0B0F, BUTTON_DARK = 0xFF1C1D22, OFF_EDGE = 0xFF3A3D42, WHITE = 0xFFFFFFFF;
@@ -57,7 +55,6 @@ public record MenuTheme(
                 alpha(0x88, mix(.10F, BUTTON_DARK, fill)), alpha(0xCC, mix(.45F, BUTTON_DARK, fill)),
                 alpha(0xAA, mix(.34F, BUTTON_DARK, fill)), alpha(0x88, mix(.04F, BUTTON_DARK, fill)),
                 alpha(0xAA, mix(.26F, BUTTON_DARK, fill)), mix(.18F, OFF_EDGE, fill),
-                alpha(0x99, mix(.40F, DARK, fill)), alpha(0x66, mix(.22F, DARK, fill)),
                 alpha(0x88, mix(.26F, DARK, fill)), alpha(0x77, mix(.14F, DARK, fill)),
                 mix(.22F, fill, 0xFF000000), fill, fill,
                 mix(.5F, DARK, fill), mix(.08F, 0xFF0C0D10, fill));

@@ -134,7 +134,7 @@ public final class QuestWalls {
             RebornData.get(server).flag(flag + SEEN, true);
             Nights.tell(near, Component.translatable("reborn.heroesevolved." + flag.replace(':', '.') + ".seen"));
         }
-        /** What the Journal adds while they know of it and it still stands. */
+        /** What the tracker adds while they know of it and it still stands. */
         private @Nullable String lead(MinecraftServer server) {
             return StoryField.of(this) == null || torn(server) || !RebornData.get(server).flag(flag + SEEN) ? null
                     : "\n\nThere's a wall of light round it. Green light and gold can tear it, if the two of them stand together and mean it. Nothing else touches it.";
@@ -164,7 +164,7 @@ public final class QuestWalls {
         for (Wall wall : ALL) if (wall.asks(p)) return true;
         return false;
     }
-    /** The Journal's line about the wall the story has come to, or "". */
+    /** The tracker's line about the wall the story has come to, or "". */
     static String lead(MinecraftServer server) {
         for (Wall wall : ALL) if (Team.next(server) == wall.quest) { String said = wall.lead(server); if (said != null) return said; }
         return "";

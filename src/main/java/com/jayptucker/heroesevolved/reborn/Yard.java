@@ -163,7 +163,7 @@ public final class Yard {
         for (ServerPlayer p : hear) com.jayptucker.heroesevolved.story.dialogue.Speech.aside(p, Radios.name(), line);
     }
 
-    /** The Journal's line while he stands in the way, or null. */
+    /** What to do next while he stands in the way, or null. */
     static @org.jetbrains.annotations.Nullable String lead(MinecraftServer server) {
         return RebornData.get(server).flag(MET) && bars(server)
                 ? "The Director of the survey people is out in Noonday's yard, and nobody gets in past him. Break the mirrors round it first: their light is what shields him." : null;

@@ -215,9 +215,11 @@ public final class MayorGameTests {
             h.assertTrue(talk != null && talk.speaker == mayor, "Within two blocks the dialogue box opens with the mayor");
             h.assertTrue(talk.line().contains("Wren") && talk.line().contains("wildfire"), "They name the hero and what they ended: " + talk.line());
             h.assertTrue(toQuestion(hero), "...and ask them to pick");
+            // (Saving the village was an objective too, and that paid them both already: only what the mayor gives counts here.)
+            int had = count(hero, Items.EMERALD), friendHad = count(friend, Items.EMERALD);
             Dialogue.choose(hero, 0);
             Dialogue.finish(hero);
-            h.assertTrue(count(hero, Items.EMERALD) == 24, "The hero's purse: " + count(hero, Items.EMERALD));
+            h.assertTrue(count(hero, Items.EMERALD) - had == 24, "The hero's purse: " + had + " and then " + count(hero, Items.EMERALD));
             h.assertTrue(Mayors.owed(v, hero.getUUID()) == null && Mayors.owed(v, friend.getUUID()) == thanks, "The hero is thanked; the friend still waits");
             int before = v.standing(friend.getUUID());
             friend.setPos(mayor.getX(), mayor.getY(), mayor.getZ() + 1.5);
@@ -226,7 +228,7 @@ public final class MayorGameTests {
             h.assertTrue(Dialogue.of(friend).line().contains("take something"), "...and a smaller pick: " + Dialogue.of(friend).line());
             Dialogue.choose(friend, 3);
             Dialogue.finish(friend);
-            h.assertTrue(count(friend, Items.EMERALD) == 0 && v.standing(friend.getUUID()) == before + Mayors.REFUSED,
+            h.assertTrue(count(friend, Items.EMERALD) == friendHad && v.standing(friend.getUUID()) == before + Mayors.REFUSED,
                     "Turning it down is remembered as standing: " + before + " -> " + v.standing(friend.getUUID()));
             h.assertTrue(v.office().thanks().isEmpty(), "Everyone thanked: the thanks are over");
             Mayors.look(level, v);

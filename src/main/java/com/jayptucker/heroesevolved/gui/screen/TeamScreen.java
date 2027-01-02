@@ -54,7 +54,7 @@ public final class TeamScreen extends HeroScreen {
     private int split() { return contentLeft() + contentWidth() * 11 / 20; }
     /**
      * The foot is as tall as the rules need at this width, so none is cut short; on a screen too small for that, each
-     * rule keeps one line (the Guide's Teams topic has them in full).
+     * rule keeps one line.
      */
     private int footTop() { return contentBottom() - 16 - 10 * (wrapRules() ? ruleLines(contentWidth() - 4) : 3); }
 

@@ -48,7 +48,7 @@ public final class RebornGameTests {
     public static void everyBeatSaysWhatToDoNextAndNothingGivesTheSunAway(GameTestHelper h) {
         for (Beat b : Beat.values()) {
             h.assertTrue(Beat.byId(b.id()) == b, b + " is saved by its name");
-            h.assertTrue(b == Beat.TOWN || !b.lead.isBlank() && b.lead.length() <= 260, b + "'s lead fits beside what the Journal says of a power: " + b.lead.length());
+            h.assertTrue(b == Beat.TOWN || !b.lead.isBlank() && b.lead.length() <= 260, b + "'s lead fits beside what the tracker says of a power: " + b.lead.length());
             h.assertTrue(b.track.length() <= 60 && b.track.isEmpty() == (b == Beat.DONE || b == Beat.BUILT), b + "'s tracker line: " + b.track);
         }
         List<String> tales = FirstTownTestSupport.tales();
@@ -90,7 +90,7 @@ public final class RebornGameTests {
         return p;
     }
 
-    /** The old world's story is over for whoever has left it, in the Journal and on the tracker, whatever state it was left in. */
+    /** The old world's story is over for whoever has left it, on the tracker, whatever state it was left in. */
     @GameTest(template = "rewind_empty", batch = "reborn.oldworld", timeoutTicks = 200)
     public static void nobodyWhoCrossedIsSentBackToTheOldWorldsStory(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
@@ -147,7 +147,7 @@ public final class RebornGameTests {
             var said = Reborn.track(p);
             h.assertTrue(said.line().equals(Beat.TOWN.track) && said.to().isPresent() && said.to().get().closerThan(town.plan.bell().atY(said.to().get().getY()), 160), "And the tracker knows where his door is: " + said);
             h.assertTrue(Reborn.cast(server).keySet().containsAll(List.of(p.getUUID(), friend.getUUID())) && Reborn.missing(server).size() >= 2, "Both are waited for: " + Reborn.missing(server));
-            h.assertTrue(Objectives.next(p).id().equals("reborn_town"), "The town is what the Journal asks for: " + Objectives.next(p).id());
+            h.assertTrue(Objectives.next(p).id().equals("reborn_town"), "The town is what is asked of them: " + Objectives.next(p).id());
 
             town.arrive(p.getUUID());
             h.assertTrue(Reborn.lead(p).equals("Somebody lives under the white dome, and you know him."), "In the town: " + Reborn.lead(p));
@@ -166,6 +166,18 @@ public final class RebornGameTests {
             }
             data.beat = Beat.SHOP;
 
+            // Whoever fell after them is told what they missed, in order; whoever was there isn't. And what the tracker is sent has all of it.
+            h.assertTrue(Reborn.sofar(p).isEmpty(), "They were there: " + Reborn.sofar(p));
+            String name = data.cast.remove(p.getUUID());
+            h.assertTrue(Reborn.sofar(p).isEmpty(), "Until the kitchen table whoever lands late is one of them: " + Reborn.sofar(p));
+            data.closed = true;
+            h.assertTrue(Reborn.sofar(p).size() == 2 && Reborn.sofar(p).getFirst().startsWith("The others fell before you did."), "They weren't: " + Reborn.sofar(p));
+            data.cast.put(p.getUUID(), name);
+            data.closed = false;
+            var panel = Reborn.track(p).with(StoryLead.next(p));
+            h.assertTrue(panel.full().equals(StoryLead.next(p)) && panel.full().contains(Reborn.lead(p)) && !panel.line().isEmpty() && panel.line().length() < panel.full().length(),
+                    "The panel has it short and in full: " + panel);
+
             // What it teaches waits for a power to teach, and is taught once.
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(NewPowers.SHADE));
             Reborn.credit(p, Deed.NIGHT);
@@ -177,9 +189,8 @@ public final class RebornGameTests {
             h.assertTrue(p.getData(ModDataAttachments.PLAYER_PROGRESSION).mastery() == had + Deed.NIGHT.mastery + Deed.NAME.mastery && !data.owed.containsKey(p.getUUID()), "Paid when it wakes");
             h.assertTrue(Objectives.check(p).contains(Objectives.WAKE), "and the new power is an objective done");
 
-            Objectives.complete(p, "reborn_tour");
             p.getInventory().clearContent();
-            Objectives.claim(p, "reborn_tour");
+            Objectives.complete(p, "reborn_tour");
             h.assertTrue(p.getInventory().items.stream().anyMatch(s -> s.is(Items.FILLED_MAP) && s.has(net.minecraft.core.component.DataComponents.MAP_ID)), "The tour's map is a real one");
 
             // Kept with the world, and the console's.
@@ -208,7 +219,7 @@ public final class RebornGameTests {
         h.succeed();
     }
 
-    /** Whoever's game dropped out of a film was in it all the same: it counts, and the Journal has it once they are back. */
+    /** Whoever's game dropped out of a film was in it all the same: it counts, and it is done for them once they are back. */
     @GameTest(template = "rewind_empty", batch = "reborn.story.dropped", timeoutTicks = 40)
     public static void whoeverDroppedOutOfItWasThereToo(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
@@ -221,7 +232,7 @@ public final class RebornGameTests {
             gone.disconnect();
             gone.discard();
             Reborn.credit(server, List.of(stays, gone), Deed.KITE);
-            h.assertTrue(data.did(Deed.KITE, stays.getUUID()) && Objectives.progress(stays).done().contains(Deed.KITE.objective), "Whoever saw it out has it in the Journal at once");
+            h.assertTrue(data.did(Deed.KITE, stays.getUUID()) && Objectives.progress(stays).done().contains(Deed.KITE.objective), "Whoever saw it out has done it at once");
             h.assertTrue(data.did(Deed.KITE, gone.getUUID()) && data.owed.getOrDefault(gone.getUUID(), 0) == Deed.KITE.mastery, "and whoever dropped out is owed it: " + data.owed);
         } finally {
             RebornData old = RebornData.load(before, server.registryAccess());

@@ -474,7 +474,7 @@ public final class WayBackGameTests {
                     h.assertTrue(claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING
                             && owner[0].getUUID().equals(claire.anchor()), "And Claire's call is on its way, to come beside the owner");
                     h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(owner[0]).done().contains(com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK),
-                            "The Journal marks the way back");
+                            "Their objectives mark the way back");
                     com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
                     com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
                     h.assertTrue(WayBack.status(server).contains("Sylar beaten"), "and the console says so: " + WayBack.status(server));

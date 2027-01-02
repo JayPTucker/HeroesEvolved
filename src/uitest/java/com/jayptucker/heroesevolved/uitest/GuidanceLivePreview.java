@@ -4,7 +4,7 @@ import com.jayptucker.heroesevolved.client.PlayerGuidance;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.guidance.GuidanceData;
 import com.jayptucker.heroesevolved.guidance.GuidanceService;
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
+import com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -25,9 +25,9 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.nio.file.Files;
 
 /**
- * Actual login sync, HUD receipt and the Tips button round trip over an integrated server connection; then the guide as a
- * book: no copy handed to a new player, several in the bunker's supply chest, Claire's own copy opened by using it, the
- * inventory's eclipse button and the Powers key held back until the gift wakes, and the button there once it has.
+ * Actual login sync, HUD receipt and the Tips switch's round trip over an integrated server connection; then the hero menu: the
+ * inventory's eclipse button held back until the gift wakes, the Powers key opening only Team and Settings before it, and
+ * everything once it has.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class GuidanceLivePreview {
@@ -97,26 +97,22 @@ public final class GuidanceLivePreview {
             step = 7; stepTicks = 0;
         }
         if (step == 7 && stepTicks > 5) {
-            mc.setScreen(new GuideScreen(null)); step = 3; stepTicks = 0;
+            mc.setScreen(new EffectsSettingsScreen(null)); step = 3; stepTicks = 0;
         }
-        if (step == 3 && stepTicks == 5) clickTips(mc);
+        if (step == 3 && stepTicks == 5) GuidancePreview.press(mc, "Tips");
         if (step == 3 && stepTicks > 5 && disabled && !PlayerGuidance.enabled()) { capture = "live-tips-disabled"; step = 4; }
-        if (step == 5 && stepTicks == 5) clickTips(mc);
+        if (step == 5 && stepTicks == 5) GuidancePreview.press(mc, "Tips");
         if (step == 5 && stepTicks > 5 && restored && PlayerGuidance.enabled()) {
             PreviewQuiet.report("GUIDANCE_LIVE login, rendered receipt, disable and re-enable preserve history PASS");
             mc.setScreen(null); step = 8; stepTicks = 0;
             server.execute(() -> {
                 var p = server.getPlayerList().getPlayer(id);
-                boolean handed = p.getInventory().hasAnyMatching(stack -> stack.is(com.jayptucker.heroesevolved.registry.ModItems.ACTIVATING_EVOLUTION.get()));
-                PreviewQuiet.report("GUIDANCE_LIVE a new player is handed the book " + (handed ? "PASS" : "FAIL"));
                 // Survival: the creative inventory never carries the eclipse button, so it would prove nothing.
                 p.setGameMode(GameType.SURVIVAL);
                 p.getInventory().clearContent();
-                p.getInventory().selected = 0;
-                p.getInventory().setItem(0, com.jayptucker.heroesevolved.guidance.EvolutionBookItem.claires());
             });
         }
-        // Before the gift wakes: no eclipse button in the inventory, and the Powers key opens nothing.
+        // Before the gift wakes: no eclipse button in the inventory, and the Powers key opens the two pages everybody has.
         if (step == 8 && stepTicks == 10) {
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
         }
@@ -129,13 +125,9 @@ public final class GuidanceLivePreview {
             net.minecraft.client.KeyMapping.click(com.jayptucker.heroesevolved.input.ModKeyMappings.OPEN_POWERS.getKey());
         }
         if (step == 10 && stepTicks == 6) {
-            PreviewQuiet.report("GUIDANCE_LIVE the Powers key opens nothing before awakening " + (mc.screen == null ? "PASS" : "FAIL " + mc.screen));
-            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
-        }
-        if (step == 10 && stepTicks == 12) {
-            boolean book = mc.screen instanceof GuideScreen guide && guide.claires();
-            PreviewQuiet.report("GUIDANCE_LIVE using Claire's copy opens the book with her lines " + (book ? "PASS" : "FAIL " + mc.screen));
-            capture = "live-book-claire"; step = 11;
+            boolean two = mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.TeamScreen && com.jayptucker.heroesevolved.gui.screen.HeroScreen.tabs().length == 2;
+            PreviewQuiet.report("GUIDANCE_LIVE the Powers key opens Team and Settings before awakening " + (two ? "PASS" : "FAIL " + mc.screen));
+            capture = "live-menu-dormant"; step = 11;
         }
         if (step == 12 && stepTicks == 2) {
             mc.setScreen(null);
@@ -156,19 +148,12 @@ public final class GuidanceLivePreview {
         }
         if (step == 14 && stepTicks == 6) {
             boolean menu = mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.PowersScreen;
-            PreviewQuiet.report("GUIDANCE_LIVE the Powers key opens the hero menu once awake, with no Guide tab "
-                    + (menu && java.util.Arrays.stream(com.jayptucker.heroesevolved.gui.screen.HeroScreen.tabs()).noneMatch(t -> t.name().equals("GUIDE")) ? "PASS" : "FAIL " + mc.screen));
+            PreviewQuiet.report("GUIDANCE_LIVE the Powers key opens the hero menu once awake, all four pages of it "
+                    + (menu && com.jayptucker.heroesevolved.gui.screen.HeroScreen.tabs().length == 4 ? "PASS" : "FAIL " + mc.screen));
             capture = "live-hero-menu-awake"; step = 15;
         }
         if (step == 16) PreviewQuiet.quit();
         if (age > 1200) { PreviewQuiet.report("GUIDANCE_LIVE FAIL timed out at step " + step); PreviewQuiet.quit(); }
-    }
-
-    /** Clicks the book's real Tips button where it was last drawn. */
-    private static void clickTips(Minecraft mc) {
-        if (!(mc.screen instanceof GuideScreen guide)) return;
-        int[] at = guide.tipsButton();
-        mc.screen.mouseClicked(at[0], at[1], 0);
     }
 
     /** Whether the open inventory shows the eclipse (hero menu) button: a visible image button besides the recipe book's. */

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.journal;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.CutsceneGuard;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.ObjectivesPayload;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
@@ -28,16 +29,16 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * The Journal's Objectives (Trello #295): a short list of things worth doing, in the order a new player meets them,
- * each with a reward claimed from the Journal. Players had missed the Journal, so the Objectives come to them: a toast
- * when one is done, a tracker on screen with the next one, and a badge on the Journal tab while a reward waits.
+ * The Objectives (Trello #295): things worth doing, in the order a new player meets them, each with a reward. There is no
+ * page of them (Jay, January 1, 2027: no Journal in the new world), so they come to the player: the panel on the right of the
+ * screen has the next one, and when one is done its reward is in their pack at once, with a toast that says what it was.
  * <ul>
  *     <li><b>One question, one place.</b> Every objective asks a question the game already answers (an advancement, the
  *     Power Level, the chosen class, Super casts, a team); the few with no
  *     such question ({@link #COMBO}, {@link #VILLAGE}) are reported by their own system through {@link #complete}.</li>
  *     <li><b>Done stays done.</b> Completion is kept in {@link Progress} (copied on death), so losing a power never takes an objective back.</li>
- *     <li><b>Rewards are paid once</b>, by {@link #claim}, whether the Journal's button or FTB Quests' command reward
- *     ({@code compat/ftbquests}) asks first. Each completion also grants its criterion of the hidden advancement
+ *     <li><b>Rewards are paid once</b>, by {@link #pay}, as soon as it is done and they can take it: not to somebody dead,
+ *     looking on or in a film, who has it when that is over. Each completion also grants its criterion of the hidden advancement
  *     {@link #ADVANCEMENT}, which is all the FTB Quests chapter reads.</li>
  * </ul>
  * <p>
@@ -56,8 +57,8 @@ public final class Objectives {
     public static final String AWAKEN = "awaken", WAKE = "reborn_wake";
     /** How often the server asks the questions, in ticks. */
     static final int EVERY = 40;
-    /** {@code tracked} values: follow the next open objective, or hide the tracker. */
-    public static final String AUTO = "", HIDDEN = "-";
+    /** The {@code tracked} value that follows the next open objective. */
+    public static final String AUTO = "";
 
     public enum Part { REBORN, TRUTH, GROWTH, WORLD, FIGHTS;
         /** Volume Two's story: only for whoever crossed, and each once the story has got to it. */
@@ -133,7 +134,7 @@ public final class Objectives {
             told(Deed.HELD, "minecraft:candle", 400, r("diamond", 8), r("golden_apple", 4)),
             told(Deed.SUPPED, "minecraft:bread", 100, r("cooked_beef", 16), r("lantern", 2)),
             // Growing into the gift.
-            new Objective(AWAKEN, Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
+            new Objective(AWAKEN, Part.GROWTH, "minecraft:sunflower", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
                     Objectives::awake),
             new Objective("class", Part.GROWTH, "minecraft:iron_sword", List.of(r("iron_ingot", 8)), 30,
                     p -> com.jayptucker.heroesevolved.combat.SuperMeter.chosen(p).isPresent()),
@@ -206,7 +207,7 @@ public final class Objectives {
     }
 
     /**
-     * Whether {@code o} is one of {@code player}'s: shown in their Journal, and followed by the tracker while it is open.
+     * Whether {@code o} is one of {@code player}'s, for the tracker to follow while it is open.
      * What they have done is always theirs. (A state of 3 in the packet: neither open nor done, because it isn't.)
      */
     public static boolean listed(ServerPlayer player, Objective o) {
@@ -248,7 +249,7 @@ public final class Objectives {
 
     private static void save(ServerPlayer player, Progress progress) { player.setData(ModDataAttachments.OBJECTIVES, progress); }
 
-    /** Asks every open question; whatever is newly true is done, with one toast (or one for several at once). */
+    /** Asks every open question; whatever is newly true is done, and paid. */
     public static List<String> check(ServerPlayer player) {
         Progress progress = progress(player);
         List<String> now = new ArrayList<>();
@@ -270,7 +271,7 @@ public final class Objectives {
         return true;
     }
 
-    /** Marks every open one of {@code ids} done at once (one toast for them all); how many were open. */
+    /** Marks every open one of {@code ids} done at once (paid with one toast for them all); how many were open. */
     public static int complete(ServerPlayer player, List<String> ids) {
         Set<String> done = progress(player).done();
         List<String> open = ids.stream().filter(id -> find(id) != null && !done.contains(id)).distinct().toList();
@@ -282,34 +283,35 @@ public final class Objectives {
         Progress progress = progress(player);
         Set<String> done = new LinkedHashSet<>(progress.done());
         done.addAll(ids);
-        save(player, new Progress(Set.copyOf(done), progress.claimed(), progress.tracked().equals(HIDDEN) || !ids.contains(progress.tracked())
-                ? progress.tracked() : AUTO));
+        save(player, new Progress(Set.copyOf(done), progress.paid(), ids.contains(progress.tracked()) ? AUTO : progress.tracked()));
         var holder = player.server.getAdvancements().get(ADVANCEMENT);
         if (holder != null) for (String id : ids) player.getAdvancements().award(holder, id);
-        sync(player, ids.size() == 1 ? ids.getFirst() : "*" + ids.size());
+        if (pay(player) == 0) sync(player, "");
     }
 
-    /** Pays an objective's reward once: items into the inventory (or at the feet), then experience. */
-    public static Component claim(ServerPlayer player, String id) {
-        Objective o = find(id);
-        if (o == null) return Component.translatable("objective.heroesevolved.unknown", id).withStyle(ChatFormatting.RED);
+    /**
+     * Pays whatever is done and hasn't been paid: items into the inventory (or at the feet), then experience, a line in the chat for
+     * each and one toast for them all. Returns how many: none while they couldn't take it, and then it waits ({@link #tick}).
+     */
+    public static int pay(ServerPlayer player) {
         Progress progress = progress(player);
-        if (!progress.done().contains(id)) return Component.translatable("objective.heroesevolved.not_done", o.title()).withStyle(ChatFormatting.GRAY);
-        if (progress.claimed().contains(id)) return Component.translatable("objective.heroesevolved.already", o.title()).withStyle(ChatFormatting.GRAY);
-        Set<String> claimed = new LinkedHashSet<>(progress.claimed());
-        claimed.add(id);
-        save(player, new Progress(progress.done(), Set.copyOf(claimed), progress.tracked()));
-        for (Reward reward : o.rewards()) {
-            ItemStack stack = reward.paid(player);
-            if (stack.isEmpty()) continue;
-            if (!player.getInventory().add(stack)) player.drop(stack, false);
+        if (progress.paid().containsAll(progress.done()) || !player.isAlive() || player.isSpectator() || CutsceneGuard.watching(player)) return 0;
+        List<Objective> owed = ALL.stream().filter(o -> progress.done().contains(o.id()) && !progress.paid().contains(o.id())).toList();
+        // (Saved before anything is handed over: what it pays may be what finishes the next one.)
+        save(player, new Progress(progress.done(), progress.done(), progress.tracked()));
+        if (owed.isEmpty()) return 0;
+        for (Objective o : owed) {
+            for (Reward reward : o.rewards()) {
+                ItemStack stack = reward.paid(player);
+                if (stack.isEmpty()) continue;
+                if (!player.getInventory().add(stack)) player.drop(stack, false);
+            }
+            if (o.xp() > 0) player.giveExperiencePoints(o.xp());
+            player.sendSystemMessage(Component.translatable("objective.heroesevolved.paid", o.title(), describe(o)).withStyle(ChatFormatting.GREEN));
         }
-        if (o.xp() > 0) player.giveExperiencePoints(o.xp());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .6F, 1.3F);
-        sync(player, "");
-        MutableComponent line = Component.translatable("objective.heroesevolved.claimed", o.title(), describe(o)).withStyle(ChatFormatting.GREEN);
-        player.sendSystemMessage(line);
-        return line;
+        sync(player, owed.size() == 1 ? owed.getFirst().id() : "*" + owed.size());
+        return owed.size();
     }
 
     /** "8 Bread, 16 Torch and 30 experience". */
@@ -328,12 +330,12 @@ public final class Objectives {
         return out;
     }
 
-    /** Follows one objective on screen, the next open one ({@link #AUTO}), or none ({@link #HIDDEN}). */
+    /** Follows one objective on screen, or the next open one ({@link #AUTO}). */
     public static boolean track(ServerPlayer player, String id) {
-        boolean ok = id.equals(AUTO) || id.equals(HIDDEN) || find(id) != null && !progress(player).done().contains(id);
+        boolean ok = id.equals(AUTO) || find(id) != null && !progress(player).done().contains(id);
         if (!ok) return false;
         Progress progress = progress(player);
-        save(player, new Progress(progress.done(), progress.claimed(), id));
+        save(player, new Progress(progress.done(), progress.paid(), id));
         sync(player, "");
         return true;
     }
@@ -344,22 +346,22 @@ public final class Objectives {
         sync(player, "");
     }
 
-    /** Sends the player their objectives; {@code toast} names what was just done ({@code *N} for several, "" for none). */
+    /** Sends the player their objectives; {@code toast} names what was just paid ({@code *N} for several, "" for none). */
     public static void sync(ServerPlayer player, String toast) {
         Progress progress = progress(player);
         List<Integer> states = new ArrayList<>();
-        for (Objective o : ALL) states.add(progress.claimed().contains(o.id()) ? 2 : progress.done().contains(o.id()) ? 1 : listed(player, o) ? 0 : 3);
+        for (Objective o : ALL) states.add(progress.done().contains(o.id()) ? 1 : listed(player, o) ? 0 : 2);
         ObjectivesPayload.send(player, states, progress.tracked(), toast);
     }
 
     /** One line for the admin console and commands. */
     public static String describe(ServerPlayer player) {
         Progress progress = progress(player);
-        long waiting = progress.done().stream().filter(id -> !progress.claimed().contains(id)).count();
+        long waiting = progress.done().stream().filter(id -> !progress.paid().contains(id)).count();
         Objective next = next(player);
         long all = ALL.stream().filter(o -> listed(player, o)).count();
         return player.getGameProfile().getName() + ": " + progress.done().size() + " of " + all + " objectives done, "
-                + waiting + " reward(s) waiting" + (next == null ? "." : "; next: " + next.title().getString() + ".");
+                + (waiting == 0 ? "every reward paid" : waiting + " reward(s) on the way") + (next == null ? "." : "; next: " + next.title().getString() + ".");
     }
 
     /** The first of {@code player}'s objectives not yet done, in order. */
@@ -373,7 +375,7 @@ public final class Objectives {
     // ------------------------------------------------------------------
 
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % EVERY == 7 && player.isAlive()) check(player);
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % EVERY == 7 && player.isAlive()) { check(player); pay(player); }
     }
 
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -392,12 +394,12 @@ public final class Objectives {
     // Saved data
     // ------------------------------------------------------------------
 
-    /** What a player has done and claimed, and what their tracker follows. */
-    public record Progress(Set<String> done, Set<String> claimed, String tracked) {
+    /** What a player has done and been paid for ({@code claimed} in the save, from when there was a button to press), and what their tracker follows. */
+    public record Progress(Set<String> done, Set<String> paid, String tracked) {
         public static final Progress EMPTY = new Progress(Set.of(), Set.of(), AUTO);
         public static final com.mojang.serialization.Codec<Progress> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
                 com.mojang.serialization.Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("done", Set.of()).forGetter(Progress::done),
-                com.mojang.serialization.Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("claimed", Set.of()).forGetter(Progress::claimed),
+                com.mojang.serialization.Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("claimed", Set.of()).forGetter(Progress::paid),
                 com.mojang.serialization.Codec.STRING.optionalFieldOf("tracked", AUTO).forGetter(Progress::tracked)
         ).apply(i, Progress::new));
     }

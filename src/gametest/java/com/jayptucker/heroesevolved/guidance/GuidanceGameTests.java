@@ -16,11 +16,15 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class GuidanceGameTests {
-    /** The first note sends nobody to a chest in a world they can't go back to, and every note has its words. */
+    /** Every tip has its words, and none sends anybody to a book or a page that isn't there. */
     @GameTest(template = "rewind_empty", batch = "guidance")
     public static void everyNoteHasItsWordsWhereItIsRead(GameTestHelper h) {
         var words = net.minecraft.locale.Language.getInstance();
-        for (GuidanceData.Hint hint : GuidanceData.Hint.values()) h.assertTrue(words.has(hint.key()), "There are words for " + hint.key());
+        for (GuidanceData.Hint hint : GuidanceData.Hint.values()) {
+            h.assertTrue(words.has(hint.key()), "There are words for " + hint.key());
+            String text = words.getOrDefault(hint.key());
+            h.assertTrue(!text.contains("Activating Evolution") && !text.contains("Journal") && !text.contains("Guide"), "It stands by itself: " + text);
+        }
         h.succeed();
     }
 
@@ -30,7 +34,7 @@ public final class GuidanceGameTests {
         var active = new GuidanceData.Context(false, true, false, false, true, true, false);
         var portal = new GuidanceData.Context(true, false, false, false, false, false, false);
         var data = GuidanceData.empty();
-        h.assertTrue(data.next(dormant) == GuidanceData.Hint.WELCOME, "Dormant players can discover the guide");
+        h.assertTrue(data.next(dormant) == GuidanceData.Hint.WELCOME, "Dormant players learn where the menu is");
         h.assertTrue(data.next(portal) == GuidanceData.Hint.PORTAL, "Explain the unusual portal rule where the player encounters it");
         data = data.mark(GuidanceData.Hint.WELCOME);
         h.assertTrue(data.next(dormant) == null, "No fighting or skill tips before awakening, even with stale secondary snapshots");
@@ -67,11 +71,36 @@ public final class GuidanceGameTests {
         h.assertTrue(data.next(GuidanceData.Context.of(GuidanceData.Hint.TOGETHER)) == GuidanceData.Hint.TOGETHER, "A friend near with a power that meets yours is worth a note");
         h.assertTrue(java.util.Arrays.stream(GuidanceData.Hint.values()).mapToInt(x -> x.id).distinct().count() == GuidanceData.Hint.values().length,
                 "No two notes share a number: it is what the save remembers");
+        var beside = new GuidanceData.Context(false, false, false, false, false, false, false, false, false, false, false, false, false, java.util.Set.of(GuidanceData.Hint.CARRY, GuidanceData.Hint.PACE));
+        h.assertTrue(data.next(beside) == GuidanceData.Hint.CARRY && data.mark(GuidanceData.Hint.CARRY).next(beside) == null,
+                "Anybody is told that people can be carried, power or no power; the pace of monsters waits for a power");
+        h.assertTrue(data.next(GuidanceData.Context.of(GuidanceData.Hint.PACE)) == GuidanceData.Hint.PACE, "And then it is told");
         var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(mover) == GuidanceData.Hint.MOVEMENT,
                 "A flyer or fighter, even one who read the style note before, learns Movement + a direction");
         h.assertTrue(data.mark(GuidanceData.Hint.MOVEMENT).next(mover) == null, "Once");
         h.assertTrue(data.enabled(false).next(portal) == null, "The off switch suppresses contextual notes too");
+        h.succeed();
+    }
+
+    /** A mark kept once for a player's whole life outlives a death (a book everybody was given once came back with each). */
+    @GameTest(template = "rewind_empty", batch = "guidance")
+    public static void aLifelongMarkOutlivesDeath(GameTestHelper h) {
+        String mark = "heroesevolved_test_mark";
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "MarkDier");
+        FakePlayer veteran = new FakePlayer(h.getLevel(), profile);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(veteran, mark);
+        // A death: the respawned body is a new player copied from the old one, as ServerPlayer.restoreFrom does.
+        FakePlayer reborn = new FakePlayer(h.getLevel(), profile);
+        reborn.restoreFrom(veteran, false);
+        h.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(reborn, mark), "It is still theirs after a death");
+        // A mark written before the fix, at the top level, still counts, and moves where a death keeps it.
+        FakePlayer old = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "MarkOld"));
+        old.getPersistentData().putBoolean(mark, true);
+        h.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(old, mark), "An old mark still counts");
+        FakePlayer oldReborn = new FakePlayer(h.getLevel(), old.getGameProfile());
+        oldReborn.restoreFrom(old, false);
+        h.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(oldReborn, mark), "...and outlives the next death");
         h.succeed();
     }
 

@@ -201,7 +201,7 @@ player crosses into the new world ([new-world.md](new-world.md); December 21, 20
 is gone). `SolarFlare.tick` no longer
 begins a flare by itself; its code waits for 2.0's new world, and the console still starts it for tests. Story text
 that said he "fed the Dragon" now says he kept the light in its shape (Claire's lines stay: they are his cover story,
-and his reveal pays them off). The Guide holds none of it. The beats, the held state and what it taught are in the
+and his reveal pays them off). The beats, the held state and what it taught are in the
 bosses skill ([built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The fall, the change
 and the black hole").
 
@@ -345,12 +345,12 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   end time, pruned now and then), except damage that bypasses invulnerability (the void, `/kill`). A skip ends the film
   on the client only; the protection runs to the film's end.
 - **A held stage is a stage, not an end.** At zero the flare holds at its peak (the user's answer): `heat(1)` from
-  arrival on, with the arrival lines said once (`FlareData.arrivedSaid`) and the Journal's objective by check.
+  arrival on, with the arrival lines said once (`FlareData.arrivedSaid`) and the objective by check.
 - **Hooks where music belongs.** The flare's announcement, Claire's freeing, his last words
   (`EndBattle.startVictory`) and the drift in space (`DriftFilm`) carry a `MUSIC HOOK` comment where the user's
   own cue goes; nothing is synthesized.
 - **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats, crack and breach, where the breach may open,
-  the Journal's leads, freeing and home, the console row, saved data and the old-world rule), `flare/SolarFlareGameTests` (once a world, the day clock, counting only while
+  the story's leads, freeing and home, the console row, saved data and the old-world rule), `flare/SolarFlareGameTests` (once a world, the day clock, counting only while
   someone is on, four days by default, no heat before its last day, then building, heat in the open and shade and a
   suit, catching fire past the gauge, undead, the days after the hit and the console's marks for them, the land column
   by column (grass, snow, parching, boiling, fires, a roof, mobGriefing off), fire twice as hot, boiling water scalding
@@ -507,7 +507,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../volume-one
 | The server's scene | `time/wayback/WayBackTheft` (between `WayBackButterfly` and `WayBackPeter.begin`; ticked by `WayBackPast.tick`, ended by `WayBackPast.end`) |
 | The film | `client/effects/intro/TheftFilm` (camera through `TempestCamera.shot`, letterbox, Sneak skip, its own UI sounds); `TimeIntroPayload.PAST_THEFT`, `PAST_TAKEN`; `IntroScene.claireGoneAt` |
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
-| What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
+| What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`) |
 | The film of a stolen world | `Finale.stolen` (`claireShown`, `thiefShown`), appended after the takers in `encodeTakers`; `LastDayCinematic.hall` and `stolen` |
 | Her look and lines | The cage's actor and a just-freed `CompanionEntity.Role.CLAIRE` wear `claire_bennet.png`, then `claire_refuge.png` once `changed()`. Claire's, Peter's, Lily's, Theresa's, Guynorman's and Sylar's skins come from `tools/generate-companion-skins.py` (`--sheet out.png` shows every side); the clothes, colours and hair follow the user's reference pictures, but every pixel is painted and the badge is ours; Claire is on the slim-armed model; `ClaireTalks` (`echoes`, `peter`), `WayBackPeter.talk` |
 | Tests, photographs | `time/wayback/WayBackTheftGameTests`; the way back preview's shots `28a` to `28d` |

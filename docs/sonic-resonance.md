@@ -206,7 +206,7 @@ The rules are in [classes.md](classes.md).
 
 ## Hidden techniques
 
-Found by trying things, not bought. Found once, they're yours for good. The Journal keeps a list of the ones you have.
+Found by trying things, not bought. Found once, they're yours for good.
 
 | Technique | How it's found | What it does |
 | --- | --- | --- |

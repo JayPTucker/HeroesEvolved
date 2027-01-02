@@ -23,7 +23,7 @@ import java.util.WeakHashMap;
 /**
  * An eclipse-emblem Skills button beside the recipe book button, matching its frame and size.
  * It follows the recipe button each frame, so it stays level when the recipe book opens or closes. It is there only once
- * the player's gift has woken ({@link HeroScreen#awakened}); before that the guide is the book, Activating Evolution.
+ * the player's gift has woken ({@link HeroScreen#awakened}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class InventorySkillTreeEvents {
