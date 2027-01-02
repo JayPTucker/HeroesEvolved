@@ -1,20 +1,5 @@
 {
   "criteria": {
-    "last_day": {
-      "trigger": "minecraft:impossible"
-    },
-    "wake_up": {
-      "trigger": "minecraft:impossible"
-    },
-    "surface": {
-      "trigger": "minecraft:impossible"
-    },
-    "records": {
-      "trigger": "minecraft:impossible"
-    },
-    "signal": {
-      "trigger": "minecraft:impossible"
-    },
     "awaken": {
       "trigger": "minecraft:impossible"
     },
@@ -48,13 +33,7 @@
     "village": {
       "trigger": "minecraft:impossible"
     },
-    "sylar": {
-      "trigger": "minecraft:impossible"
-    },
     "way_back": {
-      "trigger": "minecraft:impossible"
-    },
-    "wither": {
       "trigger": "minecraft:impossible"
     },
     "claire": {
@@ -141,11 +120,6 @@
   },
   "requirements": [
     [
-      "last_day",
-      "wake_up",
-      "surface",
-      "records",
-      "signal",
       "awaken",
       "class",
       "skill",
@@ -157,9 +131,7 @@
       "team",
       "combo",
       "village",
-      "sylar",
       "way_back",
-      "wither",
       "claire",
       "seal",
       "inheritance",

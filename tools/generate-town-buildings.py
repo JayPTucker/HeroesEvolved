@@ -2490,6 +2490,10 @@ def loot():
         table = {'type': 'minecraft:chest', 'pools': [{'rolls': {'type': 'minecraft:uniform', 'min': rolls[0], 'max': rolls[1]}, 'entries': [
             {'type': 'minecraft:item', 'name': f'minecraft:{item}', 'weight': weight, 'functions': [
                 {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]} for item, weight, lo, hi in items]}]}
+        if name == 'town_home':
+            # An unfinished journal somebody kept from before the fall (tools/generate-survivor-journals.py).
+            table['pools'].append({'name': 'heroesevolved:survivor_journals', 'rolls': 1, 'conditions': [{'condition': 'minecraft:random_chance', 'chance': 0.12}],
+                                   'entries': [{'type': 'minecraft:loot_table', 'value': 'heroesevolved:chests/survivor_journals'}]})
         (DATA / 'loot_table/chests' / f'{name}.json').write_text(json.dumps(table, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 

@@ -219,6 +219,22 @@
           ]
         }
       ]
+    },
+    {
+      "name": "heroesevolved:survivor_journals",
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.12
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "heroesevolved:chests/survivor_journals"
+        }
+      ]
     }
   ]
 }

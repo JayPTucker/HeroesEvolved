@@ -238,7 +238,6 @@ final class PeterLand {
                 return says;
             }, held("ability_dampener")),
             new Topic(null, "", ALWAYS, k -> List.of("That's Company, that. There's no Company here. It's the best thing about the place.", "Put it away before somebody asks me what it is."), held("stun_gun")),
-            new Topic(null, "", ALWAYS, k -> List.of("Cuffs. They shut a power off as well as a pair of hands. I'd sooner you didn't wave them about. If somebody gets a pair on you, keep pulling. They give, in the end. If it's a friend in them, crouch down and undo them with your hands empty."), held("dampener_cuffs")),
             new Topic(null, "", ALWAYS, k -> List.of("Those look like Noah's. ...Go on, put them on. No. Take them off.", "He'd have hated it here. He'd have been running it in a week."), held("horn_rimmed_glasses")),
             new Topic(null, "", ALWAYS, k -> List.of("Throw that, and everything with a wire in it goes dead. Theirs and yours. Keep it away from my till."), held("emp_grenade")),
             new Topic(null, "", ALWAYS, k -> List.of("I know whose that was. He could say more with that round his neck than most people can with their mouths open.", "While you've got it on, nobody near you has a power. That's you as well. And nobody can look inside your head."), held("haitian_necklace")),
@@ -255,7 +254,6 @@ final class PeterLand {
             new Topic(null, "", ALWAYS, k -> List.of("That's Hugh's lamp. ...It's still lit. You'd think somebody would have had to put some oil in it by now.",
                     "Red means stop. That's all it ever meant. Only that one means it. Give it a rap, and see how fast anybody gets to you.",
                     "If you're the running sort, it holds your place for you. Stop a moment, have a look round, and off you go again as fast as you came. Three seconds. Don't stop for a chat."), held("red_signal_lamp")),
-            new Topic(null, "", ALWAYS, k -> List.of("I know whose wrist that came off. ...Wind it back, and you're where you were a moment ago. It'll do that for you once, and not again till it's too late to matter.", "Take it off my counter. Please."), held("sylars_watch")),
             new Topic(null, "", ALWAYS, k -> List.of("I read that till the back came off. He'd got more of it right than he ever got to find out. Keep it dry."), held("activating_evolution")),
             new Topic(null, "", ALWAYS, k -> List.of("I know what that is. People got hurt over it, and I knew some of them. It won't do anything here. It was made to wake what we had at home, and there's none of that left to wake. ...Good."), held("formula_vial", "formula_syringe", "regenerative_blood_sample", "isolated_catalyst", "unstable_compound")),
             new Topic(null, "", ALWAYS, k -> List.of("Put that down. Gently. It's a sickness, and it eats our sort's powers till there's nothing left to eat. The cure looks a lot like it. I'd want that one in my other hand before I opened this one."), held("shanti_strain")),

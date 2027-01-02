@@ -245,16 +245,6 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.LilyScarfItem> LILY_SCARF = ITEMS.register("lily_scarf",
             com.jayptucker.heroesevolved.reborn.LilyScarfItem::new);
 
-    /** The record of Sylar's theme: a rare drop when he is beaten again (story/sylar). */
-    public static final DeferredItem<Item> MUSIC_DISC_THE_COLLECTION = ITEMS.register("music_disc_the_collection",
-            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.JUKEBOX_SONG,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "the_collection")))));
-
-    /** What every fight with Sylar leaves: the brass works of a watch, for crafting another Repair Ticket. */
-    public static final DeferredItem<Item> BRASS_MOVEMENT = ITEMS.register("brass_movement",
-            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
-
     /** A TaCZ-crafted EMP grenade (weapons/EmpGrenade): thrown, it kills redstone, machines and Create shafts nearby. */
     public static final DeferredItem<com.jayptucker.heroesevolved.weapons.EmpGrenade.GrenadeItem> EMP_GRENADE = ITEMS.register("emp_grenade",
             () -> new com.jayptucker.heroesevolved.weapons.EmpGrenade.GrenadeItem(new Item.Properties().stacksTo(8)));
@@ -286,15 +276,11 @@ public final class ModItems {
                         output.accept(UNSTABLE_COMPOUND.get());
                         output.accept(SHANTI_STRAIN.get());
                         output.accept(SHANTI_CURE.get());
-                        output.accept(BRASS_MOVEMENT.get());
                         output.accept(ModItems.INHERITANCE_CORE.get());
                         output.accept(ModItems.ANCHOR_OF_RETURN.get());
                         output.accept(ModItems.WORLDLINE_SIGIL.get());
                         output.accept(ModItems.MUSIC_DISC_INHERITANCE.get());
                         output.accept(ModItems.NOON_GLASS.get());
-                        output.accept(ModItems.FRACTURED_STAR.get());
-                        output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
-                        output.accept(MUSIC_DISC_THE_COLLECTION.get());
                         output.accept(ACTIVATING_EVOLUTION.get());
                         output.accept(ECLIPSE_CALENDAR.get());
                         output.accept(GIRDER.get());
@@ -337,11 +323,6 @@ public final class ModItems {
                     })
                     .build());
 
-    public static final DeferredItem<Item> FRACTURED_STAR = ITEMS.registerSimpleItem("fractured_star", new Item.Properties().rarity(Rarity.RARE).fireResistant());
-    public static final DeferredItem<Item> MUSIC_DISC_CONTAINMENT = ITEMS.registerSimpleItem("music_disc_containment",
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.JUKEBOX_SONG,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "containment"))));
     public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.register("inheritance_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()) {
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
             com.jayptucker.heroesevolved.ore.CoreItem.tell(com.jayptucker.heroesevolved.ore.Gift.INHERITANCE, lines);

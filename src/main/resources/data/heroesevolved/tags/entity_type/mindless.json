@@ -10,7 +10,6 @@
     "minecraft:bogged",
     "minecraft:wither_skeleton",
     "minecraft:skeleton_horse",
-    "minecraft:shulker",
-    "heroesevolved:company_drone"
+    "minecraft:shulker"
   ]
 }

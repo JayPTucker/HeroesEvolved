@@ -57,8 +57,8 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class CompanionTravel {
-    /** This mod's story places they never follow into: the past of the way back, the Asylum, Sylar's places, the retired episodes. */
-    public static final Set<String> STAYS_OUT = Set.of("asylum", "level_five", "night_three", "the_collection", "time_fracture", "unwritten_annex");
+    /** This mod's story places they never follow into: the past of the way back. */
+    public static final Set<String> STAYS_OUT = Set.of("time_fracture");
     /** Held loaded this long without the follower showing up: it is lost, and back at home as after a death. */
     public static final int HOLD_TICKS = 200;
     /** How often the followers that aren't beside their leader are looked for. */

@@ -39,7 +39,6 @@ public final class HeroesEvolved {
         ModSounds.register(modEventBus);
         ModParticles.register(modEventBus);
         ModEntities.register(modEventBus);
-        com.jayptucker.heroesevolved.structure.RuinsWorldgen.register(modEventBus);
         com.jayptucker.heroesevolved.town.TownStructure.register(modEventBus);
         com.jayptucker.heroesevolved.outpost.OutpostStructure.register(modEventBus);
         com.jayptucker.heroesevolved.flare.SunStruck.register(modEventBus);

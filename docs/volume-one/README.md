@@ -58,6 +58,7 @@ Taken out of the code by a script, class by class, with the language file's line
 - [The Company](script/the-company.md)
 - [The Asylum](script/the-asylum.md)
 - [Village emergencies](script/village-emergencies.md)
+- [The ruins' books and journals](script/the-ruins.md)
 - [What each old combo was](script/combos.md)
 - [Starfall, the paintings, the traces and the blackout](script/smaller-events.md)
 

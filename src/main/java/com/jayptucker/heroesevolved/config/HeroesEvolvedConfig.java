@@ -37,18 +37,10 @@ public final class HeroesEvolvedConfig {
     }
 
     public static final class Common {
-        public final ModConfigSpec.BooleanValue sylarEnabled, sylarCanStealPowers;
         /** The switches of the old world's events (events/WorldEvent), and of the few that could run in the new world. Ask {@code WorldEvent.on}. */
         public final java.util.Map<com.jayptucker.heroesevolved.events.WorldEvent, ModConfigSpec.BooleanValue> oldWorldEvents, newWorldEvents;
-        public final ModConfigSpec.BooleanValue bunkerEnabled, prologueEnabled;
         /** Write the FTB Quests chapter that mirrors the Journal's Objectives, when FTB Quests is installed (compat/ftbquests). */
         public final ModConfigSpec.BooleanValue ftbQuestsChapter;
-        public final ModConfigSpec.IntValue prologueEveningSeconds, prologueRunSeconds, prologueReadySeconds;
-        public final ModConfigSpec.IntValue sylarNoticePowerLevel, sylarDuelPowerLevel, sylarSightingsBeforeDuel, sylarFightMinutes;
-        public final ModConfigSpec.IntValue sylarMinDaysBetweenSightings, sylarMaxDaysBetweenSightings, sylarDaysInCell, sylarRematchDays;
-        public final ModConfigSpec.BooleanValue sylarVoiceMimicry;
-        /** Sylar's visit to anyone climbing too fast (story/sylar/SylarDrain): the Level he takes them back to, and when. */
-        public final ModConfigSpec.IntValue sylarDrainToLevel, sylarDrainMinMinutes, sylarDrainMaxMinutes, sylarDrainAloneBlocks;
         public final ModConfigSpec.IntValue maximumLevel;
         public final ModConfigSpec.LongValue baseMasteryPerLevel;
         public final ModConfigSpec.LongValue masteryIncreasePerLevel;
@@ -108,16 +100,13 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue eclipseTotalityTicks;
         public final ModConfigSpec.IntValue eclipseDepartureTicks;
         public final ModConfigSpec.DoubleValue eclipseDormantAbilityChance;
-        public final ModConfigSpec.DoubleValue villagerMeltdownChance;
         public final ModConfigSpec.DoubleValue giftedVillagerChance;
-        public final ModConfigSpec.IntValue villagerMeltdownFuseTicks;
 
         // Villages: gifted mobs, renegades and distress calls
         public final ModConfigSpec.DoubleValue giftedEvilChance;
         public final ModConfigSpec.DoubleValue giftedPatrolLeaderChance;
         public final ModConfigSpec.DoubleValue giftedRaidChampionChance;
         public final ModConfigSpec.DoubleValue giftedWildChance;
-        public final ModConfigSpec.DoubleValue witherTouchedChance;
         public final ModConfigSpec.IntValue villageIncidentMinutes;
         public final ModConfigSpec.IntValue travellerMinutes;
         public final ModConfigSpec.DoubleValue travellerChance;
@@ -126,14 +115,10 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue distressRange;
         public final ModConfigSpec.IntValue radioChatterEveryMinutes;
         public final ModConfigSpec.IntValue renegadeKillSeconds;
-        public final ModConfigSpec.DoubleValue overloadChance;
-        public final ModConfigSpec.IntValue overloadTicks;
         public final ModConfigSpec.IntValue afkMinutes;
         public final ModConfigSpec.IntValue meteorGreatTicks;
         /** The solar flare's countdown, in Minecraft days (flare/SolarFlare). */
         public final ModConfigSpec.IntValue flareCountdownDays;
-        public final ModConfigSpec.BooleanValue companyNotices;
-        public final ModConfigSpec.DoubleValue companyAttentionScale;
         public final ModConfigSpec.IntValue vibeVisionMinutes;
 
         // Awakening
@@ -277,22 +262,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue telekinesisStormCooldownTicks;
 
         private Common(ModConfigSpec.Builder builder) {
-            builder.push("bunker");
-            bunkerEnabled = builder.comment("New players wake sealed in a Cryochamber in the stasis bunker under world spawn.",
-                            "The bunker is built once, the first time a player joins.")
-                    .define("enabled", true);
-            prologueEnabled = builder.comment("Before waking in the bunker, new players live the Last Day: they wake in their apartment in Odessa,",
-                            "run for the Primatech safe house when the light appears, and are sealed in their pods. Needs the bunker.")
-                    .define("prologue", true);
-            prologueReadySeconds = builder.comment("How long the ready players in the lobby wait for the rest before they're offered to go on without them.",
-                            "Nothing starts on its own: everyone must say they're ready, or the ready ones choose to go.")
-                    .defineInRange("prologueReadySeconds", 120, 5, 600);
-            prologueEveningSeconds = builder.comment("How long players explore Odessa's ordinary evening before the light appears.")
-                    .defineInRange("prologueEveningSeconds", 180, 10, 1800);
-            prologueRunSeconds = builder.comment("How long players have to reach the safe house once the light appears, before Company agents dart them.",
-                            "Never shorter than the fight, the wave and a minute and ten seconds after it (about 129 seconds).")
-                    .defineInRange("prologueRunSeconds", 150, 20, 600);
-            builder.pop();
             builder.push("events");
             afkMinutes = builder.comment("A player who has not moved, looked round, clicked or typed for this many minutes is away from the keys:",
                             "no story or world event starts for them (village calls, travellers, renegades, visions). Events already under way carry on. 0 turns the check off.")
@@ -315,42 +284,6 @@ public final class HeroesEvolvedConfig {
                             "Its rewards are the Journal's own, so a reward claimed in one is not paid again in the other.",
                             "Delete the file to have it written fresh; turn this off to keep your pack's quests as they are.")
                     .define("ftbQuestsChapter", true);
-            builder.pop();
-            builder.push("sylar");
-            sylarEnabled = builder.comment("Sylar's story: waking in Level 5, watching (sightings), the duel on open ground, and the",
-                    "re-fight in his Collection. Off: he does nothing at all, wherever his story stands (a sighting or a duel under way",
-                    "ends, with nobody hurt); turned back on, he picks up where he was.").define("enabled", true);
-            sylarCanStealPowers = builder.comment("Let his Appraisal (in a Collection re-fight) put a player's power in one of his cases until the case",
-                    "breaks or the fight ends.").define("canStealPowers", true);
-            sylarNoticePowerLevel = builder.comment("The Power Level at which he notices a player: he wakes in Level 5 (or, already out,",
-                    "puts them on his list), and from then on they may see him.").defineInRange("noticePowerLevel", 4, 1, 20);
-            sylarDuelPowerLevel = builder.comment("The Power Level a player must reach before he fights them (after their sightings).",
-                    "Between noticePowerLevel and this, his sightings grow bolder at even steps.").defineInRange("duelPowerLevel", 12, 1, 20);
-            sylarSightingsBeforeDuel = builder.comment("How many times a player sees him before he fights them.")
-                    .defineInRange("sightingsBeforeDuel", 8, 1, 30);
-            sylarMinDaysBetweenSightings = builder.comment("The fewest Minecraft days (20 minutes of play each) between two sightings of one player.")
-                    .defineInRange("minDaysBetweenSightings", 3, 1, 60);
-            sylarMaxDaysBetweenSightings = builder.comment("The most Minecraft days between two sightings of one player (a quiet moment permitting).")
-                    .defineInRange("maxDaysBetweenSightings", 5, 1, 60);
-            sylarDaysInCell = builder.comment("How many Minecraft days after waking he stays in his cell if nobody visits him.")
-                    .defineInRange("daysInCell", 3, 0, 60);
-            sylarRematchDays = builder.comment("How many Minecraft days after a lost duel he comes back for another.")
-                    .defineInRange("rematchDays", 2, 1, 60);
-            sylarVoiceMimicry = builder.comment("Let him speak in a friend's real voice through Simple Voice Chat while he wears their face.",
-                    "Also needs the friend's own consent (their client setting 'Let Sylar copy my voice', off by default). Clips of",
-                    "consenting players' last words are kept in memory only, never written anywhere, and played to one listener.")
-                    .define("voiceMimicry", false);
-            sylarFightMinutes = builder.comment("How long a re-fight in the Collection may run before he closes up.")
-                    .defineInRange("fightMinutes", 10, 2, 60);
-            sylarDrainToLevel = builder.comment("Too fast: once a player's Power Level passes this, he finds them alone one day, holds them by the",
-                    "throat and drains them back down to it. Once per player. 0: he never does.")
-                    .defineInRange("drainToLevel", 6, 0, 19);
-            sylarDrainMinMinutes = builder.comment("The fewest minutes of active play after a player first passes drainToLevel before he comes for them.")
-                    .defineInRange("drainMinMinutes", 60, 0, 6000);
-            sylarDrainMaxMinutes = builder.comment("The most minutes of active play before he comes (when they are next alone).")
-                    .defineInRange("drainMaxMinutes", 150, 0, 6000);
-            sylarDrainAloneBlocks = builder.comment("He comes only when no other player is within this many blocks.")
-                    .defineInRange("drainAloneBlocks", 64, 0, 512);
             builder.pop();
             builder.push("progression");
 
@@ -603,17 +536,9 @@ public final class HeroesEvolvedConfig {
                         .comment("Chance for an eligible player to receive one dormant ability at totality.")
                         .defineInRange("dormantAbilityChance", 0.40D, 0.0D, 1.0D);
 
-                villagerMeltdownChance = builder
-                        .comment("Chance, each Eclipse, that its light wakes a power in one villager near a player: as the sun returns he starts to glow, and his village calls for help on the emergency band (101.10 FM).")
-                        .defineInRange("villagerMeltdownChance", 0.20D, 0.0D, 1.0D);
-
                 giftedVillagerChance = builder
                         .comment("Chance that a villager is born gifted: carrying a dormant power of their own (any power, Empathic Mimicry included) that never claims a player's role. An Empathic Mimic can feel it and copy it. When it wakes, the villager either guards their village or turns on it (see villages.giftedEvilChance).")
                         .defineInRange("giftedVillagerChance", 0.05D, 0.0D, 1.0D);
-
-                villagerMeltdownFuseTicks = builder
-                        .comment("Ticks from a radioactive villager's first glow to his blast. 4800 is four minutes: time to answer a distress call from hundreds of blocks away.")
-                        .defineInRange("villagerMeltdownFuseTicks", 4_800, 200, 12_000);
 
                 builder.pop();
 
@@ -632,12 +557,8 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("giftedRaidChampionChance", 0.3D, 0.0D, 1.0D);
 
                 giftedWildChance = builder
-                        .comment("Chance that an illager spawning on its own (not in a raid or patrol) carries a power. Only villagers and illagers carry powers, until the Wither's first defeat (witherTouchedChance).")
+                        .comment("Chance that an illager spawning on its own (not in a raid or patrol) carries a power. Only villagers and illagers carry powers.")
                         .defineInRange("giftedWildChance", 0.01D, 0.0D, 1.0D);
-
-                witherTouchedChance = builder
-                        .comment("Hard mode: once the Wither has been beaten in a world, the chance that a monster spawning on its own in the Overworld (the kinds in the heroesevolved:wither_touchable entity tag) rises with a power. 0 turns hard mode's monsters off.")
-                        .defineInRange("witherTouchedChance", 0.05D, 0.0D, 1.0D);
 
                 villageIncidentMinutes = builder
                         .comment("Every this many minutes, roll villageIncidentChance: if it hits, a gifted villager in a village within villageIncidentRange of a player wakes (and may turn on their village). 0 turns these off.")
@@ -672,14 +593,6 @@ public final class HeroesEvolvedConfig {
                         .comment("A renegade takes one of its village every this many seconds while nobody stops it. Ten villagers give players several minutes to arrive.")
                         .defineInRange("renegadeKillSeconds", 45, 5, 600);
 
-                overloadChance = builder
-                        .comment("Chance that a gift waking good overloads instead of making its villager a guardian, if it is a power with a storm (Pyrokinesis: a wildfire; Flight: a supercell; Cryokinesis: a blizzard). The storm grows round them until someone reaches them and calms them down.")
-                        .defineInRange("overloadChance", 0.4D, 0.0D, 1.0D);
-
-                overloadTicks = builder
-                        .comment("How long (in ticks) an overload's storm grows before it breaks over its village. Four minutes by default.")
-                        .defineInRange("overloadTicks", 4800, 200, 72_000);
-
                 builder.pop();
 
                 builder.push("meteors");
@@ -695,18 +608,6 @@ public final class HeroesEvolvedConfig {
                 flareCountdownDays = builder
                         .comment("The solar flare that Sylar's final death sends toward Earth takes this many Minecraft days to hit, by the world's own clock, counted only while at least one player is online (sleeping brings it nearer). Read when it starts.")
                         .defineInRange("countdownDays", 4, 1, 30);
-
-                builder.pop();
-
-                builder.push("company");
-
-                companyNotices = builder
-                        .comment("The Company notices: big moves that villagers see, and village troubles ended in front of everyone, raise the Company's attention on a player. As it rises an agent comes to ask questions, then a convoy takes a gifted villager, then agents raid the player's home at night with a Suppressor. Quiet days lower it.")
-                        .define("notices", true);
-
-                companyAttentionScale = builder
-                        .comment("Multiplies everything that raises the Company's attention (0.5: it takes twice as much to be noticed).")
-                        .defineInRange("attentionScale", 1.0D, 0.0D, 10.0D);
 
                 builder.pop();
 

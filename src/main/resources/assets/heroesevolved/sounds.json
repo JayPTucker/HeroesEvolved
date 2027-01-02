@@ -39,15 +39,6 @@
       }
     ]
   },
-  "pod_blast": {
-    "subtitle": "subtitles.heroesevolved.pod_blast",
-    "sounds": [
-      {
-        "name": "heroesevolved:intro/pod_blast",
-        "stream": true
-      }
-    ]
-  },
   "main_menu_intro": {
     "sounds": [
       {
@@ -1571,93 +1562,6 @@
       "heroesevolved:power/mirage/dodge_2"
     ]
   },
-  "story_sealed": {
-    "subtitle": "subtitles.heroesevolved.story_sealed",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_sealed"
-      }
-    ]
-  },
-  "story_years": {
-    "subtitle": "subtitles.heroesevolved.story_years",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_years"
-      }
-    ]
-  },
-  "story_ward": {
-    "subtitle": "subtitles.heroesevolved.story_ward",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_ward"
-      }
-    ]
-  },
-  "story_leaving": {
-    "subtitle": "subtitles.heroesevolved.story_leaving",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_leaving",
-        "stream": true
-      }
-    ]
-  },
-  "story_exploring": {
-    "subtitle": "subtitles.heroesevolved.story_exploring",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_exploring",
-        "stream": true
-      }
-    ]
-  },
-  "story_exit": {
-    "subtitle": "subtitles.heroesevolved.story_exit",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_exit",
-        "stream": true
-      }
-    ]
-  },
-  "story_after_blast": {
-    "subtitle": "subtitles.heroesevolved.story_after_blast",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_after_blast",
-        "stream": true
-      }
-    ]
-  },
-  "story_peter": {
-    "subtitle": "subtitles.heroesevolved.story_peter",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_peter",
-        "stream": true
-      }
-    ]
-  },
-  "story_ted": {
-    "subtitle": "subtitles.heroesevolved.story_ted",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_ted",
-        "stream": true
-      }
-    ]
-  },
-  "story_wake_music": {
-    "subtitle": "subtitles.heroesevolved.story_wake_music",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/story_wake_music",
-        "stream": true
-      }
-    ]
-  },
   "lastday_ringing": {
     "subtitle": "subtitles.heroesevolved.lastday_ringing",
     "sounds": [
@@ -1671,108 +1575,6 @@
     "sounds": [
       {
         "name": "heroesevolved:story/lastday_shatter"
-      }
-    ]
-  },
-  "sylar_viewing": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_viewing",
-        "stream": true
-      }
-    ]
-  },
-  "sylar_unlocked": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_unlocked",
-        "stream": true
-      }
-    ]
-  },
-  "sylar_masterwork": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_masterwork",
-        "stream": true
-      }
-    ]
-  },
-  "sylar_stinger": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_stinger"
-      }
-    ]
-  },
-  "sylar_last_chord": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_last_chord"
-      }
-    ]
-  },
-  "music_disc.the_collection": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/sylar_record",
-        "stream": true
-      }
-    ]
-  },
-  "wither_hunger": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_hunger",
-        "stream": true
-      }
-    ]
-  },
-  "wither_vessel": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_vessel",
-        "stream": true
-      }
-    ]
-  },
-  "wither_critical": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_critical",
-        "stream": true
-      }
-    ]
-  },
-  "wither_last_chord": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_last_chord",
-        "stream": true
-      }
-    ]
-  },
-  "wither_stinger": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_stinger",
-        "stream": true
-      }
-    ]
-  },
-  "wither_aftermath": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_aftermath",
-        "stream": true
-      }
-    ]
-  },
-  "music_disc.containment": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/wither_record",
-        "stream": true
       }
     ]
   },
@@ -1924,14 +1726,6 @@
     "sounds": [
       {
         "name": "heroesevolved:music/all_the_way_down",
-        "stream": true
-      }
-    ]
-  },
-  "under_the_crown": {
-    "sounds": [
-      {
-        "name": "heroesevolved:music/under_the_crown",
         "stream": true
       }
     ]
@@ -2114,15 +1908,6 @@
     "sounds": [
       {
         "name": "heroesevolved:music/sylar_wayback_end",
-        "stream": true
-      }
-    ]
-  },
-  "company_raid_music": {
-    "subtitle": "subtitles.heroesevolved.company_raid_music",
-    "sounds": [
-      {
-        "name": "heroesevolved:music/company_raid",
         "stream": true
       }
     ]

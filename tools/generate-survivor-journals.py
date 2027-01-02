@@ -1,6 +1,6 @@
 """Generate vanilla Book and Quill loot from survivor-journals.json. No mod item or quest reward.
 
-Run with py -3 tools/generate-survivor-journals.py [--check]. Existing supplies and story-note rolls stay intact.
+Run with py -3 tools/generate-survivor-journals.py [--check]. The chests of town houses roll for one (tools/generate-town-buildings.py, LOOT).
 """
 import argparse
 import json
@@ -31,17 +31,6 @@ def main():
         })
     generated = {"type": "minecraft:chest", "pools": [{"rolls": 1, "entries": entries}]}
     outputs = {LOOT / "survivor_journals.json": generated}
-    # A separate optional roll preserves all pre-existing supplies and story-note odds.
-    for name in ("ruins_house", "odessa_supplies"):
-        path = LOOT / f"{name}.json"
-        table = json.loads(path.read_text(encoding="utf-8"))
-        table["pools"] = [p for p in table["pools"] if p.get("name") != "heroesevolved:survivor_journals"]
-        table["pools"].append({
-            "name": "heroesevolved:survivor_journals", "rolls": 1,
-            "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
-            "entries": [{"type": "minecraft:loot_table", "value": "heroesevolved:chests/survivor_journals"}]
-        })
-        outputs[path] = table
     stale = []
     for path, data in outputs.items():
         expected = json.dumps(data, ensure_ascii=False, indent=2) + "\n"

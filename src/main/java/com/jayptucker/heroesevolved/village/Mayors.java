@@ -80,7 +80,7 @@ public final class Mayors {
     static final int VOICE = 92;
     /** Standing a refusal earns: the hero, and anyone else there. */
     public static final int REFUSED_HERO = 4, REFUSED = 2;
-    /** Ruins the surveyor's map can lead to. */
+    /** What the surveyor's map can lead to: a relay station. */
     static final TagKey<Structure> MAPPED = TagKey.create(Registries.STRUCTURE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "on_mayor_maps"));
     /** On the game-test server the mayors keep still (no one chosen, nobody glows or talks) unless a test asks. */
     public static boolean testing;
@@ -608,18 +608,18 @@ public final class Mayors {
         return stack;
     }
 
-    /** A map to the nearest ruin of the old towns, with a little for the road; or, if there is none near, more emeralds. */
+    /** A map to the nearest relay station, with a little for the road; or, if there is none near, more emeralds. */
     static void map(ServerLevel level, VillageMemory.Village v, ServerPlayer p) {
-        BlockPos ruin = level.findNearestMapStructure(MAPPED, v.bell, 50, true);
-        if (ruin == null) {
+        BlockPos place = level.findNearestMapStructure(MAPPED, v.bell, 50, true);
+        if (place == null) {
             give(p, new ItemStack(Items.EMERALD, 20));
             p.sendSystemMessage(Component.literal("The surveyor had nothing new to show you, so " + title(v) + " paid you instead.")
                     .withStyle(ChatFormatting.GRAY));
             return;
         }
-        ItemStack map = MapItem.create(level, ruin.getX(), ruin.getZ(), (byte) 2, true, true);
+        ItemStack map = MapItem.create(level, place.getX(), place.getZ(), (byte) 2, true, true);
         MapItem.renderBiomePreviewMap(level, map);
-        MapItemSavedData.addTargetDecoration(map, ruin, "+", MapDecorationTypes.RED_X);
+        MapItemSavedData.addTargetDecoration(map, place, "+", MapDecorationTypes.RED_X);
         map.set(DataComponents.CUSTOM_NAME, Component.literal("The Surveyor's Map").withStyle(s -> s.withItalic(false)));
         give(p, map);
         give(p, new ItemStack(Items.EMERALD, 8));
