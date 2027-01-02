@@ -74,6 +74,8 @@ public final class PlayerHomes extends SavedData {
     public static final int BESIDE = 24, FAR = 64, STEP = 6;
     /** How many whole blocks make walls, and a build. */
     static final int WALLS = 20, BUILD = 200;
+    /** The same, for a home looked for in another world ({@code builds/OldHomes}). */
+    public static final int LIVED_IN = WALLS;
     /** A part of one smaller than this in a chunk of its own is a fence or a lamp that belongs to it. */
     private static final int BIT = 4;
     /** How far round a bed, or an old house's things, its walls are taken to be. */
@@ -124,7 +126,7 @@ public final class PlayerHomes extends SavedData {
         List<BoundingBox> homes = new ArrayList<>();
         data.marked(level, wide, homes);
         data.woken(level, wide, given, homes);
-        for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.dimension.equals(level.dimension())) homes.add(BoundingBox.fromCorners(b.min, b.max));
+        for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.dimension.equals(level.dimension()) && !b.imported()) homes.add(BoundingBox.fromCorners(b.min, b.max));
         if (level.dimension() == Level.OVERWORLD) old(level, wide, homes);
         homes.removeIf(h -> !h.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ()));
         return new Near(List.copyOf(homes));

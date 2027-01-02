@@ -516,7 +516,7 @@ public final class AdminStory {
         ServerLevel end = server.getLevel(Level.END);
         return end != null && end.getDragonFight() != null && !((EndFightAccess) end.getDragonFight()).heroes$dragonKilled();
     }
-    static void noDragon(MinecraftServer server) {
+    public static void noDragon(MinecraftServer server) {
         ServerLevel end = server.getLevel(Level.END);
         if (end == null || end.getDragonFight() == null) return;
         dismiss(server);

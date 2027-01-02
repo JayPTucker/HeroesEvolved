@@ -76,7 +76,8 @@ public final class AdminEvents {
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
-            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id); }
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)
+            || com.jayptucker.heroesevolved.builds.BuildImport.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
@@ -84,6 +85,7 @@ public final class AdminEvents {
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
         if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
         if (com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)) return active ? "SOME STANDING" : "NONE STANDING";
+        if (com.jayptucker.heroesevolved.builds.BuildImport.ROW.equals(id)) return active ? "BUILDS TO BRING" : "NOTHING WAITING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -350,6 +352,10 @@ public final class AdminEvents {
                         + " Drop is a test: a real crater and a real wreck near them.",
                 com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
+        // Another world's (builds/BuildImport): its buttons are the worlds there are, and then what was found in one.
+        List<String> imports = com.jayptucker.heroesevolved.builds.BuildImport.buttons(server);
+        out.add(entry(com.jayptucker.heroesevolved.builds.BuildImport.ROW, "Import builds from an old world", true, "Whole world",
+                com.jayptucker.heroesevolved.builds.BuildImport.status(server), com.jayptucker.heroesevolved.builds.BuildImport.some(server), !imports.isEmpty(), imports.toArray(String[]::new)));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Cross, End pieces, Visit, Undo, Dirt and the sword's / rest: whole world / cancel: all in the air",
@@ -362,7 +368,7 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards", "Dirt and blood on selected: on / off",
-                "Selected knows the shop's door: yes / no", "Hand selected the hilt", "Shut selected's door"));
+                "Selected knows the shop's door: yes / no", "Hand selected the hilt", "Shut selected's door", "This world begins with the fall"));
         // What sleeps in whoever crossed (2.0: newpower/Sleepers).
         List<String> sleepers = com.jayptucker.heroesevolved.newpower.Sleepers.status(server);
         out.add(entry(NEW_POWERS, "New powers waking (2.0)", true, "The first three: " + (player ? target.getName().getString() : "an online player you select") + ", once they have crossed",
@@ -891,12 +897,14 @@ public final class AdminEvents {
                 case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
                 default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
             };
+            case com.jayptucker.heroesevolved.builds.BuildImport.ROW -> com.jayptucker.heroesevolved.builds.BuildImport.press(server, variant);
             case "houses" -> variant == 0 && target == null ? "Select an online player."
                     : com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, variant == 0 ? target : null) + " home(s) are back where they stood.";
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
                 case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
+                case 12 -> com.jayptucker.heroesevolved.newworld.Beginning.begin(server);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.cross(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);

@@ -186,6 +186,19 @@
           "type": "minecraft:the_end"
         }
       }
+    },
+    "heroesevolved:sky": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "layers": [],
+          "lakes": false,
+          "features": false,
+          "structure_overrides": [],
+          "biome": "minecraft:the_void"
+        }
+      }
     }
   }
 }

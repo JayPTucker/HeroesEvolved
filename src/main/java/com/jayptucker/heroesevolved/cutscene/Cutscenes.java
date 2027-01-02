@@ -189,7 +189,7 @@ public final class Cutscenes {
         if (PrologueService.isWaiting(p) || PrologueService.isMember(p)) return "they are living the Last Day";
         if (WayBack.travelling(p)) return "they are on their way back in time";
         if (TimeIntroService.isVisiting(p) || TimeGather.gathering(p)) return "they are in a vision of Odessa";
-        if (BlackHole.held(p) || LastCut.watching(p) || Landfall.falling(p) || SolarFlare.watching(p) || Plunge.watching(p)) return "a cutscene is already playing for them";
+        if (BlackHole.held(p) || LastCut.watching(p) || Landfall.falling(p) || com.jayptucker.heroesevolved.newworld.Beginning.held(p) || SolarFlare.watching(p) || Plunge.watching(p)) return "a cutscene is already playing for them";
         if (EndBattle.active() && p.level().dimension().equals(Level.END)) return "they are in the End while its fight is on";
         return null;
     }

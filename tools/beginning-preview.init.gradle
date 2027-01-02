@@ -1,0 +1,27 @@
+// A new world as a player starts one: the fall as its loading screen, the land, the strike, the title and getting up (newworld/BeginningPreview). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('beginningPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/beginning-preview')
+                        def size = (project.findProperty('size') ?: '1600x1000').toString().split('x')
+                        programArguments.addAll('--width', size[0], '--height', size[1])
+                        if (project.hasProperty('frames')) systemProperty('heroes.preview.frames', project.property('frames'))
+                        systemProperty('heroes.preview.beginning', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('beginningPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -113,7 +113,7 @@ public final class Landfall {
         // Someone new to the server comes with nothing but what the server itself gives them: that doesn't burn.
         // Nor does anything of someone's who has fallen before.
         boolean lost = c != null && c.power() != null && com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(p).assignedPower().isEmpty();
-        Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, lost, show || c == null || !c.before() && !"newcomer".equals(c.how()), show);
+        Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, lost, show || c == null || !c.before() && !c.bare(), show);
         FALLS.put(p.getUUID(), fall);
         last = fall;
         TitleLand.hold(world, p.getUUID());
@@ -501,12 +501,12 @@ public final class Landfall {
         if (c.landed()) { rest(p, world); return; }
         if (!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.FALL)) {
             land(p, world, c.landing(), p.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SPECTATOR
-                    ? net.minecraft.world.level.GameType.SURVIVAL : p.gameMode.getGameModeForPlayer(), "sylar".equals(c.how()) || "walked".equals(c.how()));
+                    ? net.minecraft.world.level.GameType.SURVIVAL : p.gameMode.getGameModeForPlayer(), c.debris());
             return;
         }
         if (p.level() != world) Crossing.drop(p, world, c.landing(), p.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SPECTATOR
                 ? net.minecraft.world.level.GameType.SURVIVAL : p.gameMode.getGameModeForPlayer());
-        begin(p, world, c.landing(), "sylar".equals(c.how()) || "walked".equals(c.how()));
+        begin(p, world, c.landing(), c.debris());
     }
 
     /** Before Meteors forgets what is in the sky: a piece that hasn't landed is still owed. */

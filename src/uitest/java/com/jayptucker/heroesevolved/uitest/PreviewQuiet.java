@@ -74,6 +74,17 @@ public final class PreviewQuiet {
     }
 
     /**
+     * A preview's worlds begin as they did before every world began with the fall, with Volume One's parts where they were: a driver sets its own
+     * stage. Only the one of that beginning has the game do as it does for a player.
+     */
+    @SubscribeEvent public static void world(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+        boolean real = Boolean.getBoolean("heroes.preview.beginning");
+        if (!previewRun()) return;
+        com.jayptucker.heroesevolved.newworld.Beginning.byItself(real);
+        com.jayptucker.heroesevolved.story.VolumeOne.tell(!real);
+    }
+
+    /**
      * A slower game for a run whose frames are slow (a shader pack: {@code tools/shaders.init.gradle} sets
      * {@code -Dheroes.preview.tickrate=4}). Drivers stage and capture by client tick; when a frame takes longer than a
      * tick, several ticks pass in one frame and a capture set for one tick lands late or not at all. The client follows

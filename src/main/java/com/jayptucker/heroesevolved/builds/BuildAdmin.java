@@ -33,7 +33,7 @@ public final class BuildAdmin {
     public static List<String> list(MinecraftServer server) {
         List<String> out = new ArrayList<>();
         for (Builds.Build b : Builds.get(server).all()) out.add(b.line());
-        if (out.isEmpty()) out.add("No builds are marked. Start with /heroesevolved builds mark.");
+        if (out.isEmpty()) out.add("No builds are marked. Start with /heroesevolved builds mark, or bring them from an old world with /heroesevolved builds import.");
         return out;
     }
 
@@ -94,9 +94,10 @@ public final class BuildAdmin {
     public static String refreshAll(MinecraftServer server) { return refresh(server, null); }
 
     static String refresh(MinecraftServer server, @Nullable String name) {
-        if (name == null) { int n = BuildKeeper.copyAll(server, "copied by an admin"); return n == 0 ? "No builds are marked." : "Copying " + n + " build(s) as they stand now."; }
+        if (name == null) { int n = BuildKeeper.copyAll(server, "copied by an admin"); return n == 0 ? "No builds are marked in this world." : "Copying " + n + " build(s) as they stand now."; }
         Builds.Build b = Builds.get(server).get(name);
         if (b == null) return none(name);
+        if (b.imported()) return elsewhere(b) + " To read it again, remove it and import it once more.";
         BuildKeeper.copy(b, "copied by an admin");
         return "Copying " + b.name + " as it stands now.";
     }
@@ -112,6 +113,7 @@ public final class BuildAdmin {
     static String show(ServerPlayer p, String name) {
         Builds.Build b = Builds.get(p.getServer()).get(name);
         if (b == null) return none(name);
+        if (b.imported()) return b.line() + ". " + elsewhere(b);
         BuildMarking.Marks m = BuildMarking.marks(p);
         if (m == null || !m.on) BuildMarking.toggle(p);
         BuildMarking.show(p, b);
@@ -121,6 +123,7 @@ public final class BuildAdmin {
 
     static String visit(ServerPlayer p, String name) {
         Builds.Build b = Builds.get(p.getServer()).get(name);
+        if (b != null && b.imported()) return b.line() + ". " + elsewhere(b);
         ServerLevel level = b == null ? null : p.getServer().getLevel(b.dimension);
         if (level == null) return none(name);
         p.teleportTo(level, b.middle().getX() + .5, b.max.getY() + 1.5, b.middle().getZ() + .5, p.getYRot(), 60);
@@ -148,6 +151,8 @@ public final class BuildAdmin {
         Builds.get(server).fell(b, null);
         return b.name + " will come down again for whoever it belongs to. The wreck already there stays.";
     }
+
+    private static String elsewhere(Builds.Build b) { return "It stands in " + b.from + ", not in this world."; }
 
     private static String none(String name) { return "There is no build called " + name + "."; }
 }

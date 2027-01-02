@@ -40,7 +40,7 @@ import java.util.UUID;
  * wakes it. Everything that asks any of that asks here; {@link Draw} says which, {@link SleeperData} keeps it.
  *
  * <ul>
- * <li>Whoever had a power when they crossed lands with none. Once they are on their feet a new one lies down in them,
+ * <li>Whoever had a power when they crossed lands with none, and so does everyone in a world that begins with the fall. Once they are on their feet a new one lies down in them,
  *     without a word ({@link #owed}), and wakes the first time they are in real danger, through the same awakening as
  *     any other ({@code events/AwakeningService}).</li>
  * <li>If nothing has by the first dawn after a whole night there, it wakes by itself ({@link #dawn}).</li>
@@ -68,10 +68,10 @@ public final class Sleepers {
 
     // ---- Who is given one
 
-    /** Whether {@code p} is owed a power for the one they left behind: once, whenever they crossed (before this was built, too). */
+    /** Whether {@code p} is owed a power, for the one they left behind or because this is where their world began: once, whenever they crossed (before this was built, too). */
     public static boolean owed(ServerPlayer p) {
         NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
-        return c != null && !has(p) && !Bearer.is(p) && (c.power() != null && !given(p) || again(p));
+        return c != null && !has(p) && !Bearer.is(p) && ((c.power() != null || c.began()) && !given(p) || again(p));
     }
 
     /** What slept in them went to somebody else (the console chose so): they are due another. */
@@ -183,7 +183,7 @@ public final class Sleepers {
     private static void drawTogether(MinecraftServer server, List<ServerPlayer> online) {
         List<ServerPlayer> who = new ArrayList<>();
         for (ServerPlayer p : online) {
-            boolean coming = BlackHole.held(p) && !NewWorld.crossed(p) && before(p) != null && !Bearer.comes(p);
+            boolean coming = (BlackHole.held(p) && before(p) != null || com.jayptucker.heroesevolved.newworld.Beginning.held(p)) && !NewWorld.crossed(p) && !Bearer.comes(p);
             // (Whoever has seen a sign of theirs keeps it.)
             if ((coming || owed(p)) && !(kept(p) && SleeperData.get(server).of(p.getUUID()).shown)) who.add(p);
         }

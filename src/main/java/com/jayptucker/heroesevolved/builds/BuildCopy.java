@@ -145,6 +145,9 @@ public final class BuildCopy {
         return new BuildCopy(palette, kept.pack(), land, held, biome);
     }
 
+    /** Whether {@code s} is what land is made of. */
+    static boolean isLand(BlockState s) { return land(s) != 0; }
+
     private static int land(BlockState s) {
         if (s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.FARMLAND)) return TURF;
         if (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK)) return SOIL;

@@ -63,7 +63,7 @@ public final class CutsceneGuard {
         return Cutscenes.showing(p) || ChapterTitles.watching(p) || com.jayptucker.heroesevolved.reborn.Girders.watching(p) || com.jayptucker.heroesevolved.reborn.Leaving.watching(p) || com.jayptucker.heroesevolved.reborn.TrackerScene.watching(p) || com.jayptucker.heroesevolved.reborn.ColdRoom.watching(p)
                 || com.jayptucker.heroesevolved.reborn.DeepHall.watching(p) || com.jayptucker.heroesevolved.reborn.IronDoor.watching(p) || com.jayptucker.heroesevolved.reborn.Reunion.watching(p) || com.jayptucker.heroesevolved.reborn.Morning.watching(p) || com.jayptucker.heroesevolved.reborn.CountedIn.watching(p) || com.jayptucker.heroesevolved.reborn.NineFifteen.watching(p) || com.jayptucker.heroesevolved.reborn.ThirdMast.watching(p) || com.jayptucker.heroesevolved.reborn.LastNight.watching(p) || com.jayptucker.heroesevolved.reborn.Mending.watching(p) || com.jayptucker.heroesevolved.reborn.Splinter.watching(p) || com.jayptucker.heroesevolved.reborn.Supper.watching(p) || com.jayptucker.heroesevolved.reborn.NightCall.watching(p) || com.jayptucker.heroesevolved.nights.Felt.watching(p)
                 || EndBattle.revealing(p) || LastCut.watching(p) || BlackHole.held(p) || BlackHole.drawing(p) || Plunge.watching(p)
-                || SolarFlare.watching(p) || Landfall.falling(p)
+                || SolarFlare.watching(p) || Landfall.falling(p) || com.jayptucker.heroesevolved.newworld.Beginning.held(p)
                 || WayBack.filming(p) || TimeIntroService.isVisiting(p)
                 || PrologueService.isMember(p) || PrologueService.isWaiting(p) || BunkerService.inPod(p)
                 || ClaireCage.telling(p);

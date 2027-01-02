@@ -4,11 +4,15 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.DazeView;
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.client.hole.HeldClient;
+import com.jayptucker.heroesevolved.newworld.Beginning;
 import com.jayptucker.heroesevolved.newworld.LoadingGeometry;
 import com.jayptucker.heroesevolved.newworld.NewWorldGeometry;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -42,6 +46,9 @@ public final class LoadingFall {
     static final int LIDS = 0x2A0B06;
     /** Ticks since it began, or -1; since the land was there, or -1; how white and how lettered the screen was as it began. */
     private static int age = -1, leaving = -1;
+    /** Whether there is no land to wait for yet (the server is still choosing it: {@code newworld/Beginning}); and how old it was when there was. */
+    private static boolean nowhere;
+    private static int from;
     private static float light, lettered, drawn;
     private static int frames;
     /** Whether the game has asked {@link #down} lately: if some other mod has taken that away, nothing builds the land unseen, and it is not waited for. */
@@ -59,8 +66,12 @@ public final class LoadingFall {
     public static boolean leaving() { return leaving >= 0; }
 
     /** From a screen as white as {@code white} (black if 0), with the word on it already as far as {@code word}. */
-    static void begin(float white, float word) { age = 0; leaving = -1; light = white; lettered = word; drawn = 0; asked = 0; }
-    static void stop() { age = leaving = -1; }
+    static void begin(float white, float word) { word = Math.max(word, LoadingGeometry.smooth(.4F, 1, before())); Beginning.seen(); age = 0; leaving = -1; from = 0; nowhere = false; light = white; lettered = word; drawn = 0; asked = 0; }
+    static void stop() { age = leaving = -1; nowhere = false; }
+    /** There is nowhere to fall to yet; and now there is: it goes on as it was, through the change of world. */
+    static void nowhere() { nowhere = true; }
+    static boolean waiting() { return on() && nowhere; }
+    static void somewhere() { nowhere = false; from = age; asked = 0; drawn = 0; }
 
     /** One tick of it, falling toward {@code aim}. True once the land is there and their eyes are shut on it. */
     static boolean tick(Minecraft mc, Vec3 aim) {
@@ -71,9 +82,12 @@ public final class LoadingFall {
             HeroesEvolved.LOGGER.info("The new world was there after {} ticks, {}% of the land round the landing drawn", age, Math.round(drawn * 100));
             return true;
         }
-        if (age % 2 == 0 || age >= LoadingGeometry.MOST) {
-            drawn = land(mc, aim, LoadingGeometry.round(age));
-            if (LoadingGeometry.over(age, drawn)) leaving = 0;
+        if (nowhere) return false;
+        // (The land has as long to come as it always had, counted from when there was any.)
+        int since = age - from;
+        if (age % 2 == 0 || since >= LoadingGeometry.MOST) {
+            drawn = land(mc, aim, LoadingGeometry.round(since));
+            if (LoadingGeometry.over(Math.max(since, Math.min(age, LoadingGeometry.LEAST)), drawn)) leaving = 0;
         }
         return false;
     }
@@ -111,9 +125,34 @@ public final class LoadingFall {
         return seen;
     }
 
+    /**
+     * A world that begins with the fall is being made ({@link Beginning#making}): what the game shows meanwhile (its square of chunks, "Loading
+     * terrain...") goes dark at once, and the word is there, until their eyes open. How far that has come, 0 to 1.
+     */
+    private static float before() {
+        if (!Beginning.making() || Minecraft.getInstance().getSingleplayerServer() == null) { darkSince = 0; return 0; }
+        long now = net.minecraft.Util.getMillis();
+        if (darkSince == 0) darkSince = now;
+        return Mth.clamp((now - darkSince) / 900F, 0, 1);
+    }
+    private static long darkSince;
+
+    @SubscribeEvent public static void before(ScreenEvent.Render.Post event) {
+        if (on() || !(event.getScreen() instanceof LevelLoadingScreen || event.getScreen() instanceof ReceivingLevelScreen || event.getScreen() instanceof GenericMessageScreen)) return;
+        float dark = before();
+        if (dark <= 0) return;
+        GuiGraphics g = event.getGuiGraphics();
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * Math.min(1, dark * 1.5F)) << 24);
+        LoadingWord.draw(g, LoadingGeometry.smooth(.4F, 1, dark));
+        g.pose().popPose();
+    }
+
     /** The game's own loading screen, which is up for the first of it, gives way. */
     @SubscribeEvent public static void loading(ScreenEvent.Render.Pre event) {
-        if (on() && event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) event.setCanceled(true);
+        if (on() && event.getScreen() instanceof ReceivingLevelScreen) event.setCanceled(true);
     }
 
     /** How loud the wind is: from nothing as they come to, and far off while their head swims. */

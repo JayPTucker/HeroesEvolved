@@ -287,7 +287,7 @@ public final class Choices {
         if (asleep != null && s != null && s.given != SleeperData.Sleeper.NEVER) return "Drawn: " + label(asleep) + ", asleep in them, not woken yet";
         if (asleep != null) return "Drawn: " + label(asleep) + ", for when they are on their feet";
         if (crossed == null) return "Not drawn yet: they haven't crossed";
-        boolean due = s != null && s.again || crossed.power() != null && (s == null || s.given == SleeperData.Sleeper.NEVER);
+        boolean due = s != null && s.again || (crossed.power() != null || crossed.began()) && (s == null || s.given == SleeperData.Sleeper.NEVER);
         return due ? "Not drawn yet: they get one once they are on their feet" : "Nothing drawn: they get one at the new world's Eclipse";
     }
 
@@ -330,7 +330,7 @@ public final class Choices {
             String state = state(server, id, power), why = NewPowers.WORLDWALKING.equals(power) && hadTime(server, id) ? "had Space-Time" : "";
             out.add(name(server, id) + (why.isEmpty() && state.isEmpty() ? "" : " (" + why + (why.isEmpty() || state.isEmpty() ? "" : ", ") + state + ")"));
         }
-        return out.isEmpty() ? NewPowers.WORLDWALKING.equals(power) && !NewWorldData.get(server).any() ? "the last cut decides" : "nobody yet" : String.join(", ", out);
+        return out.isEmpty() ? NewPowers.WORLDWALKING.equals(power) && !NewWorldData.get(server).any() ? (NewWorldData.get(server).begins() ? "the first to come down" : "the last cut decides") : "nobody yet" : String.join(", ", out);
     }
     private static String state(MinecraftServer server, UUID id, ResourceLocation power) {
         return power.equals(awake(server, id)) ? "woken" : NewWorldData.get(server).crossed(id) != null ? "not woken" : "";

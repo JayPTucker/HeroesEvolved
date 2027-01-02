@@ -209,7 +209,7 @@ public final class NewWorld {
         ServerLevel overworld = server.overworld();
         if (!overworld.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT)) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers())
-            if (p != comer && !com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) && !Landfall.falling(p)) return;
+            if (p != comer && !Beginning.held(p) && !com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) && !Landfall.falling(p)) return;
         long day = overworld.getDayTime(), then = NewWorldGeometry.sunny(day, overworld.isRaining() || overworld.getLevelData().isRaining());
         if (then != day) overworld.setDayTime(then);
         com.jayptucker.heroesevolved.events.EclipseService.clearSky(server, day);
@@ -288,7 +288,7 @@ public final class NewWorld {
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null || Beginning.join(p)) return;
         if (crossed(p) || !fresh(p) || !newcomersFall(p.getServer()) || HoleData.get(p.getServer()).holds(p.getUUID())) return;
         Crossing.newcomer(p);
     }

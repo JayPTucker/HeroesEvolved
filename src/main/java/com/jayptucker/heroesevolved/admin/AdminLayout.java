@@ -354,11 +354,12 @@ public final class AdminLayout {
             new Group("THE COMPANY", List.of(row("company", "company").with(ATTENTION_CLEAR, ATTENTION_NOTICED, ATTENTION_WATCHED, ATTENTION_HUNTED))),
             new Group("ON THE ROAD", List.of(row("travellers", "travellers"), row("foretold", "foretold"))));
     private static final List<Group> NEW_WORLD = List.of(
-            new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
+            new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), row("builds_import", com.jayptucker.heroesevolved.builds.BuildImport.ROW), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
             new Group("NIGHTS", List.of(row("new_nights", NightsAdmin.ROW))),
             new Group("FORCE FIELDS", List.of(row("force_fields", FieldsAdmin.ROW))),
             new Group("TOWNS", List.of(named("town_shops", "Town shops and police", "town"), row("new_population", "population"), row("new_mayor", "mayor"), some("first_town", "The first town", FirstTownAdmin.ROW, 0, 1, 8, 9))),
             new Group("ON THE ROAD", List.of(row("new_travellers", "travellers"))),
+            new Group("WHERE THIS WORLD BEGINS", List.of(just("begins", "It begins with the fall", "A world made since Volume Two came begins with the fall: everybody who joins it falls out of the sky, and there is no old world to play. This makes an older world begin so as well, for everyone who hasn't crossed.", "newworld", 12))),
             new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));
 
     private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
@@ -571,6 +572,7 @@ public final class AdminLayout {
             case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
             case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
+            case "newworld 12" -> "Volume One's story is over in this world for good, and everyone online who hasn't crossed falls into the new world at once. Their old power and ender chest stay behind.";
             case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns half the armor they wear and any radio. Undoing it gives back the power and the ender chest, not what burned.";
             case "meridian 4" -> "In a minute the flare hits the new world for everyone, whatever chapter they are in. What it burns and dries stays so. Stop the countdown before then, and nothing has happened.";
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";

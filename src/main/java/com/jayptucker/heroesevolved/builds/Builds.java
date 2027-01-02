@@ -25,7 +25,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 /**
- * The builds an admin has marked in the old world (docs/falling-builds.md): where each stands, whose it is, when it was
+ * The builds an admin has marked in the old world, or brought from one ({@link BuildImport}; docs/falling-builds.md): where each stands, whose it is, when it was
  * last copied ({@link BuildKeeper} keeps the copies themselves) and whether it has come down in the new world.
  */
 public final class Builds extends SavedData {
@@ -45,6 +45,8 @@ public final class Builds extends SavedData {
         Vec3i size;
         boolean fell;
         @Nullable BlockPos at;
+        /** The folder of the old world it was brought from ({@link BuildImport}), or "": it stands nowhere in this one, and its copy is all there is of it. */
+        String from = "";
 
         Build(String name, ResourceKey<Level> dimension, BlockPos min, BlockPos max) { this.name = name; this.dimension = dimension; this.min = min; this.max = max; this.size = max.subtract(min).offset(1, 1, 1); }
 
@@ -55,12 +57,13 @@ public final class Builds extends SavedData {
         public boolean fell() { return fell; }
         public @Nullable BlockPos landed() { return at; }
         public Vec3i size() { return size; }
+        public boolean imported() { return !from.isEmpty(); }
         BlockPos middle() { return new BlockPos((min.getX() + max.getX()) / 2, (min.getY() + max.getY()) / 2, (min.getZ() + max.getZ()) / 2); }
 
         /** A line for the console and the list. */
         public String line() {
             long minutes = (System.currentTimeMillis() - copied) / 60_000;
-            String when = copied == 0 ? "not copied yet" : "copied " + (minutes < 1 ? "just now" : minutes < 120 ? minutes + " min ago" : minutes / 60 + " h ago") + (why.isEmpty() ? "" : " (" + why + ")");
+            String when = copied == 0 ? "not copied yet" : (imported() ? "brought from " + from + " " : "copied ") + (minutes < 1 ? "just now" : minutes < 120 ? minutes + " min ago" : minutes / 60 + " h ago") + (why.isEmpty() || imported() ? "" : " (" + why + ")");
             return name + ": " + (owners.isEmpty() ? "everyone's, so it never falls" : String.join(", ", owners.values())) + "; " + BuildMarking.size(min, max) + ", " + blocks + " blocks, " + when
                     + (fell ? "; came down at " + (at == null ? "?" : at.toShortString()) : "");
         }
@@ -110,6 +113,7 @@ public final class Builds extends SavedData {
             t.putInt("blocks", b.blocks);
             t.putIntArray("size", new int[]{b.size.getX(), b.size.getY(), b.size.getZ()});
             t.putBoolean("fell", b.fell);
+            if (b.imported()) t.putString("from", b.from);
             if (b.at != null) t.put("at", NbtUtils.writeBlockPos(b.at));
             list.add(t);
         }
@@ -117,7 +121,8 @@ public final class Builds extends SavedData {
         return tag;
     }
 
-    private static Builds load(CompoundTag tag, HolderLookup.Provider registries) {
+    /** What was saved in {@code tag}, another world's too ({@link OldWorld}). */
+    static Builds load(CompoundTag tag, @Nullable HolderLookup.Provider registries) {
         Builds out = new Builds();
         for (Tag raw : tag.getList("builds", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) raw;
@@ -133,6 +138,7 @@ public final class Builds extends SavedData {
             b.blocks = t.getInt("blocks");
             if (t.getIntArray("size") instanceof int[] size && size.length == 3) b.size = new Vec3i(size[0], size[1], size[2]);
             b.fell = t.getBoolean("fell");
+            b.from = t.getString("from");
             b.at = NbtUtils.readBlockPos(t, "at").orElse(null);
             out.builds.put(name, b);
         }

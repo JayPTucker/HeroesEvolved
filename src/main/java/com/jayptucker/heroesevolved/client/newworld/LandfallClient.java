@@ -102,10 +102,18 @@ public final class LandfallClient {
     /** The server's word about player {@code who}. */
     public static void heard(int who, int what, Vec3 at, int then) {
         Minecraft mc = Minecraft.getInstance();
-        boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.LOADING;
+        boolean falls = what == LandfallPayload.FALLING || what == LandfallPayload.LOADING || what == LandfallPayload.WAITING;
         if (falls && mc.level != null) FALLERS.put(who, new Faller(com.jayptucker.heroesevolved.client.FilmClock.tick(), at));
         else FALLERS.remove(who);
         if (mc.player == null || who != mc.player.getId()) return;
+        if (what == LandfallPayload.LOADING && stage == Stage.FALLING && LoadingFall.waiting()) {
+            // There is somewhere to fall to, in another world: they hang in its sky now, and have seen nothing of that.
+            aim = at;
+            LoadingFall.somewhere();
+            mc.getSoundManager().play(new Wind());
+            HeroesEvolved.LOGGER.info("Falling into the new world toward {}", at);
+            return;
+        }
         if (falls) {
             ThroneFilm.end();
             throne = 0;
@@ -121,10 +129,11 @@ public final class LandfallClient {
             woke = eyes >= 0;
             from = hung = 0;
             LoadingFall.stop();
-            if (woke && what == LandfallPayload.LOADING) LoadingFall.begin(light, com.jayptucker.heroesevolved.client.hole.HeldClient.word());
+            if (woke && what != LandfallPayload.FALLING) LoadingFall.begin(light, com.jayptucker.heroesevolved.client.hole.HeldClient.word());
+            if (woke && what == LandfallPayload.WAITING) LoadingFall.nowhere();
             if (before == null) before = mc.options.getCameraType();
             mc.getSoundManager().play(new Wind());
-            HeroesEvolved.LOGGER.info("Falling into the new world toward {}", at);
+            HeroesEvolved.LOGGER.info(what == LandfallPayload.WAITING ? "In the sky, until there is somewhere to fall to" : "Falling into the new world toward {}", at);
         } else if (what == LandfallPayload.STRUCK || what == LandfallPayload.TITLED) {
             stage = Stage.STRUCK;
             struckAt = at;

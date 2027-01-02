@@ -58,30 +58,33 @@ final class Stores {
 
     /** What {@code be} has in it, as it saves itself. Loot nobody has found yet isn't anybody's: it stays behind. */
     static @Nullable CompoundTag read(BlockEntity be, RegistryAccess registries) {
-        try {
-            CompoundTag t = be.saveWithoutMetadata(registries);
-            t.remove("LootTable");
-            t.remove("LootTableSeed");
-            // Create's vaults save which vault they are part of, by its place and size: moved as they are, they went on
-            // showing what was in the old one. So each is a new one of a single block, and finds its neighbours again.
-            if (t.contains("Controller") || t.contains("LastKnownPos") || t.contains("Size") && t.contains("Length")) {
-                t.remove("Controller");
-                t.remove("LastKnownPos");
-                t.putInt("Size", 1);
-                t.putInt("Length", 1);
-                t.putBoolean("Uninitialized", true);
-            }
-            // Sophisticated Storage's keep a picture of what they show on the front: those aren't stacks, and it makes it again.
-            t.getCompound("storageWrapper").remove("renderInfo");
-            // And none of Mekanism's is on the old one's frequency: it would open what is still in the old world.
-            t.remove("component_frequency");
-            NewWorldGen.Rules rules = NewWorldGen.rules();
-            QioDrives.sweep(t, held -> Inrush.tearable(held) && !lost(BuiltInRegistries.ITEM.getKey(held.getItem()), rules));
-            return t;
-        } catch (RuntimeException broken) {
+        try { return clean(be.saveWithoutMetadata(registries)); }
+        catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.error("Couldn't copy what is in {} at {}", be.getBlockState(), be.getBlockPos(), broken);
             return null;
         }
+    }
+
+    /** What a block's own saved data {@code t} is as a build takes it along (changed here, and given back). On the server's thread. */
+    static CompoundTag clean(CompoundTag t) {
+        t.remove("LootTable");
+        t.remove("LootTableSeed");
+        // Create's vaults save which vault they are part of, by its place and size: moved as they are, they went on
+        // showing what was in the old one. So each is a new one of a single block, and finds its neighbours again.
+        if (t.contains("Controller") || t.contains("LastKnownPos") || t.contains("Size") && t.contains("Length")) {
+            t.remove("Controller");
+            t.remove("LastKnownPos");
+            t.putInt("Size", 1);
+            t.putInt("Length", 1);
+            t.putBoolean("Uninitialized", true);
+        }
+        // Sophisticated Storage's keep a picture of what they show on the front: those aren't stacks, and it makes it again.
+        t.getCompound("storageWrapper").remove("renderInfo");
+        // And none of Mekanism's is on the old one's frequency: it would open what is still in the old world.
+        t.remove("component_frequency");
+        NewWorldGen.Rules rules = NewWorldGen.rules();
+        QioDrives.sweep(t, held -> Inrush.tearable(held) && !lost(BuiltInRegistries.ITEM.getKey(held.getItem()), rules));
+        return t;
     }
 
     /** How much of what was in the chests is ash, 0 to 1: their own number, not the pack's. */
