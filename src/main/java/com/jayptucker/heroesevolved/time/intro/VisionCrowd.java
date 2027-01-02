@@ -1,16 +1,10 @@
 package com.jayptucker.heroesevolved.time.intro;
 
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.FloatTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -284,54 +278,6 @@ public final class VisionCrowd {
             Person person = crowd.add(city, tag, made, start, Role.WALK, -1);
             if (person != null) person.leg = k % 4;
         }
-        return crowd;
-    }
-
-    /**
-     * The Last Day's whole city: the plan's own groups, window-shoppers and walkers near the avenue, then {@code extra}
-     * more spread over every block the day can reach (blocks {@code bx0..bx1} by {@code bz0..bz1}), so the side streets
-     * are lived in too: a pair talking halfway along each block's sidewalk, someone at a corner, someone walking round it.
-     */
-    public static VisionCrowd spawnCity(ServerLevel city, String tag, int size, int extra, Timing timing, int bx0, int bx1, int bz0, int bz1) {
-        VisionCrowd crowd = spawn(city, tag, size, timing, 0);
-        int made = crowd.people.size(), n = 0;
-        List<int[]> blocks = new ArrayList<>();
-        for (int bx = bx0; bx <= bx1; bx++) for (int bz = bz0; bz <= bz1; bz++) blocks.add(new int[] {bx, bz});
-        // Spread out first: one thing per block, round and round, until there are enough.
-        for (int round = 0; n < extra && round < 4; round++)
-            for (int b = 0; b < blocks.size() && n < extra; b++) {
-                int[] block = blocks.get(Math.floorMod(b * 7 + round * 3, blocks.size()));
-                int ox = CityGrid.originX(block[0]), oz = CityGrid.originZ(block[1]);
-                int kind = Math.floorMod(round + block[0] * 3 + block[1], 3);
-                // Halfway along one of the block's four sidewalks, or at one of its corners.
-                int side = Math.floorMod(round + block[0] + block[1] * 2, 4);
-                double along = 20.5 + (CityGrid.hash(block[0], block[1], round) % 7 - 3);
-                Vec3 at = switch (side) {
-                    case 0 -> new Vec3(ox + 9.5, CityGrid.STREET_Y + 1, oz + along);
-                    case 1 -> new Vec3(ox + 30.5, CityGrid.STREET_Y + 1, oz + along);
-                    case 2 -> new Vec3(ox + along, CityGrid.STREET_Y + 1, oz + 9.5);
-                    default -> new Vec3(ox + along, CityGrid.STREET_Y + 1, oz + 30.5);
-                };
-                if (kind == 0 && n + 2 <= extra) {
-                    List<Person> group = new ArrayList<>();
-                    for (int k = 0; k < 2; k++) {
-                        Vec3 spot = standable(city, at.add(side < 2 ? 0 : k * 1.4 - .7, 0, side < 2 ? k * 1.4 - .7 : 0));
-                        Person p = crowd.add(city, tag, made++, spot, Role.TALK, crowd.groups.size());
-                        if (p != null) group.add(p);
-                        n++;
-                    }
-                    if (group.size() > 1) crowd.groups.add(group);
-                } else if (kind == 1) {
-                    Person p = crowd.add(city, tag, made++, standable(city, at), Role.WALK, -1);
-                    if (p != null) { p.loop = block; p.leg = side; }
-                    n++;
-                } else {
-                    // Waiting at the corner for someone, for the lights, for nothing in particular.
-                    Vec3 corner = new Vec3(ox + (side % 2 == 0 ? 9.5 : 30.5), CityGrid.STREET_Y + 1, oz + (side < 2 ? 9.5 : 30.5));
-                    crowd.add(city, tag, made++, standable(city, corner), Role.BROWSE, -1);
-                    n++;
-                }
-            }
         return crowd;
     }
 

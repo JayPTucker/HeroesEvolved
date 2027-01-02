@@ -21,8 +21,6 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING, SEVERED_LIMBS;
     /** Pyrokinesis controls: empty-handed left clicks throw fire, and Movement (Left Alt) with left, right or back dodges. */
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
-    /** Combos: the gold glow on foes you and a partner could combo, and the camera that pulls back to frame the move. */
-    public static final ModConfigSpec.BooleanValue COMBO_GLOW, COMBO_CAMERA;
     /**
      * Vibe's beat: a wider moment to strike (the server allows it), a larger ring, a tick to hear as it lands, and whether a
      * jump on the ring round your own running feet opens a door.
@@ -58,12 +56,6 @@ public final class ClientVisualSettings {
         STYLE_DODGES = b.comment("Fighting styles: hold Movement (Left Alt) and press left, right or back to dodge (a jet of flame, a flash of lightning,",
                         "a slide on water).")
                 .define("fightingStyleDodges", true);
-        COMBO_GLOW = b.comment("Combos: a gold outline on foes you and a partner could combo together. Off: only the rising",
-                        "glint and the key prompt under the crosshair show.")
-                .define("comboGlow", true);
-        COMBO_CAMERA = b.comment("Combos: the camera pulls back to a still side view of you, your partner and the foe while",
-                        "your combo plays. Off: the camera stays where it is.")
-                .define("comboCamera", true);
         ULTIMATE_CAMERA = b.comment("Ultimates: the camera flies the shots of your own Ultimate (and of a speedster's awakening),",
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")

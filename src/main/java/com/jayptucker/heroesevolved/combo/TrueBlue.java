@@ -75,9 +75,8 @@ import static com.jayptucker.heroesevolved.combo.TrueBlueGeometry.*;
  * pressing the key again. Nothing else about the two powers touches the other ({@code sunborn/Light} goes straight
  * through an Aurora's Field Lens and Curtain).
  *
- * <p>It is no {@link PowerCombos.Combo}: those play on a foe, and this needs none. It shares their switch (Shift + the
- * key), their cooldown and their rules for who is ready. Its numbers are {@link TrueBlueGeometry}'s and its cost is
- * {@code combo_true_blue} in the balance table.</p>
+ * <p>Its switch (Shift + the key), its wait and who is ready are {@link PowerCombos}'. Its numbers are {@link TrueBlueGeometry}'s and its
+ * cost is {@code combo_true_blue} in the balance table.</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TrueBlue {

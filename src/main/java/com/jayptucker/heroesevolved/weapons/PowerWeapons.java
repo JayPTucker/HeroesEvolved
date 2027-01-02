@@ -79,11 +79,6 @@ public final class PowerWeapons {
     /** Cold pulses are freezing damage, so continued contact cannot shatter the shell it just made. */
     public static boolean isColdBullet(@Nullable Entity entity) { return TaczLink.coldBullet(entity); }
 
-    /** A Nullifier's or Longshot's round: it switches a power off, so it is never a blow (a meltdown's villager isn't made hotter by it). */
-    public static boolean isDampenerRound(@Nullable Entity entity) {
-        return TaczLink.bulletOf(entity, DAMPENER_GUN) || TaczLink.bulletOf(entity, DAMPENER_SNIPER);
-    }
-
     /** Whether {@code gun} fires dampener rounds (the Nullifier or the Longshot). */
     public static boolean isDampenerGun(ResourceLocation gun) { return gun.equals(DAMPENER_GUN) || gun.equals(DAMPENER_SNIPER); }
 
@@ -127,9 +122,6 @@ public final class PowerWeapons {
     public static void reserve(ItemStack stack, int rounds, int max) { TaczLink.reserve(stack, rounds, max); }
 
     public static ItemStack ammo(ResourceLocation id, int count) { return TaczLink.ammo(id, count); }
-
-    /** Whether {@code stack} is TaCZ ammo with the id {@code ammo} (a box of dampener rounds, say). */
-    public static boolean isAmmo(ItemStack stack, ResourceLocation ammo) { return ammo.equals(TaczLink.ammoId(stack)); }
 
     /** The TaCZ gun id of a stack, or null if it isn't a TaCZ gun. */
     public static @Nullable ResourceLocation gunId(ItemStack stack) { return TaczLink.gunId(stack); }

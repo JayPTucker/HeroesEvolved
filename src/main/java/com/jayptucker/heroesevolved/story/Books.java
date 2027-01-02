@@ -14,19 +14,6 @@ import java.util.List;
 public final class Books {
     private Books() {}
 
-    /**
-     * Volume One's, from the frame of Guynorman's open pod: a photograph of him and Theresa, worn soft, and a few lines on the
-     * back in his hand. Original lines.
-     */
-    public static ItemStack guynormanPhoto() {
-        return book(PHOTOGRAPH, GUYNORMAN,
-                "[A photograph, soft at the corners from being carried. Guynorman and a woman with dark curly hair in a mustard "
-                        + "cardigan, laughing at something past the camera, a flower stall behind them.]",
-                "On the back, in pencil:\n\nTheresa. Twelve years next month.",
-                "If you're reading this, you were in the hall with me that day. I'm sorry for what I've done since, and what I'm "
-                        + "going to do. I'm in the ward. I need one of you more than you know.\n\nG.");
-    }
-
     private static final String PHOTOGRAPH = "A Photograph", GUYNORMAN = "Guynorman";
 
     /**

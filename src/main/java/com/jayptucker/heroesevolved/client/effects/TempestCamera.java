@@ -146,9 +146,6 @@ public final class TempestCamera {
         // Looking out of another mind's body: Puppet, or a linked friend's eyes.
         Shot puppet = PuppetCamera.shot(partial);
         if (puppet != null) return puppet;
-        // A combo of your own holds a still side view of the three of you for its length.
-        Shot combo = com.jayptucker.heroesevolved.client.ComboClient.shot();
-        if (combo != null) return combo;
         // An Ultimate of your own flies its own shots.
         Shot ultimate = com.jayptucker.heroesevolved.client.UltimateCamera.shot(partial);
         if (ultimate != null) return ultimate;

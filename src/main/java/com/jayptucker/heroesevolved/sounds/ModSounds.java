@@ -134,9 +134,6 @@ public final class ModSounds {
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "crowd_panic")));
     public static final Supplier<SoundEvent> NUCLEAR_BLAST = SOUND_EVENTS.register("nuclear_blast", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "nuclear_blast")));
-    /** The same blast felt through a hundred feet of rock, in the prologue's pods (tools/generate-pod-blast.py). */
-    public static final Supplier<SoundEvent> POD_BLAST = SOUND_EVENTS.register("pod_blast", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "pod_blast")));
     /** A meteor striking, heard close by and from far away (client/MeteorBooms; tools/generate-meteor-booms.py). */
     public static final Supplier<SoundEvent> METEOR_BOOM_NEAR = SOUND_EVENTS.register("meteor_boom_near", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "meteor_boom_near")));

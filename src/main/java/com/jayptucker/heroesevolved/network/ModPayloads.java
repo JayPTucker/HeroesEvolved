@@ -88,8 +88,6 @@ public final class ModPayloads {
             .playToClient(TrueBluePayload.TYPE, TrueBluePayload.STREAM_CODEC, TrueBluePayload::handle)
             .playToServer(VisionReachPayload.TYPE, VisionReachPayload.STREAM_CODEC, VisionReachPayload::handle)
             .playToClient(ComboStatePayload.TYPE, ComboStatePayload.STREAM_CODEC, ComboStatePayload::handle)
-            .playToClient(ComboWindowPayload.TYPE, ComboWindowPayload.STREAM_CODEC, ComboWindowPayload::handle)
-            .playToClient(ComboRunPayload.TYPE, ComboRunPayload.STREAM_CODEC, ComboRunPayload::handle)
             .playToClient(UltimateCameraPayload.TYPE, UltimateCameraPayload.STREAM_CODEC, UltimateCameraPayload::handle)
             .playToClient(PitPayload.TYPE, PitPayload.STREAM_CODEC, PitPayload::handle)
             .playToClient(StillPayload.TYPE, StillPayload.STREAM_CODEC, StillPayload::handle)

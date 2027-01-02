@@ -326,23 +326,14 @@ public enum Piece {
     EARTH_SLIP_MARK(com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_WARN),
     EARTH_SLIP(com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_PULL + com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_OPEN
             + com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_CLOSE), EARTH_SLIP_HEAVE(22), EARTH_FANG_RUN(12), EARTH_FANG(22),
-    // Overloads (village/overload), drawn by OverloadArt: a wildfire's ember (origin above the eye, target where it lands;
-    // its ring glows OverloadGeometry.EMBER_WARNING ticks, then it burns EMBER_BURN; scale its radius), the Firestorm's wall
-    // rushing out (scale its reach), and the Deep Freeze's white wave (scale its reach).
-    OVERLOAD_EMBER(130), OVERLOAD_FIRESTORM(40), OVERLOAD_DEEP_FREEZE(40),
-    // Starfall (meteor/), drawn by MeteorArt: a meteor landing (origin where it landed; scale its blast; as long as a great
+    // Meteors (meteor/), drawn by MeteorArt: a meteor landing (origin where it landed; scale its blast; as long as a great
     // one's dust hangs, MeteorGeometry.GREAT_DUST_TICKS) and one broken apart in the sky (origin where it broke; scale its
     // rock's radius; METEOR_HIT is a blow landing on it, below).
     METEOR_IMPACT(300), METEOR_SHATTER(30),
-    // A Company camp's floodlights sweeping the night sky (company/Camp), drawn by CompanyArt: origin the camp's middle on
-    // the ground; scale 32, so it is sent 256 blocks out. Sent again as each one ends, for as long as it is dark.
-    COMPANY_CAMP_LIGHTS(220),
     OVEREXERTION(6000),
     // End portal offerings: origin the center's surface, target the eye, bound to a channeling player.
     // Seed: power colour in bits 0..4, paid channel ticks above it. OPEN packs the pair's colours in five bits each.
     END_PORTAL_DORMANT(24), END_PORTAL_CHANNEL(14), END_PORTAL_IMPRINT(14), END_PORTAL_OPEN(54), END_PORTAL_CANCEL(18),
-    WITHER_FORM(158), WITHER_BREACH(14), WITHER_AURA(14), WITHER_WARNING(80), WITHER_PULSE(90),
-    WITHER_IMPACT(24), WITHER_NOVA(24), WITHER_BACKFIRE(36), WITHER_PHASE(50), WITHER_DEATH(116), WITHER_CANCEL(84),
     END_BATTLE_FIELD(14), END_BATTLE_CHANNEL(14), END_BATTLE_CANCEL(150),
     END_BATTLE_PHASE(60),
     // The Dragon changing back into Sylar (client/effects/setpiece/EndChangeArt): origin where it lay, target the Seal's
@@ -360,42 +351,6 @@ public enum Piece {
     END_BATTLE_IMPACT(24), END_BATTLE_WAVE(180), END_BATTLE_BOLT(10),
     // A breath pool on the ground: origin its centre, scale its radius, seed its lifetime in ticks.
     END_BATTLE_POOL(180),
-    WITHER_FIRE(16), WITHER_WAKE(18), WITHER_ARC(20), WITHER_HEAD_WARN(48), WITHER_MUZZLE(12),
-    // The Wither, continued: a stance crack across its chest (seed: cracks so far), one Bone Spires crack (origin the
-    // creature, target the mark; its spires burst in order), the death detonation (origin the star, scale its radius),
-    // the tear it drops out of over the dais, and the exit tearing open where it died (origin center, target + normal).
-    WITHER_CRACK(16), WITHER_SPIRES(80), WITHER_DETONATE(150), WITHER_TEAR(70), WITHER_OPEN(60),
-    // A skeleton of its brood thrown from its mouth (origin) onto its mark (target), seed the phase.
-    WITHER_SPEW(30),
-    // Its locks (combat/BossLocks). An aimed power answering a heart (origin the hand, target the heart, seed the role
-    // and bit 5 strong); a heart shattering or re-forming (origin the heart, target the star; seed its state, bit 3 a
-    // re-forming one); the Star Ward shattering off its ribs; the ward turning a blow at its gate; the Hunger Mark's
-    // thread (origin the marked fighter, bound to them; seed 1 when it snaps, 2 while unseen); a brood skeleton carrying
-    // bone back (bound to it; seed bit 4 when it climbs in); a fighter a power carried out of the discharge (seed the role).
-    WITHER_KEY(18), WITHER_HEART_BREAK(34), WITHER_WARD_BREAK(46), WITHER_WARD_HIT(12), WITHER_MARK(14), WITHER_MEND(14),
-    WITHER_SPARED(22),
-    // Its other ways to fight: a Breach Step's tear (origin its center, target + its normal; seed 1 the one it leaves by),
-    // the Bone Cage (origin the center on the floor, scale its radius; seed 0 holding someone, 2 empty, 1 shattered by a
-    // power, 3 sinking), and a Starving Well (origin the star, scale its blast radius, seed its age; re-sent as it drifts).
-    WITHER_STEP(20), WITHER_CAGE(52), WITHER_WELL(3),
-    // The Ossuary coming apart (wither/Ossuary): an arc of its wall falling into the breach (origin the arc's middle on
-    // the wall's face, target + outward, scale half its length along the wall), the middle rib's lower length falling
-    // along the rim (origin where it lands, target + outward; seed the fall's ticks: WitherGeometry.ribFall), and a sheet
-    // of the hide torn off and drunk by the star (origin the vault's axis at the sheet's height, target the star, scale
-    // how far from the axis the flakes leave, seed how many).
-    WITHER_COLLAPSE(44), WITHER_RIBFALL(34), WITHER_SHED(30),
-    // The moves that use the broken room (wither/WitherMoves). WITHER_UNDERTOW: the tide while it holds (origin its feet,
-    // target the gap on the floor, bound to it; seed the fallen arc in bits 0..3, the phase above; it runs
-    // WitherGeometry.UNDERTOW_TICKS and leaves the air in every lee still, by WitherGeometry.lee). WITHER_VAULTFALL: a rib
-    // torn loose and falling (origin the middle of its band on the floor; seed its index in WitherGeometry.VAULT_RIBS in
-    // bits 0..3, the phase above; it falls on WitherGeometry.vaultFallen and lands by VAULT_DROP).
-    WITHER_UNDERTOW(66), WITHER_VAULTFALL(44),
-    // WITHER_HOLD (wither/WitherSpeech, Trello #257): the wall of light round the dais while it speaks before the fight,
-    // re-sent each second; origin the dais, target the Wither, scale the wall's radius (negative: the wall coming down).
-    WITHER_HOLD(24),
-    // WITHER_SCATTER (wither/WitherTouch, Trello #257): its first defeat seen from the Overworld, sent to each player alone
-    // (origin where they stand): a seam opens high in the sky and its light falls on the land all round.
-    WITHER_SCATTER(220),
     // Electrokinesis's machine nodes (electro/ElectroMachines): a device the current reached (scale 1 worked, 2 killed);
     // a jammed gun spitting sparks (bound to its holder, re-sent while it lasts).
     ELECTRO_DEVICE(16), ELECTRO_JAM(12),
@@ -638,132 +593,6 @@ public enum Piece {
     // fills; scale how full the piece is). ECLIPSE_LIT: the piece's seams catching all at once. ECLIPSE_SOAK: a blow
     // the charge took (origin the chest, target where it came from; scale by how much it took).
     ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14),
-    // Power combos (combat/PowerCombos, one class each in combo/), each half drawn in its own power's art, on the
-    // combo class's beats. Origin the foe's feet, scale its height, seed its entity id; a ULT_CUT bound to the same body
-    // stops any of them (a combo cut short).
-    // Thousand Thunders: THUNDER_FOLD (TimeArt, bound to the time-bender) the folds of space round the foe;
-    // THUNDER_BOLTS (bound to the electrokinetic) its copies (BodyCopies) and their bolts (ElectroArt). Target the
-    // electrokinetic's feet, which places the copies (ThousandThunders.spot).
-    COMBO_THUNDER_FOLD(com.jayptucker.heroesevolved.combo.ThousandThunders.TICKS),
-    COMBO_THUNDER_BOLTS(com.jayptucker.heroesevolved.combo.ThousandThunders.TICKS),
-    // Live Water: WATER_SPHERE (HydroArt, bound to the waterbender; target the electrokinetic's feet) the ropes and the
-    // sphere; WATER_BOLT (ElectroArt, bound to the electrokinetic; target the waterbender's feet) the lance and the
-    // charged water; WATER_CHAIN (ElectroArt, unbound) one hop of the current, origin one foe's waist, target the next's.
-    COMBO_WATER_SPHERE(com.jayptucker.heroesevolved.combo.LiveWater.TICKS),
-    COMBO_WATER_BOLT(com.jayptucker.heroesevolved.combo.LiveWater.TICKS), COMBO_WATER_CHAIN(14),
-    // Thermal Shock: THERMAL_FROST (CryoArt, bound to the cryokinetic) the climbing frost, the prism and its shards;
-    // THERMAL_FIRE (PyroArt, bound to the pyrokinetic) the gathered fire, the jet and the steam. Target the partner's feet.
-    COMBO_THERMAL_FROST(com.jayptucker.heroesevolved.combo.ThermalShock.TICKS),
-    COMBO_THERMAL_FIRE(com.jayptucker.heroesevolved.combo.ThermalShock.TICKS),
-    // Comet: target the landing; scale + Comet.UNHELD for a boss (only a ball of fire flies). COMET_LIFT (KineticArt,
-    // bound to the telekinetic) the far hand; COMET_FIRE (PyroArt, bound to the pyrokinetic) the fire thrown up, the
-    // burning, the tail and the ring where it lands; COMET_BODY (BodyCopies, bound to the foe) the foe drawn on the path.
-    COMBO_COMET_LIFT(com.jayptucker.heroesevolved.combo.Comet.TICKS),
-    COMBO_COMET_FIRE(com.jayptucker.heroesevolved.combo.Comet.TICKS),
-    COMBO_COMET_BODY(com.jayptucker.heroesevolved.combo.Comet.LAND + 1),
-    // Ice Age: ICEAGE_CLOCK (TimeArt, bound to the time-bender) the racing clock, the hurried time and the snap back;
-    // ICEAGE_GLACIER (CryoArt, bound to the cryokinetic) the frost, the glacier's layers and its shattering.
-    COMBO_ICEAGE_CLOCK(com.jayptucker.heroesevolved.combo.IceAge.TICKS),
-    COMBO_ICEAGE_GLACIER(com.jayptucker.heroesevolved.combo.IceAge.TICKS),
-    // Ice Storm: STORM_HAIL (CryoArt, bound to the cryokinetic) the cold thrown up, the cloud and the hail; STORM_BOLTS
-    // (ElectroArt, bound to the electrokinetic) the charge, the leader into the cloud, its flicker and the bolts down.
-    COMBO_STORM_HAIL(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
-    COMBO_STORM_BOLTS(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
-    // Snowslide (id avalanche): AVALANCHE_BREACH (VibeArt, bound to Vibe) the breach in the sky onto a far snowfield; AVALANCHE_SNOW
-    // (CryoArt, bound to the cryokinetic) the frost into it, the torrent and the burial.
-    COMBO_AVALANCHE_BREACH(com.jayptucker.heroesevolved.combo.Snowslide.TICKS),
-    COMBO_AVALANCHE_SNOW(com.jayptucker.heroesevolved.combo.Snowslide.TICKS),
-    // Elsewhen: target where Vibe stood as it began (Elsewhen.spot). ELSEWHEN_BREACHES (VibeArt, bound to Vibe) the
-    // breaches round the foe; ELSEWHEN_CLOCKS (TimeArt, bound to the time-bender) a clock in each mouth and the trails;
-    // ELSEWHEN_SELVES (BodyCopies, bound to the foe) its past selves on Elsewhen.self's path.
-    COMBO_ELSEWHEN_BREACHES(com.jayptucker.heroesevolved.combo.Elsewhen.TICKS),
-    COMBO_ELSEWHEN_CLOCKS(com.jayptucker.heroesevolved.combo.Elsewhen.TICKS),
-    COMBO_ELSEWHEN_SELVES(com.jayptucker.heroesevolved.combo.Elsewhen.LAND + 1),
-    // Stormgate: STORMGATE_BREACH (VibeArt, bound to Vibe) the breach in the sky into a storm; STORMGATE_BOLTS
-    // (ElectroArt, bound to the electrokinetic) the far storm's lightning through it and down on the foe.
-    COMBO_STORMGATE_BREACH(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
-    COMBO_STORMGATE_BOLTS(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
-    // Glass Choir (id shatter_note): SHATTER_GLAZE (CryoArt, bound to the cryokinetic) the frost, the glaze and its cracks and the burst;
-    // SHATTER_NOTES (SonicArt, bound to the sonic) the hum, the rising notes, the Cry and the shells of sound.
-    COMBO_SHATTER_GLAZE(com.jayptucker.heroesevolved.combo.GlassChoir.TICKS),
-    COMBO_SHATTER_NOTES(com.jayptucker.heroesevolved.combo.GlassChoir.TICKS),
-    // Railgun: target the breech (Railgun.breech). RAILGUN_RAILS (AssemblyArt, bound to the engineer) the plan, the
-    // rails built and sent home, the slug and the strike; RAILGUN_CHARGE (ElectroArt, bound to the electrokinetic) the
-    // charge laddering between the rails and the shot's channel.
-    COMBO_RAILGUN_RAILS(com.jayptucker.heroesevolved.combo.Railgun.TICKS),
-    COMBO_RAILGUN_CHARGE(com.jayptucker.heroesevolved.combo.Railgun.TICKS),
-    // Synapse: SYNAPSE_NERVES (TelepathyArt, bound to the telepath) the thread into the mind and the nerves lit;
-    // SYNAPSE_BOLT (ElectroArt, bound to the electrokinetic) the bolt down the nerves and the crackling lock after it.
-    COMBO_SYNAPSE_NERVES(com.jayptucker.heroesevolved.combo.Synapse.LAND + 10),
-    COMBO_SYNAPSE_BOLT(com.jayptucker.heroesevolved.combo.Synapse.LAND + com.jayptucker.heroesevolved.combo.Synapse.STUN),
-    // Endless Fall: target the flier's start; scale + EndlessFall.UNHELD for a boss (it is never dropped). FALL_BREACHES
-    // (VibeArt, bound to Vibe) the floor and sky breaches; FALL_DIVE (FlightArt, bound to the flier) the wakes, the dive
-    // and the landing; FALL_BODY (BodyCopies, bound to the foe) the foe drawn on EndlessFall.at.
-    COMBO_FALL_BREACHES(com.jayptucker.heroesevolved.combo.EndlessFall.TICKS),
-    COMBO_FALL_DIVE(com.jayptucker.heroesevolved.combo.EndlessFall.TICKS),
-    COMBO_FALL_BODY(com.jayptucker.heroesevolved.combo.EndlessFall.LAND + 1),
-    // Many Doors: target the speedster's start. DOORS_BREACHES (VibeArt, bound to Vibe) the doors; DOORS_TRAILS
-    // (SpeedArt, bound to the speedster) the trails and strikes; DOORS_SELVES (BodyCopies, bound to the speedster) the
-    // speedster run into their door and out of every other (ManyDoors.self, ManyDoors.runner).
-    COMBO_DOORS_BREACHES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
-    COMBO_DOORS_TRAILS(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
-    COMBO_DOORS_SELVES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
-    // Firewhirl: origin the foe's feet, seed the foe's id. WHIRL_WIND (SpeedArt, bound to the speedster, target their
-    // start) the ring trails and the funnel, and BodyCopies draws the speedster running the ring (Firewhirl.runner);
-    // WHIRL_FIRE (PyroArt, bound to the pyrokinetic, target their start) the fire; WHIRL_BODY (BodyCopies, bound to a
-    // held foe) the foe carried up the funnel and flung out (Firewhirl.at).
-    COMBO_WHIRL_WIND(com.jayptucker.heroesevolved.combo.Firewhirl.TICKS),
-    COMBO_WHIRL_FIRE(com.jayptucker.heroesevolved.combo.Firewhirl.TICKS),
-    COMBO_WHIRL_BODY(com.jayptucker.heroesevolved.combo.Firewhirl.LAND + 4),
-    // Eruption: origin the foe's feet, seed the foe's id, scale the foe's height. ERUPT_CONE (EarthArt, bound to the
-    // geokinetic, target the pyrokinetic) the cone of the ground's stone and its blow; ERUPT_FIRE (PyroArt, bound to the
-    // pyrokinetic, target the geokinetic) the fire fed in, the glowing seams and the column of flame.
-    COMBO_ERUPT_CONE(com.jayptucker.heroesevolved.combo.Eruption.TICKS),
-    COMBO_ERUPT_FIRE(com.jayptucker.heroesevolved.combo.Eruption.TICKS),
-    // Jawbreaker: origin the foe's feet, target where the quaker stood (both halves), seed the foe's id, scale its
-    // height. JAW_TEETH (EarthArt, bound to the geokinetic) the ring of stone teeth (Jawbreaker.tooth); JAW_SPLIT
-    // (QuakeArt, bound to the quaker) the fault torn through the foe and the rings when the jaw shuts.
-    COMBO_JAW_TEETH(com.jayptucker.heroesevolved.combo.Jawbreaker.TICKS),
-    COMBO_JAW_SPLIT(com.jayptucker.heroesevolved.combo.Jawbreaker.TICKS),
-    // Drop Hammer: origin the foe's feet, target where the engineer stood (both halves), seed the foe's id, scale its
-    // height. HAMMER_FRAME (AssemblyArt, bound to the engineer) the frame built, the ram's fall and the Matter home;
-    // HAMMER_SHOCK (QuakeArt, bound to the quaker) the stamp climbing the posts and the rings when the ram lands.
-    COMBO_HAMMER_FRAME(com.jayptucker.heroesevolved.combo.DropHammer.TICKS),
-    COMBO_HAMMER_SHOCK(com.jayptucker.heroesevolved.combo.DropHammer.TICKS),
-    // Earthfall: origin the foe's feet, target where the flier started, seed the foe's id, scale its height (plus UNHELD
-    // for a boss). EARTHFALL_DIVE (FlightArt, bound to the flier) the wake, the dive and the impact, and BodyCopies draws
-    // the flier on Earthfall.flier; EARTHFALL_RING (QuakeArt, bound to the quaker) the warning and the ring that erupts;
-    // EARTHFALL_BODY (BodyCopies, bound to a held foe) the foe carried up and driven down (Earthfall.foe).
-    COMBO_EARTHFALL_DIVE(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
-    COMBO_EARTHFALL_RING(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
-    COMBO_EARTHFALL_BODY(com.jayptucker.heroesevolved.combo.Earthfall.LAND + 1),
-    // Echo Chamber: origin the ground under the foe, target the sonic's feet (both halves: the door faces them), seed the
-    // foe's id, scale the foe's height from the ground (Run.tall). ECHO_DOME (ForceArt, bound to the field-maker) the
-    // plan, the panes flying from the hand, the door shut, the flexing and the burst; ECHO_CRY (SonicArt, bound to the
-    // sonic) the hum, the cry in at the door, its laps round the walls and the sound breaking out.
-    COMBO_ECHO_DOME(com.jayptucker.heroesevolved.combo.EchoChamber.TICKS),
-    COMBO_ECHO_CRY(com.jayptucker.heroesevolved.combo.EchoChamber.TICKS),
-    // Containment: origin the foe's feet, seed the foe's id, scale its height. CONTAIN_SPHERE (ForceArt, bound to the
-    // field-maker, target the radioactive player) the rings closing, the sphere, its strain and its crown opening;
-    // CONTAIN_CORE (RadiationArt, bound to the radioactive player, target the field-maker) the heat poured in, the core
-    // and the column of the blast.
-    COMBO_CONTAIN_SPHERE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
-    COMBO_CONTAIN_CORE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
-    // Ground Zero: origin the ground under the foe, target the regenerator's start, seed the foe's id, scale its height.
-    // ZERO_CORE (RadiationArt, bound to the radioactive player) the reach on the ground, the core grown, thrown, gone
-    // critical and the blast; ZERO_BODY (RegenArt, bound to the regenerator) the hold, the burn and the heartbeat.
-    COMBO_ZERO_CORE(com.jayptucker.heroesevolved.combo.GroundZero.TICKS),
-    COMBO_ZERO_BODY(com.jayptucker.heroesevolved.combo.GroundZero.TICKS),
-    // Bottled Sun: origin the funnel's foot, seed the foe's id, scale its height. SUN_WIND (SpeedArt.whirlWind and
-    // BodyCopies, Firewhirl's wind; target the speedster's start) the run and the funnel; SUN_CORE (RadiationArt, bound to
-    // the radioactive player, target their start) the heat in them, the blast held in the funnel and the vent.
-    COMBO_SUN_WIND(com.jayptucker.heroesevolved.combo.BottledSun.TICKS),
-    COMBO_SUN_CORE(com.jayptucker.heroesevolved.combo.BottledSun.TICKS),
-    // Worst Fear: origin the foe's feet, target the shapeshifter's start, seed the foe's id, scale its height. FEAR_MIND
-    // (TelepathyArt, bound to the telepath) the thread, the pull and the fear drawn from its own model (BodyCopies.figure);
-    // FEAR_POUNCE (ShapeArt, bound to the shapeshifter) the change and the pounce.
-    COMBO_FEAR_MIND(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
-    COMBO_FEAR_POUNCE(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
     // Electrokinesis's lightning language (ElectroArt.bolt, December 2026). BOLT: a bolt from the hand, origin the hand
     // (bound to the caster), target what it hits, scale its weight: the stepped leader, the return stroke on
     // ElectroGeometry.LEADER_TICKS, the re-strikes, the afterglow. CONTACT: where current met a body or a face, origin

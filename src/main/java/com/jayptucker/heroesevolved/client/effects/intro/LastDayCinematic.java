@@ -220,8 +220,6 @@ public final class LastDayCinematic {
     /** The middle of the sword's grip, up its model from the model's centre (the grip runs from -0.4 to 6.4 sixteenths). */
     private static final float GRIP = 0.5F - 3 / 16F;
 
-    private static float ease(float k) { return k * k * (3 - 2 * k); }
-
     /** The middle of Peter's belly as last drawn, from his feet (until he has been drawn, where it is standing). */
     static Vec3 belly(StoryActorEntity a) {
         Vec3 at = StoryActorRenderer.belly(a);

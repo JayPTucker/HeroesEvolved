@@ -51,9 +51,6 @@ public final class NuclearShields {
 
     private NuclearShields() {}
 
-    /** Whether {@code power} raises a shield that can hold a nuclear blast (at Power Level 10 and up). */
-    public static boolean makesShields(ResourceLocation power) { return power != null && SHIELDS.containsKey(power); }
-
     /** The shield this player's power raises, or null if it raises none. */
     public static Kind kind(ServerPlayer player) {
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())

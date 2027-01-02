@@ -29,8 +29,6 @@ import java.util.*;
  */
 public final class NuclearFallout {
     public static final int RADIUS = 24, WAVE_TICKS = 5, FALLOUT_TICKS = 20 * 60;
-    /** An ordinary blast's crater is twice its reach: the hole is radius 48 though the wave hurts out to 24. */
-    public static final int CRATER_RADIUS = RADIUS * 2;
     public static final int AWAKENING_RADIUS = 48, CLOUD_TICKS = 600;
     private static final List<Blast> BLASTS = new ArrayList<>();
     /** How long the last crater took to carve, in milliseconds, and how many blocks it broke (tests and logs). */

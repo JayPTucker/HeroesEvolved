@@ -1,7 +1,5 @@
 package com.jayptucker.heroesevolved.story.sylar;
 
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
-import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -10,7 +8,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -374,15 +371,6 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     @Override public void makeStuckInBlock(net.minecraft.world.level.block.state.BlockState state, Vec3 motion) {}
     @Override protected float getBlockSpeedFactor() { return 1; }
     @Override protected float getBlockJumpFactor() { return 1; }
-
-    /** He folds away like a watch case closing: gone. */
-    public void foldAway() {
-        if (level() instanceof ServerLevel level) {
-            SetPiecePayload.send(level, Piece.SYLAR_ARRIVE, position(), getEyePosition(), 1, null);
-            sound(position(), SoundEvents.BELL_RESONATE, 1.0F, 0.6F);
-        }
-        discard();
-    }
 
     @Override protected void customServerAiStep() {
         super.customServerAiStep();

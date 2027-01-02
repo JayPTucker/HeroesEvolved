@@ -169,9 +169,6 @@ public final class SetPieceClient {
                     ? new Active(a.piece, a.origin, a.target, a.scale, a.entity, a.seed, begun) : a);
             return;
         }
-        // A combo cut short: every combo piece bound to that body stops for good (the cut itself lasts two ticks).
-        if (piece == Piece.ULT_CUT && payload.entity() >= 0)
-            ACTIVE.removeIf(a -> a.entity == payload.entity() && a.piece.name().startsWith("COMBO_"));
         // Sylar's blow broken off (endgame/Inheritance): what was still coming never comes.
         if (piece == Piece.INHERIT_CANCEL && payload.entity() >= 0)
             ACTIVE.removeIf(a -> a.entity == payload.entity() && BROKEN_OFF.contains(a.piece));
@@ -389,7 +386,7 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !WaterArt.live() && !PitArt.live() && !StillArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !MeteorArt.live() && !BuildArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live()
+                && !GiftArt.live() && !VillageArt.flaresLive() && !MeteorArt.live() && !BuildArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live()
                 && !SlowTimeArt.live() && !SuperchargeArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live() && !PaneArt.live()
@@ -583,7 +580,6 @@ public final class SetPieceClient {
             AssemblyWorks.drawLive(c);
             FarHandsArt.draw(c);
             MimicBody.draw(c);
-            ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);
             GiftArt.drawLive(c);
             VillageArt.flares(c);

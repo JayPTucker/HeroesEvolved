@@ -415,17 +415,10 @@ public final class GuideScreen extends Screen {
         }
         AbilitySnapshot power = HeroScreen.power();
         if (id.equals("combat") && power != null && power.unlocked()) {
-            // The combos this player's own power is part of (combat/PowerCombos), and the partner each one needs.
+            // The move for two this player's own power is part of (combo/TrueBlue), and the partner it needs.
             var own = power.abilityId();
             Component ownName = Component.translatable("ability." + own.getNamespace() + "." + own.getPath());
             List<FormattedCharSequence> combos = new ArrayList<>();
-            for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
-                var partner = combo.first().equals(own) ? combo.second() : combo.second().equals(own) ? combo.first() : null;
-                if (partner == null) continue;
-                combos.addAll(font.split(Component.translatable("guide.heroesevolved.combat.combo",
-                        Component.translatable("combo.heroesevolved." + combo.id()),
-                        Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())), room));
-            }
             Component blue = trueBlue(own, "guide.heroesevolved.combat.combo");
             if (blue != null) {
                 combos.addAll(font.split(blue, room));
@@ -498,18 +491,12 @@ public final class GuideScreen extends Screen {
                 .map(n -> (Component) Component.translatable("guide.heroesevolved.gifts.super", n.name(),
                         Component.translatable("guide.heroesevolved.gifts.role." + n.role()))).toList(), room);
         List<Component> combos = new ArrayList<>();
-        for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
-            var partner = combo.first().equals(id) ? combo.second() : combo.second().equals(id) ? combo.first() : null;
-            if (partner != null) combos.add(Component.translatable("guide.heroesevolved.gifts.combo",
-                    Component.translatable("combo.heroesevolved." + combo.id()),
-                    Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())));
-        }
         Component blue = trueBlue(id, "guide.heroesevolved.gifts.combo");
         if (blue != null) combos.add(blue);
         section(lines, "guide.heroesevolved.gifts.combos", combos, room);
     }
 
-    /** The one Aurora and Sunborn have, which is no {@code PowerCombos.Combo} ({@code combo/TrueBlue}); null for any other power. */
+    /** The one Aurora and Sunborn have ({@code combo/TrueBlue}); null for any other power. */
     private static Component trueBlue(net.minecraft.resources.ResourceLocation own, String line) {
         boolean aurora = own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
         if (!aurora && !own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN)) return null;

@@ -56,9 +56,6 @@ public final class MeteorGeometry {
         return 0.4F + 0.9F * (float) Math.sin(Math.PI * t);
     }
 
-    /** A night's great meteor comes this far into the night at the earliest, and up to this much later: at its peak. */
-    public static final int GREAT_EARLIEST = 3_000, GREAT_SPREAD = 3_000;
-
     /**
      * Stopping one pays better than letting it land. A falling star struck down rains this many Helixite Shards where it
      * was going; a great one broken in the sky lets its heart fall there (this many blocks of meteorite and shards: about

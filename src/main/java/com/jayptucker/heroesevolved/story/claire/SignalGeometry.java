@@ -43,8 +43,6 @@ public final class SignalGeometry {
     // ---- Its size ----
     /** Half its width and half its height, and how high its middle hangs over the ground. */
     public static final float W = 1.7F, H = 2.65F, LIFT = 2.8F;
-    /** How close to its plane, and how far from its middle, walking into it counts. */
-    public static final double DEEP = .75, REACH_SIDE = W * .9, REACH_UP = H;
 
     // ---- Shutting ----
     /** The glass flies home, the pane is whole for a moment, and the second ends. */

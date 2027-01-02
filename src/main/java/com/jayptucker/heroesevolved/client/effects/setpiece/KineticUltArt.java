@@ -3,8 +3,6 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.effects.setpiece.FarHandShape.Key;
 import com.jayptucker.heroesevolved.client.effects.setpiece.FarHandShape.Pose;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
-import com.jayptucker.heroesevolved.combat.PowerCombos;
-import com.jayptucker.heroesevolved.combo.Comet;
 import com.jayptucker.heroesevolved.telekinesis.KineticGeometry;
 import com.jayptucker.heroesevolved.telekinesis.KineticUltimates.Cradle;
 import com.jayptucker.heroesevolved.telekinesis.KineticUltimates.StopEverything;
@@ -157,40 +155,4 @@ final class KineticUltArt {
         if (t > 1.5F) dent(c, at, away.reverse(), 1, smooth(1.5F, a.piece().ticks, t), fade(t, a.piece().ticks, 1, 5));
     }
 
-    /**
-     * Comet ({@code combo/Comet}), the telekinetic's half: a hand shuts round the foe and carries it up and squeezes while it hangs; then lets go, gets
-     * behind it, and drives it down along its arc. For a boss (scale past {@code Comet.UNHELD}) it's the ball of fire over its head that's carried, on an
-     * open hand. Origin where the foe stood, target the landing.
-     */
-    static void comet(Canvas c, Active a, float t) {
-        Player p = a.bound(c) instanceof Player pl ? pl : null;
-        Entity body = c.level.getEntity(a.seed());
-        boolean unheld = a.scale() >= Comet.UNHELD;
-        float h = Math.max(.6F, a.scale() - (unheld ? Comet.UNHELD : 0)), width = body != null ? PowerCombos.width(body) : .6F;
-        float life = a.piece().ticks, f = fade(t, life, 1, 10), size = Math.max(1, KineticGeometry.handScale(width, h));
-        int seed = a.seed() * 7 + 19;
-        Vec3 from = unheld ? a.origin().add(0, h, 0) : a.origin(), to = unheld ? a.origin().add(0, h * .5, 0) : a.target();
-        float tt = Math.min(t, Comet.LAND);
-        Vec3 at = Comet.at(from, to, tt), mid = unheld ? at : at.add(0, h * .5, 0), out = p == null ? new Vec3(0, 0, 1) : flat(mid.subtract(p.position())), side = across(out);
-        if (p != null && t < Comet.THROW + 2) {
-            Vec3 hand = hand(c, p, .62);
-            float hold = f * (1 - smooth(Comet.THROW, Comet.THROW + 2, t));
-            ripple(c, hand, mid, frac(clock(c) * .08F), hold * .8F);
-            stroke(c, new Vec3[]{hand, hand.lerp(mid, .5).add(0, .4, 0), mid}, .05F, hold * .5F, hold * .2F);
-        }
-        float grip = smooth(0, 4, t) * (1 - smooth(Comet.THROW - 3, Comet.THROW - 1, t));
-        if (grip > 0) FarHandShape.draw(c, unheld ? new Pose(mid.subtract(0, .95, 0), UP, out, .3F, 1.3F) : FarHandShape.round(mid, side, out, width, h, .1 + .5 * grip).size(size), 1, f * grip, unheld ? .2F : .4F + .5F * smooth(Comet.LIFTED, Comet.THROW, t), 1);
-        if (t >= Comet.THROW - 3 && t < Comet.LAND + 2) {
-            float k = smooth(Comet.THROW - 3, Comet.THROW, t), gone = 1 - smooth(Comet.LAND, Comet.LAND + 2, t);
-            Vec3 way = Comet.at(from, to, Math.min(Comet.LAND, tt + 2)).add(0, unheld ? 0 : h * .5, 0).subtract(mid), on = way.lengthSqr() < 1e-4 ? UP.reverse() : way.normalize();
-            FarHandShape.draw(c, FarHandShape.flat(mid.subtract(on.scale(.35 + width * .5)), on, 1.2F + width * .6F), 1, f * k * gone, 0, 1);
-            if (t >= Comet.THROW) streaks(c, mid, way, 2.4F, .4F + width * .3F, f * gone, seed + (int) t);
-        }
-        if (t >= Comet.LAND) {
-            float age = t - Comet.LAND, g = fade(age, life - Comet.LAND, 0, 10);
-            Vec3 ground = (unheld ? a.origin() : a.target()).add(0, .06, 0);
-            dent(c, ground, UP, 3.2F + width, smooth(0, 12, age), g);
-            grit(c, ground, UP, 2F, age, g, seed);
-        }
-    }
 }

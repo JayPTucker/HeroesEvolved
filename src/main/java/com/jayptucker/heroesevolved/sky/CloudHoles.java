@@ -55,7 +55,6 @@ public final class CloudHoles {
     private static final Map<Piece, Size> SHOT_PIECES = new EnumMap<>(Piece.class);
     /** Cues that are a nuclear-scale blast: a wide hole straight up with its cloud shoved into a ring. */
     private static final Set<Kind> NUKE_KINDS = EnumSet.of(Kind.NUCLEAR_SHOCKWAVE);
-    private static final Set<Piece> NUKE_PIECES = EnumSet.of(Piece.WITHER_DETONATE);
     /** Cues that are a burst where they happen (a sonic boom): a round hole along their path, ringed by the cloud it threw out. */
     private static final Set<Piece> BURST_PIECES = EnumSet.of(Piece.FLIGHT_BARRIER);
     /** A burst's hole: from 8 blocks it widens to 30 in 3 seconds, and fills in after 45. */
@@ -93,7 +92,6 @@ public final class CloudHoles {
 
     /** A set piece went out: does it tear the clouds? */
     public static void cue(ServerLevel level, Piece piece, Vec3 origin, Vec3 target, float scale) {
-        if (NUKE_PIECES.contains(piece)) { blast(level, target, scale, true); return; }
         if (BURST_PIECES.contains(piece)) { burst(level, origin, target.subtract(origin)); return; }
         Size size = SHOT_PIECES.get(piece);
         if (size != null) aimed(level, 4096 + piece.ordinal(), origin, target, size);

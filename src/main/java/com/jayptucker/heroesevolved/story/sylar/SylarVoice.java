@@ -52,9 +52,6 @@ public final class SylarVoice {
      */
     public static void sayNow(ServerPlayer player, String key, Object... args) { now(player, speech(key, args)); }
 
-    /** What the player notices, now (see {@link #sayNow}). */
-    public static void narrateNow(ServerPlayer player, String key, Object... args) { now(player, notice(key, args)); }
-
     private static Component speech(String key, Object... args) {
         return Component.literal("Sylar: ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
                 .append(Component.translatable(key, args).withStyle(ChatFormatting.RED));

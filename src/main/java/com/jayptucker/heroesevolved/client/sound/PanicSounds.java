@@ -14,12 +14,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.Vec3;
 
-import java.io.DataInputStream;
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -86,19 +82,6 @@ public final class PanicSounds {
     }
 
     /**
-     * Something has happened up the avenue, and the city is only beginning to scream: the crowd far off and muffled, as
-     * heard through a shop's walls, with a scream carrying now and then. No voices close by. The sirens' {@link #panic}
-     * takes over from it.
-     */
-    public static void distant(long now) {
-        if (panicking) return;
-        preload();
-        panicking = far = true;
-        detonated = false;
-        since = now;
-    }
-
-    /**
      * The flash: the crowd's scream peaks, and only the nearest voice goes on. Minecraft streams on
      * about eight channels and frees a stopped one only on its next tick, so this makes room now
      * for the blast half a second later.
@@ -107,18 +90,6 @@ public final class PanicSounds {
         detonated = true;
         VOICES.sort(Comparator.comparingDouble(RunnerVoice::distance));
         while (VOICES.size() > 1) Minecraft.getInstance().getSoundManager().stop(VOICES.removeLast());
-    }
-
-    /**
-     * Heard through rock and a steel lid (the Last Day's safe house and pods): only the crowd, far off and quiet, and no
-     * single voices.
-     */
-    public static void muffle(boolean muffle) {
-        muffled = muffle;
-        if (muffle) {
-            for (RunnerVoice voice : VOICES) Minecraft.getInstance().getSoundManager().stop(voice);
-            VOICES.clear();
-        }
     }
 
     public static void stop() {
@@ -252,7 +223,6 @@ public final class PanicSounds {
             return mono;
         }
     }
-
 
     // ------------------------------------------------------------------
     // The crowd all around

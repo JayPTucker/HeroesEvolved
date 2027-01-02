@@ -6,8 +6,8 @@ package com.jayptucker.heroesevolved.speed;
  * a few blocks up, then flares out to a wide top.
  */
 public final class TornadoShape {
-    /** Full height, the neck's radius, the top's radius; ticks to grow to full height and to collapse. */
-    public static final float HEIGHT = 26, NECK = 2.6F, TOP = 11, GROW = 30, COLLAPSE = 24;
+    /** Full height, the neck's radius, the top's radius; ticks to grow to full height. */
+    public static final float HEIGHT = 26, NECK = 2.6F, TOP = 11, GROW = 30;
     /** Where the neck is, as a fraction of the height; the foot's radius as a fraction of the ring's. */
     private static final float WAIST = 0.12F, FOOT = 0.52F;
 

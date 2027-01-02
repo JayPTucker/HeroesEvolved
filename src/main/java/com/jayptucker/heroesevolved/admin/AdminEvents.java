@@ -190,15 +190,13 @@ public final class AdminEvents {
                         + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
                 "Cast their class's Super", "Fill their Super", "Empty their Super"));
-        out.add(entry("combo", "Power combos", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player's combo",
+        out.add(entry("combo", "True Blue", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: this player's",
                 com.jayptucker.heroesevolved.combat.ComboCommands.status(server, target)
-                        + " Play starts the combo at once with the nearest player whose power fits, on the foe the player looks"
-                        + " at (or the nearest one in reach): no stamina, window or cooldown check. An Aurora and a Sunborn"
-                        + " need no foe: they take hands and fire True Blue where the Aurora looks (it breaks blocks).",
-                player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target)
-                        : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty() || !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
-                "Play a combo", "Clear their cooldown", "Switch their combos on/off"));
+                        + " Fire has an Aurora and a Sunborn near each other take hands at once, and it goes where the Aurora looks"
+                        + " (it breaks blocks): no stamina and no wait.",
+                player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target) : !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
+                "Fire it", "Clear their wait", "Switch it on/off for them"));
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
                         + " / cancel: this player's fields",
                 com.jayptucker.heroesevolved.time.TimeFlow.status(server)
@@ -548,7 +546,7 @@ public final class AdminEvents {
                     : variant == 6 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "ward")
                     : variant == 7 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "wreck")
                     : incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
-            case "combo" -> variant == 0 ? com.jayptucker.heroesevolved.combat.ComboCommands.start(target, null, null)
+            case "combo" -> variant == 0 ? com.jayptucker.heroesevolved.combat.ComboCommands.start(target, null)
                     : variant == 1 ? com.jayptucker.heroesevolved.combat.ComboCommands.reset(target)
                     : com.jayptucker.heroesevolved.combat.ComboCommands.toggle(target);
             case "ultimate" -> variant == 0 ? com.jayptucker.heroesevolved.combat.UltimateCommands.cast(target, null)
