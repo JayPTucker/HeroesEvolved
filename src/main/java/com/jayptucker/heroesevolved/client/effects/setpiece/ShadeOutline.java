@@ -2,12 +2,15 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientShade;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -120,23 +123,16 @@ final class ShadeOutline {
     static Cast taken(int body, boolean ahead) { return TAKEN.get((long) body << 1 | (ahead ? 1 : 0)); }
 
     private static void draw(LivingEntity body, float partial, Cast into) {
-        Taker taker = new Taker();
+        // (Each kind has its own taker, and whatever has no outline, glints, name tags and glows, goes nowhere.)
+        java.util.Map<RenderType, Taker> takers = new java.util.LinkedHashMap<>();
         Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body).render(body, Mth.lerp(partial, body.yRotO, body.getYRot()), partial, new PoseStack(),
-                type -> type.format() == DefaultVertexFormat.NEW_ENTITY ? taker : new Nothing(), LightTexture.FULL_BRIGHT);
-        taker.into(into);
+                new Through(type -> type.format() == DefaultVertexFormat.NEW_ENTITY ? takers.computeIfAbsent(type, t -> new Taker()) : new Nowhere()) {
+                    @Override public VertexConsumer getBuffer(RenderType type) { return inner.getBuffer(type); }
+                }, LightTexture.FULL_BRIGHT);
+        for (Taker taker : takers.values()) taker.into(into);
     }
 
-    /** A place for whatever has no outline: glints, name tags, glows. */
-    private static class Nothing implements VertexConsumer {
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-    }
-
-    private static final class Taker extends Nothing {
+    private static final class Taker extends Nowhere {
         private float[] at = new float[3 * 256];
         private int n;
 

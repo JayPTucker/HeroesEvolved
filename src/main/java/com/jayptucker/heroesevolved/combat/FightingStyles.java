@@ -208,9 +208,18 @@ public final class FightingStyles {
         for (Style style : STYLES) style.tick(event.getServer());
     }
 
-    /** A blow that lands in a dodge's first ticks misses, and the first one is the style's counter. */
+    /**
+     * A dodge, and only then the shells and panes: one that is still up must not take the blow that was dodged, or there is no
+     * counter. (One calls the other, for the reason in {@link Ultimates#incoming}.)
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void incoming(LivingIncomingDamageEvent event) {
+        dodged(event);
+        if (!event.isCanceled()) com.jayptucker.heroesevolved.invisibility.ForceFieldService.damage(event);
+    }
+
+    /** A blow that lands in a dodge's first ticks misses, and the first one is the style's counter. */
+    private static void dodged(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer victim)) return;
         if (StyleMotion.bracing(victim) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             Style style = of(victim);

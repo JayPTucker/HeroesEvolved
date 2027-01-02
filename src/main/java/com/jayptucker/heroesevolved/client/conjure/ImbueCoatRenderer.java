@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.client.conjure;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.conjure.ConjureGeometry;
 import com.jayptucker.heroesevolved.conjure.Element;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -44,14 +47,6 @@ public final class ImbueCoatRenderer {
     private ImbueCoatRenderer() {}
 
     private static boolean drawing;
-    private static final VertexConsumer NONE = new VertexConsumer() {
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-    };
 
     private static Set<RenderType> itemTypes;
 
@@ -81,8 +76,8 @@ public final class ImbueCoatRenderer {
         Shell shell = new Shell(e, k, flash, time, entity.getId());
         drawing = true;
         try {
-            mc.getItemRenderer().renderStatic(entity, stack, context, leftHand, pose, shell.wrap(buffers), entity.level(),
-                    e == Element.FLAME || e == Element.CHARGE ? 0xF000F0 : light, OverlayTexture.NO_OVERLAY, entity.getId() + context.ordinal());
+            Careful.draw("The coat on " + stack, pose, buffers, to -> mc.getItemRenderer().renderStatic(entity, stack, context, leftHand, pose, shell.wrap(to), entity.level(),
+                    e == Element.FLAME || e == Element.CHARGE ? 0xF000F0 : light, OverlayTexture.NO_OVERLAY, entity.getId() + context.ordinal()));
             shell.shapes(buffers, light);
         } finally {
             drawing = false;
@@ -262,7 +257,9 @@ public final class ImbueCoatRenderer {
             };
             float[] c = color();
             float inflate = inflate();
-            return type -> itemTypes().contains(type) ? new Pushed(buffers.getBuffer(shellType), c, inflate, this) : NONE;
+            return new Through(buffers) {
+                @Override public VertexConsumer getBuffer(RenderType type) { return itemTypes().contains(type) ? new Pushed(inner.getBuffer(shellType), c, inflate, Shell.this) : new Nowhere(); }
+            };
         }
 
         void quad(float[][] v, float[] n) {

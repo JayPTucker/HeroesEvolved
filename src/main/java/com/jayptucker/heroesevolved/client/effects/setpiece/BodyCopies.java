@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.OwnBuffers;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -176,19 +179,15 @@ public final class BodyCopies {
                     cutAt = base.transformPosition((float) rel.x, (float) rel.y, (float) rel.z, new Vector3f());
                     cutFacing = base.transformDirection((float) copy.cutFacing.x, (float) copy.cutFacing.y, (float) copy.cutFacing.z, new Vector3f()).normalize();
                 }
-                Tinted buffers = new Tinted(event.getMultiBufferSource(), copy, cutAt, cutFacing);
+                Vector3f at = cutAt, facing = cutFacing;
                 stack.pushPose();
-                try {
+                // (A copy that fails is left out, and the others are still drawn.)
+                Careful.draw(entity, stack, event.getMultiBufferSource(), to -> {
                     stack.translate(copy.offset.x, copy.offset.y, copy.offset.z);
                     if (!Float.isNaN(copy.yaw)) stack.mulPose(Axis.YP.rotationDegrees(body - copy.yaw));
-                    renderer.render(entity, yaw, partial, stack, buffers, event.getPackedLight());
-                } catch (RuntimeException broken) {
-                    // A copy that fails is left out, and the others are still drawn.
-                    warn("A body copy failed to draw", broken);
-                } finally {
-                    // Popped even when a copy fails to draw, or the frame ends a pose deep ("Pose stack not empty").
-                    stack.popPose();
-                }
+                    renderer.render(entity, yaw, partial, stack, new Tinted(to, copy, at, facing), event.getPackedLight());
+                });
+                stack.popPose();
             }
         } finally {
             drawing = false;
@@ -261,7 +260,10 @@ public final class BodyCopies {
      * Only what comes in quads of elements a cut keeps is cut (a model, an item, a name tag's letters); anything else (a
      * lead's strip) is drawn whole.
      */
-    private record Tinted(MultiBufferSource inner, Copy copy, Vector3f cutAt, Vector3f cutFacing) implements MultiBufferSource {
+    private static final class Tinted extends Through {
+        private final Copy copy;
+        private final Vector3f cutAt, cutFacing;
+        Tinted(MultiBufferSource inner, Copy copy, Vector3f cutAt, Vector3f cutFacing) { super(inner); this.copy = copy; this.cutAt = cutAt; this.cutFacing = cutFacing; }
         @Override public VertexConsumer getBuffer(RenderType type) {
             // Stone only for a model's own vertices: a name tag's letters lack elements stone's buffer wants.
             RenderType drawn = copy.stone && DefaultVertexFormat.NEW_ENTITY.equals(type.format()) ? RenderType.entityCutoutNoCull(STONE) : type;
@@ -418,8 +420,7 @@ public final class BodyCopies {
     private static final java.util.Map<net.minecraft.world.entity.EntityType<?>, LivingEntity> FIGURES = new java.util.HashMap<>();
     /** The figures this frame's solid pass asked for, drawn once its mesh is down ({@link #figures}). */
     private static final List<Figure> PENDING = new ArrayList<>();
-    private static com.mojang.blaze3d.vertex.ByteBufferBuilder figureBytes;
-    private static MultiBufferSource.BufferSource figureBuffers;
+    private static final OwnBuffers figureBuffers = new OwnBuffers();
 
     private record Figure(net.minecraft.world.level.Level level, net.minecraft.world.entity.EntityType<?> type, Vec3 at, float yaw,
                           float scale, float age, float r, float g, float b) {}
@@ -459,13 +460,13 @@ public final class BodyCopies {
             for (Object figure : (Iterable<Object>) java.util.stream.Stream.concat(todo.stream(), bodies.stream())::iterator) {
                 try {
                     if (figure instanceof Figure one) drawFigure(one);
-                    else { ((Drawing) figure).draw(new PoseStack(), figureBuffers()); figureBuffers.endBatch(); }
+                    else {
+                        PoseStack stack = new PoseStack();
+                        Careful.draw("A figure", stack, figureBuffers, to -> ((Drawing) figure).draw(stack, to));
+                        figureBuffers.endBatch();
+                    }
                 } catch (RuntimeException broken) {
                     warn("A figure failed to draw", broken);
-                    // Its batch may hold half a vertex: the next figure starts on a fresh buffer.
-                    if (figureBytes != null) figureBytes.close();
-                    figureBytes = null;
-                    figureBuffers = null;
                 }
             }
         } finally {
@@ -477,14 +478,6 @@ public final class BodyCopies {
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableCull();
         }
-    }
-
-    private static MultiBufferSource figureBuffers() {
-        if (figureBuffers == null) {
-            figureBytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024);
-            figureBuffers = MultiBufferSource.immediate(figureBytes);
-        }
-        return figureBuffers;
     }
 
     private static void drawFigure(Figure figure) {
@@ -506,13 +499,13 @@ public final class BodyCopies {
         body.yBodyRot = body.yBodyRotO = yaw;
         body.yHeadRot = body.yHeadRotO = yaw;
         body.tickCount = (int) age;
-        figureBuffers();
         var renderer = mc.getEntityRenderDispatcher().getRenderer(body);
         PoseStack stack = new PoseStack();
         stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
         stack.scale(scale, scale, scale);
-        Tinted tinted = new Tinted(figureBuffers, new Copy(Vec3.ZERO, Float.NaN, figure.r(), figure.g(), figure.b(), false, true), null, null);
-        renderer.render(body, yaw, age - (int) age, stack, tinted, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+        LivingEntity drawn = body;
+        Copy copy = new Copy(Vec3.ZERO, Float.NaN, figure.r(), figure.g(), figure.b(), false, true);
+        Careful.draw(body, stack, figureBuffers, to -> renderer.render(drawn, yaw, age - (int) age, stack, new Tinted(to, copy, null, null), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT));
         figureBuffers.endBatch();
     }
 }

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.Likeness;
 import com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -137,8 +138,9 @@ public final class ClientExiles {
         if (!walking(id)) return;
         event.setCanceled(true);
         var renderer = (net.minecraft.client.renderer.entity.LivingEntityRenderer) event.getRenderer();
-        shown(() -> renderer.render(event.getEntity(), Mth.rotLerp(event.getPartialTick(), event.getEntity().yRotO, event.getEntity().getYRot()), event.getPartialTick(), event.getPoseStack(),
-                Likeness.faded(event.getMultiBufferSource(), .34F, 0xCCD9FF), event.getPackedLight()));
+        shown(() -> Careful.draw(event.getEntity(), event.getPoseStack(), event.getMultiBufferSource(),
+                to -> renderer.render(event.getEntity(), Mth.rotLerp(event.getPartialTick(), event.getEntity().yRotO, event.getEntity().getYRot()), event.getPartialTick(), event.getPoseStack(),
+                        Likeness.faded(to, .34F, 0xCCD9FF), event.getPackedLight())));
     }
 
     /** Broken into shards: the pieces are drawn ({@code Piece.WW_SCATTER}), and the body isn't there until they are back together. */

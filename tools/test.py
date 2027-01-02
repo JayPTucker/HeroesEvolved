@@ -266,7 +266,7 @@ def touched(files, index):
 
 def join(folder, parts, index):
     """The verdict of a suite several machines shared (GitHub's last job): every part there, and every test in one of them."""
-    found = [read_results(path) for path in sorted(Path(folder).rglob("test-results*.txt"))]
+    found = last_tries(Path(folder))
     whole = put_together(found)
     missing = {f"{i + 1}/{parts}" for i in range(parts)} - {r["part"] for r in found if r["done"]}
     lines, ok = [], True
@@ -298,6 +298,17 @@ def join(folder, parts, index):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(text + "\n")
     return EXIT_PASS if ok else EXIT_FAIL
+
+
+def last_tries(folder):
+    """Every part's results in `folder`, of its last try: a part run again on GitHub leaves its first try's file there too (results-6-try-1)."""
+    parts = {}
+    for path in folder.rglob("test-results*.txt"):
+        again = re.fullmatch(r"(.+)-try-(\d+)", path.parent.name)
+        part, tried = (again[1], int(again[2])) if again else (str(path), 1)
+        if part not in parts or tried > parts[part][0]:
+            parts[part] = tried, read_results(path)
+    return [parts[part][1] for part in sorted(parts)]
 
 
 def timings(found):

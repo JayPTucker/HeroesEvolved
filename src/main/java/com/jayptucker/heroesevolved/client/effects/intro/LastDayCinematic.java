@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.BreachViewClient;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.setpiece.Canvas;
 import com.jayptucker.heroesevolved.client.effects.setpiece.Shades;
 import com.jayptucker.heroesevolved.entity.client.StoryActorRenderer;
@@ -411,8 +412,8 @@ public final class LastDayCinematic {
     static void draw(net.minecraft.world.entity.Entity a, Vec3 cam, float partial, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
         if (a.position().distanceToSqr(cam) > 200 * 200) return;
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(a.position().add(0, 1, 0)));
-        Minecraft.getInstance().getEntityRenderDispatcher().render(a, a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z, a.getYRot(),
-                partial, pose, buffers, light);
+        Careful.draw(a, pose, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().render(a, a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z, a.getYRot(),
+                partial, pose, to, light));
     }
 
     /** How far through coming apart someone is, 0 (whole) to 1 (gone): from the moment the front reaches them. */

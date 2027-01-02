@@ -7,14 +7,14 @@ on both sides.
 
 ## Volume One is gone, or asleep
 
-The user, January 1, 2027: 1.0 is Volume One, 2.0 is Volume Two; keep everything made for 2.0, write down what 1.0 had, take it out, remake it some day.
+The user, January 1, 2027: 1.0 is Volume One, 2.0 is Volume Two; write down what 1.0 had, take it out, remake it some day.
 
 - **Out of the code:** the Last Day and the bunker, the Company, the Wither, Sylar before the End, village emergencies, two-power combos but True Blue, Starfall, Isaac's paintings,
   power traces, the Asylum, the ruins. What each was: [docs/volume-one](docs/volume-one/README.md). **A class named in these notes that isn't in the code
   went with it: `git show 73bb94f4:<path>`.** The lesson beside it still holds.
 - **Asleep in the code:** the End, the old eighteen powers, the way back to Odessa, Claire's call, Peter and Claire as companions. Only what *begins* one
   asks `story/VolumeOne.told()`; tests and previews still run them. Keep them compiling; don't extend them or show them to players.
-- Nothing new may need, name or point to either.
+- Nothing new may need or name either.
 
 ## How these notes are organised (read this first)
 
@@ -30,8 +30,7 @@ These notes are split across files because one was too big to read (Codex reads 
 their rules gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's classes before writing
 anew.
 
-**When you review, reorganise or add to these notes, read every file in `docs/agents/` and `.claude/skills/` first**,
-so nothing is duplicated or lost, and keep the index complete.
+**Before you reorganise these notes, read every file in `docs/agents/` and `.claude/skills/`**, so nothing is duplicated or lost; keep the index complete.
 
 ## Read before you work
 
@@ -101,7 +100,7 @@ so nothing is duplicated or lost, and keep the index complete.
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
 Invisibility, Pyrokinesis, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly and Telekinesis.
-All of them were made again on 2.0's kit in December 2026. Read it before touching one; never bring back what they looked like before.
+All of them were made again on 2.0's kit in December 2026. Read it before touching one; never bring back their old looks.
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
@@ -223,6 +222,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   `float` is a `float`, too coarse past 8,388,608: far out (cast to `double`), and for **any clock in a world
   months old** (`getGameTime() + partial` moved films ten times a second; use `FilmClock`, `Canvas.now`, or `% 24000` first:
   `tools/clock-check.py`).
+- **Our films and copies draw a body through `Careful.draw`:** other mods' gear breaks in them (compat.md).
 - **No character speaks in chat:** every line goes to the dialogue box (`story/dialogue/Speech`); only background words
   (mid-fight, a crowd) stay in chat, by `Speech.aside`. Narration goes to chat, one line per beat; no captions.
 - **Original work only.** Characters adapt the Heroes series, but lines, looks, numbers, emblems, music and sound are our

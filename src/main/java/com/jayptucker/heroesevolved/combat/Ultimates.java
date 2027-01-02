@@ -623,9 +623,18 @@ public final class Ultimates {
     // Damage hooks
     // ------------------------------------------------------------------
 
-    /** The held foe can't hurt the caster of a cinematic, other blows on them are halved, then each run has its say. */
+    /**
+     * The Supers have their say, and only then what hides somebody gives (a Vanishing Act's bubble takes a blow whole). Two
+     * subscribers of one priority run in whatever order this computer's disk lists their classes, so one calls the other.
+     */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void incoming(LivingIncomingDamageEvent event) {
+        answer(event);
+        if (!event.isCanceled()) com.jayptucker.heroesevolved.invisibility.InvisibilityService.damage(event);
+    }
+
+    /** The held foe can't hurt the caster of a cinematic, other blows on them are halved, then each run has its say. */
+    private static void answer(LivingIncomingDamageEvent event) {
         if (LIVE.isEmpty()) return;
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) return;

@@ -2,11 +2,12 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.Likeness;
+import com.jayptucker.heroesevolved.client.effects.OwnBuffers;
 import com.jayptucker.heroesevolved.client.hole.TriesFilm.Another;
 import com.jayptucker.heroesevolved.endgame.TriesGeometry.Act;
 import com.jayptucker.heroesevolved.endgame.TriesMotion;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -52,7 +53,7 @@ final class TriesMirages {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), u = UndoneFilm.u(partial);
         List<Another> all = TriesFilm.mirages(u);
         if (all.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(256 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         Vec3 camera = event.getCamera().getPosition();
         drawing = true;
         try {
@@ -76,7 +77,7 @@ final class TriesMirages {
         EntityRenderer<? super Another> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(a);
         PoseStack pose = new PoseStack();
         pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
-        renderer.render(a, Mth.rotLerp(partial, a.yRotO, a.getYRot()), partial, pose, Likeness.faded(buffers, shown, PALE), LightTexture.FULL_BRIGHT);
+        Careful.draw(a, pose, buffers, to -> renderer.render(a, Mth.rotLerp(partial, a.yRotO, a.getYRot()), partial, pose, Likeness.faded(to, shown, PALE), LightTexture.FULL_BRIGHT));
         buffers.endBatch();
     }
 }

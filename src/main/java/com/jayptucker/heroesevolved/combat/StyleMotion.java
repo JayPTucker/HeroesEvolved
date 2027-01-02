@@ -96,19 +96,14 @@ public final class StyleMotion {
         return evade != null && now(player) <= evade.until;
     }
 
-    /** Whether a blow from {@code source} would miss {@code player}'s dodge now. Only asks: {@link #evade} is the blow itself. */
-    public static boolean evades(ServerPlayer player, DamageSource source) {
-        return evading(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && source.getEntity() != player
-                && (source.getEntity() != null || source.getDirectEntity() != null);
-    }
-
     /**
      * Called for every blow a fighter takes. Falls, fire and anything without a creature or shot behind it still land,
      * and so does anything that bypasses invulnerability.
      */
     public static Evasion evade(ServerPlayer player, DamageSource source) {
-        if (!evades(player, source)) return Evasion.NONE;
         Evade evade = EVADES.get(player.getUUID());
+        if (evade == null || now(player) > evade.until || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || source.getEntity() == player || source.getEntity() == null && source.getDirectEntity() == null) return Evasion.NONE;
         if (evade.countered) return Evasion.MISSED;
         evade.countered = true;
         return Evasion.COUNTER;

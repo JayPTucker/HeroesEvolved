@@ -3,7 +3,9 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientExiles;
 import com.jayptucker.heroesevolved.client.ClientSeams;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.EffectShaders;
+import com.jayptucker.heroesevolved.client.effects.OwnBuffers;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -13,7 +15,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -111,7 +112,7 @@ public final class OldWalkView {
         OldLandView.land(mc, land, eye, null);
         // Everyone and everything in it.
         RenderSystem.disableCull();
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         PoseStack pose = new PoseStack();
         tumbling(view.land(), c, pose, buffers, partial);
         StayedView.draw(view.land(), c, pose, buffers, partial);
@@ -206,7 +207,7 @@ public final class OldWalkView {
     static void body(Entity e, Vec3 at, PoseStack pose, MultiBufferSource buffers, float partial) {
         var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         dispatcher.setRenderShadow(false);
-        try { ClientExiles.shown(() -> dispatcher.render(e, at.x, at.y, at.z, rotLerp(partial, e.yRotO, e.getYRot()), partial, pose, buffers, LightTexture.FULL_BRIGHT)); }
+        try { ClientExiles.shown(() -> Careful.draw(e, pose, buffers, to -> dispatcher.render(e, at.x, at.y, at.z, rotLerp(partial, e.yRotO, e.getYRot()), partial, pose, to, LightTexture.FULL_BRIGHT))); }
         finally { dispatcher.setRenderShadow(true); }
     }
 

@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.client.aged;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.client.hole.UndoneFilm;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -61,13 +64,14 @@ public final class BurntBodies {
     static boolean busy() { return drawing > 0; }
 
     /** What is burning goes through here: our own paint as it is, what they hold blackened, and nothing else. */
-    private record Only(MultiBufferSource inner) implements MultiBufferSource {
+    private static final class Only extends Through {
+        Only(MultiBufferSource inner) { super(inner); }
         @Override public VertexConsumer getBuffer(RenderType type) {
             if (AgedSkin.ours(type) || type == RenderType.entityCutoutNoCull(BONES)) return inner.getBuffer(type);
             boolean held = type == Sheets.cutoutBlockSheet() || type == Sheets.solidBlockSheet() || type == Sheets.translucentCullBlockSheet() || type == Sheets.translucentItemSheet();
-            if (golden) return held && drawing < .4F ? inner.getBuffer(type) : AshBodies.NONE;
+            if (golden) return held && drawing < .4F ? inner.getBuffer(type) : new Nowhere();
             float left = 1 - Mth.clamp(drawing * 2.2F, 0, 1);
-            return held && drawing < .75F ? new Charred(inner.getBuffer(type), .06F + .94F * left) : AshBodies.NONE;
+            return held && drawing < .75F ? new Charred(inner.getBuffer(type), .06F + .94F * left) : new Nowhere();
         }
     }
     /** What {@code buffers} draws into, with nothing left out. */
@@ -96,7 +100,8 @@ public final class BurntBodies {
             float partial = event.getPartialTick();
             // In the light of it, more and more.
             int was = event.getPackedLight(), lit = LightTexture.pack(Math.max(LightTexture.block(was), Math.round(15 * Math.min(1, burnt * 4))), LightTexture.sky(was));
-            ((LivingEntityRenderer) event.getRenderer()).render(e, Mth.rotLerp(partial, e.yRotO, e.getYRot()), partial, event.getPoseStack(), new Only(event.getMultiBufferSource()), lit);
+            Careful.draw(e, event.getPoseStack(), event.getMultiBufferSource(),
+                    to -> ((LivingEntityRenderer) event.getRenderer()).render(e, Mth.rotLerp(partial, e.yRotO, e.getYRot()), partial, event.getPoseStack(), new Only(to), lit));
         } finally { drawing = 0; golden = false; }
     }
 

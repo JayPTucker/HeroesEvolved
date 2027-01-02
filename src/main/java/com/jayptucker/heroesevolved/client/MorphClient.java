@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.shapeshift.MorphBodies;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry;
@@ -304,8 +305,8 @@ public final class MorphClient {
         pose.pushPose();
         pose.scale(size, size, size);
         float yaw = Mth.lerp(partial, player.yRotO, player.getYRot());
-        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(warden)
-                .render(warden, yaw, partial, pose, event.getMultiBufferSource(), event.getPackedLight());
+        Careful.draw(warden, pose, event.getMultiBufferSource(), to -> Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(warden)
+                .render(warden, yaw, partial, pose, to, event.getPackedLight()));
         pose.popPose();
         return true;
     }
@@ -342,7 +343,7 @@ public final class MorphClient {
         if (Math.abs(size - 1) > 1.0E-3) pose.scale(size, size, size);
         drawingFor = player.getId();
         try {
-            renderer.render(standIn, yaw, partial, pose, event.getMultiBufferSource(), event.getPackedLight());
+            Careful.draw(standIn, pose, event.getMultiBufferSource(), to -> renderer.render(standIn, yaw, partial, pose, to, event.getPackedLight()));
             if (!(standIn instanceof Double)) PartLayer.onCreature(pose, event.getMultiBufferSource(), event.getPackedLight(), player, standIn, partial);
         } finally {
             drawingFor = -1;
@@ -373,8 +374,8 @@ public final class MorphClient {
         event.setCanceled(true);
         drawingFor = who.getId();
         try {
-            Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(standIn).render(standIn,
-                    Mth.lerp(partial, who.yRotO, who.getYRot()), partial, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+            Careful.draw(standIn, event.getPoseStack(), event.getMultiBufferSource(), to -> Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(standIn).render(standIn,
+                    Mth.lerp(partial, who.yRotO, who.getYRot()), partial, event.getPoseStack(), to, event.getPackedLight()));
         } finally {
             drawingFor = -1;
         }

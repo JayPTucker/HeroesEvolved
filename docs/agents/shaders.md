@@ -35,7 +35,8 @@ flag, and it answers false without Iris.
   `DefaultVertexFormat.NEW_ENTITY` (nor `BLOCK`): Iris reads those very objects with a longer step, and all of it was gone; `EffectShaders.CORNER` is the same layout of our own.
   The eyes program says nothing about what a pixel is made of, so an obsidian pillar's shine from behind stood on the front of a shell: what is solid
   goes on once more first, just behind itself, through `position_color` (`EffectShaders.under`). So an effect
-  still only says a place and a colour. **Ask `EffectShaders.lightning()`, never `RenderType.lightning()`**, and photograph an End effect with
+  still only says a place and a colour. Iris gives a pack's End to any dimension whose type says `"effects": "minecraft:the_end"`, so `holed` asks for that
+  too: the new world's End (where "Show" plays Sylar's ending) was full of holes until January 2, 2027. **Ask `EffectShaders.lightning()`, never `RenderType.lightning()`**, and photograph an End effect with
   `--with shaders`: the overworld's pictures don't show this.
 - **A shader Iris doesn't know is skipped.** Any `ShaderInstance` a mod registers is "unknown"; Iris drops every draw
   with it unless the player turns on `allowUnknownShaders` in Iris's config (off by default). A core shader of our own

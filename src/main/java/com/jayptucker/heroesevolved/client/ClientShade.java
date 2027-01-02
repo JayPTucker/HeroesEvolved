@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.Likeness;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.setpiece.ShadeBody;
@@ -339,7 +340,8 @@ public final class ClientShade {
         event.setCanceled(true);
         if (alpha < .03F) return;
         var renderer = (net.minecraft.client.renderer.entity.LivingEntityRenderer) event.getRenderer();
-        shown(() -> renderer.render(e, Mth.rotLerp(partial, e.yRotO, e.getYRot()), partial, event.getPoseStack(), Likeness.faded(event.getMultiBufferSource(), alpha, tint), event.getPackedLight()));
+        shown(() -> Careful.draw(e, event.getPoseStack(), event.getMultiBufferSource(),
+                to -> renderer.render(e, Mth.rotLerp(partial, e.yRotO, e.getYRot()), partial, event.getPoseStack(), Likeness.faded(to, alpha, tint), event.getPackedLight())));
     }
     private static int shade(int c) { return c; }
     private static int mix(int a, int b, float k) {

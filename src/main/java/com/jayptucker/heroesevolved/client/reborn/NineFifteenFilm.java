@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.dungeon.TunnelGeometry;
@@ -226,7 +227,7 @@ public final class NineFifteenFilm {
         who.yHeadRot = who.yHeadRotO = head;
         who.setXRot(pitch); who.xRotO = pitch;
         if (!(who instanceof StoryActorEntity)) who.tickCount = 1000 + Mth.floor(t) + who.getId() * 37 % 400;
-        Minecraft.getInstance().getEntityRenderDispatcher().render(who, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, t - Mth.floor(t), pose, buffers, light(at));
+        Careful.draw(who, pose, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().render(who, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, t - Mth.floor(t), pose, to, light(at)));
     }
     /** One of the players, who comes out with them: they are where they will stand already, and only seen on their way there. */
     private static void walks(Player p, Vec3 cam, Comes c, double[] on, float t, PoseStack pose, MultiBufferSource buffers) {

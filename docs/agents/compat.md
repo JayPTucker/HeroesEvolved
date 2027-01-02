@@ -188,6 +188,30 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   where the holes are, since a skin's second layer pokes out of a whole suit.
 - **To see it:** `tools/ending-film.init.gradle -Pworn=mekasuit -Pterralith=<a folder with Mekanism's jar>`; [previews.md](previews.md).
 
+## Other mods' gear in our cutscenes, copies and effects
+
+Mekanism's suit and an enchanted sword crashed Sylar's ending for everybody (December 29, 2026: `Duplicate delegates`, `BurntBodies`). A body we draw
+ourselves is drawn with whatever every mod has hung on it, in a place none of them was made for. `tools/shared-buffers.py --check` fails, here
+and on GitHub, for the first two of these:
+
+- **What isn't to be seen goes to `new Nowhere()`** (`client/effects/Nowhere`), **a new one each time a buffer is asked for.** An enchanted thing is
+  drawn into its glint's buffer and its own at once (`VertexMultiConsumer`), and the game throws if the two are the same object. One kept in a field and
+  handed out for both was in seven places. The same goes for a consumer that collects what is drawn: one for each kind, sharing the list (`AgedItems.Faces`).
+- **Every renderer called for a body of ours goes through `Careful.draw(what, pose, buffers, to -> ...)`** and draws into `to`. If it fails, that body isn't
+  in the picture and the rest is. Each layer of it is tried by itself (`mixin/BurntLayerMixin`), so a broken helmet is missing and its wearer isn't.
+  Catching alone isn't enough, which is why nothing should have its own `try`: what failed may leave the pose deeper ("Pose stack not empty") and half a
+  corner in a buffer ("Missing elements in vertex" when it is drawn, much later), and `Careful` puts both right. While a cutscene is on, everybody in the
+  world is drawn so too (`mixin/MirageSliceMixin`). For a portrait in a screen, `Careful.layers(() -> ...)` round the game's own call.
+- **Buffers of our own are `new OwnBuffers()`, never `MultiBufferSource.immediate`,** for anything that can be worn or held: `immediate` has room for one kind
+  and ends it when another is asked for, and whoever still holds the first gets "Not building!". An enchanted helmet seen through a Breach did. (ImmediatelyFast,
+  in the modpack, hides this; a game without it crashes.) Call `endBatch()` after each body that can be seen through, to keep them in order.
+- **A source that changes what goes through it extends `Through`,** which is a `BufferSource` as the game's own is: some mods cast it without asking.
+- **Anything `Careful` leaves out is in the log once,** with its stack, as "can't be drawn in a cutscene or an effect". It is there for what we can't foresee:
+  find out why, and fix it if it is ours.
+- **To try it:** `py -3 tools/preview.py <any preview> --with gear` dresses everybody in every set of armour there is, another one in each frame, with
+  something enchanted in both hands, and names whatever was left out ("GEAR left out"). `--with mods "-Pmods=<a folder of jars>"` before it puts those mods
+  in the game, `--with shaders` after it a shader pack. Every cutscene went through it with a hundred sets from eleven mods of the modpack (January 2, 2027).
+
 ## Keys
 
 - **Our keys are in-game only** (`ModKeyMappings.PLAY`, an `IKeyConflictContext` active with no screen open or in

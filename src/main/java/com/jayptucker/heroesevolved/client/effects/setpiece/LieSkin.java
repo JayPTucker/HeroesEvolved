@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.client.effects.setpiece.MirageShapes.Box;
 import com.jayptucker.heroesevolved.client.effects.setpiece.MirageShapes.Cut;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -237,8 +238,8 @@ public final class LieSkin {
      * shadow and anything that isn't made of faces go through untouched. {@code pool} may be null.
      */
     static MultiBufferSource body(MultiBufferSource buffers, Cut[] cuts, double low, double high, Pool pool, float daylight) {
-        return type -> {
-            VertexConsumer out = buffers.getBuffer(type);
+        return new Through(buffers) { @Override public VertexConsumer getBuffer(RenderType type) {
+            VertexConsumer out = inner.getBuffer(type);
             boolean foil = type.format() == DefaultVertexFormat.POSITION_TEX;
             if (type.mode() != VertexFormat.Mode.QUADS || !foil && type.format() != DefaultVertexFormat.NEW_ENTITY) return out;
             ResourceLocation sheet = sheet(type);
@@ -246,7 +247,7 @@ public final class LieSkin {
             Knife k = new Knife(out, sheet);
             k.foil = foil; k.cuts = cuts; k.low = low; k.high = high; k.pool = pool; k.daylight = daylight;
             return k;
-        };
+        } };
     }
 
     // ---- Beasts

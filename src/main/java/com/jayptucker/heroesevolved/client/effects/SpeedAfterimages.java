@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.render.FightingStylePoseRenderer;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -164,7 +163,7 @@ public final class SpeedAfterimages {
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || world == null || world != mc.level || GHOSTS.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(256 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         Vec3 camera = event.getCamera().getPosition();
         float fraction = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         var visible = GHOSTS.stream().filter(g -> g.position.distanceToSqr(camera) < 64 * 64
@@ -198,7 +197,7 @@ public final class SpeedAfterimages {
             // Gear first: its depth hides the skin it covers, as opaque armour does (Likeness).
             Likeness.draw(m, g.slim, g.gear, pose, buffers, 0xF000F0, alpha, g.tint);
             draw(m, pose, buffers, g.skin, alpha, g.tint);
+            buffers.endBatch();
         }
-        buffers.endBatch();
     }
 }

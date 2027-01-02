@@ -207,6 +207,11 @@ public final class SonicSkills {
         return false;
     }
     /** Whether a mob can't pick a target just now: it can't hear one. */
+    /** Whether it's on its way there, and nowhere else. */
+    private static boolean going(Lost l) {
+        var path = l.who.getNavigation().getPath();
+        return path != null && !path.isDone() && path.getTarget().closerToCenterThan(l.to, 2);
+    }
     /** Where a howl has sent it, or null. */
     static Vec3 lost(Entity mob) { for (Lost l : LOST) if (l.who == mob) return l.to; return null; }
     public static boolean hushed(Entity mob) { return HUSHED.containsKey(mob.getUUID()); }
@@ -252,7 +257,8 @@ public final class SonicSkills {
         HUSHED.values().removeIf(until -> until < now);
         LOST.removeIf(l -> now >= l.until || !l.who.isAlive() || l.who.isRemoved());
         // Whatever it had in mind, it goes on looking.
-        if (now % 5 == 0) for (Lost l : LOST) if (l.who.getTarget() == null && l.who.getNavigation().isDone() && l.who.position().distanceToSqr(l.to) > 4) l.who.getNavigation().moveTo(l.to.x, l.to.y, l.to.z, 1.1);
+        // (Its own idle stroll can send it somewhere else on the way, so not only when it stands.)
+        if (now % 5 == 0) for (Lost l : LOST) if (l.who.getTarget() == null && !going(l) && l.who.position().distanceToSqr(l.to) > 4) l.who.getNavigation().moveTo(l.to.x, l.to.y, l.to.z, 1.1);
         if (now % 200 == 0) GOALS.values().removeIf(when -> now - when > 200);
         for (var entry : List.copyOf(QUIETS.entrySet())) {
             Field f = entry.getValue();

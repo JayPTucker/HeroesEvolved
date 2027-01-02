@@ -112,9 +112,14 @@ public final class BetweenHeartbeatsGameTests {
                 h.assertTrue(illusion.form() != null && illusion.form().person(), "Each wears the speedster's own body");
             }
         });
-        step(h, p, 34, () -> h.assertTrue(hunter.getTarget() instanceof ShapeDecoy,
-                "A mob hunting the speedster turns on an illusion, got " + hunter.getTarget()));
+        // Six ticks of it: when the one it hunts breaks it has nobody until the next draw, which is every five.
+        boolean[] turned = new boolean[1];
+        for (int t = 34; t < 40; t++) step(h, p, t, () -> {
+            h.assertTrue(hunter.getTarget() != p, "It has lost the speedster");
+            turned[0] |= hunter.getTarget() instanceof ShapeDecoy;
+        });
         step(h, p, 40, () -> {
+            h.assertTrue(turned[0], "A mob hunting the speedster turns on an illusion, got " + hunter.getTarget());
             float before = p.getHealth();
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().generic(), 6);

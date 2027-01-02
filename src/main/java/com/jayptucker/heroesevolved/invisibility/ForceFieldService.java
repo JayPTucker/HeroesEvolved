@@ -759,9 +759,9 @@ public final class ForceFieldService {
 
     /**
      * Shells take blows whole until they shatter: a shelter's shell every blast and every blow but a friend's, the Lens
-     * Shield whatever comes at it from the front (blasts included). What a spent shell can't take gets through.
+     * Shield whatever comes at it from the front (blasts included). What a spent shell can't take gets through. Called by
+     * {@code combat/FightingStyles.incoming} (priority HIGH), for a blow that wasn't dodged.
      */
-    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void damage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         DamageSource harm = event.getSource();
@@ -769,9 +769,6 @@ public final class ForceFieldService {
         // A held foe cannot reach out of its bubble.
         if (source instanceof LivingEntity attacker && contained(attacker) && attacker != victim) { event.setCanceled(true); return; }
         if (Sore.stops(event)) return;
-        // A dodge comes first: the blow misses them and never gets as far as a pane. (FightingStyles.incoming listens at HIGH too, and which
-        // of the two is asked first is whichever class the loader found first.)
-        if (victim instanceof ServerPlayer dodger && com.jayptucker.heroesevolved.combat.StyleMotion.evades(dodger, harm)) return;
         if (event.getAmount() <= 0 || !guarded(harm)) return;
         Vec3 from = harm.getSourcePosition();
         boolean blast = harm.is(DamageTypeTags.IS_EXPLOSION);

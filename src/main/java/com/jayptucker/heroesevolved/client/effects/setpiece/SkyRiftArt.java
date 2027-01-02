@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.builds.BuildGeometry;
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.reborn.DoorFilm;
 import com.jayptucker.heroesevolved.client.reborn.DoorFilm.Sky;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -287,7 +288,7 @@ public final class SkyRiftArt {
             RenderSystem.setShaderFogEnd(Float.MAX_VALUE);
             // Lit by the fire she is in, from under her, and from this side: she is no shadow against it.
             RenderSystem.setShaderLights(way.toVector3f(), at.normalize().scale(-1).toVector3f());
-            dispatcher.render(her, 0, 0, 0, yaw, partial, pose, buffers, LightTexture.FULL_BRIGHT);
+            Careful.draw(her, pose, buffers, to -> dispatcher.render(her, 0, 0, 0, yaw, partial, pose, to, LightTexture.FULL_BRIGHT));
             buffers.endBatch();
         } finally {
             dispatcher.setRenderShadow(true);

@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.TimeVeilPayload;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -152,7 +151,7 @@ public final class TimeVeilClient {
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || STANDS.isEmpty() || mc.level == null || mc.player == null) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         ClientLevel level = mc.level;
         Vec3 camera = event.getCamera().getPosition();
         for (var entry : STANDS.entrySet()) {
@@ -182,8 +181,8 @@ public final class TimeVeilClient {
             Likeness.draw(model, stand.slim, stand.gear, pose, buffers, light, (color >>> 24) / 255F, color & 0xFFFFFF); // gear first
             model.renderToBuffer(pose, buffers.getBuffer(own ? RenderType.entityTranslucent(stand.skin) : RenderType.entityCutoutNoCull(stand.skin)),
                     light, OverlayTexture.NO_OVERLAY, color);
+            buffers.endBatch();
         }
-        buffers.endBatch();
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { STANDS.clear(); }
