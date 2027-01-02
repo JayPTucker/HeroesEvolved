@@ -89,7 +89,8 @@ Things worth doing, each with a reward, a toast and a line on the panel, mirrore
 - **Paid at once, once, from one place.** `Objectives.pay(player)` is the only payer (January 2027; until then a reward waited for a
   **Claim** button in the Journal). It pays all that is done and unpaid: from `mark`, and every 40 ticks for whoever was dead, spectating
   or watching a scene when they did it. The FTB chapter's quests have no reward of their own, and one written while they had is set aside and
-  written again (`FtbQuestsChapter.outdated`).
+  written again (`FtbQuestsChapter.outdated`). **So a test that counts a player's pack counts the difference:** saving a village pays
+  12 emeralds by itself, and `MayorGameTests` took them for the mayor's.
 - **Several at once, one toast.** `mark` sends one toast id, or `*N` for several, so a returning player whose old
   progress completes six objectives at login sees one toast, not six.
 - **The tracker stays out of the way:** no screen, no F1/F3, not in a great fight (`ClientBossLives.fighting`).
