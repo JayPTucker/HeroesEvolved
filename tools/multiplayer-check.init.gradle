@@ -51,6 +51,8 @@ allprojects {
             def port = (findProperty('checkPort') ?: '25599').toString()
             def only = (findProperty('checkOnly') ?: '').toString()
             def onePower = (findProperty('checkPower') ?: '').toString()
+            // (Read here: a task's own block has no findProperty once Gradle keeps its configuration.)
+            def goOnFrom = findProperty('checkFrom')
             def serverDir = project.file('build/multiplayer-check/server')
             // -PcheckName=Name (a client run): one more player, with its own name and game folder, for a server run given
             // -PcheckPlayers=N (the lead plus N-1 of these). Start the lead's client first, then each other a minute apart.
@@ -98,7 +100,7 @@ allprojects {
                 task.doFirst {
                     // A fresh flat world every run, offline so the development client can join, on its own port.
                     // (-PcheckFrom=beat, with chapter: the world the last run left instead, its story put at that beat.)
-                    if (!findProperty('checkFrom')) new File(serverDir, 'world').deleteDir()
+                    if (!goOnFrom) new File(serverDir, 'world').deleteDir()
                     report.delete()
                     meteors.delete()
                     serverDir.mkdirs()

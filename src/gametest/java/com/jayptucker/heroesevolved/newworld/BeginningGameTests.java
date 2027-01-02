@@ -40,8 +40,8 @@ public final class BeginningGameTests {
         NewWorldData data = NewWorldData.get(server);
         Runnable back = NewWorldGameTests.alone(server);
         data.begins(true);
-        // Nobody in this world has them yet, whatever an earlier test left.
-        data.bearer(null, "");
+        // Nobody in this world has them yet, and the console never said whose they are, whatever an earlier test left.
+        Runnable shards = com.jayptucker.heroesevolved.worldwalking.WakingGameTests.nobodys(h);
         ServerPlayer p = nobody(h), q = nobody(h);
         h.assertTrue(server.getLevel(Beginning.SKY) != null, "There is a sky for them to hang in");
         h.assertTrue(Beginning.join(p) && Beginning.join(q), "Nothing else begins for whoever joins such a world");
@@ -66,7 +66,7 @@ public final class BeginningGameTests {
                     h.assertTrue(first.getMaxHealth() < other.getMaxHealth(), "And steel in two hearts");
                     h.assertTrue(Sleepers.owed(other), "The other is owed a power, though they never had one");
                 })
-                .thenExecute(() -> { data.begins(false); back.run(); NewWorldGameTests.clean(h); EndBattleGameTests.clean(h); })
+                .thenExecute(() -> { data.begins(false); back.run(); shards.run(); NewWorldGameTests.clean(h); EndBattleGameTests.clean(h); })
                 .thenSucceed();
     }
 

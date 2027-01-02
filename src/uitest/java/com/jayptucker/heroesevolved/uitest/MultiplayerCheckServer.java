@@ -65,6 +65,14 @@ public final class MultiplayerCheckServer {
         return Boolean.getBoolean("heroes.check.server");
     }
 
+    /** The check sets its own stage, in the old world and with the old powers too: nobody falls as they join ({@code PreviewQuiet.world} does the same for a preview). */
+    @SubscribeEvent
+    public static void world(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+        if (!on()) return;
+        com.jayptucker.heroesevolved.newworld.Beginning.byItself(false);
+        com.jayptucker.heroesevolved.story.VolumeOne.tell(true);
+    }
+
     @SubscribeEvent
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {
         if (!on() || planned || !(event.getEntity() instanceof ServerPlayer joined)) return;

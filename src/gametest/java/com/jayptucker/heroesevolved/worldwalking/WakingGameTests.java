@@ -78,6 +78,12 @@ public final class WakingGameTests {
         }
     }
 
+    /** For other tests: nobody has the shards, nobody has ever said whose they are, and nobody's power is settled. What it returns puts back who had them. */
+    public static Runnable nobodys(GameTestHelper h) {
+        com.jayptucker.heroesevolved.newpower.Choices.clearAll(h.getLevel().getServer());
+        return Before.of(h)::back;
+    }
+
     /** A hero in whom it only sleeps. */
     private static NewHero sleeper(GameTestHelper h, boolean real) {
         NewHero hero = new NewHero(h, NewPowers.WORLDWALKING, 1, real);
