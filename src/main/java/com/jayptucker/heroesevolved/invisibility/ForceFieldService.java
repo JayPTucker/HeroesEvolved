@@ -759,9 +759,9 @@ public final class ForceFieldService {
 
     /**
      * Shells take blows whole until they shatter: a shelter's shell every blast and every blow but a friend's, the Lens
-     * Shield whatever comes at it from the front (blasts included). What a spent shell can't take gets through.
+     * Shield whatever comes at it from the front (blasts included). What a spent shell can't take gets through. Called by
+     * {@code combat/FightingStyles.incoming} (priority HIGH), for a blow that wasn't dodged.
      */
-    @SubscribeEvent(priority = EventPriority.HIGH)
     public static void damage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         DamageSource harm = event.getSource();
