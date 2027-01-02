@@ -164,7 +164,6 @@ final class PieceArt {
             case SPEED_DEFLECT -> SpeedArt.deflect(c, a, t);
             case SPEED_DISINTEGRATE -> SpeedArt.disintegrate(c, a, t);
             case SHIELD_BRACE -> ShieldArt.draw(c, a, t);
-            case VILLAGE_MELTDOWN, VILLAGE_SAFE -> VillageArt.draw(c, a, t);
             case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND, GIFT_MARK, GIFT_MARK_BROKEN, GIFT_RETURN, GIFT_BEHEAD -> GiftArt.draw(c, a, t);
             case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT, LANDFALL_IMPACT, END_CHUNK_IMPACT -> MeteorArt.draw(c, a, t);
             case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);

@@ -47,9 +47,9 @@ public final class PeterLandGameTests {
     private static final Map<String, String> NOT_HIS = Map.ofEntries(
             Map.entry("lily_scarf", "the story's: it is her father's to be given"), Map.entry("lilys_tracker", "the story's: Guynorman's own"), Map.entry("survey_pass", "the story's: Wendell's"),
             Map.entry("drift_button", "the story's: OldPeter.told"), Map.entry("noon_glass", "the Director's, and nobody in a town has seen it"),
-            Map.entry("fractured_star", "the old End's, after he had gone"), Map.entry("breach_seed", "the old End's, after he had gone"), Map.entry("anchor_of_return", "the old End's, after he had gone"),
-            Map.entry("worldline_sigil", "the old End's, after he had gone"), Map.entry("brass_movement", "from the Collection, which he never saw"), Map.entry("repair_ticket", "from the Collection, which he never saw"),
-            Map.entry("music_disc_the_collection", "a record"), Map.entry("music_disc_containment", "a record"), Map.entry("music_disc_inheritance", "a record"),
+            Map.entry("anchor_of_return", "the old End's, after he had gone"),
+            Map.entry("worldline_sigil", "the old End's, after he had gone"),
+            Map.entry("music_disc_inheritance", "a record"),
             Map.entry("eclipse_emblem", "a picture for the creative menu"), Map.entry("girder", "it holds a roof up"));
 
     /** Every way things can stand in the world. */
@@ -119,7 +119,7 @@ public final class PeterLandGameTests {
                 {"nightglass_panel", "Something to guard a house"}, {"alarm_beacon", "Something to guard a house"}, {"launch_pad", "Something to get about on"}, {"counterweight_boots", "Something to get about on"},
                 {"healing_syringe", "Something for when I'm hurt"}, {"ballast_core", "Something to wear"}, {"eclipse_cuirass", "Something to wear"}, {"nightglass_helmet", "Something to wear"}, {"aerolite_boots", "Something to wear"},
                 {"meteor_radar", "Something that finds things"}, {"centrifuge", "What do the machines run on?"}, {"suit_fabricator", "Something to wear"}, {"cryochamber", "Something for when I'm hurt"},
-                {"radiation_hood", "How do I go out in that sun?"}, {"hiro_sword_shards", ""}, {"sylars_watch", ""}}) {
+                {"radiation_hood", "How do I go out in that sun?"}, {"hiro_sword_shards", ""}}) {
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, of[0]);
             Topic t = PeterLand.about(new ItemStack(BuiltInRegistries.ITEM.get(id)), k);
             h.assertTrue(t != null && t.asks().equals(of[1]), "Shown a " + of[0] + ", he talks about that: " + (t == null ? null : t.asks()));

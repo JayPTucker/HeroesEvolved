@@ -249,14 +249,13 @@ public final class EndBattleGameTests {
         int[] reveal=EndGeometry.REVEAL_AT;
         h.assertTrue(reveal[0]>EndGeometry.SYLAR_AT,"He speaks once he stands in the shell");
         for(int i=0;i<reveal.length;i++){
-            // (What he watched of each of them comes after his fourth line, and after the last their suits, or his last words.)
+            // (What he says of the Seal comes after his fourth line, and after the last their suits, or his last words.)
             boolean last=i+1==reveal.length;int next=last?EndGeometry.CHANGE_TICKS:reveal[i]<EndGeometry.ARRIVAL_AT&&reveal[i+1]>EndGeometry.ARRIVAL_AT?EndGeometry.ARRIVAL_AT:reveal[i+1];
             int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
             h.assertTrue(next-reveal[i]>=needs,"Reveal line "+i+" needs "+needs+" ticks in the box before his next line, and has "+(next-reveal[i]));
         }
-        // What he watched of them, with numbers as long as a real stalk's: said and read before his fight begins.
-        String watched=String.format(text.apply("endgame.heroesevolved.arrival.watched"),"12","3");
-        for(String arrival:new String[]{watched,text.apply("endgame.heroesevolved.arrival.new"),text.apply("endgame.heroesevolved.arrival.remembered")}){
+        // What he says of the Seal: said and read before his fight begins.
+        for(String arrival:new String[]{text.apply("endgame.heroesevolved.arrival.new")}){
             int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(arrival);
             int next=java.util.Arrays.stream(reveal).filter(t->t>EndGeometry.ARRIVAL_AT).min().orElse(EndGeometry.CHANGE_TICKS);
             h.assertTrue(next-EndGeometry.ARRIVAL_AT>=needs,"His arrival line has its time in the box before his next ("+needs+" ticks): "+arrival);

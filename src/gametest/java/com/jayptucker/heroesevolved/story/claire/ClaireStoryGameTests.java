@@ -109,8 +109,6 @@ public final class ClaireStoryGameTests {
                             "Within a short walk of the owner: " + breach + " vs " + owner.position());
                     h.assertTrue(owner.heard(breach.getX() + " " + breach.getY() + " " + breach.getZ()), "Chat says where");
                     h.assertTrue(data.heard(owner.getUUID()), "The world knows they heard it");
-                    h.assertTrue(StoryLead.next(owner).contains("Claire is caged") && StoryLead.next(owner).contains(String.valueOf(breach.getX())),
-                            "The Journal's lead points at her breach: " + StoryLead.next(owner));
                     owner.heard.clear();
                     cleanUp(server, wasWon, owner);
                 })

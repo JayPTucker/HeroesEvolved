@@ -87,7 +87,6 @@ final class JadeClient {
         }));
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));
-        HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
         HeroesJadePlugin.guard("companion", () -> registration.registerEntityComponent(Companion.INSTANCE,
                 com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
@@ -230,24 +229,6 @@ final class JadeClient {
                 tooltip.add(line);
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("gifted tooltip", t);
-            }
-        }
-
-        @Override public ResourceLocation getUid() { return UID; }
-    }
-
-    /** A villager whose power is running away with him: a warning to get clear. */
-    private enum Meltdown implements IEntityComponentProvider {
-        INSTANCE;
-
-        private static final ResourceLocation UID = HeroesJadePlugin.id("meltdown");
-
-        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            try {
-                if (SetPieceClient.boundTo(Piece.VILLAGE_MELTDOWN, accessor.getEntity().getId()) != null)
-                    tooltip.add(Component.translatable("jade.heroesevolved.meltdown").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-            } catch (Throwable t) {
-                HeroesJadePlugin.fail("meltdown tooltip", t);
             }
         }
 

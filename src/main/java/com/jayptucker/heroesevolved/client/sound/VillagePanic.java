@@ -16,7 +16,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class VillagePanic {
-    /** A meltdown this close is heard. */
+    /** A gift turning on its owner this close is heard. */
     private static final double HEARD = 48;
 
     private VillagePanic() {}
@@ -27,10 +27,6 @@ public final class VillagePanic {
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
         Vec3 nearest = null;
         double best = HEARD * HEARD;
-        for (Vec3 at : SetPieceClient.where(Piece.VILLAGE_MELTDOWN)) {
-            double d = at.distanceToSqr(mc.player.position());
-            if (d < best) { best = d; nearest = at; }
-        }
         for (Vec3 at : SetPieceClient.where(Piece.GIFT_TURN)) {
             double d = at.distanceToSqr(mc.player.position());
             if (d < best) { best = d; nearest = at; }

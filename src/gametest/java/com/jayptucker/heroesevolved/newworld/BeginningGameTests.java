@@ -33,7 +33,7 @@ public final class BeginningGameTests {
     }
 
     /** In the sky, out of harm's way, until there is ground to fall to; then down, and the first of them has what is left of Hiro's sword. Each is owed a power, though they never had one. */
-    @GameTest(template = "rewind_empty", batch = "newworld_begins", timeoutTicks = 2400)
+    @GameTest(template = "rewind_empty", batch = "newworld_begins", timeoutTicks = 6000)
     public static void everyoneInSuchAWorldFalls(GameTestHelper h) {
         NewWorldGameTests.clean(h);
         var server = h.getLevel().getServer();

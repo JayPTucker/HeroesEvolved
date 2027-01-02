@@ -307,7 +307,7 @@ public final class CompanionGameTests {
             h.assertTrue(CompanionTravel.mayFollowInto(Level.NETHER) && CompanionTravel.mayFollowInto(Level.END)
                     && !CompanionTravel.mayFollowInto(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
                             ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_fracture"))),
-                    "They follow into the Nether, the End and the Ossuary, never the Asylum or the past");
+                    "They follow into the Nether and the End, never the past");
         });
         h.startSequence()
                 // Its creatures load off the server thread after the chunk itself, and the test server runs ticks as fast
@@ -443,7 +443,7 @@ public final class CompanionGameTests {
     public static void theyWaitAtHomeForALeaderTheyCantBeWith(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         ServerLevel level = h.getLevel(), nether = server.getLevel(Level.NETHER), past = server.getLevel(ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("heroesevolved", "night_three")));
+                net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_fracture")));
         long dayTime = level.getDayTime();
         Friend a = player(h, "cw-ana", new BlockPos(2, 2, 2)), b = player(h, "cw-ben", new BlockPos(3, 2, 2));
         Vec3 start = a.position();
@@ -498,7 +498,7 @@ public final class CompanionGameTests {
                     h.assertTrue(VillageTickets.held("companion:peter"), "The ground under him is held until he is home");
                 }))
                 .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server) != null && PeterHome.find(server).level() == level && PeterHome.find(server).keepsHome()
-                        && PeterHome.status(server).contains("waiting") && PeterHome.status(server).contains("who is in night_three"), "Waiting for him to wait at home: " + PeterHome.status(server)))
+                        && PeterHome.status(server).contains("waiting") && PeterHome.status(server).contains("who is in time_fracture"), "Waiting for him to wait at home: " + PeterHome.status(server)))
                 .thenExecute(() -> guarded(clean, () -> {
                     level.setDayTime(level.getDayTime() / 24000 * 24000 + 24000 + 1000);
                     travel(a, level, start);
@@ -832,13 +832,17 @@ public final class CompanionGameTests {
             zombie.moveTo(h.absolutePos(new BlockPos(5, 2, 5)).getBottomCenter());
             h.assertTrue(PeterPick.against(peter, zombie).power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID)
                     && PeterPick.against(peter, zombie).from() == a, "A foe with no power: he copies his leader's");
-            // A falling star is out of reach: water hits there strongly, and hers comes before his own.
-            var star = com.jayptucker.heroesevolved.registry.ModEntities.METEOR.get().create(h.getLevel());
-            star.moveTo(h.absolutePos(new BlockPos(5, 8, 5)).getBottomCenter());
-            var keyed = PeterPick.against(peter, star);
-            h.assertTrue(PeterPick.lockOf(star) == com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH
+            // A foe out of reach: water hits there strongly, and hers comes before his own.
+            OutOfReach high = new OutOfReach(h.getLevel());
+            high.moveTo(h.absolutePos(new BlockPos(5, 8, 5)).getBottomCenter());
+            high.setNoAi(true);
+            high.setNoGravity(true);
+            h.getLevel().addFreshEntity(high);
+            var keyed = PeterPick.against(peter, high);
+            h.assertTrue(PeterPick.lockOf(high) == com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH
                     && keyed.power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID) && keyed.from() == a,
                     "Against a lock, the strongest hitting key near him, hers first: " + keyed.power());
+            high.discard();
             // A boss's party: each following companion weighs a third of a fighter; one told to wait, nothing.
             ClaireStory.freeNow(a);
             float both = com.jayptucker.heroesevolved.combat.BossScaling.companionWeight(List.of(a));
@@ -852,5 +856,13 @@ public final class CompanionGameTests {
         });
         clean.run();
         h.succeed();
+    }
+
+    /** A foe no blade reaches, for what Peter takes against a lock. */
+    private static final class OutOfReach extends Zombie implements com.jayptucker.heroesevolved.combat.BossLocks.Lockable {
+        OutOfReach(ServerLevel level) { super(level); }
+        @Override public com.jayptucker.heroesevolved.combat.BossLocks.Lock lock() { return com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH; }
+        @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
+        @Override public void answered(ServerPlayer player, com.jayptucker.heroesevolved.combat.BossLocks.Key key) {}
     }
 }

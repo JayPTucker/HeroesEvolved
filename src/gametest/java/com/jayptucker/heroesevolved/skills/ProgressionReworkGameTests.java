@@ -270,7 +270,9 @@ public final class ProgressionReworkGameTests {
         h.assertTrue(StoryDiscoveries.recovered(p).equals(List.of("Night Watch", "From the Mirror Deck")) && StoryDiscoveries.journalTotal(p) == 2,
                 "The Journal lists what they have in story order, not the order it was found: " + StoryDiscoveries.recovered(p));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID));
-        h.assertTrue(StoryLead.next(p).contains("Volume One isn't told"), "With Volume One asleep the old world says where the story is: " + StoryLead.next(p));
+        boolean told = com.jayptucker.heroesevolved.story.VolumeOne.tell(false);
+        try { h.assertTrue(StoryLead.next(p).contains("Volume One isn't told"), "With Volume One asleep the old world says where the story is: " + StoryLead.next(p)); }
+        finally { com.jayptucker.heroesevolved.story.VolumeOne.tell(told); }
         h.succeed();
     }
 

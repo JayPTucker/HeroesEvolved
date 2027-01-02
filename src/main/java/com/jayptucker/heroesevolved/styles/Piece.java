@@ -80,7 +80,7 @@ public enum Piece {
     SHIELD_BRACE(200),
     CRYO_BLAST(6), CRYO_QUENCH(17), CRYO_CAST(14),
     // A villager in meltdown (re-sent every ten ticks; scale is how far gone, +2 while held) and his village's safe point
-    VILLAGE_MELTDOWN(12), VILLAGE_SAFE(12),
+    
     // The story's scripted fights (the Last Day's sky fight, the Space-Time vision), drawn by StoryArt: a forked lightning
     // bolt (origin the hand, target where it lands, scale its thickness) and a telekinetic grip (origin the held body,
     // target the hand, scale how hard it holds, bound to whoever is held)
