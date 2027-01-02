@@ -1,4 +1,4 @@
-// The first volume's chapter titles as a player meets them (cutscene/ChapterTitlePreview). -Pfilm=true films Chapter Four's (-Psize, -Pfps, -Plive, -Psound, -Pwave). Never bundled into the mod JAR.
+// Chapter Three's title as a player meets it, on a real trip into the stopped second (cutscene/ChapterTitlePreview). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -15,7 +15,7 @@ allprojects {
                         def size = (project.findProperty('size') ?: '1600x1000').toString().split('x')
                         programArguments.addAll('--width', size[0], '--height', size[1])
                         systemProperty('heroes.preview.chaptertitle', 'true')
-                        ['every', 'film', 'fps', 'live', 'settle', 'sound', 'wave'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
+                        ['every'].each { if (project.hasProperty(it)) systemProperty('heroes.preview.' + it, project.property(it)) }
                     }
                 }
             }

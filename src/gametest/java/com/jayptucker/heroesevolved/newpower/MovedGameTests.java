@@ -1,13 +1,11 @@
 package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.PowerOwnershipTestSupport;
-import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.OfflineEdits;
 import com.jayptucker.heroesevolved.admin.OfflinePlayers;
 import com.jayptucker.heroesevolved.admin.PowerMove;
-import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.events.PowerOwnershipEvents;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;

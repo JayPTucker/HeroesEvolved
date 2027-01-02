@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -249,18 +248,14 @@ public final class GiftedMobGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.guardian")
-    public static void aGoodGiftMakesAGuardianAndRadiationMeltsDown(GameTestHelper helper) {
-        Villager kind = mob(helper, EntityType.VILLAGER, 3, 3), hot = mob(helper, EntityType.VILLAGER, 8, 8);
+    public static void aGoodGiftMakesAGuardian(GameTestHelper helper) {
+        Villager kind = mob(helper, EntityType.VILLAGER, 3, 3);
         GiftedVillagers.give(kind, ModAbilities.HYDROKINESIS_ID);
-        GiftedVillagers.give(hot, ModAbilities.RADIATION_ID);
         try {
             helper.assertTrue(Renegades.awaken(kind, false) == kind && GiftedMobs.isGood(kind), "A good gift: a guardian, still a villager");
-            helper.assertTrue(Renegades.awaken(hot, false) == hot && com.jayptucker.heroesevolved.village.VillagerMeltdown.critical(hot),
-                    "Radiation can't be held by anyone good: a meltdown");
             helper.succeed();
         } finally {
-            com.jayptucker.heroesevolved.village.VillagerMeltdown.cancel(hot);
-            cleanup(kind, hot);
+            cleanup(kind);
         }
     }
 

@@ -33,6 +33,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.relic.RelicGeometry.*;
 
+
 /** Relics on the body ({@link RelicsWorn}), and what each does for whoever its power isn't ({@link RelicMoves}). */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.TimeStopService;
 import net.minecraft.client.CameraType;
@@ -85,7 +84,6 @@ public final class FrozenEffectsPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         switch (++world) {
             case 150 -> server(mc, p -> {
-                PrologueService.skip(p);
                 // Freeze ends at once for anyone who doesn't wield Space-Time.
                 var time = com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID;
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,

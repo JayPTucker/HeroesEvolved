@@ -146,7 +146,6 @@ public final class TerrainFrostPreview {
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         switch (++world) {
-            case 104 -> server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 115 -> server(mc, p -> {
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                 var level = p.server.overworld();

@@ -59,7 +59,6 @@ public final class GuidanceLivePreview {
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
         age++;
-        if (age == 104) server.execute(() -> com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(server.getPlayerList().getPlayer(id)));
         if (age == 120) {
             mc.options.hideGui = false;
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
@@ -108,16 +107,8 @@ public final class GuidanceLivePreview {
             mc.setScreen(null); step = 8; stepTicks = 0;
             server.execute(() -> {
                 var p = server.getPlayerList().getPlayer(id);
-                var data = com.jayptucker.heroesevolved.story.bunker.BunkerData.get(server);
-                int found = 0;
-                var chest = com.jayptucker.heroesevolved.story.bunker.BunkerRadios.chest(data);
-                if (chest != null && server.overworld().getBlockEntity(chest) instanceof net.minecraft.world.Container box)
-                    for (int i = 0; i < box.getContainerSize(); i++)
-                        if (box.getItem(i).is(com.jayptucker.heroesevolved.registry.ModItems.ACTIVATING_EVOLUTION.get())) found += box.getItem(i).getCount();
                 boolean handed = p.getInventory().hasAnyMatching(stack -> stack.is(com.jayptucker.heroesevolved.registry.ModItems.ACTIVATING_EVOLUTION.get()));
-                PreviewQuiet.report("GUIDANCE_LIVE a new player finds the book in the bunker rather than being handed one "
-                        + (!handed && found >= com.jayptucker.heroesevolved.story.bunker.EvolutionBooks.SEVERAL ? "PASS" : "FAIL")
-                        + " (in hand " + handed + ", supply chest " + found + ", Claire's left " + data.claireBook + ")");
+                PreviewQuiet.report("GUIDANCE_LIVE a new player is handed the book " + (handed ? "PASS" : "FAIL"));
                 // Survival: the creative inventory never carries the eclipse button, so it would prove nothing.
                 p.setGameMode(GameType.SURVIVAL);
                 p.getInventory().clearContent();

@@ -109,7 +109,7 @@ public final class MimicGaugePreview {
         System.out.println("MIMIC_GAUGES " + shot + " [" + seen + "] rows " + (at.length == 0 ? 0 : at[at.length - 1][1] + 1)
                 + " carried " + com.jayptucker.heroesevolved.network.ClientPowerState.carried().stream().map(ResourceLocation::getPath)
                 .sorted().collect(Collectors.joining(",")));
-        System.out.println("MIMIC_GAUGES STATE hideGui=" + mc.options.hideGui + " cinematic=" + com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
+        System.out.println("MIMIC_GAUGES STATE hideGui=" + mc.options.hideGui
                 + " daze=" + com.jayptucker.heroesevolved.client.DazeView.active() + " screen=" + mc.screen + " overlay=" + mc.getOverlay()
                 + " gui=" + mc.getWindow().getGuiScaledWidth() + "x" + mc.getWindow().getGuiScaledHeight());
         capture = shot + ".png";
@@ -135,7 +135,6 @@ public final class MimicGaugePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);

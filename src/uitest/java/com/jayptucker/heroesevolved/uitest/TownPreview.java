@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.town.TownPlan;
 import com.jayptucker.heroesevolved.town.TownScenes;
 import com.jayptucker.heroesevolved.town.TownStructure;
@@ -311,7 +310,6 @@ public final class TownPreview {
         ++age;
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
-        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
         if (age == 110) {
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);

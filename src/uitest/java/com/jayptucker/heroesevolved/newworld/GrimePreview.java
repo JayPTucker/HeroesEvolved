@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.client.newworld.GrimeClient;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink;
 import net.minecraft.client.CameraType;
@@ -113,7 +112,6 @@ public final class GrimePreview {
             ClientScreenTintState.clear();
             mc.getToasts().clear();
         }
-        if (age == 60) server(PrologueService::skip);
         if (age == 76) server(p -> {
             CryoChamberService.release(p);
             p.removeAllEffects();

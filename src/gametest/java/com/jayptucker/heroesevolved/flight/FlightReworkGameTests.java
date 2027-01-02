@@ -538,7 +538,6 @@ public final class FlightReworkGameTests {
                 + " stopped=" + com.jayptucker.heroesevolved.time.TimeStopService.isStopped(p)
                 + " eclipse=" + com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(p)
                 + " intro=" + com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p)
-                + " suppressor=" + com.jayptucker.heroesevolved.company.SuppressorField.suppresses(p)
                 + " downed=" + com.jayptucker.heroesevolved.regeneration.BodyService.isDowned(p)
                 + " water=" + p.isInWaterOrBubble() + " passenger=" + p.isPassenger()
                 + " authorized=" + com.jayptucker.heroesevolved.flight.FlightService.isFlightAuthorized(p)

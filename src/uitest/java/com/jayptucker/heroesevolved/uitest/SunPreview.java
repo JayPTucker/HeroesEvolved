@@ -85,7 +85,6 @@ public final class SunPreview {
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         world++;
-        if (world == 104) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (world == 180) server(p -> {
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.serverLevel().setWeatherParameters(12000, 0, false, false);

@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.radiation.RadiationMoves.Move;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffectInstance;

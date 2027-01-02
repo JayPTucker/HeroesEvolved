@@ -12,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -35,7 +34,6 @@ import java.util.function.Supplier;
  *     <li>{@link Relic#HIRO_SWORD}: the first duel against Sylar won in the world; he leaves it in the ground.</li>
  * </ul>
  */
-@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Relics extends SavedData {
     static final String NAME = HeroesEvolved.MOD_ID + "_relics";
 

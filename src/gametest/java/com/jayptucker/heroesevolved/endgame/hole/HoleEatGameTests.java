@@ -51,10 +51,10 @@ public final class HoleEatGameTests {
     /** Guynorman's photograph gets across: neither the hole nor the fall may take it (the man in it asks after it over there). */
     @GameTest(template = "rewind_empty", timeoutTicks = 20)
     public static void theHoleAndTheFallSpareGuynormansPhotograph(GameTestHelper h) {
-        var photo = com.jayptucker.heroesevolved.story.bunker.BunkerLogs.guynormanPhoto();
-        h.assertTrue(com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(photo) && !Inrush.tearable(photo), "The photograph is kept");
-        var log = com.jayptucker.heroesevolved.story.bunker.BunkerLogs.weir();
-        h.assertTrue(!com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(log) && Inrush.tearable(log), "His other book can still go");
+        var photo = com.jayptucker.heroesevolved.story.Books.book("A Photograph", "Guynorman", "Me, and the sea.");
+        h.assertTrue(com.jayptucker.heroesevolved.story.Books.isPhoto(photo) && !Inrush.tearable(photo), "The photograph is kept");
+        var book = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        h.assertTrue(!com.jayptucker.heroesevolved.story.Books.isPhoto(book) && Inrush.tearable(book), "Any other book can still go");
         h.succeed();
     }
 

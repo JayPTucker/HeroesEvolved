@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.combat.BossLives;
-import com.jayptucker.heroesevolved.combat.BossLives.Fight;
 import com.jayptucker.heroesevolved.cutscene.Cutscene;
 import com.jayptucker.heroesevolved.cutscene.CutsceneSettings;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -42,7 +41,7 @@ public final class SpentGameTests {
 
     /** Their last life goes the way it does in play: a death, with two behind them. (A FakePlayer never dies by itself: the event is sent for it.) */
     private static void lastDeath(ServerPlayer p) {
-        BossLives.set(p, Fight.FINALE, BossLives.MAX - 1);
+        BossLives.set(p, BossLives.MAX - 1);
         p.setHealth(0);
         var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p, p.damageSources().genericKill());
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(death);
@@ -68,7 +67,7 @@ public final class SpentGameTests {
             var q = friend(h, e, 15.5, 3.5);
             p.getInventory().setItem(20, new ItemStack(Items.DIAMOND, 7));
             // A death with a life left is still a death.
-            BossLives.set(q, Fight.FINALE, 1);
+            BossLives.set(q, 1);
             h.assertTrue(!Spent.down(p) && !Spent.down(q) && e.fighters().size() == 2, "Both fight on with a life left");
             var beast = EntityType.ZOMBIE.create(e.level);
             beast.setPos(18.5, 66, .5);
@@ -76,7 +75,7 @@ public final class SpentGameTests {
             beast.setTarget(p);
             h.assertTrue(beast.getTarget() == p, "Something is after them");
             lastDeath(p);
-            h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth() && Spent.down(p) && !com.jayptucker.heroesevolved.asylum.Asylum.fell(p), "No death, no last light: they are down, and whole");
+            h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth() && Spent.down(p), "No death: they are down, and whole");
             h.assertTrue(p.getInventory().getItem(20).getCount() == 7, "with everything they carry");
             h.assertTrue(ArmPosePayload.playing(p) == ArmPose.END_SPENT, "on one knee: " + ArmPosePayload.playing(p));
             String said = told("lives.heroesevolved.spent", p.getDisplayName(), 1);
@@ -89,7 +88,7 @@ public final class SpentGameTests {
             beast.discard();
             p.invulnerableTime = 0;
             h.assertTrue(!p.hurt(e.level.damageSources().mobAttack(e.dragon), 12) && p.getHealth() == p.getMaxHealth(), "Nothing hurts them");
-            h.assertTrue(com.jayptucker.heroesevolved.capture.Downed.downed(p), "They have no powers, guns or hands: the one question for that says so");
+            h.assertTrue(com.jayptucker.heroesevolved.combat.OneKnee.down(p) && com.jayptucker.heroesevolved.dampener.Dampening.dampened(p) && com.jayptucker.heroesevolved.weapons.Jamming.jammed(p), "They have no powers, guns or hands");
             Vec3 knelt = p.position();
             p.setPos(knelt.x + 4, knelt.y, knelt.z);
             e.tick();
@@ -101,7 +100,7 @@ public final class SpentGameTests {
             e.join(p);
             h.assertTrue(Spent.down(p), "Coming back in, they are still out of lives");
             // A life given back (the console, a rewind) is the one thing that lifts them.
-            BossLives.set(p, Fight.FINALE, BossLives.MAX - 1);
+            BossLives.set(p, BossLives.MAX - 1);
             e.tick();
             h.assertTrue(!Spent.down(p) && ArmPosePayload.playing(p) == ArmPose.END_SPENT_UP && e.fighters().size() == 2, "With a life again they get up, and are in the fight");
         } finally { clean(h); }
@@ -115,14 +114,14 @@ public final class SpentGameTests {
             var p = player(h, 16);
             var e = fight(h, p);
             var q = friend(h, e, 15.5, 3.5);
-            BossLives.set(q, Fight.FINALE, 1);
+            BossLives.set(q, 1);
             lastDeath(p);
             h.assertTrue(Spent.down(p), "One of them is down");
             EndBattle.operatorStart(q, 4);
             h.assertTrue(e.stage == EndBattle.FALL, "The other brings it down: stage " + e.stage);
             e.tick();
-            h.assertTrue(!Spent.down(p) && BossLives.left(p, Fight.FINALE) == 1, "Whoever it had put down gets up, with one life for what comes next");
-            h.assertTrue(BossLives.left(q, Fight.FINALE) == 2, "Nobody else gains or loses any");
+            h.assertTrue(!Spent.down(p) && BossLives.left(p) == 1, "Whoever it had put down gets up, with one life for what comes next");
+            h.assertTrue(BossLives.left(q) == 2, "Nobody else gains or loses any");
             h.assertTrue(heard(p, told("lives.heroesevolved.spent.up.you")) == 1 && heard(q, told("lives.heroesevolved.spent.up", p.getDisplayName())) == 1, "They are told");
         } finally { clean(h); }
         h.succeed();
@@ -164,7 +163,7 @@ public final class SpentGameTests {
             for (var one : List.of(p, q)) {
                 h.assertTrue(one.level().dimension() == Level.OVERWORLD && one.isAlive() && one.getHealth() == one.getMaxHealth(), "They come round at home, whole: " + one.level().dimension().location());
                 h.assertTrue(one.getInventory().getItem(20).getCount() == 7 && one.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET), "with everything they carried");
-                h.assertTrue(BossLives.left(one, Fight.FINALE) == BossLives.MAX, "and every life");
+                h.assertTrue(BossLives.left(one) == BossLives.MAX, "and every life");
                 h.assertTrue(heard(one, told("lives.heroesevolved.castoff")) == 1, "and are told so");
             }
             h.assertTrue(!EndBattle.active() && e.data.checkpoint != EndBattle.SYLAR && !e.data.completed, "The attempt is over, and nothing is won");
@@ -220,7 +219,7 @@ public final class SpentGameTests {
             h.assertTrue(BladeWounds.on(owner) && !BladeWounds.on(q), "and from there his death is the one it always was");
             for (int i = 0; i < 3000 && e.stageAge < EndGeometry.HOLE_OPEN - 5; i++) e.tick();
             h.assertTrue(e.stageAge >= EndGeometry.HOLE_OPEN - 5 && EndBattle.current() == e, "to the hole: " + e.stageAge);
-            h.assertTrue(BossLives.left(q, Fight.FINALE) == BossLives.MAX && !Spent.down(q), "It counts as a win: nobody is out of lives after it");
+            h.assertTrue(BossLives.left(q) == BossLives.MAX && !Spent.down(q), "It counts as a win: nobody is out of lives after it");
         } finally { clean(h); }
         h.succeed();
     }
@@ -259,7 +258,7 @@ public final class SpentGameTests {
             var e = fight(h, p);
             lastDeath(p);
             for (int i = 0; i < Spent.GRACE + 6 && EndBattle.current() == e; i++) e.tick();
-            h.assertTrue(p.level().dimension() == Level.OVERWORLD && !EndBattle.active() && BossLives.left(p, Fight.FINALE) == BossLives.MAX, "Home at once");
+            h.assertTrue(p.level().dimension() == Level.OVERWORLD && !EndBattle.active() && BossLives.left(p) == BossLives.MAX, "Home at once");
             clean(h);
             p = player(h, 16);
             spaceTime(p);
@@ -290,10 +289,10 @@ public final class SpentGameTests {
             h.assertTrue(entry.status().contains("1 fighter(s), 1 out of lives on one knee (" + p.getName().getString() + ")"), "and the menu says who: " + entry.status());
             h.assertTrue(AdminEvents.start(server, p, "dragon", 17).contains("gets up"), "The same button gets them up");
             e.tick();
-            h.assertTrue(!Spent.down(p) && BossLives.left(p, Fight.FINALE) == BossLives.MAX, "with every life");
-            BossLives.set(q, Fight.FINALE, BossLives.MAX - 1);
-            h.assertTrue(AdminEvents.start(server, p, "lives", 3).contains("one knee") && Spent.down(p), "Last light, in this fight, is a knee on the ground");
-            AdminEvents.start(server, p, "lives", 2);
+            h.assertTrue(!Spent.down(p) && BossLives.left(p) == BossLives.MAX, "with every life");
+            BossLives.set(q, BossLives.MAX - 1);
+            h.assertTrue(AdminEvents.start(server, p, "lives", 2).contains("out of lives") && Spent.down(p), "Out of lives, from the row of lives too");
+            AdminEvents.start(server, p, "lives", 1);
             h.assertTrue(AdminEvents.start(server, p, "dragon", 18).contains("2 player(s)") && Spent.all(e).size() == 2, "Everyone at once");
             for (int i = 0; i < Spent.GRACE + 6; i++) e.tick();
             h.assertTrue(e.castOff != null && EndBattle.status(server).contains("throwing them off the End"), "which it answers, and the menu says so: " + EndBattle.status(server));

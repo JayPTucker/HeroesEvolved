@@ -61,7 +61,7 @@ import java.util.*;
  * <p>
  * Three places across the city ({@link FrozenCityGeometry#anchor}), locks every power answers through the one table
  * ({@link BossLocks}), the Collection's caps and windows, and his moves ({@link FrozenCityMoves}). A fighter who would die
- * kneels instead (asked through {@code Downed.downed}) until a friend lifts them; a killing blow on the holder loses the
+ * kneels instead (asked through {@code combat/OneKnee}) until a friend lifts them; a killing blow on the holder loses the
  * hold, and with it the fight.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -1001,7 +1001,7 @@ public final class FrozenCityFight {
     // Down on one knee, and lifting a friend
     // ------------------------------------------------------------------
 
-    /** Whether {@code entity} is down on one knee in the fight (the one question, {@code Downed.downed}, asks this). */
+    /** Whether {@code entity} is down on one knee in the fight (the one question, {@code combat/OneKnee}, asks this). */
     public static boolean kneeling(Entity entity) {
         Fight f = fight;
         return f != null && entity instanceof ServerPlayer p && f.kneeling.containsKey(p.getUUID());
@@ -1032,7 +1032,7 @@ public final class FrozenCityFight {
 
     /**
      * A friend holding use on someone kneeling (each repeat of the held key is one call): three seconds of it lifts them.
-     * Called by {@code Downed.help}.
+     * Called by {@code combat/OneKnee}.
      */
     public static void help(ServerPlayer down, ServerPlayer friend) {
         Fight f = fight;

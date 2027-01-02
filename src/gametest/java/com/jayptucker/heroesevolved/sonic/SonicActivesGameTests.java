@@ -34,7 +34,6 @@ public final class SonicActivesGameTests {
     private static String whyNot(ServerPlayer p, int tick) {
         return "at tick " + tick + ": stopped in time " + com.jayptucker.heroesevolved.time.TimeStopService.isStopped(p)
                 + ", dampened " + com.jayptucker.heroesevolved.dampener.Dampening.dampened(p)
-                + ", suppressed " + com.jayptucker.heroesevolved.company.SuppressorField.suppresses(p)
                 + ", Eclipse " + com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(p)
                 + "; " + com.jayptucker.heroesevolved.time.TimeFlow.status(p.getServer());
     }

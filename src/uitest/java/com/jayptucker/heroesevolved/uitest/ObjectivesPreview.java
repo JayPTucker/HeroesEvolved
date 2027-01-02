@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.network.ObjectiveActionPayload;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.registries.Registries;
@@ -99,7 +98,6 @@ public final class ObjectivesPreview {
         ClientScreenTintState.clear();
         if (age < 300 || age > 330) mc.getToasts().clear();
         switch (age) {
-            case 104 -> server(PrologueService::skip);
             case 115 -> server(p -> {
                 CryoChamberService.release(p);
                 p.removeAllEffects();

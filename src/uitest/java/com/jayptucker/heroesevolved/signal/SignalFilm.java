@@ -385,7 +385,6 @@ public final class SignalFilm {
         UUID id = mc.player.getUUID();
         if (age == 60) server.execute(() -> PreviewQuiet.guard("build", () -> {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.setGameMode(GameType.CREATIVE);
             p.removeAllEffects();

@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 
 import static com.jayptucker.heroesevolved.reborn.SteelGeometry.*;
 
+
 /** Guynorman takes the steel out ({@link Splinter}): who sees it, what is left of it when it is broken off, and its numbers ({@link SteelGeometry}). */
 @GameTestHolder(HeroesEvolved.MOD_ID)
 @PrefixGameTestTemplate(false)

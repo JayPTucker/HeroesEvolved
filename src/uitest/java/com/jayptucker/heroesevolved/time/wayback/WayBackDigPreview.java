@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
 import com.jayptucker.heroesevolved.time.intro.FractureCity;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
@@ -173,7 +172,6 @@ public final class WayBackDigPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         var server = mc.getSingleplayerServer();
         worldTicks++;
-        if (worldTicks == 5) server.execute(() -> { ServerPlayer p = self(mc); if (p != null) PrologueService.skip(p); });
         var city = server.getLevel(TimeIntroService.DIMENSION);
         if (!asked && worldTicks > 240 && city != null && FractureCity.get(city).ready()) {
             asked = true;

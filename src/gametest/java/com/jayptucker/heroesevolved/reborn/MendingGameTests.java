@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.network.MendPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure.Site;
 import com.jayptucker.heroesevolved.reborn.MendGeometry.Line;
-import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.DialogueTestSupport;
 import com.jayptucker.heroesevolved.structure.Blueprint;
@@ -32,9 +31,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.MendGeometry.*;
+
 
 /** Volume Two, Chapter Two: supper in Peter's barn, the page, and who lies in the barn from then on. */
 @GameTestHolder("heroesevolved")

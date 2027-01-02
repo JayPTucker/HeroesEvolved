@@ -67,13 +67,8 @@ public final class PowerBalanceGameTests {
             if (name.equals("redshift_run") || name.equals("time_grip")) continue;
             // What an empath's keys turn into while they're somebody else: priced once for all of them, and never on the keys list itself.
             if (com.jayptucker.heroesevolved.ability.types.MimicryAbility.echoes().values().stream().anyMatch(a -> a.definition().id().getPath().equals(name))) continue;
-            // A combo's entry must belong to a combo that is built.
-            if (name.startsWith("combo_") && !name.equals(com.jayptucker.heroesevolved.combo.TrueBlue.ACTION)) {
-                h.assertTrue(com.jayptucker.heroesevolved.combat.PowerCombos.all().stream()
-                        .anyMatch(f -> com.jayptucker.heroesevolved.combat.PowerCombos.action(f).equals(name)), "No combo for " + name);
-                continue;
-            }
-            if (name.startsWith("combo_")) continue;
+            // True Blue, the one thing two players do together.
+            if (name.equals(com.jayptucker.heroesevolved.combo.TrueBlue.ACTION)) continue;
             // A gift's entry must belong to a gift its power has (a coat, conjured armour).
             if (com.jayptucker.heroesevolved.conjure.ConjureActions.find(ResourceLocation.fromNamespaceAndPath("heroesevolved", tuning.power()), name) != null) {
                 continue;

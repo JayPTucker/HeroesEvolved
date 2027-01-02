@@ -382,27 +382,6 @@ STYLE_DODGE_COOLDOWN_OVERRIDES = {"superspeed": 14}
 # own. This is Level 1's; combat/FightingStyles.lungeCooldown takes a twentieth off per level, down to 30% at Level 15.
 STYLE_LUNGE_COOLDOWN = 100  # ticks
 
-# Power combos (combat/PowerCombos, one class each in combo/): two players, two powers, one big hit. Each player pays
-# the stamina; the cooldown is each player's, shared by every combo. The hit is far above the 2-per-point rule because
-# it needs a partner in reach, a shared window and a minute between combos.
-COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_water": ("hydrokinesis", "electrokinesis"),
-          "thermal_shock": ("cryokinesis", "pyrokinesis"), "comet": ("telekinesis", "pyrokinesis"),
-          "ice_age": ("time_manipulation", "cryokinesis"), "ice_storm": ("cryokinesis", "electrokinesis"),
-          "avalanche": ("vibe", "cryokinesis"), "elsewhen": ("vibe", "time_manipulation"),
-          "stormgate": ("vibe", "electrokinesis"), "shatter_note": ("cryokinesis", "sonic_resonance"),
-          "railgun": ("matter_assembly", "electrokinesis"), "synapse": ("telepathy", "electrokinesis"),
-          "endless_fall": ("vibe", "flight"), "many_doors": ("vibe", "superspeed"),
-          "firewhirl": ("superspeed", "pyrokinesis"),
-          "eruption": ("phasing", "pyrokinesis"),
-          "jawbreaker": ("phasing", "phasing"),
-          "drop_hammer": ("matter_assembly", "phasing"),
-          "earthfall": ("flight", "phasing"),
-          "echo_chamber": ("invisibility", "sonic_resonance"),
-          "containment": ("invisibility", "radiation"),
-          "ground_zero": ("regeneration", "radiation"),
-          "bottled_sun": ("superspeed", "radiation"),
-          "worst_fear": ("telepathy", "shapeshifting")}
-COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 # True Blue (combo/TrueBlue): Aurora and Sunborn's, three seconds of a beam that breaks blocks.
 TRUE_BLUE = (40, 3600)
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
@@ -1163,11 +1142,6 @@ def core_table(dump):
                          base_energy=raw["energy"], base_cooldown=raw["cooldown"], drain=drain, role="kit", note=note))
     for action, (power, drain, note) in HELD.items():
         rows.append(dict(power=power, action=action, energy=0, base_energy=0, drain=drain, role="held", note=note))
-    for combo, (first, second) in COMBOS.items():
-        energy, cooldown = COMBO
-        rows.append(dict(power=first, action=f"combo_{combo}", energy=energy, base_energy=20, cooldown=cooldown,
-                         base_cooldown=1200, role="combo", note=f"with {second}"))
-    # The one with no foe in it, and the only one that breaks blocks (combo/TrueBlue): dearer, and a longer wait.
     rows.append(dict(power="aurora", action="combo_true_blue", energy=TRUE_BLUE[0], base_energy=20, cooldown=TRUE_BLUE[1],
                      base_cooldown=1200, role="combo", note="with sunborn"))
     rows.append(dict(power="empathic_mimicry", action="mimicry_switch", energy=MIMIC_SWITCH, base_energy=MIMIC_SWITCH,
@@ -1677,12 +1651,10 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("(`style_<power>_lunge`; `combat/FightingStyles.lungeCooldown`). Every one pauses recovery, so a long exchange of blows")
     w("is paid for.")
     w("")
-    w("## Power combos")
+    w("## True Blue")
     w("")
-    w(f"Every combo costs each of its two players {COMBO[0]} stamina and starts one {COMBO[1] / 20:g} s cooldown for both,")
-    w("shared by every combo. Entries: " + ", ".join(f"`combo_{c}`" for c in COMBOS) + ".")
-    w(f"True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each {TRUE_BLUE[0]} and starts")
-    w(f"that same cooldown at {TRUE_BLUE[1] / 20:g} s: it needs no foe, burns everyone in its way for three seconds and breaks blocks.")
+    w(f"True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each of the two {TRUE_BLUE[0]}")
+    w(f"stamina and starts a {TRUE_BLUE[1] / 20:g} s cooldown for both: it needs no foe, burns everyone in its way for three seconds and breaks blocks.")
     w("")
     w("## Coats and conjured armour")
     w("")

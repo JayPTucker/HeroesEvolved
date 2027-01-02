@@ -53,6 +53,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.BeamGeometry.*;
 
+
 /** The quiet days and what ends them: what sleeps until it is its turn, the barn's night and its dawn, his calls, the tracker, and Aurora and Sunborn waking at his table. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

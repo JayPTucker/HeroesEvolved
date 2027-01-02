@@ -8,9 +8,7 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
-import com.jayptucker.heroesevolved.uitest.SylarPackTraps;
 import com.jayptucker.heroesevolved.weapons.PackGuns;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -79,7 +77,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -380,27 +377,27 @@ public final class FieldPackCheck {
     /** The same spells as a player casts them: from a scroll, learned, with a packet. (The command refuses some, and says so to nobody.) */
     private static void scrolls() {
         try {
-            Class<?> magic = SylarPackTraps.type("io.redspace.ironsspellbooks.api.magic.MagicData"), containers = SylarPackTraps.type("io.redspace.ironsspellbooks.api.spells.ISpellContainer");
+            Class<?> magic = type("io.redspace.ironsspellbooks.api.magic.MagicData"), containers = type("io.redspace.ironsspellbooks.api.spells.ISpellContainer");
             Item scroll = BuiltInRegistries.ITEM.get(ResourceLocation.parse("irons_spellbooks:scroll"));
-            List<?> all = (List<?>) SylarPackTraps.call(SylarPackTraps.type("io.redspace.ironsspellbooks.api.registry.SpellRegistry"), "getEnabledSpells");
-            Object known = SylarPackTraps.call(SylarPackTraps.call(magic, "getPlayerMagicData", p), "getSyncedData");
-            for (Object spell : all) SylarPackTraps.call(known, "learnSpell", spell, false);
+            List<?> all = (List<?>) call(type("io.redspace.ironsspellbooks.api.registry.SpellRegistry"), "getEnabledSpells");
+            Object known = call(call(magic, "getPlayerMagicData", p), "getSyncedData");
+            for (Object spell : all) call(known, "learnSpell", spell, false);
             for (Object spell : all) {
-                int level = (Integer) SylarPackTraps.call(spell, "getMaxLevel"), cast = Math.min(160, (Integer) SylarPackTraps.call(spell, "getEffectiveCastTime", level, p));
+                int level = (Integer) call(spell, "getMaxLevel"), cast = Math.min(160, (Integer) call(spell, "getEffectiveCastTime", level, p));
                 ItemStack stack = new ItemStack(scroll);
-                SylarPackTraps.call(containers, "set", stack, SylarPackTraps.call(containers, "createScrollContainer", spell, level, stack));
-                String name = SylarPackTraps.call(spell, "getSpellResource").toString();
+                call(containers, "set", stack, call(containers, "createScrollContainer", spell, level, stack));
+                String name = call(spell, "getSpellResource").toString();
                 // (The great ones of Five Celestial Pillars go on for half a minute.)
                 trial("scrolls", name, cast + (name.startsWith("tickinghours:") ? 620 : 80), false, t -> {
                     if (t == 0) {
-                        Object data = SylarPackTraps.call(magic, "getPlayerMagicData", p);
-                        SylarPackTraps.call(data, "resetCastingState");
-                        SylarPackTraps.call(data, "setMana", 100_000F);
-                        SylarPackTraps.call(SylarPackTraps.call(data, "getPlayerCooldowns"), "clearCooldowns");
+                        Object data = call(magic, "getPlayerMagicData", p);
+                        call(data, "resetCastingState");
+                        call(data, "setMana", 100_000F);
+                        call(call(data, "getPlayerCooldowns"), "clearCooldowns");
                         p.setItemInHand(InteractionHand.MAIN_HAND, stack.copy());
                     }
                     if (t == 2) arrives(() -> p.connection.handleUseItem(new ServerboundUseItemPacket(InteractionHand.MAIN_HAND, 1, 0, 12)));
-                    if (t == 3) EXTRA.put("casting", "" + SylarPackTraps.call(SylarPackTraps.call(magic, "getPlayerMagicData", p), "isCasting") + ", " + p.getMainHandItem().getCount() + " scroll left");
+                    if (t == 3) EXTRA.put("casting", "" + call(call(magic, "getPlayerMagicData", p), "isCasting") + ", " + p.getMainHandItem().getCount() + " scroll left");
                 });
             }
         } catch (ReflectiveOperationException | LinkageError e) { note("no scrolls: " + e); }
@@ -409,24 +406,24 @@ public final class FieldPackCheck {
     /** Every power of every amulet, worn, as its key does it. */
     private static void amulets() {
         try {
-            Class<?> items = SylarPackTraps.type("com.amuletmod.amulet.AmuletItem"), amulets = SylarPackTraps.type("com.amuletmod.amulet.Amulets"), waits = SylarPackTraps.type("com.amuletmod.amulet.AbilityCooldowns");
-            int slots = SylarPackTraps.type("com.amuletmod.amulet.ActiveAbility").getField("MAX_SLOTS").getInt(null);
+            Class<?> items = type("com.amuletmod.amulet.AmuletItem"), amulets = type("com.amuletmod.amulet.Amulets"), waits = type("com.amuletmod.amulet.AbilityCooldowns");
+            int slots = type("com.amuletmod.amulet.ActiveAbility").getField("MAX_SLOTS").getInt(null);
             for (Item item : BuiltInRegistries.ITEM) if (items.isInstance(item)) for (int i = 0; i < slots; i++) for (boolean crouched : new boolean[] {false, true}) {
                 int slot = i;
                 Object what;
-                try { what = SylarPackTraps.call(item, crouched ? "sneakAbilityAt" : "abilityAt", new ItemStack(item), slot); } catch (ReflectiveOperationException e) { continue; }
+                try { what = call(item, crouched ? "sneakAbilityAt" : "abilityAt", new ItemStack(item), slot); } catch (ReflectiveOperationException e) { continue; }
                 if (what == null) continue;
-                trial("amulets", BuiltInRegistries.ITEM.getKey(item).getPath() + " " + (slot + 1) + (crouched ? " crouched" : "") + " " + SylarPackTraps.call(what, "ability").getClass().getSimpleName(), 100, false, t -> {
+                trial("amulets", BuiltInRegistries.ITEM.getKey(item).getPath() + " " + (slot + 1) + (crouched ? " crouched" : "") + " " + call(what, "ability").getClass().getSimpleName(), 100, false, t -> {
                     if (t == 0) {
                         p.getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "curios replace necklace 0 " + p.getScoreboardName() + " with " + BuiltInRegistries.ITEM.getKey(item));
-                        SylarPackTraps.call(waits, "setDisabled", p, true);
-                        SylarPackTraps.call(waits, "clearAll", p);
+                        call(waits, "setDisabled", p, true);
+                        call(waits, "clearAll", p);
                     }
                     if (t != 3) return;
                     Throwable[] thrown = {null};
                     p.setShiftKeyDown(crouched);
                     Act.going(p, "amuletmod");
-                    Act.by(p, () -> { try { SylarPackTraps.call(amulets, "tryActivateAbility", p, slot); } catch (Throwable e) { thrown[0] = e; } });
+                    Act.by(p, () -> { try { call(amulets, "tryActivateAbility", p, slot); } catch (Throwable e) { thrown[0] = e; } });
                     p.setShiftKeyDown(false);
                     if (thrown[0] != null) throw new IllegalStateException(thrown[0]);
                 });
@@ -927,7 +924,6 @@ public final class FieldPackCheck {
         if (mc.screen != null) mc.setScreen(null);
         age++; since++;
         if (age % 10 == 0) { mc.getToasts().clear(); com.jayptucker.heroesevolved.network.ClientScreenTintState.clear(); }
-        if (age == 60) server(PrologueService::skip);
         if (age == 76) server(q -> {
             CryoChamberService.release(q);
             q.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(NewPowers.SHADE));
@@ -976,4 +972,19 @@ public final class FieldPackCheck {
         if (since == 90) capture = "look-" + (look + 1);
         if (since == 94) { look++; since = 0; }
     }
+
+    // ------------------------------------------------------------------ Other mods' classes, by name
+
+    private static Class<?> type(String name) throws ClassNotFoundException { return Class.forName(name, true, FieldPackCheck.class.getClassLoader()); }
+    private static Object call(Object on, String name, Object... args) throws ReflectiveOperationException {
+        Class<?> type = on instanceof Class<?> c ? c : on.getClass();
+        for (java.lang.reflect.Method m : type.getMethods()) {
+            if (!m.getName().equals(name) || m.getParameterCount() != args.length) continue;
+            boolean fits = true;
+            for (int i = 0; i < args.length; i++) fits &= args[i] == null || box(m.getParameterTypes()[i]).isInstance(args[i]);
+            if (fits) { m.setAccessible(true); return m.invoke(on instanceof Class<?> ? null : on, args); }
+        }
+        throw new NoSuchMethodException(type.getName() + "." + name + java.util.Arrays.toString(args));
+    }
+    private static Class<?> box(Class<?> c) { return c == int.class ? Integer.class : c == float.class ? Float.class : c == double.class ? Double.class : c == boolean.class ? Boolean.class : c == long.class ? Long.class : c; }
 }

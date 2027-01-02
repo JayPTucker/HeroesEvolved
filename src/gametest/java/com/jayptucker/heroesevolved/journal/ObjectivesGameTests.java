@@ -1,12 +1,10 @@
 package com.jayptucker.heroesevolved.journal;
 
 import com.jayptucker.heroesevolved.compat.ftbquests.FtbQuestsChapter;
-import com.jayptucker.heroesevolved.data.LifelongFlags;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -166,25 +164,4 @@ public final class ObjectivesGameTests {
         h.succeed();
     }
 
-    /** The first of them all: it waited for an advancement of an episode long retired, and nobody could do it. */
-    @GameTest(template = "rewind_empty", batch = "objectives.last_day")
-    public static void whoeverLivedTheLastDayHasDoneItAndWhoeverWokeWithoutItIsNotSentTo(GameTestHelper h) {
-        NewHero hero = new NewHero(h, NewPowers.AURORA, 1);
-        var o = Objectives.find(Objectives.LAST_DAY);
-        try {
-            LifelongFlags.clear(hero.p, PrologueService.SLEPT);
-            hero.p.setData(ModDataAttachments.BUNKER_AWOKEN, false);
-            Objectives.reset(hero.p);
-            h.assertTrue(Objectives.next(hero.p) == o && !Objectives.check(hero.p).contains(o.id()), "It is a new player's first");
-            LifelongFlags.set(hero.p, PrologueService.SLEPT);
-            h.assertTrue(!Objectives.check(hero.p).contains(o.id()), "Nothing pops up over the hundred and three years");
-            hero.p.setData(ModDataAttachments.BUNKER_AWOKEN, true);
-            h.assertTrue(Objectives.check(hero.p).contains(o.id()) && Objectives.listed(hero.p, o), "Done as they wake, and theirs");
-            LifelongFlags.clear(hero.p, PrologueService.SLEPT);
-            Objectives.reset(hero.p);
-            Objectives.check(hero.p);
-            h.assertTrue(!Objectives.listed(hero.p, o) && Objectives.next(hero.p) != o, "Who woke without it can't go back for it");
-        } finally { hero.clean(); }
-        h.succeed();
-    }
 }

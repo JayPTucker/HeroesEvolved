@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.machines;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.capture.CaptureGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
 import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
@@ -65,7 +65,7 @@ public final class MachineGameTests {
 
     private static final BlockPos AT = new BlockPos(5, 2, 5);
 
-    private static ServerPlayer smith(GameTestHelper h) { return CaptureGameTests.player(h, new BlockPos(3, 2, 5), "Smith"); }
+    private static ServerPlayer smith(GameTestHelper h) { return TestPlayers.real(h, new BlockPos(3, 2, 5), "Smith"); }
     private static void gone(ServerPlayer p) { p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED); }
 
     private static <T extends BlockEntity> T put(GameTestHelper h, Block block, Class<T> type) {

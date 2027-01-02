@@ -150,7 +150,6 @@ public final class McaPreview {
         int t = ++worldTicks;
         if (t >= 100) mc.getToasts().clear();
         switch (t) {
-            case 104 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
                 onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);

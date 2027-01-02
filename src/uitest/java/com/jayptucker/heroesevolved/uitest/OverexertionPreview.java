@@ -124,7 +124,6 @@ public final class OverexertionPreview {
         mc.getToasts().clear();
         switch (age) {
             case 100 -> server(p -> {
-                com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             });
             case 120 -> {

@@ -113,7 +113,6 @@ public final class AdminPreview {
     private static boolean wants(String part) { return ONLY.contains(part); }
 
     private static void script() {
-        server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         pause(20);
         server(AdminPreview::stage);
         pause(20);
@@ -417,21 +416,8 @@ public final class AdminPreview {
     /** What the buttons ask the server for, and that their rows show it. */
     private static void tools() {
         then(() -> act(MC, AdminActionPayload.Action.TOGGLE_GOD_MODE, 1));
-        // A meltdown, an overload storm, and Cancel.
-        open(() -> AdminScreen.showPlace("meltdown"));
-        press("60 seconds"); pause(20); fresh();
-        row("meltdown", true);
-        photo("tools-1-meltdown");
-        then(() -> act(MC, AdminActionPayload.Action.MELTDOWN_CANCEL, 0));
-        then(() -> act(MC, AdminActionPayload.Action.STOP_ECLIPSE, 0));
-        turn(() -> AdminScreen.showPlace("overload"));
-        press("Blizzard"); fresh();
-        row("overload", true);
-        photo("tools-2-overload");
-        press("Cancel event"); fresh();
-        row("overload", false);
         // Tips and a journal, on the Player page.
-        turn(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        open(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
         press("Replay tips"); press("Give civilian journal"); press("Give tuned radio");
         asks("ADMIN_GUIDANCE", "reset receipts, a real journal and a radio", p -> {
             var data = p.getData(ModDataAttachments.GUIDANCE);
@@ -464,10 +450,10 @@ public final class AdminPreview {
         row(AdminEvents.SETTINGS, false);
         test("ADMIN_SETTINGS", "reset to 128", () -> com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128);
         // An event's own switch, pressed on its own row: the row of switches shows it.
-        turn(() -> AdminScreen.showPlace("company"));
+        turn(() -> AdminScreen.showPlace("travellers"));
         press("Starts by itself: on"); fresh();
         row(AdminEvents.EVENTS_OLD, true);
-        test("ADMIN_SWITCH", "the Company no longer starts by itself", () -> has("Starts by itself: off") && !com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.companyNotices.get());
+        test("ADMIN_SWITCH", "travellers no longer start by themselves", () -> has("Starts by itself: off") && !com.jayptucker.heroesevolved.events.WorldEvent.TRAVELLERS.setting(false).get());
         photo("tools-5-own-switch");
         turn(() -> AdminScreen.showPlace("events"));
         photo("tools-6-switches");

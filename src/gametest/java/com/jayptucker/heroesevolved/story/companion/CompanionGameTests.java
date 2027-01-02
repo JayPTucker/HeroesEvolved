@@ -305,9 +305,6 @@ public final class CompanionGameTests {
             peter[0] = PeterHome.find(server);
             h.assertTrue(!peter[0].canUsePortal(false), "He never steps into a portal on his own");
             h.assertTrue(CompanionTravel.mayFollowInto(Level.NETHER) && CompanionTravel.mayFollowInto(Level.END)
-                    && CompanionTravel.mayFollowInto(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION)
-                    && !CompanionTravel.mayFollowInto(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                            ResourceLocation.fromNamespaceAndPath("heroesevolved", "asylum")))
                     && !CompanionTravel.mayFollowInto(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
                             ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_fracture"))),
                     "They follow into the Nether, the End and the Ossuary, never the Asylum or the past");
@@ -835,25 +832,13 @@ public final class CompanionGameTests {
             zombie.moveTo(h.absolutePos(new BlockPos(5, 2, 5)).getBottomCenter());
             h.assertTrue(PeterPick.against(peter, zombie).power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID)
                     && PeterPick.against(peter, zombie).from() == a, "A foe with no power: he copies his leader's");
-            // A drone is out of reach: water hits there strongly, and hers comes before his own.
-            var drone = com.jayptucker.heroesevolved.registry.ModEntities.COMPANY_DRONE.get().create(h.getLevel());
-            drone.moveTo(h.absolutePos(new BlockPos(5, 8, 5)).getBottomCenter());
-            h.getLevel().addFreshEntity(drone);
-            var keyed = PeterPick.against(peter, drone);
-            h.assertTrue(PeterPick.lockOf(drone) == com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH
+            // A falling star is out of reach: water hits there strongly, and hers comes before his own.
+            var star = com.jayptucker.heroesevolved.registry.ModEntities.METEOR.get().create(h.getLevel());
+            star.moveTo(h.absolutePos(new BlockPos(5, 8, 5)).getBottomCenter());
+            var keyed = PeterPick.against(peter, star);
+            h.assertTrue(PeterPick.lockOf(star) == com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH
                     && keyed.power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID) && keyed.from() == a,
                     "Against a lock, the strongest hitting key near him, hers first: " + keyed.power());
-            // A shapeshifter only reaches it well: his own flight reaches it strongly, and a strong key beats a good one.
-            power(a, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID);
-            var pick = PeterPick.against(peter, drone);
-            h.assertTrue(pick.power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID) && pick.from() == null,
-                    "A strong key of his own beats her good one: " + pick.power());
-            gift.imprint(pick.power(), null);
-            float factor = com.jayptucker.heroesevolved.combat.BossLocks.hitFactor(h.getLevel().damageSources().mobAttack(peter),
-                    com.jayptucker.heroesevolved.combat.BossLocks.Lock.OUT_OF_REACH);
-            h.assertTrue(factor == com.jayptucker.heroesevolved.combat.BossLocks.STRONG_HITS, "His hits count with the key: " + factor);
-            h.assertTrue(CompanionFight.boss(drone), "A lock target is part of its boss: the share and the line hold");
-            drone.discard();
             // A boss's party: each following companion weighs a third of a fighter; one told to wait, nothing.
             ClaireStory.freeNow(a);
             float both = com.jayptucker.heroesevolved.combat.BossScaling.companionWeight(List.of(a));

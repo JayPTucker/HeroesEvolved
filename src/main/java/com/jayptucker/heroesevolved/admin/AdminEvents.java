@@ -243,7 +243,7 @@ public final class AdminEvents {
                         + "% harder blows a win, up to " + com.jayptucker.heroesevolved.combat.BossRematch.MAX_TIER + " wins. The most experienced fighter sets the fight."
                         + " Its warnings and locks don't change. A button counts one more win; Reset forgets all of them.",
                 player && java.util.Arrays.stream(com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()).anyMatch(b -> com.jayptucker.heroesevolved.combat.BossRematch.wins(target, b) > 0), player,
-                "Wither +1", "End +1", "Sylar +1", "Renegades +1"));
+                "End +1", "Renegades +1", "Navigator +1", "Director +1", "Keeper +1", "Signalman +1"));
         out.add(new EventEntry(PORTAL, "End portal: who it takes", false, "Entire server; saved with the world; offerings from now on",
                 com.jayptucker.heroesevolved.endportal.PortalPact.status(server), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).changed(), true,
                 List.of(com.jayptucker.heroesevolved.endportal.PortalPact.buttons(server))));

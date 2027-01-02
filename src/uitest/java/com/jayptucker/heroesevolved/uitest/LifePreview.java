@@ -4,8 +4,6 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.village.Shouts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -21,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.BellBlock;
@@ -34,7 +31,6 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -49,13 +45,9 @@ import java.util.function.Consumer;
 
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
-import com.jayptucker.heroesevolved.story.bunker.BunkerData;
-import com.jayptucker.heroesevolved.story.bunker.BunkerRadios;
-import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.village.Favours;
 import com.jayptucker.heroesevolved.village.GiftedWork;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +66,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class LifePreview {
-    private static final int PHOTOS = 13;
+    private static final int PHOTOS = 12;
     private static boolean started;
     private static int ticks, age, photos;
     private static String pending;
@@ -179,7 +171,6 @@ public final class LifePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);
@@ -250,27 +241,6 @@ public final class LifePreview {
             case 0 -> server(mc, p -> {
                 mc.options.hideGui = true;
                 stations(p.serverLevel());
-            });
-            // ---- The radios in the bunker ----
-            case 10 -> server(mc, p -> {
-                var server = p.getServer();
-                BunkerData data = BunkerService.ensureBuilt(server);
-                BlockPos chest = BunkerRadios.chest(data);
-                server.overworld().getChunkAt(chest);
-                BunkerRadios.stock(server.overworld(), data);
-                System.out.println("LIFE_PREVIEW bunker players " + BunkerRadios.players(data) + " radios " + data.radios + " chest " + chest);
-                move(p, Vec3.atBottomCenterOf(chest.above()), 0, 90);
-            });
-            case 30 -> server(mc, p -> {
-                BlockPos chest = BunkerRadios.chest(BunkerData.get(p.getServer()));
-                if (p.serverLevel().getBlockEntity(chest) instanceof MenuProvider box) p.openMenu(box);
-                mc.options.hideGui = false;
-            });
-            case 44 -> shot("01-bunker-radios");
-            case 48 -> server(mc, p -> {
-                p.closeContainer();
-                mc.options.hideGui = true;
-                move(p, new Vec3(700.5, -40, -40.5), 0, 20);
             });
             // ---- The smith ----
             case 60 -> server(mc, p -> {

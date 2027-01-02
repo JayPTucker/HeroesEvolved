@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.intro.PowerIntroService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -45,7 +44,6 @@ public final class RadiationIntroPreview {
     }
 
     private static void stage(ServerPlayer p) {
-        PrologueService.skip(p);
         CryoChamberService.release(p);
         var level = p.getServer().overworld();
         for (int x = 5; x <= 13; x++) for (int z = 5; z <= 14; z++) level.setChunkForced(x, z, true);

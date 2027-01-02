@@ -8,8 +8,6 @@ import com.jayptucker.heroesevolved.mixin.EndFightAccess;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.intro.city.CityAudit;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.*;
@@ -108,7 +106,6 @@ public final class EndgamePreview {
         if(mc.player==null||mc.getSingleplayerServer()==null||mc.getOverlay()!=null)return;
         if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);age++;
         if(age%20==0){ClientScreenTintState.clear();mc.getToasts().clear();}
-        if(age==104)server(PrologueService::skip);
         if(age==110){mc.options.hideGui=true;mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);server(p->{
             CryoChamberService.release(p);EndBattle.reset(p.getServer(),false);p.removeAllEffects();
             p.setData(ModDataAttachments.POWER_INTRO_HISTORY,p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.FLIGHT_ID));p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.FLIGHT_ID));PlayerProgressionService.setPowerLevel(p,20);PlayerPowerSyncService.sync(p);

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.worldwalking;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
-import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -218,9 +217,7 @@ public final class OldLandWalkCheck {
         if (!started && ++startup >= 35 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
             mc.options.pauseOnLostFocus = false;
-            HeroesEvolvedConfig.COMMON.prologueEnabled.set(false);
-            HeroesEvolvedConfig.COMMON.bunkerEnabled.set(false);
-            mc.options.renderDistance().set(8);
+                    mc.options.renderDistance().set(8);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             for (var rule : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_WEATHER_CYCLE)) rules.getRule(rule).set(false, null);

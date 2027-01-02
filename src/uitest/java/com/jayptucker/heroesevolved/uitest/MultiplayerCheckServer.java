@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -118,14 +117,9 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        // -PcheckOnly=breach, dialogue, admin, charge or drain: that step alone (no drill of every power, no meteors). Test
+        // -PcheckOnly=breach, dialogue, admin or charge: that step alone (no drill of every power, no meteors). Test
         // what a change touches.
         String only = System.getProperty("heroes.check.only");
-        if ("drain".equals(only)) {
-            at(40, "stage the player", () -> stage(p));
-            drain(p, 300);
-            return;
-        }
         if ("time".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             time(p, 300);
@@ -235,7 +229,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, chapter, crowd or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds, titles, reborn, heads, chapter, crowd or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -307,25 +301,10 @@ public final class MultiplayerCheckServer {
         charge(p, t + 1200);
     }
 
-    /**
-     * Lives and the Asylum over the network (Trello #257): the lives packet (the heads under the ability tiles), then a
-     * last light that takes the player into the Asylum's own dimension with Hiro waiting, and out again as they were.
-     * The client says when it has seen each; a codec or a dimension it can't load disconnects it.
-     */
+    /** Lives over the network (Trello #257): the lives packet, the heads under the ability tiles. The client says when it has seen it. */
     private static void lives(ServerPlayer p, int t) {
-        at(t, "lives sent", () -> com.jayptucker.heroesevolved.network.BossLivesPayload.send(p, 0, 2));
-        at(t + 60, "last light", () -> com.jayptucker.heroesevolved.combat.BossLives.lastLight(p, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER));
-        at(t + 300, "in the Asylum", () -> {
-            if (!com.jayptucker.heroesevolved.asylum.Asylum.inside(p)) fail("the last light didn't take them to the Asylum");
-            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.asylum.Asylum.describe(p));
-        });
-        at(t + 420, "out of the Asylum", () -> {
-            if (!com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) fail("couldn't let them out of the Asylum");
-            com.jayptucker.heroesevolved.combat.BossLives.restore(p);
-        });
-        at(t + 480, "home again", () -> {
-            if (com.jayptucker.heroesevolved.asylum.Asylum.inside(p)) fail("still in the Asylum");
-        });
+        at(t, "lives sent", () -> com.jayptucker.heroesevolved.network.BossLivesPayload.send(p, 2));
+        at(t + 120, "lives back", () -> com.jayptucker.heroesevolved.combat.BossLives.restore(p));
     }
 
     /**
@@ -875,77 +854,6 @@ public final class MultiplayerCheckServer {
     }
 
     /**
-     * Sylar's "too fast" over the network: he walks up as a Company agent (the borrowed shape's payload), talks in the
-     * box, drops the act (the morph plates, the box's new name), lifts the player (the grip's payload, the held view),
-     * and drains them back to Level 6 (the drain's set piece and the level's sync).
-     */
-    private static void drain(ServerPlayer p, int t) {
-        String name = p.getGameProfile().getName();
-        at(t, "drain grant", () -> {
-            // Geokinesis's awakening seen already (as the breach step does for Vibe): its scene would end his talk.
-            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
-                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
-                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID));
-            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " phasing");
-            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 9");
-        });
-        at(t + 10, "drain begin", () -> {
-            String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(p, true);
-            if (!refused.isEmpty()) fail("he couldn't come: " + refused);
-        });
-        // He walks up as an agent, so the rest follows the scene, not the clock: checked every five ticks.
-        int[] stage = {0};
-        long[] since = {0};
-        for (int k = t + 15; k <= t + 1200; k += 5) {
-            int now = k;
-            at(k, "drain scene", () -> drainStep(p, stage, since, now));
-        }
-        at(t + 1205, "drain deadline", () -> {
-            if (stage[0] < 4) fail("the visit stalled at stage " + stage[0] + ": "
-                    + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe());
-        });
-    }
-
-    /**
-     * One look at the visit: the agent's talk opens (the client photographs it), the server answers his question, his
-     * face comes apart and his hand comes up, the server clicks through the rest, and the Level drops.
-     */
-    private static void drainStep(ServerPlayer p, int[] stage, long[] since, int now) {
-        switch (stage[0]) {
-            case 0 -> {
-                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.talking()) return;
-                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) { fail("he came without his disguise"); stage[0] = 9; return; }
-                stage[0] = 1; since[0] = now;
-            }
-            case 1 -> {
-                // Give the client two seconds of the agent's box for its photograph, then answer him.
-                if (now < since[0] + 40) return;
-                Dialogue.Talk talk = Dialogue.of(p);
-                if (talk == null) { fail("the agent's talk never opened"); stage[0] = 9; return; }
-                for (int i = 0; i < 8 && !talk.asking(); i++) Dialogue.advance(p);
-                if (!Dialogue.choose(p, 0) || com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) {
-                    fail("answering the agent didn't drop the act: " + talk.line()); stage[0] = 9; return;
-                }
-                stage[0] = 2; since[0] = now;
-            }
-            case 2 -> {
-                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarDrain.REVEAL + 60) return;
-                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(p)) { fail("his hand never came up"); stage[0] = 9; return; }
-                Dialogue.finish(p);
-                stage[0] = 3; since[0] = now;
-            }
-            case 3 -> {
-                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN + 10) return;
-                int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
-                if (level != 6) fail("the drain left them at Level " + level);
-                else line("MULTIPLAYER_CHECK drain: an agent at the door, unmasked mid-talk, held and drained to Level 6 over the network");
-                stage[0] = 4;
-            }
-            default -> { }
-        }
-    }
-
-    /**
      * A Vibe breach seen through over the network (the client photographs it as {@code multiplayer-breach.png} and checks
      * its grass colour). This server has no colour maps (Minecraft loads them with the client's resources): when the
      * server coloured the snapshot, the far side's grass and leaves were drawn black on dedicated servers.
@@ -1127,15 +1035,15 @@ public final class MultiplayerCheckServer {
     }
 
     /**
-     * A push that lasts ({@code ImpulsePayload}, the Wither's Undertow): a tide's worth of small pushes crosses the
+     * A push that lasts ({@code ImpulsePayload}): a tide's worth of small pushes crosses the
      * network, the client adds each to its own motion, and the server watches the player it never moved itself drift
      * that way. Nothing else here moves them, so a codec that lost a number or a handler that never ran leaves them
      * standing where they were.
      */
     private static void impulse(ServerPlayer p, int t) {
         net.minecraft.world.phys.Vec3[] from = {null};
-        int ticks = com.jayptucker.heroesevolved.wither.WitherGeometry.UNDERTOW_TICKS;
-        var push = new net.minecraft.world.phys.Vec3(0, 0, -com.jayptucker.heroesevolved.wither.WitherGeometry.UNDERTOW_PULL);
+        int ticks = 60;
+        var push = new net.minecraft.world.phys.Vec3(0, 0, -.085);
         at(t, "impulse start", () -> {
             // Nothing to bump into: the stage's zombies stand in front, the push runs behind.
             FOES.forEach(net.minecraft.world.entity.Entity::discard);
@@ -1622,9 +1530,8 @@ public final class MultiplayerCheckServer {
 
     /**
      * The story after the way back, over the network (-PcheckOnly=story; both runs): Claire's call comes in beats on a
-     * real server and breaks its breach open a short walk from the player; through it, the Wither's fight with Claire caged over
-     * the dais (her cage and spool are our own entities and synced state the client must decode); a blow it drinks her
-     * for, the spool broken, its death and her talk, then her landing at home; then the solar flare through its storm,
+     * real server and breaks its breach open a short walk from the player; she is freed by the console (the fight for her went with Volume One)
+     * and lands at home; then the solar flare through its storm,
      * its heat (the player's gauge on the server, the sky and countdown on the client), night's auroras, its arrival and
      * clearing. The client photographs each (MultiplayerCheckClient.story).
      */
@@ -1645,42 +1552,12 @@ public final class MultiplayerCheckServer {
         at(caged, "story caged", () -> {
             var data = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
             if (!data.caged() || data.breach() == null) fail("Claire's call ended without her caged behind a breach (" + data.stage() + ")");
-            else if (!com.jayptucker.heroesevolved.wither.WitherArena.busy(server)) fail("her breach opened no way into the Wither's fight");
             else line("MULTIPLAYER_CHECK story: her call ended, and her breach opened at " + data.breach().toShortString()
                     + ", " + String.format(java.util.Locale.ROOT, "%.1f", net.minecraft.world.phys.Vec3.atBottomCenterOf(data.breach()).distanceTo(p.position())) + " blocks from the player");
         });
-        // The client photographs its chat (the call) once the last beat lands; then into her fight.
-        at(caged + 90, "story enter", () -> {
-            String refused = com.jayptucker.heroesevolved.wither.ClaireCheck.enter(p);
-            if (!refused.isEmpty()) fail("Claire's fight: " + refused);
-            else line("MULTIPLAYER_CHECK story: in the Ossuary with Claire caged over the dais");
-        });
-        at(caged + 260, "story drink", () -> {
-            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.hit(p)) fail("the Wither took no blow");
-        });
-        at(caged + 300, "story drunk", () -> line("MULTIPLAYER_CHECK story: after a blow, " + com.jayptucker.heroesevolved.wither.ClaireCheck.describe()));
-        at(caged + 320, "story cut", () -> {
-            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.cut(p)) fail("the spool wouldn't break");
-            else line("MULTIPLAYER_CHECK story: the spool broke and her thread is cut");
-        });
-        at(caged + 420, "story kill", () -> {
-            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.kill(p)) fail("the Wither wouldn't die");
-        });
-        // Its death (110 ticks), then her drift, her chains and her talk (150 ticks on).
-        int talk = caged + 420 + com.jayptucker.heroesevolved.wither.WitherGeometry.DEATH_TICKS + com.jayptucker.heroesevolved.wither.ClaireCage.SCENE_TALK + 60;
-        at(talk, "story talk", () -> {
-            var data = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
-            var said = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
-            if (!data.freed()) fail("its death didn't free Claire (" + data.stage() + ")");
-            else if (said == null) fail("freed, Claire never talked to the one who killed it");
-            else if (p.distanceTo(said.speaker) > 6.5) fail(String.format("Claire's talk left %s %.1f blocks from her", name, p.distanceTo(said.speaker)));
-            else line(String.format("MULTIPLAYER_CHECK story: Claire is free and talking to %s, %.1f blocks in front of her", name, p.distanceTo(said.speaker)));
-        });
-        at(talk + 80, "story home", () -> {
-            var said = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
-            if (said != null) com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(said);
-            com.jayptucker.heroesevolved.wither.WitherArena.sendHome(p);
-        });
+        // The client photographs its chat (the call) once the last beat lands; then she is freed, and comes home.
+        int talk = caged + 90;
+        at(talk, "story freed", () -> line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.story.claire.ClaireStory.freeNow(p)));
         at(talk + 140, "story landed", () -> {
             var claire = com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
             if (claire == null) fail("Claire never landed at home");
@@ -1769,7 +1646,6 @@ public final class MultiplayerCheckServer {
     private static final int STAGE = 150;
 
     private static void stage(ServerPlayer p) {
-        PrologueService.skip(p);
         CryoChamberService.release(p);
         p.setGameMode(GameType.SURVIVAL);
         p.getAbilities().invulnerable = true;

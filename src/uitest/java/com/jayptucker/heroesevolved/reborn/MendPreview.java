@@ -81,7 +81,6 @@ public final class MendPreview {
         Bedside.lay(level, barn);
         Blueprint.load("town/shops/general_store").place(level, shop.origin(), shop.turn());
         ServerPlayer you = server.getPlayerList().getPlayer(id);
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(you);
         com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(you);
         you.setGameMode(GameType.SPECTATOR);
         you.teleportTo(level, 27, -50, -6, 0, 30);

@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
-import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
@@ -43,7 +42,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

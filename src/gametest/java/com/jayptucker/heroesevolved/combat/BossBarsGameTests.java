@@ -33,10 +33,6 @@ public final class BossBarsGameTests {
             is(h, BossBars.Look.SYLAR_INHERITANCE, key, "The End after the Dragon");
         // The Living Seal's phases.
         for (int phase = 1; phase <= 3; phase++) is(h, BossBars.Look.SEAL, "endgame.heroesevolved.dragon." + phase, "The Living Seal");
-        // The Wither, as before.
-        is(h, BossBars.Look.WITHER, "entity.heroesevolved.rift_wither", "The Wither's first name");
-        for (String key : new String[]{"wither.heroesevolved.phase.2", "wither.heroesevolved.phase.3", "wither.heroesevolved.collapsing"})
-            is(h, BossBars.Look.WITHER, key, "The Wither's phases");
         h.succeed();
     }
 

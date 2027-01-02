@@ -20,7 +20,6 @@ import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
@@ -111,7 +110,6 @@ public final class ArrivalFilm {
         age++;
         mc.getToasts().clear();
         if (!FilmRoll.rolling() && age % 20 == 0) ClientScreenTintState.clear();
-        if (age == 104) server(PrologueService::skip);
         if (age == 110) server(ArrivalFilm::stage);
         if (age == 160 && FRIENDS > 0) server(p -> EndingFilm.friends(p, FRIENDS));
         if (age == 196 && FRIENDS > 0) server(p -> EndingFilm.dressed());

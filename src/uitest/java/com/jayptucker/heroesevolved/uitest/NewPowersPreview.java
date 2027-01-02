@@ -1785,8 +1785,6 @@ public final class NewPowersPreview {
             started = true;
             mc.options.pauseOnLostFocus = false;
             // No story over the photographs: no Last Day, no bunker and its alarm.
-            com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.prologueEnabled.set(false);
-            com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.set(false);
             mc.options.fov().set(70);
             mc.options.renderDistance().set(7);
             if (across()) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);

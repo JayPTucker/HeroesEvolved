@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
 import net.minecraft.client.CameraType;
@@ -93,7 +92,7 @@ public final class FreezeGunPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         switch (++world) {
             case 160 -> server(mc, p -> {
-                PrologueService.skip(p); CryoChamberService.release(p);
+                CryoChamberService.release(p);
                 for (int x = 95; x <= 98; x++) for (int z = -1; z <= 1; z++) p.server.overworld().setChunkForced(x, z, true);
                 p.server.overworld().setDayTime(6000); reset(p);
             });

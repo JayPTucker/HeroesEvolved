@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.PlayerTimeSlow;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
@@ -78,7 +77,7 @@ public final class SlowTimePreview {
     }
 
     private static void stage(ServerPlayer player) {
-        PrologueService.skip(player); CryoChamberService.release(player);
+        CryoChamberService.release(player);
         ServerLevel world = player.getServer().overworld();
         for (int x = 7; x <= 11; x++) for (int z = 8; z <= 10; z++) world.setChunkForced(x, z, true);
         // A sand runway across the scene, so what the feet kick up reads against the grass.

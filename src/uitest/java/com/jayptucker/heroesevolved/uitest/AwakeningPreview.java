@@ -189,7 +189,6 @@ public final class AwakeningPreview {
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         ++age;
-        if (age == 104) server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (age == 110) {
             mc.options.setCameraType(photos() ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();

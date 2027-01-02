@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Crossing;
-import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGameTests;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;

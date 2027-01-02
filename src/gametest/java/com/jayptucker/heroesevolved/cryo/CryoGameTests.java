@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.cryo;
 
-import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.AbilityActivationResult;
@@ -9,7 +8,6 @@ import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
-import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
 import com.mojang.authlib.GameProfile;

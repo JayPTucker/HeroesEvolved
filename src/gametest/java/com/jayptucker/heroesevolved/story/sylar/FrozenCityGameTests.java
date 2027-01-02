@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -189,7 +188,7 @@ public final class FrozenCityGameTests {
                         h.assertTrue(FrozenCityFight.mindLine().length() > 0, "A telepath reads something in him");
                         WayBack.cancel(server);
                         h.assertTrue(!FrozenCityFight.running() && s.isRemoved(), "Home: the fight and he are gone");
-                        h.assertTrue(!FrozenCityFight.kneeling(friend[0]) && !Downed.downed(friend[0]), "And nobody is left kneeling");
+                        h.assertTrue(!FrozenCityFight.kneeling(friend[0]), "And nobody is left kneeling");
                         cleanUp(server, owner[0], friend[0]);
                     })
                     .thenSucceed();
@@ -390,7 +389,7 @@ public final class FrozenCityGameTests {
                     friend[0].moveTo(at.x + 1.5, at.y, at.z);
                     friend[0].setHealth(1);
                     h.assertTrue(WayBack.spare(friend[0]), "Nobody dies in the past");
-                    h.assertTrue(FrozenCityFight.kneeling(friend[0]) && Downed.downed(friend[0]),
+                    h.assertTrue(FrozenCityFight.kneeling(friend[0]),
                             "A friend who would die drops to one knee, and counts as downed (no hands, no power)");
                     h.assertTrue(!FrozenCityFight.knockDown(owner[0]) && !FrozenCityFight.kneeling(owner[0]),
                             "The holder never kneels this way (a killing blow on them loses the hold)");
@@ -406,7 +405,7 @@ public final class FrozenCityGameTests {
                 })
                 .thenExecuteFor(FrozenCityGeometry.LIFT_TICKS + 6, () -> FrozenCityFight.help(friend[0], owner[0]))
                 .thenExecute(() -> {
-                    h.assertTrue(!FrozenCityFight.kneeling(friend[0]) && !Downed.downed(friend[0]), "Three seconds held lifts them");
+                    h.assertTrue(!FrozenCityFight.kneeling(friend[0]), "Three seconds held lifts them");
                     h.assertTrue(friend[0].getHealth() >= friend[0].getMaxHealth() * FrozenCityGeometry.LIFTED - 0.01F,
                             "On their feet with a quarter of their health: " + friend[0].getHealth());
                     // Down again: the holder's Trade Places pulls them clear at once.

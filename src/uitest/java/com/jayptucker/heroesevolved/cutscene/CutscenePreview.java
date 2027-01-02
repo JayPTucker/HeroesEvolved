@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.endgame.hole.HoleData;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -71,7 +70,6 @@ public final class CutscenePreview {
     /** Whether the film of {@code c} is on this client's screen. */
     static boolean filming(Cutscene c) {
         return switch (c) {
-            case LAST_DAY -> com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH, UNDONE -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case CAST_OFF -> com.jayptucker.heroesevolved.client.hole.CastOffFilm.playing();
@@ -99,7 +97,7 @@ public final class CutscenePreview {
             case GLASS -> com.jayptucker.heroesevolved.client.reborn.ColdFilm.playing();
             case HALL -> com.jayptucker.heroesevolved.client.reborn.HallFilm.playing();
             case DOOR -> com.jayptucker.heroesevolved.client.reborn.DoorFilm.playing();
-            case CHAPTER_THREE, CHAPTER_FOUR -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
+            case CHAPTER_THREE -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
         };
     }
 
@@ -119,10 +117,10 @@ public final class CutscenePreview {
 
     /** The others of a party of {@code count}, standing in {@code c}'s title with {@code p}, and the title filmed past them all. */
     static void crowd(ServerPlayer p, Cutscene c, int count) {
-        var chapter = c == Cutscene.CHAPTER_THREE ? ChapterTitles.Chapter.THREE : ChapterTitles.Chapter.FOUR;
+        var chapter = ChapterTitles.Chapter.THREE;
         var kit = List.of(Items.DIAMOND_CHESTPLATE, Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE);
         for (int i = 1; i < count; i++) {
-            Vec3 at = chapter == ChapterTitles.Chapter.THREE ? com.jayptucker.heroesevolved.time.wayback.WayBackMoment.landing(i) : com.jayptucker.heroesevolved.wither.ChapterFourGeometry.stands(i);
+            Vec3 at = com.jayptucker.heroesevolved.time.wayback.WayBackMoment.landing(i);
             var other = com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.other(p.serverLevel(), new Vec3(at.x, p.getY(), at.z), p.getYRot(), new String[]{"Ando", "Monica", "Micah"}[(i - 1) % 3], ModAbilities.TIME_MANIPULATION_ID);
             other.setOnGround(true);
             other.setItemSlot(EquipmentSlot.CHEST, new ItemStack(kit.get(i % kit.size())));
@@ -154,7 +152,6 @@ public final class CutscenePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (at < 0 && age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));

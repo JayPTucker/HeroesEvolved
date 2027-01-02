@@ -50,18 +50,6 @@ public final class MultiplayerCheckClient {
 
     /** When the dialogue box first opened (-1 until it has). */
     private static int boxAt = -1;
-    /** When the drain step's agent began to change back (the first morph seen), or -1. */
-    private static int unmaskAt = -1;
-
-    /** Turns the view to the nearest Sylar (the drain step's agent), eyes on his face. */
-    private static void faceSylar(net.minecraft.client.Minecraft mc) {
-        var near = mc.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.sylar.SylarEntity.class, mc.player.getBoundingBox().inflate(24));
-        if (near.isEmpty()) return;
-        var at = near.getFirst().getEyePosition().subtract(mc.player.getEyePosition());
-        float yaw = (float) Math.toDegrees(Math.atan2(at.z, at.x)) - 90, pitch = (float) -Math.toDegrees(Math.atan2(at.y, at.horizontalDistance()));
-        mc.player.setYRot(yaw); mc.player.yRotO = yaw; mc.player.setYHeadRot(yaw);
-        mc.player.setXRot(pitch); mc.player.xRotO = pitch;
-    }
     /** When the server's staged breach view first arrived (-1 until it has), and that view. */
     private static int breachAt = -1;
     /** Whether the server's Breach wheel (with Where You Fell) has arrived and been checked. */
@@ -70,21 +58,20 @@ public final class MultiplayerCheckClient {
     private static int mayorAt = -1;
     /** The objectives step (-PcheckOnly=objectives): when this client answered the server's objective, and saw its answer kept. */
     private static int objectivesAnswered = -1, objectivesAt = -1;
-    /** The lives step (-PcheckOnly=lives): the ages the heads and then the Asylum, with Hiro, were first seen here. */
-    private static int headsAt = -1, asylumAt = -1;
+    /** The lives step (-PcheckOnly=lives): the age the heads were first seen here. */
+    private static int headsAt = -1;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
     /**
      * The story step (-PcheckOnly=story): the ages her call's last beat, her cage, her spool, her talk and her landing,
      * then the flare's storm, heat, night and arrival were first seen here (-1 until then), and whether its clearing
      * reached this client.
      */
-    private static int callAt = -1, cageAt = -1, spoolAt = -1, talkAt = -1, homeAt = -1, stormAt = -1, heatAt = -1, nightAt = -1,
+    private static int callAt = -1, homeAt = -1, stormAt = -1, heatAt = -1, nightAt = -1,
             arrivedAt = -1, filmShots;
     private static boolean filmSeen, filmOver;
     /** The sun struck: its photographs' ticks, through every beat (endgame/hole/DriftGeometry). */
     private static final int[] FILM_PHOTOS = {12, 40, 70, 100, 114, 130, 143, 158, 176, 192, 206};
-    private static boolean flareCleared, cutSeen, drankSeen;
-    private static int fovWas = -1;
+    private static boolean flareCleared;
     private static float heatMost;
     /**
      * The hole step (-PcheckOnly=hole): the ages Sylar first stood here after the change, the film from the hole began,
@@ -175,7 +162,6 @@ public final class MultiplayerCheckClient {
                     if (objectivesAt < 0 && only.equals("objectives")) PreviewQuiet.report("MULTIPLAYER_CHECK objectives FAIL this client never saw its claim kept");
                     if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
                     if (headsAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK lives FAIL no lives reached this client");
-                    if (asylumAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK asylum FAIL this client never stood in the Asylum with Hiro");
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("titles")) titleVerdict();
@@ -282,24 +268,14 @@ public final class MultiplayerCheckClient {
                 finally { mc.options.keyShift.setDown(false); }
             } catch (ReflectiveOperationException e) { end("MULTIPLAYER_CHECK FAIL could not turn the wheel: " + e); }
         }
-        // Lives and the Asylum (-PcheckOnly=lives): the heads' packet, then the Asylum's dimension with Hiro in it.
+        // Lives (-PcheckOnly=lives): the heads' packet.
         if ("lives".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
             if (headsAt < 0 && com.jayptucker.heroesevolved.client.ClientBossLives.fighting() && com.jayptucker.heroesevolved.client.ClientBossLives.lost() == 2) {
                 headsAt = age;
                 mc.options.hideGui = false;
-                PreviewQuiet.report("MULTIPLAYER_CHECK lives PASS two of three Wither lives lost reached this client");
+                PreviewQuiet.report("MULTIPLAYER_CHECK lives PASS two of three lives lost reached this client");
                 capture = "multiplayer-lives.png";
             }
-            if (asylumAt < 0 && mc.level.dimension() == com.jayptucker.heroesevolved.asylum.Asylum.DIMENSION) {
-                for (var e : mc.level.entitiesForRendering())
-                    if (e instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity && e.getName().getString().contains("Hiro")) {
-                        asylumAt = age;
-                        PreviewQuiet.report("MULTIPLAYER_CHECK asylum PASS this client stood in the Asylum with Hiro");
-                        break;
-                    }
-            }
-            // Once the terrain has loaded and Hiro has begun.
-            if (asylumAt >= 0 && age == asylumAt + 60) capture = "multiplayer-asylum.png";
         }
         // The Journal's objectives (-PcheckOnly=objectives): one arrives done, this client claims it and tracks another.
         if ("objectives".equals(System.getProperty("heroes.check.only", "")) && objectivesAt < 0 && mc.level != null
@@ -360,30 +336,9 @@ public final class MultiplayerCheckClient {
             String photograph = com.jayptucker.heroesevolved.reborn.ChapterCheckClient.tick(mc, companion());
             if (photograph != null) capture = photograph;
         }
-        // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
-        // his box up, then the drain once it has gone.
-        if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
-            if (boxAt < 0 && age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) boxAt = age;
-            // Face the agent until his hand comes up (the held view then turns them to him by itself).
-            if (boxAt >= 0 && unmaskAt < 0) faceSylar(mc);
-            if (boxAt >= 0 && age == boxAt + 14) capture = "multiplayer-drain-agent.png";
-            // His face coming apart: the plates mid-change, on him.
-            if (boxAt >= 0 && unmaskAt < 0 && com.jayptucker.heroesevolved.client.MorphClient.transitions().iterator().hasNext()) unmaskAt = age;
-            if (unmaskAt >= 0 && age == unmaskAt + 8) capture = "multiplayer-drain-unmask.png";
-            if (unmaskAt >= 0 && age == unmaskAt + 70) capture = "multiplayer-drain-talk.png";
-            if (unmaskAt >= 0 && age == unmaskAt + 150) capture = "multiplayer-drain.png";
-            // And from behind them, the rings coming apart and the teeth flying to his hand.
-            if (unmaskAt >= 0 && age == unmaskAt + 152) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-            if (unmaskAt >= 0 && age == unmaskAt + 168) capture = "multiplayer-drain-behind.png";
-            if (unmaskAt >= 0 && age == unmaskAt + 172) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-        }
-        // The lives step's Asylum: Hiro's greeting is one person's talk, not the group conversation; read it through.
-        else if ("lives".equals(System.getProperty("heroes.check.only", "")) && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
-            if (age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
-        }
         // The server's conversation: photograph the box once, then press through it as a player would. Not in the story
         // step: Claire's talk is one player's, photographed by story() and ended by the server.
-        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && !"heads".equals(System.getProperty("heroes.check.only", ""))
+        if (!"story".equals(System.getProperty("heroes.check.only", "")) && !"hole".equals(System.getProperty("heroes.check.only", "")) && !"heads".equals(System.getProperty("heroes.check.only", ""))
                 && !"chapter".equals(System.getProperty("heroes.check.only", "")) && age > 200
                 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
@@ -646,7 +601,7 @@ public final class MultiplayerCheckClient {
     /** When her words first came up in the dialogue box over the HUD (no character speaks in chat), or -1. */
     private static int callBoxAt = -1;
 
-    /** The story step, each tick: her call, her cage and spool, her talk, her landing, then the flare's stages. */
+    /** The story step, each tick: her call, her landing, then the flare's stages. */
     private static void story(Minecraft mc) {
         // Her words in the box, said in passing: drawn over the HUD, no screen, the player free to move.
         if (callBoxAt < 0 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.passingUp() && mc.screen == null) {
@@ -658,54 +613,11 @@ public final class MultiplayerCheckClient {
         if (callAt >= 0 && age == callAt + 20) mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
         if (callAt >= 0 && age == callAt + 24) capture = "multiplayer-claire-call.png";
         if (callAt >= 0 && age == callAt + 30 && mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen) mc.setScreen(null);
-        com.jayptucker.heroesevolved.wither.RiftWitherEntity boss = null;
         com.jayptucker.heroesevolved.story.companion.CompanionEntity claire = null;
-        net.minecraft.world.entity.Entity spool = null;
         for (var e : mc.level.entitiesForRendering()) {
-            if (e instanceof com.jayptucker.heroesevolved.wither.RiftWitherEntity w) boss = w;
             if (e instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c && c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE) claire = c;
-            if (e.getType() == com.jayptucker.heroesevolved.registry.ModEntities.CLAIRE_SPOOL.get()) spool = e;
         }
-        if (cageAt < 0 && boss != null && boss.holdsClaire()) {
-            cageAt = age;
-            if (callBoxAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-call-box FAIL her cage came, but her words never came up in the dialogue box");
-            PreviewQuiet.report("MULTIPLAYER_CHECK claire-cage PASS the Wither's fight reached this client with Claire caged in it (her life "
-                    + String.format(java.util.Locale.ROOT, "%.2f", boss.claireLife()) + ")");
-        }
-        if (spoolAt < 0 && spool != null) {
-            spoolAt = age;
-            PreviewQuiet.report("MULTIPLAYER_CHECK claire-spool PASS her spool reached this client");
-        }
-        if (boss != null && boss.claireDrinks() > 0 && !drankSeen) {
-            drankSeen = true;
-            PreviewQuiet.report("MULTIPLAYER_CHECK claire-drink PASS this client saw the Wither drink her (life "
-                    + String.format(java.util.Locale.ROOT, "%.2f", boss.claireLife()) + ")");
-        }
-        if (boss != null && boss.claireCut() && !cutSeen) {
-            cutSeen = true;
-            PreviewQuiet.report("MULTIPLAYER_CHECK claire-cut PASS this client saw her thread cut");
-        }
-        // Her cage hangs 26 blocks up: photographed through a long lens (a narrow field of view), then the view goes back.
-        if (cageAt >= 0 && age == cageAt + 40) {
-            face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.claireChest());
-            fovWas = mc.options.fov().get();
-            mc.options.fov().set(30);
-        }
-        if (cageAt >= 0 && age == cageAt + 44) capture = "multiplayer-claire-cage.png";
-        if (cageAt >= 0 && age == cageAt + 48 && fovWas > 0) mc.options.fov().set(fovWas);
-        if (cageAt >= 0 && age == cageAt + 60) face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.floor().add(0, 8, 0));
-        if (cageAt >= 0 && age == cageAt + 64) capture = "multiplayer-claire-fight.png";
-        if (cageAt >= 0 && age == cageAt + 80) face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.spoolTop());
-        if (cageAt >= 0 && age == cageAt + 84) capture = "multiplayer-claire-spool.png";
-        if (talkAt < 0 && cageAt >= 0 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
-            talkAt = age;
-            PreviewQuiet.report("MULTIPLAYER_CHECK claire-talk PASS freed, Claire's talk opened on this client");
-        }
-        // Her first page is narration, which leaves the view where the death blast left it: press on to her first line
-        // (the first press finishes the typing, the second turns the page), and the box turns the view to her face.
-        if (talkAt >= 0 && (age == talkAt + 20 || age == talkAt + 24)) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
-        if (talkAt >= 0 && age == talkAt + 60) capture = "multiplayer-claire-freed.png";
-        if (homeAt < 0 && claire != null && !mc.level.dimension().equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION)) {
+        if (homeAt < 0 && claire != null) {
             homeAt = age;
             PreviewQuiet.report("MULTIPLAYER_CHECK claire-home PASS Claire landed beside this client at home, named " + claire.getName().getString());
         }
@@ -765,11 +677,6 @@ public final class MultiplayerCheckClient {
 
     private static void storyVerdict() {
         if (callAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-call FAIL her call's last beat never reached this client's chat");
-        if (cageAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-cage FAIL no Wither with Claire in its fight reached this client");
-        if (spoolAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-spool FAIL no spool reached this client");
-        if (!drankSeen) PreviewQuiet.report("MULTIPLAYER_CHECK claire-drink FAIL this client never saw the Wither drink her");
-        if (!cutSeen) PreviewQuiet.report("MULTIPLAYER_CHECK claire-cut FAIL this client never saw her thread cut");
-        if (talkAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-talk FAIL Claire's talk never opened here");
         if (homeAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-home FAIL Claire never landed beside this client");
         if (stormAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK flare FAIL the flare never reached this client");
         if (!filmSeen) PreviewQuiet.report("MULTIPLAYER_CHECK eruption FAIL the eruption film never reached this client");

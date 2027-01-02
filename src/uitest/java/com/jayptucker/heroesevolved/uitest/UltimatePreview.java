@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -294,7 +293,7 @@ public final class UltimatePreview {
         if (world == 160) {
             schedule(mc);
             server(mc, p -> {
-                PrologueService.skip(p); CryoChamberService.release(p);
+                CryoChamberService.release(p);
                 int n = Math.max(1, scenes().size());
                 for (int cx = (int) (X / 16) - 2; cx <= (int) ((X + 40 * n) / 16) + 2; cx++)
                     for (int cz = -3; cz <= 3; cz++) p.server.overworld().setChunkForced(cx, cz, true);

@@ -164,7 +164,6 @@ public final class VibeVisionPreview {
      */
     private static void village(Minecraft mc) {
         com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
-        if (age == 104) server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         // The bunker's wake-up plays on for a minute after the skip, and would take them out of the vision.
         if (age == 1400) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -303,7 +302,6 @@ public final class VibeVisionPreview {
         if (age % 10 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
         switch (age) {
             // A new player is enrolled in the Last Day (another dimension): end it before anything is staged.
-            case 104 -> server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

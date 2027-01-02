@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.story.sylar.FrozenCityGameTests;
 import com.jayptucker.heroesevolved.time.TimeStopService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroVisit;
-import com.jayptucker.heroesevolved.wither.WitherEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -100,7 +99,7 @@ public final class ServerStoppingGameTests {
     @GameTest(template = "rewind_empty", batch = "server_stopping.first")
     public static void whateverMovesOrKillsAtTheStopGoesFirst(GameTestHelper h) {
         for (Class<?> type : List.of(TimeIntroEvents.class, TimeRewindEvents.class, VibeEvents.class, CryoEvents.class,
-                TelepathyEvents.class, WitherEvents.class, Cutscenes.class))
+                TelepathyEvents.class, Cutscenes.class))
             h.assertTrue(Arrays.stream(type.getDeclaredMethods()).filter(m -> m.isAnnotationPresent(SubscribeEvent.class))
                             .filter(m -> m.getParameterTypes()[0] == ServerStoppingEvent.class)
                             .anyMatch(m -> m.getAnnotation(SubscribeEvent.class).priority() == EventPriority.HIGHEST),

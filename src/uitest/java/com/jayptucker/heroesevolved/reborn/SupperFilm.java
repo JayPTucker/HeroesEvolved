@@ -124,7 +124,6 @@ public final class SupperFilm {
         UUID id = mc.player.getUUID();
         if (age == 60) server.execute(() -> {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             server.overworld().setDayTime(18_000);
             level = NewWorld.world(server);

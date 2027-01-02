@@ -553,7 +553,6 @@ public final class VibePreview {
         }
         switch (age) {
             // A new player is enrolled in the Last Day (another dimension): end it before anything is staged.
-            case 104 -> server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 if (BREACHES) mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

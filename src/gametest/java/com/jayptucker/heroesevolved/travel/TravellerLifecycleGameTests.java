@@ -1,13 +1,9 @@
 package com.jayptucker.heroesevolved.travel;
 
-import com.jayptucker.heroesevolved.company.CompanyAttention;
-import com.jayptucker.heroesevolved.company.CompanyOps;
-import com.jayptucker.heroesevolved.company.Pursuit;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.village.VillageMemory;
-import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -18,11 +14,9 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.UUID;
 
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -77,25 +71,6 @@ public final class TravellerLifecycleGameTests {
         } finally {
             Travellers.clearAll();
             for (var m : party.members()) Travellers.release(m, true);
-            VillageMemory.forget(h.getLevel(), bell(h));
-        }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "travel.cancelpursuit")
-    public static void clearingRefugeesAlsoCallsOffTheirPursuit(GameTestHelper h) {
-        FakePlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "RoadWitness"));
-        Refugees r = (Refugees) Travellers.start(h.getLevel(), Party.Kind.REFUGEES, start(h), bell(h));
-        try {
-            r.pursuit = Pursuit.start(h.getLevel(), p, r.family(), start(h));
-            h.assertTrue(r.pursuit != null, "The pursuit starts");
-            Travellers.clearAll();
-            h.assertTrue(r.pursuit.over() && CompanyOps.current(p) == null, "Clearing the party immediately ends its pursuit");
-            h.assertTrue(r.pursuit.agents().stream().allMatch(Entity::isRemoved), "Its agents leave too");
-            h.succeed();
-        } finally {
-            Travellers.clearAll();
-            CompanyOps.callOffAll();
-            CompanyAttention.forget(p);
             VillageMemory.forget(h.getLevel(), bell(h));
         }
     }

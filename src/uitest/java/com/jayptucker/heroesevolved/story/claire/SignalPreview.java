@@ -4,12 +4,8 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
-import com.jayptucker.heroesevolved.wither.WitherArena;
-import com.jayptucker.heroesevolved.wither.WitherData;
-import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -116,7 +112,6 @@ public final class SignalPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (age % 20 == 0) mc.getToasts().clear();
-        if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
             p.removeAllEffects();
@@ -148,7 +143,7 @@ public final class SignalPreview {
         long clock = scene == 0 ? -1 : clock();
         if (scene == 1 && clock >= SignalGeometry.CRACK - 12 && !told) { told = true; server(p -> rate(p, 3)); }
         var spot = SignalCrack.spot();
-        if (scene == 1 && spot != null) { ground = spot.ground(); out = WitherGeometry.forward(spot.facing()); }
+        if (scene == 1 && spot != null) { ground = spot.ground(); out = Vec3.directionFromRotation(0, spot.facing()); }
         if (clock < 0) return;
         if (next < takes.size()) {
             Take take = takes.get(next);
@@ -169,63 +164,15 @@ public final class SignalPreview {
             case 1 -> {
                 if (clock < ClaireStory.CALL_TICKS + 12) return;
                 server(p -> {
-                    var data = WitherData.get(p.getServer());
-                    check(WitherArena.ready() && data.signal() && data.source.at().distanceTo(ground) < .01, "it is the Wither's way in, where the crack was");
                     double off = p.position().subtract(ground).horizontalDistance();
                     check(off >= SignalGeometry.NEAR - 1 && off <= SignalGeometry.FAR + 1, String.format(Locale.ROOT, "it opened %.1f blocks off", off));
-                    p.getServer().overworld().setDayTime(5000);
-                    rate(p, 8);
-                });
-                begin(2, List.of(
-                        take(12, "11-day-close.png", 1.2, 1.7, 4),
-                        take(18, "12-day-angle.png", -6, 2.4, 6),
-                        take(24, "13-day-side.png", 9, 2.4, .5),
-                        take(30, "14-day-behind.png", 3, 2, -7),
-                        take(36, "15-day-far.png", 20, 9, 60)));
-            }
-            case 2 -> {
-                server(p -> p.getServer().overworld().setDayTime(18000));
-                begin(3, List.of(
-                        take(30, "16-night-front.png", 0, 1.8, 8),
-                        take(36, "17-night-close.png", -.6, 1.7, 3.2),
-                        take(42, "18-night-angle.png", 6, 2.6, 6.5),
-                        take(48, "19-night-far.png", -30, 8, 60)));
-            }
-            case 3 -> {
-                server(p -> { p.getServer().overworld().setDayTime(5000); rate(p, 3); WitherArena.reset(p.getServer(), false); });
-                begin(4, List.of(
-                        take(5, "20-its-glass-flies-home.png", 3, 2.2, 8),
-                        take(SignalGeometry.HOME + 3, "21-whole-for-a-moment.png", 3, 2.2, 8),
-                        take(SignalGeometry.GONE - 1, "22-the-second-ends.png", 3, 2.2, 8),
-                        take(SignalGeometry.GONE + 22, "23-only-air.png", 3, 2.2, 8)));
-            }
-            case 4 -> {
-                server(p -> {
+                    check(ClaireData.get(p.getServer()).caged(), "and Claire is caged behind it");
                     rate(p, 20);
-                    check(!WitherArena.busy(p.getServer()), "it is gone with the fight");
-                    // Walked into, it takes them to her.
-                    ClaireStory.reset(p.getServer());
-                    ClaireStory.cageNow(p.getServer());
-                    WitherArena.openForSignal(p.getServer().overworld(), ground, 0);
-                    p.teleportTo(p.getServer().overworld(), ground.x, ground.y, ground.z + 6, 180, 0);
-                });
-                begin(5, List.of());
-            }
-            case 5 -> {
-                if (clock < 20) return;
-                server(p -> p.teleportTo(p.getServer().overworld(), ground.x, ground.y, ground.z + .3, 180, 0));
-                begin(6, List.of());
-            }
-            case 6 -> {
-                if (clock < 20) return;
-                server(p -> {
-                    check(WitherArena.inside(p), "walking into it leads to the Ossuary");
-                    WitherArena.reset(p.getServer(), false);
                     PreviewQuiet.report("SIGNAL_PREVIEW done");
                 });
-                begin(7, List.of());
+                begin(2, List.of());
             }
-            case 7 -> { if (clock >= 30) { scene = 0; PreviewQuiet.quit(); } }
+            case 2 -> { if (clock >= 30) { scene = 0; PreviewQuiet.quit(); } }
             default -> { }
         }
     }

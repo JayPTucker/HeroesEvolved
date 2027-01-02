@@ -64,6 +64,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.ShipGeometry.*;
 
+
 /**
  * The Halcyon Drift in the story (docs/volume-two-chapter-one.md, "The ship"): nobody comes near her without Aurora and
  * Sunborn, she is shut until Tomas has his name, Lily is taken in front of them, True Blue in her last hold, three men out of

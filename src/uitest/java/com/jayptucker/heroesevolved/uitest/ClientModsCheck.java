@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -194,7 +193,6 @@ public final class ClientModsCheck {
         }
         switch (age) {
             case 100 -> server(mc, p -> {
-                PrologueService.skip(p);
                 CryoChamberService.release(p);
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
                 PlayerAbilityService.replaceWithAbility(p, power);

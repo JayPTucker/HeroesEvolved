@@ -10,8 +10,6 @@ import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.companion.PeterTalks;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
-import com.jayptucker.heroesevolved.wither.WitherArena;
-import com.jayptucker.heroesevolved.wither.WitherData;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -167,8 +165,6 @@ public final class DialogueCapGameTests {
         } finally {
             leave(a);
             ClaireStory.reset(server);
-            WitherArena.reset(server, false);
-            server.overworld().getDataStorage().set("heroesevolved_wither", new WitherData());
             if (!wasWon) WayBackData.get(server).reset();
         }
         h.succeed();

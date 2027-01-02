@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.uitest;
 
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
@@ -13,7 +12,6 @@ import com.jayptucker.heroesevolved.vibe.VibeService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +88,6 @@ public final class ProjectileRangePreview {
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         switch (++world) {
-            case 100 -> server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 115 -> server(p -> {
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                 var level = p.server.overworld();

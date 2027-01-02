@@ -67,6 +67,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.TowerGeometry.*;
 
+
 /**
  * The end of Volume Two's first chapter (docs/volume-two-chapter-one.md, "The ending"): nobody comes near Noonday without Aurora
  * and Sunborn, the iron the pass opens, what is in the locked hall, the run up its tower in the dark, the door that only shuts

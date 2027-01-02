@@ -284,7 +284,6 @@ public final class EndBattleGameTests {
     }
     @GameTest(template="rewind_empty",batch="endgame_17",timeoutTicks=400)
     public static void aDeathInTheFightKeepsEverythingCostsALifeAndWakesAtTheRefuge(GameTestHelper h){clean(h);ServerPlayer woken=null;
-        var bossLives=com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE;
         try{for(int stage=0;stage<2;stage++){
             // Against the Dragon, and then against Sylar.
             var p=player(h,16,true);var e=fight(h,p);if(stage==1)toSylar(e);p.setPos(15,72,15);
@@ -293,7 +292,7 @@ public final class EndBattleGameTests {
             float health=e.boss().getMaxHealth()*.5F;e.boss().setHealth(health);
             p.hurt(p.damageSources().genericKill(),10000);
             String who=stage==0?"Against the Dragon: ":"Against Sylar: ";
-            h.assertTrue(p.isDeadOrDying()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,bossLives)==1,who+"one life of the three is gone");
+            h.assertTrue(p.isDeadOrDying()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p)==1,who+"one life of the three is gone");
             h.assertTrue(e.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(12)).isEmpty()&&e.data.take(p.getUUID(),p.registryAccess()).isEmpty(),who+"nothing is dropped");
             var saved=EndData.load(e.data.save(new net.minecraft.nbt.CompoundTag(),p.registryAccess()),p.registryAccess());
             h.assertTrue(saved.fallen.contains(p.getUUID()),who+"a server that stops now still knows what is owed to them");
@@ -303,14 +302,14 @@ public final class EndBattleGameTests {
             h.assertTrue(woken.level()==e.level&&woken.position().distanceTo(e.data.refuge)<14&&EndBattle.sheltered(woken),who+"they wake at the refuge in the End, at "+woken.position());
             h.assertTrue(woken.getInventory().getItem(20).is(Items.DIAMOND)&&woken.getInventory().getItem(20).getCount()==7&&woken.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET)&&woken.experienceLevel==12,
                     who+"everything is where it was, and their levels with it");
-            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.left(woken,bossLives)==2&&e.data.fallen.isEmpty(),who+"two lives are left");
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.left(woken)==2&&e.data.fallen.isEmpty(),who+"two lives are left");
             EndBattle.tick(woken.getServer());h.assertTrue(e.party.get(woken.getUUID())==woken,who+"and they are in the fight again");
             woken.getServer().getPlayerList().remove(woken);woken=null;clean(h);
         }}finally{if(woken!=null)woken.getServer().getPlayerList().remove(woken);clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_17b",timeoutTicks=400)
     public static void aDeathOutsideTheFightIsAnOrdinaryOne(GameTestHelper h){clean(h);try{
         var p=player(h,16,true);p.setPos(15,72,15);p.getInventory().setItem(20,new ItemStack(Items.DIAMOND,7));p.hurt(p.damageSources().genericKill(),10000);
-        h.assertTrue(!FallenFighter.keeps(p)&&p.getInventory().getItem(20).isEmpty()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE)==0,"With no fight on, a death costs what it always does, and no life");
+        h.assertTrue(!FallenFighter.keeps(p)&&p.getInventory().getItem(20).isEmpty()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p)==0,"With no fight on, a death costs what it always does, and no life");
         for(var item:p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(12)))item.discard();
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_18",timeoutTicks=400)

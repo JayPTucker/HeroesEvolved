@@ -1,9 +1,7 @@
 package com.jayptucker.heroesevolved.dungeon;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.combat.BossLocks;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
-import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.signal.Aspect;
 import com.jayptucker.heroesevolved.signal.PassingPayload;
 import com.jayptucker.heroesevolved.signal.Rescue;
@@ -33,6 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 
 import static com.jayptucker.heroesevolved.dungeon.TunnelGeometry.*;
+
 
 /**
  * The tunnel the 9:14 never came out of (docs/the-nine-fourteen.md): that it is drawn to the numbers its fights read, what the light of the train does and

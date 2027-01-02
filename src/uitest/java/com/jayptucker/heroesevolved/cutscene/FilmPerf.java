@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
 import com.jayptucker.heroesevolved.reborn.RebornCheck;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
@@ -88,7 +87,6 @@ public final class FilmPerf {
     private static final List<Integer> PEOPLE = new ArrayList<>();
     private static int clock, titleAt = -1, age, at = -1, since, shot;
     private static int waited;
-    private static volatile boolean waking = true;
     private static boolean made, crowded, seen;
     private static volatile int ticks = -1;
     private static volatile boolean showing;
@@ -181,7 +179,6 @@ public final class FilmPerf {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (at < 0 && age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
@@ -205,19 +202,17 @@ public final class FilmPerf {
             if (age > 6_000) { PreviewQuiet.report("FILM_PERF FAIL the new world was never ready (step " + landing + ")"); PreviewQuiet.quit(); age = -1_000_000; }
             if (at < 0) { waited = age; return; }
         }
-        // (Nothing is shown to anyone still waking in the bunker.)
-        if (at < 0 && age % 10 == 0) server(p -> waking = com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p));
-        if (at == -1 && age < 900_000 && age >= Math.max(400, waited + 200) && (!waking || age > waited + 2_000)) next(mc);
+        if (at == -1 && age < 900_000 && age >= Math.max(400, waited + 200)) next(mc);
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
         since++;
         Cutscene now = SCENES.get(at);
         // A chapter's title stands by in the dark until everyone has loaded: that is no part of the film.
-        boolean on = CutscenePreview.filming(now) && (now != Cutscene.CHAPTER_THREE && now != Cutscene.CHAPTER_FOUR || com.jayptucker.heroesevolved.client.effects.ChapterFilm.t(0) > 0);
+        boolean on = CutscenePreview.filming(now) && (now != Cutscene.CHAPTER_THREE || com.jayptucker.heroesevolved.client.effects.ChapterFilm.t(0) > 0);
         if (on && !seen) { seen = true; begin(); }
         if (!on && rolling && ++offFor > 5) end(now, PEOPLE.get(at));
         if (on) offFor = 0;
-        if (ticks >= 0 && PEOPLE.get(at) > 1 && !crowded && (now == Cutscene.CHAPTER_THREE || now == Cutscene.CHAPTER_FOUR)) {
+        if (ticks >= 0 && PEOPLE.get(at) > 1 && !crowded && now == Cutscene.CHAPTER_THREE) {
             crowded = true;
             int count = PEOPLE.get(at);
             server(p -> CutscenePreview.crowd(p, now, count));

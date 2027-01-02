@@ -24,7 +24,7 @@ public final class Jamming {
         if (entity instanceof LivingEntity living && living.hasEffect(ModItems.JAMMED)) return true;
         // Rusted through in the hand that holds it (Entropy).
         if (entity instanceof LivingEntity && com.jayptucker.heroesevolved.entropy.Places.old(entity, com.jayptucker.heroesevolved.entropy.Place.HOLDS)) return true;
-        return false;
+        return com.jayptucker.heroesevolved.combat.OneKnee.down(entity);
     }
 
     /** Whether {@code body} holds a TaCZ gun in either hand. */

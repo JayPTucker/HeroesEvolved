@@ -14,7 +14,6 @@ import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.companion.EndArrival;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -102,7 +101,6 @@ public final class EndArrivalPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == FIGHT - 6) server(PrologueService::skip);
         if (age == FIGHT) server(EndArrivalPreview::stage);
         if (age == FIGHT + 60) { mc.options.hideGui = false; mc.gui.getChat().clearMessages(false); CHAT.clear(); }
         if (came < 0 && age > FIGHT + 60 && seen().size() == 2) came = age;

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.dungeon;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -184,7 +183,6 @@ public final class LighthousePreview {
         ++age;
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
-        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
         if (age == 110) {
             server.execute(() -> PreviewQuiet.guard("build", () -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);

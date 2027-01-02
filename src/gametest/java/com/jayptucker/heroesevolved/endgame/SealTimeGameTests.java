@@ -9,12 +9,10 @@ import com.jayptucker.heroesevolved.time.TimeStopService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.List;
 
 /**
  * What the user met playing the End (December 21, 2026): stopped time held the picture of the Dragon and not its fight,

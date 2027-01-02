@@ -216,15 +216,12 @@ public final class CompatPreview {
         level.addFreshEntity(hidden);
         level.setBlockAndUpdate(new BlockPos(X + 16, Y, Z + 6), Blocks.CRAFTING_TABLE.defaultBlockState());
         level.setBlockAndUpdate(new BlockPos(X + 16, Y + 1, Z + 6), Blocks.CRAFTING_TABLE.defaultBlockState());
-        // A villager melting down, on a long fuse, well clear of the others: even on a long fuse his heat kills what
-        // stands near him (an earlier run lost the hidden subject to it).
+        // A plain villager, well clear of the others.
         melting = EntityType.VILLAGER.create(level);
         melting.setVillagerData(melting.getVillagerData().setProfession(VillagerProfession.FARMER));
         melting.moveTo(X + 44.5, Y, Z + 5.5, 180, 0);
         melting.setNoAi(true);
         level.addFreshEntity(melting);
-        var meltdown = com.jayptucker.heroesevolved.village.VillagerMeltdown.start(melting, 20 * 60 * 20);
-        System.out.println("COMPAT_MELTDOWN started=" + (meltdown != null));
         // A rock in the air (Geokinesis's earthbending): a block display, which Jade must look straight past.
         BlockDebris rock = new BlockDebris(level, Blocks.COBBLESTONE.defaultBlockState(), 0.8F);
         rock.setPos(X + 24.5, Y + 1.6, Z + 4.0);
@@ -256,7 +253,6 @@ public final class CompatPreview {
         if (t >= 500 && t < 700) org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 2, 2);
         switch (t) {
             // A new player is enrolled in the Last Day (another dimension): end it and let them out of the bunker's pod.
-            case 104 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
                 onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);
@@ -330,7 +326,7 @@ public final class CompatPreview {
             case 585 -> shot("jei-4-synthesis");
             case 590 -> CompatPreviewJei.showGunSmith();
             case 605 -> shot("jei-5-gun-smith-table");
-            case 610 -> CompatPreviewJei.showUsesOf(ModItems.SYLARS_WATCH.get());
+            case 610 -> CompatPreviewJei.showUsesOf(ModItems.HAITIAN_NECKLACE.get());
             case 625 -> shot("jei-6-info");
             case 630 -> {
                 mc.setScreen(null);

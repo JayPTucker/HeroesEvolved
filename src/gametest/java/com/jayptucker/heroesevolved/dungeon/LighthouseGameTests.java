@@ -32,6 +32,7 @@ import java.util.stream.StreamSupport;
 
 import static com.jayptucker.heroesevolved.dungeon.LighthouseGeometry.*;
 
+
 /**
  * The lighthouse with no sea (docs/the-lighthouse.md): that it is drawn to the numbers its fights read, that a floor wants its mirror and nobody
  * left, that its keeper sees what his light touches and nothing else, what opens him, and what he leaves. It stands in the test's flat Overworld,

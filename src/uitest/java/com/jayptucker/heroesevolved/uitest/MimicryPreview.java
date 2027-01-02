@@ -85,7 +85,6 @@ public final class MimicryPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (cleanHud) mc.getToasts().clear();
         switch (++worldTicks) {
-            case 190 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 200 -> {
                 cleanHud = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

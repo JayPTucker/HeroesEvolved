@@ -26,9 +26,7 @@ import java.util.Map;
 public final class BossRematch {
     /** The bosses that come back harder; {@code id} is what each player's count is saved under. */
     public enum Boss {
-        WITHER("wither", "the Wither"),
         END("end", "the Living Seal and Sylar's Inheritance"),
-        SYLAR("sylar", "Sylar in his Collection"),
         RENEGADE("renegade", "renegades"),
         NAVIGATOR("navigator", "the Navigator"),
         DIRECTOR("director", "the Director"),

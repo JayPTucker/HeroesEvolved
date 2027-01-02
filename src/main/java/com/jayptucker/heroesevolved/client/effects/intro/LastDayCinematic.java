@@ -28,8 +28,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
@@ -43,7 +41,6 @@ import com.jayptucker.heroesevolved.client.effects.EffectShaders;
  * nowhere with Hiro Nakamura's sword; time back, the breach shut, the shockwave through it. Then the player's own eyes,
  * thrown into the wall, and the dark (the server's).
  */
-@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class LastDayCinematic {
     private static final float[] SLOW = Canvas.rgb(0xE8A43C), SLOW_CORE = Canvas.rgb(0xFFD27A), EMBER = Canvas.rgb(0xFF6A1C),
             ASH = Canvas.rgb(0x2E2824), WHITE = Canvas.rgb(0xFFF6E6), HEAT = Canvas.rgb(0xFF9A3C), DUST = Canvas.rgb(0x9A968E);

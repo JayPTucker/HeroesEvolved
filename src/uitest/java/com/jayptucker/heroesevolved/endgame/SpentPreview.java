@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
@@ -103,7 +102,6 @@ public final class SpentPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == 104) server(PrologueService::skip);
         if (age == 110) next();
         if (run < 0 || run >= RUNS.size()) return;
         runAge++;
@@ -206,7 +204,7 @@ public final class SpentPreview {
 
     /** Each of them out of lives, as a last death leaves them. */
     @SafeVarargs private static void down(ServerPlayer host, List<ServerPlayer>... who) {
-        for (List<ServerPlayer> list : who) for (ServerPlayer q : list) { BossLives.set(q, BossLives.Fight.FINALE, BossLives.MAX); Spent.fall(q); }
+        for (List<ServerPlayer> list : who) for (ServerPlayer q : list) { BossLives.set(q, BossLives.MAX); Spent.fall(q); }
         PreviewQuiet.report("SPENT_DOWN " + EndBattle.dragonStatus());
     }
 
@@ -241,7 +239,7 @@ public final class SpentPreview {
         on(130, () -> server(p -> down(p, List.of(p))));
         lens(131, () -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; mc.options.guiScale().set(2); mc.resizeDisplay(); return null; });
         for (int at : new int[]{134, 139, 146, 158, 170, 200}) shot(at, String.format(Locale.ROOT, "knee-c-eyes-%03d.png", at));
-        on(204, () -> server(p -> { BossLives.set(p, BossLives.Fight.FINALE, 2); }));
+        on(204, () -> server(p -> { BossLives.set(p, 2); }));
         for (int at : new int[]{209, 216, 222, 234}) shot(at, String.format(Locale.ROOT, "knee-d-up-%03d.png", at));
     }
 
@@ -262,8 +260,8 @@ public final class SpentPreview {
             if (FILM) { on(10_000 + from + 46, () -> mc().options.hideGui = true); on(10_000 + from + 325, () -> {}); }
             else lens(10_000 + from + 40, () -> { mc().options.setCameraType(CameraType.FIRST_PERSON); return null; });
         });
-        on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p, BossLives.Fight.FINALE) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
-                "home at " + p.position() + " in " + p.level().dimension().location() + ", " + BossLives.lost(p, BossLives.Fight.FINALE) + " lives lost")));
+        on(home + 1, () -> server(p -> PreviewQuiet.check("SPENT_HOME", p.level().dimension() == Level.OVERWORLD && BossLives.lost(p) == 0 && p.getInventory().contains(s -> s.is(ModItems.HIRO_SWORD.get())),
+                "home at " + p.position() + " in " + p.level().dimension().location() + ", " + BossLives.lost(p) + " lives lost")));
     }
 
     @SubscribeEvent

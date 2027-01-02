@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.outpost.MeridianGuard;
 import com.jayptucker.heroesevolved.outpost.OutpostStructure;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.time.intro.city.CityAudit;
 import net.minecraft.client.Minecraft;
@@ -279,7 +278,6 @@ public final class OutpostWildPreview {
         ++age;
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
-        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
         if (age == 110) {
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);

@@ -93,7 +93,7 @@ public final class AdminLayoutGameTests {
                             "Show and the switch of " + scene.title() + " are its own");
                 }
             }
-            h.assertTrue(next == (side == Side.OLD ? 16 : 25), "As the plan has it: " + (next - 1) + " steps in the " + side.brief);
+            h.assertTrue(next == (side == Side.OLD ? 10 : 25), "As the plan has it: " + (next - 1) + " steps in the " + side.brief);
         }
         for (Cutscene c : Cutscene.values()) h.assertTrue(where.containsKey(c), c.title + " has no place in the story: give it a Scene in AdminLayout");
         h.succeed();
@@ -112,7 +112,7 @@ public final class AdminLayoutGameTests {
         h.assertTrue(AdminLayout.find("  ", Side.OLD, names).isEmpty() && AdminLayout.find("zebra crossing", Side.OLD, names).isEmpty(), "Nothing for nothing");
         h.assertTrue(AdminLayout.find("heavyweight", Side.NEW, names).stream().anyMatch(f -> f.place().equals("houses")), "A row by its own name, where the menu calls it something shorter");
         // Two words needn't be side by side.
-        h.assertTrue(AdminLayout.find("sword duel", Side.OLD, names).stream().anyMatch(f -> f.line().equals("duel")), "The duel for Hiro's sword");
+        h.assertTrue(AdminLayout.find("home peter", Side.OLD, names).stream().anyMatch(f -> f.page() == Page.STORY), "Peter at home, whichever word comes first");
         h.succeed();
     }
 
@@ -122,12 +122,11 @@ public final class AdminLayoutGameTests {
             h.assertTrue(AdminLayout.warning(a, "", 0, "Jo") != null, a + " asks first");
         for (Action a : List.of(Action.FULL_HEAL, Action.ADD_MASTERY, Action.TELEPORT_TO, Action.GIVE_RADIO, Action.REFRESH))
             h.assertTrue(AdminLayout.warning(a, "", 0, "Jo") == null, a + " simply does it");
-        h.assertTrue(AdminLayout.warning(Action.EVENT_CANCEL, "dragon", 0, "Jo").contains("win") && AdminLayout.warning(Action.EVENT_CANCEL, "company", 0, "Jo") == null, "A cancel that forgets a win asks; one that stops a run doesn't");
+        h.assertTrue(AdminLayout.warning(Action.EVENT_CANCEL, "dragon", 0, "Jo").contains("win") && AdminLayout.warning(Action.EVENT_CANCEL, "travellers", 0, "Jo") == null, "A cancel that forgets a win asks; one that stops a run doesn't");
         h.assertTrue(AdminLayout.warning(Action.EVENT_START, "newworld", 0, "Jo").startsWith("Jo ") && AdminLayout.warning(Action.EVENT_START, "newworld", 2, "Jo") == null, "Crossing asks, and names who; visiting doesn't");
         // Every button that is warned about is one that exists, and is the one the words are about.
         Map<String, EventEntry> rows = rows(h);
-        Map<String, String> meant = Map.ofEntries(Map.entry("hole 7", "eat"), Map.entry("towns 0", "merge"), Map.entry("population 4", "town"), Map.entry("mayor 5", "statue"), Map.entry("sylarstalk 2", "forget"),
-                Map.entry("sylardrain 2", "forget"), Map.entry("wayback 2", "reset"), Map.entry("peter 1", "reset"), Map.entry("claire 4", "reset"), Map.entry("reborn 2", "start"), Map.entry("meridian 4", "minute"), Map.entry("newpowers 2", "forget"));
+        Map<String, String> meant = Map.ofEntries(Map.entry("hole 7", "eat"), Map.entry("towns 0", "merge"), Map.entry("population 4", "town"), Map.entry("mayor 5", "statue"), Map.entry("wayback 2", "reset"), Map.entry("peter 1", "reset"), Map.entry("claire 4", "reset"), Map.entry("reborn 2", "start"), Map.entry("meridian 4", "minute"), Map.entry("newpowers 2", "forget"));
         meant.forEach((button, word) -> {
             String row = button.split(" ")[0];
             int i = Integer.parseInt(button.split(" ")[1]);
@@ -144,7 +143,7 @@ public final class AdminLayoutGameTests {
             String says = AdminLayout.says(words, row);
             h.assertTrue(!says.toLowerCase(java.util.Locale.ROOT).matches("(?s).*\\bcancel\\b.*"), row + " speaks of a button it hasn't got: " + says);
         }
-        h.assertValueEqual(AdminLayout.says("Near Jo / cancel: all fighters", "sylar"), "Near Jo / Close the Collection: all fighters", "A scope with the button's name");
+        h.assertValueEqual(AdminLayout.says("Near Jo / cancel: every party", "travellers"), "Near Jo / Send every party on: every party", "A scope with the button's name");
         h.assertValueEqual(AdminLayout.says("None. Cancel sends him off.", "peter"), "None. \"Send him home\" sends him off.", "A sentence with the button's name");
         for (Spot spot : AdminLayout.spots()) for (Act act : spot.place().acts()) h.assertTrue(!act.tip().isEmpty(), act.label() + " says what it does");
         h.succeed();
@@ -153,7 +152,7 @@ public final class AdminLayoutGameTests {
     /** An event's own switch, shown on its row too, is the right one of the row of switches. */
     @GameTest(template = "rewind_empty", batch = "admin.layout")
     public static void anEventsOwnSwitchIsFoundOnItsRow(GameTestHelper h) {
-        Map<String, WorldEvent> of = Map.of("eclipse", WorldEvent.ECLIPSE, "company", WorldEvent.COMPANY, "sylardrain", WorldEvent.SYLAR, "raid", WorldEvent.GIFTED_RAIDERS);
+        Map<String, WorldEvent> of = Map.of("eclipse", WorldEvent.ECLIPSE, "travellers", WorldEvent.TRAVELLERS, "raid", WorldEvent.GIFTED_RAIDERS);
         of.forEach((row, event) -> {
             List<Integer> at = WorldEventSettings.buttons(row, false);
             h.assertTrue(at.size() == 1 && WorldEventSettings.buttons(false).get(at.getFirst()).startsWith(event.title + ":"), row + " is switched by " + event.title + ": " + at);
@@ -161,7 +160,7 @@ public final class AdminLayoutGameTests {
         h.assertTrue(WorldEventSettings.buttons("eclipse", true).isEmpty() && WorldEventSettings.buttons(WorldEventSettings.NEW_ECLIPSE, false).isEmpty(), "Each world's Eclipse has its own world's switch");
         h.assertTrue(WorldEventSettings.buttons(true).get(WorldEventSettings.buttons(WorldEventSettings.NEW_ECLIPSE, true).getFirst()).startsWith(WorldEvent.ECLIPSE.title + ":"), "and the new one has one");
         h.assertTrue(WorldEventSettings.buttons("nights", true).size() == 2 && WorldEventSettings.buttons("nights", false).isEmpty(), "The nights are two switches, in the new world only");
-        h.assertTrue(WorldEventSettings.buttons("company", true).isEmpty(), "What never happens in a world has no switch there");
+        h.assertTrue(WorldEventSettings.buttons("nights", false).isEmpty(), "What never happens in a world has no switch there");
         h.assertTrue(WorldEventSettings.buttons("hole", false).isEmpty(), "Nor has what isn't an event");
         h.succeed();
     }

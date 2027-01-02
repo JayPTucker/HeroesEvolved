@@ -101,7 +101,6 @@ public final class OutpostPreview {
             mc.options.renderDistance().set(10);
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);
-                com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                 p.setGameMode(GameType.SPECTATOR);
                 for (String t : PLACED) place(server.overworld(), t);

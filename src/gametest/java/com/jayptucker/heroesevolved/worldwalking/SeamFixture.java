@@ -6,6 +6,7 @@ import net.minecraft.world.phys.Vec3;
 import static com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS;
 import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
 
+
 /** Seams for a test of another power's: two of {@code owner}'s, upright, that open onto each other. */
 public final class SeamFixture {
     private SeamFixture() {}

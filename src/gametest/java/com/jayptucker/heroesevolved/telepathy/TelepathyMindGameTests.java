@@ -22,12 +22,11 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.telepathy.ThoughtKind.*;
+
 
 /** Telepathy made again: take what one of them's thinking, and give it to another. The five keys, six ways each, and the skills. */
 @GameTestHolder("heroesevolved")

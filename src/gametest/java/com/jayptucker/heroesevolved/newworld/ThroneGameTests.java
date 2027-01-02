@@ -23,6 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.jayptucker.heroesevolved.newworld.ThroneGeometry.*;
 
+
 /**
  * The scene in the throne room after the volume's title (newworld/ThroneGeometry): that it fits the ship's own drawing, that
  * nobody in it runs through anything and the lens always sees who it is on, that both lines can be read, and that whoever is

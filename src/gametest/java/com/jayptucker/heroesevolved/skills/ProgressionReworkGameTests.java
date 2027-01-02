@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
 import com.jayptucker.heroesevolved.progression.StoryDiscoveries;
 import com.jayptucker.heroesevolved.story.StoryLead;
-import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -242,57 +241,45 @@ public final class ProgressionReworkGameTests {
         var build = SkillTreeService.build(p, ModAbilities.PHASING_ID);
         int before = SkillCatalog.available("phasing", build, SkillTreeService.storyPoints(p));
         long mastery = PlayerProgressionService.getData(p).mastery();
-        h.assertTrue(StoryDiscoveries.found(p, BunkerLogs.lockdown()), "A new note is a discovery");
-        h.assertTrue(!StoryDiscoveries.found(p, BunkerLogs.lockdown()), "The same note twice is not");
+        h.assertTrue(StoryDiscoveries.found(p, note("Night Watch")), "A new note is a discovery");
+        h.assertTrue(!StoryDiscoveries.found(p, note("Night Watch")), "The same note twice is not");
         h.assertTrue(SkillCatalog.available("phasing", build, SkillTreeService.storyPoints(p)) == before + 1, "It gives a skill point");
         h.assertTrue(PlayerProgressionService.getData(p).mastery() == mastery + StoryDiscoveries.MASTERY, "And some Mastery");
 
         ItemStack forged = new ItemStack(Items.WRITTEN_BOOK);
-        forged.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("For Claire"),
+        forged.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Night Watch"),
                 p.getGameProfile().getName(), 0, List.of(Filterable.passThrough((Component) Component.literal("hi"))), true));
         h.assertTrue(!StoryDiscoveries.found(p, forged), "A book the player signed themself is not a story note");
 
         for (String title : StoryDiscoveries.NOTES.keySet()) {
-            ItemStack note = new ItemStack(Items.WRITTEN_BOOK);
-            note.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title),
-                    StoryDiscoveries.NOTES.get(title), 0, List.of(), true));
-            StoryDiscoveries.found(p, note);
+            StoryDiscoveries.found(p, note(title));
         }
         h.assertTrue(SkillTreeService.storyPoints(p) == 3, "Story points stop at three (December 2026; it was eight, then four)");
         h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "progress.story")
-    public static void journalTracksTheSignalSeparatelyFromRecords(GameTestHelper h) {
+    public static void theJournalCountsTheSurveysPapersOnceTheyHaveCrossed(GameTestHelper h) {
         h.assertTrue(StoryDiscoveries.ORDER.size() == StoryDiscoveries.NOTES.size()
                 && StoryDiscoveries.ORDER.stream().allMatch(note -> note.author().equals(StoryDiscoveries.NOTES.get(note.title()))),
                 "Every note appears once in story order, with its author");
         var p = player(h, ModAbilities.PHASING_ID, 1);
-        int currentRecords = StoryDiscoveries.journalTotal(p);
-        // Five in the bunker (orientation, lockdown, Noah's note with his Nullifier, the assay, the testimony), and in the
-        // ruins Isaac's note, the survivors' tales, and Claire's note home with her days up top.
-        int ruins = 1 + StoryDiscoveries.RUIN_TALES.size() + 1 + com.jayptucker.heroesevolved.story.bunker.ClaireJournals.DAYS.size();
-        h.assertTrue(currentRecords == 5 + ruins, "A new Journal counts the bunker's records and the ruins' notes: " + currentRecords);
-        for (var note : StoryDiscoveries.ORDER) {
-            if (note.place() == StoryDiscoveries.Place.BUNKER) discover(p, note.title());
-        }
-        String lead = StoryLead.next(p);
-        h.assertTrue(lead.contains("receiver") || lead.contains("relay ruins"), "The signal is the campaign lead: " + lead);
-
-        discover(p, "Dad");
-        h.assertTrue(StoryLead.next(p).equals(lead), "Finding a ruin record leaves the current objective in place");
-        List<String> recovered = StoryDiscoveries.recovered(p);
-        h.assertTrue(recovered.equals(List.of("Stasis Wing: Orientation", "Lockdown Order 7", "Dad",
-                        "If One Wakes Wrong", "Assay: Helixite", StoryDiscoveries.SIGNAL_TESTIMONY)),
-                "The journal lists records in story order, not the order they were found: " + recovered);
-        discover(p, "For Claire");
-        h.assertTrue(StoryDiscoveries.journalTotal(p) == currentRecords + 1
-                        && StoryDiscoveries.recovered(p).contains("For Claire"),
-                "An archived bunker record remains discoverable and adds to the player's Journal total");
-
+        h.assertTrue(StoryDiscoveries.journalTotal(p) == 0, "The Survey's papers wait for whoever is in the new world: " + StoryDiscoveries.journalTotal(p));
+        discover(p, "From the Mirror Deck");
+        discover(p, "Night Watch");
+        h.assertTrue(StoryDiscoveries.recovered(p).equals(List.of("Night Watch", "From the Mirror Deck")) && StoryDiscoveries.journalTotal(p) == 2,
+                "The Journal lists what they have in story order, not the order it was found: " + StoryDiscoveries.recovered(p));
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.PHASING_ID));
-        h.assertTrue(StoryLead.next(p).equals(lead), "The rescue is available before a power awakens");
+        h.assertTrue(StoryLead.next(p).contains("Volume One isn't told"), "With Volume One asleep the old world says where the story is: " + StoryLead.next(p));
         h.succeed();
+    }
+
+    /** The story note called {@code title}, by whoever wrote it. */
+    private static ItemStack note(String title) {
+        ItemStack note = new ItemStack(Items.WRITTEN_BOOK);
+        note.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title),
+                StoryDiscoveries.NOTES.get(title), 0, List.of(), true));
+        return note;
     }
 
     private static void discover(ServerPlayer p, String title) {

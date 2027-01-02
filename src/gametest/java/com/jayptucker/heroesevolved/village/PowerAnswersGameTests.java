@@ -5,20 +5,16 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.registry.RetiredPowers;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.Mercy;
-import com.jayptucker.heroesevolved.radiation.NuclearShields;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.radio.EmergencyBand.Trouble;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
-import com.jayptucker.heroesevolved.village.overload.Storm;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -52,9 +48,7 @@ public final class PowerAnswersGameTests {
     }
 
     /**
-     * A new power must be decided for every trouble a village calls about, and what a lesson claims is what the server
-     * does: "twice as fast" exactly when {@code Overloads.twice} says so, a shield over the village exactly for the powers
-     * {@code NuclearShields} lets brace.
+     * A new power must be decided for every trouble a village calls about.
      */
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "village.answers.table")
     public static void everyPowerHasDecidedWhatItDoesForAVillageInTrouble(GameTestHelper helper) {
@@ -64,59 +58,26 @@ public final class PowerAnswersGameTests {
         helper.assertTrue(!PowerAnswers.decided(PowerAnswers.id("not_a_power")), "A power nobody has decided about is caught");
         for (ResourceLocation power : powers) {
             helper.assertTrue(PowerAnswers.decided(power), "Decide what " + power + " does for a village in trouble (village/PowerAnswers.row)");
-            ServerPlayer p = gifted(helper, power);
-            for (Storm s : Storm.values()) {
-                String line = PowerAnswers.line(power, s.trouble);
-                boolean says = line != null && line.contains("twice as fast");
-                helper.assertTrue(says == Overloads.twice(p, s),
-                        power + " in a " + s + ": the lesson says twice as fast exactly when it is (" + Overloads.twice(p, s) + "): " + line);
-            }
-            String melt = PowerAnswers.line(power, Trouble.MELTDOWN);
-            helper.assertTrue((melt != null && melt.contains("your shield holds his blast")) == NuclearShields.makesShields(power),
-                    power + ": the lesson promises a shield over his village exactly for the shield powers: " + melt);
         }
-        helper.assertTrue(Overloads.twice(gifted(helper, ModAbilities.HYDROKINESIS_ID), Storm.WILDFIRE)
-                && !Overloads.twice(gifted(helper, ModAbilities.HYDROKINESIS_ID), Storm.BLIZZARD), "Water answers fire, not ice");
         helper.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "village.answers.teach")
     public static void aPlayerIsToldOnceWhatTheirOwnPowerCanDo(GameTestHelper helper) {
         Set<UUID> taught = new HashSet<>();
-        ServerPlayer hydro = gifted(helper, ModAbilities.HYDROKINESIS_ID), vibe = gifted(helper, ModAbilities.VIBE_ID),
+        ServerPlayer aurora = gifted(helper, NewPowers.AURORA), vibe = gifted(helper, ModAbilities.VIBE_ID),
                 nobody = gifted(helper, null);
-        List<String> lines = PowerAnswers.teach(hydro, Trouble.WILDFIRE, taught);
-        helper.assertTrue(lines.size() == 2 && lines.getFirst().equals(PowerAnswers.line(ModAbilities.HYDROKINESIS_ID, Trouble.WILDFIRE))
-                && lines.get(1).equals(PowerAnswers.anyone(Trouble.WILDFIRE)), "Their own power's answer first, then anyone's: " + lines);
-        helper.assertTrue(PowerAnswers.teach(hydro, Trouble.WILDFIRE, taught).isEmpty(), "Told once");
-        List<String> none = PowerAnswers.teach(vibe, Trouble.WILDFIRE, taught);
+        List<String> lines = PowerAnswers.teach(aurora, Trouble.RENEGADE, taught);
+        helper.assertTrue(lines.size() == 2 && lines.getFirst().equals(PowerAnswers.line(NewPowers.AURORA, Trouble.RENEGADE))
+                && lines.get(1).equals(PowerAnswers.anyone(Trouble.RENEGADE)), "Their own power's answer first, then anyone's: " + lines);
+        helper.assertTrue(PowerAnswers.teach(aurora, Trouble.RENEGADE, taught).isEmpty(), "Told once");
+        List<String> none = PowerAnswers.teach(vibe, Trouble.RENEGADE, taught);
         helper.assertTrue(none.size() == 1 && none.getFirst().startsWith("Your power has nothing of its own"),
                 "A power with nothing of its own is told so, and what anyone can do: " + none);
         helper.assertTrue(PowerAnswers.teach(nobody, Trouble.RENEGADE, new HashSet<>()).equals(List.of(PowerAnswers.anyone(Trouble.RENEGADE))),
                 "Someone with no power hears what anyone can do");
         helper.assertTrue(PowerAnswers.teach(nobody, Trouble.RAID, new HashSet<>()).isEmpty(), "A raid teaches nothing new");
-
-        // A meltdown's countdown reaching them teaches them.
-        Villager him = EntityType.VILLAGER.create(helper.getLevel());
-        if (him == null) throw new AssertionError("No villager");
-        him.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 0, 5))).with(net.minecraft.core.Direction.Axis.Y, 440));
-        him.setNoGravity(true);
-        helper.getLevel().addFreshEntity(him);
-        ServerPlayer cryo = gifted(helper, ModAbilities.CRYOKINESIS_ID);
-        cryo.setPos(him.position().add(20, 0, 0));
-        cryo.setNoGravity(true);
-        helper.getLevel().addNewPlayer(cryo);
-        VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 4000);
-        helper.runAfterDelay(25, () -> {
-            try {
-                helper.assertTrue(m != null && m.taught.contains(cryo.getUUID()), "Seeing his countdown, a cryokinetic is told what Ice Blast does");
-                helper.succeed();
-            } finally {
-                VillagerMeltdown.cancel(him);
-                him.discard();
-                cryo.serverLevel().removePlayerImmediately(cryo, Entity.RemovalReason.DISCARDED);
-            }
-        });
+        helper.succeed();
     }
 
     /**

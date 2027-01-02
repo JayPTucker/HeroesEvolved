@@ -35,9 +35,9 @@ import java.util.UUID;
  * ({@link #CALL_DELAY}), a call breaks in on every radio. Static, cut words, one line per beat in chat (and the static on
  * the frequency of every tuned radio, through {@link RadioVoice}). Sylar cut his way out of that night through a second
  * the Space-Time owner was holding still, so the cut never closed: as she says so its near end shows itself, a crack in the
- * air a short walk from them ({@link SignalCrack}), and as the call ends her radio, jammed into her end, breaks it open: a
- * way into the Wither's fight ({@link WitherArena#openForSignal}). She hangs in its Ossuary until a fight there is won
- * ({@code ClaireCage}).
+ * air a short walk from them ({@link SignalCrack}), and as the call ends her radio, jammed into her end, breaks it open. It
+ * led into the Wither's fight, where she hung caged until somebody won it; that fight went with Volume One
+ * ({@code docs/volume-one/wither.md}), so until it is remade only the console frees her.
  *
  * <p>Nobody online when it is due: it waits for someone. Anyone who logs in after it gets a short catch-up, and the
  * bunker's receiver replays it ({@link #replay}). A world whose way back was won before this was built gets the call the
@@ -260,7 +260,7 @@ public final class ClaireStory {
         return Component.translatable("story.heroesevolved.claire.call." + beat, args);
     }
 
-    /** Where her breach is, for this player: its place, or the cage they reach by building a Wither. */
+    /** Where her breach is, for this player: its place, or that she has none. */
     static MutableComponent where(ServerPlayer p, ClaireData data) {
         BlockPos at = data.breach();
         if (at == null) return Component.translatable("story.heroesevolved.claire.where.none", journal());
@@ -342,7 +342,7 @@ public final class ClaireStory {
         return "Claire's call is on the air; its breach opens a short walk from " + target.getGameProfile().getName() + " in " + CALL_TICKS / 20 + " s.";
     }
 
-    /** The console's Cage Claire: she is in the Wither's cage now, with no call (and no breach of her own). */
+    /** The console's Cage Claire: she is caged now, with no call (and no breach of her own). */
     public static String cageNow(MinecraftServer server) {
         ClaireData data = ClaireData.get(server);
         if (data.caged()) return "She is already caged.";
@@ -350,7 +350,7 @@ public final class ClaireStory {
         data.reset();
         data.schedule(server.overworld().getGameTime(), null, "");
         data.caged(null, null);
-        return "Claire is caged in the Wither's Ossuary: the next fight has her in it.";
+        return "Claire is caged. The fight that freed her went with Volume One, so free her from here.";
     }
 
     /** The console's Free Claire: as if a fight with her in it was won, beside {@code target}. */

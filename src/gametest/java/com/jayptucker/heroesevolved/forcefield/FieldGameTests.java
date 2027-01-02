@@ -2,8 +2,6 @@ package com.jayptucker.heroesevolved.forcefield;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.combo.TrueBlue;
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
-import com.jayptucker.heroesevolved.company.SuppressorField;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.dungeon.FreighterGameTests;
@@ -20,7 +18,6 @@ import com.jayptucker.heroesevolved.network.FieldsPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
-import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -68,6 +65,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.forcefield.FieldGeometry.*;
+
 
 /**
  * Somebody's own force field (docs/force-field.md): who and what it stops, that whoever is inside can leave, what it burns, what
@@ -400,7 +398,7 @@ public final class FieldGameTests {
                 () -> s.generator.field().going.containsKey("tacz")));
     }
 
-    /** What switches powers off all round it does it on its own side of the wall: a dampener, a Suppressor, the necklace, Eclipse armour. */
+    /** What switches powers off all round it does it on its own side of the wall: a dampener, the necklace, Eclipse armour. */
     @GameTest(template = "rewind_empty", batch = "force_field.quiet", timeoutTicks = 1200)
     public static void noQuietGoesThroughIt(GameTestHelper h) {
         Ground s = new Ground(h, 2);
@@ -408,8 +406,6 @@ public final class FieldGameTests {
         s.generator.owned(in.getUUID(), "Owner");
         BlockPos stands = BlockPos.containing(s.at(17, 0, -2));
         AbilityDampenerBlockEntity[] dampener = {null};
-        CompanyAgentEntity suppressor = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), s.world, CompanyAgentEntity.Role.SUPPRESSOR, s.at(16, 0, -4), 0, true);
-        suppressor.setNoAi(true);
         s.play(List.of(
                 s::up,
                 s.wait(3),
@@ -417,16 +413,12 @@ public final class FieldGameTests {
                     s.world.setBlockAndUpdate(stands, ModBlocks.ABILITY_DAMPENER.get().defaultBlockState());
                     dampener[0] = (AbilityDampenerBlockEntity) s.world.getBlockEntity(stands);
                     dampener[0].stock();
-                    s.added.add(suppressor);
-                    h.assertTrue(s.world.addFreshEntity(suppressor), "Fixture: a Suppressor");
                     return true;
                 },
-                () -> dampener[0].live() && SuppressorField.active().contains(suppressor),
+                () -> dampener[0].live(),
                 () -> {
                     h.assertTrue(Dampening.field(beside) != null && Dampening.field(in) == null, "A dampener's field ends at it: " + Dampening.field(beside) + ", " + Dampening.field(in));
-                    h.assertTrue(SuppressorField.suppresses(beside) && !SuppressorField.suppresses(in), "So does a Suppressor's quiet");
                     h.assertTrue(!Dampening.dampened(in), "and whoever is inside has their power");
-                    suppressor.discard();
                     s.world.removeBlock(stands, false);
                     // The necklace, and then the armour, on somebody who stands outside; and what they would do from inside.
                     wearer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HAITIAN_NECKLACE.get()));

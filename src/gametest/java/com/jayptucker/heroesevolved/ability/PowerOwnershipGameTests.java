@@ -156,7 +156,7 @@ public final class PowerOwnershipGameTests {
         helper.succeed();
     }
     @GameTest(template = "rewind_empty", batch = "ownership.retired", timeoutTicks = 50)
-    public static void savedGiftsWatchListsAndMemoriesOfATechnopathLoadAsElectrokinesis(GameTestHelper helper) {
+    public static void savedGiftsAndMemoriesOfATechnopathLoadAsElectrokinesis(GameTestHelper helper) {
         var removed = RetiredPowers.TECHNOPATHY;
         // A gifted mob saved with Technopathy.
         var mob = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(2, 2, 2));
@@ -165,12 +165,6 @@ public final class PowerOwnershipGameTests {
         mob.getPersistentData().put(com.jayptucker.heroesevolved.gifted.Gift.TAG, gift);
         var read = com.jayptucker.heroesevolved.gifted.Gift.read(mob);
         helper.assertTrue(read != null && read.power().equals(ModAbilities.ELECTROKINESIS_ID), "A saved gifted technopath is an electrokinetic");
-        // Sylar's watch list.
-        CompoundTag sylar = new CompoundTag(); ListTag list = new ListTag(); CompoundTag entry = new CompoundTag();
-        entry.putString("name", "Wirewhisper"); entry.putString("power", removed.toString()); list.add(entry); sylar.put("list", list);
-        var data = com.jayptucker.heroesevolved.story.sylar.SylarData.load(sylar, helper.getLevel().registryAccess());
-        helper.assertTrue(data.list().size() == 1 && data.list().getFirst().power.equals(ModAbilities.ELECTROKINESIS_ID),
-                "Sylar's watch list remembers the name, now an electrokinetic");
         // A mimic's memories, the current form and the oldest plain list.
         CompoundTag imprint = new CompoundTag(); imprint.putString("power", removed.toString()); imprint.putString("kind", "player");
         var decoded = com.jayptucker.heroesevolved.mimicry.MimicryService.Imprint.CODEC.parse(NbtOps.INSTANCE, imprint).getOrThrow();

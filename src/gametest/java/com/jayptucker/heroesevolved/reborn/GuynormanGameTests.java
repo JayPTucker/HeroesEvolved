@@ -41,6 +41,7 @@ import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.SupperGeometry.*;
 
+
 /** Volume Two, Chapter Two, at Guynorman's: supper and how it ends, three nights of hammering, and what he left under his kitchen. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

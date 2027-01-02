@@ -3,14 +3,10 @@ package com.jayptucker.heroesevolved.time.wayback;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
-import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
-import com.jayptucker.heroesevolved.story.bunker.ClaireJournals;
 import com.jayptucker.heroesevolved.story.claire.ClaireData;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
-import com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
@@ -20,11 +16,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -69,63 +63,15 @@ public final class WayBackOutcomeGameTests {
         ServerPlayer saver = real(h, "Saver");
         try {
             PeterHome.reset(server);
-            // Before he is brought home: the dust takes him, and nobody else is in the film.
-            check(h, !PeterData.taken(server) && LastDayFinale.takers(server).isEmpty(), "Nobody took him yet");
+            check(h, !PeterData.taken(server), "Nobody took him yet");
             check(h, EndBattle.Encounter.peterLine(server) == null, "Sylar says nothing of Peter before the way back");
-            ClaireJournals.Day day590 = ClaireJournals.DAYS.stream().filter(d -> d.day() == 590).findFirst().orElseThrow();
-            check(h, text(ClaireJournals.book(day590)).contains("Every night I still see Peter")
-                    && !text(ClaireJournals.book(day590)).contains("Strangers took him"), "Her log as it was");
-            check(h, text(BunkerLogs.claireNote(false)).contains("I saw Peter die"), "Her note as it was");
 
             // The console's Remember taken (as the way back's taking would): the world remembers who took him.
             String said = AdminEvents.start(server, saver, "peter", 2);
             check(h, said.startsWith("The world remembers Peter taken home") && PeterData.taken(server), "The console remembers it: " + said);
             check(h, PeterHome.find(server) == null && PeterHome.status(server).contains("no Peter placed"),
                     "Nobody is placed, and the console says so: " + PeterHome.status(server));
-            check(h, LastDayFinale.takers(server).equals(List.of(saver.getUUID())), "The film's strangers are the ones who took him");
             check(h, "endgame.heroesevolved.inheritance.peter_taken".equals(EndBattle.Encounter.peterLine(server)), "Sylar knows he lives");
-
-            String log = text(ClaireJournals.book(day590, true)), note = text(BunkerLogs.claireNote(true));
-            check(h, log.contains("Strangers took him") && log.contains("looking ever since") && !log.contains("die"), "Her Day 590 looks for him: " + log);
-            check(h, note.contains("strangers round him") && note.contains("Find Peter.") && !note.contains("I saw Peter die"),
-                    "Her note saw him taken: " + note);
-            ClaireJournals.Day last = ClaireJournals.DAYS.getLast();
-            check(h, text(ClaireJournals.book(last, true)).contains("I looked for you") && text(ClaireJournals.book(last, true)).contains("Find me."),
-                    "Her last day speaks to him and still ends asking to be found");
-            for (ClaireJournals.Day day : ClaireJournals.DAYS)
-                if (day.day() != 590 && day.day() != last.day())
-                    check(h, text(ClaireJournals.book(day, true)).equals(text(ClaireJournals.book(day))), "Day " + day.day() + " reads the same");
-
-            // The film: Sylar gone at the held moment, the strangers round him, then nobody; never lifted on the sword.
-            Vec3 entry = new Vec3(0.5, 64, 40.5), exit = new Vec3(200.5, 40, 40.5);
-            Finale dust = new Finale(0, entry, exit), taken = new Finale(0, entry, exit, LastDayFinale.takers(server));
-            check(h, Finale.TAKEN == Math.round(WayBackMoment.STAB_HELD), "The film is taken at the moment the way back holds");
-            check(h, taken.taken() && !dust.taken(), "Only a world that took him films it");
-            check(h, taken.sylar(Finale.TAKEN - 1) != null && taken.sylar(Finale.TAKEN) == null && dust.sylar(Finale.TAKEN) != null,
-                    "Sylar folds away at the held moment, only when taken");
-            check(h, !taken.takersShown(Finale.TAKEN - 1) && taken.takersShown(Finale.TAKEN) && !taken.takersShown(Finale.GONE)
-                    && !dust.takersShown(Finale.TAKEN), "The strangers stand round him from TAKEN to GONE");
-            check(h, taken.peterShown(Finale.GONE - 1) && !taken.peterShown(Finale.GONE) && dust.peterShown(Finale.GONE),
-                    "He goes with them, before the dust");
-            check(h, taken.peter(Finale.LIFTS + 10).equals(taken.peter(Finale.TAKEN))
-                    && !dust.peter(Finale.LIFTS + 10).equals(dust.peter(Finale.TAKEN)), "Nobody lifts him on the sword");
-            for (int i = 0; i < Finale.TAKERS; i++) {
-                double d = taken.taker(i).distanceTo(taken.peter(Finale.TAKEN));
-                check(h, d > 0.6 && d < 1.3, "Stranger " + i + " stands round him: " + d);
-            }
-
-            // Sent only on the prologue's own cues: the film's (alone) and the light's (last); the vision's never carry it.
-            List<Integer> cue = new ArrayList<>(taken.encode());
-            cue.addAll(taken.encodeTakers());
-            check(h, Finale.decodeTaken(cue, 0).takers().equals(taken.takers()), "The film's cue carries who took him");
-            List<Integer> light = new ArrayList<>(List.of(7, 8, 9));
-            light.addAll(taken.encode());
-            light.addAll(taken.encodeTakers());
-            check(h, Finale.decodeTaken(light, 3).takers().equals(taken.takers()), "So does the light's, after what comes before it");
-            List<Integer> vision = new ArrayList<>(taken.encode());
-            vision.add(8640);
-            check(h, Finale.decode(vision, 0).takers().isEmpty() && vision.size() == 8, "The vision's held frame stays seven numbers and a still");
-            check(h, Finale.decodeTaken(new ArrayList<>(dust.encode()), 0).takers().isEmpty(), "An old cue with nothing after it: nobody");
             h.succeed();
         } finally {
             PeterHome.reset(server);

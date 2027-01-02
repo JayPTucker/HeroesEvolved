@@ -422,7 +422,6 @@ public final class NoonPreview {
         if (age == 60) {
             server.execute(() -> {
                 ServerPlayer p = server.getPlayerList().getPlayer(id);
-                com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                 p.setGameMode(GameType.CREATIVE);
             });

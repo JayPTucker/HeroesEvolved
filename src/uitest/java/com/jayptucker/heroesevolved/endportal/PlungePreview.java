@@ -15,7 +15,6 @@ import com.jayptucker.heroesevolved.network.PlungePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import com.mojang.authlib.GameProfile;
@@ -189,7 +188,6 @@ public final class PlungePreview {
         if (age < 400 && age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
         boolean alone = Boolean.getBoolean("heroes.preview.alone");
         switch (age) {
-            case 104 -> server(PrologueService::skip);
             case 120 -> server(p -> {
                 CryoChamberService.release(p);
                 ClaireStory.storyDone(p.getServer());

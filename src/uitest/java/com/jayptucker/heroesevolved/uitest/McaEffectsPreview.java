@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.Supercharge;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
@@ -22,7 +21,6 @@ import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.telekinesis.TelekinesisService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villagers;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -184,7 +182,6 @@ public final class McaEffectsPreview {
         int t = ++worldTicks;
         if (t >= 100) mc.getToasts().clear();
         switch (t) {
-            case 104 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
                 onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);
@@ -221,10 +218,6 @@ public final class McaEffectsPreview {
                 }
             });
             case 352 -> shot("2-vibe-echoes");
-
-            // Stunned.
-            case 370 -> both(mc, "stunning", v -> StyleHits.stun(v, 60));
-            case 386 -> shot("3-stunned");
 
             // Gripped from afar: aim at the human and take hold.
             case 450 -> look(mc, RIGHT, 4.5, 1.0);
@@ -319,11 +312,6 @@ public final class McaEffectsPreview {
             });
             case 940 -> shot("13-renegade");
 
-            // A meltdown runs on the body itself. Last: it sets the floor alight.
-            case 950 -> look(mc, X + .5, 5.5, 1.0);
-            case 960 -> both(mc, "a meltdown", v -> note("meltdown on " + kind(v) + ": " + (VillagerMeltdown.start(v, 2000) != null)));
-            case 1000 -> shot("14-meltdown");
-            case 1006 -> both(mc, "ending the meltdown", VillagerMeltdown::cancel);
             case 1016 -> {
                 onServer(mc, p -> {
                     for (Entity v : new Entity[] {vanilla, human, turner, turned}) if (v != null) {

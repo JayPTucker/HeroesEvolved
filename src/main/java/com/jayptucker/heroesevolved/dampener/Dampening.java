@@ -82,6 +82,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
         // Eclipse armour's Totality: every power round the wearer but the wearer's own.
         if (com.jayptucker.heroesevolved.helix.Totality.covers(entity)) return true;
+        // Down on one knee, out of a fight: no power answers.
+        if (com.jayptucker.heroesevolved.combat.OneKnee.down(entity)) return true;
         // Volume Two, Chapter One's reactor, at the top of Noonday's tower: its light drowns every power in the room.
         if (com.jayptucker.heroesevolved.reborn.LastRun.drowned(entity)) return true;
         // Under the domes on the End's two linked pillars (endgame/SealSpires).

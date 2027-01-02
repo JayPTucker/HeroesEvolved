@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.network.NoonLightPayload;
 import com.jayptucker.heroesevolved.network.ShipDarkPayload;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.network.SunStrikePayload;
-import com.jayptucker.heroesevolved.story.LastSignalService;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -72,7 +71,7 @@ public final class RebornPacketGameTests {
     }
 
     private static StoryJournalPayload journal(String lead, String sofar, List<String> roll) {
-        return new StoryJournalPayload(lead, List.of("one"), 42, List.of(), 16, true, 3, 4, 1, List.of("a"), List.of(), LastSignalService.Phase.values()[0], new BlockPos(1, 2, 3), 2, true, sofar, roll);
+        return new StoryJournalPayload(lead, List.of("one"), 42, List.of(), 16, true, 3, true, sofar, roll);
     }
     private static <T> T there(GameTestHelper h, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, T packet) {
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());

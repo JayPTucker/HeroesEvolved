@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.pyro.PyroCombat;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.CloudStatus;
@@ -269,11 +268,6 @@ public final class TrailerPreview {
      * running state forgotten, full health and stamina, no cooldowns, the shot's time of day.
      */
     private static void reset(ServerPlayer p, Shot shot) {
-        // Out of the Last Day for anything filmed elsewhere: woken in the bunker, out of the pod, as the story does.
-        if (!(shot instanceof StoryShots.LastDay) && PrologueService.isMember(p)) {
-            PrologueService.skip(p);
-            CryoChamberService.release(p);
-        }
         com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
         Stage.clear(p);
         Signatures.forget(p);
@@ -391,7 +385,6 @@ public final class TrailerPreview {
 
     /** Out of the bunker and onto the best hilltop the scout can find well away from spawn. */
     private static void stage(ServerPlayer p) {
-        PrologueService.skip(p);
         CryoChamberService.release(p);
         ServerLevel world = p.server.overworld();
         world.setWeatherParameters(240000, 0, false, false);

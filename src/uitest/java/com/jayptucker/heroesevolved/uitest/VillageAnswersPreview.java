@@ -4,9 +4,6 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.events.Blackout;
-import com.jayptucker.heroesevolved.events.BlackoutGeometry;
-import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Mercy;
 import com.jayptucker.heroesevolved.gifted.Renegades;
@@ -15,8 +12,6 @@ import com.jayptucker.heroesevolved.gifted.SiegeGeometry;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villagers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -27,7 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
@@ -63,7 +57,7 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class VillageAnswersPreview {
-    private static final int PHOTOS = 17;
+    private static final int PHOTOS = 10;
     /** The siege's square, the meltdown's, and the blackout's field, west to east. */
     private static final int SIEGE = 700, MELT = 800, DARK = 900;
     private static final int GROUND = -60;
@@ -146,7 +140,6 @@ public final class VillageAnswersPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);
@@ -237,54 +230,7 @@ public final class VillageAnswersPreview {
                 check(renegade != null && renegade.isRemoved() && back, "they are a villager again, their gift good");
             });
             case 302 -> shot("10-themselves-again");
-            // ---- A meltdown, cooled and calmed ----
-            case 320 -> server(mc, p -> {
-                Renegades.cancelAll();
-                ServerLevel level = p.serverLevel();
-                for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) set(level, MELT + dx, GROUND - 1, dz, Blocks.STONE_BRICKS.defaultBlockState());
-                set(level, MELT, GROUND - 1, 0, Blocks.WATER.defaultBlockState());
-                glowing = villager(level, MELT + 0.5, 0.5, 180);
-                villager(level, MELT - 5.5, -4.5, 60);
-                villager(level, MELT + 6.5, -3.5, -60);
-                check(VillagerMeltdown.start(glowing, 20 * 120) != null, "a villager begins to melt down");
-                move(p, new Vec3(MELT + 6.5, GROUND, 7.5));
-            });
-            case 322 -> TempestCamera.fix(new Vec3(MELT - 4.5, GROUND + 2.2, 5.5), new Vec3(MELT + 0.5, GROUND + 1.2, 0.5));
-            case 360 -> shot("11-meltdown-cooled-and-calmed");
-            case 400 -> shot("12-meltdown-steam");
-            // ---- The blackout ----
-            case 430 -> server(mc, p -> {
-                VillagerMeltdown.cancelAll();
-                move(p, new Vec3(DARK + 0.5, GROUND, 6.5));
-                check(EclipseService.beginTotality(p.getServer()), "totality falls");
-            });
-            case 436 -> TempestCamera.fix(new Vec3(DARK - 7.5, GROUND + 2.4, 9.5), new Vec3(DARK + 0.5, GROUND + 0.6, -1.5));
-            case 440 -> server(mc, p -> {
-                ServerLevel level = p.serverLevel();
-                check(Blackout.dark(), "the blackout begins at totality");
-                Blackout.rise(level, new BlockPos(DARK - 3, GROUND, -2), EntityType.ZOMBIE, p);
-                Blackout.rise(level, new BlockPos(DARK + 3, GROUND, -1), EntityType.SPIDER, p);
-                Blackout.rise(level, new BlockPos(DARK, GROUND, -5), EntityType.SKELETON, p);
-            });
-            case 452 -> shot("13-ground-cracks");
-            case 440 + BlackoutGeometry.RISE_TICKS - 4 -> shot("14-cracks-open");
-            case 440 + BlackoutGeometry.RISE_TICKS + 3 -> shot("15-they-climb-out");
-            case 500 -> server(mc, p -> {
-                risen = p.serverLevel().getEntitiesOfClass(Mob.class, new AABB(new BlockPos(DARK, GROUND, -2)).inflate(8), m -> m.getTags().contains(Blackout.TAG));
-                check(risen.size() == 3, "three of the dark's things are out (" + risen.size() + ")");
-                for (Mob m : risen) m.setNoAi(true);
-                EclipseService.end(p.getServer());
-            });
-            case 504 -> shot("16-light-returns");
-            case 514 -> {
-                server(mc, p -> {
-                    boolean spiderGone = risen.stream().filter(m -> m.getType() == EntityType.SPIDER).allMatch(Mob::isRemoved);
-                    boolean deadBurn = risen.stream().filter(m -> m.getType() != EntityType.SPIDER).allMatch(m -> m.isRemoved() || m.getRemainingFireTicks() > 0);
-                    check(spiderGone && deadBurn && !Blackout.dark(), "the spider sinks, the dead burn, the dark is over");
-                });
-                shot("17-the-surge");
-            }
-            case 560 -> {
+            case 340 -> {
                 System.out.println("ANSWERS_PREVIEW_RESULT " + (photos >= PHOTOS ? "PASS" : "FAIL") + ": " + photos + " photos");
                 if (photos < PHOTOS) PreviewQuiet.report("ANSWERS_PREVIEW FAIL only " + photos + " photos");
                 PreviewQuiet.quit();

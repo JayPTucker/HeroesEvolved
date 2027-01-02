@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.weapons;
 
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.cryo.FrostConstructBlock;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
@@ -17,7 +16,6 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.phys.Vec3;
@@ -309,47 +307,4 @@ public final class WeaponGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "weapons.agents")
-    public static void guardsInThePresentCarryTaczGuns(GameTestHelper h) {
-        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2)));
-        CompanyAgentEntity present = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD, at, 0, false);
-        CompanyAgentEntity past = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD, at, 0, true);
-        h.assertTrue(present.armed() && PowerWeapons.is(present.getMainHandItem(), PowerWeapons.AGENT_PISTOL)
-                && PowerWeapons.is(present.taser(), PowerWeapons.TASER), "A guard in the present carries a TaCZ pistol and a taser");
-        h.assertTrue(!past.armed() && PowerWeapons.is(past.getMainHandItem(), PowerWeapons.AGENT_PISTOL),
-                "A guard in the past darts people (not armed with bullets) but carries a TaCZ sidearm");
-        h.succeed();
-    }
-
-    @GameTest(template = "rewind_empty", batch = "weapons.agents", timeoutTicks = 260)
-    public static void anArmedGuardShootsAtRange(GameTestHelper h) {
-        CompanyAgentEntity guard = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD,
-                Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))), 0, false);
-        h.getLevel().addFreshEntity(guard);
-        Pig pig = pig(h, new BlockPos(9, 2, 9));
-        pig.setNoAi(true);
-        realTime(h);
-        h.onEachTick(() -> { if (guard.getTarget() != pig) guard.setTarget(pig); });
-        h.succeedWhen(() -> {
-            h.assertTrue(pig.getHealth() < pig.getMaxHealth() || !pig.isAlive(), "The guard's pistol hits");
-            guard.discard();
-            pig.discard();
-        });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "weapons.agents", timeoutTicks = 200)
-    public static void anArmedGuardTasesUpClose(GameTestHelper h) {
-        CompanyAgentEntity guard = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD,
-                Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2))), 0, false);
-        h.getLevel().addFreshEntity(guard);
-        Pig pig = pig(h, new BlockPos(6, 2, 2));
-        pig.setNoAi(true);
-        realTime(h);
-        h.onEachTick(() -> { if (guard.getTarget() != pig) guard.setTarget(pig); });
-        h.succeedWhen(() -> {
-            h.assertTrue(Stun.held(pig), "Within seven blocks he swaps to the taser and stuns");
-            guard.discard();
-            pig.discard();
-        });
-    }
 }

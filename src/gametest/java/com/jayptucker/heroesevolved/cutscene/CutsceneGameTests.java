@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityGameTests;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
@@ -65,7 +64,7 @@ public final class CutsceneGameTests {
         h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isPresent(), what + ": and their power");
         h.assertTrue(!HoleData.get(server).open() && HoleData.get(server).held().isEmpty(), what + ": no black hole is open");
         h.assertTrue(NewWorldData.get(server).crossed(p.getUUID()) == null && !NewWorld.crossed(p), what + ": they never crossed");
-        h.assertTrue(!WayBack.running() && !PrologueService.running(), what + ": Odessa is free");
+        h.assertTrue(!WayBack.running(), what + ": Odessa is free");
         h.assertTrue(!LastCut.watching(p), what + ": they aren't in his death");
         h.assertTrue(!com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) && NewWorldData.get(server).wounded() == null, what + ": nothing is left in them, or was ever saved");
         h.assertTrue(p.getMaxHealth() == 20, what + ": and all ten of their hearts");
@@ -277,14 +276,14 @@ public final class CutsceneGameTests {
         boolean[] was = new boolean[2];
         h.runAtTickTime(3998, () -> { if (p[0] != null) { Cutscenes.stop(p[0]); FrozenCityGameTests.cleanUp(server, p[0]); } });
         var steps = h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running() && !PrologueService.running(), "Waiting for the city"))
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
                 .thenExecute(() -> {
                     p[0] = watcher(h, "cs-odessa");
                     home[0] = p[0].position();
                     was[0] = ClaireStory.stolen(server);
                     was[1] = WayBackData.get(server).travelled();
                 });
-        for (Cutscene c : List.of(Cutscene.WAKE, Cutscene.BUTTERFLY, Cutscene.THEFT, Cutscene.LAST_DAY)) steps
+        for (Cutscene c : List.of(Cutscene.WAKE, Cutscene.BUTTERFLY, Cutscene.THEFT)) steps
                 .thenExecute(() -> {
                     String said = Cutscenes.play(p[0], List.of(c));
                     h.assertTrue(Cutscenes.now(p[0]) == c && TimeIntroService.isCity(p[0].level()), "It begins in Odessa: " + said);
