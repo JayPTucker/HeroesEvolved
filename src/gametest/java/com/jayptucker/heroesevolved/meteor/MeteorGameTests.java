@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.meteor;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.data.EclipseCalendar;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
@@ -121,35 +120,8 @@ public final class MeteorGameTests {
                 i -> i.getItem().is(ModItems.HELIXITE_SHARD.get())).stream().mapToInt(i -> i.getItem().getCount()).sum();
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.night")
-    /**
-     * Starfall comes at random, rarely (December 2026, the user: "random times on rare occasion, not before every
-     * eclipse"): about one night in twenty at the default chance, never within {@link Starfall#GAP} nights of the last,
-     * the same nights every time it is asked, different in another world, and with nothing to do with the Eclipse.
-     */
-    public static void starfallComesOnRareRandomNights(GameTestHelper helper) {
-        long seed = 8_675_309L, tpd = EclipseCalendar.TICKS_PER_DAY, span = 2_000;
-        java.util.List<Long> nights = new java.util.ArrayList<>();
-        int eves = 0, evesChosen = 0;
-        for (long d = 0; d < span; d++) {
-            if (Starfall.chosen(seed, d)) nights.add(d);
-            if (EclipseCalendar.isEclipseDay(d + 1)) { eves++; if (Starfall.chosen(seed, d)) evesChosen++; }
-        }
-        helper.assertTrue(nights.size() >= span / 40 && nights.size() <= span / 12,
-                "Rare: " + nights.size() + " starfalls in " + span + " nights");
-        for (int i = 1; i < nights.size(); i++)
-            helper.assertTrue(nights.get(i) - nights.get(i - 1) > Starfall.GAP, "Never close together: days " + nights.get(i - 1) + " and " + nights.get(i));
-        helper.assertTrue(evesChosen * 2 < eves, "Not the night before every Eclipse: " + evesChosen + " of " + eves);
-        helper.assertTrue(nights.stream().anyMatch(d -> !EclipseCalendar.isEclipseDay(d + 1)), "Mostly on ordinary nights");
-        helper.assertTrue(nights.stream().allMatch(d -> Starfall.chosen(seed, d)), "The same nights every time it is asked");
-        helper.assertTrue(java.util.stream.LongStream.range(0, span).anyMatch(d -> Starfall.chosen(seed, d) != Starfall.chosen(seed + 1, d)),
-                "Another world has other nights");
-        long night = nights.get(0);
-        helper.assertTrue(Starfall.night(seed, night * tpd + 14_000) && Starfall.night(seed, night * tpd + 22_900),
-                "Its night, dusk to dawn, is starfall");
-        helper.assertTrue(!Starfall.night(seed, night * tpd + 12_000) && !Starfall.night(seed, (night + 1) * tpd + 14_000),
-                "Not before dusk, nor the next night");
-        helper.assertTrue(Starfall.nextNight(seed, night + 1) == nights.get(1), "The admins' next night is the next one");
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.path")
+    public static void itsPathIsLongHighUpAndQuickNearTheGround(GameTestHelper helper) {
         Vec3 start = new Vec3(0, 200, 0), land = new Vec3(100, 0, 0);
         helper.assertTrue(MeteorGeometry.position(start, land, 0, false).distanceTo(start) < 1e-6 && MeteorGeometry.position(start, land, 1, false).distanceTo(land) < 1e-6,
                 "Its path runs from where it starts to where it lands");
@@ -1186,22 +1158,13 @@ public final class MeteorGameTests {
     }
 
     /**
-     * A starfall night has a shape (December 2026, step 5): few at dusk, thickest at midnight, thinning toward dawn, about
-     * as many over the night as an even shower. A great one comes down on a village, into the sea or in the open (the
+     * A great one comes down on a village, into the sea or in the open (the
      * user: "random landings"), and breaking one earns a boss's Mastery from a quarter of the rock up.
      */
-    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.curve")
-    public static void theNightIsThickestAtMidnightAndAGreatOneFallsAnywhere(GameTestHelper helper) {
-        helper.assertTrue(Math.abs(Starfall.progress(Starfall.DUSK)) < 1e-6 && Math.abs(Starfall.progress(18_000) - 0.5F) < 1e-6,
-                "The night starts at dusk and is half over at midnight");
-        float dusk = MeteorGeometry.intensity(0), midnight = MeteorGeometry.intensity(0.5F), dawn = MeteorGeometry.intensity(1);
-        helper.assertTrue(dusk < 0.5F && dawn < 0.5F && midnight > 1.2F, "Few at dusk and dawn, most at midnight: " + dusk + " " + midnight + " " + dawn);
-        float sum = 0;
-        int n = 1000;
-        for (int i = 0; i < n; i++) sum += MeteorGeometry.intensity((i + 0.5F) / n);
-        helper.assertTrue(Math.abs(sum / n - 1) < 0.05F, "and about as many over the whole night as an even shower: " + sum / n);
-        helper.assertTrue(Starfall.roll(0.1) == Starfall.Target.VILLAGE && Starfall.roll(0.6) == Starfall.Target.SEA
-                && Starfall.roll(0.9) == Starfall.Target.WILD, "A great one comes down on a village, into the sea or in the open");
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.great")
+    public static void aGreatOneFallsAnywhereAndBreakingItPays(GameTestHelper helper) {
+        helper.assertTrue(MeteorFalls.roll(0.1) == MeteorFalls.Target.VILLAGE && MeteorFalls.roll(0.6) == MeteorFalls.Target.SEA
+                && MeteorFalls.roll(0.9) == MeteorFalls.Target.WILD, "A great one comes down on a village, into the sea or in the open");
         helper.assertTrue(Math.abs(MeteorGeometry.VILLAGE_SHARE - 0.5) < 1e-9 && Math.abs(MeteorGeometry.SEA_SHARE - 0.2) < 1e-9,
                 "half the time on a village, one time in five into the sea");
         float max = 400;
@@ -1272,11 +1235,11 @@ public final class MeteorGameTests {
         pool(helper, 3, 3);
         var level = helper.getLevel();
         BlockPos mid = BlockPos.containing(Meteors.ground(level, floor(helper, 0, 0)));
-        helper.assertTrue(Starfall.open(level, mid, 2), "Deep water with water all round is open sea: " + column(helper, Vec3.atBottomCenterOf(mid)));
-        helper.assertTrue(!Starfall.open(level, mid, 5), "but not with the shore nearer than the width it needs");
-        helper.assertTrue(!Starfall.open(level, BlockPos.containing(Meteors.ground(level, floor(helper, 3, 0))), 2), "nor beside it");
+        helper.assertTrue(MeteorFalls.open(level, mid, 2), "Deep water with water all round is open sea: " + column(helper, Vec3.atBottomCenterOf(mid)));
+        helper.assertTrue(!MeteorFalls.open(level, mid, 5), "but not with the shore nearer than the width it needs");
+        helper.assertTrue(!MeteorFalls.open(level, BlockPos.containing(Meteors.ground(level, floor(helper, 3, 0))), 2), "nor beside it");
         level.setBlockAndUpdate(BlockPos.containing(floor(helper, 0, 0)), Blocks.STONE.defaultBlockState());
-        helper.assertTrue(!Starfall.open(level, mid, 2), "nor in the shallows");
+        helper.assertTrue(!MeteorFalls.open(level, mid, 2), "nor in the shallows");
         helper.succeed();
     }
 
@@ -1291,17 +1254,17 @@ public final class MeteorGameTests {
         BlockPos sea = BlockPos.containing(floor(helper, 0, 0)), shore = BlockPos.containing(floor(helper, -5, 0));
         BlockPos seaTop = BlockPos.containing(Meteors.ground(level, floor(helper, 0, 0)));
         BlockPos shoreTop = BlockPos.containing(Meteors.ground(level, floor(helper, -5, 0)));
-        helper.assertTrue(shoreTop.equals(Starfall.dry(level, shore)), "In the open it comes down on the ground: " + Starfall.dry(level, shore) + ", not " + shoreTop);
-        helper.assertTrue(Starfall.dry(level, sea) == null, "and never on water");
-        helper.assertTrue(seaTop.equals(Starfall.water(level, sea, 2)), "At sea it comes down on open water: " + Starfall.water(level, sea, 2) + ", not " + seaTop);
-        helper.assertTrue(Starfall.water(level, shore, 2) == null, "and never on land");
+        helper.assertTrue(shoreTop.equals(MeteorFalls.dry(level, shore)), "In the open it comes down on the ground: " + MeteorFalls.dry(level, shore) + ", not " + shoreTop);
+        helper.assertTrue(MeteorFalls.dry(level, sea) == null, "and never on water");
+        helper.assertTrue(seaTop.equals(MeteorFalls.water(level, sea, 2)), "At sea it comes down on open water: " + MeteorFalls.water(level, sea, 2) + ", not " + seaTop);
+        helper.assertTrue(MeteorFalls.water(level, shore, 2) == null, "and never on land");
         BlockPos unloaded = new BlockPos(29_000_000, 0, 29_000_000);
-        helper.assertTrue(!level.hasChunkAt(unloaded) && Starfall.dry(level, unloaded) == null && Starfall.water(level, unloaded, 2) == null,
+        helper.assertTrue(!level.hasChunkAt(unloaded) && MeteorFalls.dry(level, unloaded) == null && MeteorFalls.water(level, unloaded, 2) == null,
                 "Nowhere that isn't loaded");
         var random = net.minecraft.util.RandomSource.create(208);
         Vec3 from = floor(helper, 0, 0);
         for (int i = 0; i < 200; i++) {
-            BlockPos c = Starfall.pick(random, from, MeteorGeometry.WILD_NEAREST, MeteorGeometry.WILD_FURTHEST);
+            BlockPos c = MeteorFalls.pick(random, from, MeteorGeometry.WILD_NEAREST, MeteorGeometry.WILD_FURTHEST);
             double d = Math.hypot(c.getX() + 0.5 - from.x, c.getZ() + 0.5 - from.z);
             helper.assertTrue(d >= MeteorGeometry.WILD_NEAREST - 1 && d <= MeteorGeometry.WILD_FURTHEST + 1, "Its spot is 64 to 160 blocks off: " + d);
         }

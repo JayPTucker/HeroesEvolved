@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The frozen moment the way back lands in ({@code docs/time-travel-plan.md}, "The moment, beat by beat"): its beats and
+ * The frozen moment the way back lands in ({@code docs/volume-one/way-back-plan.md}, "The moment, beat by beat"): its beats and
  * its places, shared by the server ({@link WayBackPast}, which moves the earlier visit and sends the stab) and the
  * client (the held film's tick, the blur near your own past self), so what is drawn and what is placed agree.
  * <p>

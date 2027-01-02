@@ -6,16 +6,14 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
 ## What changes when MCA is installed
 
 - **MCA's people are villagers to every power and event.** They can carry a gift, wake as guardians or turn renegade,
-  melt down, overload, be carried to safety, be questioned by the Company, and be counted and remembered by their village.
+  be carried to safety, and be counted and remembered by their village.
 - **People the mod brings in arrive as MCA's people.** Caravan drovers, travelling healers, refugee families, wanderers
   and the newcomers who move into a village's new houses get an MCA face, clothes and name, and keep any gift they carry.
   On the road, using a wanderer opens their dialogue box in place of MCA's menu; once they settle, MCA's menu is back.
   Someone who walks from
   one town to another ([How many live there](village-growth.md#how-many-live-there)) arrives as the same person.
-- **Story scenes keep their own cast.** The people of Odessa (the Last Day, the Avenue, the vision, the bunker's
-  sleepers, the Last Signal) aren't villagers at all: they are the mod's own civilians in everyday clothes, and MCA
-  never touches them. The facility's captives stay ordinary villagers, so every scene plays as written; they look like
-  vanilla villagers even when the rest of your world is human.
+- **Story scenes keep their own cast.** Whoever the story needs by name (Lily, Guynorman, Peter, the Director) isn't a
+  villager at all: they are the mod's own people, and MCA never touches them, so every scene plays as written.
 - **Powers show on MCA's people as on anyone.** Frost, fields, stuns and every other effect draw over their own faces and
   clothes. A Vibe echo of a person looks like that person, a carried person's name stays upright over them, and a
   shapeshifter who studies one takes **that person's** face, hair and clothes: each person is a form of their own in
@@ -35,8 +33,8 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
 
 ## Your start is the story's
 
-Heroes Evolved decides how a new player begins: the Last Day in Odessa, then waking in a stasis pod in the bunker. So
-with both mods installed, MCA's own start is switched off:
+Heroes Evolved decides how a new player begins: [the fall into the new world](the-new-world.md). So with both mods
+installed, MCA's own start is switched off:
 
 - **No "Who are you?" screen on your first join**, and no "Set your destiny!" or "Customize your player!" toast.
 - **You look like an ordinary Minecraft player.** MCA only gives you a body of its own if you open its editor yourself
@@ -67,5 +65,5 @@ Villagers already in your world stay vanilla until an admin runs MCA's own comma
 ```
 
 Anyone it converts keeps their UUID, job, trades, reputation and gift. Anyone busy at that moment stays as they are, so
-nothing in progress breaks: story casts, travellers, Company prisoners, couriers, and anyone being carried, melting down
+nothing in progress breaks: story casts, travellers, couriers, and anyone being carried
 or at the heart of a storm. Run the command again once they are free.

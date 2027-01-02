@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry;
 import com.jayptucker.heroesevolved.time.intro.FractureCity;
@@ -227,17 +226,13 @@ public final class WayBackPreview {
                 : !WayBack.holdsSword(p) ? "no sword in hand"
                 : !p.onGround() ? "not on the ground"
                 : p.hurtTime > 0 ? "just hurt"
-                : PrologueService.isMember(p) ? "in the Last Day"
-                : PrologueService.isWaiting(p) ? "waiting for the Last Day"
                 : CryoChamberService.isInside(p) ? "in a stasis pod"
                 : com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p) ? "power still awakening"
                 : !com.jayptucker.heroesevolved.events.Afk.here(p) ? "away from the keys"
                 : !com.jayptucker.heroesevolved.story.QuietMoment.now(p) ? "not a quiet moment (other)"
                 : TimeIntroService.sceneRunning() ? "the awakening vision holds the city"
-                : PrologueService.running() ? "the Last Day is running"
                 : WayBackVision.staging() ? "the vision holds the city"
                 : !WayBack.cityFree(server) ? "the city isn't free (other)"
-                : com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p) ? "still waking in the bunker"
                 : !com.jayptucker.heroesevolved.time.intro.TimeGather.fetchable(p) ? "can't be fetched (other)"
                 : null;
         if (why != null && waited++ % 20 == 0) System.out.println(TAG + " waiting to press Freeze: " + why);
@@ -1060,7 +1055,6 @@ public final class WayBackPreview {
         mc.getToasts().clear();
         var server = mc.getSingleplayerServer();
         worldTicks++;
-        if (worldTicks == 5) server(mc, PrologueService::skip);
         var city = server.getLevel(TimeIntroService.DIMENSION);
         if (!asked && worldTicks > 240 && city != null && FractureCity.get(city).ready()) {
             asked = true;

@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -93,7 +92,6 @@ public final class DampenerRangePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);

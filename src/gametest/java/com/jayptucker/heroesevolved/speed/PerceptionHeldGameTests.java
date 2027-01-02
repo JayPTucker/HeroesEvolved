@@ -34,6 +34,7 @@ import java.util.UUID;
 
 import static com.jayptucker.heroesevolved.expansion.AdvancedTechniques.PERCEPTION_ID;
 
+
 /**
  * Perception (with Flash Time) is held on stamina, not a fixed six seconds: it lasts while it is paid for, and the key
  * pressed again, Shift and the key, or an empty bar ends it (Trello, December 2026: a speedster sharing their pace with

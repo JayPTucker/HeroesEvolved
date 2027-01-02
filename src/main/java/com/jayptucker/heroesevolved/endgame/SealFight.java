@@ -1111,7 +1111,7 @@ public final class SealFight {
     /**
      * Whoever its talons hold rides under them. A rider who leaves the seat any other way (crouching, as vanilla's own
      * hint tells them, or a teleport) drops free. Without a seat they are put back under the talons each tick, still,
-     * never falling or kicked for floating (WitherMoves' cage and SylarDrain's grip hold the same way); a velocity aimed
+     * never falling or kicked for floating; a velocity aimed
      * at the talons from where the server last heard the client was overshot by a real client by twenty blocks and more.
      */
     private void carry(Vec3 body) {

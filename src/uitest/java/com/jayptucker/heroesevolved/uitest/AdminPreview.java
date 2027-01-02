@@ -59,7 +59,7 @@ import java.util.function.Consumer;
  * The admin menu, pressed and photographed: every page of both worlds at the normal and the compact scale, the story and
  * "Go to here", the search, the question in red, and what its buttons ask the server for.
  * {@code ./gradlew runClient --init-script tools/admin-preview.init.gradle}; {@code -Ponly=pages,story,...}
- * runs some parts alone (pages, compact, story, tools, offline, moves, powers, items; and jump, never by itself: it takes the player to
+ * runs some parts alone (pages, compact, story, tools, offline, moves, powers, items; import, the builds of an old world; and jump, neither unasked: jump takes the player to
  * every stop of the story, or to {@code -Pjumps=reveal:cut,town,...}, in that order, from a brand new world).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -113,7 +113,6 @@ public final class AdminPreview {
     private static boolean wants(String part) { return ONLY.contains(part); }
 
     private static void script() {
-        server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         pause(20);
         server(AdminPreview::stage);
         pause(20);
@@ -135,6 +134,7 @@ public final class AdminPreview {
         if (wants("moves")) moves();
         if (wants("powers")) powers();
         if (wants("items")) items();
+        if (wants("import")) imported();
         if (wants("jump")) jumps();
         then(PreviewQuiet::quit);
     }
@@ -417,21 +417,8 @@ public final class AdminPreview {
     /** What the buttons ask the server for, and that their rows show it. */
     private static void tools() {
         then(() -> act(MC, AdminActionPayload.Action.TOGGLE_GOD_MODE, 1));
-        // A meltdown, an overload storm, and Cancel.
-        open(() -> AdminScreen.showPlace("meltdown"));
-        press("60 seconds"); pause(20); fresh();
-        row("meltdown", true);
-        photo("tools-1-meltdown");
-        then(() -> act(MC, AdminActionPayload.Action.MELTDOWN_CANCEL, 0));
-        then(() -> act(MC, AdminActionPayload.Action.STOP_ECLIPSE, 0));
-        turn(() -> AdminScreen.showPlace("overload"));
-        press("Blizzard"); fresh();
-        row("overload", true);
-        photo("tools-2-overload");
-        press("Cancel event"); fresh();
-        row("overload", false);
         // Tips and a journal, on the Player page.
-        turn(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        open(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
         press("Replay tips"); press("Give civilian journal"); press("Give tuned radio");
         asks("ADMIN_GUIDANCE", "reset receipts, a real journal and a radio", p -> {
             var data = p.getData(ModDataAttachments.GUIDANCE);
@@ -464,10 +451,10 @@ public final class AdminPreview {
         row(AdminEvents.SETTINGS, false);
         test("ADMIN_SETTINGS", "reset to 128", () -> com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128);
         // An event's own switch, pressed on its own row: the row of switches shows it.
-        turn(() -> AdminScreen.showPlace("company"));
+        turn(() -> AdminScreen.showPlace("travellers"));
         press("Starts by itself: on"); fresh();
         row(AdminEvents.EVENTS_OLD, true);
-        test("ADMIN_SWITCH", "the Company no longer starts by itself", () -> has("Starts by itself: off") && !com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.companyNotices.get());
+        test("ADMIN_SWITCH", "travellers no longer start by themselves", () -> has("Starts by itself: off") && !com.jayptucker.heroesevolved.events.WorldEvent.TRAVELLERS.setting(false).get());
         photo("tools-5-own-switch");
         turn(() -> AdminScreen.showPlace("events"));
         photo("tools-6-switches");
@@ -542,6 +529,27 @@ public final class AdminPreview {
         then(() -> { var me = mine(MC); objectivesBefore = me == null ? -1 : me.objectives().size(); });
         press("Complete"); fresh();
         test("ADMIN_OBJECTIVES", "Complete marks one objective done", () -> mine(MC) != null && mine(MC).objectives().size() == objectivesBefore + 1);
+    }
+
+    /** As in a real game, with Volume One untold: the World page, and an old world's builds looked for and brought. By itself: it goes by a menu with one side. */
+    private static void imported() {
+        then(() -> com.jayptucker.heroesevolved.story.VolumeOne.tell(false));
+        server(com.jayptucker.heroesevolved.builds.ImportPreviewLink::make);
+        pause(40);
+        open(() -> AdminScreen.show(Side.NEW, Page.WORLD));
+        photo("import-1-world");
+        turn(() -> AdminScreen.showPlace("builds_import"));
+        photo("import-2-old-worlds");
+        press("Look in \"" + com.jayptucker.heroesevolved.builds.ImportPreviewLink.WORLD + "\"");
+        until("the old world to be looked through", com.jayptucker.heroesevolved.builds.ImportPreviewLink::looked);
+        fresh();
+        test("ADMIN_IMPORT", "the marked build and the home round a bed are found", () -> com.jayptucker.heroesevolved.builds.ImportPreviewLink.found() == 2);
+        photo("import-3-found");
+        press("Bring all 2 found");
+        until("both to be read", () -> com.jayptucker.heroesevolved.builds.ImportPreviewLink.brought(MC.getSingleplayerServer().getPlayerList().getPlayers().getFirst()) == 2);
+        fresh();
+        photo("import-4-brought");
+        for (Page page : new Page[] {Page.PLAYER, Page.STORY, Page.POWERS, Page.FIGHTS, Page.SERVER}) { turn(() -> AdminScreen.show(Side.NEW, page)); photo("import-5-" + page.name().toLowerCase(java.util.Locale.ROOT)); pause(20); }
     }
 
     /** Somebody who isn't here: found, read from their file, edited, the edits waiting; and the skill tree's reset. */

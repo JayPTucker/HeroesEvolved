@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.QuietMoment;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.team.HeroTeams;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
@@ -49,7 +48,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The way back: time travel as a story event ({@code docs/time-travel-plan.md}). The owner of Space-Time, holding Hiro's
+ * The way back: time travel as a story event ({@code docs/volume-one/way-back-plan.md}). The owner of Space-Time, holding Hiro's
  * sword, tries to stop time, and the sword pulls them into the past instead: to the Last Day's ending, the instant
  * before Sylar runs Peter through, held still. They fold to their allies online first (no team: up to two other players
  * at random) and bring them along; each is warned three seconds ahead and may crouch to stay.
@@ -223,8 +222,7 @@ public final class WayBack {
     /** Whether the city is free for a trip now: built, and no other scene in it. */
     public static boolean cityFree(MinecraftServer server) {
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
-        return city != null && FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
-                && !PrologueService.running() && !WayBackVision.staging();
+        return city != null && FractureCity.get(city).ready() && !TimeIntroService.sceneRunning() && !WayBackVision.staging();
     }
 
     /**
@@ -296,7 +294,8 @@ public final class WayBack {
     public static boolean freeze(ServerPlayer player) {
         if (!SpaceTimeService.awakened(player) || !holdsSword(player)) return false;
         MinecraftServer server = player.getServer();
-        if (server == null) return false;
+        // (Volume One isn't told: the sword stops time and nothing more. The console's trips, already under way, are played out.)
+        if (server == null || trip == null && !com.jayptucker.heroesevolved.story.VolumeOne.told()) return false;
         Trip current = trip;
         if (current != null && current.stage == Stage.THERE && current.owner.equals(player.getUUID())) {
             HOLDS.putIfAbsent(player.getUUID(), clock);
@@ -446,7 +445,7 @@ public final class WayBack {
         MinecraftServer server = owner.getServer();
         Trip current = trip;
         ServerLevel city = server == null ? null : server.getLevel(TimeIntroService.DIMENSION);
-        if (current == null || city == null || TimeIntroService.sceneRunning() || PrologueService.running()) {
+        if (current == null || city == null || TimeIntroService.sceneRunning()) {
             // The city was taken while gathering: everyone goes back where they were.
             if (server != null) for (UUID id : group) {
                 ServerPlayer member = server.getPlayerList().getPlayer(id);
@@ -570,7 +569,7 @@ public final class WayBack {
                 ServerLevel city = p.getServer().getLevel(TimeIntroService.DIMENSION);
                 WayBackPast.end(city);
                 if (!p.hasDisconnected()) PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.CANCEL));
-                if (city != null && !TimeIntroService.sceneRunning() && !PrologueService.running() && !WayBackVision.staging())
+                if (city != null && !TimeIntroService.sceneRunning() && !WayBackVision.staging())
                     TimeIntroService.forceCity(city, false);
             }
         };
@@ -713,7 +712,7 @@ public final class WayBack {
             owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         WayBackPast.end(city);
-        if (city != null && !TimeIntroService.sceneRunning() && !PrologueService.running()
+        if (city != null && !TimeIntroService.sceneRunning()
                 && !WayBackVision.staging()) TimeIntroService.forceCity(city, false);
     }
 

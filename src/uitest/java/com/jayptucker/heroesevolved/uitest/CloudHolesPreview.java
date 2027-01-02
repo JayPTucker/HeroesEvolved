@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.compat.createsky.CreateSkyHoles;
 import com.jayptucker.heroesevolved.sky.CloudHoleCommands;
 import com.jayptucker.heroesevolved.sky.CloudHoles;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
@@ -116,7 +115,6 @@ public final class CloudHolesPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         if (age % 10 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -89,8 +88,6 @@ public final class MultiplayerMeteorCheck {
 
     private static void start() {
         ServerLevel level = player.serverLevel();
-        Starfall.force(level.getServer(), true);
-        check(Starfall.active(level.getServer()), "a starfall forced on (its StarfallPayload sent)");
         falling = Meteors.drop(level, ground(level, player.getX(), player.getZ() + 30), false, FALL, 0, null);
         breaking = Meteors.drop(level, ground(level, player.getX() - 30, player.getZ()), false, 400, Math.PI, null);
         Meteors.fallen(breaking, 0.6F);
@@ -113,8 +110,7 @@ public final class MultiplayerMeteorCheck {
 
     private static void callBack() {
         Meteors.cancel(great);
-        Starfall.force(player.getServer(), false);
-        check(Meteors.get(great.id()) == null && !Starfall.active(player.getServer()), "the great one called back and the starfall stopped");
+        check(Meteors.get(great.id()) == null, "the great one called back");
     }
 
     /** A village's call for help, 40 blocks off: the client carries a radio, so it is sent the live flare. */

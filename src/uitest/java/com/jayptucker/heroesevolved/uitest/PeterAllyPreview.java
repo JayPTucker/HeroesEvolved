@@ -14,7 +14,6 @@ import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.CameraType;
@@ -191,7 +190,6 @@ public final class PeterAllyPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         switch (age) {
-            case 104 -> server(mc, PrologueService::skip);
             case 110 -> server(mc, p -> {
                 CryoChamberService.release(p);
                 p.setGameMode(GameType.SURVIVAL);

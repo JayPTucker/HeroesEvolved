@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.newpower.Choices;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Crossing;
-import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.newworld.NewWorldGameTests;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestSupport;
@@ -77,6 +76,12 @@ public final class WakingGameTests {
             PowerOwnershipSavedData.get(server).release(NewPowers.WORLDWALKING);
             PowerOwnershipSavedData.get(server).release(ModAbilities.TIME_MANIPULATION_ID);
         }
+    }
+
+    /** For other tests: nobody has the shards, nobody has ever said whose they are, and nobody's power is settled. What it returns puts back who had them. */
+    public static Runnable nobodys(GameTestHelper h) {
+        com.jayptucker.heroesevolved.newpower.Choices.clearAll(h.getLevel().getServer());
+        return Before.of(h)::back;
     }
 
     /** A hero in whom it only sleeps. */

@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.expansion.AdvancedTechniques;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.TemporalMobTime;
 import com.jayptucker.heroesevolved.time.TemporalSharing;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
@@ -18,7 +17,6 @@ import com.jayptucker.heroesevolved.time.TimeStopService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -77,7 +75,7 @@ public final class TemporalInteractionPreview {
     }
 
     private static void stage(ServerPlayer player) {
-        PrologueService.skip(player); CryoChamberService.release(player);
+        CryoChamberService.release(player);
         var world = player.getServer().overworld();
         for (int x = 8; x <= 10; x++) for (int z = 8; z <= 10; z++) world.setChunkForced(x, z, true);
         player.teleportTo(world, 150.5, FLOOR, Z, 0, 0);

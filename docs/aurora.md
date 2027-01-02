@@ -238,7 +238,7 @@ The first time each one happens, a gold line in chat tells you both what it is.
 
 **Sunborn isn't one of them.** Light goes through your Lens and Curtain as if they weren't there, and nothing either of you
 does sets anything off in the other, unless you both choose it: then you take hands and fire
-[True Blue](power-combos.md#true-blue), a beam that goes through walls.
+[True Blue](power-combos.md), a beam that goes through walls.
 
 ## The flare
 
@@ -250,7 +250,7 @@ Its part in the story. The turning is still to come, in Chapter Three.
   your waist.
 - **Awakening:** the story's ([How it wakes](#how-it-wakes)).
 - **At the observatory, and in the Endborn's ship:** the blue beam wakes you both at Guynorman's tracker, and [the ship](the-new-world.md#the-ship-the-needle-points-at)
-  teaches the two of you to do it on purpose, at any Power Level: [True Blue](power-combos.md#true-blue) (built; anywhere else it opens at Level 10).
+  teaches the two of you to do it on purpose, at any Power Level: [True Blue](power-combos.md) (built; anywhere else it opens at Level 10).
 - **At the turning (around Level 15):** Aurora raises Magnetosphere over the sky while Sunborn takes in what gets
   through.
 - **What the scientist says:** he explains the planet's field and how compass needles swing near you. He thinks Lodes

@@ -233,7 +233,7 @@ public final class SearedArmor {
     private static final int EARTH = 0x7A6848, EARTH_L = 0x9A8860, BLOOD = 0x84120D, BLOOD_D = 0x4E0E0B;
     /**
      * The dust of it over what they wear, thickest on the shoulders, the knees and the feet, and their own blood out from under the
-     * edges of the holes and down. (On their skin it is the fall's own: render/LastDayGrimeLayer.)
+     * edges of the holes and down. (On their skin it is the fall's own: render/GrimeLayer.)
      */
     private static int filth(int over, float x, float y, float z, float mottle, float wob, float h1, float in, boolean bled) {
         float low = Mth.clamp(1 - y / .55F, 0, 1), top = Mth.clamp((y - 1.32F) / .16F, 0, 1) * Mth.clamp((1.56F - y) / .06F, 0, 1);

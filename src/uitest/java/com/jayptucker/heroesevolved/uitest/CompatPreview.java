@@ -57,7 +57,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Heroes Evolved with JEI and Jade: what Jade names for our machines, a gifted mob, a villager melting down, a creature
+ * Heroes Evolved with JEI and Jade: what Jade names for our machines, a gifted mob, a creature
  * wearing a borrowed face, a hidden sheep and a flying rock; then JEI's list of our items, our three recipe
  * categories, an info page, the EMP grenade at TaCZ's workbench, the Suit Fabricator beside JEI's list, and a
  * check that none of our keys clash with JEI's. Each Jade scene checks what Jade is really targeting and reports PASS
@@ -77,7 +77,6 @@ public final class CompatPreview {
     private static String drawn;
     private static Mob gifted, faced;
     private static Mob hidden;
-    private static Villager melting;
     private static final List<Runnable> LATER = new ArrayList<>();
 
     static void check(String what, boolean ok) {
@@ -207,8 +206,7 @@ public final class CompatPreview {
         faced.setNoAi(true);
         faced.setPersistenceRequired();
         level.addFreshEntity(faced);
-        // A sheep this client will be told is hidden, in front of a crafting table. (Not a villager: the meltdown
-        // gathers every villager near it to lead them to safety.)
+        // A sheep this client will be told is hidden, in front of a crafting table.
         hidden = EntityType.SHEEP.create(level);
         hidden.moveTo(X + 16.5, Y, Z + 5.5, 180, 0);
         hidden.setNoAi(true);
@@ -216,15 +214,6 @@ public final class CompatPreview {
         level.addFreshEntity(hidden);
         level.setBlockAndUpdate(new BlockPos(X + 16, Y, Z + 6), Blocks.CRAFTING_TABLE.defaultBlockState());
         level.setBlockAndUpdate(new BlockPos(X + 16, Y + 1, Z + 6), Blocks.CRAFTING_TABLE.defaultBlockState());
-        // A villager melting down, on a long fuse, well clear of the others: even on a long fuse his heat kills what
-        // stands near him (an earlier run lost the hidden subject to it).
-        melting = EntityType.VILLAGER.create(level);
-        melting.setVillagerData(melting.getVillagerData().setProfession(VillagerProfession.FARMER));
-        melting.moveTo(X + 44.5, Y, Z + 5.5, 180, 0);
-        melting.setNoAi(true);
-        level.addFreshEntity(melting);
-        var meltdown = com.jayptucker.heroesevolved.village.VillagerMeltdown.start(melting, 20 * 60 * 20);
-        System.out.println("COMPAT_MELTDOWN started=" + (meltdown != null));
         // A rock in the air (Geokinesis's earthbending): a block display, which Jade must look straight past.
         BlockDebris rock = new BlockDebris(level, Blocks.COBBLESTONE.defaultBlockState(), 0.8F);
         rock.setPos(X + 24.5, Y + 1.6, Z + 4.0);
@@ -256,7 +245,6 @@ public final class CompatPreview {
         if (t >= 500 && t < 700) org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 2, 2);
         switch (t) {
             // A new player is enrolled in the Last Day (another dimension): end it and let them out of the bunker's pod.
-            case 104 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 110 -> {
                 com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
                 onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);
@@ -302,13 +290,6 @@ public final class CompatPreview {
                 check("the hidden sheep is on this client and concealed (" + sheep + ")", sheep != null && UnseenClient.concealed(sheep));
                 jadeSees("a hidden sheep", "block minecraft:crafting_table");
             }
-            case 416 -> face(mc, spot(44), 2.6, 1.0);
-            case 450 -> {
-                shot("jade-6-meltdown");
-                boolean live = SetPieceClient.boundTo(Piece.VILLAGE_MELTDOWN, melting.getId()) != null;
-                System.out.println("COMPAT_MELTDOWN piece on the client=" + live);
-                jadeSees("a villager melting down", "entity minecraft:villager");
-            }
             case 456 -> face(mc, spot(24), 2.6, 1.6);
             case 490 -> { shot("jade-7-rock"); jadeSees("a flying rock", "block minecraft:smooth_stone"); }
             // JEI.
@@ -330,7 +311,7 @@ public final class CompatPreview {
             case 585 -> shot("jei-4-synthesis");
             case 590 -> CompatPreviewJei.showGunSmith();
             case 605 -> shot("jei-5-gun-smith-table");
-            case 610 -> CompatPreviewJei.showUsesOf(ModItems.SYLARS_WATCH.get());
+            case 610 -> CompatPreviewJei.showUsesOf(ModItems.HAITIAN_NECKLACE.get());
             case 625 -> shot("jei-6-info");
             case 630 -> {
                 mc.setScreen(null);

@@ -33,7 +33,6 @@ import java.util.List;
  *   ({@link Renegades#awaken}), and one time in four turns on their village.</li>
  *   <li>As each Eclipse leaves, the gifts it stirred wake: every dormant gift in a village near a player (up to three), and
  *   one more somewhere farther off.</li>
- *   <li>The Eclipse's meltdown ({@link VillagerMeltdown}) happens in a village found the same way.</li>
  * </ul>
  * Finding the village uses the world's own structure search (the one {@code /locate} uses), from a point a few hundred
  * blocks off in a random direction so it isn't always the nearest. Then a ticket loads it, and once its villagers are
@@ -42,7 +41,7 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class VillageIncidents {
     /** What happens when the village is ready. */
-    public enum Kind { AWAKENING, RENEGADE, GUARDIAN, MELTDOWN, OVERLOAD, METEOR }
+    public enum Kind { AWAKENING, RENEGADE, GUARDIAN, METEOR }
 
     /** A village being loaded for an incident. */
     private static final class Pending {
@@ -176,9 +175,7 @@ public final class VillageIncidents {
             return;
         }
         List<Villager> adults = new ArrayList<>(Villages.members(p.level, bell).stream()
-                .filter(v -> !v.isBaby() && !GiftedMobs.isGifted(v) && !VillagerMeltdown.critical(v)
-                        && !com.jayptucker.heroesevolved.village.overload.Overloads.critical(v)
-                        && !v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)).toList());
+                .filter(v -> !v.isBaby() && !GiftedMobs.isGifted(v)).toList());
         if (adults.isEmpty()) {
             HeroesEvolved.LOGGER.info("Village incident at {} found nobody to happen to", bell);
             return;
@@ -190,16 +187,7 @@ public final class VillageIncidents {
             case AWAKENING -> Renegades.awaken(who);
             case RENEGADE -> Renegades.awaken(who, true);
             case GUARDIAN -> Renegades.awaken(who, false);
-            case MELTDOWN -> VillagerMeltdown.start(adults.getFirst(), HeroesEvolvedConfig.COMMON.villagerMeltdownFuseTicks.get());
             case METEOR -> { }
-            case OVERLOAD -> {
-                // Someone whose dormant gift has a storm goes first; otherwise the first of them, with a storm's gift.
-                Villager eye = adults.stream().filter(v -> com.jayptucker.heroesevolved.village.overload.Storm.of(GiftedVillagers.gift(v)) != null)
-                        .findFirst().orElse(adults.getFirst());
-                var storm = com.jayptucker.heroesevolved.village.overload.Storm.of(GiftedVillagers.gift(eye));
-                if (storm == null) storm = com.jayptucker.heroesevolved.village.overload.Storm.byId(p.level.random.nextInt(com.jayptucker.heroesevolved.village.overload.Storm.values().length));
-                com.jayptucker.heroesevolved.village.overload.Overloads.start(eye, storm, HeroesEvolvedConfig.COMMON.overloadTicks.get());
-            }
         }
         HeroesEvolved.LOGGER.info("Village incident {} at {}", p.kind, bell);
     }
@@ -246,9 +234,7 @@ public final class VillageIncidents {
             List<Villager> gifted = new ArrayList<>();
             for (ServerPlayer p : group)
                 for (Villager v : level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(128),
-                        v -> v.isAlive() && !v.isBaby() && !Villagers.inStasis(v) && GiftedVillagers.gift(v) != null && !GiftedMobs.isGifted(v) && !VillagerMeltdown.critical(v)
-                                && !com.jayptucker.heroesevolved.village.overload.Overloads.critical(v)
-                                && !v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)
+                        v -> v.isAlive() && !v.isBaby() && !Villagers.inStasis(v) && GiftedVillagers.gift(v) != null && !GiftedMobs.isGifted(v)
                                 && !com.jayptucker.heroesevolved.radio.EmergencyBand.troubled(level, v.blockPosition())))
                     if (!gifted.contains(v) && !done.contains(v)) gifted.add(v);
             Collections.shuffle(gifted, new java.util.Random(level.random.nextLong()));

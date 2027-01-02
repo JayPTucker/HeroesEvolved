@@ -1,13 +1,11 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.company.Convoy;
 import com.jayptucker.heroesevolved.events.PlayerGroups;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMob;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -19,15 +17,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -89,7 +84,6 @@ public final class WorldEventBalanceGameTests {
         try {
             h.assertTrue(EmergencyBand.troubled(h.getLevel(), bell), "The village is calling for help");
             h.assertTrue(!EmergencyBand.troubled(h.getLevel(), bell.offset(200, 0, 0)), "Another village isn't");
-            h.assertTrue(Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0)) == null, "So the Company doesn't come for anyone there now");
             h.succeed();
         } finally {
             EmergencyBand.end(call);
@@ -117,24 +111,6 @@ public final class WorldEventBalanceGameTests {
             h.assertTrue(mob.getHealth() > alone, "And it keeps its share of it: " + mob.getHealth());
             remove(mob, a, b, c);
         });
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "balance.starsleep")
-    public static void nobodySleepsThroughAStarfall(GameTestHelper h) {
-        var server = h.getLevel().getServer();
-        ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 6, 6)), "Wren");
-        try {
-            Starfall.force(server, true);
-            CanPlayerSleepEvent event = NeoForge.EVENT_BUS.post(new CanPlayerSleepEvent(p, at(h, 6, 6), null));
-            h.assertTrue(event.getProblem() == Player.BedSleepingProblem.OTHER_PROBLEM, "Stars falling: no sleep");
-            Starfall.force(server, false);
-            CanPlayerSleepEvent after = NeoForge.EVENT_BUS.post(new CanPlayerSleepEvent(p, at(h, 6, 6), null));
-            h.assertTrue(after.getProblem() == null, "Once they stop, sleep as usual");
-            h.succeed();
-        } finally {
-            Starfall.force(server, false);
-            remove(p);
-        }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "balance.days")

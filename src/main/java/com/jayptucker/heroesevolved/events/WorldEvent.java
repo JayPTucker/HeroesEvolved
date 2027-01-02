@@ -18,20 +18,13 @@ import java.util.function.Function;
  * <p>
  * Each switch is a line in the config file, changed in game by {@link WorldEventSettings} (the admin console's two rows,
  * and {@code /heroesevolved events}). A switch only stops an event starting <b>by itself</b>: an admin's own start button
- * or command still works, except Sylar's, whose switch has always stopped him altogether.
+ * or command still works. While Volume One isn't told ({@code story/VolumeOne}) nothing starts by itself in the old world, whatever its switches say.
  */
 public enum WorldEvent {
     ECLIPSE("eclipse", "Eclipse", "the sun goes dark at noon every few days and dormant powers are handed out", true),
-    BLACKOUT("blackout", "Blackout", "what climbs out of the ground at an Eclipse's totality", false),
-    MELTDOWN("meltdowns", "Meltdowns", "a villager who melts down after an Eclipse", false),
-    AWAKENING("awakenings", "Awakenings and storms", "villagers born with a gift, and gifts waking: renegades, guardians and overload storms", true),
-    STARFALL("starfall", "Starfall", "nights of falling stars, and great meteors", false, c -> c.meteorShowers),
-    COMPANY("company", "The Company", "its attention on players, agents, convoys, raids, camps and prisoners", false, c -> c.companyNotices),
+    AWAKENING("awakenings", "Awakenings", "villagers born with a gift, and gifts waking: renegades and guardians", true),
     GIFTED_RAIDERS("giftedRaiders", "Gifted raiders", "raiders and pillagers who carry a power", true),
-    WITHER_TOUCHED("witherTouched", "Wither-touched", "monsters that rise with a power once the Wither has been beaten", false),
-    TRAVELLERS("travellers", "Travellers", "pedlars, healers, caravans, refugees, fugitives and wanderers on the road", true),
-    PAINTINGS("paintings", "Isaac's paintings", "canvases in ruins whose scenes come true", false),
-    SYLAR("sylar", "Sylar", "his visits, his duel and his drain", false, c -> c.sylarEnabled),
+    TRAVELLERS("travellers", "Travellers", "pedlars, healers, caravans, refugees and wanderers on the road", true),
     NIGHTS("nights", "The Endborn's nights", "Endborn who come for players on some nights, and watch them from far off on others"),
     FALLEN_LIGHT("fallenLight", "Fallen light", "monsters the old powers woke in, each with a piece of fallen light on it");
 
@@ -77,7 +70,9 @@ public enum WorldEvent {
 
     /** Whether it may start by itself in {@code level}: ask this wherever one of these events rolls, and nothing else. */
     public boolean on(Level level) {
-        BooleanValue setting = setting(NewWorld.is(level));
+        boolean inNewWorld = NewWorld.is(level);
+        if (!inNewWorld && !com.jayptucker.heroesevolved.story.VolumeOne.told()) return false;
+        BooleanValue setting = setting(inNewWorld);
         return setting != null && setting.get();
     }
 }

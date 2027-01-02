@@ -100,12 +100,6 @@ public final class ModItems {
     /** Induced Radioactivity's radiation: a stacking dose that burns from inside. See RadiationSickness. */
     public static final DeferredHolder<MobEffect, MobEffect> RADIATION_SICKNESS = EFFECTS.register("radiation_sickness",
             com.jayptucker.heroesevolved.radiation.RadiationSickness::new);
-    /** A Company tranquilizer dose; three put a player under. See Tranquilizer. */
-    public static final DeferredHolder<MobEffect, MobEffect> TRANQUILIZED = EFFECTS.register("tranquilized",
-            com.jayptucker.heroesevolved.company.Tranquilizer::new);
-    /** The Wither's Hunger Mark: its star drinks from you while it can see you. A boss curse (combat/BossLocks). */
-    public static final DeferredHolder<MobEffect, MobEffect> HUNGERING = EFFECTS.register("hungering",
-            () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xA18AE4) {});
     /** The Living Seal's Riftbrand: while it sees you, the Seal drinks from you and mends. A boss curse (combat/BossLocks). */
     public static final DeferredHolder<MobEffect, MobEffect> RIFTBRAND = EFFECTS.register("riftbrand",
             () -> new MobEffect(net.minecraft.world.effect.MobEffectCategory.HARMFUL, 0xA78AF2) {});
@@ -187,10 +181,6 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.formula.ShantiCureItem> SHANTI_CURE = ITEMS.register("shanti_cure",
             () -> new com.jayptucker.heroesevolved.formula.ShantiCureItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
-    /** What Sylar leaves when he falls: once a life, five seconds back. */
-    public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.SylarsWatchItem> SYLARS_WATCH = ITEMS.register("sylars_watch",
-            () -> new com.jayptucker.heroesevolved.story.sylar.SylarsWatchItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
-
     /** Noah Bennet's horn-rimmed glasses, worn on the head and drawn on the face (story/actor and the Last Day). */
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HornRimmedGlassesItem> HORN_RIMMED_GLASSES = ITEMS.register("horn_rimmed_glasses",
             () -> new com.jayptucker.heroesevolved.item.HornRimmedGlassesItem(new Item.Properties().stacksTo(1)));
@@ -255,20 +245,6 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.reborn.LilyScarfItem> LILY_SCARF = ITEMS.register("lily_scarf",
             com.jayptucker.heroesevolved.reborn.LilyScarfItem::new);
 
-    /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
-    public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
-            () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
-
-    /** The record of Sylar's theme: a rare drop when he is beaten again (story/sylar). */
-    public static final DeferredItem<Item> MUSIC_DISC_THE_COLLECTION = ITEMS.register("music_disc_the_collection",
-            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.JUKEBOX_SONG,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "the_collection")))));
-
-    /** What every fight with Sylar leaves: the brass works of a watch, for crafting another Repair Ticket. */
-    public static final DeferredItem<Item> BRASS_MOVEMENT = ITEMS.register("brass_movement",
-            () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
-
     /** A TaCZ-crafted EMP grenade (weapons/EmpGrenade): thrown, it kills redstone, machines and Create shafts nearby. */
     public static final DeferredItem<com.jayptucker.heroesevolved.weapons.EmpGrenade.GrenadeItem> EMP_GRENADE = ITEMS.register("emp_grenade",
             () -> new com.jayptucker.heroesevolved.weapons.EmpGrenade.GrenadeItem(new Item.Properties().stacksTo(8)));
@@ -291,7 +267,6 @@ public final class ModItems {
                         com.jayptucker.heroesevolved.aerolite.AeroliteItems.tab(output);
                         com.jayptucker.heroesevolved.ore.OreItems.tab(output);
                         com.jayptucker.heroesevolved.ore.OreGear.all().forEach(output::accept);
-                        com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
                         output.accept(CRYOCHAMBER.get());
@@ -301,18 +276,11 @@ public final class ModItems {
                         output.accept(UNSTABLE_COMPOUND.get());
                         output.accept(SHANTI_STRAIN.get());
                         output.accept(SHANTI_CURE.get());
-                        output.accept(SYLARS_WATCH.get());
-                        output.accept(REPAIR_TICKET.get());
-                        output.accept(BRASS_MOVEMENT.get());
                         output.accept(ModItems.INHERITANCE_CORE.get());
                         output.accept(ModItems.ANCHOR_OF_RETURN.get());
                         output.accept(ModItems.WORLDLINE_SIGIL.get());
                         output.accept(ModItems.MUSIC_DISC_INHERITANCE.get());
                         output.accept(ModItems.NOON_GLASS.get());
-                        output.accept(ModItems.FRACTURED_STAR.get());
-                        output.accept(ModItems.BREACH_SEED.get());
-                        output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
-                        output.accept(MUSIC_DISC_THE_COLLECTION.get());
                         output.accept(ACTIVATING_EVOLUTION.get());
                         output.accept(ECLIPSE_CALENDAR.get());
                         output.accept(GIRDER.get());
@@ -355,13 +323,6 @@ public final class ModItems {
                     })
                     .build());
 
-    public static final DeferredItem<Item> FRACTURED_STAR = ITEMS.registerSimpleItem("fractured_star", new Item.Properties().rarity(Rarity.RARE).fireResistant());
-    public static final DeferredItem<com.jayptucker.heroesevolved.wither.BreachSeedItem> BREACH_SEED = ITEMS.register("breach_seed",
-            () -> new com.jayptucker.heroesevolved.wither.BreachSeedItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> MUSIC_DISC_CONTAINMENT = ITEMS.registerSimpleItem("music_disc_containment",
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.JUKEBOX_SONG,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "containment"))));
     public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.register("inheritance_core", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()) {
         @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
             com.jayptucker.heroesevolved.ore.CoreItem.tell(com.jayptucker.heroesevolved.ore.Gift.INHERITANCE, lines);
@@ -392,7 +353,6 @@ public final class ModItems {
         com.jayptucker.heroesevolved.ore.OreItems.register(modEventBus);
         com.jayptucker.heroesevolved.ore.OreGear.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
-        com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);
         ModMenus.register(modEventBus);
     }

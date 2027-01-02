@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.client.hole.DriftFilm;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
-import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
@@ -15,7 +14,6 @@ import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.CameraType;
@@ -115,7 +113,6 @@ public final class HolePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == 104) server(PrologueService::skip);
         if (age == 110) {
             gui(false);
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);

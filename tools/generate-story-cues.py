@@ -1,23 +1,8 @@
-"""Builds the short story cues for the Last Day's pods and the bunker's waking: original synthesis, no samples.
+"""The synthesizer the mod's older, kept synthesized sounds share: voices, pads, bells, a small choir, reverb and the writer.
 
-    py -3 tools/generate-story-cues.py
-
-Writes src/main/resources/assets/heroesevolved/sounds/story/*.ogg (mono, 44.1 kHz).
-
-Provenance: each cue answers a need the user's reference library (docs/agents/audio.md: Music/Short Music Cues and
-Music/Stingers and Transitions from Gemini: Heroes Reborn) shows a cue for, and is designed to the numbers measured from
-it: 3 to 10 seconds, about -18 to -23 dBFS RMS, a peak one to three seconds in and a two to three second decay, most of
-the energy between 250 Hz and 2 kHz, low roots on D and A. Nothing was copied, resampled or layered from those files:
-every tone here is synthesized below, on our own chords and motifs.
-
-- story_sealed   the lid closes on the Last Day and you go under: a felt thump, a D minor pad whose filter closes, frost
-                 shimmer (a stinger that lands and decays).
-- story_years    "103 years later...": a long swell from silence into a held chord change, one chime as the counter turns
-                 over, a cold tail (a transition).
-- story_wake_music  no longer made here: since November 28, 2026 it is played on recorded instruments by
-                 tools/music/the_waking.py (synthesized music is retired; docs/agents/audio.md). Don't add it back.
-- story_ward     the Helix Ward: two glass tones rubbing a semitone apart, a slowing heartbeat, a falling line (sealed and
-                 woken there).
+Used by tools/generate-lastday-music.py (the blast's glass and ringing) and, through tools/generate-sylar-music.py, by
+tools/generate-end-score.py. The Last Day's cues it also made went with Volume One (git, 73bb94f4). Music is never synthesized now
+(docs/agents/audio.md).
 """
 from pathlib import Path
 import sys
@@ -161,49 +146,6 @@ def finish(name, x, rms_db=-20.0, loop=False):
     print(f"{name:14} {len(decoded) / RATE:4.1f}s  rms {rms:6.1f} dBFS  peak {np.max(np.abs(decoded)):.2f}")
 
 
-def sealed():
-    t = time(6.0)
-    x = 0.6 * thump(t, 0.05, f=55, knock=300, level=0.8)
-    # The pad closes as the cold takes you: its filter falls from bright to muffled.
-    chord = pad(t, ["D2", "A2", "F3", "A3"], detune=6, cutoff=1600)
-    muffled = pad(t, ["D2", "A2", "F3", "A3"], detune=6, cutoff=380)
-    blend = np.clip((t - 0.8) / 3.5, 0, 1)
-    x += 1.6 * ((1 - blend) * chord + blend * muffled) * env(t, 0.7, 1.4, 6.0, curve=1.6)
-    # Frost: a glassy cluster high above, fluttering, gone before the end.
-    frost = sum(np.sin(2 * np.pi * hz(n) * t) for n in ("E6", "F6", "A6")) / 3
-    x += 0.06 * frost * (0.6 + 0.4 * np.sin(2 * np.pi * 5.3 * t)) * env(t, 1.6, 2.6, 5.2)
-    x += 0.02 * air(t, 2500, 6000) * env(t, 1.2, 2.2, 5.0)
-    finish("story_sealed", space(x, 0.3), -24.0)
-
-
-def years():
-    t = time(9.5)
-    # From nothing, the minor chord grows; as the counter turns over it lifts into B-flat major seven, and is left there.
-    first = pad(t, ["D2", "A2", "E3", "F3"], detune=8, cutoff=900)
-    second = pad(t, ["A#1", "F2", "A2", "D3"], detune=8, cutoff=1100)
-    turn = np.clip((t - 4.6) / 0.9, 0, 1)
-    x = 1.2 * ((1 - turn) * first + turn * second) * env(t, 4.4, 4.8, 9.5, curve=1.4)
-    x += 0.35 * np.sin(2 * np.pi * hz("D2") * t) * env(t, 4.0, 4.6, 9.0)
-    x += 0.07 * air(t, 400, 2400) * env(t, 4.0, 4.4, 7.5)
-    x += 0.55 * (bell(t, hz("A5"), 4.6, 2.6) + 0.6 * bell(t, hz("D6"), 4.62, 2.2))
-    finish("story_years", space(x, 0.35, 1.2), -25.5)
-
-
-def ward():
-    t = time(7.0)
-    # A needle's glint, two glass tones a semitone apart, a heartbeat that slows, and a line that sinks.
-    x = 0.25 * mallet(t, 4186.0, 0.25, decay=0.18, bright=0.2)
-    glass = np.sin(2 * np.pi * hz("C6") * t) + np.sin(2 * np.pi * hz("C#6") * t) + 0.3 * np.sin(2 * np.pi * hz("C7") * t)
-    x += 0.15 * glass * (0.7 + 0.3 * np.sin(2 * np.pi * 3.1 * t)) * env(t, 1.8, 2.2, 6.6)
-    for beat in (0.9, 1.85, 2.95, 4.2, 5.6):
-        x += 0.55 * thump(t, beat, f=52, knock=340, level=1.0) + 0.35 * thump(t, beat + 0.22, f=60, knock=380, level=0.7)
-    slide = hz("E4") * 2 ** (-np.clip((t - 2.2) / 3.3, 0, 1) * 2 / 12)
-    line = np.sin(2 * np.pi * np.cumsum(slide * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * t))) / RATE)
-    x += 0.30 * line * env(t, 0.6, 2.4, 6.2)
-    x += 0.8 * pad(t, ["A2", "C3", "D#3"], detune=9, cutoff=700) * env(t, 1.5, 2.6, 7.0, curve=1.5)
-    finish("story_ward", space(x, 0.34, 1.1), -25.0)
-
-
 def shimmer(t, f, start, length):
     """A held high tone, glassy: two voices a few cents apart, a slow swell in and out, a little tremolo."""
     tt = t - start
@@ -263,9 +205,3 @@ def stinger(t, start):
     x += sung(t, hz("E5"), start + 1.6, 2.0, "oh", voices=2, level=0.09) + sung(t, hz("G5"), start + 2.8, 2.6, "oh", voices=2, level=0.08)
     x += 0.12 * mallet(t, hz("C6"), start + 3.0, decay=1.6)
     return x * ((tt >= 0) & (tt < 7))
-
-
-if __name__ == "__main__":
-    sealed()
-    years()
-    ward()

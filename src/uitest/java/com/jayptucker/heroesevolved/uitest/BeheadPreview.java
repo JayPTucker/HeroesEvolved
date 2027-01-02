@@ -159,7 +159,6 @@ public final class BeheadPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip); return; }
         if (age == 110) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();

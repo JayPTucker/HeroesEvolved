@@ -1,5 +1,8 @@
 # The Living Seal and Inheritance
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 The End is the mod's largest encounter: the native Dragon over its main island, its fall, then the truth: the Dragon
 was Sylar all along, and he fights on in his own shape. Both fights were rebuilt from the ground up on December 22, 2026.
 The central island stays where it is; player builds are left alone. All dialogue, effects and new artwork are original.
@@ -23,7 +26,7 @@ awakened ability and **Power Level 16**. Friends can join late. **Somebody with 
 only they can undo how it ends ([below](#somebody-with-space-time)). No other power is mandatory.
 
 Sylar is drawn across a fractured worldline. This is the real fight with him: before it, he only watches you and tests
-you once on open ground ([sylar.md](sylar.md)). If you defeated him in the Collection, that victory still happened.
+you once on open ground ([sylar.md](volume-one/sylar.md)). If you defeated him in the Collection, that victory still happened.
 He remembers a different possibility. The finale must not undo choices about Claire or Ted in the earlier story.
 
 ## The island
@@ -179,7 +182,7 @@ Slowed time runs all of it at the slowed pace. Blows you land on it in stopped t
 again. The fall, the change and his death can't be stopped.
 
 **Not once he is himself.** Stopped or slowed time has Sylar for a second, then he steps into it and comes for you; an
-Offense Super stops him for two ([What can hold him](sylar.md#what-can-hold-him)). Items from other mods hold neither of
+Offense Super stops him for two ([What can hold him](volume-one/sylar.md#what-can-hold-him)). Items from other mods hold neither of
 them: no jar, net or stasis field takes the Dragon, and he steps out of any cage you build him.
 
 ### Phases
@@ -318,7 +321,7 @@ warnings run up to 15% longer against weaker ones. No blow takes more than 4% of
 20% harder each phase; 30% of every blow is the Seal's fracture, which no armour stops, and its heavy blows also take
 5% of your maximum health.
 
-Gear from other mods is answered as in every boss fight ([the Wither's table](wither.md#how-hard-it-is)): its blows,
+Gear from other mods is answered as in every boss fight ([the Wither's table](volume-one/wither.md#how-hard-it-is)): its blows,
 and Sylar's in the Inheritance, grow with your hearts (twice as hard at 40 hearts, at most 2.5 times); weapon blows that
 run far past its per-second cap tighten its caps on weapons, down to half, for the rest of the attempt; another mod's
 "true damage" meets the caps (only `/kill` and the void don't); and a fighter whose gear refuses its Riftbrand pays three
@@ -419,7 +422,7 @@ making the party kill the Dragon again. The Dragon's experience is saved and pay
 **The idea: he still wears the Dragon.** He killed it for its power, and beating its shape out of him didn't take the
 power away. So he fights you himself, hand to hand, with the Dragon coming out of him a piece at a time: first its claws
 over his hands, then its wings out of his back, then the whole animal, a ghost of light standing behind him that does
-what he does a beat later. It is the frozen city's sword fight ([sylar.md](sylar.md)) grown up: the same strings of blows, the same
+what he does a beat later. It is the frozen city's sword fight ([sylar.md](volume-one/sylar.md)) grown up: the same strings of blows, the same
 guard to break and footwork that never waits, with longer strings, later last blows and heavier hits. He has no sword
 here. The one you know about is on your side.
 
@@ -554,7 +557,7 @@ bullets reach him, but it doesn't touch the Dragon.
 A studied power (below) is the one he has read up on. The first blow it lands on him shows him he had it wrong,
 and that costs him half his guard.
 
-His bar is the watch his Collection shows ([sylar.md](sylar.md)) with the Dragon's light inside it. It burns violet, blue,
+His bar is the watch his Collection shows ([sylar.md](volume-one/sylar.md)) with the Dragon's light inside it. It burns violet, blue,
 then coral, and white as the light breaks. A line under it shows how worn his guard is.
 
 As he takes the inheritance he speaks of Peter: that he is alive because of you ([peter.md](peter.md), "What the world

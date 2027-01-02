@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.endgame.hole.HoleData;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -40,7 +39,7 @@ import java.util.function.Consumer;
 /**
  * Every cutscene played by hand from the console's "Cutscenes" row (cutscene/Cutscenes), one after another, for a player in
  * full iron with a pack of things: each is photographed as it plays, and after each they must be back where they stood
- * with everything they had, and nothing of it left in the world's saves. {@code -Pscenes=lastday,butterfly,...} plays only
+ * with everything they had, and nothing of it left in the world's saves. {@code -Pscenes=wake,butterfly,...} plays only
  * those; {@code -Pstop=<ticks>} stops each by hand that far in. A chapter's title ({@code chapterthree}, {@code chapterfour})
  * may say how many stand in it: {@code chapterfour*4} puts three others beside you, and films it past all four. Run:
  * {@code ./gradlew runClient --init-script tools/cutscene-preview.init.gradle}; photographs in
@@ -61,7 +60,7 @@ public final class CutscenePreview {
     private static int startup, age, at = -1, since, shots, stop;
     /** What the server last said: ticks into the scene, or -1; and whether it is showing one at all. */
     private static volatile int ticks = -1;
-    private static volatile boolean showing, asked, awake, taken;
+    private static volatile boolean showing, asked, taken;
     /** Ticks until it is asked for again, if its place was still being built. */
     private static volatile int wait;
     private static boolean fresh;
@@ -77,7 +76,6 @@ public final class CutscenePreview {
     /** Whether the film of {@code c} is on this client's screen. */
     static boolean filming(Cutscene c) {
         return switch (c) {
-            case LAST_DAY -> com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
             case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH, UNDONE -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case CAST_OFF -> com.jayptucker.heroesevolved.client.hole.CastOffFilm.playing();
@@ -105,7 +103,7 @@ public final class CutscenePreview {
             case GLASS -> com.jayptucker.heroesevolved.client.reborn.ColdFilm.playing();
             case HALL -> com.jayptucker.heroesevolved.client.reborn.HallFilm.playing();
             case DOOR -> com.jayptucker.heroesevolved.client.reborn.DoorFilm.playing();
-            case CHAPTER_THREE, CHAPTER_FOUR -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
+            case CHAPTER_THREE -> com.jayptucker.heroesevolved.client.effects.ChapterFilm.playing();
         };
     }
 
@@ -125,10 +123,10 @@ public final class CutscenePreview {
 
     /** The others of a party of {@code count}, standing in {@code c}'s title with {@code p}, and the title filmed past them all. */
     static void crowd(ServerPlayer p, Cutscene c, int count) {
-        var chapter = c == Cutscene.CHAPTER_THREE ? ChapterTitles.Chapter.THREE : ChapterTitles.Chapter.FOUR;
+        var chapter = ChapterTitles.Chapter.THREE;
         var kit = List.of(Items.DIAMOND_CHESTPLATE, Items.LEATHER_CHESTPLATE, Items.GOLDEN_CHESTPLATE, Items.CHAINMAIL_CHESTPLATE);
         for (int i = 1; i < count; i++) {
-            Vec3 at = chapter == ChapterTitles.Chapter.THREE ? com.jayptucker.heroesevolved.time.wayback.WayBackMoment.landing(i) : com.jayptucker.heroesevolved.wither.ChapterFourGeometry.stands(i);
+            Vec3 at = com.jayptucker.heroesevolved.time.wayback.WayBackMoment.landing(i);
             var other = com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.other(p.serverLevel(), new Vec3(at.x, p.getY(), at.z), p.getYRot(), new String[]{"Ando", "Monica", "Micah"}[(i - 1) % 3], ModAbilities.TIME_MANIPULATION_ID);
             other.setOnGround(true);
             other.setItemSlot(EquipmentSlot.CHEST, new ItemStack(kit.get(i % kit.size())));
@@ -162,7 +160,6 @@ public final class CutscenePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         if (at < 0 && age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
-        if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
@@ -176,14 +173,12 @@ public final class CutscenePreview {
             var things = List.of(Items.DIAMOND_PICKAXE, Items.BREAD, Items.TORCH, Items.OAK_LOG, Items.IRON_INGOT, Items.COOKED_BEEF, Items.ARROW, Items.BOW, Items.COBBLESTONE, Items.WATER_BUCKET);
             for (int i = 0; i < things.size(); i++) p.getInventory().setItem(i, new ItemStack(things.get(i), things.get(i).getDefaultMaxStackSize() > 1 ? 16 : 1));
         });
-        // (They wake in the bunker first, which takes a slow computer longer: nothing is shown to anyone still in that scene.)
         if (age >= 300 && there && !FilmPerf.landed) {
             if (age % 20 == 0) server(p -> FilmPerf.land(p, scenes));
             if (age > 12_000) { PreviewQuiet.report("CUTSCENE FAIL the new world was never ready"); PreviewQuiet.quit(); age = -1_000_000; }
             return;
         }
-        if (age >= 300 && !begun && age % 10 == 0) server(p -> awake = !com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p));
-        if (awake && !begun) { begun = true; next(mc); }
+        if (age >= 300 && !begun) { begun = true; next(mc); }
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p) || com.jayptucker.heroesevolved.newworld.LandFirst.waiting(p); });
         // (The server has yet to take it up: it may be making land, or Odessa.)

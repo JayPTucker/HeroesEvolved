@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
 import com.jayptucker.heroesevolved.nights.NightsAdmin;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
+import com.jayptucker.heroesevolved.story.VolumeOne;
 import com.jayptucker.heroesevolved.town.FirstTownAdmin;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,7 +39,9 @@ public final class AdminLayout {
         OLD("Old world (1.0)", "Old world"), NEW("New world (2.0)", "New world");
         public final String title, brief;
         Side(String title, String brief) { this.title = title; this.brief = brief; }
-        public static Side of(boolean inNewWorld) { return inNewWorld ? NEW : OLD; }
+        /** The old world's is Volume One's, and is there while that is told ({@link VolumeOne}). */
+        public static List<Side> shown() { return VolumeOne.told() ? List.of(OLD, NEW) : List.of(NEW); }
+        public static Side of(boolean inNewWorld) { return inNewWorld || !VolumeOne.told() ? NEW : OLD; }
     }
 
     public enum Page {
@@ -67,7 +70,7 @@ public final class AdminLayout {
     }
 
     /** What an extra button needs before it can be pressed. */
-    public enum Needs { NOTHING, PLAYER, LAST_DAY }
+    public enum Needs { NOTHING, PLAYER }
 
     /** A button that isn't one of the row's own. */
     public record Act(String label, Action action, String argument, int value, Needs needs, String tip) {}
@@ -145,32 +148,12 @@ public final class AdminLayout {
 
     private static final List<Chapter> OLD_STORY = List.of(
             new Chapter("VOLUME ONE: \"EVOLVED\"", List.of(
-                    line("lastday", 1, "The Last Day", "The evening before, the blast, and the pods.", List.of(film(Cutscene.LAST_DAY)),
-                            row("lastday", "prologue").with(act("Jump all to pods", Action.SKIP_TO_POD, Needs.LAST_DAY, "Skip the shared Last Day to the cryopods."))).at(
-                            begins("The evening before", "They are taken to Odessa, the evening before the blast. (The city takes a minute or two to build.)"),
-                            stop("wave", "The wave", "The Last Day, as the light has come and the wave is behind it."),
-                            stop("fight", "Peter and Sylar fight", "The Last Day, as Peter comes in and the two of them fight in the road."),
-                            stop("breach", "Peter gets Guynorman out", "The Last Day, with the fight over: Peter lifts the stone and opens the way out."),
-                            stop("finale", "The ending", "The Last Day's last film: Peter holds the blast, and Sylar's sword."),
-                            stop("pods", "The pods", "The Last Day, as everyone is sealed in: then 103 years, and the waking in the bunker."),
-                            stop("bunker", "Waking in the bunker", "They wake in their pods in the bunker, 103 years later.")),
-                    line("eclipse", 2, "The first Eclipse, and the vision of Odessa", "At noon after the first night out of the bunker. It wakes what sleeps in people; Space-Time wakes to a vision.", List.of(),
+                    line("eclipse", 1, "The first Eclipse, and the vision of Odessa", "It wakes what sleeps in people; Space-Time wakes to a vision.", List.of(),
                             row("eclipse_story", "eclipse"), row("vision", "vision")).at(
                             begins("The Eclipse begins", "It is made day, and an Eclipse begins over the Overworld."),
                             stop("totality", "Totality", "The sun goes dark at once, and powers wake."),
                             stop("vision", "The vision of Odessa", "They see the vision Space-Time wakes to, in Odessa. (If the city was just used, it is built again first.)")),
-                    line("watched", 3, "Sylar watches you", "He notices a power and starts to show himself, further each time.", List.of(),
-                            some("watched", "", "sylarstalk", 0, 2).with(act("Advance story", Action.SYLAR_NEXT, Needs.PLAYER, "Advance his story one step: wake him, let him out, then this player's next sighting."))).at(
-                            begins("He shows himself", "They are put above ground, and his first sighting starts near the selected player.")),
-                    line("drain", 4, "Sylar: too fast", "He comes once for whoever climbs fast, when they are alone.", List.of(), row("drain", "sylardrain")).at(
-                            begins("He comes for them", "They are put above ground, and he comes for the selected player.")),
-                    line("ultimatum", 5, "The Ultimatum", "A village, a clock, and what he left there.", List.of(), row("ultimatum", "sylarultimatum")).at(
-                            begins("The Ultimatum", "He gives the selected player an Ultimatum over a village. With none in reach they are moved near one.")),
-                    line("duel", 6, "The duel for Hiro's sword", "He walks out to meet them on open ground. Whoever wins takes the sword.", List.of(), some("duel", "", "sylarstalk", 1)).at(
-                            begins("He walks out", "He walks out to the selected player, and they talk."),
-                            stop("fight", "The fight", "Past the talk: the duel itself."),
-                            stop("yields", "He yields", "The duel's end: beaten, he gives up the sword.")),
-                    line("wayback", 7, "The way back", "The sword and Space-Time take them into the stopped second, to Peter and Sylar.",
+                    line("wayback", 2, "The way back", "The sword and Space-Time take them into the stopped second, to Peter and Sylar.",
                             List.of(film(Cutscene.CHAPTER_THREE), film(Cutscene.WAKE), film(Cutscene.BUTTERFLY), film(Cutscene.THEFT)),
                             some("wayback", "", "wayback", 0, 3, 1, 4, 5, 11, 2)).at(
                             begins("Into the stopped second", "Everyone going is gathered and taken back to Odessa, to the chapter's title."),
@@ -179,27 +162,21 @@ public final class AdminLayout {
                             stop("two", "His second phase", "Sylar's fight, from its second phase."),
                             stop("three", "His last phase", "Sylar's fight, from its last phase."),
                             stop("beaten", "He is beaten", "Sylar beaten: whoever comes back to stop him, Claire taken, and then Peter in the road.")),
-                    line("peter", 8, "Peter, brought home", "He comes back with them, and lives with them.", List.of(), some("peter", "", "peter", 0, 2, 1)).at(
+                    line("peter", 3, "Peter, brought home", "He comes back with them, and lives with them.", List.of(), some("peter", "", "peter", 0, 2, 1)).at(
                             begins("He comes home", "Peter lands beside the selected player.")),
-                    line("call", 9, "Claire's call", "Sylar took her out of the past. Her voice comes over the radio, from a cage.", List.of(), some("call", "", "claire", 0, 5, 6, 4)).at(
+                    line("call", 4, "Claire's call", "Sylar took her out of the past. Her voice comes over the radio, from a cage.", List.of(), some("call", "", "claire", 0, 1, 5, 6, 4)).at(
                             begins("Her call", "They are put above ground. Her call comes over the radio, and its breach opens near the selected player.")),
-                    line("wither", 10, "The Wither, with Claire in its cage", "Containment Failure, with her in the Ossuary.", List.of(film(Cutscene.CHAPTER_FOUR)),
-                            row("wither_story", "wither"), some("caged", "Claire's cage", "claire", 1)).at(
-                            begins("Inside, with Claire caged", "They are inside the Ossuary, and the Wither speaks. Claire is in its cage."),
-                            stop("two", "Its second phase", "The Wither's fight, from its second phase."),
-                            stop("three", "Its last phase", "The Wither's fight, from its last phase."),
-                            stop("death", "It dies", "The Wither beaten: its star collapses, Claire is free, and the way out opens.")),
-                    line("claire", 11, "Claire comes home", "Out of the cage, and home with whoever freed her.", List.of(), some("claire", "", "claire", 2, 3, 4)).at(
+                    line("claire", 5, "Claire comes home", "Out of the cage, and home with whoever freed her.", List.of(), some("claire", "", "claire", 2, 3, 4)).at(
                             begins("She comes home", "They are put above ground, and she comes home beside the selected player.")),
-                    line("portal", 12, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
+                    line("portal", 6, "The End portal opens", "How many it takes to open it, and what is under it.", List.of(film(Cutscene.PLUNGE), film(Cutscene.GREETING)),
                             row("portal", "endportal"), some("arrive", "Into the End", "dragon", 12, 0, 11)).at(
                             begins("It drags them in", "The portal opens in front of the selected player and takes everyone going into the End.")),
-                    line("seal", 13, "The Living Seal", "The Dragon, its locks and its altars.", List.of(film(Cutscene.CAST_OFF)), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16, 17, 18)).at(
+                    line("seal", 7, "The Living Seal", "The Dragon, its locks and its altars.", List.of(film(Cutscene.CAST_OFF)), some("seal", "", "dragon", 1, 2, 3, 5, 4, 14, 15, 16, 17, 18)).at(
                             begins("The Dragon", "They are on the End's main island, and the Living Seal wakes."),
                             stop("two", "Its second phase", "The Dragon's fight, from its second phase."),
                             stop("three", "Its last phase", "The Dragon's fight, from its last phase."),
                             stop("falls", "It falls", "The Dragon beaten: it falls, lies there, and changes.")),
-                    line("reveal", 14, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.REVEAL), film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
+                    line("reveal", 8, "Sylar reveals himself", "What was wearing the Dragon, and the last cut.", List.of(film(Cutscene.REVEAL), film(Cutscene.DEATH), film(Cutscene.UNDONE)), some("reveal", "", "dragon", 6, 13, 7, 17, 18, 8, 9, 10)).at(
                             begins("The Dragon changes", "On the End's island, with the Dragon down: what was wearing it stands up."),
                             stop("charge", "He takes the charge out of their armor", "The end of his reveal, for whoever wears armor that runs on power: he takes all of it, and goes into his fight with it."),
                             stop("fight", "Sylar's fight", "On the End's island, at the start of Sylar's last fight."),
@@ -207,13 +184,10 @@ public final class AdminLayout {
                             stop("three", "His last phase", "Sylar's last fight, from its last phase."),
                             stop("cut", "The last cut", "Sylar is beaten: the last cut, his last words, and all that follows, with Peter and Claire there."),
                             stop("rises", "He rises", "After his last words: his last line, his wave, and he rises to open the black hole.")),
-                    line("hole", 15, "The black hole", "It takes Claire, then Peter, then everyone.", List.of(new Scene("The whole ending", null, AdminEvents.SHOW, WHOLE_ENDING, "Show",
+                    line("hole", 9, "The black hole", "It takes Claire, then Peter, then everyone.", List.of(new Scene("The whole ending", null, AdminEvents.SHOW, WHOLE_ENDING, "Show",
                             "Sylar's death, then space, then the fall and the volume's title, one after another. Nothing in it counts.")), row("hole", "hole")).at(
                             begins("The hole opens", "On the End's island, as the black hole opens over it and starts to pull."),
-                            stop("taken", "It has them", "The black hole has them already: space, then the fall into the new world.")))),
-            new Chapter("AFTER", List.of(
-                    after("collection", "Sylar's Collection, the re-fight", "Gray & Sons, with a Repair Ticket, once he is beaten at the End.", row("collection_story", "sylar")
-                            .with(act("Give Repair Ticket", Action.SYLAR_TICKET, Needs.PLAYER, "Give this player a Collection ticket (it opens once he is beaten at the End)."))))));
+                            stop("taken", "It has them", "The black hole has them already: space, then the fall into the new world.")))));
 
     private static final List<Chapter> NEW_STORY = List.of(
             new Chapter("GETTING THERE", List.of(
@@ -322,23 +296,17 @@ public final class AdminLayout {
     // The other pages
     // ------------------------------------------------------------------
 
-    private static final Act ATTENTION_CLEAR = attention("Attention: clear", 0), ATTENTION_NOTICED = attention("Noticed", 25),
-            ATTENTION_WATCHED = attention("Watched", 50), ATTENTION_HUNTED = attention("Hunted", 100);
-    private static Act attention(String label, int to) {
-        return new Act(label, Action.SET_ATTENTION, "", to, Needs.PLAYER, "Set the Company's attention on this player to " + (to == 0 ? "zero" : to) + ".");
-    }
-
     private static final List<Group> OLD_PLAYER = List.of(new Group("ALSO ABOUT THIS PLAYER", player("")));
     private static final List<Group> NEW_PLAYER = List.of(
             new Group("CROSSING", List.of(some("player_crossing", "Crossing, and the sword's shards", "newworld", 0, 5, 6, 7, 8), some("player_hilt", "Hiro's hilt, and the shop's door", "newworld", 9, 10, 11))),
             new Group("ALSO ABOUT THIS PLAYER", player("new_")));
     private static List<Place> player(String before) {
-        return List.of(some(before + "objectives", "Objectives: rewards and the tracker", "objectives", 2, 3, 4), row(before + "capture", "capture"), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));
+        return List.of(some(before + "objectives", "Objectives: rewards and the tracker", "objectives", 2, 3, 4), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));
     }
 
     private static final List<Group> OLD_FIGHTS = List.of(
-            new Group("BOSSES", List.of(row("fight_wither", "wither"), row("fight_dragon", "dragon"), row("dragon_moves", "dragon_moves"), row("inheritance", "inheritance"),
-                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), some("fight_duel", "Sylar: the duel", "sylarstalk", 1), row("fight_collection", "sylar"), row("unbound", "sylarunbound"))),
+            new Group("BOSSES", List.of(row("fight_dragon", "dragon"), row("dragon_moves", "dragon_moves"), row("inheritance", "inheritance"),
+                    some("sword_fight", "The way back: Sylar's sword", "wayback", 6, 7, 12, 8, 9, 10), row("unbound", "sylarunbound"))),
             new Group("RE-FIGHTS", List.of(row("rematch", AdminEvents.REMATCH))));
     private static final List<Group> NEW_FIGHTS = List.of(
             new Group("BOSSES", List.of(some("fight_ship", "The Navigator and the ship", "dungeon", 0, 1, 2, 3, 4), some("fight_lighthouse", "The lighthouse and its keeper", "dungeon", 10, 11, 12, 13, 14, 15), some("fight_tunnel", "The 9:14 and the Signalman", "dungeon", 16, 17, 18, 19, 20), some("fight_director", "The Director", "turning", 4, 5, 6, 7),
@@ -349,19 +317,19 @@ public final class AdminLayout {
             new Group("RE-FIGHTS", List.of(row("new_rematch", AdminEvents.REMATCH))));
 
     private static final List<Group> OLD_WORLD = List.of(
-            new Group("THE SKY", List.of(row("eclipse_world", "eclipse"), row("blackout", "blackout"), row("starfall", "starfall"), row("meteors", "meteors"), row("clouds", "clouds"), row("flare_old", "flare"))),
-            new Group("VILLAGES", List.of(row("meltdown", "meltdown"), row("gifts", "gifts"), row("overload", "overload"), row("raid", "raid"), row("mayor", "mayor"), row("population", "population"))),
-            new Group("THE COMPANY", List.of(row("company", "company").with(ATTENTION_CLEAR, ATTENTION_NOTICED, ATTENTION_WATCHED, ATTENTION_HUNTED))),
-            new Group("ON THE ROAD", List.of(row("travellers", "travellers"), row("foretold", "foretold"))));
+            new Group("THE SKY", List.of(row("eclipse_world", "eclipse"), row("meteors", "meteors"), row("clouds", "clouds"), row("flare_old", "flare"))),
+            new Group("VILLAGES", List.of(row("gifts", "gifts"), row("raid", "raid"), row("mayor", "mayor"), row("population", "population"))),
+            new Group("ON THE ROAD", List.of(row("travellers", "travellers"))));
     private static final List<Group> NEW_WORLD = List.of(
-            new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
+            new Group("THE SKY", List.of(row("new_eclipse", WorldEventSettings.NEW_ECLIPSE), named("builds", "Old builds, falling", "builds"), row("builds_import", com.jayptucker.heroesevolved.builds.BuildImport.ROW), just("end_pieces", "Pieces of the End", "What the black hole tore off the End comes down over the new world. This brings some down now, 40 to 80 blocks round the selected player.", "newworld", 1), row("new_clouds", "clouds"))),
             new Group("NIGHTS", List.of(row("new_nights", NightsAdmin.ROW))),
             new Group("FORCE FIELDS", List.of(row("force_fields", FieldsAdmin.ROW))),
             new Group("TOWNS", List.of(named("town_shops", "Town shops and police", "town"), row("new_population", "population"), row("new_mayor", "mayor"), some("first_town", "The first town", FirstTownAdmin.ROW, 0, 1, 8, 9))),
             new Group("ON THE ROAD", List.of(row("new_travellers", "travellers"))),
+            new Group("WHERE THIS WORLD BEGINS", List.of(just("begins", "It begins with the fall", "A world made since Volume Two came begins with the fall: everybody who joins it falls out of the sky, and there is no old world to play. This makes an older world begin so as well, for everyone who hasn't crossed.", "newworld", 12))),
             new Group("VISITING", List.of(just("visit", "Look round, no crossing", "Puts the selected player in the new world with nothing taken: they haven't crossed. To fetch them again, use Bring here on the Player page.", "newworld", 2))));
 
-    private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
+    private static final Act RELICS = act("Relics: found again", Action.RESET_RELICS, Needs.NOTHING, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the Compass: the next time the Navigator falls). Use it only if the one that came out was deleted; the checks on the Server page show where each stands.");
     private static List<Place> anywhere(String before) {
         return List.of(row(before + "ultimate", "ultimate"), row(before + "combo", "combo"), row(before + "timefields", "timefields"), row(before + "otherself", "otherself"),
                 own(before + "relics", "Relics").with(RELICS));
@@ -369,7 +337,7 @@ public final class AdminLayout {
     private static final List<Group> OLD_POWERS = List.of(new Group("FIGHTING", anywhere("").subList(0, 2)), new Group("SINGLE POWERS",
             java.util.stream.Stream.concat(java.util.stream.Stream.of(row("circuits", "circuits"), row("cores", "cores"), row("panes", "panes"), row("growths", "growths"), row("parts", "parts"), row("notes", "notes"), row("wakes", "wakes"), row("thoughts", "thoughts"), row("machines", "machines"), row("far_hands", "far_hands"), row("mimic", "mimic"), row("embers", "embers"), row("heights", "heights"), row("holes", "holes"), row("stills", "stills"), row("tides", "tides"), row("beats", "beats")), anywhere("").subList(2, 5).stream()).toList()));
     private static final List<Group> NEW_POWERS = List.of(
-            new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Old powers in the new world", "Nobody who has crossed can be given one of the old powers. Allow lifts that for this world, for testing; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
+            new Group("THE NEW POWERS", List.of(own(CHOICES, "Who gets which"), row("asleep", AdminEvents.NEW_POWERS), just("old_powers", "Volume One's powers", "Nobody can be given one of the eighteen old powers: they belong to Volume One, and who has crossed left theirs behind. Allow lifts that for this world, for testing, and puts them on the list of powers; Bar brings it back. The story's line about the fall says when it is lifted.", "newworld", 3, 4))),
             new Group("FIGHTING", anywhere("new_").subList(0, 2)),
             new Group("SINGLE POWERS", List.of(named("houses", "Carried homes", "houses"), row("shade", "shade"), row("garden", "garden"), row("entropy", "entropy"), row("selves", "selves"), row("mirage", "mirage"),
                     anywhere("new_").get(2), anywhere("new_").get(3), anywhere("new_").get(4))));
@@ -379,7 +347,7 @@ public final class AdminLayout {
                 new Group("SWITCHES", List.of(row(before + "events", events), row(before + "cutscenes", AdminEvents.CUTSCENES))),
                 new Group("SETTINGS", List.of(row(before + "mobscaling", AdminEvents.MOB_SCALING), row(before + "timesettings", AdminEvents.SETTINGS))),
                 new Group("UPKEEP", List.of(own(before + DIAGNOSTICS, "Checks"), row(before + "towns", AdminEvents.TOWNS), row(before + "discord", AdminEvents.DISCORD))),
-                new Group("STOP", List.of(own(before + STOP, "Stop everything").with(act("Cancel all events", Action.CANCEL_ALL_EVENTS, Needs.NOTHING, "Server-wide cleanup including queued village starts and Company operations.")))));
+                new Group("STOP", List.of(own(before + STOP, "Stop everything").with(act("Cancel all events", Action.CANCEL_ALL_EVENTS, Needs.NOTHING, "Server-wide cleanup, with every queued village start.")))));
     }
     private static final List<Group> OLD_SERVER = server("", AdminEvents.EVENTS_OLD), NEW_SERVER = server("new_", AdminEvents.EVENTS_NEW);
 
@@ -429,7 +397,7 @@ public final class AdminLayout {
     public interface Rows { @Nullable String title(String row); List<String> buttons(String row); }
 
     /**
-     * Everything whose name, or one of whose buttons, holds each word of {@code text}, in both worlds; {@code first}'s come
+     * Everything whose name, or one of whose buttons, holds each word of {@code text}, in both worlds (those {@link Side#shown}); {@code first}'s come
      * first, and an answer by name before one by a button. A row that is the same in both worlds is found once in each.
      */
     public static List<Found> find(String text, Side first, Rows rows) {
@@ -437,6 +405,7 @@ public final class AdminLayout {
         if (words.isEmpty()) return List.of();
         List<Found> names = new ArrayList<>(), buttons = new ArrayList<>();
         for (Side side : first == Side.OLD ? List.of(Side.OLD, Side.NEW) : List.of(Side.NEW, Side.OLD)) {
+            if (!Side.shown().contains(side)) continue;
             for (Part part : Part.values()) if (part != Part.MORE) {
                 Found found = new Found(part.title, side.brief + " > Player", side, Page.PLAYER, "", "", part);
                 if (holds(part.title, words)) names.add(found);
@@ -484,15 +453,15 @@ public final class AdminLayout {
 
     /** What a row's cancel is called where "Cancel event" wouldn't say what it does; "" where one of its own buttons does the same, or it has none. */
     private static final Map<String, String> CANCELS = Map.ofEntries(
-            Map.entry("prologue", "Wake them in the bunker"), Map.entry("vision", "End the vision"), Map.entry("wayback", "Bring everyone home"), Map.entry("peter", "Send him home"), Map.entry("claire", "Send her home"),
+            Map.entry("vision", "End the vision"), Map.entry("wayback", "Bring everyone home"), Map.entry("peter", "Send him home"), Map.entry("claire", "Send her home"),
             Map.entry("dragon", "Stop it and start the End over"), Map.entry("dragon_moves", "Stop it and start the End over"), Map.entry("inheritance", "Stop it and start the End over"), Map.entry("hole", ""),
-            Map.entry("sylarstalk", "Call him off"), Map.entry("sylardrain", "Call him off"), Map.entry("sylarultimatum", "Call off the Ultimatum"), Map.entry("sylar", "Close the Collection"), Map.entry("sylarunbound", "Let him go"),
+            Map.entry("sylarunbound", "Let him go"),
             Map.entry("newworld", "End every fall"), Map.entry("builds", "Call off what is falling"), Map.entry(FirstTownAdmin.ROW, ""), Map.entry(NightsAdmin.ROW, "Send them all away"), Map.entry("dungeon", "Send everyone out"),
             Map.entry("meridian", "Stop the countdown"), Map.entry("turning", "Forget the masts and the plan"), Map.entry("guynorman", ""), Map.entry("flare", ""),
-            Map.entry("objectives", "Forget every objective"), Map.entry("lives", "Let them out of the Asylum"), Map.entry("eclipse_armour", "Drain their armour"), Map.entry("capture", ""),
-            Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Stop their combo"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
+            Map.entry("objectives", "Forget every objective"), Map.entry("lives", ""), Map.entry("eclipse_armour", "Drain their armour"),
+            Map.entry("ultimate", "Stop their Super"), Map.entry("combo", "Let it go"), Map.entry("timefields", "End their fields"), Map.entry("otherself", "Fold them back into one"),
             Map.entry("houses", ""), Map.entry("shade", "Give every light back"), Map.entry("garden", "Clear every garden"), Map.entry("entropy", "Take the age off everything"), Map.entry("selves", "Fold everybody home"), Map.entry("mirage", "Take every lie back"), Map.entry("embers", "Put them all out"), Map.entry("cores", "Cool everybody"), Map.entry("panes", "Take them all down"), Map.entry("growths", "Shed everything grown"), Map.entry("parts", "Give them their own back"), Map.entry("notes", "Stop all of them"), Map.entry("wakes", "Put everybody down"), Map.entry("machines", "Take it all apart"), Map.entry("far_hands", "Empty every far hand"), Map.entry("mimic", "Only themselves again"), Map.entry("thoughts", "Give everybody their own mind back"), Map.entry("holes", "Put them all back"), Map.entry("stills", "Melt all of it"), Map.entry("heights", "Let go of every twister"), Map.entry("tides", "Call it all home"), Map.entry("circuits", "Let go of every line"), Map.entry("beats", "Shut every door, forget every beat"),
-            Map.entry("clouds", "Fill every hole"), Map.entry("foretold", "Forget every painting"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
+            Map.entry("clouds", "Fill every hole"), Map.entry("travellers", "Send every party on"), Map.entry("population", "Turn back everyone on the road"),
             Map.entry("town", "Forgive everyone"), Map.entry("mayor", "Close open thanks"));
     /** The names above, for the test that reads them. */
     static Set<String> cancels() { return CANCELS.keySet(); }
@@ -507,7 +476,7 @@ public final class AdminLayout {
     }
 
     /** Rows whose cancel is about the selected player alone: without one here it must not fall on everybody who is. */
-    private static final Set<String> ONE_PLAYER = Set.of("objectives", "lives", "eclipse_armour", "capture", "ultimate", "combo", "timefields", "otherself", "raid", "prologue", "mayor", AdminEvents.REMATCH);
+    private static final Set<String> ONE_PLAYER = Set.of("objectives", "lives", "eclipse_armour", "ultimate", "combo", "timefields", "otherself", "raid", "mayor", AdminEvents.REMATCH);
     public static boolean onePlayer(String row) { return ONE_PLAYER.contains(row); }
 
     // ------------------------------------------------------------------
@@ -524,13 +493,12 @@ public final class AdminLayout {
             case EVENT_CANCEL -> switch (argument) {
                 case "dragon", "dragon_moves", "inheritance" -> "The End's fight stops, and the End starts over: its checkpoint at Sylar and this world's win over him are forgotten. (Cancel all events stops the fight and keeps both.)";
                 case "objectives" -> "Every Journal objective " + who + " has done is forgotten, with its rewards. They can earn them all again.";
-                case "foretold" -> "Every painting still waiting is forgotten: those canvases will never come true.";
                 case "rematch" -> "Every win " + who + " has had over a boss is forgotten.";
                 case "turning" -> "The masts, Guynorman's plan and the Director's defeat are forgotten, and whatever is happening at Noonday stops.";
                 case "meridian" -> "The new world's countdown stops, and who has found the readings is forgotten.";
                 default -> null;
             };
-            case CANCEL_ALL_EVENTS -> "Every world event, village incident, Company operation, fight and story scene on this server stops. Whoever is in one goes home, and Isaac's paintings still waiting never come true. How far the story has got stays.";
+            case CANCEL_ALL_EVENTS -> "Every world event, village incident, fight and story scene on this server stops. Whoever is in one goes home. How far the story has got stays.";
             case REMOVE_POWER -> who + " loses their power.";
             case RESET_PROGRESS -> who + " goes back to Power Level 1, and their Mastery to nothing.";
             case RESET_LOADOUT -> who + "'s ability keys go back to their defaults. How they had them set is lost.";
@@ -563,14 +531,12 @@ public final class AdminLayout {
             case "towns 0" -> "Each village that was made into two towns becomes one again. It can't be split afterwards.";
             case "population 4" -> "The town nearest " + who + " stops being a town: its board and its statues come down, and what it remembers is lost.";
             case "mayor 5" -> "Every statue in the village nearest " + who + " comes down for good.";
-            case "sylarstalk 2" -> "What Sylar knows of " + who + " is forgotten: their sightings, and a duel won or lost.";
-            case "sylardrain 2" -> "That Sylar drained " + who + " is forgotten, so he may come for them again.";
             case "wayback 2" -> "This world forgets that anyone went back: the trip, and that it was won.";
             case "peter 1" -> "Peter is gone from this world, with his home, as if he had never been brought back.";
             case "claire 4" -> "Claire is gone from this world, as if Sylar had never taken her. A way back already won calls again.";
             case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
-            case "lives 5" -> who + " goes home as the light sends them: their power, Levels and skills are gone. They keep their items.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
+            case "newworld 12" -> "Volume One's story is over in this world for good, and everyone online who hasn't crossed falls into the new world at once. Their old power and ender chest stay behind.";
             case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns half the armor they wear and any radio. Undoing it gives back the power and the ender chest, not what burned.";
             case "meridian 4" -> "In a minute the flare hits the new world for everyone, whatever chapter they are in. What it burns and dries stays so. Stop the countdown before then, and nothing has happened.";
             case "newpowers 2" -> "What was drawn for " + who + " is forgotten, and they begin again.";

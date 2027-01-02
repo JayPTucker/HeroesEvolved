@@ -2,16 +2,13 @@ package com.jayptucker.heroesevolved.time.wayback;
 
 import com.jayptucker.heroesevolved.guidance.EvolutionBookItem;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
+import com.jayptucker.heroesevolved.story.Books;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
-import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
-import com.jayptucker.heroesevolved.story.bunker.ClaireJournals;
 import com.jayptucker.heroesevolved.story.claire.ClaireEchoes;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
-import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityGameTests;
-import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
@@ -20,7 +17,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -228,12 +224,12 @@ public final class WayBackTheftGameTests {
 
             FakePlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "reader"));
             var inv = p.getInventory();
-            ItemStack day = ClaireJournals.book(ClaireJournals.DAYS.getFirst());
+            ItemStack day = Books.book("Day 1", ClaireEchoes.AUTHOR, "Dad says if you lose the date, count the days. So: Day 1.");
             String before = day.get(DataComponents.WRITTEN_BOOK_CONTENT).pages().getFirst().raw().getString();
             inv.setItem(0, day);
-            inv.setItem(1, BunkerLogs.book("Field Notes", "Noah", "Not hers. Nothing of this should fade."));
+            inv.setItem(1, Books.book("Field Notes", "Noah", "Not hers. Nothing of this should fade."));
             inv.setItem(2, EvolutionBookItem.claires());
-            inv.setItem(3, BunkerLogs.claireNote());
+            inv.setItem(3, Books.book("Dad", ClaireEchoes.AUTHOR, "Find Peter. Tell him I waited."));
             check(h, ClaireEchoes.hers(inv.getItem(0)) && ClaireEchoes.hers(inv.getItem(2)) && ClaireEchoes.hers(inv.getItem(3))
                     && !ClaireEchoes.hers(inv.getItem(1)), "Hers: her day, her guide, her note; not Noah's");
 
@@ -272,24 +268,6 @@ public final class WayBackTheftGameTests {
             last = now;
         }
         check(h, last.chars().filter(c -> c != ' ').count() < text.chars().filter(c -> c != ' ').count() / 2, "Most of it is gone by the end: " + last);
-
-        LastDayFinale.Finale vision = VisionGeometry.finale();
-        LastDayFinale.Finale f = new LastDayFinale.Finale(5, vision.entry(), vision.exit(), List.of(), true);
-        List<Integer> cue = new ArrayList<>(f.encode());
-        cue.addAll(f.encodeTakers());
-        LastDayFinale.Finale back = LastDayFinale.Finale.decodeTaken(cue, 0);
-        check(h, back.stolen() && !back.taken(), "The film's cue carries the theft");
-        check(h, !LastDayFinale.Finale.decodeTaken(new ArrayList<>(vision.encode()), 0).stolen(), "An old cue without it reads as not stolen");
-        check(h, f.claireShown(LastDayFinale.Finale.TAKEN) && !f.claireShown(LastDayFinale.Finale.GONE), "She is gone at GONE");
-        check(h, !f.thiefShown(LastDayFinale.Finale.TAKEN - 1) && f.thiefShown(LastDayFinale.Finale.TAKEN) && !f.thiefShown(LastDayFinale.Finale.GONE),
-                "His hand on her from TAKEN to GONE");
-        check(h, vision.claireShown(LastDayFinale.Finale.GONE + 50) && !vision.thiefShown(LastDayFinale.Finale.TAKEN), "Unchanged in a world he never touched");
-        Vec3 her = f.claire(LastDayFinale.Finale.TAKEN), ahead = f.exit().subtract(her).multiply(1, 0, 1).normalize();
-        Vec3 off = f.thief().subtract(her), left = new Vec3(ahead.z, 0, -ahead.x);
-        check(h, off.dot(left) > 0.9 && off.dot(left) < 1.3 && Math.abs(off.dot(ahead)) < 0.5,
-                "He stands at her left shoulder, side-on, clear of her arms reaching ahead: " + off);
-        Vec3 look = f.thiefLook().subtract(f.thief()).multiply(1, 0, 1).normalize();
-        check(h, look.dot(left) < -0.99, "He faces straight across her: " + look);
 
         for (float t = 0; t < TheftGeometry.END; t += 1) check(h, TheftGeometry.camera(t) != null, "A shot at every tick: " + t);
         check(h, TheftGeometry.camera(TheftGeometry.END) == null, "None after it");

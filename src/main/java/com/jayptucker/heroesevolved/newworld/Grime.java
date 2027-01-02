@@ -24,7 +24,7 @@ import java.util.UUID;
  * dust/debris on them for 1 Minecraft day after they land ... the same dirt and blood on them that everyone has during the
  * intro story"): from the moment they strike, for {@link #DAY} ticks, whatever they do meanwhile (die, leave, change
  * world). A night slept through counts. Everything that asks who is dirty, and how dirty still, asks here. Kept in
- * {@link NewWorldData}, told to everyone, drawn by {@code render/LastDayGrimeLayer}, the Last Day's own.
+ * {@link NewWorldData}, told to everyone, drawn by {@code render/GrimeLayer}, the Last Day's own.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Grime {

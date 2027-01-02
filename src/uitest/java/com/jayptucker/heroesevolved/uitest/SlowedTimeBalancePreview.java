@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.PlayerTimeSlow;
 import com.jayptucker.heroesevolved.time.TemporalSharing;
 import com.jayptucker.heroesevolved.time.TimeFlow;
@@ -112,7 +111,7 @@ public final class SlowedTimeBalancePreview {
     }
 
     private static void stage(ServerPlayer player) {
-        PrologueService.skip(player); CryoChamberService.release(player);
+        CryoChamberService.release(player);
         ServerLevel world = player.getServer().overworld();
         for (int x = 7; x <= 11; x++) for (int z = 7; z <= 11; z++) world.setChunkForced(x, z, true);
         // Stone under the scene, so the clock reads against an even floor.

@@ -6,13 +6,11 @@ import com.jayptucker.heroesevolved.network.ClientJournalState;
 import com.jayptucker.heroesevolved.network.ObjectiveActionPayload;
 import com.jayptucker.heroesevolved.network.JournalRequestPayload;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
-import com.jayptucker.heroesevolved.story.LastSignalService.Phase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -28,7 +26,7 @@ public final class JournalScreen extends HeroScreen {
     private static final int LEAD = 0xFF60C8D0, BAD = 0xFFE06060;
 
     private enum Chapter {
-        OBJECTIVES("Objectives"), SIGNAL("The Last Signal"), RECORDS("Records"), DREAMS("Dreams"), WAY_BACK("The way back"), WATCHMAKER("The watchmaker");
+        OBJECTIVES("Objectives"), STORY("The story"), RECORDS("Records"), DREAMS("Dreams"), WAY_BACK("The way back");
         final String title;
         Chapter(String title) { this.title = title; }
     }
@@ -67,8 +65,10 @@ public final class JournalScreen extends HeroScreen {
         int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4;
         int sideW = Mth.clamp(contentWidth() / 4, 100, 140);
         // The chapters.
-        for (int i = 0; i < Chapter.values().length; i++) {
-            Chapter c = Chapter.values()[i];
+        List<Chapter> shown = chapters(journal);
+        if (!shown.contains(chapter)) chapter = Chapter.OBJECTIVES;
+        for (int i = 0; i < shown.size(); i++) {
+            Chapter c = shown.get(i);
             int y = top + i * 22;
             boolean active = c == chapter, over = mouseX >= x && mouseX < x + sideW && mouseY >= y && mouseY < y + 20;
             g.fill(x, y, x + sideW, y + 20, active ? theme.rowActive() : over ? theme.rowHover() : 0x44000000);
@@ -103,8 +103,13 @@ public final class JournalScreen extends HeroScreen {
         }
     }
 
+    /** The chapters there are for this player: what villagers dreamed and what was done with time are the old world's. */
+    private static List<Chapter> chapters(StoryJournalPayload j) {
+        return j == null || j.crossed() ? List.of(Chapter.OBJECTIVES, Chapter.STORY, Chapter.RECORDS) : List.of(Chapter.values());
+    }
+
     /** A chapter's name: the story's own page is Volume Two's for whoever has crossed into it. */
-    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.SIGNAL && j != null && j.crossed() ? second() ? "\"Truth and Consequences\"" : "\"Reborn\"" : c.title; }
+    private static String title(Chapter c, StoryJournalPayload j) { return c == Chapter.STORY && j != null && j.crossed() ? second() ? "\"Truth and Consequences\"" : "\"Reborn\"" : c.title; }
     private static boolean second() { return com.jayptucker.heroesevolved.client.reborn.RebornClient.known().chapter() == 2; }
 
     private static String progress(Chapter c, StoryJournalPayload j) {
@@ -115,26 +120,13 @@ public final class JournalScreen extends HeroScreen {
                     : ClientObjectives.done() + " of " + ClientObjectives.all() + " done";
         }
         if (j == null) return "";
-        if (c == Chapter.SIGNAL && j.crossed()) return second() ? "Volume Two, Chapter Two" : "Volume Two, Chapter One";
+        if (c == Chapter.STORY && j.crossed()) return second() ? "Volume Two, Chapter Two" : "Volume Two, Chapter One";
         return switch (c) {
             case OBJECTIVES -> "";
-            case SIGNAL -> switch (j.signalPhase()) {
-                case UNHEARD -> "search for the relay";
-                case RECEIVED, SEARCHING -> "relay ruins";
-                case ISOLATE, COOL -> "stasis annex";
-                case RESCUE -> "extraction";
-                case COMPLETE -> "both sleepers safe";
-            };
+            case STORY -> "";
             case RECORDS -> j.records().size() + " of " + j.recordTotal() + " found";
             case DREAMS -> j.memories().size() + " of " + j.memoryTotal() + " heard";
             case WAY_BACK -> Integer.bitCount(j.temporalMilestones() & 31) + " of " + MILESTONES.length;
-            case WATCHMAKER -> switch (j.sylarChapter()) {
-                case 0 -> "nothing yet";
-                case 1 -> "the prisoner";
-                case 2 -> "his cell is open";
-                case 3 -> "beaten";
-                default -> "beaten " + j.sylarDefeats() + "x";
-            };
         };
     }
 
@@ -243,8 +235,7 @@ public final class JournalScreen extends HeroScreen {
             case REBORN -> 1;
             case GROWTH -> 2;
             case WORLD -> 3;
-            case STORY -> 4;
-            case FIGHTS -> 5;
+            case FIGHTS -> 4;
         }));
         return out;
     }
@@ -262,25 +253,14 @@ public final class JournalScreen extends HeroScreen {
     private List<Line> lines(StoryJournalPayload j, int wrap) {
         List<Line> out = new ArrayList<>();
         switch (chapter) {
-            case SIGNAL -> {
+            case STORY -> {
                 add(out, Component.literal(j.lead()), LEAD, wrap, 0);
-                if (j.crossed()) {
-                    if (!j.sofar().isEmpty()) { gap(out); heading(out, "WHAT YOU MISSED"); add(out, Component.literal(j.sofar()), theme.text(), wrap, 0); }
-                    if (!j.roll().isEmpty()) {
-                        gap(out);
-                        heading(out, "WHO FELL WITH YOU");
-                        for (String who : j.roll()) add(out, Component.literal(who.startsWith("+") ? "✔  " + who.substring(1) : "○  " + who.substring(1) + ", not in the town"),
-                                who.startsWith("+") ? theme.text() : theme.muted(), wrap, 4);
-                    }
-                    break;
-                }
-                if (j.signalLocation() != null && j.signalPhase() != Phase.COMPLETE) {
+                if (!j.sofar().isEmpty()) { gap(out); heading(out, "WHAT YOU MISSED"); add(out, Component.literal(j.sofar()), theme.text(), wrap, 0); }
+                if (!j.roll().isEmpty()) {
                     gap(out);
-                    add(out, Component.literal("Relay ruins  ·  X " + j.signalLocation().getX() + "  Z " + j.signalLocation().getZ()), theme.text(), wrap, 0);
-                }
-                if (j.signalPhase() == Phase.RESCUE || j.signalPhase() == Phase.COMPLETE) {
-                    gap(out);
-                    add(out, Component.literal(j.signalRescued() + " of 2 sleepers safe"), theme.text(), wrap, 0);
+                    heading(out, "WHO FELL WITH YOU");
+                    for (String who : j.roll()) add(out, Component.literal(who.startsWith("+") ? "✔  " + who.substring(1) : "○  " + who.substring(1) + ", not in the town"),
+                            who.startsWith("+") ? theme.text() : theme.muted(), wrap, 4);
                 }
             }
             case RECORDS -> {
@@ -290,7 +270,7 @@ public final class JournalScreen extends HeroScreen {
                 if (unfound > 0) {
                     gap(out);
                     add(out, Component.literal(unfound + (unfound == 1 ? " record is" : " records are")
-                            + " still to find in the bunker and ruins."), theme.muted(), wrap, 0);
+                            + " still to find."), theme.muted(), wrap, 0);
                 }
             }
             case DREAMS -> {
@@ -307,59 +287,6 @@ public final class JournalScreen extends HeroScreen {
                     add(out, Component.literal((done ? "✔  " : "○  ") + MILESTONES[i][0]).withStyle(ChatFormatting.BOLD), done ? GREEN : theme.text(), wrap, 0);
                     add(out, Component.literal(MILESTONES[i][1]), done ? theme.muted() : theme.text(), wrap, 14);
                     gap(out);
-                }
-            }
-            case WATCHMAKER -> {
-                add(out, Component.literal(switch (Math.max(0, Math.min(4, j.sylarChapter()))) {
-                    case 0 -> "Nothing has happened... yet.";
-                    case 1 -> "A hatch has opened in the floor of Cell 3, Gabriel Gray's old cell in the bunker's containment block. Below it is "
-                            + "Level 5, where the Company kept him, and he is still there, behind glass, a hundred and three years later. "
-                            + "By his cell, their watch list is being crossed out, one name a night. Stay near the people on it after dark.";
-                    case 2 -> "His cell is open and he is out. He doesn't come for you; he watches. Once your power grows (Power Level 4), "
-                            + "look twice: a man who stands too still, an animal that stares, a friend who says the wrong thing. Catch him "
-                            + "looking and he goes; let him watch and he learns how you fight. One day he will want to see it for himself, "
-                            + "on open ground, and nobody dies of that.";
-                    case 3 -> "He has been beaten. A brass movement from his watch makes a Repair Ticket, and Gray & Sons will see you in his Collection.";
-                    default -> "You beat him in his Collection. Break the case he draws from and his own power turns on him; "
-                            + "a brass movement from his watch makes a Repair Ticket for another fight.";
-                }), j.sylarChapter() == 0 ? theme.muted() : theme.text(), wrap, 0);
-                if (!j.sylarList().isEmpty()) {
-                    gap(out);
-                    heading(out, "THE WATCH LIST");
-                    for (String row : j.sylarList()) {
-                        if (row.length() < 2 || row.charAt(0) == 'w') continue;
-                        char mark = row.charAt(0);
-                        String text = row.substring(2);
-                        Component line = switch (mark) {
-                            case 'x', 'X', 'g' -> Component.literal(text).withStyle(ChatFormatting.STRIKETHROUGH);
-                            case 'y' -> Component.literal(text + "  (you)").withStyle(ChatFormatting.BOLD);
-                            default -> Component.literal(text);
-                        };
-                        int color = switch (mark) {
-                            case 'x', 'g' -> theme.muted();
-                            case 'X' -> BAD;
-                            default -> theme.text();
-                        };
-                        add(out, line, color, wrap, 4);
-                    }
-                }
-                List<String> watched = j.sylarList().stream().filter(row -> row.startsWith("w|")).toList();
-                if (!watched.isEmpty()) {
-                    gap(out);
-                    heading(out, "WATCHED");
-                    for (String row : watched) add(out, Component.literal(row.substring(2)), theme.text(), wrap, 4);
-                }
-                if (!j.sylarLearned().isEmpty()) {
-                    gap(out);
-                    heading(out, "HIS COLLECTION");
-                    for (String id : j.sylarLearned()) {
-                        ResourceLocation power = ResourceLocation.tryParse(id);
-                        add(out, Component.literal("• " + (power == null ? id : Component.translatable("ability." + power.getNamespace() + "." + power.getPath()).getString())), BAD, wrap, 4);
-                    }
-                }
-                if (j.sylarDefeats() > 0) {
-                    gap(out);
-                    add(out, Component.literal("You have beaten him " + j.sylarDefeats() + (j.sylarDefeats() == 1 ? " time." : " times.")), theme.text(), wrap, 0);
                 }
             }
         }

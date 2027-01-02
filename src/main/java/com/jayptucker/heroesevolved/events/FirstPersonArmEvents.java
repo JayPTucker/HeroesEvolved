@@ -162,7 +162,7 @@ public final class FirstPersonArmEvents {
             if (showSleeve) sleeve.render(poseStack, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             com.jayptucker.heroesevolved.client.PartLayer.firstPersonGround(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, arm, sleeve, event.getPartialTick());
             // The dirt and blood of the fall into the new world.
-            com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
+            com.jayptucker.heroesevolved.render.GrimeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, sleeve, event.getPartialTick());
             // A relic it is using.
             com.jayptucker.heroesevolved.client.RelicLayer.firstPersonArm(poseStack, view, event.getMultiBufferSource(), event.getPackedLight(), player, side, frame.pose(), frame.age());
             float heat = RadiationGlowLayer.arms(player, RadiationVisuals.heat(player));

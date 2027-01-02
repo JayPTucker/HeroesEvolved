@@ -1,5 +1,8 @@
 # Peter
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 At the end of the way back (the time-travel trip to the night of the explosion), once Sylar is beaten in the frozen
 city, Peter is still lying in the road. He asks you to leave him there. You don't: he always comes home with you.
 

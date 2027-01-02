@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 /**
  * A renderer that draws its own speaker's face for the dialogue box's portrait ({@code gui/screen/DialogueScreen}). The
  * box frames a person: a bust a little above half their height, or the head of a {@code HeadedModel}. A creature built
- * any other way shows it something else (the Wither, ten blocks tall, showed the star in its ribs), so its renderer
+ * any other way shows it something else (a boss ten blocks tall showed the star in its ribs), so its renderer
  * implements this and says where its face is.
  */
 public interface FacePortrait<T extends LivingEntity> {

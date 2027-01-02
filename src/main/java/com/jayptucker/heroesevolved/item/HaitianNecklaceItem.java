@@ -29,7 +29,7 @@ import java.util.List;
  * Worn (anywhere in your inventory), every power within sixteen blocks is quiet, yours too, as in a dampener's field
  * ({@link #worn} and {@code dampener/NecklaceField}, which {@code Dampening.dampened} asks), so nothing can copy or take
  * yours either; no telepath can reach
- * your mind; the Company loses track of you (no attention, no new operation against you); and Sylar can't find you.
+ * your mind.
  */
 public final class HaitianNecklaceItem extends Item {
     private static final String WORN = "worn";

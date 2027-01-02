@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.client.newworld.GrimeClient;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink;
 import net.minecraft.client.CameraType;
@@ -39,7 +38,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * The fall's dirt and blood on players (newworld/Grime, render/LastDayGrimeLayer), standing on a flat world: four of them
+ * The fall's dirt and blood on players (newworld/Grime, render/GrimeLayer), standing on a flat world: four of them
  * just landed, one with each set of cuts, from the front, the back and close up; the same four through their day; in two
  * pieces of armor; and your own hands, idle, in a gesture and on Hiro's sword. {@code ./gradlew runClient --init-script tools/grime-preview.init.gradle};
  * photographs in {@code build/grime-preview/screenshots/}.
@@ -113,7 +112,6 @@ public final class GrimePreview {
             ClientScreenTintState.clear();
             mc.getToasts().clear();
         }
-        if (age == 60) server(PrologueService::skip);
         if (age == 76) server(p -> {
             CryoChamberService.release(p);
             p.removeAllEffects();

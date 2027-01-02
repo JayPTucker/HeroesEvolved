@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.dungeon.EndbornEntity.Act;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.mission.Missions;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
-import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
@@ -42,6 +41,7 @@ import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import static com.jayptucker.heroesevolved.reborn.ReunionGeometry.*;
+
 
 /** Volume Two, Chapter Two: the lamp in his window, what came down in the wood, who was there first, and the bell over Peter's door. */
 @GameTestHolder("heroesevolved")

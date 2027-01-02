@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.radiation.NuclearFallout;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -176,7 +175,6 @@ public final class GiftedPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip); return; }
         if (age == 110) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
@@ -305,7 +303,6 @@ public final class GiftedPreview {
                 GiftedVillagers.give(v, null);
                 v.moveTo(CRATER_X + .5, CRATER_TOP + 1, CRATER_Z + .5, 180, 0);
                 world(p).addFreshEntity(v);
-                log("meltdown " + (VillagerMeltdown.start(v, 80) != null));
                 p.teleportTo(world(p), CRATER_X - 120.5, CRATER_TOP + 50, CRATER_Z + .5, -90, 20);
                 hover(p);
             });

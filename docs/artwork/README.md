@@ -1,5 +1,8 @@
 # The Unfinished Hour artwork
 
+From [Volume One](../volume-one/README.md), taken out of the mod in January 2027. The two originals stay here; the map palettes,
+`tools/PreparePropheticArt.java` and the code that hung them are in commit `73bb94f4`.
+
 Original artwork generated for Heroes Evolved using the built-in imagegen tool on October 26, 2026. The revised outcome was edited from the original image using the same tool. Full-resolution sources live beside this file; only the two 16,384-byte vanilla-map palette assets ship in the mod. `tools/PreparePropheticArt.java` performs area sampling and palette conversion during asset preparation. The server reads the prepared bytes without image processing or a graphics dependency.
 
 Saved project assets:

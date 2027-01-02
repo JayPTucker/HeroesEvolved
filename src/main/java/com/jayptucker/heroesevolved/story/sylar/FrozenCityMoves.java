@@ -13,11 +13,8 @@ import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.Flight;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.Slab;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose;
 import com.jayptucker.heroesevolved.styles.Piece;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -36,7 +33,7 @@ import java.util.*;
 import static com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.*;
 
 /**
- * Sylar's moves in the frozen city ({@code docs/time-travel-plan.md}, "The fight as designed for step 5"). The idea is the
+ * Sylar's moves in the frozen city ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for step 5"). The idea is the
  * Collection's, <b>he sees how it works</b>: every telegraph is his brass schematic assembling, exactly its windup long, and
  * the move lands as the last part seats. In stopped time he takes the moment itself apart: what hangs still in the air is
  * his to throw. Every spot is fixed when the windup starts, so moving beats it; area moves aim at every fighter.
@@ -632,39 +629,25 @@ final class FrozenCityMoves {
             f -> { f.blurLeg = 0; f.blurTick = 0; f.hit.clear(); },
             NOTHING);
 
-    /**
-     * The Light at 6:14 (phase 3): he rises and burns everyone who can see him; only a wall saves you. If he never saw Ted's
-     * light, the frozen fireball over ground zero brightens instead, and its glare comes down the avenue onto Primatech's
-     * forecourt: it burns everyone there it can see, so the cover is any wall between you and the fireball.
-     */
+    /** The Light at 6:14 (phase 3): he rises and burns everyone who can see him; only a wall saves you. */
     static final Move LIGHT = new Move("light", Pose.RAISED, LIGHT_WINDUP, 460, true, true,
             (f, t, d) -> f.phase == 3 ? 6 : 0,
             (f, t) -> {
-                f.breath = f.level.getServer() == null || !SylarData.holds(f.level.getServer(), ModAbilities.RADIATION_ID);
-                if (f.breath) {
-                    Vec3 ball = fireball();
-                    SetPiecePayload.send(f.level, Piece.SYLAR_LIGHT_MARK, FrozenCityGeometry.anchor(3), ball, 1, null);
-                    f.sound(ball, SoundEvents.BLAZE_SHOOT, 2.0F, 0.4F);
-                    for (ServerPlayer p : f.party) SylarVoice.warn(p, "story.heroesevolved.sylar.city.warn.breath");
-                } else {
-                    Vec3 c = feet(f);
-                    f.hoverY = c.y + LIGHT_RISE;
-                    f.sylar.setNoGravity(true);
-                    SetPiecePayload.send(f.level, Piece.SYLAR_LIGHT_MARK, c, c.add(0, LIGHT_RISE + 1.6, 0), 1, f.sylar);
-                    f.sound(c, SoundEvents.BEACON_POWER_SELECT, 1.6F, 0.5F);
-                    for (ServerPlayer p : f.party) SylarVoice.warn(p, "story.heroesevolved.sylar.warn.light");
-                }
+                Vec3 c = feet(f);
+                f.hoverY = c.y + LIGHT_RISE;
+                f.sylar.setNoGravity(true);
+                SetPiecePayload.send(f.level, Piece.SYLAR_LIGHT_MARK, c, c.add(0, LIGHT_RISE + 1.6, 0), 1, f.sylar);
+                f.sound(c, SoundEvents.BEACON_POWER_SELECT, 1.6F, 0.5F);
+                for (ServerPlayer p : f.party) SylarVoice.warn(p, "story.heroesevolved.sylar.warn.light");
                 return true;
             },
             NOTHING,
             f -> {
-                Vec3 eye = f.breath ? fireball() : f.sylar.getEyePosition();
-                Vec3 centre = f.breath ? FrozenCityGeometry.anchor(3) : feet(f);
-                SetPiecePayload.send(f.level, Piece.SYLAR_LIGHT, eye, centre, 1, f.breath ? null : f.sylar);
-                double reach = f.breath ? LIGHT_REACH + 30 : LIGHT_REACH + 8;
+                Vec3 eye = f.sylar.getEyePosition(), centre = feet(f);
+                SetPiecePayload.send(f.level, Piece.SYLAR_LIGHT, eye, centre, 1, f.sylar);
+                double reach = LIGHT_REACH + 8;
                 for (LivingEntity foe : f.foes(centre, reach)) {
-                    // The fireball is far off over ground zero: what counts is whether it can see you, not how near it is.
-                    if (!f.breath && foe.distanceToSqr(eye) > reach * reach || !SylarMoves.seenFrom(f.level, f.sylar, eye, foe)) continue;
+                    if (foe.distanceToSqr(eye) > reach * reach || !SylarMoves.seenFrom(f.level, f.sylar, eye, foe)) continue;
                     hit(f, foe, FrozenCityGeometry.LIGHT + foe.getMaxHealth() * LIGHT_SHARE / (power(f.phase) * BossScaling.blowScale(f.average)), true);
                     foe.igniteForSeconds(5);
                 }
@@ -673,7 +656,7 @@ final class FrozenCityMoves {
                 f.sound(centre, SoundEvents.BEACON_ACTIVATE, 2.0F, 0.5F);
                 descend(f);
                 FrozenCityFight.spend(f);
-                for (ServerPlayer p : f.party) SylarVoice.say(p, f.breath ? "story.heroesevolved.sylar.city.breath" : "story.heroesevolved.sylar.city.light");
+                for (ServerPlayer p : f.party) SylarVoice.say(p, "story.heroesevolved.sylar.city.light");
             },
             f -> descend(f));
 

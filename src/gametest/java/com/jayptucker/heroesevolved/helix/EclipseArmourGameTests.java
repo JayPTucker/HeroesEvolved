@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.helix;
 
-import com.jayptucker.heroesevolved.capture.CaptureGameTests;
+import com.jayptucker.heroesevolved.TestPlayers;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
@@ -66,7 +66,7 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.fabricator", timeoutTicks = 20)
     public static void theFabricatorPlatesANetheritePieceAndItKeepsItsEnchantments(GameTestHelper h) {
-        ServerPlayer smith = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Smith");
+        ServerPlayer smith = TestPlayers.real(h, new BlockPos(2, 2, 2), "Smith");
         BlockPos at = h.absolutePos(new BlockPos(5, 2, 5));
         var level = h.getLevel();
         try {
@@ -105,7 +105,7 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.soak", timeoutTicks = 20)
     public static void itsCoronaSoaksBlowsBeforeHealthButNotHungerOrHazards(GameTestHelper h) {
-        ServerPlayer p = CaptureGameTests.player(h, new BlockPos(3, 2, 3), "Wearer");
+        ServerPlayer p = TestPlayers.real(h, new BlockPos(3, 2, 3), "Wearer");
         var level = h.getLevel();
         try {
             dress(p, true);
@@ -141,7 +141,7 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.eclipse", timeoutTicks = 60)
     public static void theEclipsedSunFillsItUnderOpenSkyOnlyOnePieceAtATime(GameTestHelper h) {
-        ServerPlayer watcher = CaptureGameTests.player(h, new BlockPos(1, 2, 1), "Watcher");
+        ServerPlayer watcher = TestPlayers.real(h, new BlockPos(1, 2, 1), "Watcher");
         ArmorStand stand = stand(h, new BlockPos(5, 2, 5));
         var level = h.getLevel();
         BlockPos roof = h.absolutePos(new BlockPos(5, 5, 5));
@@ -175,7 +175,7 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.cell", timeoutTicks = 20)
     public static void aCoronaCellPoursItsChargeIntoTheSeams(GameTestHelper h) {
-        ServerPlayer p = CaptureGameTests.player(h, new BlockPos(3, 2, 3), "Wearer");
+        ServerPlayer p = TestPlayers.real(h, new BlockPos(3, 2, 3), "Wearer");
         var level = h.getLevel();
         try {
             ItemStack cell = CoronaCellItem.full();
@@ -195,8 +195,8 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.lightning", timeoutTicks = 20)
     public static void lightningTopsItUpToHalfAndOnlyForFriends(GameTestHelper h) {
-        ServerPlayer caster = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Caster");
-        ServerPlayer foe = CaptureGameTests.player(h, new BlockPos(8, 2, 8), "Foe");
+        ServerPlayer caster = TestPlayers.real(h, new BlockPos(2, 2, 2), "Caster");
+        ServerPlayer foe = TestPlayers.real(h, new BlockPos(8, 2, 8), "Foe");
         ArmorStand stand = stand(h, new BlockPos(5, 2, 5));
         var level = h.getLevel();
         try {
@@ -216,7 +216,7 @@ public final class EclipseArmourGameTests {
 
     @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.gifts", timeoutTicks = 20)
     public static void theChargedCuirassFeedsStaminaAndPowerButNotPlainWeapons(GameTestHelper h) {
-        ServerPlayer hero = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Hero");
+        ServerPlayer hero = TestPlayers.real(h, new BlockPos(2, 2, 2), "Hero");
         var level = h.getLevel();
         var target = EntityType.ZOMBIE.create(level);
         try {

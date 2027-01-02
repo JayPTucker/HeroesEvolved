@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.travel;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.company.Pursuit;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
@@ -24,25 +23,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Refugees: a family (two or three villagers, one with a gift) running from the Company to a village. Meet them and they
- * ask for help; soon two agents come up the road behind them ({@link Pursuit}). Walk them in and they settle there, the
- * gifted one its guardian; if the agents reach them, they are taken.
+ * Refugees: a family (two or three villagers, one with a gift) whose home is gone, on the road to a village. Walk them
+ * in past whatever is out there and they settle, the gifted one its guardian.
  */
 public final class Refugees extends Party {
-    /** The agents come up the road this long after a player first meets them. */
-    public static final int PURSUIT_AFTER = 200;
     final List<Villager> family = new ArrayList<>();
     ResourceLocation gift;
     ServerPlayer met;
-    int pursueAt = -1;
-    Pursuit pursuit;
     boolean settled;
 
     private Refugees(ServerLevel level, Vec3 start, BlockPos bell) { super(level, start, bell); }
 
     @Override public Party.Kind kind() { return Party.Kind.REFUGEES; }
     public List<Villager> family() { return List.copyOf(family); }
-    public Pursuit pursuit() { return pursuit; }
     public boolean settled() { return settled; }
 
     static Refugees start(ServerLevel level, Vec3 at, BlockPos bell) {
@@ -70,28 +63,19 @@ public final class Refugees extends Party {
     @Override void met(ServerPlayer p) {
         if (met != null) return;
         met = p;
-        pursueAt = age + PURSUIT_AFTER;
         Mob lead = lead();
-        if (lead != null) Shouts.say(level, lead, "Please, they're right behind us!", 100);
+        if (lead != null) Shouts.say(level, lead, "Please, how much further is it?", 100);
     }
 
-    /** Hurried along: the walk is quicker for being chased. */
+    /** They hurry: nobody wants to be out here after dark. */
     @Override void walk() {
         for (Mob m : members) if (m.isAlive() && !m.isRemoved()) goTo(m, slot(m, 0), 0.75F);
     }
 
-    @Override void business() {
-        if (pursueAt >= 0 && age >= pursueAt && pursuit == null && met != null && stage == Stage.ROAD) {
-            pursueAt = -1;
-            pursuit = Pursuit.start(level, met, family, center.subtract(heading.scale(30)));
-            if (pursuit != null) pursuit.headedFor(bell, village);
-        }
-    }
-
     /**
-     * They made it: they belong to the village now, and the one with a gift guards it. Walking them in past the Company
+     * They made it: they belong to the village now, and the one with a gift guards it. Walking them in
      * is a trouble beaten, remembered and thanked by the one rule (VillageMemory.record, VillageThanks): saved if all of
-     * them made it, hit if some were taken; whoever met them on the road brought them in.
+     * them made it, hit if some were lost; whoever met them on the road brought them in.
      */
     @Override void arrive() {
         settled = true;
@@ -103,7 +87,6 @@ public final class Refugees extends Party {
             com.jayptucker.heroesevolved.village.Settlers.takeIn(level, bell, v);
             if (GiftedVillagers.gift(v) != null) Renegades.guard(v, gift, bell);
         }
-        if (pursuit != null) pursuit.reached();
         Growth.sheltered(level, bell);
         List<ServerPlayer> there = near(24);
         // Whoever met them on the road; else whoever is nearest them now.
@@ -113,7 +96,7 @@ public final class Refugees extends Party {
                 hero, there, alive, family.size());
         for (ServerPlayer p : there)
             p.sendSystemMessage(Component.literal("The family reaches " + village + ". They're safe.").withStyle(ChatFormatting.GREEN));
-        BandChatter.news(level, bell, village + " took in a family off the road. Nobody's saying who from.", 24_000);
+        BandChatter.news(level, bell, village + " took in a family off the road. Make them welcome.", 24_000);
         over();
     }
 
@@ -122,14 +105,9 @@ public final class Refugees extends Party {
         return true;
     }
 
-    @Override void gone() {
-        if (pursuit != null && !pursuit.over()) pursuit.cancel();
-        super.gone();
-    }
-
     @Override void fell() {
         if (settled) return;
-        for (ServerPlayer p : near(64)) p.sendSystemMessage(Component.literal("The Company has them all.").withStyle(ChatFormatting.GRAY));
-        BandChatter.news(level, bell, "They say the Company caught a family on the road to " + village + ".", 24_000);
+        for (ServerPlayer p : near(64)) p.sendSystemMessage(Component.literal("None of them made it.").withStyle(ChatFormatting.GRAY));
+        BandChatter.news(level, bell, "They say a family never made it to " + village + ". Mind the road.", 24_000);
     }
 }

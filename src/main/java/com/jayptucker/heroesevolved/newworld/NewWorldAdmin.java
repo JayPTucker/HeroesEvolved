@@ -43,9 +43,10 @@ public final class NewWorldAdmin {
         NewWorldData data = NewWorldData.get(server);
         List<String> parts = new ArrayList<>();
         parts.add(data.crossed().isEmpty() ? "Nobody has crossed yet" : data.crossed().size() + " crossed");
+        if (Beginning.status(server) != null) parts.add(Beginning.status(server));
         parts.add(Landfall.status().replaceAll("\\.$", ""));
-        parts.add(NewWorld.newcomersFall(server) ? "newcomers come down into it" : "newcomers start in the old world (the End isn't won)");
-        if (data.oldPowers()) parts.add("old powers may be given to those who crossed (testing)");
+        if (!Beginning.here(server)) parts.add(NewWorld.newcomersFall(server) ? "newcomers come down into it" : "newcomers start in the old world (the End isn't won)");
+        if (data.oldPowers()) parts.add("old powers may be given (testing)");
         parts.add(data.podium() ? "its End's way out is set down" : "nobody has been to its End");
         parts.add(com.jayptucker.heroesevolved.worldwalking.Bearer.status(server));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (ShopDoor.left(p) > 0) parts.add(p.getGameProfile().getName() + "'s door to the shop stands for " + Math.max(1, ShopDoor.left(p) / 20) + " s yet");
@@ -149,7 +150,7 @@ public final class NewWorldAdmin {
     /** Lets old powers be given to those who crossed, or bars them again. */
     public static String oldPowers(MinecraftServer server, boolean allowed) {
         NewWorldData.get(server).oldPowers(allowed);
-        return allowed ? "Old powers may now be given to those who crossed (for testing)." : "Those who crossed can't be given old powers again.";
+        return allowed ? "Volume One's powers may be given now (for testing), and are on the list." : "Nobody can be given Volume One's powers again.";
     }
 
     /**

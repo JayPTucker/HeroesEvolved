@@ -258,7 +258,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT -> true;
+            case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL -> true;
             default -> false;
         }) {
             skills(stack, arm, side, pose, time, poseAge);
@@ -658,17 +658,6 @@ public final class FirstPersonArmGeometry {
                 float ease = Beats.move(age, 4, 10, Ease.SMOOTH);
                 spread = .44F + .06F * lift; height = -.66F + .44F * lift - .2F * ease; depth = -.46F;
                 pitch = -96 + 62 * lift - 40 * ease; yaw = 4 - 10 * lift;
-            }
-            // Palms thrust down and back: only the forearms show, in the bottom corners, pointing down.
-            case QUAKE_BRACE -> {
-                // Forearms crossed in front of her, below the crosshair.
-                spread = .12F; height = main ? -.38F : -.42F; depth = -.4F; pitch = -74; yaw = 46;
-            }
-            case QUAKE_ROOT -> {
-                // Both hands low at the corners for balance, pressed down as the foot lands.
-                float stomp = Beats.move(age, QuakeMotion.LIFTED, QuakeMotion.STOMPED, Ease.DRIVE), jar = Beats.jolt(age, QuakeMotion.STOMPED, 5);
-                spread = .5F; height = (main ? -.42F : -.4F) - .06F * stomp - .05F * jar; depth = -.44F;
-                pitch = -92 - 10 * stomp; yaw = -4;
             }
             // Regeneration: the giving hand stays below the crosshair, everything else at the edges.
             default -> { }

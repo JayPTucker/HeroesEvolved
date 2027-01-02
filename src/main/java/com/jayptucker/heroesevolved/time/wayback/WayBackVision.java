@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.time.wayback;
 
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.QuietMoment;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
@@ -29,7 +28,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Vibe owner sees the trip coming ({@code docs/time-travel-plan.md}, "The Vibe vision"): a few minutes after they log
+ * The Vibe owner sees the trip coming ({@code docs/volume-one/way-back-plan.md}, "The Vibe vision"): a few minutes after they log
  * in, once, they leave their body for one of Vibe's visions of the future, set in the past: the Last Day's ending held
  * still, Peter on one knee holding the blast, Sylar at his back with the sword drawn, and three people facing Sylar:
  * the Vibe owner, the Space-Time owner and one more (an ally of the Space-Time owner, or anyone online).
@@ -196,7 +195,7 @@ public final class WayBackVision {
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         if (city != null) {
             clearStale(city);
-            if (!TimeIntroService.sceneRunning() && !PrologueService.running() && !WayBack.usingCity())
+            if (!TimeIntroService.sceneRunning() && !WayBack.usingCity())
                 TimeIntroService.forceCity(city, false);
         }
     }

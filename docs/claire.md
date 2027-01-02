@@ -1,5 +1,8 @@
 # Claire Bennet: the call, the cage, and home
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar learns from
 the time traveller's own later self that his power can travel, folds away, and the first thing he does with it is come
 back for Claire. This page is what the player sees from then
@@ -76,7 +79,7 @@ air.
 ## Claire in the Wither's fight
 
 The first time each of you goes in, the fight opens with its chapter's title, **CHAPTER FOUR, "FIGHT OR FLIGHT"**, which
-shows her up there before the Wither comes ([wither.md](wither.md), "The title over her fight").
+shows her up there before the Wither comes ([wither.md](volume-one/wither.md), "The title over her fight").
 
 Claire is caged high above the Ossuary's dais, hanging from a chain that runs up into the dark. She wears what she had
 on the night of the Last Day (her cheerleading uniform, red and white with gold trim and a round badge). Once she has slept

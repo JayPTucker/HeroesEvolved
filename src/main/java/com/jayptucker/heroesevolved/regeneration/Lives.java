@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.regeneration;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
@@ -60,7 +59,7 @@ final class Lives {
     // ---- On the ground
     /** The friend they look at, down or not. */
     static LivingEntity target(ServerPlayer p) { return RegenMoves.aimFriend(p, RegenGeometry.LIFE_REACH); }
-    static boolean down(LivingEntity t) { return t instanceof ServerPlayer f && (BodyService.isDowned(f) || Downed.downed(f)); }
+    static boolean down(LivingEntity t) { return t instanceof ServerPlayer f && BodyService.isDowned(f); }
 
     static final class Push extends Hands {
         final LivingEntity t;
@@ -94,7 +93,7 @@ final class Lives {
     static void up(ServerPlayer p, LivingEntity t) {
         if (!(t instanceof ServerPlayer f)) return;
         Growth k = t.getLastDamageSource() == null ? null : Growth.of(t.getLastDamageSource());
-        if (!BodyService.revive(f)) Downed.revive(f, p);
+        BodyService.revive(f);
         f.setHealth(Math.max(f.getHealth(), f.getMaxHealth() * .5F));
         warm(p, f, k);
         MasteryService.awardRescue(p, 20);

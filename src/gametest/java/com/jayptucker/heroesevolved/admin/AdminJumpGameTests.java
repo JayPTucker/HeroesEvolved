@@ -18,8 +18,6 @@ import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
-import com.jayptucker.heroesevolved.story.sylar.SylarData;
-import com.jayptucker.heroesevolved.story.sylar.SylarStalk;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
 import com.jayptucker.heroesevolved.turning.TurningData;
@@ -180,15 +178,13 @@ public final class AdminJumpGameTests {
                     h.assertTrue(EndData.get(server).completed && PeterData.get(server).crossed(), "The old world's story is over");
                     // Back again, the four of them.
                     AdminJump.begin(server, null, four, AdminLayout.line("peter"), AdminLayout.line("peter").stop(""));
-                    h.assertTrue(AdminJump.begin(server, null, four, AdminLayout.line("duel"), AdminLayout.line("duel").stop("")).contains("on the way"), "One at a time");
+                    h.assertTrue(AdminJump.begin(server, null, four, AdminLayout.line("claire"), AdminLayout.line("claire").stop("")).contains("on the way"), "One at a time");
                     return;
                 }
                 for (ServerPlayer p : four) {
                     String name = p.getGameProfile().getName();
                     h.assertTrue(p.level() == server.overworld() && !NewWorld.crossed(p), name + " never crossed");
                     h.assertTrue(PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked() && !NewPowers.is(e.getKey())).isPresent(), name + " has an old power, awake: " + PlayerAbilityService.getData(p).assignedPower());
-                    h.assertTrue(PlayerProgressionService.getPowerLevel(p) >= SylarStalk.gate(4), name + " is at the Level it takes: " + PlayerProgressionService.getPowerLevel(p));
-                    h.assertTrue(SylarData.get(server).stalk(p.getUUID()).duelWon, name + "'s own part of the story is behind them");
                 }
                 h.assertTrue(PlayerAbilityService.getData(lead).assignedPower().orElseThrow().getKey().equals(power) && lead.getInventory().countItem(Items.DIAMOND) == 7, "The power they had, and their things");
                 h.assertTrue(PeterData.taken(server) && !PeterData.get(server).crossed() && !TimeCrack.cracked(server) && !EndData.get(server).completed && Reborn.at(server, Beat.TOWN), "Peter is home, and nothing after it has happened");

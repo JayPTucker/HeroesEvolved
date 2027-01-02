@@ -208,17 +208,8 @@ then it bursts, throwing clear whatever was on them. See [power-intros.md](power
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Eruption** | Pyrokinesis | You heave a cone of the ground's own stone up round the foe and close it over its head; the pyrokinetic fills it with fire until it blows its top and throws the foe up on a column of flame. |
-| **Jawbreaker** | Another geokinetic | One of you raises a ring of stone teeth round the foe; the other splits the ground through it and the ring heaves apart, then the first clenches and the teeth snap shut like a jaw. |
-| **Drop Hammer** | Matter Assembly | The engineer throws up a drop hammer over the foe; you stamp, the shock climbs its posts, and the ram shakes loose and drives the foe into the ground. |
-| **Earthfall** | Flight | The flier climbs with the foe and dives it into the ground; you stamp as it lands, and the ground erupts in a ring of slabs round the crater. |
+Its two-player combos (Eruption, Jawbreaker, Drop Hammer and Earthfall) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).
 
 ## The world feeds it
 

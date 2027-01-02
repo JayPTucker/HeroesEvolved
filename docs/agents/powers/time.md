@@ -877,7 +877,7 @@ of the power decides:
 
 ## The way back: time travel as a story event (December 2026)
 
-The plan, and every decision behind it, is [docs/time-travel-plan.md](../../time-travel-plan.md); build step 1 (the
+The plan, and every decision behind it, is [docs/volume-one/way-back-plan.md](../../volume-one/way-back-plan.md); build step 1 (the
 trigger, the gather, the warning, return tickets, admin), step 2 (the frozen moment), step 3 (the Vibe vision) and step 4
 (the hold) live in `time/wayback`.
 

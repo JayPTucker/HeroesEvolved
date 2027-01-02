@@ -56,7 +56,7 @@ public final class AdminScreen extends Screen {
     private static final int ANSWERS = Page.values().length;
 
     // Where the menu is: kept from one opening to the next, but for the world and the story's line, which follow the player.
-    private static Side side = Side.OLD;
+    private static Side side = Side.NEW;
     private static Page page = Page.PLAYER;
     private static UUID selectedPlayer;
     /** What is open on each page with a list (world and page, to a place's id), and which line of each world's story ("" none). */
@@ -256,15 +256,18 @@ public final class AdminScreen extends Screen {
         }
 
         int at = left + (narrow() ? 46 : 98);
-        for (Side s : Side.values()) {
+        // (With one world to show there is nothing to switch.)
+        boolean both = Side.shown().size() > 1;
+        if (!both) side = Side.NEW;
+        else for (Side s : Side.shown()) {
             String text = narrow() ? s.brief : s.title;
             int each = font.width(text) + 12;
             button(text, at, top + 7, each, 21, () -> { side = s; search = ""; rebuildWidgets(); }, true, side == s, TEXT, "Everything on every page for the " + s.title.toLowerCase(java.util.Locale.ROOT) + ".");
             at += each + 2;
         }
         int refresh = left + panelWidth - 29 - 52;
-        field("Search both worlds", search, "Find anything…", at + 5, top + 9, refresh - at - 10, 17, 40,
-                "Find any event, cutscene, boss, setting or button by name, in both worlds. Click an answer to go there.", value -> { search = value; scroll[side.ordinal()][ANSWERS] = 0; });
+        field(both ? "Search both worlds" : "Search the menu", search, "Find anything…", at + 5, top + 9, refresh - at - 10, 17, 40,
+                "Find any event, cutscene, boss, setting or button by name" + (both ? ", in both worlds" : "") + ". Click an answer to go there.", value -> { search = value; scroll[side.ordinal()][ANSWERS] = 0; });
         button("Refresh", refresh, top + 7, 50, 21, () -> send(Action.REFRESH), true, false, TEXT, "Refresh; also updates every two seconds.");
         button("X", left + panelWidth - 27, top + 7, 20, 21, this::onClose, true, false, TEXT, "Close (Esc)");
 
@@ -327,7 +330,7 @@ public final class AdminScreen extends Screen {
     private void answers() {
         var found = AdminLayout.find(search, side, ROWS);
         pinned = 15;
-        still.add(new Label(x(), bodyTop + 2, w(), found.isEmpty() ? "Nothing in either world is called that. (The Commands page searches commands.)" : found.size() + " found in both worlds. Click one to go there.", MUTED));
+        still.add(new Label(x(), bodyTop + 2, w(), found.isEmpty() ? "Nothing is called that. (The Commands page searches commands.)" : found.size() + " found. Click one to go there.", MUTED));
         int at = 0;
         for (Found f : found) { wide(f.title(), f.where(), x(), at, w(), () -> go(f), false, TEXT, f.title() + "\n" + f.where()); at += 23; }
         extent(at);
@@ -518,7 +521,6 @@ public final class AdminScreen extends Screen {
             boolean can = switch (act.needs()) {
                 case NOTHING -> true;
                 case PLAYER -> target() != null && waits(act.action());
-                case LAST_DAY -> ClientAdminState.get().world().has(AdminStatePayload.World.LAST_DAY);
             };
             acts.add(cell(act.label(), act.action(), act.argument(), act.value(), can, false, act.tip() + later(act.action())));
         }

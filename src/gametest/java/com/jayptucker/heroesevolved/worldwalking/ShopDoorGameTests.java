@@ -38,9 +38,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.List;
-
 import static com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.*;
+
+
 
 /**
  * Hiro's hilt as the handle of Peter's shop door: turned, the door stands ahead of them and opens on a shop that is somewhere else;

@@ -1,10 +1,10 @@
 package com.jayptucker.heroesevolved.aurora;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.combat.Ultimates;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.Shots;
@@ -159,8 +159,8 @@ public final class AuroraUltimates {
                 StyleOps.effect(f, MobEffects.JUMP, 30, 1);
                 StyleOps.effect(f, MobEffects.SLOW_FALLING, 30, 0);
                 if (age % 20 == 0) StyleOps.heal(f, 1);
-                if (f instanceof ServerPlayer down && down != player && Downed.downed(down)) {
-                    Downed.revive(down, player);
+                if (f instanceof ServerPlayer down && down != player && BodyService.isDowned(down)) {
+                    BodyService.revive(down);
                     piece(Piece.AURORA_LEAP, down.position(), down.position().add(0, 1, 0), 2, down, 1);
                 }
             }

@@ -211,7 +211,7 @@ public final class PeterHome {
         if (server.getTickCount() % 20 != 0) return;
         PeterData data = PeterData.get(server);
         // Once, soon after the update that always saves him: a world that won the way back without him.
-        if (!data.checkedOld()) {
+        if (!data.checkedOld() && com.jayptucker.heroesevolved.story.VolumeOne.told()) {
             data.checkOld();
             if (WayBackData.get(server).won()) owed(server);
         }

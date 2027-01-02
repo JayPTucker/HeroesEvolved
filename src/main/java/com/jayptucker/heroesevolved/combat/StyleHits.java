@@ -82,17 +82,6 @@ public final class StyleHits {
         hurt(target, player.damageSources().playerAttack(player), damage);
     }
 
-    /** Locks a body up for {@code ticks}: slowed almost to nothing, weakened, and a creature forgets whom it was after. */
-    public static void stun(LivingEntity target, int ticks) {
-        if (ticks <= 0 || !target.isAlive()) return;
-        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 4, false, false, true));
-        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 1, false, false, true));
-        if (target instanceof net.minecraft.world.entity.Mob mob) {
-            mob.setTarget(null);
-            mob.getNavigation().stop();
-        }
-    }
-
     public static void hurt(LivingEntity target, DamageSource source, float damage) {
         if (!target.isAlive()) return;
         if (depth >= ANSWERS) {

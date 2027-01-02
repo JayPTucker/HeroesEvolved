@@ -94,7 +94,6 @@ public final class TimeCityPreview {
         server.execute(() -> {
             var player = server.getPlayerList().getPlayer(mc.player.getUUID());
             // A new player is enrolled in the Last Day, which keeps them inside its streets: the camera roams the whole city.
-            com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(player);
             player.teleportTo(server.getLevel(TimeIntroService.DIMENSION), x, y, z, yaw, pitch);
         });
     }

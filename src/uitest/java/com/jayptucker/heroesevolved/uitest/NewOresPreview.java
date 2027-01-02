@@ -27,7 +27,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -536,7 +535,6 @@ public final class NewOresPreview {
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (++age >= 100) mc.getToasts().clear();
-        if (age == 104) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (age == 110) server(p -> {
             CryoChamberService.release(p);
             p.setGameMode(GameType.SURVIVAL);

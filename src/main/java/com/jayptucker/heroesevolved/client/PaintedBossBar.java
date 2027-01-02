@@ -22,8 +22,7 @@ import java.util.UUID;
  * The bosses' own bars, as Bosses'Rise gives each of its bosses one built from its shapes: a painted frame (a generator
  * draws it: {@code tools/bar_canvas.py}), a channel filled in the phase's colour with notches every tenth, a glow map
  * tinted the same colour over the frame, a pale trail easing down after health is lost, and the name centred above.
- * Which bar is whose is {@link BossBars#of}; each boss's look is a {@link Style} ({@link WitherBossBar},
- * {@link SealBossBar}, {@link SylarBossBar}, {@link DirectorBossBar}, {@link GuynormanBossBar}). Every other bar is drawn as vanilla draws it.
+ * Which bar is whose is {@link BossBars#of}; each boss's look is a {@link Style} ({@link SealBossBar}, {@link SylarBossBar}, {@link DirectorBossBar}, {@link GuynormanBossBar}). Every other bar is drawn as vanilla draws it.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class PaintedBossBar {
@@ -58,7 +57,6 @@ public final class PaintedBossBar {
 
     private static Style style(BossBars.Look look) {
         return switch (look) {
-            case WITHER -> WitherBossBar.STYLE;
             case SEAL -> SealBossBar.STYLE;
             case SYLAR, SYLAR_INHERITANCE -> SylarBossBar.STYLE;
             case NAVIGATOR -> NavigatorBossBar.STYLE;

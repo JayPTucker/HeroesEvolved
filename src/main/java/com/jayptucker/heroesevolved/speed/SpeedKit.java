@@ -1,9 +1,7 @@
 package com.jayptucker.heroesevolved.speed;
 
-import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
-import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.SpeedCyclonePayload;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import net.minecraft.ChatFormatting;
@@ -20,20 +18,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -213,11 +202,11 @@ public final class SpeedKit {
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new CycloneStatusPayload(0, 0, 0));
     }
 
-    /** A radioactive player or a villager in meltdown inside the ring: it won't rise round them. */
+    /** A radioactive player inside the ring: it won't rise round them. */
     private static boolean reactorInside(Cyclone c) {
         for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(c.center, c.center).inflate(CYCLONE_RADIUS + 1),
                 e -> e != c.player && e.isAlive() && e.position().subtract(c.center).horizontalDistanceSqr() <= (CYCLONE_RADIUS + 1) * (CYCLONE_RADIUS + 1)))
-            if (com.jayptucker.heroesevolved.hazard.Suits.radioactive(e) || com.jayptucker.heroesevolved.village.VillagerMeltdown.critical(e)) return true;
+            if (com.jayptucker.heroesevolved.hazard.Suits.radioactive(e)) return true;
         return false;
     }
 

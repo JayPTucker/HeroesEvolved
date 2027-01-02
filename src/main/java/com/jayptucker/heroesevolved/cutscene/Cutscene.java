@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
  * own, and each can be switched off for the server, when what the scene does to the story still happens without it.
  */
 public enum Cutscene {
-    LAST_DAY("lastday", "The Last Day's ending", "Peter holds the blast, and everyone is knocked out", "straight to the pods and the title"),
     WAKE("wake", "Sylar steps into the stopped second", "he breaks loose, draws the sword out of Peter and turns on them", "he turns on everyone at once"),
     BUTTERFLY("butterfly", "The butterfly effect", "the later self's \"NO!\" that teaches Sylar to travel", "he is gone at once, knowing how"),
     THEFT("theft", "Claire taken", "Sylar folds into the Last Day and takes her", "she is gone at once"),
@@ -27,8 +26,6 @@ public enum Cutscene {
             "the same in your own eyes, and still nobody fights until he is done"),
     CHAPTER_THREE("chapterthree", "Chapter Three: \"103 Years Ago...\"", "the volume's title on the street and the chapter's before the held blast, as they land in the stopped second (once for each player)",
             "they land, and the moment runs on at once"),
-    CHAPTER_FOUR("chapterfour", "Chapter Four: \"Fight or Flight\"", "the volume's title on the Ossuary's floor, Claire in her cage, and the chapter's before the Wither (only with her in the fight, once for each player)",
-            "it drops onto the dais as they come in"),
     STEEL("steel", "\"That's the only one that's coming\"", "on his kitchen table Guynorman takes what he can of Hiro's sword out of whoever it broke in, and somebody's face is in it", "he does it in the talk at his table, as he says so"),
     GIRDERS("girders", "\"NO!\"", "the load of girders comes down in the first town, and one of them gets Lily out from under it", "the iron is down and she is safe, all at once"),
     LEAVING("leaving", "Out of town", "Peter turns the street's eyes on himself, and everyone runs for his barn", "they are at the barn, and it is dusk"),

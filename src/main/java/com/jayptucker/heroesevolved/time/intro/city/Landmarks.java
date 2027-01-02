@@ -529,19 +529,6 @@ public final class Landmarks {
     }
 
     /**
-     * Primatech Paper as Odessa draws it, on a canvas that only remembers: the present's ruin at spawn collapses this very
-     * building ({@code story/bunker/PrimatechRuin}), so a change to the one reaches the other.
-     */
-    public static CityCanvas primatechPlan(net.minecraft.server.level.ServerLevel level) {
-        CityCanvas plan = CityCanvas.plan(level, CityGrid.PRIMATECH_LOT_X0, CityGrid.PRIMATECH_LOT_Z0,
-                CityGrid.PRIMATECH_LOT_X1, CityGrid.PRIMATECH_LOT_Z1);
-        List<Feature> features = new java.util.ArrayList<>();
-        primatech(features);
-        features.forEach(feature -> feature.draw().accept(plan));
-        return plan;
-    }
-
-    /**
      * The way down to the stasis bunker, just inside the doors: the top of a wide stair, open to the lobby through a
      * railed slot in the floor along the north wall. It goes down east, turns, and comes back to the vault door under the
      * lobby (blueprint {@code lastday_stairwell}, placed by story/prologue below anything the city rebuilds).

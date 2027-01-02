@@ -34,14 +34,7 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
         WILD,
         /** Given by an admin command. */
         ADMIN,
-        /** Someone the Company took, whose gift it woke and turned to its own use (company/Taken). Can be brought back. */
-        ASSET,
-        /**
-         * An Overworld monster that rose with the Wither's scattered light in it, after the Wither's first defeat
-         * (wither/WitherTouch, hard mode). The only kind of gifted mob that isn't a person.
-         */
-        TOUCHED,
-        /** A monster of the new world that one of the powers the hole tore out woke in: it glows, and has a piece of it on it (nights/FallenLight). */
+        /** A monster of the new world that one of the powers the hole tore out woke in: it glows, and has a piece of it on it (nights/FallenLight). The only kind of gifted mob that isn't a person. */
         FALLEN,
         /** Sylar in the duel on open ground: every power he has taken, one move at a time (story/sylar/SylarDuel). */
         COLLECTOR

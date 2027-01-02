@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.travel;
 
+import com.jayptucker.heroesevolved.village.Ground;
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.events.PlayerGroups;
 import com.jayptucker.heroesevolved.village.Growth;
@@ -12,8 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -48,15 +46,13 @@ public final class Travellers {
 
     public static List<Party> all() { return List.copyOf(PARTIES); }
 
-    /** For the admin status: how many parties are out, of what kinds, and how a fugitive's day is going. */
+    /** For the admin status: how many parties are out, and of what kinds. */
     public static String describe() {
         List<Party> live = PARTIES.stream().filter(p -> p.stage != Party.Stage.OVER).toList();
         if (live.isEmpty()) return "Nobody on the road.";
         StringBuilder b = new StringBuilder(live.size() + " party(ies) out:");
         for (Party p : live) {
             b.append(' ').append(p.kind().name().toLowerCase(java.util.Locale.ROOT)).append(" (").append(p.stage.name().toLowerCase(java.util.Locale.ROOT));
-            if (p instanceof Fugitive f) b.append(", ").append(f.name()).append(", ").append(f.choice().name().toLowerCase(java.util.Locale.ROOT))
-                    .append(f.pursuit() != null && !f.pursuit().over() ? ", pursued" : "");
             b.append(')');
         }
         return b.append('.').toString();
@@ -85,9 +81,7 @@ public final class Travellers {
             ServerPlayer p = group.get(level.random.nextInt(group.size()));
             double roll = level.random.nextDouble();
             Party.Kind kind = roll < 0.27 ? Party.Kind.PEDLAR : roll < 0.47 ? Party.Kind.HEALER : roll < 0.66 ? Party.Kind.CARAVAN
-                    : roll < 0.81 ? Party.Kind.WANDERER : roll < 0.92 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
-            // A fugitive runs from the Company: with no Company, there is nobody to run from.
-            if (kind == Party.Kind.FUGITIVE && !com.jayptucker.heroesevolved.events.WorldEvent.COMPANY.on(world)) kind = Party.Kind.WANDERER;
+                    : roll < 0.89 ? Party.Kind.WANDERER : Party.Kind.REFUGEES;
             start(p, kind);
         }
     }
@@ -104,7 +98,7 @@ public final class Travellers {
         ServerLevel level = p.serverLevel();
         if (!com.jayptucker.heroesevolved.village.Villages.worlds(level.getServer()).contains(level)) return null;
         // Refugees make for a haven if there is one; anyone else for the nearest village.
-        BlockPos bell = kind == Party.Kind.REFUGEES || kind == Party.Kind.FUGITIVE ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
+        BlockPos bell = kind == Party.Kind.REFUGEES ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
         // A wanderer makes for a town that needs people (village/Settlers), if one is near.
         if (kind == Party.Kind.WANDERER) {
             var room = com.jayptucker.heroesevolved.village.Settlers.wanting(level, p.blockPosition(), DESTINATION);
@@ -124,7 +118,6 @@ public final class Travellers {
             case HEALER -> Healer.start(level, at, bell);
             case CARAVAN -> Caravan.start(level, at, bell);
             case REFUGEES -> Refugees.start(level, at, bell);
-            case FUGITIVE -> Fugitive.start(level, at, bell);
             case WANDERER -> Wanderer.start(level, at, bell);
         };
         if (party == null) return null;
@@ -137,7 +130,7 @@ public final class Travellers {
     static Vec3 spawnPoint(ServerLevel level, ServerPlayer p, BlockPos bell) {
         for (int tries = 0; tries < 12; tries++) {
             double a = level.random.nextDouble() * Math.PI * 2, d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
-            Vec3 at = CompanyOps.ground(level, p.getX() + Math.cos(a) * d, p.getZ() + Math.sin(a) * d, p.getY());
+            Vec3 at = Ground.at(level, p.getX() + Math.cos(a) * d, p.getZ() + Math.sin(a) * d, p.getY());
             BlockPos pos = BlockPos.containing(at);
             if (!level.isPositionEntityTicking(pos) || !level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.below()).isEmpty()) continue;
             if (at.distanceTo(Vec3.atBottomCenterOf(bell)) < FROM_VILLAGE) continue;

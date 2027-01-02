@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
-import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.SpeedCyclone;
 import com.jayptucker.heroesevolved.client.effects.SpeedOverrunClient;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
@@ -38,9 +37,7 @@ public final class SpeedArt {
             STORM_LIT = {0.7F, 0.71F, 0.76F}, VIOLET = {0.6F, 0.49F, 1}, DEEP = {0.36F, 0.25F, 0.82F},
             PALE = {0.96F, 0.92F, 1}, CYAN = {0.55F, 0.85F, 1},
             TEMPEST_CLOUD = rgb(0xDBDBD2), TEMPEST_WIND = rgb(0xEEEDE3),
-            SPOUT_WATER = rgb(0x3C9CC4), SPOUT_SPRAY = rgb(0xE4F6FA),
-            // An overload's supercell: a storm's dark, green-grey funnel over a brown dust skirt.
-            SUPERCELL_FUNNEL = rgb(0x5E6A66), SUPERCELL_DUST = rgb(0x7A6A58), SUPERCELL_WIND = rgb(0xC9D3CE);
+            SPOUT_WATER = rgb(0x3C9CC4), SPOUT_SPRAY = rgb(0xE4F6FA);
     private static final float[][] DEBRIS = {{0.42F, 0.3F, 0.2F}, {0.5F, 0.5F, 0.5F}, {0.36F, 0.52F, 0.2F}, {0.55F, 0.4F, 0.25F}, {0.3F, 0.28F, 0.26F}};
 
     private SpeedArt() {}
@@ -333,14 +330,10 @@ public final class SpeedArt {
     private static void tornado(Canvas c, SpeedCyclone.View v, long now) {
         float built = v.built(now, c.partial), gone = v.gone(now, c.partial);
         float collapse = gone < 0 ? 0 : Mth.clamp(gone / SpeedCyclone.TORNADO_FADE, 0, 1);
-        // An overload's supercell is the same funnel drawn bigger: its radius is the ring times its scale.
-        boolean storm = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.STORM;
         // A wingtip vortex is the same funnel drawn small (flight/Tempests), all vapour, with no lid.
         boolean wake = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.WAKE;
-        float s = storm ? Math.max(1, v.radius / com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING)
-                : wake ? v.radius / com.jayptucker.heroesevolved.flight.FlightGeometry.RING : 1;
-        float ring = storm ? com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING
-                : wake ? com.jayptucker.heroesevolved.flight.FlightGeometry.RING : v.radius;
+        float s = wake ? v.radius / com.jayptucker.heroesevolved.flight.FlightGeometry.RING : 1;
+        float ring = wake ? com.jayptucker.heroesevolved.flight.FlightGeometry.RING : v.radius;
         float height = TornadoShape.height(built) * s, grow = Mth.clamp(built / TornadoShape.GROW, 0, 1);
         float f = Mth.clamp(built / 8, 0, 1) * (1 - collapse * collapse);
         if (f <= 0.003F) return;
@@ -354,8 +347,8 @@ public final class SpeedArt {
         if (wake) FlightArt.vortex(c, o, built, f, v.radius);
         // A hydrokinetic's Maelstrom is a waterspout: a funnel of spinning water and spray over its whirlpool.
         boolean water = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.HYDRO;
-        float[] strand = sky ? TEMPEST_WIND : water ? SPOUT_SPRAY : storm ? SUPERCELL_WIND : GOLD;
-        float[] skin = sky ? TEMPEST_CLOUD : water ? SPOUT_WATER : storm ? SUPERCELL_FUNNEL : FUNNEL;
+        float[] strand = sky ? TEMPEST_WIND : water ? SPOUT_SPRAY : GOLD;
+        float[] skin = sky ? TEMPEST_CLOUD : water ? SPOUT_WATER : FUNNEL;
         if (tempest) FlightArt.tempest(c, o, built, f, 1 - smooth(0, 8, built));
         if (water) HydroArt.waterspout(c, o, built, f, ring, height, collapse);
         if (c.soft()) {
@@ -363,21 +356,20 @@ public final class SpeedArt {
             final float h0 = height, cut = collapse;
             float twist = built * 0.35F, h1 = built * TURNS + PI / arms(wake), arms = arms(wake);
             c.revolve(o, height, u -> wall(u * h0, h0, ring, s), skin,
-                    (sky ? .38F : water ? .5F : storm ? .7F : .55F) * f,
+                    (sky ? .38F : water ? .5F : .55F) * f,
                     (theta, u) -> smooth(cut * 1.15F - 0.1F, cut * 1.15F + 0.05F, u)
                             * (0.45F + 0.55F * Mth.abs(sin(sky ? (theta + u * WINDS - h1) * arms * .5F : theta * 3 - u * 9 + twist))) * (0.6F + 0.4F * u));
             if (sky) wound(c, o, height, ring, s, built, seed, wake, f, collapse);
-            int layers = sky ? 0 : storm ? 20 : 16;
+            int layers = sky ? 0 : 16;
             for (int i = 0; i < layers; i++) {
                 float u = (i + 0.5F) / layers, h = u * height;
                 float gate = smooth(collapse * 1.15F - 0.1F, collapse * 1.15F + 0.05F, u);
-                float alpha = (storm ? 0.46F : 0.36F) * f * gate;
+                float alpha = 0.36F * f * gate;
                 if (alpha < 0.01F) continue;
                 float wall = wall(h, height, ring, s);
-                int n = 6 + (int) (wall * (storm ? 1.1F : 1.4F));
+                int n = 6 + (int) (wall * 1.4F);
                 float spin = built * (0.5F - 0.32F * u) + i * 0.7F;
                 CloudMesh.Shade shade = Shades.smoke(c, water ? mix(SPOUT_WATER, SPOUT_SPRAY, Mth.clamp(u * 1.6F, 0, 1))
-                        : storm ? mix(SUPERCELL_DUST, SUPERCELL_FUNNEL, Mth.clamp(u * 1.4F, 0, 1))
                         : mix(DUST_DARK, CLOUD, Mth.clamp(u * 1.3F, 0, 1)), 0);
                 for (int j = 0; j < n; j++) {
                     float ang = j * TWO_PI / n + spin + hash(seed + i, j) * 0.5F;
@@ -388,21 +380,21 @@ public final class SpeedArt {
                             water ? alpha * .72F : alpha, shade);
                 }
             }
-            for (int k = 0; k < (storm ? 22 : wake ? 8 : 16); k++)
+            for (int k = 0; k < (wake ? 8 : 16); k++)
                 wallStreak(c, o, height, ring, s, built, seed, k, 0.3F * f, collapse, Math.min(1, s * 1.5F), sky ? -1 : 1);
             if (collapse < 0.5F) {
                 // The dust skirt where it feeds at the ground: a storm's is wide and brown.
-                CloudMesh.Shade dust = Shades.smoke(c, water ? SPOUT_SPRAY : storm ? SUPERCELL_DUST : DUST, 0);
-                int skirt = storm ? 22 : 14;
+                CloudMesh.Shade dust = Shades.smoke(c, water ? SPOUT_SPRAY : DUST, 0);
+                int skirt = 14;
                 for (int j = 0; j < skirt; j++) {
                     float ang = j * TWO_PI / skirt + built * 0.35F + hash(seed, j + 300);
-                    float rr = ring * s * (0.7F + hash(seed, j + 320) * (storm ? 0.9F : 0.5F));
+                    float rr = ring * s * (0.7F + hash(seed, j + 320) * 0.5F);
                     float sz = (0.9F + hash(seed, j + 340) * 0.6F) * (0.5F + 0.5F * grow) * s;
                     c.cloud(o.add(cos(ang) * rr, sz * 0.25, sin(ang) * rr), sz * 1.4F, sz * 0.38F, sz * 1.4F, j + 3, ang,
-                            (storm ? 0.32F : 0.22F) * f * (1 - collapse * 2), dust);
+                            0.22F * f * (1 - collapse * 2), dust);
                 }
             }
-            CloudMesh.Shade lid = Shades.smoke(c, sky ? TEMPEST_CLOUD : water ? SPOUT_SPRAY : storm ? SUPERCELL_FUNNEL : STORM_LIT, 0);
+            CloudMesh.Shade lid = Shades.smoke(c, sky ? TEMPEST_CLOUD : water ? SPOUT_SPRAY : STORM_LIT, 0);
             for (int j = 0; j < (wake ? 0 : 14); j++) {
                 float ang = j * TWO_PI / 14 + built * 0.08F + hash(seed, j + 400);
                 float rr = TornadoShape.TOP * s * (0.5F + hash(seed, j + 420) * 0.55F) * grow, sz = (1.8F + hash(seed, j + 440) * 1.2F) * s;
@@ -411,25 +403,25 @@ public final class SpeedArt {
             }
         }
         if (c.glow()) {
-            for (int k = 0; k < 3; k++) innerHelix(c, o, height, ring, s, built, k, !sky && !water && !storm && k == 0 ? HOT : strand,
-                    (sky ? .22F : water ? .3F : storm ? .16F : .55F) * f, collapse);
+            for (int k = 0; k < 3; k++) innerHelix(c, o, height, ring, s, built, k, !sky && !water && k == 0 ? HOT : strand,
+                    (sky ? .22F : water ? .3F : .55F) * f, collapse);
             int flick = (int) (built / 3);
-            if (!sky && !water && !storm && hash(seed, flick) < 0.45F && collapse < 0.6F) {
+            if (!sky && !water && hash(seed, flick) < 0.45F && collapse < 0.6F) {
                 float h0 = hash(seed, flick + 1) * height * 0.75F, h1 = h0 + 2 + hash(seed, flick + 2) * 5;
                 float a0 = hash(seed, flick + 3) * TWO_PI, a1 = a0 + 0.8F + hash(seed, flick + 4) * 1.5F;
                 float r0 = wall(h0, height, ring, s) * 0.75F, r1 = wall(h1, height, ring, s) * 0.75F;
                 c.bolt(o.add(cos(a0) * r0, h0, sin(a0) * r0), o.add(cos(a1) * r1, h1, sin(a1) * r1), seed + flick, 0.6F, 0.06F, HOT, 0.9F * f);
             }
-            if (!storm && !wake) c.glow(o.add(0, height * 0.5, 0), height * 0.35F, strand, 0.05F * f);
+            if (!wake) c.glow(o.add(0, height * 0.5, 0), height * 0.35F, strand, 0.05F * f);
         }
         if (c.solid() && !water && !sky) {
-            int pieces = storm ? 60 : 34;
+            int pieces = 34;
             for (int d = 0; d < pieces; d++) {
                 float u = (hash(seed, d + 100) + built * 0.004F * (1 + hash(seed, d + 130))) % 1;
                 if (u < collapse) continue;
                 float h = u * height * 0.92F, wall = wall(h, height, ring, s) * (0.85F + hash(seed, d + 160) * 0.25F);
                 float ang = hash(seed, d + 190) * TWO_PI + built * (0.55F - 0.35F * u);
-                float sz = (0.12F + hash(seed, d + 220) * 0.28F) * (storm ? 1.6F : 1);
+                float sz = (0.12F + hash(seed, d + 220) * 0.28F);
                 c.box(o.add(cos(ang) * wall, h, sin(ang) * wall), sz, sz * 0.6F, sz * 0.8F, ang * 1.7F, built * 0.2F + d, d, DEBRIS[d % DEBRIS.length], 1);
             }
         }
@@ -1689,140 +1681,4 @@ public final class SpeedArt {
     // Many Doors (combo/ManyDoors)
     // ------------------------------------------------------------------
 
-    /**
-     * Many Doors, the speedster's half: a streak of gold as they run into their own door; then from every door round the
-     * foe a gold streak to it as the speedsters burst out, a flash and a ring of gold on the face each strikes, and the
-     * streak back in; the last time all six land together and a ring of gold runs out along the ground; a streak as
-     * they step back out of their own door. Origin the foe's feet when it began, target the speedster's, scale the foe's
-     * height, seed its id; the paths are {@code ManyDoors}'.
-     */
-    static void doorsTrails(Canvas c, Active a, float t) {
-        if (c.solid() || !c.glow()) return;
-        Vec3 foe = a.origin(), from = a.target();
-        Entity body = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
-        int run = com.jayptucker.heroesevolved.combo.ManyDoors.RUN, in = com.jayptucker.heroesevolved.combo.ManyDoors.IN,
-                out = com.jayptucker.heroesevolved.combo.ManyDoors.OUT, back = com.jayptucker.heroesevolved.combo.ManyDoors.BACK,
-                land = com.jayptucker.heroesevolved.combo.ManyDoors.LAND;
-        float life = a.piece().ticks, f = Math.clamp((life - t) / 6, 0, 1);
-        Vec3 chest = foe.add(0, h * .55, 0), door = com.jayptucker.heroesevolved.combo.ManyDoors.mouth(com.jayptucker.heroesevolved.combo.ManyDoors.own(foe, from));
-        // Into their own door, and back out of it.
-        if (t >= run && t < in + 4) {
-            float k = smooth(run, in, t), gone = 1 - smooth(in, in + 4, t);
-            Vec3 head = from.add(0, 1, 0).lerp(door, k);
-            triple(c, new Vec3[]{from.add(0, 1, 0).lerp(head, .2), from.add(0, 1, 0).lerp(head, .6), head}, .09F, gone * f);
-        }
-        if (t >= out && t < back + 4) {
-            float k = smooth(out, back, t), gone = 1 - smooth(back, back + 4, t);
-            Vec3 head = door.lerp(from.add(0, 1, 0), k);
-            triple(c, new Vec3[]{door.lerp(head, .2), door.lerp(head, .6), head}, .08F, gone * f);
-        }
-        for (int i = 0; i < com.jayptucker.heroesevolved.combo.ManyDoors.DOORS; i++) {
-            Vec3 spot = com.jayptucker.heroesevolved.combo.ManyDoors.spot(foe, from, i), mouth = com.jayptucker.heroesevolved.combo.ManyDoors.mouth(spot);
-            Vec3 dir = foe.subtract(spot).multiply(1, 0, 1).normalize();
-            for (int k = 0; k < com.jayptucker.heroesevolved.combo.ManyDoors.STRIKES.length; k++) {
-                int strike = com.jayptucker.heroesevolved.combo.ManyDoors.STRIKES[k];
-                float since = t - strike;
-                if (since < -2 || since > 7) continue;
-                Vec3 self = com.jayptucker.heroesevolved.combo.ManyDoors.self(foe, from, width, i, t);
-                // The streak behind the speedster out of this door, from the mouth to where they are (or were).
-                if (self != null) {
-                    Vec3 head = self.add(0, 1, 0);
-                    float a0 = since <= 0 ? 1 : 1 - smooth(0, 3, since);
-                    triple(c, new Vec3[]{mouth, mouth.lerp(head, .55).add(0, .12, 0), head}, .07F, a0 * f);
-                }
-                // The strike: a flash and a ring of gold on the struck face.
-                if (since >= 0 && since < 6) {
-                    float g = smooth(0, 6, since);
-                    Vec3 face = chest.subtract(dir.scale(width * .5 + .05));
-                    TowArt.torn(c, face, dir, .2F + .7F * g, .05F, GOLD, (1 - g) * f, 88);
-                    TowArt.torn(c, face, dir, .15F + .55F * g, .02F, HOT, (1 - g) * f, 89);
-                    if (since < 2) c.glow(face, .3F + .1F * k, HOT, (1 - since / 2) * f);
-                }
-            }
-        }
-        // All six at once: a ring of gold out along the ground, and a flash.
-        if (t >= land && t < land + 14) {
-            float g = smooth(0, 12, t - land);
-            TowArt.torn(c, foe.add(0, .06, 0), UP, .6F + 4F * g, .1F * (1 - g) + .02F, GOLD, (1 - g) * f, 0);
-            TowArt.torn(c, foe.add(0, .07, 0), UP, .5F + 3.4F * g, .03F, HOT, (1 - g) * f, 1);
-            if (t < land + 3) c.glow(chest, 1.2F * (1 - (t - land) / 3) + .2F, HOT, f * (1 - (t - land) / 3));
-            int n = 10;
-            for (int s = 0; s < n; s++) {
-                float ang = s * TWO_PI / n + hash(a.seed(), s) * .4F, len = 1.2F + 1.6F * g;
-                Vec3 p0 = chest.add(cos(ang) * (.4 + g * 1.4), -.2 + hash(a.seed(), s + 9) * .5, sin(ang) * (.4 + g * 1.4));
-                Vec3 p1 = p0.add(cos(ang) * len * .4, .05, sin(ang) * len * .4);
-                c.line(p0, p1, .05F, GOLD, 0, (1 - g) * f);
-            }
-        }
-    }
-
-    private static final float[] WHIRL_AIR = rgb(0xE6ECF0), WHIRL_DUST = rgb(0xB8A88C);
-
-    /** A ribbon that fades out along its length: full at the first point, nothing at the last. */
-    private static void ribbonFading(Canvas c, Vec3[] pts, float width, float[] col, float alpha) {
-        int half = pts.length / 2;
-        c.ribbon(java.util.Arrays.copyOfRange(pts, 0, half + 1), width, col, alpha, alpha * .7F);
-        c.ribbon(java.util.Arrays.copyOfRange(pts, half, pts.length), width, col, alpha * .7F, 0);
-    }
-
-    /**
-     * Firewhirl, the speedster's half ({@code combo/Firewhirl}): gold trails round the ring behind the speedster (who is
-     * drawn running it by BodyCopies), growing longer as they speed up; the wind standing up off the ring into a funnel
-     * of pale streaks on the shared tornado's shape, dust dragged round its foot; then it unwinds after the fling.
-     * Origin the foe's feet, target where the speedster stood, seed the foe's id.
-     */
-    static void whirlWind(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        Vec3 feet = a.origin(), from = a.target();
-        Entity body = c.level.getEntity(a.seed());
-        float width = body != null ? PowerCombos.width(body) : .6F;
-        double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(width);
-        int run = com.jayptucker.heroesevolved.combo.Firewhirl.RUN, onRing = com.jayptucker.heroesevolved.combo.Firewhirl.ON_RING,
-                wind = com.jayptucker.heroesevolved.combo.Firewhirl.WIND, feed = com.jayptucker.heroesevolved.combo.Firewhirl.FEED,
-                land = com.jayptucker.heroesevolved.combo.Firewhirl.LAND, back = com.jayptucker.heroesevolved.combo.Firewhirl.BACK;
-        float life = a.piece().ticks, f = Math.clamp((life - t) / 8, 0, 1);
-        // The trails behind the runner: the last stretch of their path, a third of a turn at full speed.
-        if (t >= run && t < back + 3) {
-            int n = 16;
-            float span = t < onRing ? 1.5F : 2.4F, gone = 1 - smooth(back, back + 3, t);
-            for (int lane = 0; lane < 3; lane++) {
-                Vec3[] pts = new Vec3[n];
-                for (int i = 0; i < n; i++) {
-                    float at = Math.max(run, t - span * (n - 1 - i) / (n - 1));
-                    pts[i] = com.jayptucker.heroesevolved.combo.Firewhirl.runner(feet, from, ring, at).add(0, .35 + lane * .55, 0);
-                }
-                triple(c, pts, .07F - lane * .012F, gone * f);
-            }
-        }
-        // The funnel: pale streaks climbing its wall, turning with the run; it stands up from WIND and unwinds after LAND.
-        if (t >= wind && t < life) {
-            float stood = smooth(wind, feed, t), unwound = smooth(land, land + 12, t);
-            double height = com.jayptucker.heroesevolved.combo.Firewhirl.HEIGHT * stood * (1 - .6 * unwound);
-            // Once Firewhirl's fire has it, the wind is only a pale sheen over the flame (Bottled Sun's stays bright).
-            float alpha = f * (1 - unwound) * (.8F - (a.piece() == com.jayptucker.heroesevolved.styles.Piece.COMBO_WHIRL_WIND ? .68F : 0) * smooth(feed, feed + 6, t));
-            float turn = (float) (com.jayptucker.heroesevolved.combo.Firewhirl.laps(Math.min(t, land)) * TWO_PI);
-            int streaks = c.glow() ? 7 : 4;
-            for (int i = 0; i < streaks && alpha > .01F; i++) {
-                int n = 12;
-                Vec3[] pts = new Vec3[n];
-                float phase = turn * .8F + i * TWO_PI / streaks + hash(a.seed(), i) * .5F;
-                for (int k = 0; k < n; k++) {
-                    double hgt = height * (.05 + .95 * k / (n - 1));
-                    double r = com.jayptucker.heroesevolved.combo.Firewhirl.wall(hgt, ring) * (.92 + .1 * hash(a.seed(), i + 30));
-                    float ang = phase + (float) hgt * .55F;
-                    pts[k] = feet.add(Mth.cos(ang) * r, hgt, Mth.sin(ang) * r);
-                }
-                // Brightest low down, gone at the top: the wind thins out up there, it doesn't end in a point.
-                if (c.soft()) ribbonFading(c, pts, .16F, WHIRL_AIR, alpha * .25F);
-                if (c.glow()) ribbonFading(c, pts, .05F, WHIRL_AIR, alpha * .55F);
-            }
-            // Dust dragged round the foot: low sheets of it turning with the run.
-            if (c.soft())
-                for (int i = 0; i < 3; i++) {
-                    float arc = turn * .7F + i * TWO_PI / 3;
-                    c.ring(feet.add(0, .12 + i * .1, 0), UP, (float) ring * (.95F + .08F * i), .35F, arc, arc + 1.8F, WHIRL_DUST, alpha * .35F);
-                }
-        }
-    }
 }

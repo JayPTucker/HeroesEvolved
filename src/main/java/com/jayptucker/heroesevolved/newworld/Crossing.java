@@ -44,7 +44,7 @@ public final class Crossing {
     public static void changedWorld(PlayerEvent.PlayerChangedDimensionEvent event) { event.getEntity().mainSupportingBlockPos = Optional.empty(); }
 
     /**
-     * {@code p} crosses now. {@code how}: "sylar", "walked", "late", "newcomer" or "admin"; {@code mode} the game mode to come down
+     * {@code p} crosses now. {@code how}: "sylar", "walked", "late", "newcomer", "began" or "admin"; {@code mode} the game mode to come down
      * in (survival if none, or if it was spectator); {@code debris}: pieces of the End come down round them after they
      * strike (everyone the hole took). False if there is no new world to cross into.
      */
@@ -81,6 +81,11 @@ public final class Crossing {
         }
         // Worldwalking: where they slept is what their first cut will open on, and the shards are whoever's had Space-Time.
         com.jayptucker.heroesevolved.worldwalking.Bearer.crossed(p, power);
+        if ("began".equals(how) && com.jayptucker.heroesevolved.worldwalking.Bearer.began(p)) {
+            // What is left of Hiro's sword is theirs, in their hands and in them.
+            p.getInventory().add(com.jayptucker.heroesevolved.time.TimeCrack.shards());
+            com.jayptucker.heroesevolved.endgame.BladeWounds.began(p);
+        }
         // The bed or anchor they woke at in the old world means nothing now.
         p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
         NewWorld.sunny(p);
@@ -122,6 +127,9 @@ public final class Crossing {
         p.setData(ModDataAttachments.BUNKER_AWOKEN, true);
         return cross(p, "newcomer", p.gameMode.getGameModeForPlayer(), false);
     }
+
+    /** Someone comes into a world that begins with the fall ({@link Beginning}): as one of those the black hole took, though nobody saw it take them. */
+    static boolean began(ServerPlayer p) { return cross(p, "began", p.gameMode.getGameModeForPlayer(), true); }
 
     /**
      * Out of the sky over {@code landing}: the ground there is made (its chunk), they are put {@link NewWorldGeometry#FALL_FROM}

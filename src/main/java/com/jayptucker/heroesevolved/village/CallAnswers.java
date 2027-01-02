@@ -118,8 +118,7 @@ public final class CallAnswers {
             Gift gift = g.gift();
             if (gift.evil() || gift.origin() != Gift.Origin.GUARDIAN || gift.home() == null || answering(v)) continue;
             if (gift.home().distSqr(call.at()) <= SAME * SAME || v.distanceToSqr(bell) > (double) RANGE * RANGE) continue;
-            if (v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)
-                    || v.getTags().contains(com.jayptucker.heroesevolved.travel.Travellers.TAG)
+            if (v.getTags().contains(com.jayptucker.heroesevolved.travel.Travellers.TAG)
                     || v.getTags().contains(GiftedWork.COURIER_TAG) || !who.test(v)) continue;
             ready.add(v);
         }
@@ -173,7 +172,7 @@ public final class CallAnswers {
         // Unwatched and their time on the road is up: they come in from the edge, on the side they came from.
         Vec3 from = v.position().subtract(bell).multiply(1, 0, 1);
         from = from.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : from.normalize();
-        Vec3 edge = com.jayptucker.heroesevolved.company.CompanyOps.ground(level, bell.x + from.x * EDGE, bell.z + from.z * EDGE, bell.y);
+        Vec3 edge = Ground.at(level, bell.x + from.x * EDGE, bell.z + from.z * EDGE, bell.y);
         if (!level.isPositionEntityTicking(BlockPos.containing(edge))) return;
         v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         v.getNavigation().stop();

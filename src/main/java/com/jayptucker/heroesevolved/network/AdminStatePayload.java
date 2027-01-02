@@ -75,22 +75,20 @@ public record AdminStatePayload(
      * What is going on in the world, one line each, for the events tab. {@code flags} says which of the bosses and
      * events are running, so the menu can offer to end them.
      */
-    public record World(String eclipse, String sylar, String village, String radio, int flags) {
-        public static final int ECLIPSE = 1, TOTALITY = 2, SYLAR = 4, MELTDOWN = 16, RAID = 32, ON_AIR = 64, LAST_DAY = 128;
-        public static final World NONE = new World("", "", "", "", 0);
+    public record World(String eclipse, String village, String radio, int flags) {
+        public static final int ECLIPSE = 1, TOTALITY = 2, RAID = 4, ON_AIR = 8;
+        public static final World NONE = new World("", "", "", 0);
 
         public boolean has(int flag) { return (flags & flag) != 0; }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, World> STREAM_CODEC = StreamCodec.of(
                 (buffer, w) -> {
                     Fits.write(buffer, w.eclipse(), 512);
-                    Fits.write(buffer, w.sylar(), 512);
                     Fits.write(buffer, w.village(), 512);
                     Fits.write(buffer, w.radio(), 512);
                     buffer.writeVarInt(w.flags());
                 },
-                buffer -> new World(buffer.readUtf(512), buffer.readUtf(512), buffer.readUtf(512),
-                        buffer.readUtf(512), buffer.readVarInt()));
+                buffer -> new World(buffer.readUtf(512), buffer.readUtf(512), buffer.readUtf(512), buffer.readVarInt()));
     }
 
     /**

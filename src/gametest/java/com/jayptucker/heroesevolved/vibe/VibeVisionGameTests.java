@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.harness.LoadedGround;
-import com.jayptucker.heroesevolved.network.FrequencyChoicePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.village.VillageIncidents;
@@ -603,9 +602,9 @@ public final class VibeVisionGameTests {
         VibeVisions.clear();
         ServerPlayer p = player(h, "vibe-future", 15, 5, 1);
         guarded(() -> {
-            VibeVisions.foresee(h.getLevel(), BlockPos.containing(p.position()).offset(0, 0, 60), VillageIncidents.Kind.MELTDOWN);
+            VibeVisions.foresee(h.getLevel(), BlockPos.containing(p.position()).offset(0, 0, 60), VillageIncidents.Kind.RENEGADE);
             h.assertTrue(VibeVisions.trigger(p) && VibeVisions.kind(p) == VibeVisions.Kind.FUTURE,
-                    "A village about to have a meltdown shows in a vision before it starts");
+                    "A village about to have a renegade shows in a vision before it starts");
         }, p);
         h.runAfterDelay(VibeVisions.FLICKER + 2, () -> done(h, () -> {
             h.assertTrue(VibeVisions.inside(p), "The viber is shown the village");

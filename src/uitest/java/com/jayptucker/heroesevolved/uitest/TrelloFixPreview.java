@@ -11,9 +11,7 @@ import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.shapeshift.*;
-import com.jayptucker.heroesevolved.speed.SpeedKit;
 import net.minecraft.client.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,7 +47,6 @@ public final class TrelloFixPreview {
         CryoService.stopAll(p); FlightService.stopForPowerRemoval(p);
         com.jayptucker.heroesevolved.speed.SpeedService.forget(p); ShapeshiftService.forget(p);
         for (Entity e:p.serverLevel().getAllEntities()) if (e instanceof Mob) e.discard();
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
         com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
         p.setData(ModDataAttachments.POWER_INTRO_HISTORY,p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
         PlayerAbilityService.replaceWithAbility(p,power);
@@ -85,7 +82,7 @@ public final class TrelloFixPreview {
         if(mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen)mc.setScreen(null);
         age++; mc.getToasts().clear();
         if(age%20==0)ClientScreenTintState.clear();
-        if(age==100)server(p->{com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
+        if(age==100)server(p->{
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);});
         if(age==120){mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             mc.options.hideGui=true;server(p->reset(p,ModAbilities.CRYOKINESIS_ID));}

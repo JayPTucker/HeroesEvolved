@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.uitest;
 
+import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
-import com.jayptucker.heroesevolved.story.RetiredEpisodes;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
@@ -85,7 +85,7 @@ public final class FollowPreview {
                 PeterHome.summon(p);
                 ClaireStory.freeNow(p);
                 for (BlockPos at : new BlockPos[] {NETHER, END, OUT})
-                    floor(s.getLevel(at == NETHER ? Level.NETHER : at == END ? Level.END : RetiredEpisodes.NIGHT_THREE), at);
+                    floor(s.getLevel(at == NETHER ? Level.NETHER : at == END ? Level.END : TimeIntroService.DIMENSION), at);
             }), 60, p -> beside(p), null),
             // Two hundred blocks ahead of them one tick, in the Nether the next.
             new Step("the Nether, from 200 blocks ahead", () -> server(p -> {
@@ -96,8 +96,8 @@ public final class FollowPreview {
                     p -> !p.isAlive() && waitingAtHome(p), null),
             new Step("respawned at home", () -> Minecraft.getInstance().player.respawn(), 20,
                     p -> p.isAlive() && p.level().dimension() == Level.OVERWORLD && beside(p), "02-after-a-death"),
-            new Step("a place they never enter: they wait at home", () -> server(p -> go(p, RetiredEpisodes.NIGHT_THREE, OUT)), 160,
-                    p -> RetiredEpisodes.inside(p.level()) && waitingAtHome(p), "03-told-where-they-wait"),
+            new Step("a place they never enter: they wait at home", () -> server(p -> go(p, TimeIntroService.DIMENSION, OUT)), 160,
+                    p -> p.level().dimension() == TimeIntroService.DIMENSION && waitingAtHome(p), "03-told-where-they-wait"),
             new Step("into the End from there", () -> server(p -> {
                 // The End turns away anyone under its level, or with no power: a creative player goes where they like.
                 p.setGameMode(GameType.CREATIVE);

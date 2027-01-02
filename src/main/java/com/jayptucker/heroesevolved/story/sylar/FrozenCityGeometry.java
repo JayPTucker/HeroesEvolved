@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.intro.IntroBlast;
 import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import net.minecraft.core.BlockPos;
@@ -11,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Sylar's second fight, in the frozen city of the way back ({@code docs/time-travel-plan.md}, "The fight as designed for
+ * Sylar's second fight, in the frozen city of the way back ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for
  * step 5"): every place and number the fight ({@link FrozenCityFight}), his moves ({@link FrozenCityMoves}) and the drawing
  * ({@code SylarArt}) share. The city is the Last Day's ({@code time/intro/city}): the avenue runs north and south at x 0 to 7,
  * the City Market stands east of it with Peter's breach in front of it, and Primatech Paper closes it at the south end.
@@ -246,9 +245,6 @@ public final class FrozenCityGeometry {
             default -> new Vec3[0];
         };
     }
-
-    /** Ted's fireball, frozen over ground zero (the Fireball's Breath comes from here). */
-    public static Vec3 fireball() { return IntroBlast.CENTER.add(0, 30, 0); }
 
     /**
      * Where everyone steps out of the smoke at a phase change: round the new place's middle, along its open ground (the

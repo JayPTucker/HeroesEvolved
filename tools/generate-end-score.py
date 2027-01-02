@@ -17,7 +17,7 @@ import soundfile as sf
 def module(name,file):
     spec=importlib.util.spec_from_file_location(name,Path(__file__).with_name(file))
     m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-w=module('end_mix','generate-wither-music.py');c=w.c;s=w.s
+s=module('end_kit','generate-sylar-music.py');c=s.cues
 SR=c.RATE;BPM=100;BEAT=.6;BAR=2.4;BARS=24;LENGTH=BARS*BAR;TAIL=5
 OUT=ROOT/'src/main/resources/assets/heroesevolved/sounds/music'
 CHORDS=[['D2','A2','F3'],['D#2','A#2','G3'],['D2','A2','E3'],['A#1','F2','D3'],

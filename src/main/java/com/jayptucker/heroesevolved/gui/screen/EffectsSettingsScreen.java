@@ -83,17 +83,6 @@ public final class EffectsSettingsScreen extends Screen {
                 })
                 .bounds(x, top + 202, buttonWidth, 20)
                 .build());
-        addRenderableWidget(Button.builder(voiceLabel(), button -> {
-                    ClientVisualSettings.SYLAR_VOICE.set(!ClientVisualSettings.SYLAR_VOICE.get());
-                    ClientVisualSettings.SPEC.save();
-                    com.jayptucker.heroesevolved.network.VoiceConsentPayload.send();
-                    button.setMessage(voiceLabel());
-                })
-                .bounds(x, top + 226, buttonWidth, 20)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-                        "If the server allows it, Sylar may speak to others in a few words you really said lately, while he"
-                                + " wears your face. Kept in the server's memory only, never saved. Off by default.")))
-                .build());
 
         addRenderableWidget(Button.builder(keysLabel(), button -> {
                     int now = ClientVisualSettings.HUD_KEYS_Y.get(), next = KEY_ROWS[0];
@@ -161,10 +150,6 @@ public final class EffectsSettingsScreen extends Screen {
     private static Component keysLabel() {
         int y = ClientVisualSettings.HUD_KEYS_Y.get();
         return Component.literal("Ability keys: " + (y <= KEY_ROWS[0] ? "Top-left corner" : "Moved down " + (y - KEY_ROWS[0])));
-    }
-
-    private static Component voiceLabel() {
-        return Component.literal("Let Sylar copy my voice: " + (ClientVisualSettings.SYLAR_VOICE.get() ? "Yes" : "No"));
     }
 
     private static Component ultimateLabel() {

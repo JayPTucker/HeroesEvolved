@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.story.VolumeOne;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -31,7 +32,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -55,12 +55,14 @@ public final class WorldEventGameTests {
         for (boolean there : new boolean[]{false, true})
             for (WorldEvent e : WorldEventSettings.switches(there)) was.put(e.setting(there), e.setting(there).get());
         WorldEventSettings.writes = false;
+        boolean told = VolumeOne.tell(true);
         try {
             was.keySet().forEach(s -> s.set(s.getDefault()));
             test.run();
         } finally {
             was.forEach(BooleanValue::set);
             WorldEventSettings.writes = true;
+            VolumeOne.tell(told);
         }
     }
 
@@ -83,8 +85,12 @@ public final class WorldEventGameTests {
             }
             for (WorldEvent own : List.of(WorldEvent.NIGHTS, WorldEvent.FALLEN_LIGHT))
                 h.assertTrue(own.setting(false) == null && own.setting(true).get(), own + " is the new world's own: on there, with no switch in the old one");
-            for (WorldEvent never : List.of(WorldEvent.COMPANY, WorldEvent.STARFALL))
-                h.assertTrue(never.setting(true) == null, never + " can't be switched on in the new world");
+            VolumeOne.tell(false);
+            for (WorldEvent e : WorldEvent.values()) {
+                h.assertTrue(!e.on(server.overworld()), "With Volume One untold nothing starts by itself in the old world: " + e);
+                h.assertTrue(e.on(server.getLevel(NewWorld.WORLD)) == e.onInNewWorld(), "and the new one is as it was: " + e);
+            }
+            VolumeOne.tell(true);
         });
         h.succeed();
     }
@@ -96,27 +102,23 @@ public final class WorldEventGameTests {
         atDefaults(() -> {
             EventEntry row = row(server, AdminEvents.EVENTS_OLD);
             h.assertTrue(!row.active() && row.canStart() && row.starts().size() == WorldEventSettings.switches(false).size() + 1, "A button each, and one for all: " + row.starts());
-            h.assertTrue(row.starts().contains("The Company: on > off") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Travellers: off > on"),
+            h.assertTrue(row.starts().contains("Travellers: on > off") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Travellers: off > on"),
                     "Each says what a click does");
-            h.assertTrue(row(server, AdminEvents.EVENTS_NEW).status().contains("Never happen there, so no switch:") && row(server, AdminEvents.EVENTS_NEW).starts().contains("Eclipse: on > off"), "The new world's row says what never comes, and has its Eclipse on");
+            h.assertTrue(row(server, AdminEvents.EVENTS_NEW).starts().contains("Eclipse: on > off"), "The new world's row says what never comes, and has its Eclipse on");
             h.assertTrue(AdminEvents.setting(AdminEvents.EVENTS_OLD) && AdminEvents.setting(AdminEvents.EVENTS_NEW), "Cancel all events leaves them alone");
-            h.assertTrue(!row(server, "company").status().contains("SWITCHED OFF"), "The Company's own row says nothing while it is on");
 
-            AdminEvents.start(server, null, AdminEvents.EVENTS_OLD, row.starts().indexOf("The Company: on > off"));
-            h.assertTrue(!WorldEvent.COMPANY.on(old) && !com.jayptucker.heroesevolved.company.CompanyAttention.enabled(), "The Company is switched off");
-            h.assertTrue(row(server, "company").status().startsWith("SWITCHED OFF"), "and its own row says so");
+            AdminEvents.start(server, null, AdminEvents.EVENTS_OLD, row.starts().indexOf("Travellers: on > off"));
+            h.assertTrue(!WorldEvent.TRAVELLERS.on(old) && WorldEvent.ECLIPSE.on(old), "The travellers are switched off, and nothing else");
             h.assertTrue(row(server, AdminEvents.EVENTS_OLD).active(), "The row reads as changed");
             AdminEvents.start(server, null, AdminEvents.EVENTS_OLD, row.starts().size() - 1);
             for (WorldEvent e : WorldEvent.values()) h.assertTrue(!e.on(old), e + " is off with the rest");
-            h.assertTrue(AdminEvents.cancel(server, null, AdminEvents.EVENTS_OLD).contains("defaults") && WorldEvent.COMPANY.on(old), "Reset puts them back on");
+            h.assertTrue(AdminEvents.cancel(server, null, AdminEvents.EVENTS_OLD).contains("defaults") && WorldEvent.TRAVELLERS.on(old), "Reset puts them back on");
 
             var source = server.createCommandSourceStack().withSuppressedOutput();
-            server.getCommands().performPrefixedCommand(source, "heroesevolved events old_world starfall off");
-            h.assertTrue(!WorldEvent.STARFALL.on(old) && WorldEvent.ECLIPSE.on(old), "The command switches one");
+            server.getCommands().performPrefixedCommand(source, "heroesevolved events old_world travellers off");
+            h.assertTrue(!WorldEvent.TRAVELLERS.on(old) && WorldEvent.ECLIPSE.on(old), "The command switches one");
             server.getCommands().performPrefixedCommand(source, "heroesevolved events new_world travellers on");
             h.assertTrue(WorldEvent.TRAVELLERS.on(world) && !WorldEvent.AWAKENING.on(world), "and one in the new world");
-            server.getCommands().performPrefixedCommand(source, "heroesevolved events new_world company on");
-            h.assertTrue(!WorldEvent.COMPANY.on(world), "but there is no Company to switch on there");
             server.getCommands().performPrefixedCommand(source, "heroesevolved events new_world defaults");
             h.assertTrue(!WorldEvent.TRAVELLERS.on(world), "Defaults: off again");
         });
@@ -158,15 +160,12 @@ public final class WorldEventGameTests {
             atDefaults(() -> {
                 HeroesEvolvedConfig.COMMON.eclipseDormantAbilityChance.set(1.0D);
                 PowerOwnershipTestSupport.replace(server, new PowerOwnershipSavedData());
-                WorldEvent.BLACKOUT.setting(false).set(false);
                 h.assertTrue(EclipseService.beginTotality(server), "Totality");
                 // With no power claimed yet, the first one handed out is Space-Time, for certain.
                 EclipseService.handOutPowers(server, List.of(across, here));
                 h.assertTrue(!PlayerAbilityService.getData(across).hasAssignedPower(), "The old sun gives nothing to someone in the new world");
                 h.assertTrue(PlayerAbilityService.getData(here).assignedPower().orElseThrow().getKey().equals(ModAbilities.TIME_MANIPULATION_ID),
                         "The first power goes to someone in the old one");
-                Blackout.tick(new ServerTickEvent.Post(() -> true, server));
-                h.assertTrue(Blackout.describe().startsWith("No blackout"), "Its blackout switched off, nothing climbs out: " + Blackout.describe());
                 EclipseService.end(server);
 
                 // On an Eclipse's day, at noon, with the switch off: the sun stays.

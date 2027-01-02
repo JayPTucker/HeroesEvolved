@@ -1,8 +1,5 @@
 package com.jayptucker.heroesevolved.admin;
 
-import com.jayptucker.heroesevolved.company.CompanyAttention;
-import com.jayptucker.heroesevolved.company.CompanyCommands;
-import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.events.EclipseService;
@@ -11,22 +8,14 @@ import com.jayptucker.heroesevolved.guynorman.GuyAct;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.meteor.Starfall;
+import com.jayptucker.heroesevolved.meteor.MeteorFalls;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
-import com.jayptucker.heroesevolved.story.sylar.CollectionArena;
-import com.jayptucker.heroesevolved.story.sylar.SylarCommands;
 import com.jayptucker.heroesevolved.village.VillageIncidents;
 import com.jayptucker.heroesevolved.village.VillageIncidents.Kind;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
-import com.jayptucker.heroesevolved.village.overload.Storm;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,7 +65,8 @@ public final class AdminEvents {
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id) || NEW_POWERS.equals(id)
-            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id); }
+            || com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id) || com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)
+            || com.jayptucker.heroesevolved.builds.BuildImport.ROW.equals(id); }
 
     /** How a tool row's state reads in the console. */
     public static String toolState(String id, boolean active) {
@@ -84,6 +74,7 @@ public final class AdminEvents {
         if (NEW_POWERS.equals(id)) return active ? "SOME STILL ASLEEP" : "NONE ASLEEP";
         if (com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW.equals(id)) return active ? "RUNNING" : "NOT RUNNING";
         if (com.jayptucker.heroesevolved.forcefield.FieldsAdmin.ROW.equals(id)) return active ? "SOME STANDING" : "NONE STANDING";
+        if (com.jayptucker.heroesevolved.builds.BuildImport.ROW.equals(id)) return active ? "BUILDS TO BRING" : "NOTHING WAITING";
         return active ? "FOUND" : "ALL CLEAR";
     }
 
@@ -111,31 +102,16 @@ public final class AdminEvents {
                         + " A Ringfire Core in the chestplate makes it a ring of fire, which strengthens friends instead."
                         + " Totality on or off is the wearer's own key: no power within " + Math.round(com.jayptucker.heroesevolved.helix.Totality.REACH) + " blocks of them answers but theirs.",
                 player && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(target) > 0, player, "Fill", "Half", "Totality on or off"));
-        out.add(entry("blackout", "Blackout (totality)", false, near + " / cancel: server", com.jayptucker.heroesevolved.events.Blackout.describe()
-                + " Waves come by themselves only at totality; Send a wave works any time. Cancel unmakes the dark's things"
-                + " and stops this totality's waves.",
-                com.jayptucker.heroesevolved.events.Blackout.dark() || com.jayptucker.heroesevolved.events.Blackout.live() > 0
-                        || com.jayptucker.heroesevolved.events.Blackout.rising() > 0, player,
-                "Send a wave", "Ring the bells", "Light returns"));
-        int meltdowns = VillagerMeltdown.all().size() + VillageIncidents.pending(Kind.MELTDOWN);
-        out.add(entry("meltdown", "Villager meltdown", false, near + " / cancel: server", VillagerMeltdown.describe()
-                + " Queued: " + VillageIncidents.pending(Kind.MELTDOWN) + ".", meltdowns > 0, player,
-                "60 seconds", "20 seconds", "Find village"));
         int gifts = Renegades.all().size() + Renegades.turningCount() + VillageIncidents.pending(Kind.AWAKENING)
                 + VillageIncidents.pending(Kind.RENEGADE) + VillageIncidents.pending(Kind.GUARDIAN);
         out.add(entry("gifts", "Village awakenings", false, near + " / cancel: server", Renegades.all().size()
                 + " siege(s), " + Renegades.turningCount() + " turning; queued starts: "
                 + (gifts - Renegades.all().size() - Renegades.turningCount()) + "; "
                 + com.jayptucker.heroesevolved.village.CallAnswers.answering() + " guardian(s) answering other villages' calls."
-                + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade or Company asset;"
+                + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade;"
                 + " Next phase, Break ward and Tear a house act on the nearest renegade's fight." + renegadeStatus(target, player)
                 + " Cancel stops sieges, queued awakenings and answering guardians; existing guardians and hostile mobs remain.",
                 gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back", "Next phase", "Break ward", "Tear a house"));
-        out.add(entry("overload", "Overload storms", false, near + " / cancel: server", Overloads.describe()
-                + " Queued: " + VillageIncidents.pending(Kind.OVERLOAD) + ".", !Overloads.all().isEmpty()
-                || VillageIncidents.pending(Kind.OVERLOAD) > 0, player, "Wildfire", "Supercell", "Blizzard", "Find village"));
-        out.add(entry("starfall", "Starfall shower", false, "Start / cancel: Overworld", Starfall.describe(server)
-                + " Cancel also clears falling meteors and queued great meteors.", Starfall.active(server), true, "Start shower"));
         out.add(entry("meteors", "Falling meteors", false, near + " / cancel: server", Meteors.describe()
                 + " Queued great meteors: " + VillageIncidents.pending(Kind.METEOR) + ".", !Meteors.all().isEmpty()
                 || VillageIncidents.pending(Kind.METEOR) > 0, player, "Falling star", "Great meteor", "Find village", "Break nearest", "Great in the wild", "Great at sea"));
@@ -147,29 +123,6 @@ public final class AdminEvents {
                 ? "No raid within 64 blocks. Start needs a loaded village bell. Surviving raiders remain after cancellation."
                 : "Raid at " + raid.getCenter().toShortString() + ", wave " + raid.getGroupsSpawned() + ". Surviving raiders remain.",
                 raid != null, player, "Start raid"));
-        String company = player ? "Attention " + Math.round(CompanyAttention.of(target)) + " ("
-                + CompanyAttention.band(target).name().toLowerCase(java.util.Locale.ROOT) + "). " : "";
-        out.add(entry("company", "Company operations", false, near + " / cancel: server", company
-                + CompanyOps.all().stream().filter(op -> !op.over()).count() + " operation(s), "
-                + CompanyOps.all().stream().mapToInt(op -> op.drones().size()).sum() + " drone(s) up. "
-                + (player && CompanyOps.pending(target) ? "Investigation queued for this player. " : "")
-                + (player ? doorKnock(target) + homeRaid(target) : "")
-                + com.jayptucker.heroesevolved.company.Taken.all(server.overworld()).size() + " person(s) taken, "
-                + com.jayptucker.heroesevolved.company.Taken.assets().size() + " back as its assets (Bring the taken sends the first now). "
-                + "Cancel recalls agents and drones, releases prisoners and clears queued operations; the taken stay taken"
-                + " (/heroesevolved company taken release frees them).",
-                !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target)
-                        || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
-                        || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
-                "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp", "Door knock", "Next raid wave"));
-        out.add(entry("capture", "Capture (downed, cuffs, held)", false, near,
-                (player ? com.jayptucker.heroesevolved.capture.CaptureCommands.status(target) + " " : "")
-                        + com.jayptucker.heroesevolved.company.Camp.all().stream().filter(c -> c.captive() != null).count()
-                        + " player(s) held in camps. Down acts as a Company agent's killing blow (the nearest agent comes to cuff);"
-                        + " Camp pitches a holding camp 20 blocks ahead and locks the player in; Treat sends the doctor now."
-                        + " Release frees them: up, uncuffed, the camp packed up, gear given back.",
-                com.jayptucker.heroesevolved.capture.CaptureCommands.active(server), player,
-                "Down", "Cuff", "Camp", "Treat now", "Release"));
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
                 com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
                 List.of("Merge now")));
@@ -181,10 +134,10 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.discord.DiscordLink.enabled(), List.of("Update now", "Reconnect")));
         out.add(entry("travellers", "Travellers on the road", false, near + " / cancel: every party on the server",
                 com.jayptucker.heroesevolved.travel.Travellers.describe()
-                        + " Each start sets a party on a road near the player, headed for the nearest village (refugees and a"
-                        + " fugitive prefer a haven). Cancel sends every party on its way.",
+                        + " Each start sets a party on a road near the player, headed for the nearest village (refugees"
+                        + " prefer a haven). Cancel sends every party on its way.",
                 !com.jayptucker.heroesevolved.travel.Travellers.all().isEmpty(), player,
-                "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive", "Wanderer"));
+                "Pedlar", "Healer", "Caravan", "Refugees", "Wanderer"));
         // The world whose villages the selected player means: theirs, or the old one.
         var home = target == null ? server.overworld() : com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel());
         boolean here = player && target.level() == home;
@@ -215,34 +168,21 @@ public final class AdminEvents {
                         + " Cancel closes open thanks; statues stay.",
                 com.jayptucker.heroesevolved.village.Mayors.open(server) > 0, here,
                 "Appoint mayor", "Thank as a save", "Thank with a statue", "Raise my statue", "Convert old memorials", "Take down statues"));
-        int staying = com.jayptucker.heroesevolved.asylum.AsylumData.get(server).stays().size();
-        out.add(entry("lives", "Boss lives and the Asylum", false, "selected player / cancel: let them out of the Asylum as they were",
-                (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "") + staying + " player(s) in the Asylum."
-                        + " Take a life costs one in that fight as a death there would; Last light sets off the player's last light"
-                        + " (the blast, the Surge on allies near) and sends them to the Asylum (in the End's fight they go down on one knee"
-                        + " instead); Pass this trial opens the veil of"
-                        + " the one they're on (eight trials, then the Threshold);"
-                        + " Through the light sends them home as the light does (power, levels and skills gone, items kept);"
-                        + " Restore gives back every life in both fights. Cancel lets them out with everything they had.",
-                staying > 0, player,
-                "Take a Wither life", "Take a finale life", "Restore lives", "Last light", "Pass this trial", "Through the light"));
         long waitingAll = server.getPlayerList().getPlayers().stream().mapToLong(p -> {
             var pr = com.jayptucker.heroesevolved.journal.Objectives.progress(p);
             return pr.done().stream().filter(id -> !pr.claimed().contains(id)).count();
         }).sum();
+        out.add(entry("lives", "Lives in the End's fight", false, "selected player",
+                (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "")
+                        + " Take a life costs one as a death there would; Out of lives puts them down on one knee if they are in the fight;"
+                        + " Restore gives every life back.",
+                false, player, "Take a life", "Restore lives", "Out of lives"));
         out.add(entry("objectives", "Journal objectives", false, "selected player / cancel: forget every objective (done and claimed)",
                 (player ? com.jayptucker.heroesevolved.journal.Objectives.describe(target) + " " : "") + waitingAll + " reward(s) waiting online."
                         + " Claim waiting pays every reward they have waiting; Hide tracker or Show tracker switches their on-screen tracker."
                         + " Forgetting them all lets them be earned again. Journal, further up, marks one done.",
                 waitingAll > 0, player,
                 "Complete next", "Complete all", "Claim waiting", "Hide tracker", "Show tracker"));
-        out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
-                com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
-                        + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
-                        + " every waiting one due this hour (someone must still be within 128 blocks). Cancel forgets them all:"
-                        + " their canvases never come true.",
-                com.jayptucker.heroesevolved.foretold.ForetoldCommands.waiting(server) > 0, player,
-                "Paint a meteor", "Paint a fugitive", "Paint trouble", "Due now"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
         out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: this player",
@@ -250,15 +190,13 @@ public final class AdminEvents {
                         + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
                 "Cast their class's Super", "Fill their Super", "Empty their Super"));
-        out.add(entry("combo", "Power combos", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player's combo",
+        out.add(entry("combo", "True Blue", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: this player's",
                 com.jayptucker.heroesevolved.combat.ComboCommands.status(server, target)
-                        + " Play starts the combo at once with the nearest player whose power fits, on the foe the player looks"
-                        + " at (or the nearest one in reach): no stamina, window or cooldown check. An Aurora and a Sunborn"
-                        + " need no foe: they take hands and fire True Blue where the Aurora looks (it breaks blocks).",
-                player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target)
-                        : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty() || !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
-                "Play a combo", "Clear their cooldown", "Switch their combos on/off"));
+                        + " Fire has an Aurora and a Sunborn near each other take hands at once, and it goes where the Aurora looks"
+                        + " (it breaks blocks): no stamina and no wait.",
+                player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target) : !com.jayptucker.heroesevolved.combo.TrueBlue.live().isEmpty(), player,
+                "Fire it", "Clear their wait", "Switch it on/off for them"));
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
                         + " / cancel: this player's fields",
                 com.jayptucker.heroesevolved.time.TimeFlow.status(server)
@@ -305,10 +243,7 @@ public final class AdminEvents {
                         + "% harder blows a win, up to " + com.jayptucker.heroesevolved.combat.BossRematch.MAX_TIER + " wins. The most experienced fighter sets the fight."
                         + " Its warnings and locks don't change. A button counts one more win; Reset forgets all of them.",
                 player && java.util.Arrays.stream(com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()).anyMatch(b -> com.jayptucker.heroesevolved.combat.BossRematch.wins(target, b) > 0), player,
-                "Wither +1", "End +1", "Sylar +1", "Renegades +1"));
-        out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
-                com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
-                "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
+                "End +1", "Renegades +1", "Navigator +1", "Director +1", "Keeper +1", "Signalman +1"));
         out.add(new EventEntry(PORTAL, "End portal: who it takes", false, "Entire server; saved with the world; offerings from now on",
                 com.jayptucker.heroesevolved.endportal.PortalPact.status(server), com.jayptucker.heroesevolved.endportal.PortalPact.get(server).changed(), true,
                 List.of(com.jayptucker.heroesevolved.endportal.PortalPact.buttons(server))));
@@ -350,6 +285,10 @@ public final class AdminEvents {
                         + " Drop is a test: a real crater and a real wreck near them.",
                 com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
                 "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
+        // Another world's (builds/BuildImport): its buttons are the worlds there are, and then what was found in one.
+        List<String> imports = com.jayptucker.heroesevolved.builds.BuildImport.buttons(server);
+        out.add(entry(com.jayptucker.heroesevolved.builds.BuildImport.ROW, "Import old builds", true, "Whole world",
+                com.jayptucker.heroesevolved.builds.BuildImport.status(server), com.jayptucker.heroesevolved.builds.BuildImport.some(server), !imports.isEmpty(), imports.toArray(String[]::new)));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Cross, End pieces, Visit, Undo, Dirt and the sword's / rest: whole world / cancel: all in the air",
@@ -362,7 +301,7 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards", "Dirt and blood on selected: on / off",
-                "Selected knows the shop's door: yes / no", "Hand selected the hilt", "Shut selected's door"));
+                "Selected knows the shop's door: yes / no", "Hand selected the hilt", "Shut selected's door", "This world begins with the fall"));
         // What sleeps in whoever crossed (2.0: newpower/Sleepers).
         List<String> sleepers = com.jayptucker.heroesevolved.newpower.Sleepers.status(server);
         out.add(entry(NEW_POWERS, "New powers waking (2.0)", true, "The first three: " + (player ? target.getName().getString() : "an online player you select") + ", once they have crossed",
@@ -493,46 +432,11 @@ public final class AdminEvents {
                         + " / cancel: every door shut and every beat forgotten, whole server",
                 com.jayptucker.heroesevolved.vibe.VibeAdmin.status(), com.jayptucker.heroesevolved.vibe.VibeAdmin.active(), player,
                 com.jayptucker.heroesevolved.vibe.VibeAdmin.STARTS));
-        out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: the sighting or duel running (whole server)",
-                (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
-                        + "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.running() + ". Next sighting starts this"
-                        + " player's next one at once; Start duel brings him to open ground near them now; Forget record starts"
-                        + " them again from their first sighting. Cancel sends everyone home and nothing counts.",
-                com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() || com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
-                player && !com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() && !com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
-                "Next sighting", "Start duel", "Forget record"));
-        out.add(entry("sylarultimatum", "Sylar: the Ultimatum", true, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: the Ultimatum running (whole server)",
-                "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe() + ". He folds in beside this player,"
-                        + " names a village " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.NEAR + " to "
-                        + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.FAR + " blocks off and what he did there, and a clock"
-                        + " counts down: Clockwork (a bomb by the bell), Hostage (a villager in his collar) or Lie (nothing there; a"
-                        + " name comes off his list). Run out the clock ends it now as if late; Undo it stops it as if this player did."
-                        + " Cancel leaves the village as it was, and nothing counts.",
-                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running(), player,
-                "Clockwork", "Hostage", "Lie", "Run out the clock", "Undo it"));
-        out.add(entry("sylardrain", "Sylar: too fast", true, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: the drain running (whole server)",
-                (player ? com.jayptucker.heroesevolved.story.sylar.SylarDrain.status(target) + " " : "")
-                        + "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe() + ". Drain now brings him to this"
-                        + " player at once (they must be above Power Level " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.to()
-                        + "), alone or not; Due now makes them due, and he still waits until they are alone; Forget record lets"
-                        + " him come again. Cancel lets go before anything is taken.",
-                com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
-                player && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
-                "Drain now", "Due now", "Forget record"));
         out.add(entry("sylarunbound", "Sylar: what holds him", true, near + " / cancel: every one of him fighting now",
                 com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.status() + " Other mods' items and cages never hold him: he steps out"
                         + " beside somebody else. Stopped or slowed time has him for a second; an Offense Super stops him for two.",
                 com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(), player && com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.any(),
                 com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.STARTS));
-        out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
-                CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
-        out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
-                "Phase: " + PrologueService.phase() + ". Start enrolls this player; cancel wakes only this player in the bunker.",
-                player && (PrologueService.isMember(target) || PrologueService.isWaiting(target)), player,
-                "Enter prologue"));
         out.add(entry("vision", "Odessa vision", true, near + " / next beat: the vision running / cancel: all vision viewers",
                 "Now: " + TimeIntroService.status() + ". Replay the awakening vision for this player without changing their power "
                         + "(it waits until Odessa is available); Next beat moves a running vision on as its first visitor.",
@@ -578,26 +482,6 @@ public final class AdminEvents {
         return List.copyOf(out);
     }
 
-    /** The home raid this player is in, if any: its wave, who is standing, its pylons. */
-    private static String homeRaid(ServerPlayer target) {
-        var raid = com.jayptucker.heroesevolved.company.Raid.around(target);
-        return raid == null ? "" : "Home raid on " + raid.subject().getName().getString() + ": " + raid.describe()
-                + " (Next raid wave skips the quiet, or sends this wave home for the next). ";
-    }
-
-    /** {@code target}'s door: a visit under way, or when the Company next knocks and whether it has a reason to. */
-    private static String doorKnock(ServerPlayer target) {
-        if (CompanyOps.current(target) instanceof com.jayptucker.heroesevolved.company.Canvass visit)
-            return "Agents at their door: " + visit.describe() + ". ";
-        CompanyAttention.File f = CompanyAttention.file(target);
-        if (!com.jayptucker.heroesevolved.company.Canvass.eligible(target)) return "No reason to knock on their door (Door knock sends agents anyway). ";
-        if (f.knockDue() < 0) return "A door knock will be planned shortly. ";
-        float days = (f.knockDue() - com.jayptucker.heroesevolved.village.Days.clock(target.serverLevel()))
-                / (float) com.jayptucker.heroesevolved.village.Days.DAY;
-        return days <= 0 ? "A door knock is due (by day, while they are near their bed). "
-                : String.format(java.util.Locale.ROOT, "Next door knock in %.1f day(s)%s. ", days, f.namedBy() != null ? ", someone named them" : "");
-    }
-
     /** The nearest renegade fight's phase, health and ward, for the status line ("" when none is near). */
     private static String renegadeStatus(ServerPlayer target, boolean player) {
         if (!player) return "";
@@ -620,7 +504,7 @@ public final class AdminEvents {
                 + "; its ring is closed." : "That renegade has nobody left to mark.";
     }
 
-    /** {@code target} reaches the nearest renegade or Company asset within 64 blocks, as if they had crouched beside it. */
+    /** {@code target} reaches the nearest renegade within 64 blocks, as if they had crouched beside it. */
     private static String bringBack(ServerPlayer target) {
         net.minecraft.world.entity.Mob best = null;
         double bestD = 64 * 64;
@@ -631,7 +515,7 @@ public final class AdminEvents {
             double d = m.distanceToSqr(target);
             if (d < bestD) { bestD = d; best = m; }
         }
-        if (best == null) return "No renegade or Company asset within 64 blocks.";
+        if (best == null) return "No renegade within 64 blocks.";
         com.jayptucker.heroesevolved.gifted.Mercy.bringBack(best, target);
         return target.getName().getString() + " reaches " + best.getName().getString() + "; they are coming back.";
     }
@@ -646,7 +530,6 @@ public final class AdminEvents {
         if (entry == null || variant < 0 || variant >= entry.starts().size()) return "Unknown event or start option.";
         if (!entry.canStart()) return "This event cannot start now; select an online player or cancel its current run.";
         return switch (id) {
-            case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
             case "dragon_moves" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorDragon(target, variant);
             case "inheritance" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorMove(target, variant);
             case "dragon" -> variant == END_PLUNGE ? com.jayptucker.heroesevolved.endportal.Plunge.here(target)
@@ -658,30 +541,12 @@ public final class AdminEvents {
             case "eclipse" -> variant == 3 ? EclipseService.setNextRing(server, EclipseSky.OLD, true)
                     : (variant == 0 ? EclipseService.start(server) : variant == 2 ? EclipseService.beginRing(server, EclipseSky.OLD) : EclipseService.beginTotality(server))
                     ? "Started " + entry.starts().get(variant) + "." : "The Eclipse is already in that phase.";
-            case "meltdown" -> variant == 2 ? incident(target, Kind.MELTDOWN)
-                    : VillagerMeltdown.startNear(target.serverLevel(), target.position(), (variant == 0 ? 60 : 20) * 20) != null
-                    ? "Started a meltdown near " + target.getName().getString() + "." : "No eligible grown villager within 64 blocks.";
             case "gifts" -> variant == 3 ? markNow(target) : variant == 4 ? bringBack(target)
                     : variant == 5 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "phase")
                     : variant == 6 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "ward")
                     : variant == 7 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "wreck")
                     : incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
-            case "blackout" -> switch (variant) {
-                case 0 -> {
-                    int n = com.jayptucker.heroesevolved.events.Blackout.send(target.serverLevel(), target,
-                            Math.max(2, com.jayptucker.heroesevolved.events.Blackout.perWave(target.serverLevel().getDifficulty(), 0)));
-                    yield n > 0 ? "The ground is cracking open in " + n + " place(s) near " + target.getName().getString() + "."
-                            : "No open ground 14 to 24 blocks from them, or already " + com.jayptucker.heroesevolved.events.BlackoutGeometry.MOST + " near.";
-                }
-                case 1 -> "Rang " + com.jayptucker.heroesevolved.events.Blackout.ringBells(target.serverLevel(), true) + " village bell(s).";
-                default -> "The light returns: " + com.jayptucker.heroesevolved.events.Blackout.lightReturns(server) + " of the dark's things unmade.";
-            };
-            case "overload" -> variant == 3 ? incident(target, Kind.OVERLOAD)
-                    : Overloads.startNear(target.serverLevel(), target.position(), Storm.values()[variant],
-                    HeroesEvolvedConfig.COMMON.overloadTicks.get()) != null ? "Started " + entry.starts().get(variant) + "."
-                    : "No eligible grown villager within 64 blocks.";
-            case "starfall" -> { Starfall.force(server, true); yield "Started Starfall in the Overworld."; }
-            case "combo" -> variant == 0 ? com.jayptucker.heroesevolved.combat.ComboCommands.start(target, null, null)
+            case "combo" -> variant == 0 ? com.jayptucker.heroesevolved.combat.ComboCommands.start(target, null)
                     : variant == 1 ? com.jayptucker.heroesevolved.combat.ComboCommands.reset(target)
                     : com.jayptucker.heroesevolved.combat.ComboCommands.toggle(target);
             case "ultimate" -> variant == 0 ? com.jayptucker.heroesevolved.combat.UltimateCommands.cast(target, null)
@@ -695,13 +560,13 @@ public final class AdminEvents {
                 }
                 if (variant >= 4) {
                     int ticks = HeroesEvolvedConfig.COMMON.meteorGreatTicks.get();
-                    Meteor m = variant == 4 ? Starfall.wild(target, ticks) : Starfall.sea(target, MeteorGeometry.SEA_WIDE, ticks);
+                    Meteor m = variant == 4 ? MeteorFalls.wild(target, ticks) : MeteorFalls.sea(target, MeteorGeometry.SEA_WIDE, ticks);
                     yield m == null ? (variant == 4 ? "No loaded dry ground 64 to 160 blocks from " : "No open water 64 to 160 blocks from ")
                             + target.getName().getString() + "." : "A great meteor is coming down " + (variant == 4 ? "in the open" : "into the sea")
                             + " at " + net.minecraft.core.BlockPos.containing(m.land()).toShortString() + ".";
                 }
                 if (variant == 0) {
-                    if (Starfall.near(target) == null) yield "No loaded ground nearby for a falling star.";
+                    if (MeteorFalls.near(target) == null) yield "No loaded ground nearby for a falling star.";
                 } else Meteors.great(target.serverLevel(), target.blockPosition(), HeroesEvolvedConfig.COMMON.meteorGreatTicks.get());
                 yield "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " is falling near " + target.getName().getString() + ".";
             }
@@ -714,6 +579,15 @@ public final class AdminEvents {
                         : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
                         + party.bell().toShortString() + ".";
             }
+            case "lives" -> switch (variant) {
+                case 0 -> {
+                    com.jayptucker.heroesevolved.combat.BossLives.set(target, com.jayptucker.heroesevolved.combat.BossLives.lost(target) + 1);
+                    yield com.jayptucker.heroesevolved.combat.BossLives.describe(target);
+                }
+                case 1 -> { com.jayptucker.heroesevolved.combat.BossLives.restore(target); yield "Every life back: " + com.jayptucker.heroesevolved.combat.BossLives.describe(target); }
+                default -> com.jayptucker.heroesevolved.combat.BossLives.fighting(target)
+                        ? com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, 17) : target.getName().getString() + " isn't in the End's fight.";
+            };
             case "objectives" -> switch (variant) {
                 case 0 -> {
                     var next = com.jayptucker.heroesevolved.journal.Objectives.next(target);
@@ -730,27 +604,6 @@ public final class AdminEvents {
                 }
                 case 3 -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN); yield target.getName().getString() + "'s tracker is hidden."; }
                 default -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.AUTO); yield target.getName().getString() + "'s tracker follows the next objective."; }
-            };
-            case "lives" -> switch (variant) {
-                case 0, 1 -> {
-                    var fight = com.jayptucker.heroesevolved.combat.BossLives.Fight.values()[variant];
-                    int lost = Math.min(com.jayptucker.heroesevolved.combat.BossLives.MAX, com.jayptucker.heroesevolved.combat.BossLives.lost(target, fight) + 1);
-                    com.jayptucker.heroesevolved.combat.BossLives.set(target, fight, lost);
-                    yield com.jayptucker.heroesevolved.combat.BossLives.describe(target);
-                }
-                case 2 -> { com.jayptucker.heroesevolved.combat.BossLives.restore(target); yield "Every life back: " + com.jayptucker.heroesevolved.combat.BossLives.describe(target); }
-                case 3 -> {
-                    var fight = com.jayptucker.heroesevolved.combat.BossLives.fight(target);
-                    // (The End has no last light: whoever is out of lives there goes down on one knee, endgame/Spent.)
-                    if (fight == com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE) yield com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, 17);
-                    com.jayptucker.heroesevolved.combat.BossLives.lastLight(target, fight == null ? com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER : fight);
-                    yield target.getName().getString() + "'s last light went off; they wake in the Asylum next tick.";
-                }
-                case 4 -> com.jayptucker.heroesevolved.asylum.Asylum.skip(target) ? com.jayptucker.heroesevolved.asylum.Asylum.describe(target)
-                        : target.getName().getString() + " has no trial left to pass (or isn't in the Asylum).";
-                default -> com.jayptucker.heroesevolved.asylum.Asylum.release(target, true)
-                        ? target.getName().getString() + " went home through the light: power, levels and skills gone, items kept."
-                        : target.getName().getString() + " wasn't in the Asylum.";
             };
             case "mayor" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
@@ -772,23 +625,6 @@ public final class AdminEvents {
                 case 4 -> com.jayptucker.heroesevolved.village.Towns.forget(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
                 default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()));
             };
-            case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
-                    : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
-                    com.jayptucker.heroesevolved.foretold.Foretold.Kind.values()[variant], 1);
-            case "company" -> variant == 7 ? CompanyCommands.nextWaveFor(target)
-                    : variant == 3 ? CompanyCommands.bringTakenFor(target)
-                    : variant == 4 ? CompanyCommands.salvageFor(target)
-                    : variant == 5 ? CompanyCommands.campFor(target)
-                    : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid", "", "", "", "knock"}[variant], target) != null
-                    ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
-                    : "Company start refused: already busy, or no loaded village/prisoner available.";
-            case "capture" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.capture.CaptureCommands.downFor(target);
-                case 1 -> com.jayptucker.heroesevolved.capture.CaptureCommands.cuffFor(target);
-                case 2 -> com.jayptucker.heroesevolved.capture.CaptureCommands.campFor(target);
-                case 3 -> com.jayptucker.heroesevolved.capture.CaptureCommands.treatFor(target);
-                default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
-            };
             case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.start(target, variant);
             case "selves" -> com.jayptucker.heroesevolved.duplication.DuplicationAdmin.start(target, variant);
             case "mirage" -> com.jayptucker.heroesevolved.mirage.MirageAdmin.act(target, variant);
@@ -809,40 +645,7 @@ public final class AdminEvents {
             case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.start(target, variant);
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.start(target, variant);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.start(target, variant);
-            case "sylarstalk" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
-                case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
-                default -> { com.jayptucker.heroesevolved.story.sylar.SylarStalk.reset(target); yield "Forgot " + target.getName().getString() + "'s sightings; they start again from the first."; }
-            };
-            case "sylarultimatum" -> switch (variant) {
-                case 0, 1, 2 -> {
-                    com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.Threat.values()[variant]);
-                    String said = com.jayptucker.heroesevolved.story.sylar.SylarStalk.show(target, com.jayptucker.heroesevolved.story.sylar.SylarStalk.Kind.ULTIMATUM);
-                    if (!com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running()) com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(null);
-                    yield said;
-                }
-                case 3 -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.expire() ? "The clock runs out now." : "No Ultimatum is counting down.";
-                default -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.defuse(target)
-                        ? "Undone, as if " + target.getName().getString() + " took it apart." : "Nothing to undo (none counting down, or it was a lie).";
-            };
-            case "sylardrain" -> switch (variant) {
-                case 0 -> {
-                    String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(target, true);
-                    yield refused.isEmpty() ? "He has come for " + target.getName().getString() + "." : refused;
-                }
-                case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarDrain.dueNow(target);
-                default -> { com.jayptucker.heroesevolved.story.sylar.SylarDrain.forget(target); yield "Forgot " + target.getName().getString() + "'s drain; he may come again once they pass the Level."; }
-            };
             case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.start(target, variant);
-            case "sylar" -> {
-                var refused = CollectionArena.operatorRefusal(target);
-                yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
-                        ? "Opened the Collection." : "The Collection could not open.";
-            }
-            case "prologue" -> {
-                if (PrologueService.isMember(target) || PrologueService.isWaiting(target)) yield "That player is already in the Last Day.";
-                PrologueService.join(target); yield "Enrolled " + target.getName().getString() + " in the Last Day.";
-            }
             case "vision" -> variant == 1 ? TimeIntroService.advance(server)
                     : TimeIntroService.replay(target) ? "Queued the Odessa vision for this player." : "This player is already in a scene or queued for a vision.";
             case "wayback" -> switch (variant) {
@@ -891,12 +694,14 @@ public final class AdminEvents {
                 case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
                 default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
             };
+            case com.jayptucker.heroesevolved.builds.BuildImport.ROW -> com.jayptucker.heroesevolved.builds.BuildImport.press(server, variant);
             case "houses" -> variant == 0 && target == null ? "Select an online player."
                     : com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, variant == 0 ? target : null) + " home(s) are back where they stood.";
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
                 case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
+                case 12 -> com.jayptucker.heroesevolved.newworld.Beginning.begin(server);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.cross(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
@@ -1030,47 +835,29 @@ public final class AdminEvents {
         return switch (id) {
             case "dragon", "dragon_moves", "inheritance" -> { boolean was = com.jayptucker.heroesevolved.endgame.EndBattle.active() || com.jayptucker.heroesevolved.endportal.Plunge.running(); com.jayptucker.heroesevolved.endportal.Plunge.clear(); com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
-            case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);com.jayptucker.heroesevolved.story.claire.ClaireStory.breachShut(server);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
             case com.jayptucker.heroesevolved.events.WorldEventSettings.NEW_ECLIPSE -> EclipseService.end(server, EclipseSky.NEW) ? "Cancelled the new world's Eclipse." : "No Eclipse is over the new world.";
             case com.jayptucker.heroesevolved.reborn.RebornAdmin.ROW -> "Nothing to cancel: switch the story off, or put it back to its start.";
             case NEW_POWERS -> "Nothing to cancel: use Forget to begin again for one player.";
             case "eclipse_armour" -> target != null ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.drain(target)
                     : "Select an online player to drain their Eclipse armour.";
-            case "meltdown" -> "Cancelled " + (VillageIncidents.cancel(Kind.MELTDOWN) + VillagerMeltdown.cancelAll()) + " meltdown(s) / queued starts.";
             case "gifts" -> "Cancelled " + (VillageIncidents.cancel(Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN) + Renegades.cancelAll())
                     + " siege(s) / queued awakenings; " + com.jayptucker.heroesevolved.village.CallAnswers.clear()
                     + " answering guardian(s) sent home. Existing guardians and hostile mobs remain.";
-            case "blackout" -> "Called off the blackout: " + com.jayptucker.heroesevolved.events.Blackout.callOff(server)
-                    + " of the dark's things unmade. The eclipse itself runs on.";
-            case "overload" -> "Cancelled " + (VillageIncidents.cancel(Kind.OVERLOAD) + Overloads.cancelAll()) + " overload(s) / queued starts.";
-            case "starfall" -> { Starfall.force(server, false); Meteors.cancelAll(); VillageIncidents.cancel(Kind.METEOR); yield "Cancelled Starfall and all falling / queued meteors."; }
-            case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts. The shower schedule is unchanged.";
+            case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts.";
             case "clouds" -> "Filled every hole in the clouds for " + com.jayptucker.heroesevolved.sky.CloudHoles.clear(server) + " player(s).";
-            case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s), camps and recovery teams, and cleared queued operations.";
-            case "capture" -> target != null ? com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target)
-                    : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
             case "mayor" -> com.jayptucker.heroesevolved.village.Mayors.closeThanks(server, target);
+            case "lives" -> "Nothing to cancel: Restore gives lives back.";
             case "objectives" -> {
                 if (target != null) { com.jayptucker.heroesevolved.journal.Objectives.reset(target); yield "Forgot " + target.getName().getString() + "'s objectives."; }
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) com.jayptucker.heroesevolved.journal.Objectives.reset(p);
                 yield "Forgot every online player's objectives.";
             }
-            case "lives" -> {
-                if (target != null) yield com.jayptucker.heroesevolved.asylum.Asylum.release(target, false)
-                        ? "Let " + target.getName().getString() + " out of the Asylum as they were." : target.getName().getString() + " wasn't in the Asylum.";
-                int let = 0;
-                for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers()))
-                    if (com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) let++;
-                yield "Let " + let + " player(s) online out of the Asylum as they were.";
-            }
             case "town" -> "Forgave " + com.jayptucker.heroesevolved.town.Police.standDown(server) + " player(s); every officer's gun is holstered.";
             case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Villages.worlds(server).stream()
                     .mapToInt(com.jayptucker.heroesevolved.village.Settlers::turnBack).sum()
                     + " on the road; they go home to the town they left.";
-            case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
-                    + " painting(s) still waiting; their canvases will never come true.";
             case "combo" -> target != null ? com.jayptucker.heroesevolved.combat.ComboCommands.stop(target)
                     : com.jayptucker.heroesevolved.combat.ComboCommands.stopAll();
             case "ultimate" -> target != null ? com.jayptucker.heroesevolved.combat.UltimateCommands.stop(target)
@@ -1100,22 +887,7 @@ public final class AdminEvents {
             case "holes" -> com.jayptucker.heroesevolved.phasing.GeoAdmin.reset();
             case "tides" -> com.jayptucker.heroesevolved.hydro.HydroAdmin.reset(server);
             case "beats" -> com.jayptucker.heroesevolved.vibe.VibeAdmin.reset();
-            case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
-            case "sylarultimatum" -> {
-                String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();
-                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.cancel(server);
-                yield "Called off the Ultimatum (" + was + "); the village is left as it was and nothing counted.";
-            }
-            case "sylardrain" -> {
-                String was = com.jayptucker.heroesevolved.story.sylar.SylarDrain.cancel(server);
-                yield was == null ? "He isn't draining anyone." : "Called off " + was + "; nothing was taken.";
-            }
             case "sylarunbound" -> com.jayptucker.heroesevolved.story.sylar.UnboundAdmin.letGo();
-            case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
-            case "prologue" -> {
-                if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";
-                PrologueService.skip(target); yield "Ended the Last Day for " + target.getName().getString() + "; waking in the bunker.";
-            }
             case "vision" -> { TimeIntroService.cancelVision(server); yield "Cancelled the vision and pending gathers; viewers return home."; }
             case "wayback" -> com.jayptucker.heroesevolved.time.wayback.WayBack.cancel(server);
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
@@ -1205,12 +977,9 @@ public final class AdminEvents {
         return List.of("Server tick: " + server.getTickCount() + " | players: " + server.getPlayerList().getPlayerCount(),
                 "Dimension: " + level.dimension().location(), "Game time: " + level.getGameTime() + " | day time: " + level.getDayTime(),
                 "Queued village incidents: " + VillageIncidents.pending(),
-                "Meltdowns: " + VillagerMeltdown.all().size() + " | overloads: " + Overloads.all().size(),
                 "Sieges: " + Renegades.all().size() + " | turning: " + Renegades.turningCount() + " | meteors: " + Meteors.all().size(),
-                "Company operations: " + CompanyOps.all().size() + " | travellers: " + com.jayptucker.heroesevolved.travel.Travellers.all().size()
-                        + " | paintings waiting: " + com.jayptucker.heroesevolved.foretold.ForetoldCommands.waiting(server),
+                "Travellers: " + com.jayptucker.heroesevolved.travel.Travellers.all().size(),
                 "Radio: " + (EmergencyBand.onAir() ? "connected" : "subtitle fallback") + " | distress calls: " + EmergencyBand.calls(),
-                "Last Day: " + PrologueService.phase() + " | Collection: " + (CollectionArena.open() ? "open" : "closed"),
                 com.jayptucker.heroesevolved.item.Relics.describe(server),
                 "Coats: " + com.jayptucker.heroesevolved.conjure.Imbue.count() + " | conjured armour: " + com.jayptucker.heroesevolved.conjure.ConjuredArmor.count()
                         + (target == null ? "" : " | " + com.jayptucker.heroesevolved.conjure.ConjureCommands.describe(target)));

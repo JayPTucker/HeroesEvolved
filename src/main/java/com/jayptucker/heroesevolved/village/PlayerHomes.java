@@ -2,9 +2,6 @@ package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.builds.Builds;
-import com.jayptucker.heroesevolved.company.Camp;
-import com.jayptucker.heroesevolved.story.bunker.BunkerData;
-import com.jayptucker.heroesevolved.story.bunker.OdessaRuins;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -74,6 +71,8 @@ public final class PlayerHomes extends SavedData {
     public static final int BESIDE = 24, FAR = 64, STEP = 6;
     /** How many whole blocks make walls, and a build. */
     static final int WALLS = 20, BUILD = 200;
+    /** The same, for a home looked for in another world ({@code builds/OldHomes}). */
+    public static final int LIVED_IN = WALLS;
     /** A part of one smaller than this in a chunk of its own is a fence or a lamp that belongs to it. */
     private static final int BIT = 4;
     /** How far round a bed, or an old house's things, its walls are taken to be. */
@@ -124,7 +123,7 @@ public final class PlayerHomes extends SavedData {
         List<BoundingBox> homes = new ArrayList<>();
         data.marked(level, wide, homes);
         data.woken(level, wide, given, homes);
-        for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.dimension.equals(level.dimension())) homes.add(BoundingBox.fromCorners(b.min, b.max));
+        for (Builds.Build b : Builds.get(level.getServer()).all()) if (b.dimension.equals(level.dimension()) && !b.imported()) homes.add(BoundingBox.fromCorners(b.min, b.max));
         if (level.dimension() == Level.OVERWORLD) old(level, wide, homes);
         homes.removeIf(h -> !h.intersects(wide.minX(), wide.minZ(), wide.maxX(), wide.maxZ()));
         return new Near(List.copyOf(homes));
@@ -239,7 +238,7 @@ public final class PlayerHomes extends SavedData {
             if (level.hasChunkAt(at)) {
                 var b = level.getBlockState(at).getBlock();
                 theirs = (b instanceof BedBlock || b instanceof RespawnAnchorBlock) && (PlayerBuilt.is(level, at) || level.dimension() == Level.OVERWORLD && !ours(level, at));
-            } else theirs = level.dimension() == Level.OVERWORLD && !Villages.hasBell(level, at) && !underSpawn(level, at);
+            } else theirs = level.dimension() == Level.OVERWORLD && !Villages.hasBell(level, at);
             if (theirs) homes.add(new BoundingBox(at).inflatedBy(ROOM));
         }
     }
@@ -271,17 +270,10 @@ public final class PlayerHomes extends SavedData {
 
     /** Whether what stands at {@code at}, in a loaded chunk of the old world, came with the world or was built by this mod. */
     private static boolean ours(ServerLevel level, BlockPos at) {
-        if (underSpawn(level, at) || Camp.at(level, at) != null) return true;
         for (var start : level.structureManager().startsForStructure(new ChunkPos(at), s -> true))
             if (start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().inflatedBy(2).isInside(at))) return true;
         VillageMemory.Village v = VillageMemory.near(level, at);
         return v != null && v.homes.stream().map(h -> box(level, h)).anyMatch(b -> b != null && b.inflatedBy(2).isInside(at));
-    }
-
-    /** Whether {@code at} is in the bunker or among Odessa's ruins over it. */
-    private static boolean underSpawn(ServerLevel level, BlockPos at) {
-        BunkerData bunker = BunkerData.get(level.getServer());
-        return bunker.built && (com.jayptucker.heroesevolved.story.bunker.BunkerBuilder.inside(bunker, at) || OdessaRuins.get(level).covers(at));
     }
 
     // ------------------------------------------------------------------ homes villages have given away

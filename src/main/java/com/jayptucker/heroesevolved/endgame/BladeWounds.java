@@ -66,6 +66,9 @@ public final class BladeWounds {
         if (!on(p) && Bearer.is(p)) give(p, dried(p), false);
     }
 
+    /** {@code p} comes into a world that begins with the fall, with the blade in them already. */
+    public static void began(ServerPlayer p) { if (!on(p) && Bearer.is(p)) give(p, dried(p), false); }
+
     /** The console is about to show {@code p} a scene that comes after the last cut: so is anyone with Space-Time, or who bears the blade. */
     public static void showing(ServerPlayer p) { if (!on(p) && (Bearer.is(p) || SpaceTimeService.awakened(p))) give(p, dried(p), true); }
 

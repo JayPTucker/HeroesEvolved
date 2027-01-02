@@ -8,10 +8,8 @@ import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -58,7 +56,7 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class MeteorPreview {
-    private static final int PHOTOS = 19;
+    private static final int PHOTOS = 16;
     private static boolean started, aiming, cracking;
     private static int ticks, age, photos;
     private static String pending;
@@ -147,7 +145,6 @@ public final class MeteorPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         if (aiming) aim(mc);
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);
@@ -181,14 +178,6 @@ public final class MeteorPreview {
 
     private static void script(Minecraft mc, int t) {
         switch (t) {
-            // ---- The night sky ----
-            case 0 -> server(mc, p -> {
-                Starfall.force(p.getServer(), true);
-                mc.options.hideGui = true;
-                camera(mc, new Vec3(700.5, -58, -20.5), new Vec3(700.5, -20, 40));
-            });
-            case 30 -> shot("01-starfall-sky");
-            case 44 -> shot("02-starfall-sky-b");
             // ---- A falling star ----
             case 50 -> server(mc, p -> {
                 meteor = Meteors.drop(p.serverLevel(), new Vec3(700.5, -60, 12.5), false, 600, Math.PI * 0.35, null);
@@ -348,12 +337,7 @@ public final class MeteorPreview {
                     PreviewQuiet.report("METEOR_PREVIEW FAIL a falling star bursting overhead isn't heard: " + heard);
             }
             case 548 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 560 -> server(mc, p -> {
-                p.serverLevel().setDayTime(18_000);
-                camera(mc, new Vec3(940.5, -59, -10.5), new Vec3(940.5, -20, 40));
-            });
-            case 580 -> shot("15-starfall-sky-c");
-            case 600 -> server(mc, p -> { Starfall.force(p.getServer(), false); Meteors.cancelAll(); });
+            case 600 -> server(mc, p -> { Meteors.cancelAll(); });
             // ---- Heard from far away: a falling star landing 300 blocks off is heard about 17 ticks late ----
             case 605 -> server(mc, p -> Meteors.drop(p.serverLevel(), new Vec3(p.getX() + 300, -60, p.getZ()), false, 30, 0, null));
             case 670 -> {

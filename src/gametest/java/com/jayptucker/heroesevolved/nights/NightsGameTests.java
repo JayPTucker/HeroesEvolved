@@ -52,7 +52,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 /** The new world's nights: which ones they come on, what a shut door is worth, Tomas, one that only looks, and the light that fell. */

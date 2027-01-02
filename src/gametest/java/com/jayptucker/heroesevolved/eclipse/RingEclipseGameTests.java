@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
-import com.jayptucker.heroesevolved.events.Blackout;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.events.Ringlight;
 import com.jayptucker.heroesevolved.events.WorldEventSettings;
@@ -134,7 +133,6 @@ public final class RingEclipseGameTests {
             AdminEvents.start(server, null, "eclipse", 2);
             h.assertTrue(EclipseService.phase(server) == Phase.RING && EclipseService.isRing(server, EclipseSky.OLD) && !EclipseService.isActive(server, EclipseSky.NEW), "The console brings one over the old world, and only there");
             h.assertTrue(!EclipseService.isTotality(server) && !EclipseService.silencesPowersIn(old) && !EclipseService.arePowersSuppressed(player), "No power falls silent");
-            h.assertTrue(!Blackout.sunGone(old), "The dead still burn: it is day");
             h.assertTrue(!EclipseService.beginRing(server, EclipseSky.OLD), "It is not begun again while it is up");
             h.assertTrue(EclipseService.tryAssignDormantAbility(player) && PlayerAbilityService.getData(player).hasAssignedPower(), "Someone with no power is given one, as under any Eclipse");
             h.assertTrue(EclipseService.beginTotality(server) && EclipseService.silencesPowersIn(old), "An admin can still have it go dark");

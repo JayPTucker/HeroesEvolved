@@ -91,9 +91,6 @@ public final class Apartments {
         return new Vec3(X0 + r[0] + 1.5, base(floor(i)) + 1, Z0 + z + 0.5);
     }
 
-    /** Which way they face on waking: toward their door. */
-    public static float wakeYaw(int i) { return north(i) ? 0 : 180; }
-
     /** Whether {@code pos} is inside apartment {@code i} (its room, not the hall). */
     public static boolean inside(int i, Vec3 pos) {
         int[] r = room(i);
@@ -103,11 +100,6 @@ public final class Apartments {
 
     /** The two street doors (their lower halves): shut until everyone has met in the lobby. */
     public static List<BlockPos> frontDoors() { return List.of(new BlockPos(X0 + 8, Y + 1, Z0), new BlockPos(X0 + 9, Y + 1, Z0)); }
-
-    /** Whether {@code pos} is in the lobby, where everyone meets before going out (the hall inside the street doors). */
-    public static boolean inLobby(Vec3 pos) {
-        return pos.x >= X0 + 6 && pos.x < X0 + 17 && pos.z >= Z0 + 1 && pos.z < Z0 + 12 && pos.y >= Y + 0.5 && pos.y < Y + STOREY;
-    }
 
     /** The middle of the lobby, by the mailboxes. */
     public static Vec3 lobby() { return new Vec3(X0 + 12.5, Y + 1, Z0 + 4.5); }

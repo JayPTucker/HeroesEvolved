@@ -11,13 +11,7 @@ has heard of the old world: no Company, no Eclipse, no city, no Sylar.
 The sun is whole until the day it is struck (reborn/Girders), so nothing here may have known of it before. A chest is filled as it is
 first opened: a relay station found before that day has QUIET in it instead of the trace and the order (flare/SunStruck).
 """
-import importlib.util
-from pathlib import Path
-
-spec = importlib.util.spec_from_file_location('ruins', Path(__file__).with_name('generate-ruin-loot.py'))
-ruins = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ruins)
-item, book, named, pool, write = ruins.item, ruins.book, ruins.named, ruins.pool, ruins.write
+from loot_kit import book, item, named, pool, write
 
 # The night the players fell, which is the day before the sun is struck (or a few): both logs have it.
 TORN = "Day 60. It tore again. Purple, from one side to the other, and things came down out of it, burning. Then it shut, as if it never had."

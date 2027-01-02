@@ -76,18 +76,14 @@ public final class Dampening {
 
     /** Every quiet that isn't the {@link ModItems#DAMPENED} effect: something round them, or done to them, that lasts by itself. */
     private static boolean hushed(Entity entity) {
-        // A Suppressor's quiet is a dampening field that walks (a convoy's prisoner, a gifted mob near a raid).
-        if (com.jayptucker.heroesevolved.company.SuppressorField.suppresses(entity)) return true;
         // The Shanti strain at its worst: the power won't answer until the cure.
         if (com.jayptucker.heroesevolved.formula.ShantiService.silenced(entity)) return true;
         // The Haitian's necklace, worn: a quiet sixteen blocks round the wearer, the wearer's own power included.
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
         // Eclipse armour's Totality: every power round the wearer but the wearer's own.
         if (com.jayptucker.heroesevolved.helix.Totality.covers(entity)) return true;
-        // Dampener Cuffs, and a body downed by the Company: no power answers.
-        if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
-        // The Asylum (Trello #257): a fallen fighter's power has gone out of them, and no power answers there.
-        if (com.jayptucker.heroesevolved.asylum.Asylum.inside(entity)) return true;
+        // Down on one knee, out of a fight: no power answers.
+        if (com.jayptucker.heroesevolved.combat.OneKnee.down(entity)) return true;
         // Volume Two, Chapter One's reactor, at the top of Noonday's tower: its light drowns every power in the room.
         if (com.jayptucker.heroesevolved.reborn.LastRun.drowned(entity)) return true;
         // Under the domes on the End's two linked pillars (endgame/SealSpires).

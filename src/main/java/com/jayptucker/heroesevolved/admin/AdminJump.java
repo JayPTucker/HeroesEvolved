@@ -7,9 +7,6 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Line;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Stop;
-import com.jayptucker.heroesevolved.asylum.Asylum;
-import com.jayptucker.heroesevolved.capture.Cuffs;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.BossLives;
 import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
@@ -39,19 +36,10 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
 import com.jayptucker.heroesevolved.reborn.Stages;
-import com.jayptucker.heroesevolved.story.bunker.BunkerService;
-import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.EndArrival;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.story.sylar.CollectionArena;
 import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
-import com.jayptucker.heroesevolved.story.sylar.SylarDrain;
-import com.jayptucker.heroesevolved.story.sylar.SylarDuel;
-import com.jayptucker.heroesevolved.story.sylar.SylarSightings;
-import com.jayptucker.heroesevolved.story.sylar.SylarStalk;
-import com.jayptucker.heroesevolved.story.sylar.SylarUltimatum;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.time.wayback.WayBackButterfly;
@@ -59,11 +47,7 @@ import com.jayptucker.heroesevolved.time.wayback.WayBackWake;
 import com.jayptucker.heroesevolved.town.FirstTown;
 import com.jayptucker.heroesevolved.turning.NoonFight;
 import com.jayptucker.heroesevolved.turning.TurningCommands;
-import com.jayptucker.heroesevolved.village.VillageIncidents;
-import com.jayptucker.heroesevolved.wither.RiftWitherEntity;
-import com.jayptucker.heroesevolved.wither.WitherArena;
 import com.jayptucker.heroesevolved.worldwalking.Bearer;
-import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import net.minecraft.ChatFormatting;
@@ -163,7 +147,6 @@ public final class AdminJump {
     static @Nullable String refuses(MinecraftServer server, @Nullable ServerPlayer lead, Line line) {
         if (lead == null) return "Select a player who is online: somebody has to be taken there.";
         if (jump != null) return "Somebody is on the way to \"" + jump.where() + "\" now. Stop that first.";
-        if (line.id().equals("lastday") && !PrologueService.lives(lead)) return "The Last Day can't be lived on this server (the bunker or the Last Day is switched off in its config).";
         if (!old(line)) {
             ServerLevel world = NewWorld.world(server);
             if (world == null) return "This server has no new world.";
@@ -193,7 +176,7 @@ public final class AdminJump {
                 boolean has = here.stream().anyMatch(q -> TimeCrack.carries(q) || q.getInventory().contains(com.jayptucker.heroesevolved.worldwalking.Hilt::is));
                 boolean found = !Relics.available(server, Relics.Relic.HIRO_SWORD);
                 if (!has && !found) out.add("Whoever has Space-Time gets Hiro's sword.");
-                if (!has && found && line.number() >= 12) out.add("Hiro's sword has been found in this world, and nobody here carries it, so it can't break in the last cut: another sword does, or none.");
+                if (!has && found && line.number() >= 6) out.add("Hiro's sword has been found in this world, and nobody here carries it, so it can't break in the last cut: another sword does, or none.");
             }
             if (line.id().equals("eclipse") && stop.id().isEmpty() && !EclipseSavedData.get(server.overworld()).neverEclipsed()) out.add("This world has had its first Eclipse, and that can't be taken back: this is another one.");
         } else {
@@ -313,23 +296,21 @@ public final class AdminJump {
         MinecraftServer server = j.server;
         boolean old = old(j.line);
         List<Step> to = new ArrayList<>();
-        // (First: the dead have been brought back by now, and nothing below can move somebody the Asylum or the Company holds.)
+        // (First: the dead have been brought back by now.)
         to.add(now("Getting them on their feet", () -> j.who().forEach(AdminJump::free)));
         to.add(now("Calling off whatever is running", () -> callOff(j)));
         to.add(new Step("Letting it all end", 30, () -> !LastCut.scene().isEmpty() ? "Sylar is dying in the End." : j.who().stream().map(p -> AdminStory.running(server, p)).filter(java.util.Objects::nonNull).findFirst().orElse(null)));
-        // (A Last Day that was called off has woken them in the bunker.)
-        to.add(now("Letting it all end", () -> j.who().forEach(BunkerService::cutShort)));
         if (old) old(j, to); else fresh(j, to);
         // (Not taken for granted: a scene that was still going has kept somebody where they were.)
         to.add(comes("Everyone is there", 15, () -> j.who().stream().allMatch(p -> there(p, j.line, j.stop)), "somebody was kept where they were."));
         j.steps.addAll(to);
     }
 
-    /** Whether {@code p} is in the world {@code stop} is in. (The past, the portal and the bunker have been waited for by name.) */
+    /** Whether {@code p} is in the world {@code stop} is in. (The past and the portal have been waited for by name.) */
     private static boolean there(ServerPlayer p, Line line, Stop stop) {
         if (!old(line)) return line.id().equals("crossing") ? NewWorld.crossed(p) : NewWorld.is(p.level());
         return switch (line.id()) {
-            case "lastday", "wayback", "wither", "portal" -> true;
+            case "wayback", "portal" -> true;
             case "eclipse" -> stop.id().equals("vision") || p.level().dimension() == Level.OVERWORLD;
             case "seal", "reveal", "hole" -> p.level().dimension() == Level.END || BlackHole.held(p);
             default -> p.level().dimension() == Level.OVERWORLD;
@@ -347,25 +328,16 @@ public final class AdminJump {
         HeroesEvolved.LOGGER.info("[Admin] {} is brought back to go to {}", back.getGameProfile().getName(), j.where());
     }
 
-    /** Out of whatever holds {@code p} and nobody else: the ground, the Company's cuffs, the Asylum. */
+    /** Out of whatever holds {@code p} and nobody else: a conversation. */
     private static void free(ServerPlayer p) {
         Dialogue.quit(p);
-        Downed.end(p);
-        Cuffs.release(p, false);
-        Asylum.release(p, false);
     }
 
     private static void callOff(Jump j) {
         MinecraftServer server = j.server;
         Cutscenes.stopAll();
-        for (ServerPlayer p : j.who()) if (PrologueService.isMember(p) || PrologueService.isWaiting(p)) PrologueService.skip(p);
-        // (Somebody else's Last Day goes on without them; the story can't be moved under it, and says so if it is still running.)
-        for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers())) if (PrologueService.isMember(p)) PrologueService.skip(p);
         TimeIntroService.cancelVision(server);
         if (WayBack.running()) WayBack.cancel(server);
-        SylarStalk.cancel(server);
-        if (CollectionArena.open()) AdminEvents.cancel(server, j.lead(), "sylar");
-        if (WitherArena.busy(server)) AdminEvents.cancel(server, j.lead(), "wither");
         Plunge.clear();
         // His death's film goes on after the fight is over, and nobody in it can be taken out of the End; nor can whoever the hole has.
         if (EndBattle.active() || !LastCut.scene().isEmpty()) {
@@ -413,20 +385,11 @@ public final class AdminJump {
     // ------------------------------------------------------------------
 
     /** The Power Level {@code line} takes, by the same settings it does. */
-    private static int level(Line line) {
-        return switch (line.number()) {
-            case 3 -> SylarStalk.gate(1);
-            case 4 -> SylarDrain.to() + 1;
-            case 5 -> SylarStalk.gate(3);
-            case 6, 7, 8, 9, 10, 11 -> SylarStalk.gate(4);
-            case 12, 13, 14, 15 -> Math.max(EndGeometry.MIN_LEVEL, SylarStalk.gate(4));
-            default -> 1;
-        };
-    }
+    private static int level(Line line) { return line.number() < 2 ? 1 : EndGeometry.MIN_LEVEL; }
     /** Whether it is told about whoever has Space-Time. */
-    private static boolean holder(Line line) { return line.number() == 7 || line.number() >= 12; }
+    private static boolean holder(Line line) { return line.number() == 2 || line.number() >= 6; }
     /** Whether Hiro's sword is still whole in it, and somebody's: up to the last cut, which breaks it. */
-    private static boolean sworded(Line line) { return holder(line) && line.number() <= 14; }
+    private static boolean sworded(Line line) { return holder(line) && line.number() <= 8; }
     private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getValue().isUnlocked()).isPresent(); }
     private static @Nullable ResourceLocation asleep(ServerPlayer p) { return PlayerAbilityService.getData(p).assignedPower().filter(e -> !e.getValue().isUnlocked()).map(java.util.Map.Entry::getKey).orElse(null); }
 
@@ -483,15 +446,12 @@ public final class AdminJump {
             // With nobody left in it, the new world's story hasn't begun.
             if (!NewWorldData.get(server).any() && RebornAdmin.can(server)) AdminStory.forget(server);
         }));
-        boolean day = id.equals("lastday");
-        if (!day) to.add(now("Putting them above ground", () -> { List<ServerPlayer> who = j.who(); for (int i = 0; i < who.size(); i++) outside(who.get(i), i); }));
+        to.add(now("Putting them above ground", () -> { List<ServerPlayer> who = j.who(); for (int i = 0; i < who.size(); i++) outside(who.get(i), i); }));
         // (He changes on the ground where his Dragon fell: that one is killed for it.)
         boolean changes = id.equals("reveal") && stop.isEmpty();
-        // (Waking in the bunker is all that is left of the Last Day for whoever has lived it.)
         to.add(now("Putting the story there", () -> record(j, changes ? AdminLayout.line("seal") : j.line)));
-        if (!day) to.add(now("Getting them ready", () -> { j.who().forEach(p -> { power(p, j.line); fit(p); }); if (sworded(j.line)) sword(server, j.who()); }));
+        to.add(now("Getting them ready", () -> { j.who().forEach(p -> { power(p, j.line); fit(p); }); if (sworded(j.line)) sword(server, j.who()); }));
         switch (id) {
-            case "lastday" -> lastDay(j, to, stop);
             case "eclipse" -> {
                 if (stop.equals("vision")) to.add(until("The vision", 90, () -> TimeIntroService.isVisiting(j.lead()), () -> { TimeIntroService.replay(j.lead(), j.who()); return "Odessa's city is still being built, or they are in another scene."; }));
                 else {
@@ -499,17 +459,8 @@ public final class AdminJump {
                     to.add(new Step(j.stop.title(), 20, () -> (stop.isEmpty() ? EclipseService.start(server) : EclipseService.beginTotality(server)) ? null : "An Eclipse is over the world already."));
                 }
             }
-            case "watched" -> to.add(until("His first sighting", 40, SylarSightings::running, () -> SylarStalk.next(j.lead())));
-            case "drain" -> to.add(until("He comes", 40, SylarDrain::running, () -> SylarDrain.begin(j.lead(), true)));
-            case "ultimatum" -> ultimatum(j, to);
-            case "duel" -> {
-                to.add(until("He walks out", 40, SylarDuel::running, () -> SylarStalk.duel(j.lead())));
-                if (!stop.isEmpty()) to.add(until("Past the talk", 20, () -> SylarDuel.running() && !SylarDuel.talking(), () -> { SylarDuel.skipTalk(); return "they are still talking."; }));
-                if (stop.equals("yields")) to.add(now("He yields", () -> SylarDuel.woundTo(.05F)));
-            }
             case "wayback" -> wayBack(j, to, stop);
             case "peter" -> to.add(new Step("He comes home", 30, () -> PeterHome.arrive(server, j.lead(), j.who().stream().map(ServerPlayer::getUUID).toList()) != null ? null : "there is no room for him beside " + j.lead().getGameProfile().getName() + "."));
-            case "wither" -> wither(j, to, stop);
             case "portal" -> to.add(until("The portal opens", 20, Plunge::running, () -> { together(j); return Plunge.here(j.lead()); }));
             case "seal", "reveal" -> end(j, to, id, stop);
             case "hole" -> {
@@ -529,43 +480,9 @@ public final class AdminJump {
         for (ServerPlayer p : j.who()) if (p != lead && (p.level() != lead.level() || p.distanceToSqr(lead) > 16)) Cutscenes.place(p, lead.serverLevel(), lead.position(), lead.getYRot(), 0);
     }
 
-    private static void lastDay(Jump j, List<Step> to, String stop) {
-        MinecraftServer server = j.server;
-        if (stop.equals("bunker")) {
-            to.add(now("Waking them in the bunker", () -> { for (ServerPlayer p : j.who()) if (PrologueService.isMember(p) || PrologueService.isWaiting(p)) PrologueService.skip(p); }));
-            to.add(comes("In their pods", 20, () -> j.who().stream().allMatch(BunkerService::isAwakening), "they aren't in their pods."));
-            return;
-        }
-        to.add(comes("Building Odessa", 300, () -> PrologueService.running() && PrologueService.isMember(j.lead()), "the city is still being built."));
-        if (!stop.isEmpty()) {
-            // (A moment in it first: their own game has the city to load, behind the card about the music, which stays up for eight seconds.)
-            to.add(pause("They are there", 9));
-            to.add(new Step(j.stop.title(), 60, () -> (stop.equals("pods") ? PrologueService.toPods(server) == PrologueService.PodJump.JUMPED
-                    : stop.equals("finale") ? PrologueService.skipTo(server, stop, 0) : PrologueService.showMoment(server, stop)) ? null : "the day can't be moved on yet."));
-        }
-    }
     private static Step pause(String says, int seconds) {
         int[] tries = {0};
         return new Step(says, seconds + 5, () -> tries[0]++ * AGAIN >= seconds * 20 ? null : "a moment.");
-    }
-
-    private static void ultimatum(Jump j, List<Step> to) {
-        boolean[] moved = {false};
-        to.add(until("His Ultimatum", 60, SylarUltimatum::running, () -> {
-            ServerPlayer p = j.lead();
-            String said = SylarStalk.show(p, SylarStalk.Kind.ULTIMATUM);
-            if (SylarUltimatum.running() || moved[0]) return said;
-            moved[0] = true;
-            // Near enough to a village for it, and not in it.
-            BlockPos village = VillageIncidents.find(p.serverLevel(), p.blockPosition(), 4_000, p.getRandom());
-            if (village == null) return "there is no village within reach in this world.";
-            double a = p.getRandom().nextDouble() * Math.PI * 2, d = SylarUltimatum.NEAR * 1.5;
-            BlockPos at = BlockPos.containing(village.getX() + Math.cos(a) * d, 0, village.getZ() + Math.sin(a) * d);
-            p.serverLevel().getChunk(at);
-            Cutscenes.place(p, p.serverLevel(), NewWorld.ground(p.serverLevel(), at), p.getYRot(), 0);
-            together(j);
-            return said;
-        }));
     }
 
     private static void wayBack(Jump j, List<Step> to, String stop) {
@@ -581,23 +498,6 @@ public final class AdminJump {
         if (phase > 1) to.add(until(j.stop.title(), 60, () -> FrozenCityFight.phase() >= phase, FrozenCityFight::nextPhase));
         if (stop.equals("beaten")) to.add(until("He is beaten", 60, () -> !FrozenCityFight.running() || WayBackButterfly.running(), FrozenCityFight::pinNow));
     }
-
-    private static void wither(Jump j, List<Step> to, String stop) {
-        MinecraftServer server = j.server;
-        to.add(until("The breach", 60, () -> WitherArena.busy(server) && WitherArena.ready(), () -> {
-            ServerPlayer p = j.lead();
-            if (!WitherArena.busy(server)) WitherArena.openForSignal(p.serverLevel(), p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6)), p.getYRot());
-            return "its breach isn't open yet.";
-        }));
-        to.add(until("Into the Ossuary", 60, () -> j.who().stream().allMatch(WitherArena::inside), () -> { for (ServerPlayer p : j.who()) if (!WitherArena.inside(p)) WitherArena.enter(p); return "it hasn't let them all in."; }));
-        if (stop.isEmpty()) return;
-        to.add(comes("The Wither", 90, () -> WitherArena.boss() != null && (WitherArena.boss().fighting() || WitherArena.boss().speaking()), "it hasn't come yet."));
-        to.add(until("Past what it says", 30, () -> fighting() && !WitherArena.boss().speaking(), () -> WitherArena.operatorStart(j.lead(), 5)));
-        int phase = stop.equals("two") ? 2 : 3;
-        if (!stop.equals("death")) to.add(until(j.stop.title(), 60, () -> fighting() && WitherArena.boss().phase() >= phase, () -> WitherArena.operatorStart(j.lead(), 2)));
-        else to.add(until("Its star collapses", 30, () -> !fighting(), () -> WitherArena.operatorStart(j.lead(), 3)));
-    }
-    private static boolean fighting() { RiftWitherEntity boss = WitherArena.boss(); return boss != null && boss.fighting(); }
 
     /** Everyone going, on the End's main island, where the console's own start puts them. */
     private static void arena(Jump j) {

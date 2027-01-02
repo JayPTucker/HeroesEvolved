@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
-import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldTestHelp;
@@ -42,6 +41,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.jayptucker.heroesevolved.reborn.GirdersGeometry.*;
+
 
 /** "NO!" and the run out of town: what falls misses everyone it should, the drawing and the numbers agree, and the whole of it, played. */
 @GameTestHolder("heroesevolved")

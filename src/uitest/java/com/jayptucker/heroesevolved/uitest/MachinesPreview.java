@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.client.screen.GuardScreens;
 import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
-import com.jayptucker.heroesevolved.formula.MachineMenu;
 import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
@@ -384,7 +383,6 @@ public final class MachinesPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         mc.getToasts().clear();
         int t = ++worldTicks;
-        if (t == 104) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (t == 110) {
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
             server(CryoChamberService::release);

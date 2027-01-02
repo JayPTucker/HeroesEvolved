@@ -22,11 +22,6 @@ public final class DampenerGeometry {
      */
     public static final int[] UPKEEP = {2_000, 5_000, 10_000, 20_000};
     /**
-     * A Company raid's pylon is the Company's own kit and burns at its old rate, 6 FE a tick per block of radius, so its
-     * {@code CompanyGeometry.PYLON_FE} still lasts a raid and an EMP can still drain it flat.
-     */
-    public static final int RAID_UPKEEP_PER_BLOCK = 6;
-    /**
      * The projector's battery (a buffer of a hundred seconds at 8 blocks: it is meant to be fed, not filled once), and
      * the most it takes in from one transfer (enough for any cable to keep the widest field up) or gives out.
      */
@@ -62,7 +57,7 @@ public final class DampenerGeometry {
     public static final int ROUND_TICKS = 160;
     /** A dampened body's mark is re-sent this often and lasts {@link #MARK_PIECE} ticks. */
     public static final int MARK_RESEND = 10, MARK_PIECE = 12;
-    /** How long the pistol's trace is drawn, and how near a Company agent comes to use it. The round itself flies about 90 blocks (below). */
+    /** How long the pistol's trace is drawn. The round itself flies about 90 blocks (below). */
     public static final double RANGE = 48;
 
     // ------------------------------------------------------------------
@@ -98,9 +93,6 @@ public final class DampenerGeometry {
         for (int i = 0; i < RADII.length; i++) if (RADII[i] == radius) return UPKEEP[i];
         return UPKEEP[1];
     }
-
-    /** Forge Energy a Company raid's pylon burns each tick at {@code radius}. */
-    public static int raidUpkeep(int radius) { return radius * RAID_UPKEEP_PER_BLOCK; }
 
     /** Corona a minute the field burns at {@code radius}: 1 up to 16 blocks, then 2, 3 and 4. */
     public static int corona(int radius) {

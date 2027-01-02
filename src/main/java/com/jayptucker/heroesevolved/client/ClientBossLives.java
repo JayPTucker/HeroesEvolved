@@ -9,21 +9,18 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 /** The local player's lives in the fight they're in, as the server said ({@code network/BossLivesPayload}). */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientBossLives {
-    private static int fight = -1, lost;
+    private static int lost = -1;
 
     private ClientBossLives() {}
 
-    public static void set(int fight, int lost) {
-        ClientBossLives.fight = fight;
-        ClientBossLives.lost = lost;
-    }
+    public static void set(int lost) { ClientBossLives.lost = lost; }
 
     /** In a fight that counts lives (the heads show). */
-    public static boolean fighting() { return fight >= 0; }
+    public static boolean fighting() { return lost >= 0; }
 
     /** Lives lost in it. */
     public static int lost() { return lost; }
 
     @SubscribeEvent
-    public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) { fight = -1; lost = 0; }
+    public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) { lost = -1; }
 }

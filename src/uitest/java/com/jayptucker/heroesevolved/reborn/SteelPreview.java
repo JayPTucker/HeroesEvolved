@@ -82,7 +82,6 @@ public final class SteelPreview {
         lab = new PictureHouse.Spot(new BlockPos(400, -61, 0), Rotation.values()[Integer.getInteger("heroes.preview.steelfilm.turn", 0)]);
         Blueprint.load("town/landmarks/lab").place(level, lab.origin(), lab.turn());
         ServerPlayer you = server.getPlayerList().getPlayer(id);
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(you);
         com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(you);
         you.setGameMode(GameType.SPECTATOR);
         var above = lab.at(8, 14, 22);

@@ -10,7 +10,7 @@ an 8-block field: a Dampener needs a real supply.
 
 A slate-grey pylon. While it has power it holds a sphere round itself in which **no power works**: abilities,
 sustained powers (flight, a held stream) and passives that follow the usual rules all stop the moment someone steps in,
-and start again when they step out. It reaches through walls, like the Company's Suppressor (but not through a [force field](force-field.md)). It affects everyone,
+and start again when they step out. It reaches through walls (but not through a [force field](force-field.md)). It affects everyone,
 including whoever built it.
 
 | | |
@@ -42,9 +42,6 @@ battery is a buffer, not a tank, so plan on feeding it continuously from generat
 | 8 blocks | 5,000 FE/t | 100 seconds |
 | 12 blocks | 10,000 FE/t | 50 seconds |
 | 16 blocks | 20,000 FE/t | 25 seconds |
-
-A Company raid's pylon is the Company's own kit: it runs on the charge it is set down with, at a far lower rate, and
-needs no Corona Cell. It holds none, turns away a cell or a Range Upgrade you use on it, and breaks into an empty pylon.
 
 The same dead air fills the domes over two of the pillars in the End ([the-living-seal.md](the-living-seal.md#the-crystals)),
 where there is no pylon to break: those come down when the Sealbound inside them are dead.
@@ -94,13 +91,13 @@ rounds**. Whoever a round hits loses their power for **8 seconds**, a player or 
 renegade, Sylar): a renegade beaten past its phase line meanwhile stays switched off. A second hit
 refreshes the time, it doesn't stack. Milk doesn't wash it out. A round that does land on Sylar cuts short his windup and leaves him
 only his hands (no move from his cases) until it wears off. It switches off all of a gifted mob's power, a renegade's
-too (its windup, holds and flurries), and a villager in a meltdown cools at once. A gifted mob shows it: its crown greys
+too (its windup, holds and flurries). A gifted mob shows it: its crown greys
 and stops turning, its arms hang, and you're told its power goes quiet. A renegade's ward is torn away outright, and a
 gifted evoker or illusioner can't cast its own spells while it lasts. An Empathic Mimic
 finds nothing to copy in a dampened body.
 
 **Sylar stops its rounds,** and the Longshot's, as he stops every bullet: in all of his fights one reaches him only in the
-few openings listed in [sylar.md](sylar.md). An Ability Dampener's field still works on him.
+few openings in his guard. An Ability Dampener's field still works on him.
 
 It does almost no damage (2). It is for shutting a power off, not for killing.
 
@@ -114,9 +111,8 @@ It does almost no damage (2). It is for shutting a power off, not for killing.
 
 The Nullifier as a sniper rifle: a bolt-action Primatech rifle (TaCZ's AWP frame, repainted the same slate with a pale
 battery cell) with a **built-in scope** (4.5×, or 10× when you switch zoom with TaCZ's zoom key). It fires the same
-**dampener rounds**, and a hit does exactly what a Nullifier round does: the power goes quiet for 8 seconds on anyone, a
-meltdown cools, a renegade's power stops. It reaches far enough to stop a gifted mob or a
-meltdown before you are in its reach.
+**dampener rounds**, and a hit does exactly what a Nullifier round does: the power goes quiet for 8 seconds on anyone, and a
+renegade's power stops. It reaches far enough to stop a gifted mob before you are in its reach.
 
 | | |
 | --- | --- |
@@ -130,15 +126,6 @@ a longer wake of closing rings. It is charged in every way the Nullifier is (bel
 
 Craft it at TaCZ's gun smith table, *Sniper* tab: 24 iron, 12 copper, 8 amethyst shards, a Block of Helixite, two
 Helix Coils and a spyglass.
-
-### Noah's Nullifier
-
-One waits in the stasis bunker: Noah Bennet's, signed out of the Company years before the Last Day and never signed
-back in. It is in the floor safe under the trapdoor by his cot, down the hatch in the airlock's security booth (the
-maintenance room), with **one magazine (6 rounds) left in its battery** and his note *If One Wakes Wrong*. In a world
-too shallow for the maintenance room, or a bunker built before the safe, it is in the security chest in the airlock
-or Noah's strongbox. There is one per world: whoever takes it keeps it. Claire found it and left it there for you
-(her Day 2902, in the ruins).
 
 ### Charging it
 
@@ -175,13 +162,13 @@ Helix Coil.
   its config, 2 unless a server changes it), so rounds fly about twice as far as `RANGE` and `SNIPER_RANGE`, which are how
   long the drawn trace is.
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
-- Textures: `py -3 tools/generate-machines.py` (the machine), `py -3 tools/generate-item-icons.py` (its round, the cuffs and the
+- Textures: `py -3 tools/generate-machines.py` (the machine), `py -3 tools/generate-item-icons.py` (its round and the
   range upgrade), `java tools/GenerateDampenerTextures.java` (the effect's icon) and `java tools/GenerateWeaponTextures.java`
   (the guns).
-- Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown; a real scoped Longshot shot
+- Tests: `DampenerGameTests` (a real shot dampens a pig; a real scoped Longshot shot
   dampens a pig 100 blocks away where the pistol's rounds fall short) and
   `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to
-  `build/dampener-preview/screenshots/`; the last three are the meltdown cooled):
+  `build/dampener-preview/screenshots/`):
 
 ```bash
 ./gradlew runClient --init-script tools/dampener-preview.init.gradle

@@ -191,7 +191,7 @@ public final class PlayerGuidance {
         // (Its key is nobody else's, so it is no part of the Guide's own words.)
         var own = hint == Hint.TOTALITY ? com.jayptucker.heroesevolved.input.ModKeyMappings.TOTALITY : hint == Hint.RELIC ? com.jayptucker.heroesevolved.input.ModKeyMappings.RELIC : null;
         var lines = mc.font.split(own != null ? net.minecraft.network.chat.Component.translatable(hint.key(), GuideScreen.key(own))
-                : GuideScreen.text(hint.key(mc.level != null && com.jayptucker.heroesevolved.newworld.NewWorld.is(mc.level))), width - 18);
+                : GuideScreen.text(hint.key()), width - 18);
         // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
         var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;

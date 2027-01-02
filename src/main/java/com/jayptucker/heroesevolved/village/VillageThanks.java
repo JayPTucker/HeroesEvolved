@@ -11,8 +11,7 @@ import java.util.Set;
 
 /**
  * What a village gives those who ended its trouble, the same for every kind of trouble (December 2026; Trello card 208:
- * "make sure they're balanced"). Before this a stopped meltdown, a calmed storm, a beaten renegade, a broken meteor and a
- * freed convoy each paid something different (Hero of the Village for 40 minutes, 20, or nothing; Mastery for a meteor
+ * "make sure they're balanced"). Before this every kind of trouble paid something different (Hero of the Village for 40 minutes, 20, or nothing; Mastery for a meteor
  * and a renegade only). Every trouble now ends through {@link VillageMemory#record}, which pays here by one rule:
  *
  * <ul>

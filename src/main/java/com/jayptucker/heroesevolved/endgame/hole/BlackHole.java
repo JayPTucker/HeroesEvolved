@@ -332,7 +332,7 @@ public final class BlackHole {
 
     /**
      * Once it has everyone it drew (but those who left while it drew them), it turns to those of {@code online} it is owed:
-     * whoever spent their last life against Sylar is in the Asylum as he dies, and others may simply be elsewhere.
+     * somebody may simply be elsewhere as he dies.
      */
     static void seek(MinecraftServer server, HoleData data, Collection<ServerPlayer> online) {
         if (data.drawnAt() < 0) return;
@@ -346,8 +346,6 @@ public final class BlackHole {
             // (A death and a respawn since make them another object.)
             ServerPlayer listed = server.getPlayerList().getPlayer(e.getKey()), p = listed == null ? late.player : listed;
             if (p.hasDisconnected() || !owed(p)) { LATE.remove(e.getKey()); continue; }
-            // Never out of the Asylum: not a word until they are home, and then they are told first, however they came to be waiting.
-            if (com.jayptucker.heroesevolved.asylum.Asylum.inside(p) || com.jayptucker.heroesevolved.asylum.Asylum.staying(p)) { late.at = -1; late.warn = true; continue; }
             // (Not in creative or dead, and not out of the middle of another scene: it waits.)
             if (!drawable(p) || com.jayptucker.heroesevolved.cutscene.CutsceneGuard.watching(p)) continue;
             if (late.at < 0) { late.at = now + WARNED; tell(p, "coming"); continue; }

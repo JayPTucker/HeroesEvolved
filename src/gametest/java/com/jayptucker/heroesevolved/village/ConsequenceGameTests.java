@@ -237,21 +237,4 @@ public final class ConsequenceGameTests {
         } finally { cleanup(h, bell); }
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 260, batch = "memory.overload")
-    public static void anOverloadCalmedIsRememberedByItsVillage(GameTestHelper h) {
-        BlockPos bell = bell(h);
-        Villager eye = villager(h, at(h, 4, 6));
-        com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(eye, null);
-        ServerPlayer friend = player(h, at(h, 5, 7), "Sorrel", ModAbilities.PYROKINESIS_ID);
-        var o = com.jayptucker.heroesevolved.village.overload.Overloads.start(eye, com.jayptucker.heroesevolved.village.overload.Storm.WILDFIRE, 4000);
-        h.runAfterDelay(200, () -> {
-            try {
-                h.assertTrue(o != null && !com.jayptucker.heroesevolved.village.overload.Overloads.critical(eye), "It was calmed");
-                var v = VillageMemory.near(h.getLevel(), bell);
-                h.assertTrue(v != null && v.lastSaved() != null && v.lastSaved().what().equals("the wildfire")
-                        && "Sorrel".equals(v.lastSaved().hero()), "Its village remembers who calmed the wildfire");
-                h.succeed();
-            } finally { GiftedMobs.cleanse(eye); cleanup(h, bell, eye, friend); }
-        });
-    }
 }

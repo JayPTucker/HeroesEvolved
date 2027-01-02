@@ -1,8 +1,5 @@
 package com.jayptucker.heroesevolved.travel;
 
-import com.jayptucker.heroesevolved.company.CompanyAttention;
-import com.jayptucker.heroesevolved.company.CompanyOps;
-import com.jayptucker.heroesevolved.company.Pursuit;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -52,9 +49,8 @@ public final class TravellerGameTests {
 
     private static void cleanup(GameTestHelper h, BlockPos bell, Entity... entities) {
         Travellers.clearAll();
-        CompanyOps.callOffAll();
         for (Entity e : entities) {
-            if (e instanceof ServerPlayer p) { CompanyAttention.forget(p); p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED); }
+            if (e instanceof ServerPlayer p) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
             else if (e != null) e.discard();
         }
         if (bell != null) VillageMemory.forget(h.getLevel(), bell);
@@ -189,30 +185,6 @@ public final class TravellerGameTests {
             h.assertTrue(thanks != null && thanks.getAmplifier() == 1, "by the one rule: Hero of the Village II for who brought them in");
             h.succeed();
             for (Villager v : r.family()) v.discard();
-            cleanup(h, bell, p);
-        });
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "travel.pursuit")
-    public static void anAgentWhoReachesThemTakesOneAndRemembersWhoWasThere(GameTestHelper h) {
-        BlockPos bell = bell(h);
-        ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 3, 3)), "Wren");
-        Refugees r = (Refugees) Travellers.start(h.getLevel(), Party.Kind.REFUGEES, Vec3.atBottomCenterOf(at(h, 2, 2)), bell);
-        Pursuit hunt = Pursuit.start(h.getLevel(), p, r.family, Vec3.atBottomCenterOf(at(h, 8, 2)));
-        h.assertTrue(hunt != null && hunt.agents().size() == Pursuit.AGENTS, "Two agents come up behind them");
-        Villager first = r.family().getFirst();
-        // Measured from just before the take: the family starts within its village here, so it has already arrived and
-        // thanked whoever walked it in (the one rule raises attention for that too).
-        float[] before = {0};
-        h.runAfterDelay(2, () -> {
-            before[0] = CompanyAttention.of(p);
-            hunt.agents().getFirst().teleportTo(first.getX() + 0.5, first.getY(), first.getZ());
-        });
-        h.runAfterDelay(4, () -> {
-            h.assertTrue(hunt.taken() >= 1 && first.isRemoved(), "One taken");
-            h.assertTrue(Math.abs(CompanyAttention.of(p) - before[0] - Pursuit.CAUGHT) < 0.01, "Caught with them: " + CompanyAttention.of(p) + " from " + before[0]);
-            h.assertTrue(CompanyOps.stops(hunt.agents().get(1), p), "And they'll go for whoever stands by the rest");
-            h.succeed();
             cleanup(h, bell, p);
         });
     }

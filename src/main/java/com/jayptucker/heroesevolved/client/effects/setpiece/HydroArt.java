@@ -1,19 +1,12 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
-import com.jayptucker.heroesevolved.combat.PowerCombos;
-import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
-import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
 import com.jayptucker.heroesevolved.hydro.HydroGeometry;
-import com.jayptucker.heroesevolved.hydro.HydroService;
-import com.jayptucker.heroesevolved.network.ClientArmPoseState;
-import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -734,82 +727,4 @@ final class HydroArt {
     // Power combos (combo/LiveWater)
     // ------------------------------------------------------------------
 
-    /**
-     * Live Water, the waterbender's half: ropes of water rise out of the ground round the foe and a whip of it leaves the
-     * bender's hand; the ropes wind into hoops that close round the foe into a sphere of water, wobbling, bubbles rising
-     * in it; at the strike it bursts, a crown of water thrown up and out, spray, rings over the ground and mist. Origin the
-     * foe's feet, target the electrokinetic's feet, scale the foe's height, seed the foe's id.
-     */
-    static void waterSphere(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        Player owner = a.bound(c) instanceof Player p ? p : null;
-        Entity foeBody = c.level.getEntity(a.seed());
-        Vec3 feet = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
-        float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        float phase = (c.tick() % 2400 + c.tickPartial()) * .35F;
-        int drawn = com.jayptucker.heroesevolved.combo.LiveWater.DRAWN, closed = com.jayptucker.heroesevolved.combo.LiveWater.CLOSED,
-                land = com.jayptucker.heroesevolved.combo.LiveWater.LAND;
-        Vec3 center = com.jayptucker.heroesevolved.combo.LiveWater.center(feet, h);
-        float r = com.jayptucker.heroesevolved.combo.LiveWater.radius(h, width);
-        int seed = a.seed() * 5 + 1;
-        // The whip from the hand, drawing the water in.
-        if (owner != null && t < closed + 6) {
-            Vec3 from = hand(c, owner, true);
-            Vec3 bend = side(center.subtract(from).lengthSqr() < 1e-4 ? UP : center.subtract(from).normalize()).scale(.6).add(0, .7, 0);
-            whip(c, from, center, t, 7, .1F, f, phase, seed, bend, 0);
-        }
-        // Ropes of water rising out of the ground, spiralling in toward the foe.
-        int ropes = minimal() ? 3 : 5;
-        float rise = smooth(0, drawn, t), wind = smooth(drawn - 2, closed, t);
-        if (t < closed + 2) for (int i = 0; i < ropes; i++) {
-            float ang = i * TWO_PI / ropes + hash(seed, i) * .5F;
-            float out = r * 1.9F - r * .9F * wind;
-            Vec3 ground = feet.add(cos(ang) * out, .02, sin(ang) * out);
-            splash(c, ground, .45F, t - i, f * (1 - wind), seed + i, 0, false);
-            int n = minimal() ? 8 : 12;
-            Vec3[] spine = new Vec3[n];
-            float[] rad = new float[n], al = new float[n];
-            float grown = Math.clamp(rise * 1.15F - i * .03F, 0, 1);
-            if (grown < .03F) continue;
-            for (int k = 0; k < n; k++) {
-                float u = grown * k / (n - 1F);
-                // Up and round: each rope coils toward the sphere's skin as it rises, and lies along it once wound.
-                float turn = ang + u * (1.6F + 2.4F * wind) + phase * .05F;
-                float y = (float) (center.y - feet.y) * (u * 1.6F - .2F);
-                float rr = lerp(u, out, r * 1.02F);
-                spine[k] = feet.add(cos(turn) * rr, Math.max(.02F, Math.min(y, (float) (center.y - feet.y) + r * .9F)), sin(turn) * rr);
-                rad[k] = (.11F + .04F * width) * (1 - .45F * u) * (1 - wind * .4F);
-                al[k] = f * (1 - smooth(closed - 2, closed + 2, t));
-            }
-            tube(c, spine, rad, al, 0);
-        }
-        // The hoops closing round the foe into a sphere.
-        float form = smooth(drawn, closed, t), hold = 1 - smooth(land, land + 1, t);
-        if (form > 0 && hold > 0) {
-            float rr = r * (1.35F - .35F * form);
-            int hoops = minimal() ? 2 : 3;
-            for (int i = 0; i < hoops; i++) {
-                float tilt = i * PI / hoops + phase * .02F;
-                Vec3 axis = new Vec3(cos(tilt), .35 + .3 * i, sin(tilt));
-                hoop(c, center, axis, rr, .06F + .05F * (1 - form), phase * (i % 2 == 0 ? .08F : -.08F), f * hold * (.5F + .5F * (1 - form * .5F)), 0);
-            }
-            orb(c, center, rr, phase, f * hold * form * .9F, 0);
-            // Bubbles rising inside.
-            if (c.glow() && !minimal()) for (int i = 0; i < 8; i++) {
-                float u = frac(c.time() * .03F + hash(seed, i + 60));
-                float ang = hash(seed, i + 70) * TWO_PI, d = rr * .6F * hash(seed, i + 80);
-                Vec3 b = center.add(cos(ang) * d, (u - .5F) * rr * 1.5F, sin(ang) * d);
-                c.glow(b, .05F + .03F * hash(seed, i + 90), FOAM, f * hold * form * .6F * sin(PI * u));
-            }
-        }
-        // The burst.
-        if (t >= land) {
-            float k = t - land;
-            splash(c, feet, r * 2F, k, f, seed, 0, true);
-            spray(c, center, UP, 1.5F, .32F, k, 14, f, seed + 7, 14, 0);
-            ripple(c, feet.add(0, .04, 0), .5F + 3.8F * smooth(0, 10, k), .07F, f * (1 - smooth(6, 14, k)));
-            if (c.glow() && k < 4) c.glow(center, r * 1.5F, SHALLOW, f * (1 - k / 4) * .6F);
-        }
-    }
 }

@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.helix;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.trace.Traces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -11,7 +10,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-import java.util.UUID;
 
 /**
  * The Helixite ladder's own machines and tools (Trello #250): the Fallfinder hears a meteor and signals, the Sky
@@ -132,18 +130,6 @@ public final class HelixMachinesGameTests {
                 h.succeed();
             } finally { Meteors.cancel(m); }
         });
-    }
-
-    @GameTest(template = "rewind_empty", batch = "helix.scanner")
-    public static void theTraceScannerTellsWhatAndWhereButNeverWhose(GameTestHelper h) {
-        var level = h.getLevel();
-        BlockPos at = floor(h);
-        Traces.leave(level, Traces.Kind.SCORCH, at.east(10), UUID.randomUUID(), "The Maker", true, 40, Traces.STRONG_LIFE, false);
-        String heard = TraceScannerItem.sweep(level, at).getString();
-        h.assertTrue(heard.contains("fire") && heard.contains("10 blocks") && heard.contains("east") && !heard.contains("Maker"),
-                "The scanner hears the scorch, how far and which way, but not whose: " + heard);
-        Traces.clear(level, at, 32);
-        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "helix.glasses")

@@ -4,7 +4,7 @@
 
 freighter_log: the first mate's log, in the torn bow where people walk in; it tells what each room will ask, as someone
 who lived through it would. freighter_mess: the crew's galley. freighter_ore: her cargo, behind the last gate.
-Pages stay under 236 characters so none runs off the bottom of the book (as tools/generate-ruin-loot.py).
+Pages stay under 236 characters so none runs off the bottom of the book (as tools/loot_kit.py).
 """
 import json
 from pathlib import Path

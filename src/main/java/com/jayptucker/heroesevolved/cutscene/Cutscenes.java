@@ -15,8 +15,6 @@ import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
-import com.jayptucker.heroesevolved.story.bunker.BunkerService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.time.intro.TimeGather;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroVisit;
@@ -99,7 +97,6 @@ public final class Cutscenes {
 
     private static Rehearsal rehearsal(Cutscene c) {
         return switch (c) {
-            case LAST_DAY -> PrologueService.rehearsal();
             case WAKE, BUTTERFLY, THEFT -> WayBack.rehearsal(c);
             case DEATH -> new DeathRehearsal(false);
             case UNDONE -> new DeathRehearsal(true);
@@ -110,7 +107,6 @@ public final class Cutscenes {
             case CAST_OFF -> new com.jayptucker.heroesevolved.endgame.CastOffRehearsal();
             case REVEAL -> new com.jayptucker.heroesevolved.endgame.RevealRehearsal();
             case CHAPTER_THREE -> WayBack.rehearsal(c);
-            case CHAPTER_FOUR -> new com.jayptucker.heroesevolved.wither.WitherTitle.Showing();
             case STEEL -> new com.jayptucker.heroesevolved.reborn.Splinter.Showing();
             case GIRDERS -> new com.jayptucker.heroesevolved.reborn.Girders.Showing();
             case LEAVING -> new com.jayptucker.heroesevolved.reborn.Leaving.Showing();
@@ -185,11 +181,9 @@ public final class Cutscenes {
         String place = p.level().dimension().location().getNamespace().equals(HeroesEvolved.MOD_ID) && !NewWorld.is(p.level().dimension())
                 ? p.level().dimension().location().getPath().replace('_', ' ') : null;
         if (place != null) return "they are in a place of the story (" + place + ")";
-        if (BunkerService.isAwakening(p)) return "they are still waking in the bunker";
-        if (PrologueService.isWaiting(p) || PrologueService.isMember(p)) return "they are living the Last Day";
         if (WayBack.travelling(p)) return "they are on their way back in time";
         if (TimeIntroService.isVisiting(p) || TimeGather.gathering(p)) return "they are in a vision of Odessa";
-        if (BlackHole.held(p) || LastCut.watching(p) || Landfall.falling(p) || SolarFlare.watching(p) || Plunge.watching(p)) return "a cutscene is already playing for them";
+        if (BlackHole.held(p) || LastCut.watching(p) || Landfall.falling(p) || com.jayptucker.heroesevolved.newworld.Beginning.held(p) || SolarFlare.watching(p) || Plunge.watching(p)) return "a cutscene is already playing for them";
         if (EndBattle.active() && p.level().dimension().equals(Level.END)) return "they are in the End while its fight is on";
         return null;
     }

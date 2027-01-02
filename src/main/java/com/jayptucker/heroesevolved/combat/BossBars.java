@@ -8,17 +8,14 @@ import net.minecraft.network.chat.contents.TranslatableContents;
  * {@code client/PaintedBossBar}), read from the translation key of the bar's name. The one place that question is
  * answered: the client asks it to draw, the game tests to check. Common code, so a test can load it.
  *
- * <p>Every other bar stays vanilla: gifted mobs and renegades, meteors, villager meltdowns, overloads, the Company's
- * camps, raids and salvage, a hostage's bar under the Wither's (Claire's), and Sylar's clockwork countdown.</p>
+ * <p>Every other bar stays vanilla: gifted mobs and renegades, and meteors.</p>
  */
 public final class BossBars {
     /** The painted bars. */
     public enum Look {
-        /** The Wither: a bone shaft with rib teeth and its three skulls. */
-        WITHER,
         /** The native Dragon as the Living Seal: a crystal blade under its wings, the Seal on its chest. */
         SEAL,
-        /** Sylar in his Collection and in the frozen city: the works of a watch, a pocket watch over the middle. */
+        /** Sylar in the frozen city: the works of a watch, a pocket watch over the middle. */
         SYLAR,
         /** Sylar's Inheritance in the End: the same works, the Seal's light shut in his watch. */
         SYLAR_INHERITANCE,
@@ -43,8 +40,6 @@ public final class BossBars {
 
     /** Whose painted bar a bar named by this translation key is, or null for a vanilla bar. */
     public static Look of(String key) {
-        if (key.equals("entity.heroesevolved.rift_wither")
-                || key.startsWith("wither.heroesevolved.") && !key.startsWith("wither.heroesevolved.claire")) return Look.WITHER;
         if (key.startsWith("endgame.heroesevolved.dragon.")) return Look.SEAL;
         if (key.startsWith("dungeon.heroesevolved.navigator.bar")) return Look.NAVIGATOR;
         if (key.equals("story.heroesevolved.sylar.bar") || key.startsWith("story.heroesevolved.sylar.bar.")

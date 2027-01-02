@@ -420,8 +420,7 @@ public final class MimicryService {
             return copyable(power) ? new Imprint(power, gifted.name(), Optional.of(source.getUUID()), "villager") : null;
         }
         if (source instanceof net.minecraft.world.entity.npc.Villager villager) {
-            ResourceLocation power = com.jayptucker.heroesevolved.village.VillagerMeltdown.critical(villager)
-                    ? ModAbilities.RADIATION_ID : GiftedVillagers.gift(villager);
+            ResourceLocation power = GiftedVillagers.gift(villager);
             if (!copyable(power)) return null;
             String name = villager.hasCustomName() ? villager.getCustomName().getString() : "a villager";
             return new Imprint(power, name, Optional.of(villager.getUUID()), "villager");

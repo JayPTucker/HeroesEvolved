@@ -20,7 +20,6 @@ import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.radiation.NuclearShields;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.village.Villagers;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -180,7 +179,6 @@ public final class MeteorAnswersPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         if (aim != 0) aim(mc);
-        if (age == 104) { server(mc, "skip", PrologueService::skip); return; }
         if (age == 110) {
             server(mc, "stage", p -> {
                 CryoChamberService.release(p);

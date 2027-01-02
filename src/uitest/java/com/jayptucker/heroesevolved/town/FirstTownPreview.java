@@ -17,7 +17,6 @@ import com.jayptucker.heroesevolved.reborn.NoonStage;
 import com.jayptucker.heroesevolved.reborn.ShipStage;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
@@ -2117,7 +2116,6 @@ public final class FirstTownPreview {
         turn(mc.player);
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
-        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
         if (age == 110) {
             server.execute(() -> PreviewQuiet.guard("start", () -> {
                 CryoChamberService.release(server.getPlayerList().getPlayer(id));

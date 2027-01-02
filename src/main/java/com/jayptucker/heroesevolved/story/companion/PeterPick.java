@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * What Peter copies, as an empath copies the people near him (docs/time-travel-plan.md, "Peter's pick and the boss
+ * What Peter copies, as an empath copies the people near him (docs/volume-one/way-back-plan.md, "Peter's pick and the boss
  * scaling"; docs/peter.md). He asks the tables the players' answers come from, so there is one question in one place:
  * against an open lock, the strongest key that works through his hits ({@code BossLocks.key}); for a friend about to die
  * of something that isn't a fight, a power that answers it ({@code Danger.answers}), used as an awakening would but
@@ -61,7 +61,7 @@ public final class PeterPick {
     public static final double CROWD = 6;
     /**
      * His own powers. The telekinetic throw, flight and lightning, kept from the Last Day; and Claire's healing, which he
-     * picked up from her long before (it is why the sword didn't kill him: docs/time-travel-plan.md, "Why he lives").
+     * picked up from her long before (it is why the sword didn't kill him: docs/volume-one/way-back-plan.md, "Why he lives").
      */
     static final List<ResourceLocation> HIS = List.of(ModAbilities.TELEKINESIS_ID, ModAbilities.FLIGHT_ID, ModAbilities.ELECTROKINESIS_ID,
             ModAbilities.REGENERATION_ID);
@@ -300,10 +300,9 @@ public final class PeterPick {
         return out;
     }
 
-    /** Someone whose power he can't read: invisible, hidden in a force field, or in another shape. */
+    /** Someone whose power he can't read: invisible, or in another shape. */
     static boolean unseen(Player p) {
-        return p.isInvisible() || p instanceof ServerPlayer sp && (com.jayptucker.heroesevolved.company.CompanyAttention.hidden(sp)
-                || com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(sp));
+        return p.isInvisible() || p instanceof ServerPlayer sp && com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(sp);
     }
 
     /** The lock open on {@code target}'s body right now, or null. */

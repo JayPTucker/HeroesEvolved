@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.time;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -61,9 +60,7 @@ public final class FixedInTime {
                 || e instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity
                 || e instanceof com.jayptucker.heroesevolved.endgame.Riftwing
                 || e instanceof com.jayptucker.heroesevolved.endgame.SealboundEntity
-                || e instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity endborn && endborn.kept()
-                || e.getTags().contains(com.jayptucker.heroesevolved.story.sylar.SylarEntity.ECHO)
-                || e.getPersistentData().getBoolean(com.jayptucker.heroesevolved.wither.WitherMoves.BROOD)) return true;
+                || e instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity endborn && endborn.kept()) return true;
         // The End's crystals are its Dragon's: they mend it.
         return e instanceof EndCrystal && e.level().dimension() == Level.END;
     }
@@ -74,16 +71,10 @@ public final class FixedInTime {
     }
 
     /**
-     * A world that belongs to a fight or a scene: the Frozen City (the Last Day, the vision, the way back), Sylar's hall,
-     * Level Five, the Wither's Ossuary and the Asylum. Their people and props are run by their scenes, not by their saves.
+     * A world that belongs to a fight or a scene: the Frozen City (the vision, the way back). Its people and props are run by
+     * its scenes, not by their saves.
      */
-    public static boolean scene(ResourceKey<Level> dimension) {
-        return dimension.equals(com.jayptucker.heroesevolved.time.intro.TimeIntroService.DIMENSION)
-                || dimension.equals(com.jayptucker.heroesevolved.story.sylar.SylarGeometry.DIMENSION)
-                || dimension.equals(com.jayptucker.heroesevolved.story.sylar.LevelFive.DIMENSION)
-                || dimension.equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION)
-                || dimension.equals(com.jayptucker.heroesevolved.asylum.Asylum.DIMENSION);
-    }
+    public static boolean scene(ResourceKey<Level> dimension) { return dimension.equals(com.jayptucker.heroesevolved.time.intro.TimeIntroService.DIMENSION); }
 
     // ------------------------------------------------------------------
     // Ground
@@ -91,8 +82,7 @@ public final class FixedInTime {
 
     /**
      * Is this block a fight's own ground, which a rewind leaves as it is? The End's arena while its finale is on, until
-     * its scenery is put away (the Seal's altars, the refuge, what the Dragon and Sylar tore up). The Ossuary, Sylar's hall and Level Five already
-     * refuse every break, which a rewind's put-back asks too ({@code WorldMutationPolicy.canEdit}).
+     * its scenery is put away (the Seal's altars, the refuge, what the Dragon and Sylar tore up).
      */
     public static boolean ground(ServerLevel level, BlockPos pos) {
         return level.dimension() == Level.END && com.jayptucker.heroesevolved.endgame.EndBattle.current() != null
@@ -124,15 +114,14 @@ public final class FixedInTime {
         SETTLED.add(new Settled(level.dimension(), center, reach, now, what, java.util.Set.copyOf(who)));
     }
 
-    /** For a whole world (the Ossuary, Sylar's hall): its fight ended. */
+    /** For a whole world: its fight ended. */
     public static void settle(ServerLevel level, Component what, java.util.Collection<UUID> who) {
         settle(level, Vec3.ZERO, Double.POSITIVE_INFINITY, what, who);
     }
 
     /**
      * Why a rewind for {@code player} to {@code time}, when they stood at {@code then} in {@code thenWorld}, can't happen,
-     * or null if it can. It can't cross a settled fight, and it can't carry anyone into or out of a scene's world (only a
-     * death undone carries them back into a fight that still runs).
+     * or null if it can. It can't cross a settled fight, and it can't carry anyone into or out of a scene's world.
      */
     public static Component refusal(ServerPlayer player, long time, ResourceKey<Level> thenWorld, Vec3 then, boolean undoingDeath) {
         for (Settled s : SETTLED) {
@@ -141,10 +130,7 @@ public final class FixedInTime {
                 return Component.translatable("message.heroesevolved.rewind.settled", s.what);
         }
         ResourceKey<Level> now = player.level().dimension();
-        if (!now.equals(thenWorld) && (scene(now) || scene(thenWorld))) {
-            if (!(undoingDeath && running(player.getServer(), thenWorld)))
-                return Component.translatable("message.heroesevolved.rewind.scene");
-        }
+        if (!now.equals(thenWorld) && (scene(now) || scene(thenWorld))) return Component.translatable("message.heroesevolved.rewind.scene");
         return null;
     }
 
@@ -152,18 +138,9 @@ public final class FixedInTime {
         return s.dimension.equals(dimension) && (Double.isInfinite(s.reach) || s.center.distanceToSqr(at) <= s.reach * s.reach);
     }
 
-    /** Can a death in {@code level} be undone? Anywhere but a scene's world, unless the fight there still runs. */
+    /** Can a death in {@code level} be undone? Anywhere but a scene's world. */
     public static boolean undoable(ServerLevel level) {
-        return !scene(level.dimension()) || running(level.getServer(), level.dimension());
-    }
-
-    /** Is the fight in this scene's world still going, so a death there can be undone back into it? */
-    private static boolean running(MinecraftServer server, ResourceKey<Level> world) {
-        if (world.equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION)) {
-            var boss = com.jayptucker.heroesevolved.wither.WitherArena.boss();
-            return boss != null && boss.isAlive() && !boss.dying();
-        }
-        return false;
+        return !scene(level.dimension());
     }
 
     // ------------------------------------------------------------------
@@ -183,15 +160,6 @@ public final class FixedInTime {
     public static boolean anyReturning(Iterable<UUID> ids) {
         for (UUID id : ids) if (returning(id)) return true;
         return false;
-    }
-
-    /**
-     * A rewind has just put {@code p} back (every landing ends in {@code TimeRewindEntities.restorePlayer}). Dying made a
-     * new player object and the fights held the old one: the Wither's cage takes them back as the body they have now.
-     * The End's finale and Sylar's duel take back anyone standing in them on their own next tick.
-     */
-    public static void landed(ServerPlayer p) {
-        com.jayptucker.heroesevolved.wither.WitherArena.landed(p);
     }
 
     public static void clear() { SETTLED.clear(); }

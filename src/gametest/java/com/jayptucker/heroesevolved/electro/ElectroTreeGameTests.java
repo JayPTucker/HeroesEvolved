@@ -171,7 +171,7 @@ public final class ElectroTreeGameTests {
             hero.ok(hero.p.isAlive() && Rungs.RUNGS.spent(hero.p), "It all goes dark, and they are not dead");
         });
         hero.after(46, () -> hero.ok(hero.p.getHealth() >= hero.p.getMaxHealth() * .39 && !Rungs.RUNGS.spent(hero.p), "The heart starts: " + hero.p.getHealth()));
-        hero.finish(50, () -> { hero.p.removeAllEffects(); blow(hero, foe, 500); hero.ok(!hero.p.isAlive() || com.jayptucker.heroesevolved.capture.Downed.downed(hero.p), "Once in five minutes"); });
+        hero.finish(50, () -> { hero.p.removeAllEffects(); blow(hero, foe, 500); hero.ok(!hero.p.isAlive(), "Once in five minutes"); });
     }
 
     // ---- Grid

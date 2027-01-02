@@ -24,7 +24,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.sky.CloudHoles;
 import com.jayptucker.heroesevolved.sounds.PowerCue;
 import com.jayptucker.heroesevolved.sounds.PowerSounds;
-import com.jayptucker.heroesevolved.story.LastSignalService;
 import com.jayptucker.heroesevolved.time.FixedInTime;
 import com.jayptucker.heroesevolved.time.TimeVeil;
 import net.minecraft.ChatFormatting;
@@ -76,9 +75,8 @@ import static com.jayptucker.heroesevolved.combo.TrueBlueGeometry.*;
  * pressing the key again. Nothing else about the two powers touches the other ({@code sunborn/Light} goes straight
  * through an Aurora's Field Lens and Curtain).
  *
- * <p>It is no {@link PowerCombos.Combo}: those play on a foe, and this needs none. It shares their switch (Shift + the
- * key), their cooldown and their rules for who is ready. Its numbers are {@link TrueBlueGeometry}'s and its cost is
- * {@code combo_true_blue} in the balance table.</p>
+ * <p>Its switch (Shift + the key), its wait and who is ready are {@link PowerCombos}'. Its numbers are {@link TrueBlueGeometry}'s and its
+ * cost is {@code combo_true_blue} in the balance table.</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TrueBlue {
@@ -505,7 +503,7 @@ public final class TrueBlue {
     static boolean may(Run run, BlockPos at, BlockState state) {
         ServerLevel level = run.level;
         return state.getDestroySpeed(level, at) >= 0 && !state.is(BlockTags.WITHER_IMMUNE) && level.getBlockEntity(at) == null
-                && !FixedInTime.ground(level, at) && !LastSignalService.protectedBlock(level, at)
+                && !FixedInTime.ground(level, at)
                 && (Surfaces.theirs(run.aurora, level, at) || Surfaces.theirs(run.sunborn, level, at))
                 && WorldMutationPolicy.canEdit(run.aurora, level, at);
     }

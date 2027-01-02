@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What Claire says at home, in the dialogue box (docs/time-travel-plan.md, "Claire's lines"). Anyone gets a hello; the
+ * What Claire says at home, in the dialogue box (docs/volume-one/way-back-plan.md, "Claire's lines"). Anyone gets a hello; the
  * players who freed her and their allies get the full talk: how she is, how she ended up in the cage, Peter (once
  * he is home), what Sylar told her (the Dragon he has fed the Eclipse's light, his savings), whether anyone can go back
  * again, how to open the End (the Journal's steps say the same), and the orders. She never types out a number a server

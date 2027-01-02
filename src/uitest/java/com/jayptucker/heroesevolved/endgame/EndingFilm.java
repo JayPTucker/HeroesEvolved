@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.FilmRoll;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
@@ -99,7 +98,6 @@ public final class EndingFilm {
         age++;
         mc.getToasts().clear();
         if (age % 20 == 0) ClientScreenTintState.clear();
-        if (age == 104) server(PrologueService::skip);
         if (age == 110) server(ArrivalFilm::stage);
         if (age == 160) server(p -> friends(p, Integer.getInteger("heroes.preview.friends", 3)));
         if (age == 170 && COMPANY) server(p -> PreviewQuiet.report("ENDING_CAST " + PeterHome.summon(p) + " " + ClaireHome.summon(p)));
@@ -189,7 +187,7 @@ public final class EndingFilm {
         if (DOWN) {
             List<ServerPlayer> all = new ArrayList<>(FRIENDS);
             all.add(p);
-            for (ServerPlayer q : all) { BossLives.set(q, BossLives.Fight.FINALE, BossLives.MAX); Spent.fall(q); }
+            for (ServerPlayer q : all) { BossLives.set(q, BossLives.MAX); Spent.fall(q); }
         }
         PreviewQuiet.report("ENDING_BEGINS " + (DOWN ? "everyone is down" : EndBattle.operatorStart(p, 8)));
     }

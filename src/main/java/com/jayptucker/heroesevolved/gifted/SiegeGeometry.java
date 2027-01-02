@@ -1,7 +1,5 @@
 package com.jayptucker.heroesevolved.gifted;
 
-import com.jayptucker.heroesevolved.village.overload.OverloadGeometry;
-
 /**
  * A renegade siege's numbers, read by the server ({@link Renegades}) and the drawing ({@code GiftArt}) alike, so the
  * ring closing on a marked villager closes exactly as the blow becomes possible, and the flash of a renegade brought
@@ -33,7 +31,7 @@ public final class SiegeGeometry {
     public static final int MERCY_TICKS = 60;
     /** Reaching it means crouching this close; a telepath reaches from {@link #MIND_REACH} if they can see it. */
     public static final double MERCY_REACH = 3;
-    public static final double MIND_REACH = OverloadGeometry.MIND_REACH;
+    public static final double MIND_REACH = 16;
     /** With nobody reaching, the reach slips back at this share of the rate. */
     public static final float MERCY_SLIP = .5F;
     /** A renegade brought back: the crown shatters, a ring of gold climbs it, and under the flash at this tick it is a villager again. */

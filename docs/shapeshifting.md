@@ -200,9 +200,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
   the wings, the neck and the teeth, and they've got the fire. You breathe it, in a line 12 blocks long, for 5 seconds.
 - **Something in the Water (Hydrokinesis).** Their water's in the air, and you sneak right up to it. You're in it, with a fin. You go wherever
   they bend it, and come out of it at whoever it passes, mouth first. Stop sneaking to get out. 8 seconds is as long as you can hold your breath.
-- **Worst Fear (Telepathy).** A [power combo](power-combos.md): when a foe within 8 blocks of you both glows gold, one of you presses **C** on
-  it and the other presses **C** within 8 seconds. The telepath pulls what the foe fears most out of its mind and sends it to you. You become
-  it on the spot, and pounce. The foe runs and can't fight for six seconds (a boss never runs), and you turn back into yourself.
+- **Its combo, Worst Fear (Telepathy),** went with Volume One in January 2027: [what it was](volume-one/combos.md).
 
 The first two can happen again after 30 seconds.
 

@@ -27,7 +27,7 @@ import java.util.Locale;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
  * Chandra wrote it before the explosion, and his only window on later days is Isaac Mendez's paintings: the End, its
- * dragon, the Wither's cage, the Asylum and the sun are canvases he saw, and no boss's moves, phases or locks are listed
+ * dragon and the sun are canvases he saw, and no boss's moves, phases or locks are listed
  * (the user, December 19, 2026). The fights show those themselves.
  * <p>
  * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:
@@ -42,7 +42,15 @@ public final class GuideScreen extends Screen {
      * The field notes. "Being watched" left the book, and most of Following leads and Gear with it, when the user ruled
      * that a writer from before the explosion can't seem to know the world after it (December 19, 2026).
      */
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
+    private static final String[] TOPICS = com.jayptucker.heroesevolved.story.VolumeOne.told()
+            ? new String[] {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "dragon", "trouble"}
+            : new String[] {"start", "controls", "growth", "combat", "team", "world", "gear", "trouble"};
+    /**
+     * Lines about the old world's powers, left out while Volume One isn't told (story/VolumeOne). One that only needs other words then has
+     * them under its own key with {@link #NOW} after it.
+     */
+    private static final java.util.Set<String> VOLUME_ONES = java.util.Set.of("controls.4", "controls.5", "controls.6", "controls.7", "growth.8", "gear.5", "gear.6", "trouble.5");
+    private static final String NOW = ".now";
     /** A chapter of The Gifts is {@code power:<path>} in the chapter list. */
     private static final String GIFT = "power:";
     /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
@@ -96,8 +104,8 @@ public final class GuideScreen extends Screen {
         for (var id : com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.keySet())
             if (id.getNamespace().equals(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID)
                     && com.jayptucker.heroesevolved.skills.SkillCatalog.powers().contains(id.getPath())
-                    // Chandra wrote before the explosion: he never knew the new world's powers.
-                    && !com.jayptucker.heroesevolved.newpower.NewPowers.is(id)) gifts.add(id);
+                    // Chandra wrote before the explosion and never knew the new world's powers; where nobody has any other, they are written in by hand.
+                    && com.jayptucker.heroesevolved.newpower.NewPowers.is(id) != com.jayptucker.heroesevolved.story.VolumeOne.told()) gifts.add(id);
         gifts.sort(java.util.Comparator.comparing(id -> I18n.get("ability." + id.getNamespace() + "." + id.getPath())));
         for (var id : gifts) out.add(GIFT + id.getPath());
         return List.copyOf(out);
@@ -398,7 +406,8 @@ public final class GuideScreen extends Screen {
                 any = true;
             }
             if (!any) {
-                lines.addAll(font.split(Component.translatable("guide.heroesevolved.gifts.unwritten").withStyle(ChatFormatting.ITALIC), room));
+                lines.addAll(font.split(Component.translatable(com.jayptucker.heroesevolved.newpower.NewPowers.is(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, gift))
+                        ? "guide.heroesevolved.gifts.by_hand" : "guide.heroesevolved.gifts.unwritten").withStyle(ChatFormatting.ITALIC), room));
                 lines.add(FormattedCharSequence.EMPTY);
             }
             catalogue(gift, room, lines);
@@ -409,33 +418,27 @@ public final class GuideScreen extends Screen {
         // about the later world were taken out without renumbering what stayed).
         for (int i = 1; i <= MAX_LINES; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
-            if (i > 1 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
+            if (i > 1 && !I18n.exists(key)) continue;
+            if (!com.jayptucker.heroesevolved.story.VolumeOne.told()) {
+                if (VOLUME_ONES.contains(id + "." + i)) continue;
+                if (I18n.exists(key + NOW)) key += NOW;
+            }
             lines.addAll(font.split(text(key), room));
             lines.add(FormattedCharSequence.EMPTY);
         }
         AbilitySnapshot power = HeroScreen.power();
         if (id.equals("combat") && power != null && power.unlocked()) {
-            // The combos this player's own power is part of (combat/PowerCombos), and the partner each one needs.
+            // The move for two this player's own power is part of (combo/TrueBlue), and the partner it needs.
             var own = power.abilityId();
-            Component ownName = Component.translatable("ability." + own.getNamespace() + "." + own.getPath());
-            List<FormattedCharSequence> combos = new ArrayList<>();
-            for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
-                var partner = combo.first().equals(own) ? combo.second() : combo.second().equals(own) ? combo.first() : null;
-                if (partner == null) continue;
-                combos.addAll(font.split(Component.translatable("guide.heroesevolved.combat.combo",
-                        Component.translatable("combo.heroesevolved." + combo.id()),
-                        Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())), room));
-            }
             Component blue = trueBlue(own, "guide.heroesevolved.combat.combo");
             if (blue != null) {
-                combos.addAll(font.split(blue, room));
-                combos.addAll(font.split(Component.translatable("guide.heroesevolved.combat.true_blue",
+                lines.addAll(font.split(Component.translatable("guide.heroesevolved.combat.yours",
+                        Component.translatable("ability." + own.getNamespace() + "." + own.getPath())), room));
+                lines.addAll(font.split(blue, room));
+                lines.addAll(font.split(Component.translatable("guide.heroesevolved.combat.true_blue",
                         com.jayptucker.heroesevolved.combo.TrueBlue.LEVEL, ModKeyMappings.COMBO.getTranslatedKeyMessage()), room));
+                lines.add(FormattedCharSequence.EMPTY);
             }
-            lines.addAll(font.split(Component.translatable(combos.isEmpty() ? "guide.heroesevolved.combat.no_combos"
-                    : "guide.heroesevolved.combat.yours", ownName), room));
-            lines.addAll(combos);
-            lines.add(FormattedCharSequence.EMPTY);
         }
         if (id.equals("controls")) {
             for (int i = 0; i < ModKeyMappings.ABILITY_KEYS.length; i++)
@@ -498,18 +501,12 @@ public final class GuideScreen extends Screen {
                 .map(n -> (Component) Component.translatable("guide.heroesevolved.gifts.super", n.name(),
                         Component.translatable("guide.heroesevolved.gifts.role." + n.role()))).toList(), room);
         List<Component> combos = new ArrayList<>();
-        for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
-            var partner = combo.first().equals(id) ? combo.second() : combo.second().equals(id) ? combo.first() : null;
-            if (partner != null) combos.add(Component.translatable("guide.heroesevolved.gifts.combo",
-                    Component.translatable("combo.heroesevolved." + combo.id()),
-                    Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())));
-        }
         Component blue = trueBlue(id, "guide.heroesevolved.gifts.combo");
         if (blue != null) combos.add(blue);
         section(lines, "guide.heroesevolved.gifts.combos", combos, room);
     }
 
-    /** The one Aurora and Sunborn have, which is no {@code PowerCombos.Combo} ({@code combo/TrueBlue}); null for any other power. */
+    /** The one Aurora and Sunborn have ({@code combo/TrueBlue}); null for any other power. */
     private static Component trueBlue(net.minecraft.resources.ResourceLocation own, String line) {
         boolean aurora = own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA);
         if (!aurora && !own.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN)) return null;

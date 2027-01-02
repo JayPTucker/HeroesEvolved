@@ -253,14 +253,14 @@ public final class TrueBlueGameTests {
     public static void theConsolePlaysAndBreaksIt(GameTestHelper h) {
         Two two = new Two(h, 3);
         two.check(() -> {
-            String said = ComboCommands.start(two.s(), two.a(), TrueBlue.ID);
+            String said = ComboCommands.start(two.s(), two.a());
             two.aurora.ok(two.running() && TrueBlue.run(two.s()).aurora == two.a(), "Play starts it whatever their Level, and the Aurora aims: " + said);
         });
         two.finish(5, () -> {
             two.aurora.ok(ComboCommands.status(h.getLevel().getServer(), two.a()).contains(two.a().getGameProfile().getName()), "The status names them");
             ComboCommands.stop(two.s());
             two.aurora.ok(!two.running(), "Cancel breaks it");
-            ComboCommands.start(two.a(), two.s(), TrueBlue.ID);
+            ComboCommands.start(two.a(), two.s());
             ComboCommands.stopAll();
             two.aurora.ok(!two.running(), "and so does cancelling everything");
         });

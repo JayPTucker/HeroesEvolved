@@ -21,8 +21,6 @@ public final class IntroBlast {
      * the sirens, so the visitor can see what they have undone before they go home.
      */
     public static final int HOLD_TICKS = 60;
-    /** From time stopping to going home. */
-    public static final int STOPPED_TICKS = FREEZE_TICKS + REWIND_TICKS + HOLD_TICKS;
     /** The fireball's full radius. */
     public static final float FIREBALL = 42;
     /**

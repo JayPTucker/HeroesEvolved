@@ -710,12 +710,10 @@ Strikes 2, finishers (kicks, claps, flourishes) 5 (Pressure Palm 6), dodges 8 an
 (`style_<power>_lunge`; `combat/FightingStyles.lungeCooldown`). Every one pauses recovery, so a long exchange of blows
 is paid for.
 
-## Power combos
+## True Blue
 
-Every combo costs each of its two players 20 stamina and starts one 60 s cooldown for both,
-shared by every combo. Entries: `combo_thousand_thunders`, `combo_live_water`, `combo_thermal_shock`, `combo_comet`, `combo_ice_age`, `combo_ice_storm`, `combo_avalanche`, `combo_elsewhen`, `combo_stormgate`, `combo_shatter_note`, `combo_railgun`, `combo_synapse`, `combo_endless_fall`, `combo_many_doors`, `combo_firewhirl`, `combo_eruption`, `combo_jawbreaker`, `combo_drop_hammer`, `combo_earthfall`, `combo_echo_chamber`, `combo_containment`, `combo_ground_zero`, `combo_bottled_sun`, `combo_worst_fear`.
-True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each 40 and starts
-that same cooldown at 180 s: it needs no foe, burns everyone in its way for three seconds and breaks blocks.
+True Blue (`combo_true_blue`, Aurora and Sunborn; [power-combos.md](power-combos.md#true-blue)) costs each of the two 40
+stamina and starts a 180 s cooldown for both: it needs no foe, burns everyone in its way for three seconds and breaks blocks.
 
 ## Coats and conjured armour
 
@@ -1617,7 +1615,7 @@ An altar overload takes 3 seconds of one person's channeling at 8 stamina per se
 ## The way back's hold
 
 After the stab the Space-Time owner holds the moment still, and fights in Sylar's second fight like anyone else (powers cost stamina from the same bar). On their feet the hold drains a full bar in 36 seconds at any Power Level. Down on one knee, anywhere, it refills an empty bar in 30 seconds instead; they kneel by themselves after 1 second standing still on the ground. Ordinary recovery stops while time is held, and past an empty bar on their feet the body over-exerts as any held power does; when it gives out, time runs and everyone goes home.
-Touching your own past self takes 20% of the bar at once. The grip slips each time the bar falls past another 20%, and on each touch; each slip brings the frozen dust 1 block nearer, 5 at most. These values generate `way_back_hold.json`; see [the plan](time-travel-plan.md), "The holder".
+Touching your own past self takes 20% of the bar at once. The grip slips each time the bar falls past another 20%, and on each touch; each slip brings the frozen dust 1 block nearer, 5 at most. These values generate `way_back_hold.json`; see [the plan](volume-one/way-back-plan.md), "The holder".
 
-In Sylar's second fight every stagger and crash he suffers gives the holder back 8% of the bar; his Reach for the Holder, if nobody cuts it, takes 20% at once and slips the grip; and while he is on the avenue within 24 blocks of the holder, a standing holder's bar drains 1.5 times as fast. See [the fight](time-travel-plan.md), "The fight as designed for step 5".
+In Sylar's second fight every stagger and crash he suffers gives the holder back 8% of the bar; his Reach for the Holder, if nobody cuts it, takes 20% at once and slips the grip; and while he is on the avenue within 24 blocks of the holder, a standing holder's bar drains 1.5 times as fast. See [the fight](volume-one/way-back-plan.md), "The fight as designed for step 5".
 

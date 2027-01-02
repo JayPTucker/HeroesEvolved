@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -158,7 +157,7 @@ public final class ConjurePreview {
         switch (++world) {
             case 160 -> server(mc, p -> {
                 // Out of the Last Day (its own dimension) and the bunker, into the Overworld, well away from spawn.
-                PrologueService.skip(p); CryoChamberService.release(p);
+                CryoChamberService.release(p);
                 for (int cx = 122; cx <= 128; cx++) for (int cz = -2; cz <= 3; cz++) p.server.overworld().setChunkForced(cx, cz, true);
                 p.server.overworld().setDayTime(6000);
                 become(p, ModAbilities.CRYOKINESIS_ID, Items.IRON_SWORD);

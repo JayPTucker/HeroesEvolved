@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.client.ClientMayors;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.village.HeroStatue;
 import com.jayptucker.heroesevolved.village.Mayors;
 import com.jayptucker.heroesevolved.village.Statues;
@@ -140,7 +139,6 @@ public final class MayorPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);

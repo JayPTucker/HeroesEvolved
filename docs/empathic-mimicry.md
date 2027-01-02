@@ -211,7 +211,6 @@ Your Super's always yours, whoever you're being.
   every time, up to four, and whoever's in the way of the last one gets all of it.
 - **With Shapeshifting: Spot the Difference.** They turn into you, and you both stand still. For 10 seconds foes have to guess. They guess wrong, and whichever
   of you they swung at was ready. Again after 30 seconds.
-- **The combos** ([power-combos.md](power-combos.md)): you count as whoever you're being.
 
 | Stronger | Weaker |
 | --- | --- |

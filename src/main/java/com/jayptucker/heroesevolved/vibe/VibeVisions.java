@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import com.jayptucker.heroesevolved.telepathy.MindVoiceRoutes;
 import com.jayptucker.heroesevolved.village.VillageIncidents;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -216,12 +215,6 @@ public final class VibeVisions {
         if (worst != null)
             return new Sight(Kind.ALLY, level, worst.position(), worst,
                     Component.translatable("vibe.heroesevolved.vision.ally", worst.getDisplayName(), bearing(me, worst.position())));
-        for (VillagerMeltdown.Meltdown meltdown : VillagerMeltdown.all()) {
-            LivingEntity villager = meltdown.villager();
-            if (villager.level() != level || !villager.isAlive() || far(me, villager.position()) || near(me, villager.position())) continue;
-            return new Sight(Kind.VILLAGE, level, villager.position(), villager,
-                    Component.translatable("vibe.heroesevolved.vision.meltdown", bearing(me, villager.position())));
-        }
         for (Renegades.Terror terror : Renegades.all()) {
             LivingEntity renegade = terror.renegade();
             if (renegade.level() != level || !renegade.isAlive() || far(me, renegade.position()) || near(me, renegade.position())) continue;
@@ -241,7 +234,6 @@ public final class VibeVisions {
                     : Vec3.atBottomCenterOf(coming.at().atY(player.getBlockY()));
             if (far(me, center) || near(me, center)) continue;
             String what = switch (coming.kind()) {
-                case MELTDOWN -> "meltdown";
                 case RENEGADE -> "renegade";
                 default -> "awakening";
             };

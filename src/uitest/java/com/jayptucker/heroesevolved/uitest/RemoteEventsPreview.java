@@ -5,10 +5,7 @@ import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.village.VillageIncidents;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -32,7 +29,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -108,8 +104,7 @@ public final class RemoteEventsPreview {
         SCRIPT.add((Step) (mc, p) -> landed(p));
         SCRIPT.add(40);
         SCRIPT.add((Step) (mc, p) -> findVillages(p));
-        VillageIncidents.Kind[] far = {VillageIncidents.Kind.RENEGADE, VillageIncidents.Kind.MELTDOWN,
-                VillageIncidents.Kind.OVERLOAD, VillageIncidents.Kind.METEOR};
+        VillageIncidents.Kind[] far = {VillageIncidents.Kind.RENEGADE, VillageIncidents.Kind.METEOR};
         for (int i = 0; i < far.length; i++) {
             int n = i;
             VillageIncidents.Kind k = far[i];
@@ -130,7 +125,7 @@ public final class RemoteEventsPreview {
         SCRIPT.add((Step) (mc, p) -> goTo(p));
         SCRIPT.add((Step) (mc, p) -> arrived(p));
         SCRIPT.add(60);
-        VillageIncidents.Kind[] near = {VillageIncidents.Kind.RENEGADE, VillageIncidents.Kind.MELTDOWN};
+        VillageIncidents.Kind[] near = {VillageIncidents.Kind.RENEGADE};
         for (int i = 0; i < near.length; i++) {
             VillageIncidents.Kind k = near[i];
             boolean last = i == near.length - 1;
@@ -233,8 +228,6 @@ public final class RemoteEventsPreview {
     private static boolean active(VillageIncidents.Kind k) {
         return switch (k) {
             case RENEGADE -> !Renegades.all().isEmpty();
-            case MELTDOWN -> !VillagerMeltdown.all().isEmpty();
-            case OVERLOAD -> !Overloads.all().isEmpty();
             case METEOR -> !Meteors.all().isEmpty();
             default -> false;
         };
@@ -283,8 +276,6 @@ public final class RemoteEventsPreview {
     /** Ends every event, and sends away the renegades they leave behind. */
     private static boolean end(ServerPlayer p) {
         Renegades.cancelAll();
-        VillagerMeltdown.cancelAll();
-        Overloads.cancelAll();
         Meteors.cancelAll();
         VillageIncidents.cancel(VillageIncidents.Kind.values());
         if (at != null)
@@ -375,7 +366,6 @@ public final class RemoteEventsPreview {
         ++age;
         var server = mc.getSingleplayerServer();
         var id = mc.player.getUUID();
-        if (age == 104) { server.execute(() -> PrologueService.skip(server.getPlayerList().getPlayer(id))); return; }
         if (age < 160) return;
         if (!built) { build(); built = true; }
         if (age < waitUntil || pending != null) return;

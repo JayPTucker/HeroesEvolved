@@ -179,7 +179,7 @@ all in the room with her.
 - **The four who opened it are written down.** If one of them is offline when the black hole takes the rest, it takes them too, the next time they join. The story
   waits for them, as it does for everyone who crossed.
 - **One who is online but not in the End** is taken after the others. A line tells them first: *"You gave the ring your strength, and what it opened has taken the
-  others. Now it is coming for you."* Ten seconds later it does. If their last life sent them to the Asylum, nothing is said and nothing takes them until they are home.
+  others. Now it is coming for you."* Ten seconds later it does.
 - **An admin has the last word.** Undo somebody's crossing and the black hole doesn't come for them again. One that is opened from the admin menu comes for nobody.
 - **More than four is fine.** Everyone in the room is taken. Peter and Claire don't count: it has to be four of you.
 - **An admin can change the number,** or switch the rule off, for a test world or a group that can never be four.
@@ -1357,7 +1357,7 @@ for the run, and for the door and the title after it.
 - **The countdown's length** is `FlareWatch.LENGTH`, and "two weeks" or "fourteen days" is also written in
   `tools/generate-outpost-papers.py`, `TownTalk.flare`, three `story.heroesevolved.flare_watch.*` lines, `docs/meridian.md` and
   `docs/the-director.md`. The marks at 7 days, 3 days and the last day still fit.
-- **The Eclipse has had no meteor night since December 2026** (`docs/meteor-shower.md`), and Starfall is off in the new world.
+- **The Eclipse has had no meteor night since December 2026** (`docs/volume-one/starfall.md`), and Starfall is off in the new world.
 - Lines go in the dialogue box (`Speech`, `Dialogue`). The watcher saying a name is the only aside in chat.
 - The title is `VolumeGeometry` and `VolumeTitle`, its lettering is `tools/generate-volume-title.py`, and the scene joins
   `cutscene/Cutscene`.

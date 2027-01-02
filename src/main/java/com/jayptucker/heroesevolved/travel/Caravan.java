@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.travel;
 
-import com.jayptucker.heroesevolved.company.CompanyOps;
+import com.jayptucker.heroesevolved.village.Ground;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
@@ -52,7 +52,7 @@ public final class Caravan extends Party {
     static Caravan start(ServerLevel level, Vec3 at, BlockPos bell) {
         Caravan c = new Caravan(level, at, bell);
         for (int i = 0; i < 2; i++) {
-            Vec3 spot = CompanyOps.ground(level, at.x - c.heading.x * i * 3, at.z - c.heading.z * i * 3, at.y);
+            Vec3 spot = Ground.at(level, at.x - c.heading.x * i * 3, at.z - c.heading.z * i * 3, at.y);
             Villager v = EntityType.VILLAGER.create(level);
             Llama l = EntityType.LLAMA.create(level);
             if (v == null || l == null) return null;
@@ -114,14 +114,14 @@ public final class Caravan extends Party {
      */
     public void ambush() {
         rolled = true;
-        Vec3 ahead = CompanyOps.ground(level, center.x + heading.x * 20, center.z + heading.z * 20, center.y);
+        Vec3 ahead = Ground.at(level, center.x + heading.x * 20, center.z + heading.z * 20, center.y);
         List<LivingEntity> prey = new ArrayList<>();
         for (Villager v : drovers) if (v.isAlive()) prey.add(v);
         for (Llama l : llamas) if (l.isAlive()) prey.add(l);
         for (int i = 0; i < 3; i++) {
             AbstractIllager m = (i == 0 && level.random.nextBoolean() ? EntityType.VINDICATOR : EntityType.PILLAGER).create(level);
             if (m == null) continue;
-            Vec3 at = CompanyOps.ground(level, ahead.x + (i - 1) * 2.5, ahead.z, ahead.y);
+            Vec3 at = Ground.at(level, ahead.x + (i - 1) * 2.5, ahead.z, ahead.y);
             m.moveTo(at.x, at.y, at.z, 0, 0);
             m.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
             m.setPersistenceRequired();

@@ -98,9 +98,8 @@ public enum ArmPose {
      *  push: WALL, palms up flat; SHOVE. The hush: LISTEN, a hand to the ear; HUM (held); HUSH, a finger to the lips. */
     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE, SONIC_GATHER,
     SONIC_RELEASE, SONIC_CUP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING,
-    /** Geokinesis, striking the ground itself (phasing/QuakeMotion): a fist driven into it, both palms sweeping it up,
-     *  forearms crossed and braced, and a stomp into a wide, rooted stance. */
-    QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT,
+    /** Geokinesis, striking the ground itself (phasing/QuakeMotion): a fist driven into it, and both palms sweeping it up. */
+    QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL,
     /** Regeneration. The core: hands pressed to the wound, then flexed out (Rapid Mending); a palm offered up (Blood
      *  Gift) and held out with the other hand gripping the forearm (Blood Stream); chest out, arms spread low, daring it
      *  (Indestructible), arms flung up (Freefall) and fists driven down on landing; arms opened to draw friends in (Blood

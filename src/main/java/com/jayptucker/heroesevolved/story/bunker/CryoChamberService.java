@@ -32,8 +32,8 @@ import java.util.UUID;
 
 /**
  * Stasis inside a Cryochamber. A sealed sleeper takes no ordinary damage, does not hunger,
- * slowly heals, and cannot attack or use powers. Sneaking steps out, unless the bunker's
- * revival protocol still holds the pod shut. A supercharged pod heals faster and purges effects; one with RF and a Corona
+ * slowly heals, and cannot attack or use powers. Sneaking steps out, unless a scene still
+ * holds the pod shut. A supercharged pod heals faster and purges effects; one with RF and a Corona
  * Cell heals everything in five seconds ({@link CryoChamberBlockEntity#treat}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -67,9 +67,8 @@ public final class CryoChamberService {
         Occupant mine = OCCUPANTS.get(player.getUUID());
         if (mine != null && mine.base.equals(base)) return exit(player);
         if (PodSleepers.occupied(level, base)) {
-            // One of Odessa's people: asleep on the Last Day, long dead in the present. The pod stays shut on them.
-            player.displayClientMessage(Component.translatable(level.dimension() == Level.OVERWORLD
-                    ? "cryochamber.heroesevolved.deceased" : "cryochamber.heroesevolved.occupied"), true);
+            // Somebody the story has put in it (Noonday's sleepers). The pod stays shut on them.
+            player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.occupied"), true);
             return false;
         }
         if (occupied(level, base)) {
@@ -87,45 +86,6 @@ public final class CryoChamberService {
         CryoChamberBlockEntity pod = CryoChamberBlock.pod(level, state, base);
         boolean slow = CryoChamberBlockEntity.ails(player) && (pod == null || pod.waiting() != null);
         player.displayClientMessage(Component.translatable("cryochamber.heroesevolved.entered" + (slow ? "_slow" : "")).withStyle(ChatFormatting.AQUA), true);
-        return true;
-    }
-
-    /** Set on a player once they have walked up to Pod 14 in the present and seen what Claire left. */
-    public static final String CLAIRE_NOTE = "heroesevolved_claire_note";
-
-    /**
-     * Walking up to Pod 14 in the present turns up what Claire left in it, once: within three blocks of the pod, on its
-     * level. It used to wait for a right-click on the pod, which nobody thought to do.
-     */
-    public static boolean noticeClaire(ServerPlayer player, BunkerData data) {
-        if (!data.built || player.level() != player.getServer().overworld() || com.jayptucker.heroesevolved.data.LifelongFlags.has(player, CLAIRE_NOTE)) return false;
-        Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(BunkerLayout.CLAIRE)));
-        double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
-        if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
-        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, CLAIRE_NOTE);
-        player.sendSystemMessage(Component.translatable("cryochamber.heroesevolved.claire_note").withStyle(ChatFormatting.AQUA));
-        return true;
-    }
-
-    /** Set on a player once they've found Guynorman's open pod and what he left in it. */
-    public static final String GUYNORMAN_NOTE = "heroesevolved_guynorman_note";
-
-    /**
-     * Walking up to Guynorman's pod in the bunker under spawn (the Last Day's neighbour, if a Last Day brought him down):
-     * it stands open, pushed out from inside long ago, and tucked into its frame is a photograph of him and Theresa with a
-     * few lines on the back, which they take. Once per player. True if they found it just now.
-     */
-    public static boolean noticeGuynorman(ServerPlayer player, BunkerData data) {
-        if (!data.built || data.guynorman < 0 || player.level() != player.getServer().overworld()
-                || com.jayptucker.heroesevolved.data.LifelongFlags.has(player, GUYNORMAN_NOTE)) return false;
-        Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(data.guynorman)));
-        double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
-        if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
-        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, GUYNORMAN_NOTE);
-        player.sendSystemMessage(Component.translatable("cryochamber.heroesevolved.guynorman_note", data.guynorman + 1).withStyle(ChatFormatting.AQUA));
-        net.minecraft.world.item.ItemStack photo = BunkerLogs.guynormanPhoto();
-        if (!player.getInventory().add(photo)) player.drop(photo, false);
-        player.playNotifySound(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.1F);
         return true;
     }
 

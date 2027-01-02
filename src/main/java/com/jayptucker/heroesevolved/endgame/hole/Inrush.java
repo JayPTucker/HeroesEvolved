@@ -279,7 +279,7 @@ public final class Inrush {
         if (stack.isEmpty()) return false;
         return !com.jayptucker.heroesevolved.item.Relics.is(stack) && !stack.is(ModItems.HIRO_SWORD_SHARDS.get())
                 && !stack.is(ModItems.ACTIVATING_EVOLUTION.get()) && !stack.is(ModItems.INHERITANCE_CORE.get())
-                && !com.jayptucker.heroesevolved.story.bunker.BunkerLogs.isPhoto(stack)
+                && !com.jayptucker.heroesevolved.story.Books.isPhoto(stack)
                 && !stack.is(ModItems.ANCHOR_OF_RETURN.get()) && !stack.is(ModItems.MUSIC_DISC_INHERITANCE.get()) && !stack.is(Items.DRAGON_EGG);
     }
 }

@@ -10,26 +10,19 @@ import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
-import net.minecraft.world.entity.npc.Villager;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -138,54 +131,11 @@ public final class DampenerGameTests {
         });
     }
 
-    /**
-     * The Dampener is priced for a power plant, but a Company raid's pylon burns at its old rate, so the charge it is set
-     * down with lasts a raid and an EMP's drain still empties it; and one transfer can carry the widest field's upkeep.
-     * (The raid's own pylon is run in {@code RaidGameTests}.)
-     */
+    /** One transfer can carry the widest field's upkeep. */
     @GameTest(template = "rewind_empty", batch = "dampener.range", timeoutTicks = 20)
-    public static void aRaidPylonKeepsItsOldRateAndCablesCanFeedTheWidestField(GameTestHelper h) {
+    public static void cablesCanFeedTheWidestField(GameTestHelper h) {
         h.assertTrue(DampenerGeometry.MAX_RECEIVE >= DampenerGeometry.upkeep(48), "One transfer can carry 48 blocks' upkeep");
-        int radius = com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_RADIUS;
-        int raidFe = com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_FE;
-        h.assertTrue(DampenerGeometry.raidUpkeep(radius) * 20 * 120 <= raidFe, "A raid pylon's charge lasts two minutes or more");
-        h.assertTrue(DampenerGeometry.raidUpkeep(radius) < DampenerGeometry.upkeep(radius) / 10, "far below a player's rate");
-        h.assertTrue(raidFe <= 250_000, "and an EMP's 250,000 FE drain still empties it");
         h.succeed();
-    }
-
-    /**
-     * A Company raid's pylon runs on its own charge: it is set down with no Corona Cell, turns a player's cell and Range
-     * Upgrade away (both stay in hand), and gone with its raid it leaves nothing behind, not even a cell an older save
-     * left in it.
-     */
-    @GameTest(template = "rewind_empty", batch = "dampener.company", timeoutTicks = 40)
-    public static void aRaidPylonTakesNoCellOrUpgradeAndLeavesNothing(GameTestHelper h) {
-        h.setBlock(PYLON, ModBlocks.ABILITY_DAMPENER.get());
-        AbilityDampenerBlockEntity field = (AbilityDampenerBlockEntity) h.getBlockEntity(PYLON);
-        field.deploy(com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_RADIUS, com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_FE);
-        h.assertTrue(field.company() && field.cell().isEmpty(), "A raid's pylon is set down with no Corona Cell in it");
-        ServerPlayer p = gifted(h, PYLON.offset(2, 0, 0));
-        BlockPos at = h.absolutePos(PYLON);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
-        ItemStack spent = CoronaCellItem.empty();
-        p.setItemInHand(InteractionHand.MAIN_HAND, spent);
-        h.getBlockState(PYLON).useItemOn(spent, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
-        h.assertTrue(field.cell().isEmpty() && spent.getCount() == 1 && CoronaCellItem.charge(spent) == 0,
-                "It turns a spent cell away and gives no full one for it");
-        ItemStack upgrade = new ItemStack(ModItems.DAMPENER_RANGE_UPGRADE.get());
-        p.setItemInHand(InteractionHand.MAIN_HAND, upgrade);
-        h.getBlockState(PYLON).useItemOn(upgrade, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
-        h.assertTrue(field.upgrades() == 0 && upgrade.getCount() == 1, "It turns a Range Upgrade away, and it stays in hand");
-        // A pylon saved before that rule still holds the full cell it was set down with.
-        field.swapCell(CoronaCellItem.full());
-        // No raid owns it, so on its next tick it takes itself away, as it does when its raid ends.
-        h.runAfterDelay(3, () -> {
-            h.assertTrue(h.getLevel().getBlockState(at).isAir(), "With no raid left it goes");
-            var left = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3));
-            h.assertTrue(left.isEmpty(), "and leaves nothing behind: " + left.stream().map(ItemEntity::getItem).toList());
-            h.succeed();
-        });
     }
 
     /** Trello #226: broken, a Dampener keeps its fitted upgrades in its item with its charge, and placed again has them. */
@@ -351,38 +301,6 @@ public final class DampenerGameTests {
                 "Its rounds have no recipe: they come from the battery");
         h.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath("heroesevolved", "ability_dampener")).isPresent(), "The projector has a recipe");
         h.succeed();
-    }
-
-    /**
-     * A real Nullifier shot at a villager in a meltdown switches his gift off and the heat goes out of him (Trello,
-     * December 2026: it did nothing).
-     */
-    @GameTest(template = "rewind_empty", batch = "dampener.meltdown", timeoutTicks = 200)
-    public static void aRealNullifierShotEndsAMeltdown(GameTestHelper h) {
-        Villager him = h.spawn(EntityType.VILLAGER, new BlockPos(7, 2, 3));
-        him.setPersistenceRequired();
-        him.setNoAi(true);
-        VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 4000);
-        h.assertTrue(m != null && VillagerMeltdown.critical(him), "He is melting down");
-        ArmorStand stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
-        stand.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));
-        PowerWeapons.draw(stand);
-        h.onEachTick(() -> {
-            long wait = 50 - (System.currentTimeMillis() - lastTick);
-            if (wait > 0 && wait <= 50) try { Thread.sleep(wait); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
-            lastTick = System.currentTimeMillis();
-            if (VillagerMeltdown.critical(him) && stand.tickCount > 12 && stand.tickCount % 5 == 0) {
-                if (PowerWeapons.rounds(stand.getMainHandItem()) <= 1) PowerWeapons.reload(stand.getMainHandItem());
-                PowerWeapons.fire(stand, him.getBoundingBox().getCenter());
-            }
-        });
-        h.succeedWhen(() -> {
-            h.assertFalse(VillagerMeltdown.critical(him), "A Nullifier round switches his gift off and the heat goes out of him");
-            h.assertTrue(him.isAlive(), "and he lives");
-            VillagerMeltdown.cancel(him);
-            stand.discard();
-            him.discard();
-        });
     }
 
     @GameTest(template = "rewind_empty", batch = "dampener.shot", timeoutTicks = 160)

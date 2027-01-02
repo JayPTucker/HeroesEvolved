@@ -70,8 +70,6 @@ public final class ClientMeteors {
     static final int SHAKE_EVERY = 8, SHAKE_TICKS = 12;
     private static float rumble, rumbleLoud;
     private static ClientLevel world;
-    private static boolean starfall;
-    private static long starfallSince;
 
     private ClientMeteors() {}
 
@@ -81,17 +79,7 @@ public final class ClientMeteors {
     public static float rumble() { return rumble; }
     public static float rumbleLoud() { return rumbleLoud; }
 
-    public static boolean any() { return !VIEWS.isEmpty() || starfall; }
-
-    /** Whether stars are falling tonight here, and since when. */
-    public static boolean starfall() { return starfall; }
-    public static long starfallSince() { return starfallSince; }
-
-    public static void starfall(boolean on) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (on && !starfall) starfallSince = level == null ? 0 : level.getGameTime();
-        starfall = on;
-    }
+    public static boolean any() { return !VIEWS.isEmpty(); }
 
     public static void accept(MeteorPayload p) {
         ClientLevel level = Minecraft.getInstance().level;
@@ -125,7 +113,7 @@ public final class ClientMeteors {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        VIEWS.clear(); world = null; starfall = false;
+        VIEWS.clear(); world = null;
         rumble = rumbleLoud = 0;
         MeteorRumble.stop(0);
     }

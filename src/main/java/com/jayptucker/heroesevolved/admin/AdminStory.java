@@ -5,8 +5,6 @@ import com.jayptucker.heroesevolved.admin.AdminLayout.Line;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Side;
 import com.jayptucker.heroesevolved.admin.AdminLayout.Stop;
 import com.jayptucker.heroesevolved.data.EclipseSavedData;
-import com.jayptucker.heroesevolved.data.LifelongFlags;
-import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
@@ -20,7 +18,6 @@ import com.jayptucker.heroesevolved.network.AdminStatePayload.Member;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.Story;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
-import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.reborn.Beat;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.reborn.RebornAdmin;
@@ -29,13 +26,6 @@ import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.prologue.PrologueCommands;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.story.sylar.LevelFive;
-import com.jayptucker.heroesevolved.story.sylar.SylarData;
-import com.jayptucker.heroesevolved.story.sylar.SylarDrain;
-import com.jayptucker.heroesevolved.story.sylar.SylarStalk;
-import com.jayptucker.heroesevolved.story.sylar.SylarStory;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.time.wayback.WayBack;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
@@ -68,7 +58,7 @@ import java.util.UUID;
  * and what "Go to here" would change to put the story there.
  * <p>
  * Nothing is kept here. Whether a line has happened is asked of whatever already knows (the End's own record, Claire's,
- * Chapter One's beat); what is one player's own (the Last Day, Sylar's watching) is asked about the selected player.
+ * Chapter One's beat); what is one player's own is asked about the selected player.
  * "Go to here" is one list of {@link Change}s: the menu reads it out before anything is done, and doing it is the same list
  * run in order, so what it says and what it does can't come apart.
  */
@@ -107,7 +97,7 @@ public final class AdminStory {
     static List<Mark> marks(MinecraftServer server, Side side, UUID id, @Nullable ServerPlayer here) {
         Map<String, Boolean> done = new HashMap<>();
         Map<String, String> now = new HashMap<>();
-        if (side == Side.OLD) old(server, id, here, done, now); else fresh(server, done, now);
+        if (side == Side.OLD) old(server, done, now); else fresh(server, done, now);
         List<Line> lines = AdminLayout.lines(side);
         // The new world's story hasn't begun until somebody has fallen into it.
         int at = side == Side.NEW && !NewWorldData.get(server).any() ? -1 : 0;
@@ -119,32 +109,10 @@ public final class AdminStory {
         return out;
     }
 
-    private static void old(MinecraftServer server, UUID id, @Nullable ServerPlayer here, Map<String, Boolean> done, Map<String, String> now) {
-        ServerPlayer body = here != null ? here : OfflinePlayers.read(server, id).orElse(null);
-        String who = OfflinePlayers.name(server, id);
-        boolean slept = body != null && lived(body);
-        done.put("lastday", slept);
-        now.put("lastday", here != null && (PrologueService.isMember(here) || PrologueService.isWaiting(here)) ? who + " is living it now." : who + (slept ? " has lived it." : " hasn't lived it."));
-
+    private static void old(MinecraftServer server, Map<String, Boolean> done, Map<String, String> now) {
         EclipseSavedData sky = EclipseSavedData.get(server.overworld());
         done.put("eclipse", !sky.neverEclipsed());
         now.put("eclipse", sky.neverEclipsed() ? "No Eclipse yet." : "Eclipses so far: " + sky.eclipseId() + ".");
-
-        SylarData sylar = SylarData.get(server);
-        SylarData.Stalk stalk = sylar.stalkOrNull(id);
-        SylarData.Drain drain = sylar.drainOrNull(id);
-        int seen = stalk == null ? 0 : stalk.sightings;
-        boolean won = stalk != null && stalk.duelWon;
-        done.put("watched", won || seen >= SylarStalk.before());
-        now.put("watched", (sylar.stage() == SylarData.DORMANT ? "He is asleep below the bunker. " : sylar.stage() == SylarData.AWAKE ? "He is awake in Level 5. " : "")
-                + "Sightings of him: " + seen + " of " + SylarStalk.before() + " for " + who + ", from Power Level " + SylarStalk.gate(1) + ".");
-        done.put("drain", drain != null && drain.done);
-        now.put("drain", drain != null && drain.done ? "He has come for " + who + "." : who + " hasn't been drained; he comes once they pass Power Level " + SylarDrain.to() + ".");
-        int given = stalk == null ? 0 : stalk.ultimatums;
-        done.put("ultimatum", given > 0);
-        now.put("ultimatum", given == 0 ? "None given to " + who + "." : "Given to " + who + ": " + given + ", answered in time: " + stalk.saved + ".");
-        done.put("duel", won);
-        now.put("duel", won ? who + " won it." : stalk != null && stalk.losses > 0 ? who + " has lost it " + stalk.losses + "x." : "Not fought, by " + who + ". From Power Level " + SylarStalk.gate(4) + ".");
 
         WayBackData back = WayBackData.get(server);
         done.put("wayback", back.won());
@@ -160,8 +128,6 @@ public final class AdminStory {
             case CALLING -> claire.onAir() >= 0 ? "Her call is on the air." : "Her call is on its way.";
             case CAGED, FREED -> "It has come.";
         });
-        done.put("wither", claire.freed());
-        now.put("wither", claire.freed() ? "Beaten with her in it." : claire.caged() ? "She is in the cage." : "She isn't in the cage.");
         done.put("claire", claire.freed() && !claire.arriving());
         now.put("claire", !claire.freed() ? "Not yet." : claire.crossed() ? "Home; the black hole has her since." : claire.arriving() ? "Free, on her way to whoever freed her." : "Free.");
 
@@ -179,12 +145,7 @@ public final class AdminStory {
         done.put("hole", crossed && end.completed);
         int held = BlackHole.heldIds(server).size();
         now.put("hole", ((hole ? "Open." : crossed ? "" : "Not open.") + (held > 0 ? " Held in it: " + held + "." : "") + (crossed ? " Fallen through: " + NewWorldData.get(server).crossed().size() + "." : "")).strip());
-        int wins = sylar.wins(id);
-        done.put("collection", wins > 0);
-        now.put("collection", wins > 0 ? who + " has won it " + wins + "x." : who + " hasn't won it.");
     }
-
-    private static boolean lived(ServerPlayer body) { return LifelongFlags.has(body, PrologueService.SLEPT) || body.getData(ModDataAttachments.BUNKER_AWOKEN); }
 
     /** Chapter One's last line, and the one from which the Director is beaten: he stands at Noonday's gate on the line before. */
     static final int LAST = 11, PAST_HIM = 10;
@@ -321,21 +282,15 @@ public final class AdminStory {
         if (NewWorld.crossed(p)) return name + " has crossed into the new world, and the old world's story is behind them. Undo their crossing first (New world, Player), or select someone who hasn't crossed.";
         // An Eclipse can't be taken back: who it woke and who has rolled for a gift is kept by its number.
         if (line.id().equals("eclipse") && !EclipseSavedData.get(server.overworld()).neverEclipsed())
-            return "This world has had its first Eclipse, and that can't be taken back. Start one with this line's own button, or go to line 3.";
-        if (line.id().equals("lastday") && !PrologueService.lives(p)) return "The Last Day can't be lived on this server (the bunker or the Last Day is switched off in its config).";
+            return "This world has had its first Eclipse, and that can't be taken back. Start one with this line's own button, or go to line 2.";
         return null;
     }
 
     /** What is under way that a jump would pull the ground from under, or null. */
     static @Nullable String running(MinecraftServer server, ServerPlayer p) {
         if (com.jayptucker.heroesevolved.cutscene.Cutscenes.any()) return "A cutscene is being shown.";
-        if (PrologueService.running() || PrologueService.isWaiting(p)) return "The Last Day is being lived.";
         if (com.jayptucker.heroesevolved.time.intro.TimeIntroService.sceneRunning()) return "Somebody is in a vision of Odessa.";
         if (WayBack.running()) return "Somebody is in the past.";
-        if (com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() || com.jayptucker.heroesevolved.story.sylar.SylarDuel.running()
-                || com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running() || SylarDrain.running()) return "Sylar is with somebody (" + SylarStalk.running() + ").";
-        if (com.jayptucker.heroesevolved.story.sylar.CollectionArena.open()) return "Sylar's Collection is open.";
-        if (com.jayptucker.heroesevolved.wither.WitherArena.busy(server)) return "The Wither is being fought.";
         if (com.jayptucker.heroesevolved.endportal.Plunge.running()) return "The End portal is taking somebody in.";
         if (EndBattle.active()) return "The End is being fought for.";
         if (NoonFight.now() != null) return NoonFight.story() ? "The Director is being fought in Noonday's yard." : "Noonday's dome is up.";
@@ -370,7 +325,7 @@ public final class AdminStory {
         }));
     }
     /** Past the old story's last line, for {@link #redo}: nobody is brought to anybody's side, and no hole is opened. */
-    private static final int PAST = 16;
+    private static final int PAST = 10;
 
     /** Nobody has crossed any more: the new world's story hasn't begun. */
     static void forget(MinecraftServer server) {
@@ -384,7 +339,7 @@ public final class AdminStory {
     private static void undo(MinecraftServer server, ServerPlayer p, int n, List<Change> out) {
         String name = p.getGameProfile().getName();
         EndData end = EndData.get(server);
-        if (n <= 14) {
+        if (n <= 8) {
             boolean gone = PeterData.get(server).crossed() || ClaireData.get(server).crossed();
             if (BlackHole.open(server) || !BlackHole.heldIds(server).isEmpty() || gone)
                 out.add(new Change("The black hole closes, and everyone it holds is let go" + (gone ? ", Peter and Claire too" : "") + ".", () -> BlackHole.reset(server)));
@@ -398,97 +353,54 @@ public final class AdminStory {
             if (world.bearer() != null && !world.any())
                 out.add(new Change("The blade never broke in " + world.bearerName() + ": all their hearts are their own again.", () -> { if (world.bearer() != null) Bearer.letGo(server, world.bearer()); }));
         }
-        if (n == 15 && EndIsland.bitten(server))
+        if (n == 9 && EndIsland.bitten(server))
             out.add(BlackHole.open(server) ? new Change("The End's island comes back as it first was, without what players built there, and the black hole opens over it anew.",
                     () -> { BlackHole.reset(server); EndIsland.mend(server); BlackHole.openHere(server); })
                     : new Change("The End's island comes back as it first was. What players built there stays gone.", () -> EndIsland.mend(server)));
-        if (n <= 13 && (end.completed || end.checkpoint != 0 || end.stage != 0))
+        if (n <= 7 && (end.completed || end.checkpoint != 0 || end.stage != 0))
             out.add(new Change("The End is not won: a Dragon is there again, and no checkpoint.", () -> { EndBattle.reset(server, false); dragon(server); }));
-        if (n == 14 && end.completed) out.add(new Change("The End is not won: Sylar is still to be beaten.", () -> { end.completed = false; end.changed(); }));
-        if (n <= 12 && !PortalPact.get(server).openers().isEmpty())
+        if (n == 8 && end.completed) out.add(new Change("The End is not won: Sylar is still to be beaten.", () -> { end.completed = false; end.changed(); }));
+        if (n <= 6 && !PortalPact.get(server).openers().isEmpty())
             out.add(new Change("Nobody has opened the End portal. (One already lit stays lit.)", () -> { for (UUID id : List.copyOf(PortalPact.get(server).openers().keySet())) PortalPact.get(server).forget(id); }));
         ClaireData claire = ClaireData.get(server);
-        if (n <= 7 && ClaireStory.stolen(server)) out.add(new Change("Sylar never took Claire: she is gone from this world, and her books stop fading.", () -> ClaireStory.reset(server)));
-        if ((n == 8 || n == 9 && claire.stage() != ClaireData.Stage.CALLING) && claire.stage() != ClaireData.Stage.NONE) out.add(new Change("Claire's call hasn't come, and she isn't home.", () -> ClaireStory.reset(server)));
-        if (n <= 8 && PeterData.taken(server)) out.add(new Change("Peter is gone from this world, with his home.", () -> PeterHome.reset(server)));
+        if (n <= 2 && ClaireStory.stolen(server)) out.add(new Change("Sylar never took Claire: she is gone from this world, and her books stop fading.", () -> ClaireStory.reset(server)));
+        if ((n == 3 || n == 4 && claire.stage() != ClaireData.Stage.CALLING) && claire.stage() != ClaireData.Stage.NONE) out.add(new Change("Claire's call hasn't come, and she isn't home.", () -> ClaireStory.reset(server)));
+        if (n <= 3 && PeterData.taken(server)) out.add(new Change("Peter is gone from this world, with his home.", () -> PeterHome.reset(server)));
         WayBackData back = WayBackData.get(server);
-        if (n <= 7 && (back.won() || back.travelled())) out.add(new Change("Nobody has gone back to Odessa, and " + name + " may see the vision again.", () -> WayBack.reset(server, p)));
-        SylarData sylar = SylarData.get(server);
-        SylarData.Stalk stalk = sylar.stalkOrNull(p.getUUID());
-        SylarData.Drain drain = sylar.drainOrNull(p.getUUID());
-        if (n <= 2 && (sylar.stage() != SylarData.DORMANT || !sylar.listed().isEmpty()))
-            out.add(new Change("Sylar is asleep below the bunker, and forgets everyone he has watched, not only " + name + ".", () -> { SylarStory.reset(); sylar.resetStory(); LevelFive.refresh(server); }));
-        if (n > 2 && n <= 14 && sylar.stage() == SylarData.BEATEN) out.add(new Change("Sylar is alive and out, watching.", () -> { sylar.stage(SylarData.OUT); sylar.outAt(server.overworld().getGameTime()); LevelFive.refresh(server); }));
-        if (n == 3 && stalk != null && (stalk.sightings > 0 || stalk.duelWon || stalk.losses > 0 || stalk.ultimatums > 0))
-            out.add(own("He starts again with " + name + ", from the first sighting.", () -> sylar.forgetStalk(p.getUUID())));
-        if (n <= 4 && drain != null && drain.done) out.add(own("He hasn't drained " + name + ", so he may come for them. The Levels he took don't come back.", () -> SylarDrain.forget(p)));
-        if ((n == 4 || n == 5) && stalk != null && stalk.ultimatums > 0) out.add(own("He has given " + name + " no Ultimatum.", () -> { stalk.ultimatums = stalk.saved = 0; sylar.changed(); }));
-        if (n >= 4 && n <= 6 && stalk != null && (stalk.duelWon || stalk.losses > 0))
-            out.add(own("The duel hasn't been fought by " + name + ". (A sword already won stays theirs.)", () -> { stalk.duelWon = false; stalk.losses = 0; stalk.next = stalk.rematch = -1; sylar.changed(); }));
+        if (n <= 2 && (back.won() || back.travelled())) out.add(new Change("Nobody has gone back to Odessa, and " + name + " may see the vision again.", () -> WayBack.reset(server, p)));
     }
 
     /** What hasn't happened before line {@code n}, taken as done. */
     private static void redo(MinecraftServer server, ServerPlayer p, int n, List<Change> out) {
         String name = p.getGameProfile().getName();
         UUID id = p.getUUID();
-        if (n == 1) {
-            out.add(own(name + " lives the Last Day again, from the evening before, and wakes in the bunker as a new player does.", () -> PrologueCommands.again(p)));
-            return;
-        }
-        if (!lived(p) && PrologueService.lives(p)) out.add(own(name + " has lived the Last Day, without seeing it.", () -> { LifelongFlags.set(p, PrologueService.SLEPT); p.setData(ModDataAttachments.BUNKER_AWOKEN, true); }));
-        if (n == 2) return;
+        if (n == 1) return;
         EclipseSavedData sky = EclipseSavedData.get(server.overworld());
         if (sky.neverEclipsed()) out.add(new Change("The first Eclipse has been. It wakes nobody: they wake at the next.", sky::passOver));
-
-        SylarData sylar = SylarData.get(server);
-        SylarData.Stalk stalk = sylar.stalkOrNull(id);
-        if (sylar.stage() < SylarData.OUT || !sylar.listed().containsKey(id))
-            out.add(own("Sylar is out of his cell, and " + name + " is on his list.", () -> { if (sylar.stage() < SylarData.OUT) SylarStory.out(server); sylar.list(id, name); }));
-        if (n <= 6) {
-            int level = PlayerProgressionService.getPowerLevel(p), from = n == 3 ? SylarStalk.gate(1) : n == 4 ? SylarDrain.to() + 1 : SylarStalk.gate(4);
-            if (level < from) out.add(new Change(name + " is Power Level " + level + ", and he waits for " + from + ". Only changing the story leaves it so (the line's own buttons don't wait).", null));
-        }
-        if (n == 3) return;
-        if (stalk == null || stalk.sightings < SylarStalk.before())
-            out.add(own("He has shown himself to " + name + " " + SylarStalk.before() + " times: next is the duel.", () -> { sylar.stalk(id).sightings = SylarStalk.before(); sylar.changed(); }));
-        if (n == 4) return;
-        SylarData.Drain drain = sylar.drainOrNull(id);
-        if (drain == null || !drain.done)
-            out.add(own("He has come for " + name + " already, and won't again. They keep their Levels.", () -> {
-                SylarData.Drain d = sylar.drain(id);
-                d.name = name; d.done = true; d.from = PlayerProgressionService.getPowerLevel(p);
-                sylar.changed();
-            }));
-        if (n == 5) return;
-        if (stalk == null || stalk.ultimatums == 0) out.add(own("He has given " + name + " an Ultimatum.", () -> { sylar.stalk(id).ultimatums = 1; sylar.changed(); }));
-        if (n == 6) return;
-        if (stalk == null || !stalk.duelWon) out.add(own(name + " has won the duel. They aren't given Hiro's sword.", () -> { SylarData.Stalk s = sylar.stalk(id); s.duelWon = true; s.next = -1; sylar.changed(); }));
-        if (n == 7) return;
-
+        if (n == 2) return;
         WayBackData back = WayBackData.get(server);
         if (!back.won()) out.add(new Change("The way back is won.", back::win));
         ClaireData claire = ClaireData.get(server);
-        if (n == 8) {
-            if (!ClaireStory.stolen(server) || claire.stage() != ClaireData.Stage.NONE) out.add(new Change("Sylar has taken Claire out of the Last Day. Her call waits for line 9.", () -> { if (!ClaireStory.stolen(server)) ClaireStory.stealNow(server); }));
+        if (n == 3) {
+            if (!ClaireStory.stolen(server) || claire.stage() != ClaireData.Stage.NONE) out.add(new Change("Sylar has taken Claire out of the Last Day. Her call waits for line 4.", () -> { if (!ClaireStory.stolen(server)) ClaireStory.stealNow(server); }));
             return;
         }
         if (!PeterData.taken(server)) out.add(new Change("Peter is brought home, and follows " + name + ".", () -> { if (n == PAST) PeterHome.remember(server, List.of(id)); else PeterHome.summon(p); }));
-        if (n == 9) { if (claire.onAir() < 0) out.add(new Change("Claire's call comes over the radio now, and its breach opens near " + name + ".", () -> ClaireStory.callNow(p))); return; }
-        if (n == 10) { if (!claire.caged()) out.add(new Change("Claire is in the Wither's cage. A breach opened for her call stays where it is.", () -> ClaireStory.cageNow(server))); return; }
+        if (n == 4) { if (claire.onAir() < 0) out.add(new Change("Claire's call comes over the radio now, and its breach opens near " + name + ".", () -> ClaireStory.callNow(p))); return; }
         // (It is over as soon as she stands beside them, so it can always be seen again, as her call can.)
-        if (n == 11) {
-            out.add(new Change("The Wither is beaten, and Claire comes home with " + name + " now." + (claire.freed() ? " (She is home already: she comes again.)" : ""),
+        if (n == 5) {
+            out.add(new Change("Claire is free, and comes home with " + name + " now." + (claire.freed() ? " (She is home already: she comes again.)" : ""),
                     () -> { if (claire.freed()) ClaireStory.reset(server); ClaireStory.freeNow(p); }));
             return;
         }
-        if (!claire.freed()) out.add(new Change("The Wither is beaten and Claire is free, following " + name + ".", () -> { if (n == PAST) claire.freedOffstage(); else ClaireStory.freeNow(p); }));
-        if (n == 12) return;
+        if (!claire.freed()) out.add(new Change("Claire is free, following " + name + ".", () -> { if (n == PAST) claire.freedOffstage(); else ClaireStory.freeNow(p); }));
+        if (n == 6) return;
 
         PortalPact pact = PortalPact.get(server);
         EndData end = EndData.get(server);
         if (pact.openers().isEmpty()) out.add(new Change("The End portal has been opened, by " + name + ". No portal is lit for it.", () -> pact.remember(id, name)));
-        if (n == 13) return;
-        if (n == 14) {
+        if (n == 7) return;
+        if (n == 8) {
             if (end.checkpoint != EndBattle.SYLAR || end.completed || end.stage == EndBattle.VICTORY)
                 out.add(new Change("The Living Seal is beaten: Sylar waits for whoever comes to the End next.", () -> { end.stage = EndBattle.SYLAR; end.checkpoint = EndBattle.SYLAR; end.completed = false; end.participants.add(id); end.changed(); }));
             if (dragonLeft(server)) out.add(new Change("The world's own Dragon is gone.", () -> noDragon(server)));
@@ -516,7 +428,7 @@ public final class AdminStory {
         ServerLevel end = server.getLevel(Level.END);
         return end != null && end.getDragonFight() != null && !((EndFightAccess) end.getDragonFight()).heroes$dragonKilled();
     }
-    static void noDragon(MinecraftServer server) {
+    public static void noDragon(MinecraftServer server) {
         ServerLevel end = server.getLevel(Level.END);
         if (end == null || end.getDragonFight() == null) return;
         dismiss(server);

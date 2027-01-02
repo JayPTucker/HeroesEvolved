@@ -90,7 +90,6 @@ public final class KeyClashPreview {
                 case 104 -> {
                     var id = mc.player.getUUID();
                     var server = mc.getSingleplayerServer();
-                    server.execute(() -> com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(server.getPlayerList().getPlayer(id)));
                 }
                 case 130 -> {
                     mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);

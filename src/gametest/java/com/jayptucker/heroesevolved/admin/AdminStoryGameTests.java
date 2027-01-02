@@ -25,7 +25,6 @@ import com.jayptucker.heroesevolved.story.claire.ClaireData;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
 import com.jayptucker.heroesevolved.story.companion.PeterData;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
-import com.jayptucker.heroesevolved.story.sylar.SylarData;
 import com.jayptucker.heroesevolved.time.TimeCrack;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.jayptucker.heroesevolved.town.FirstTownTestSupport;
@@ -81,8 +80,6 @@ public final class AdminStoryGameTests {
         ClaireStory.reset(server);
         PeterHome.reset(server);
         WayBackData.get(server).reset();
-        SylarData.get(server).resetStory();
-        SylarData.get(server).forgetDrain(p.getUUID());
     }
 
     /** A Dragon sent away while its ground was unloaded never comes back with it, even after the server has been restarted; any other does. */
@@ -124,32 +121,30 @@ public final class AdminStoryGameTests {
         try {
             fresh(server, p);
             List<Line> lines = AdminLayout.lines(Side.OLD).stream().filter(Line::goes).toList();
-            h.assertTrue(stands(server, Side.OLD, p).equals("lastday"), "A new world is at its first line");
+            h.assertTrue(stands(server, Side.OLD, p).equals("eclipse"), "A new world is at its first line");
             p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
             // On, a line at a time, then back the same way, then across it both ways at once.
             for (int i = 1; i < lines.size(); i++) at(h, server, p, lines.get(i));
             h.assertTrue(BlackHole.open(server) && TimeCrack.cracked(server) && EndData.get(server).completed && ClaireData.get(server).freed()
-                    && PeterData.taken(server) && WayBackData.get(server).won() && SylarData.get(server).stalk(p.getUUID()).duelWon, "Everything before the black hole has happened");
+                    && PeterData.taken(server) && WayBackData.get(server).won(), "Everything before the black hole has happened");
             h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 1 && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 0, "and Hiro's sword is broken");
             Bearer.set(server, p);
             at(h, server, p, AdminLayout.line("reveal"));
             h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 0 && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 1 && !Bearer.is(p),
                     "Back before the last cut it is whole, to break in it again, and none of it is in them");
-            for (int i = lines.size() - 2; i >= 2; i--) at(h, server, p, lines.get(i));
+            for (int i = lines.size() - 2; i >= 1; i--) at(h, server, p, lines.get(i));
             h.assertTrue(!BlackHole.open(server) && !TimeCrack.cracked(server) && !EndData.get(server).completed && ClaireData.get(server).stage() == ClaireData.Stage.NONE && !ClaireStory.stolen(server)
-                    && !PeterData.taken(server) && !WayBackData.get(server).won() && SylarData.get(server).stage() == SylarData.OUT && PortalPact.get(server).openers().isEmpty(), "and none of it has, back at the watching");
+                    && !PeterData.taken(server) && !WayBackData.get(server).won() && PortalPact.get(server).openers().isEmpty(), "and none of it has, back at the way back");
             at(h, server, p, AdminLayout.line("reveal"));
             h.assertTrue(EndData.get(server).checkpoint == EndBattle.SYLAR && PortalPact.get(server).opened(p.getUUID()), "Sylar waits, and they opened the way");
-            at(h, server, p, AdminLayout.line("ultimatum"));
+            at(h, server, p, AdminLayout.line("peter"));
 
             // What can't be taken back is refused, with what to do instead.
             Ask eclipse = AdminStory.ask(server, p, "eclipse");
             h.assertTrue(eclipse.refused().contains("can't be taken back"), "The first Eclipse: " + eclipse);
-            h.assertTrue(AdminStory.ask(server, p, "collection").refused().contains("can't be put"), "A line that isn't a step");
-            h.assertTrue(AdminStory.ask(server, null, "duel").refused().contains("online"), "It is about somebody");
             // Someone who has left the old world isn't put back into its story.
             NewWorldTestSupport.crossed(server, p.getUUID(), "StoryHero", null);
-            h.assertTrue(AdminStory.ask(server, p, "duel").refused().contains("crossed"), "Nor for whoever has crossed");
+            h.assertTrue(AdminStory.ask(server, p, "wayback").refused().contains("crossed"), "Nor for whoever has crossed");
             NewWorldTestSupport.forget(server, p.getUUID());
         } finally {
             NewWorldTestSupport.forget(server, p.getUUID());
@@ -273,7 +268,7 @@ public final class AdminStoryGameTests {
             for (Side side : Side.values()) for (Line line : AdminLayout.lines(side))
                 h.assertTrue(state.story().marks().stream().filter(m -> m.line().equals(line.id()) && !m.now().isEmpty() || m.line().equals(line.id()) && side == Side.NEW).count() == 1, line.title() + " has its mark, and how it stands");
             Story story = new Story(state.story().marks(), List.of(new Member(UUID.randomUUID(), "Sixteen_letters_", true, "not in the town")),
-                    new Ask("duel:fight", List.of("x".repeat(400), "Sylar is out."), "y".repeat(900), List.of("They are healed.", "z".repeat(400)), "w".repeat(900)), List.of(UUID.randomUUID()), "The duel. He walks out.");
+                    new Ask("wayback:fight", List.of("x".repeat(400), "Sylar is there."), "y".repeat(900), List.of("They are healed.", "z".repeat(400)), "w".repeat(900)), List.of(UUID.randomUUID()), "The way back. He turns round.");
             AdminStatePayload whole = new AdminStatePayload(true, false, 20, List.of(), state.players(), state.world(), state.events(), state.diagnostics(), "", List.of(), story);
             var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
             AdminStatePayload.STREAM_CODEC.encode(buffer, whole);
@@ -294,12 +289,12 @@ public final class AdminStoryGameTests {
         String longest = "x".repeat(3000);
         List<String> many = java.util.Collections.nCopies(5000, longest);
         var player = new AdminStatePayload.PlayerEntry(UUID.randomUUID(), longest, "", false, 0, 0, 0, 0, 0, false, false, longest, longest, longest, false, longest, many, many, List.of(), List.of(), longest, many);
-        var state = new AdminStatePayload(true, false, 20, List.of(), List.of(player), new AdminStatePayload.World(longest, longest, longest, longest, 3), List.of(), many, longest, many);
+        var state = new AdminStatePayload(true, false, 20, List.of(), List.of(player), new AdminStatePayload.World(longest, longest, longest, 3), List.of(), many, longest, many);
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
         AdminStatePayload.STREAM_CODEC.encode(buffer, state);
         AdminStatePayload back = AdminStatePayload.STREAM_CODEC.decode(buffer);
         h.assertTrue(buffer.readableBytes() == 0, "It is read whole");
-        h.assertTrue(back.world().sylar().endsWith("…") && back.world().flags() == 3, "A line too long is cut short, and what comes after it is still right");
+        h.assertTrue(back.world().radio().endsWith("…") && back.world().flags() == 3, "A line too long is cut short, and what comes after it is still right");
         h.assertTrue(back.players().getFirst().pending().size() == 64 && back.players().getFirst().objectives().size() == 64, "A list too long is cut short");
         // What there really is has to fit whole: a command cut off the end of the list is a command nobody finds.
         var admin = OfflineAdminGameTests.operator(h);

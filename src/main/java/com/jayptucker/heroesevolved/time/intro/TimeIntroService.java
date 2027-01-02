@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.network.VisionReachPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
@@ -224,7 +223,7 @@ public final class TimeIntroService {
     public static void acquired(ServerPlayer player, ResourceLocation ability) {
         // The Vibe owner's vision of the way back shows whoever owns Space-Time, known from now (time/wayback).
         if (POWER.equals(ability)) com.jayptucker.heroesevolved.time.wayback.WayBack.seen(player);
-        if (!POWER.equals(ability) || player.getData(ModDataAttachments.TIME_INTRO_SEEN)) return;
+        if (!POWER.equals(ability) || player.getData(ModDataAttachments.TIME_INTRO_SEEN) || !com.jayptucker.heroesevolved.story.VolumeOne.told()) return;
         if (scene != null && scene.visitors.contains(player.getUUID())) {
             player.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
             return;
@@ -280,9 +279,8 @@ public final class TimeIntroService {
         // Prepare while the world is running, so natural awakenings usually jump immediately.
         cityData.tickBuild(city);
         if (scene == null) {
-            // A vision waits for the way back and the Last Day to be done with the city; they share it.
-            if (cityData.ready() && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()
-                    && !com.jayptucker.heroesevolved.story.prologue.PrologueService.running()) startNext(server, city);
+            // A vision waits for the way back to be done with the city; they share it.
+            if (cityData.ready() && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()) startNext(server, city);
             return;
         }
         Scene current = scene;
@@ -914,9 +912,7 @@ public final class TimeIntroService {
 
     /** {@link #replay(ServerPlayer)}, with {@code who} beside them in it ({@code player} among them). */
     public static boolean replay(ServerPlayer player, List<ServerPlayer> who) {
-        if (isVisiting(player) || isQueued(player) || isCity(player.level()) || TimeGather.gathering(player)
-                || PrologueService.isMember(player) || PrologueService.isWaiting(player)
-                || com.jayptucker.heroesevolved.story.RetiredEpisodes.inside(player.level())) return false;
+        if (isVisiting(player) || isQueued(player) || isCity(player.level()) || TimeGather.gathering(player)) return false;
         QUEUE.add(new Request(player.getUUID(), who.stream().map(ServerPlayer::getUUID).toList(), Map.of(), true));
         return true;
     }
@@ -935,7 +931,7 @@ public final class TimeIntroService {
         if (scene != null && city != null) finish(server, city, false);
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             if (isVisiting(player) || isCity(player.level())
-                    && !PrologueService.isMember(player) && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player))
+                    && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player))
                 returnHome(player, false);
         }
         QUEUE.clear();

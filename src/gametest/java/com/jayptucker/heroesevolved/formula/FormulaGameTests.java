@@ -48,6 +48,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 
+
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FormulaGameTests {

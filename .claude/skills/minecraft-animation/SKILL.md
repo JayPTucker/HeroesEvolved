@@ -103,8 +103,8 @@ Extend the system that owns the body. Never add a second one.
 | Hiro's sword: its cuts, draw and sheathe | `sword/KatanaMotion` (body, both arms, wrist, first-person path, all from one shape per age), drawn by `client/KatanaClient` and `client/SwordBackLayer` | The one weapon with swings of its own (the user asked, December 2026); every other item keeps vanilla's. The pattern to copy when a held item must turn in the hand: [formula.md](../../../docs/agents/formula.md) |
 | Flight, Glacier Ride, Field Surf, carrying, the fall into the new world | `FlightPoseRenderer`, `CryoRidePoseRenderer`, `SurfPoseRenderer`, `EntityCarryPoseRenderer`, `FreefallPoseRenderer` | Driven by state, not by gestures. The freefall: [new-world.md](../../../docs/agents/new-world.md), "How the body falls" |
 | Story actors | `StoryActorEntity.Pose`, moved by `story/actor/ActorMotion` (whole-body frames, blended, waist bent with `BodyMotion.bend`, knees folded with `knees`) and drawn by `StoryActorRenderer` (a folded leg is drawn as thigh and shin) | [story-and-scenes.md](../../../docs/agents/story-and-scenes.md), "Guynorman's family" |
-| Sylar, Company agents, illagers | `SylarRenderer`, `CompanyAgentRenderer`, `IllagerCastPoseMixin` | the bosses skill |
-| Boss bodies | their own models (`RiftWitherModel`, `DragonPose`) | [fight-design.md](../minecraft-bosses/references/fight-design.md), section 3: tells are for the **enemy** to be read; these rules are for the player's own moves |
+| Sylar, illagers | `SylarRenderer`, `IllagerCastPoseMixin` | the bosses skill |
+| Boss bodies | their own models (`DragonPose`) | [fight-design.md](../minecraft-bosses/references/fight-design.md), section 3: tells are for the **enemy** to be read; these rules are for the player's own moves |
 
 ## The rules of motion
 

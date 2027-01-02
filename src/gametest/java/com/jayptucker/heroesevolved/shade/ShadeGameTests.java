@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
-import com.jayptucker.heroesevolved.sunborn.SunbornNodes;
 import com.jayptucker.heroesevolved.worldwalking.Seams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

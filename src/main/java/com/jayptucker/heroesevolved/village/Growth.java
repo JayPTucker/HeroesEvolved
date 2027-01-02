@@ -60,7 +60,7 @@ public final class Growth {
     // How a village is doing
     // ------------------------------------------------------------------
 
-    /** Its score: saved, guarded, helped and peaceful count for it; hit and robbed by the Company, against it. */
+    /** Its score: saved, guarded, helped and peaceful count for it; hit, against it. */
     public static int score(ServerLevel level, VillageMemory.Village v) {
         long day = level.getDayTime() / Days.DAY + 1;
         int score = 0;
@@ -68,10 +68,9 @@ public final class Growth {
         for (VillageMemory.Entry e : v.history) {
             lastTrouble = Math.max(lastTrouble, e.day());
             if (day - e.day() > RECENT_DAYS) continue;
-            boolean company = e.what().equals("the Company");
             switch (e.outcome()) {
                 case SAVED -> score += 3;
-                case HIT -> score -= company ? 3 : 4;
+                case HIT -> score -= 4;
                 case FALLEN -> { }
             }
         }
@@ -747,8 +746,7 @@ public final class Growth {
         List<Villager> people = Villages.members(level, bell);
         if (people.size() <= FEWEST) return false;
         for (Villager v : people) {
-            if (v.isBaby() || GiftedMobs.isGifted(v) || com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v) != null
-                    || v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)) continue;
+            if (v.isBaby() || GiftedMobs.isGifted(v) || com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v) != null) continue;
             boolean seen = false;
             for (ServerPlayer p : level.players()) if (p.distanceToSqr(v) <= 32 * 32) seen = true;
             if (seen) continue;

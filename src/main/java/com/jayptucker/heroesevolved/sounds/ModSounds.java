@@ -111,8 +111,6 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SKYBURST_BOOM = SOUND_EVENTS.register("skyburst_boom", () ->
             SoundEvent.createFixedRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "skyburst_boom"), 192));
 
-    public static final Supplier<SoundEvent> MUSIC_CONTAINMENT = story("music_disc.containment");
-
     public static final Supplier<SoundEvent> MUSIC_INHERITANCE = story("music_disc.inheritance");
     /** The end of Chapter One (client/reborn/DoorFilm): the sky tearing open, and whoever fell out of it hitting the ground. A meteor's far boom, under names of their own. */
     public static final Supplier<SoundEvent> REBORN_SKY_BREAKS = story("reborn_sky_breaks"), REBORN_FAR_STRIKE = story("reborn_far_strike");
@@ -134,9 +132,6 @@ public final class ModSounds {
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "crowd_panic")));
     public static final Supplier<SoundEvent> NUCLEAR_BLAST = SOUND_EVENTS.register("nuclear_blast", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "nuclear_blast")));
-    /** The same blast felt through a hundred feet of rock, in the prologue's pods (tools/generate-pod-blast.py). */
-    public static final Supplier<SoundEvent> POD_BLAST = SOUND_EVENTS.register("pod_blast", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "pod_blast")));
     /** A meteor striking, heard close by and from far away (client/MeteorBooms; tools/generate-meteor-booms.py). */
     public static final Supplier<SoundEvent> METEOR_BOOM_NEAR = SOUND_EVENTS.register("meteor_boom_near", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "meteor_boom_near")));
@@ -146,9 +141,6 @@ public final class ModSounds {
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "nuclear_charge")));
     public static final Supplier<SoundEvent> SYLAR_WATCH = SOUND_EVENTS.register("sylar_watch", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "sylar_watch")));
-    /** The record of Sylar's theme (tools/generate-sylar-music.py), a rare re-fight drop played by a jukebox. */
-    public static final Supplier<SoundEvent> MUSIC_DISC_THE_COLLECTION = SOUND_EVENTS.register("music_disc.the_collection", () ->
-            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "music_disc.the_collection")));
 
     public static final Supplier<SoundEvent> VIBE_PULSE = vibeSound("vibe_pulse");
     public static final Supplier<SoundEvent> VIBE_BREACH = vibeSound("vibe_breach");
@@ -186,25 +178,8 @@ public final class ModSounds {
                 ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id)));
     }
 
-    /** Story music (tools/generate-story-cues.py): sealed in a pod, 103 years later, the Helix Ward, and the waking. */
-    public static final Supplier<SoundEvent> STORY_SEALED = story("story_sealed"), STORY_YEARS = story("story_years"),
-            STORY_WARD = story("story_ward"), STORY_WAKE_MUSIC = story("story_wake_music"),
-            /** The Last Day's film, from its first frame into the dark after it (the user's own track). */
-            STORY_PETER = story("story_peter"),
-            /** The Last Day's film while it is on Ted, fading in and out over his shot (the user's own track). */
-            STORY_TED = story("story_ted"),
-            /** The Last Day after the wave, from getting up in the street until the film (the user's own track). */
-            STORY_AFTER_BLAST = story("story_after_blast"),
-            /** The Last Day from the street doors opening until the wave (the user's own track). */
-            STORY_LEAVING = story("story_leaving"),
-            /** Exploring the bunker after waking, in the present (the user's own track; BunkerMusic). */
-            STORY_EXPLORING = story("story_exploring"),
-            /** Reaching the head of the bunker's stair and going out into the world, played once (the user's own track; BunkerMusic). */
-            STORY_EXIT = story("story_exit"),
-            /** A Company raid, from its warning until it ends, looped (the user's own track; client/sound/RaidMusic). */
-            COMPANY_RAID_MUSIC = story("company_raid_music"),
-            /** The way back (the user's own tracks; client/sound/WayBackMusic): landing in it, Sylar's fight, and after his last blow. */
-            SYLAR_WAYBACK_INTRO = story("sylar_wayback_intro"), SYLAR_WAYBACK_FIGHT = story("sylar_wayback_fight"),
+    /** The way back (the user's own tracks; client/sound/WayBackMusic): landing in it, Sylar's fight, and after his last blow. */
+    public static final Supplier<SoundEvent> SYLAR_WAYBACK_INTRO = story("sylar_wayback_intro"), SYLAR_WAYBACK_FIGHT = story("sylar_wayback_fight"),
             SYLAR_WAYBACK_END = story("sylar_wayback_end");
 
     /**

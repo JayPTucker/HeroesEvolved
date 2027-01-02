@@ -52,7 +52,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
@@ -348,7 +347,6 @@ public final class GuynormanFilm {
         UUID id = mc.player.getUUID();
         if (age == 60) server.execute(() -> {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p);
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.setGameMode(GameType.CREATIVE);
             p.getAbilities().flying = true;

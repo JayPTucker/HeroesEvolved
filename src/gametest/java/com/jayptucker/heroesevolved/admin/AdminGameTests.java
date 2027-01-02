@@ -94,32 +94,13 @@ public final class AdminGameTests {
         var kinds = com.jayptucker.heroesevolved.village.VillageIncidents.Kind.values();
         try {
             for (var kind : kinds) com.jayptucker.heroesevolved.village.VillageIncidents.requestAt(level, at, kind);
-            AdminEvents.cancel(level.getServer(), null, "meltdown");
+            AdminEvents.cancel(level.getServer(), null, "meteors");
             helper.assertTrue(com.jayptucker.heroesevolved.village.VillageIncidents.pending(
-                    com.jayptucker.heroesevolved.village.VillageIncidents.Kind.MELTDOWN) == 0, "Meltdown cannot begin after cancellation");
-            for (String id : new String[]{"gifts", "overload", "meteors"}) AdminEvents.cancel(level.getServer(), null, id);
+                    com.jayptucker.heroesevolved.village.VillageIncidents.Kind.METEOR) == 0, "A meteor cannot come after cancellation");
+            for (String id : new String[]{"gifts", "meteors"}) AdminEvents.cancel(level.getServer(), null, id);
             helper.assertTrue(com.jayptucker.heroesevolved.village.VillageIncidents.pending() == 0, "All queued event kinds are cancellable");
             helper.succeed();
         } finally { com.jayptucker.heroesevolved.village.VillageIncidents.cancel(kinds); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "admin.events.storms", timeoutTicks = 40)
-    public static void everyOverloadCanStartAndCancelWithoutAnOutcome(GameTestHelper helper) {
-        var p = player(helper);
-        var v = net.minecraft.world.entity.EntityType.VILLAGER.create(helper.getLevel());
-        v.setPos(p.position().add(2, 0, 0)); v.setNoAi(true);
-        v.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
-        helper.getLevel().addFreshEntity(v);
-        try {
-            for (int variant = 0; variant < 3; variant++) {
-                AdminEvents.start(helper.getLevel().getServer(), p, "overload", variant);
-                helper.assertTrue(com.jayptucker.heroesevolved.village.overload.Overloads.critical(v), "Storm starts through the admin dispatcher: " + variant);
-                AdminEvents.cancel(helper.getLevel().getServer(), p, "overload");
-                helper.assertTrue(!com.jayptucker.heroesevolved.village.overload.Overloads.critical(v), "Storm is gone");
-                helper.assertTrue(v.isAlive() && !v.getPersistentData().contains(com.jayptucker.heroesevolved.village.overload.Overloads.TAG), "Villager survives without resumable storm state");
-            }
-            helper.succeed();
-        } finally { com.jayptucker.heroesevolved.village.overload.Overloads.cancel(v); v.discard(); remove(p); }
     }
 
     /** The meteors row's two great-meteor starts away from villages: each falls where it says, or says why it can't. */
@@ -152,26 +133,6 @@ public final class AdminGameTests {
         }
     }
 
-    @GameTest(template = "rewind_empty", batch = "admin.events.naturalshower", timeoutTicks = 40)
-    public static void cancellingNaturalStarfallKeepsItOffUntilAnotherNight(GameTestHelper helper) {
-        var server = helper.getLevel().getServer(); var level = server.overworld(); long clock = level.getDayTime();
-        try {
-            long first = com.jayptucker.heroesevolved.meteor.Starfall.nextNight(level.getSeed(), 0);
-            long second = com.jayptucker.heroesevolved.meteor.Starfall.nextNight(level.getSeed(), first + 1);
-            helper.assertTrue(first >= 0 && second > first, "This world has starfall nights ahead");
-            level.setDayTime(first * 24_000L + 14_000);
-            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "The shower is naturally scheduled");
-            AdminEvents.cancel(server, null, "starfall");
-            helper.assertTrue(!com.jayptucker.heroesevolved.meteor.Starfall.active(server), "A natural shower stays cancelled");
-            com.jayptucker.heroesevolved.meteor.Starfall.force(server, true);
-            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "An operator can restart it immediately");
-            AdminEvents.cancel(server, null, "starfall");
-            level.setDayTime(second * 24_000L + 14_000);
-            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "Cancellation does not disable future showers");
-            helper.succeed();
-        } finally { level.setDayTime(clock); com.jayptucker.heroesevolved.meteor.Starfall.force(server, false); }
-    }
-
     @GameTest(template = "rewind_empty", batch = "admin.events.turning", timeoutTicks = 40)
     public static void cancellingAnAwakeningUnrootsTheTurningVillager(GameTestHelper helper) {
         var v = net.minecraft.world.entity.EntityType.VILLAGER.create(helper.getLevel());
@@ -192,17 +153,18 @@ public final class AdminGameTests {
     public static void untrustedClientsCannotStartOrCancelEvents(GameTestHelper helper) {
         var p = player(helper); var server = helper.getLevel().getServer();
         try {
-            com.jayptucker.heroesevolved.meteor.Starfall.force(server, true);
+            com.jayptucker.heroesevolved.events.EclipseService.beginTotality(server);
             for (var action : new AdminActionPayload.Action[]{AdminActionPayload.Action.EVENT_CANCEL,
-                    AdminActionPayload.Action.CANCEL_ALL_EVENTS, AdminActionPayload.Action.SET_ATTENTION, AdminActionPayload.Action.CANCEL_INTRO})
-                AdminService.handle(p, new AdminActionPayload(action, p.getUUID(), "starfall", 100));
-            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "Unauthorized cancellation has no effect");
-            helper.assertTrue(com.jayptucker.heroesevolved.company.CompanyAttention.of(p) == 0, "Unauthorized debug changes have no effect");
+                    AdminActionPayload.Action.CANCEL_ALL_EVENTS, AdminActionPayload.Action.TOGGLE_GOD_MODE, AdminActionPayload.Action.CANCEL_INTRO})
+                AdminService.handle(p, new AdminActionPayload(action, p.getUUID(), "eclipse", 0));
+            helper.assertTrue(com.jayptucker.heroesevolved.events.EclipseService.isActive(server), "Unauthorized cancellation has no effect");
+            helper.assertTrue(!GodModeService.enabled(p), "Unauthorized debug changes have no effect");
+            com.jayptucker.heroesevolved.events.EclipseService.end(server);
             AdminService.handle(p, new AdminActionPayload(AdminActionPayload.Action.EVENT_START, p.getUUID(), "eclipse", 0));
             helper.assertTrue(!com.jayptucker.heroesevolved.events.EclipseService.isActive(server), "Unauthorized start has no effect");
-            helper.assertTrue(AdminEvents.start(server, p, "overload", 999).equals("Unknown event or start option."), "Malformed variants are rejected");
+            helper.assertTrue(AdminEvents.start(server, p, "meteors", 999).equals("Unknown event or start option."), "Malformed variants are rejected");
             helper.succeed();
-        } finally { com.jayptucker.heroesevolved.meteor.Starfall.force(server, false); remove(p); }
+        } finally { com.jayptucker.heroesevolved.events.EclipseService.end(server); remove(p); }
     }
 
     @GameTest(template = "rewind_empty", batch = "admin.events.remoteraid", timeoutTicks = 40)
@@ -263,16 +225,15 @@ public final class AdminGameTests {
         lookup.put(target.getUUID(), target);
         try {
             helper.assertTrue(AdminService.isAdmin(admin), "Operator fixture has permission");
-            AdminService.handle(admin, new AdminActionPayload(AdminActionPayload.Action.SET_ATTENTION, target.getUUID(), "", 500));
-            helper.assertTrue(com.jayptucker.heroesevolved.company.CompanyAttention.of(target) == 100
-                    && com.jayptucker.heroesevolved.company.CompanyAttention.of(admin) == 0, "Debug controls affect the selected player and clamp input");
+            AdminService.handle(admin, new AdminActionPayload(AdminActionPayload.Action.TOGGLE_GOD_MODE, target.getUUID(), "", 1));
+            helper.assertTrue(GodModeService.enabled(target) && !GodModeService.enabled(admin), "Debug controls affect the selected player");
+            AdminService.handle(admin, new AdminActionPayload(AdminActionPayload.Action.TOGGLE_GOD_MODE, target.getUUID(), "", 2));
             lookup.remove(target.getUUID());
-            AdminService.handle(admin, new AdminActionPayload(AdminActionPayload.Action.TOGGLE_GOD_MODE, target.getUUID(), "", 0));
+            AdminService.handle(admin, new AdminActionPayload(AdminActionPayload.Action.TOGGLE_GOD_MODE, target.getUUID(), "", 1));
             helper.assertTrue(!GodModeService.enabled(target) && !GodModeService.enabled(admin), "Offline selection never falls back to the operator");
             helper.succeed();
         } finally {
             lookup.remove(target.getUUID()); list.getOps().remove(admin.getGameProfile());
-            com.jayptucker.heroesevolved.company.CompanyAttention.forget(target);
             remove(admin); remove(target);
         }
     }

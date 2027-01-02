@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.gifted;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
@@ -9,7 +8,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.VillageTickets;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -212,12 +210,10 @@ public final class Renegades {
 
     /**
      * Wakes {@code villager}'s gift one way or the other. Evil: they begin to turn ({@link #turn}; the renegade appears
-     * {@link #TURN_TICKS} later, {@link #turnedFrom}). Good: they guard their village, unless the gift is Induced
-     * Radioactivity, which nobody good can hold (a meltdown). Returns the villager, or null if they can't (a baby).
+     * {@link #TURN_TICKS} later, {@link #turnedFrom}). Good: they guard their village. Returns the villager, or null if they can't (a baby).
      */
     public static Mob awaken(Villager villager, boolean evil) {
         if (!(villager.level() instanceof ServerLevel level) || villager.isBaby() || !villager.isAlive() || GiftedMobs.isGifted(villager)
-                || VillagerMeltdown.critical(villager) || com.jayptucker.heroesevolved.village.overload.Overloads.critical(villager)
                 || turning(villager)) return null;
         ResourceLocation power = GiftedVillagers.gift(villager);
         if (power == null) {
@@ -225,16 +221,11 @@ public final class Renegades {
             GiftedVillagers.give(villager, power);
         }
         if (evil) return turn(villager, power, Rarity.roll(villager.getRandom(), Rarity.RARE));
-        if (power.equals(ModAbilities.RADIATION_ID))
-            return VillagerMeltdown.start(villager, HeroesEvolvedConfig.COMMON.villagerMeltdownFuseTicks.get()) != null ? villager : null;
-        // A storm's gift may wake stronger than they can hold: an overload, until someone calms them.
-        if (com.jayptucker.heroesevolved.village.overload.Overloads.wake(villager, power)) return villager;
         return guard(villager, power);
     }
 
     /**
-     * {@code villager}'s gift wakes good and under control: they guard their village with it. Also how a calmed overload
-     * ends ({@code village/overload/Overloads}). Returns the villager.
+     * {@code villager}'s gift wakes good and under control: they guard their village with it. Returns the villager.
      */
     public static Mob guard(Villager villager, ResourceLocation power) {
         return villager.level() instanceof ServerLevel level ? guard(villager, power, Villages.bell(level, villager.blockPosition())) : null;
@@ -554,7 +545,6 @@ public final class Renegades {
         }
         if (age % SiegeGeometry.MARK_EVERY == 0) sendMark(t, now);
     }
-
 
     /** The marked villager is saved: the ring breaks, its next turn waits a full interval, and everyone hears who did it. */
     private static void saved(Terror t, ServerPlayer by, String line) {

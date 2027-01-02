@@ -1,14 +1,13 @@
 # Player guidance and operator tools: notes for agents
 
 Player instructions: [player-guidance.md](../player-guidance.md). Start at [AGENTS.md](../../AGENTS.md).
-The existing event cancellation rules remain in [village-events.md](village-events.md), “Overloads”.
 
 ## Keep every feature discoverable
 
 - **Once-per-player marks use `data/LifelongFlags`, never the top of `getPersistentData()`.** Only its
   `PlayerPersisted` part survives a death or the End's return (`ServerPlayer.restoreFrom`). The "already handed
   Activating Evolution" mark lived at the top, so every death meant another copy at the next login (December 2026).
-  Claire's and Guynorman's notes and the Last Day's "slept" mark had the same flaw. `LifelongFlags` still reads the
+  `LifelongFlags` still reads the
   old spot, and `EvolutionBookGameTests.dyingDoesNotHandOutAnotherCopy` checks a death with `restoreFrom`.
   A mark meant to last one life only (a hover, a held song) can stay where it was.
 - **Text never types out a number the server can change** (December 2026, a tester: Between Seconds' card said 128
@@ -34,19 +33,16 @@ The existing event cancellation rules remain in [village-events.md](village-even
   "Activating Evolution → <chapter>", never "Guide →".
 - **The Guide is the book *Activating Evolution* (December 2026, Trello "Mohinder Suresh's Dad's book for the
   guide").** The user asked for Dr. Chandra Suresh's book to replace the menu's Guide tab, found in the bunker
-  (several copies, and one Claire left), and for the hero menu not to be in the inventory until a gift has woken.
+  (now handed to everyone), and for the hero menu not to be in the inventory until a gift has woken.
   - `guidance/EvolutionBookItem` (`activating_evolution`, craftable from a book and an ink sac) opens the screen
     through `client/EvolutionBookClient.open(boolean)`: a static call with a plain argument, so the common item class
     never names a client type. Claire's copy is the same item with custom data `claire` (`EvolutionBookItem.claires()`):
     her inscription draws inside the cover and it never stacks with the others.
-  - `story/bunker/EvolutionBooks` keeps the copies on the radios' rule: `stock` tops the Records supply chest
-    (`BunkerRadios.chest`) up to `owed(players)` = max(`SEVERAL` 3, sleepers), counted in `BunkerData.books`; `claire`
-    leaves hers once (`BunkerData.claireBook`) in the chest beside Pod 14, or on the floor by an older bunker's lectern;
-    both run on the bunker's upkeep tick, so worlds built before the book get them too. `veteran` runs at login, once a
-    player (`SETTLED` in persistent data): anyone with `BUNKER_AWOKEN` or an awake gift is handed a copy, and everyone
-    when the bunker is switched off. `BUNKER_AWOKEN` is set during the waking, never at login, so a new player is never
-    mistaken for a veteran. Claire's note comes back whenever slot 13 is empty and no written book is in the chest
-    (it used to wait for the whole chest to be empty, which her copy would have stopped for good).
+  - `guidance/EvolutionBooks` hands everyone one copy the first time they come into a world (`SETTLED`, a `LifelongFlags` mark); nothing of a pack
+    burns in the fall, so it lands with them. (Volume One had them in the bunker's chests.)
+  - **With Volume One asleep the book is the new world's:** `GuideScreen.TOPICS` leaves out the End's two chapters, `VOLUME_ONES` lists the lines about
+    old powers it skips, a line that only needs other words has them under its own key with `.now` after it, and The Gifts holds the ten new powers.
+    A new line about something only Volume One has goes in `VOLUME_ONES`.
   - `HeroScreen.awakened()` is the one question for "may the hero menu open": the inventory's eclipse button
     (`InventorySkillTreeEvents`, hidden and inactive, re-checked every frame) and the Powers key (`ClientKeyEvents`)
     ask it. `HeroScreen.tabs()` drops Loadout and Build before awakening, so the Journal key's frame shows only Team,
@@ -104,7 +100,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   at what it means. A painting shows a moment, never a rule, a number or an answer. The sun's page (`world.21`) is his
   research (the storm of 1859) and two canvases Isaac began beside his black sun, with no cause. Tie a painted page to
   a painting players can meet where one fits (*The Black Sun* in his studio, the explosion, the sleeper, the foretold
-  canvases in `foretold/`, [isaacs-paintings.md](../isaacs-paintings.md)); a canvas that exists only in the book is
+  canvases in `foretold/`, [isaacs-paintings.md](../volume-one/isaacs-paintings.md)); a canvas that exists only in the book is
   one he saw in the loft, and the book never promises it can be found. What he knew from his own research before that
   night (his accounts of gifted people in *The Gifts*) stays as research, and must not hint at what becomes of anyone.
   The way back, Peter and Claire are not in it at all (a myth of the sword and Peter and Claire as names on his list
@@ -126,9 +122,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   fighting, teams, controls, the UI and Isaac's canvases. The later world is taught where it happens instead: an
   audit that day found nearly every input already in chat, HUD, tooltips, JEI and the Journal, and the gaps were
   filled there (`hint.distress` names the flare's colours and has no chapter, so `Hint.topic` is null and the note's
-  footer is `more_off`; `Canvass.knock`'s first line says how to answer; `FieldTech.start` narrates how to stop a
-  pylon; `Mercy`'s falter line names the crimson cut line; `CompanyAttention.changed`'s NOTICED line says quiet days
-  close the file; `jei.heroesevolved.info.eclipsed_helixite`). Still untaught: a renegade ward's speed against powers,
+  footer is `more_off`; `Mercy`'s falter line names the crimson cut line; `jei.heroesevolved.info.eclipsed_helixite`). Still untaught: a renegade ward's speed against powers,
   carrying a villager to a town or a wanderer, the mayor's three-day glow, the AFK rule, and bosses' armour-piercing
   share and blows that grow with your hearts. Their `ConfiguredText` values went with their pages.
 
@@ -150,9 +144,10 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   next rename. The prose (written December 2026 from each power's player doc) names no keys and no numbers at all, so
   rebinding or a server's config never makes it wrong; keep it that way when you rewrite one.
 - **Objectives ask the game's own questions** (`journal/Objectives`): advancements, `PlayerProgressionService`,
-  `SuperMeter.chosen`/`casts`, `HeroTeams.teamOf`, `StoryDiscoveries`, `LastSignalService.phase`, `SylarData.wins`.
+  `SuperMeter.chosen`/`casts`, `HeroTeams.teamOf`, `Reborn`'s deeds, `WayBackData`, `ClaireData`. Volume One's great fights are
+  listed only while it is told (`Objectives.listed`).
   The server asks them every 40 ticks (and at login); each check runs in its own try/catch. An objective with no such
-  question has `check == null` and is reported by its system (`Objectives.complete` in `PowerCombos.land` and
+  question has `check == null` and is reported by its system (`Objectives.complete` in `TrueBlue` and
   `VillageThanks.pay`). Ids are kept forever: saves, the hidden advancement's criteria and the FTB chapter use them.
 - **Done is kept apart from the power.** `ModDataAttachments.OBJECTIVES` (copied on death) is not part of
   `PowerWipe`, so losing a power never takes back an objective it earned.

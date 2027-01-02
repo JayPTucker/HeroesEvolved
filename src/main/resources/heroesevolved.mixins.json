@@ -82,7 +82,6 @@
     "MoonByWorldMixin",
     "SoulFireBlockMixin",
     "InvertedHealMixin",
-    "SunlessBurnMixin",
     "ServerSoundCountMixin",
     "TemporalSoundMixin",
     "ProjectileAccess",

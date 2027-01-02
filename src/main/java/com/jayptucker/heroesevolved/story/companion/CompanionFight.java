@@ -29,7 +29,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Peter and Claire in a fight, story-safe (docs/time-travel-plan.md, "Peter and Claire as companions"). They fight what
+ * Peter and Claire in a fight, story-safe (docs/volume-one/way-back-plan.md, "Peter and Claire as companions"). They fight what
  * a good guardian fights ({@code gifted/MobMoves.foe}), and every blow of theirs passes through {@link #blow} (from
  * {@code MobMoves.hurt} and {@code magic}):
  * <ul>

@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Ted's blast, held still, still burns ({@code docs/sylar.md}, "The frozen city"). The way back's travellers may walk
+ * Ted's blast, held still, still burns ({@code docs/volume-one/sylar.md}, "The frozen city"). The way back's travellers may walk
  * anywhere in Odessa but into it: whoever steps into its dust catches fire, is seared every half second (harder the
  * deeper they go) and is shoved back out, and nobody gets more than {@link #DEEPEST} blocks in. Its edge is the one the
  * drawing holds the blast at ({@link WayBackMoment#dustEdge}), brought nearer by every slip of the grip. A hazard,

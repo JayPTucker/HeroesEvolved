@@ -6,16 +6,17 @@ Every room is drawn once, as the Company built it, in one grid in bunker coordin
 old shaft, in front of the vault; x east, y up, z south). Then a second copy is aged by a hundred and three years, and
 every room is written both ways:
 
-- `stasis_<room>_past.blueprint`: the lockdown. New copper, every light on, nothing grown in. The Last Day and Night
-  Three build these (`PastBunker`).
-- `stasis_<room>.blueprint`: the present, the bunker players wake in. Everything the years did, each for a reason:
+- `stasis_<room>_past.blueprint`: the lockdown. New copper, every light on, nothing grown in. The way back's stopped second
+  builds these (`PastBunker`).
+- `stasis_<room>.blueprint` (only with --present: nothing places them since Volume One went, docs/volume-one/the-bunker.md): the
+  present, the bunker players woke in. Everything the years did, each for a reason:
   copper oxidised (most where the water came in), the blast's cracks along the ceilings and the beams that carried it, a
   cave that broke into the commons and the azalea in the commons' planter that grew into a tree on its water, moss and
   roots creeping out from it, a ceiling that came down in the stasis hall, lights that died, glass that broke, cobwebs in
   corners nobody cleaned, the doctor who could not climb out of the sealed lab, and the blood trail from Pod 14 to Gray's
   cell. Cells code reads (pods, logs, chests, signs, survivor spots) are never aged.
 
-The room boxes and their anchors are the `stasis_*` rooms in `story/bunker/BunkerLayout.java`; the two must agree.
+The room boxes and their anchors are the rooms in `story/bunker/PastBunker.java`; the two must agree.
 Generated files: change this script, not the blueprints.
 """
 import os
@@ -1799,7 +1800,8 @@ def main():
             print(f"dark floor ({name}): {len(dark)}", {k: (len(v), v[:6]) for k, v in rooms.items()})
     box = boxes(W.owner, present.owner)
     for name in ORDER:
-        write(name, box[name], present.c, present.owner, False)
+        if "--present" in sys.argv:
+            write(name, box[name], present.c, present.owner, False)
         if name != "stasis_cave":
             write(name, box[name], W.c, W.owner, True)
     for name in ORDER:

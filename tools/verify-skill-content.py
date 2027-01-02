@@ -60,8 +60,6 @@ for tree in trees:
         move = perk["move"]
         assert move in actives_here or move not in node_ids, f'{perk["id"]} rewards {move}, which is not an active'
         assert move in actives_here or f"action.heroesevolved.{move}" in lang, f'{perk["id"]} rewards {move}, which no move is'
-for name in ("foretold", "revised"):
-    assert len((assets / f"paintings/{name}.map").read_bytes()) == 16384
 for event, definition in sounds.items():
     subtitle = definition.get("subtitle")
     if subtitle:

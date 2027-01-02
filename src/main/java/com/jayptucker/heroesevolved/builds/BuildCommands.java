@@ -7,8 +7,10 @@ import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +31,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code builds list}, {@code show <name>}, {@code tp <name>}, {@code refresh [name]}, {@code remove <name>}.</li>
  *     <li>{@code builds space [player]}: see them all adrift; {@code drop <name> [player]}: bring one down nearby as a test;
  *     {@code again <name>}: one that has come down may come again.</li>
+ *     <li>{@code builds import}: the old worlds there are to read ({@link BuildImport}); {@code import <world>}: what is in one; then
+ *     {@code all}, {@code bring <name> [player]}, or {@code box <dimension> <from> <to> <name> [player]} for what nobody marked.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -59,6 +63,18 @@ public final class BuildCommands {
                                 .then(named((c, name) -> BuildAdmin.refresh(c.getSource().getServer(), name))))
                         .then(Commands.literal("remove").then(named((c, name) -> BuildAdmin.remove(c.getSource().getServer(), name))))
                         .then(Commands.literal("again").then(named((c, name) -> BuildAdmin.again(c.getSource().getServer(), name))))
+                        .then(Commands.literal("import").executes(c -> reply(c, BuildImport.status(c.getSource().getServer())))
+                                .then(Commands.argument("world", StringArgumentType.string()).suggests((c, b) -> SharedSuggestionProvider.suggest(BuildImport.names(c.getSource().getServer()).stream().map(StringArgumentType::escapeIfRequired), b))
+                                        .executes(c -> reply(c, BuildImport.look(c.getSource().getServer(), world(c), later(c))))
+                                        .then(Commands.literal("all").executes(c -> reply(c, world(c).equals(BuildImport.looked()) ? BuildImport.all(c.getSource().getServer(), later(c)) : "Look in it first: run this without \"all\".")))
+                                        .then(Commands.literal("bring").then(Commands.argument("name", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(BuildImport.found().stream().map(BuildImport.Found::name), b))
+                                                .executes(c -> reply(c, BuildImport.bring(c.getSource().getServer(), world(c), name(c), null, later(c))))
+                                                .then(Commands.argument("player", GameProfileArgument.gameProfile())
+                                                        .executes(c -> reply(c, BuildImport.bring(c.getSource().getServer(), world(c), name(c), GameProfileArgument.getGameProfiles(c, "player"), later(c)))))))
+                                        .then(Commands.literal("box").then(Commands.argument("dimension", DimensionArgument.dimension()).then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos())
+                                                .then(Commands.argument("name", StringArgumentType.word())
+                                                        .executes(c -> box(c, null))
+                                                        .then(Commands.argument("player", GameProfileArgument.gameProfile()).executes(c -> box(c, GameProfileArgument.getGameProfiles(c, "player")))))))))))
                         .then(Commands.literal("space").executes(c -> reply(c, BuildAdmin.space(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("target", EntityArgument.player()).executes(c -> reply(c, BuildAdmin.space(EntityArgument.getPlayer(c, "target"))))))
                         .then(Commands.literal("drop").then(named((c, name) -> BuildAdmin.drop(c.getSource().getPlayerOrException(), name))
@@ -70,6 +86,15 @@ public final class BuildCommands {
         return Commands.argument("name", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(names(c), b))
                 .executes(c -> { String said = does.run(c, name(c)); return reply(c, said == null ? "Name a player as well." : said); });
     }
+
+    private static String world(CommandContext<CommandSourceStack> c) { return StringArgumentType.getString(c, "world"); }
+
+    private static int box(CommandContext<CommandSourceStack> c, @org.jetbrains.annotations.Nullable java.util.Collection<com.mojang.authlib.GameProfile> owners) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return reply(c, BuildImport.box(c.getSource().getServer(), world(c), DimensionArgument.getDimension(c, "dimension").dimension(), BlockPosArgument.getBlockPos(c, "from"), BlockPosArgument.getBlockPos(c, "to"), name(c), owners, later(c)));
+    }
+
+    /** What is said once it is done, to whoever asked. */
+    private static java.util.function.Consumer<String> later(CommandContext<CommandSourceStack> c) { return said -> c.getSource().sendSuccess(() -> Component.literal(said), false); }
 
     private static String name(CommandContext<CommandSourceStack> c) { return StringArgumentType.getString(c, "name"); }
 

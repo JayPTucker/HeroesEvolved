@@ -79,7 +79,8 @@ public final class BuildKeeper {
     /** Every build is copied again, starting now; how many. */
     public static int copyAll(MinecraftServer server, String why) {
         int n = 0;
-        for (Builds.Build b : Builds.get(server).all()) { copy(b, why); n++; }
+        // (One brought from another world stands nowhere in this one.)
+        for (Builds.Build b : Builds.get(server).all()) if (!b.imported()) { copy(b, why); n++; }
         return n;
     }
 
@@ -209,7 +210,7 @@ public final class BuildKeeper {
 
     private static @Nullable BuildCopy kept(String name) { SoftReference<BuildCopy> kept = KEPT.get(name); return kept == null ? null : kept.get(); }
 
-    private static @Nullable BuildCopy open(Path file, String name) {
+    static @Nullable BuildCopy open(Path file, String name) {
         for (Path from : new Path[]{file, file.resolveSibling(name + ".before.nbt")}) {
             if (!Files.exists(from)) continue;
             try {

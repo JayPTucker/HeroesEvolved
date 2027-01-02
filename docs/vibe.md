@@ -162,7 +162,7 @@ needed). It is part of Breach: no skill point, no key of its own.
 Where anyone used a power hard, the place keeps a mark for days (a scorch, frost, static, a hum). Only a Vibe user
 sees these marks, from 48 blocks, and reads one by crouching beside it: what was used, how long ago and whose it
 felt like. A renegade's trail of marks shows which way it went. Nobody else sees them at all. See
-[Power traces](power-traces.md).
+[Power traces](volume-one/power-traces.md).
 
 ## Seeing through a breach
 
@@ -445,15 +445,5 @@ wheel and the way back.
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Snowslide** | Cryokinesis | You tear a breach open high over the foe onto a far snowfield; the cryokinetic breaks the snow loose and it pours down through, burying the foe. |
-| **Elsewhen** | Space-Time Manipulation | You open four breaches round the foe; the time-bender sets a clock in each to another moment, and the foe's own past selves step out and walk in on it. |
-| **Stormgate** | Electrokinesis | You tear a breach open high over the foe into a storm somewhere else; the electrokinetic calls it through, three small bolts and then the great one. |
-| **Endless Fall** | Flight | You open a breach under the foe and one high over it; it falls through the floor and out of the sky again and again, and the flier dives in after it on the last fall. |
-| **Many Doors** | Superspeed | You open six doors round the foe and one by the speedster; they run into theirs and out of every other at once, three rounds of blows. |
+Its two-player combos (Snowslide, Elsewhen, Stormgate, Endless Fall and Many Doors) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).

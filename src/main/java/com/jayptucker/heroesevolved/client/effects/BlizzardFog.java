@@ -46,12 +46,6 @@ public final class BlizzardFog {
     private record Whiteout(Vec3 center, float radius, float thickness, long expires) {}
     private static final Map<Integer, Whiteout> WHITEOUTS = new HashMap<>();
 
-    public static void whiteout(int id, Vec3 center, float radius, float thickness, long expires) {
-        if (!Double.isFinite(center.lengthSqr()) || !Float.isFinite(radius) || radius <= 0) return;
-        if (WHITEOUTS.size() >= 16 && !WHITEOUTS.containsKey(id)) return;
-        WHITEOUTS.put(id, new Whiteout(center, Math.min(radius, 96), Mth.clamp(thickness, 0, 1), expires));
-    }
-
     private static void clear() { STORMS.clear(); WHITEOUTS.clear(); world = null; strength = 0; }
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { clear(); }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {

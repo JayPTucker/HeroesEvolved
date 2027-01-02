@@ -1,5 +1,8 @@
 # The End portal: four offerings
 
+**Asleep since January 2027.** This belongs to [Volume One](volume-one/README.md): its code is kept and tested, switched off
+(`story/VolumeOne`), and nobody meets it in a normal game until Volume One is made again. What follows is how it plays when awake.
+
 Twelve Eyes of Ender complete the frame, but the center stays dark. The eyes need the gift of an awakened person at
 **Power Level 16 or higher**. This is your Power Level, not your experience level.
 

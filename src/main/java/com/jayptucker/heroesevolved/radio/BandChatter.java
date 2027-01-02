@@ -1,11 +1,7 @@
 package com.jayptucker.heroesevolved.radio;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
-import com.jayptucker.heroesevolved.company.Convoy;
-import com.jayptucker.heroesevolved.company.Investigation;
-import com.jayptucker.heroesevolved.company.Raid;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.village.Favours;
@@ -21,8 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -197,7 +191,7 @@ public final class BandChatter {
     static List<Option> options(ServerLevel level, List<BlockPos> bells) {
         List<Option> all = new ArrayList<>();
         RandomSource r = level.random;
-        // The falling stars, the Eclipse and the Company are the old world's.
+        // The old world's Eclipse is its own.
         boolean old = level.dimension() == Level.OVERWORLD;
         long day = level.getDayTime() / 24_000 + 1;
         // Only a town with people in it talks (Trello #265): an empty one is quiet, and a neighbour mentions it instead.
@@ -257,9 +251,6 @@ public final class BandChatter {
             if (level.isThundering()) add(all, v, "Storm overhead. Stay off the hills and out from under the trees.", 2);
             else if (level.isRaining()) add(all, v, pick(r, "Rain's set in for the day. Good for the fields, bad for the washing.",
                     "Wet again. The ducks are happy, anyway."), 1);
-            if (old && com.jayptucker.heroesevolved.meteor.Starfall.active(level.getServer()))
-                add(all, v, pick(r, "Stars falling over the hills tonight! Stay under a roof.",
-                        "Did anyone see that one come down? Lit up the whole sky."), 3);
             if (old && com.jayptucker.heroesevolved.events.EclipseService.isActive(level.getServer()))
                 add(all, v, com.jayptucker.heroesevolved.events.EclipseService.isRing(level.getServer(), com.jayptucker.heroesevolved.data.EclipseSky.OLD)
                         ? "The sun's burning all the way round the moon! Come out and stand in it. Just don't look up." : "The sun's going dark. Keep your gifted close.", 3);
@@ -274,39 +265,6 @@ public final class BandChatter {
             }
             // Small talk.
             add(all, v, SMALL_TALK[r.nextInt(SMALL_TALK.length)], 1);
-        }
-        // The Company, while it is about.
-        for (CompanyOps.Op op : CompanyOps.all()) {
-            if (op.over() || !old) continue;
-            switch (op) {
-                case Investigation i -> {
-                    VillageMemory.Village v = nearest(standing, i.site());
-                    if (v != null) add(all, v, "A man in a suit is asking questions here. Polite. Too polite.", 5, i.site());
-                }
-                case Convoy c -> {
-                    VillageMemory.Village v = other(standing, VillageMemory.of(level, c.bell()));
-                    if (v != null) add(all, v, "Men in suits walking someone down the road out of " + VillageMemory.of(level, c.bell()).name()
-                            + ". Anyone near?", 5, c.bell());
-                }
-                case Raid raid -> {
-                    VillageMemory.Village v = nearest(standing, raid.home());
-                    if (v != null && raid.stage() != Raid.Stage.WARNING)
-                        add(all, v, "Lights and gunfire out at " + raid.subject().getName().getString() + "'s place. Stay indoors.", 5, raid.home());
-                }
-                case com.jayptucker.heroesevolved.company.Camp camp -> {
-                    VillageMemory.Village v = nearest(standing, camp.center());
-                    if (v != null && camp.prisoner() != null)
-                        add(all, v, "Floodlights out " + com.jayptucker.heroesevolved.company.Camp.direction(
-                                net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), net.minecraft.world.phys.Vec3.atCenterOf(camp.center()))
-                                + " of here, past the fields. They say the Company's holding " + camp.person().first() + " out there.", 5, camp.center());
-                }
-                case com.jayptucker.heroesevolved.company.Salvage dig -> {
-                    VillageMemory.Village v = nearest(standing, BlockPos.containing(dig.site()));
-                    if (v != null) add(all, v, "Men in suits digging where that rock came down, " + com.jayptucker.heroesevolved.company.Camp.direction(
-                            net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), dig.site()) + " of here. Anyone near?", 5, BlockPos.containing(dig.site()));
-                }
-                default -> { }
-            }
         }
         // Towns standing empty: a neighbour misses them.
         for (VillageMemory.Village e : empty) {
@@ -334,15 +292,11 @@ public final class BandChatter {
 
     /** What a village says about something that happened to it. */
     static String memory(RandomSource r, VillageMemory.Village v, VillageMemory.Entry e) {
-        boolean company = e.what().equals("the Company");
         return switch (e.outcome()) {
-            case SAVED -> company ? (e.hero() != null ? e.hero() + " got our neighbour back from the Company. We owe them."
-                    : "Our neighbour's home from the Company. Don't ask how.")
-                    : e.hero() != null ? pick(r, v.name() + " here. Still cleaning up after " + e.what() + ". Thanks again, " + e.hero() + ".",
+            case SAVED -> e.hero() != null ? pick(r, v.name() + " here. Still cleaning up after " + e.what() + ". Thanks again, " + e.hero() + ".",
                     "We'd have lost everything to " + e.what() + " if " + e.hero() + " hadn't come.")
                     : v.name() + " came through " + e.what() + ". All of us.";
-            case HIT -> company ? "They took one of ours. The Company. Nobody's saying where."
-                    : v.name() + " is still counting what " + e.what() + " cost us. " + e.alive() + " of " + e.total() + " of us made it.";
+            case HIT -> v.name() + " is still counting what " + e.what() + " cost us. " + e.alive() + " of " + e.total() + " of us made it.";
             case FALLEN -> null;
         };
     }

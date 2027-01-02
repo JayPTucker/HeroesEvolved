@@ -27,6 +27,7 @@ import java.util.List;
 
 import static com.jayptucker.heroesevolved.assembly.BitKind.*;
 
+
 /** Matter Assembly made again: put two together, and it's a third thing. Every machine, and what's true of all of them. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

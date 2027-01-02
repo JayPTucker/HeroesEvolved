@@ -1,7 +1,5 @@
 package com.jayptucker.heroesevolved.uitest;
 
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
-import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.weapons.EmpGrenade;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
@@ -28,7 +26,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -43,7 +40,7 @@ import java.util.function.Consumer;
 
 /**
  * The power-themed TaCZ guns firing: the Thermal Projector's flame, the Cryo Carbine's frost bolts and freeze, the
- * Company taser's barbs, an EMP grenade putting out a wall of lamps, and a Company guard with his Glock and taser.
+ * Company taser's barbs, an EMP grenade putting out a wall of lamps.
  * Each gun is also photographed in first person. Staged 1500 blocks from spawn. Screenshots go to
  * build/weapons-preview/screenshots.
  *
@@ -57,7 +54,6 @@ public final class WeaponsPreview {
     private static String pending;
     private static final List<ArmorStand> SHOOTERS = new ArrayList<>();
     private static final List<LivingEntity> TARGETS = new ArrayList<>();
-    private static CompanyAgentEntity guard;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -182,35 +178,6 @@ public final class WeaponsPreview {
             case 345 -> shot("4-emp-pulse-a");
             case 350 -> shot("4-emp-pulse-b");
             case 380 -> shot("4-emp-after");
-            // A Company guard: his Glock at range, then the taser up close.
-            case 400 -> onServer(mc, p -> {
-                for (LivingEntity target : TARGETS) target.discard();
-                System.out.println("WEAPONS_LANES " + TARGETS.stream().map(tg -> tg.getHealth() + "/fire" + tg.getRemainingFireTicks()).toList());
-                for (ArmorStand s : SHOOTERS) s.discard();
-                ServerLevel level = p.serverLevel();
-                guard = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), level, CompanyAgentEntity.Role.GUARD,
-                        new Vec3(X + 0.5, Y, Z + 2.5), 0, false);
-                level.addFreshEntity(guard);
-                Mob husk = EntityType.HUSK.create(level);
-                husk.moveTo(X + 0.5, Y, Z + 15.5, 180, 0);
-                husk.setNoAi(true);
-                husk.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
-                husk.setHealth(200);
-                level.addFreshEntity(husk);
-                TARGETS.clear();
-                TARGETS.add(husk);
-                guard.setTarget(husk);
-            });
-            case 402 -> view(mc, X + 3.5, Y + 1.8, Z - 0.5, 18, 6);
-            case 440 -> shot("5-guard-aim");
-            case 446 -> shot("5-guard-fire-a");
-            case 452 -> shot("5-guard-fire-b");
-            case 470 -> onServer(mc, p -> TARGETS.get(0).teleportTo(X + 0.5, Y, Z + 7.5));
-            case 476 -> view(mc, X + 4.5, Y + 1.8, Z + 4.5, 70, 8);
-            case 490 -> shot("6-guard-taser-a");
-            case 496 -> shot("6-guard-taser-b");
-            case 504 -> shot("6-guard-taser-c");
-            case 530 -> onServer(mc, p -> System.out.println("WEAPONS_GUARD hand=" + PowerWeapons.gunId(guard.getMainHandItem()) + " huskHp=" + TARGETS.get(0).getHealth()));
             // Each gun in first person, once the intro titles have gone (hiding the HUD would hide the gun too).
             case 540 -> { mc.options.hideGui = false; hold(mc, PowerWeapons.HEAT_GUN); }
             case 560 -> shot("1-held-heat");
@@ -221,9 +188,6 @@ public final class WeaponsPreview {
             case 620 -> PreviewQuiet.quit();
             default -> { }
         }
-        // Keep the guard's target (no AI on the husk, so nothing else would draw his eye).
-        if (t > 400 && t < 540 && guard != null && t % 10 == 0 && !TARGETS.isEmpty())
-            onServer(mc, p -> { if (!TARGETS.isEmpty() && guard.getTarget() != TARGETS.get(0)) guard.setTarget(TARGETS.get(0)); });
     }
 
     private static void fireOnServer(Minecraft mc, int lane) {

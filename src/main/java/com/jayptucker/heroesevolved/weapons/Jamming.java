@@ -14,8 +14,7 @@ import java.util.Set;
 /**
  * A gun frying in someone's hand (Electrokinesis's Dead Trigger, {@code electro/ElectroMachines}). The one question "is
  * this gun jammed": while a body has the {@link ModItems#JAMMED} effect its TaCZ gun won't fire or reload
- * ({@link TaczLink} cancels the shot, fire and reload events on both sides), and a Company guard puts it down and swings
- * it instead. A real effect, so it syncs to the jammed player's own client, shows an icon and refreshes rather than
+ * ({@link TaczLink} cancels the shot, fire and reload events on both sides), and whoever holds it can only swing it. A real effect, so it syncs to the jammed player's own client, shows an icon and refreshes rather than
  * stacking.
  */
 public final class Jamming {
@@ -25,8 +24,7 @@ public final class Jamming {
         if (entity instanceof LivingEntity living && living.hasEffect(ModItems.JAMMED)) return true;
         // Rusted through in the hand that holds it (Entropy).
         if (entity instanceof LivingEntity && com.jayptucker.heroesevolved.entropy.Places.old(entity, com.jayptucker.heroesevolved.entropy.Place.HOLDS)) return true;
-        // Hands cuffed behind the back, or down on the ground: no gun fires.
-        return entity != null && (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity));
+        return com.jayptucker.heroesevolved.combat.OneKnee.down(entity);
     }
 
     /** Whether {@code body} holds a TaCZ gun in either hand. */

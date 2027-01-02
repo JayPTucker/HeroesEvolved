@@ -99,8 +99,7 @@ public final class RebornGameTests {
         var objectives = Objectives.progress(p);
         try {
             Objectives.reset(p);
-            h.assertTrue(Objectives.next(p).id().equals("last_day") && !Objectives.listed(p, Objectives.find("reborn_town")), "In the old world, the old world's");
-            Objectives.complete(p, "wake_up");
+            h.assertTrue(Objectives.listed(p, Objectives.find(Objectives.AWAKEN)) && !Objectives.listed(p, Objectives.find("reborn_town")), "In the old world, the old world's");
             NewWorldTestSupport.crossed(server, p.getUUID(), "crossed", ModAbilities.PYROKINESIS_ID);
             for (var stage : ClaireData.Stage.values()) {
                 ClaireTestSupport.at(server, stage);
@@ -109,8 +108,8 @@ public final class RebornGameTests {
                         "Nothing of the world they left (" + stage + "): " + lead);
             }
             h.assertTrue(!Reborn.on(server) && StoryLead.next(p).contains("town"), "Where there is no story to follow, they are told to find people: " + StoryLead.next(p));
-            for (String gone : List.of("last_day", "surface", "sylar", "wither", "inheritance", Objectives.VILLAGE)) h.assertTrue(!Objectives.listed(p, Objectives.find(gone)), gone + " can't be done from here");
-            for (String kept : List.of("wake_up", "class", "level_5", "team", Objectives.COMBO, Objectives.WAKE, "reborn_navigator")) h.assertTrue(Objectives.listed(p, Objectives.find(kept)), kept + " is still theirs");
+            for (String gone : List.of(Objectives.AWAKEN, "seal", "inheritance", Objectives.VILLAGE)) h.assertTrue(!Objectives.listed(p, Objectives.find(gone)), gone + " can't be done from here");
+            for (String kept : List.of("class", "level_5", "team", Objectives.WAKE, "reborn_navigator")) h.assertTrue(Objectives.listed(p, Objectives.find(kept)), kept + " is still theirs");
             h.assertTrue(!Objectives.listed(p, Objectives.find("reborn_tour")), "and there is no tour in a world with no first town");
             h.assertTrue(Objectives.next(p).id().equals(Objectives.WAKE), "Next: " + Objectives.next(p).id());
             // The relay's log sends them to Noonday, until there is nothing left there to do.

@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * What the world remembers of Claire after the way back (docs/time-travel-plan.md, "The story to the flare"): where her
+ * What the world remembers of Claire after the way back (docs/volume-one/way-back-plan.md, "The story to the flare"): where her
  * story stands ({@link Stage}), when her broken call comes and who it was beside, who has heard it, who had their Wither
  * lives given back for her fight, who freed her, and (once she is home) which entity she is and where she lives, as
  * {@code story/companion/PeterData} keeps for Peter.

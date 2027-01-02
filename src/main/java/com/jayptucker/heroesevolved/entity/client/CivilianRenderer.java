@@ -24,7 +24,6 @@ public final class CivilianRenderer extends HumanoidMobRenderer<CivilianEntity, 
 
     public CivilianRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), .5F);
-        addLayer(com.jayptucker.heroesevolved.render.LastDayGrimeLayer.players(this));
         addLayer(com.jayptucker.heroesevolved.render.PodFrostLayer.civilians(this));
     }
 

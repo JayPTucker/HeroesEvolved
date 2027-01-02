@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
+import com.jayptucker.heroesevolved.story.prologue.LastDayGuide;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -11,7 +12,6 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
-import com.jayptucker.heroesevolved.story.prologue.LastDayGuide;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
 import net.minecraft.ChatFormatting;
@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The way back's Peter scene (build step 9, cut down to "Next to build: Peter" in docs/time-travel-plan.md): Sylar is
+ * The way back's Peter scene (build step 9, cut down to "Next to build: Peter" in docs/volume-one/way-back-plan.md): Sylar is
  * beaten and folds away, and Peter is still in the road where he slid off the blade. A thread of light leads everyone
  * to him; the holder (the Space-Time owner, spent and slow now that nothing drains) right-clicks him and the stopped
  * time's touch brings him in. He talks in the dialogue box with the holder leading: who are you, don't save me, and the

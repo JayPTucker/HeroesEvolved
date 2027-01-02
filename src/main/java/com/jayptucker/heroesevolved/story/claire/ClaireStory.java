@@ -7,9 +7,6 @@ import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.radio.RadioVoice;
 import com.jayptucker.heroesevolved.time.wayback.WayBackData;
-import com.jayptucker.heroesevolved.wither.WitherArena;
-import com.jayptucker.heroesevolved.wither.WitherData;
-import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -22,7 +19,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -34,14 +30,14 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Claire's broken call (docs/time-travel-plan.md, "The story to the flare", beat 5). Sylar learned to
+ * Claire's broken call (docs/volume-one/way-back-plan.md, "The story to the flare", beat 5). Sylar learned to
  * travel in the frozen city (WayBackButterfly) and took her out of the Last Day's hall (WayBackTheft): about a minute after a won trip lands
  * ({@link #CALL_DELAY}), a call breaks in on every radio. Static, cut words, one line per beat in chat (and the static on
  * the frequency of every tuned radio, through {@link RadioVoice}). Sylar cut his way out of that night through a second
  * the Space-Time owner was holding still, so the cut never closed: as she says so its near end shows itself, a crack in the
- * air a short walk from them ({@link SignalCrack}), and as the call ends her radio, jammed into her end, breaks it open: a
- * way into the Wither's fight ({@link WitherArena#openForSignal}). She hangs in its Ossuary until a fight there is won
- * ({@code ClaireCage}).
+ * air a short walk from them ({@link SignalCrack}), and as the call ends her radio, jammed into her end, breaks it open. It
+ * led into the Wither's fight, where she hung caged until somebody won it; that fight went with Volume One
+ * ({@code docs/volume-one/wither.md}), so until it is remade only the console frees her.
  *
  * <p>Nobody online when it is due: it waits for someone. Anyone who logs in after it gets a short catch-up, and the
  * bunker's receiver replays it ({@link #replay}). A world whose way back was won before this was built gets the call the
@@ -99,7 +95,7 @@ public final class ClaireStory {
     }
 
     /**
-     * Whether Sylar has taken Claire out of the Last Day (December 19, 2026, docs/time-travel-plan.md, "The theft"): the
+     * Whether Sylar has taken Claire out of the Last Day (December 19, 2026, docs/volume-one/way-back-plan.md, "The theft"): the
      * timeline is changed, and the years she lived after that night never happened. Her books fade (ClaireEchoes), the
      * hall holds nobody in Noah's arms, and the Claire who is caged and freed is the sixteen-year-old from the hall. True
      * once the theft was seen ({@link ClaireData#stolenAt}), and in any world whose story got past it some other way (a
@@ -125,8 +121,9 @@ public final class ClaireStory {
 
     /** The console's Hand me one of her books: the first day of her log, to watch it fade (or not, before the theft). */
     public static String bookNow(ServerPlayer target) {
-        var day = com.jayptucker.heroesevolved.story.bunker.ClaireJournals.DAYS.getFirst();
-        target.getInventory().placeItemBackInInventory(com.jayptucker.heroesevolved.story.bunker.ClaireJournals.book(day));
+        target.getInventory().placeItemBackInInventory(com.jayptucker.heroesevolved.story.Books.book("Day 1", ClaireEchoes.AUTHOR,
+                "Dad says if you lose the date, count the days. So: Day 1. The counter on my pod said sixty-one years. I'm still sixteen. My hands look the same. Nothing else does.",
+                "It's so quiet. No cars. No planes. Birds, though. So many birds."));
         return "Gave " + target.getGameProfile().getName() + " Claire's first day"
                 + (stolen(target.getServer()) ? ": it fades in " + ClaireEchoes.FADE / 20 + " s." : ". Sylar hasn't taken her, so it stays.");
     }
@@ -148,6 +145,8 @@ public final class ClaireStory {
 
     static void tick(MinecraftServer server) {
         ClaireData data = ClaireData.get(server);
+        // While Volume One isn't told, no call comes by itself (the console still makes one).
+        if (data.stage() == ClaireData.Stage.NONE && !com.jayptucker.heroesevolved.story.VolumeOne.told()) return;
         long now = server.overworld().getGameTime();
         // A world whose trip was won before this was built: Sylar took her then. Her call is owed, and comes once
         // someone is online. Looked at once, on the world's first tick after the update.
@@ -161,7 +160,6 @@ public final class ClaireStory {
         }
         // The way back was undone (the console, a test) before her call came: Sylar never took her.
         if (data.stage() == ClaireData.Stage.CALLING && !forced && !WayBackData.get(server).won()) { data.reset(); anchorNow = null; PARTY.clear(); SignalCrack.forget(); return; }
-        if (data.stage() == ClaireData.Stage.CAGED && now % 20 == 0) keepBreach(server, data);
         if (data.stage() != ClaireData.Stage.CALLING || now < data.callAt()) return;
         if (data.onAir() < 0) {
             if (now % 20 != 0 || anchor(server, data) == null) return;
@@ -189,22 +187,6 @@ public final class ClaireStory {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (standing(p) && p.level().dimension().equals(Level.OVERWORLD)) return p;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (standing(p)) return p;
         return null;
-    }
-
-    /**
-     * Her breach is the way to her until she is free. A breach that shut without her (her call ended while a fight won
-     * before it was still closing) opens again where it was: the Journal went on sending players to a breach that was gone.
-     */
-    private static void keepBreach(MinecraftServer server, ClaireData data) {
-        ServerLevel level = data.breach() == null || WitherArena.busy(server) ? null : server.getLevel(data.breachWorld());
-        if (level != null && WitherArena.openForSignal(level, Vec3.atBottomCenterOf(data.breach()), data.breachFacing()))
-            HeroesEvolved.LOGGER.info("Claire is still caged: her breach at {} opens again", data.breach().toShortString());
-    }
-
-    /** The console shut the breach while she is caged: it stays shut, and she is reached by building a Wither again. */
-    public static void breachShut(MinecraftServer server) {
-        ClaireData data = ClaireData.get(server);
-        if (data.caged() && data.breach() != null) data.caged(null, null);
     }
 
     /** Somewhere a breach can open (or Peter or she can land) beside them: alive, playing, in the Overworld or the Nether. */
@@ -248,17 +230,12 @@ public final class ClaireStory {
         BlockPos breach = null;
         ServerLevel where = null;
         float facing = 0;
-        boolean already = WitherArena.busy(server);
-        if (!already && by != null) {
+        // Nothing stands behind it: the fight it led to is gone until Volume One is remade.
+        if (by != null) {
             SignalCrack.Spot spot = SignalCrack.take(by);
             where = spot.level();
             facing = spot.facing();
-            if (WitherArena.openForSignal(where, spot.ground(), facing)) breach = BlockPos.containing(spot.ground());
-            else where = null;
-        }
-        if (breach == null && already) {
-            var source = WitherData.get(server).source;
-            if (source != null) { breach = BlockPos.containing(source.at()); where = server.getLevel(source.dimension()); facing = source.yaw(); }
+            breach = BlockPos.containing(spot.ground());
         }
         if (by != null) data.anchor(by.getUUID(), by.getGameProfile().getName());
         data.caged(where == null ? null : where.dimension(), breach, facing);
@@ -267,7 +244,7 @@ public final class ClaireStory {
         PARTY.clear();
         // Whose second it was: whoever held the way back's night still. (Unknown in a world where the console made the call.)
         String holder = WayBackData.get(server).won() ? WayBackData.get(server).ownerName() : "";
-        String end = already ? "open" : breach == null ? "cut" : holder == null || holder.isEmpty() ? "6.unheld" : "6";
+        String end = breach == null ? "cut" : holder == null || holder.isEmpty() ? "6.unheld" : "6";
         for (ServerPlayer p : everyone) {
             ScreenTintPayload.send(p, 0x50B8F0E0, 12, ScreenTintPayload.Style.FLASH);
             p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.call." + end, holder).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -285,7 +262,7 @@ public final class ClaireStory {
         return Component.translatable("story.heroesevolved.claire.call." + beat, args);
     }
 
-    /** Where her breach is, for this player: its place, or the cage they reach by building a Wither. */
+    /** Where her breach is, for this player: its place, or that she has none. */
     static MutableComponent where(ServerPlayer p, ClaireData data) {
         BlockPos at = data.breach();
         if (at == null) return Component.translatable("story.heroesevolved.claire.where.none", journal());
@@ -334,21 +311,6 @@ public final class ClaireStory {
         p.sendSystemMessage(where(p, data).withStyle(ChatFormatting.YELLOW));
     }
 
-    /** The bunker's receiver, used after her call: its log of what came in, and where her breach is. False before it. */
-    public static boolean replay(ServerPlayer p) {
-        ClaireData data = ClaireData.get(p.getServer());
-        if (data.stage() != ClaireData.Stage.CAGED) return false;
-        data.hear(p.getUUID());
-        p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.receiver").withStyle(ChatFormatting.AQUA));
-        // The recording plays back in the dialogue box, line after line, as she said it.
-        for (int beat = 1; beat < BEATS.length - 1; beat++)
-            com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, Component.literal("\uD83D\uDCFB ").append(Component.literal(beat == 1 ? "???" : "Claire").withStyle(ChatFormatting.GOLD)),
-                    CLAIRE_VOICE, line(beat), false);
-        p.sendSystemMessage(where(p, data).withStyle(ChatFormatting.YELLOW));
-        StoryJournalPayload.send(p);
-        return true;
-    }
-
     // ------------------------------------------------------------------
     // The console
     // ------------------------------------------------------------------
@@ -361,9 +323,8 @@ public final class ClaireStory {
                     : WayBackData.get(server).won() ? "Not taken yet: her call is about to be scheduled" : "Not taken: nobody has won the way back";
             case CALLING -> data.onAir() >= 0 ? "Her call is on the air (" + (now - data.onAir()) / 20 + " s in)"
                     : "Her call comes " + (data.callAt() - now < 20 ? "any moment" : "in " + (data.callAt() - now) / 20 + " s") + ", beside " + (data.anchorName().isEmpty() ? "whoever is online" : data.anchorName());
-            case CAGED -> "Caged in the Wither's Ossuary" + (data.breach() == null ? " (no breach of her own: build a Wither)"
-                    : ", her breach at " + data.breach().toShortString() + " in " + data.breachWorld().location().getPath())
-                    + "; " + com.jayptucker.heroesevolved.wither.ClaireCage.status(server);
+            case CAGED -> "Caged" + (data.breach() == null ? " (no breach of her own)"
+                    : ", her breach at " + data.breach().toShortString() + " in " + data.breachWorld().location().getPath());
             case FREED -> "Freed by " + data.savers().size() + " player(s); " + ClaireHome.status(server);
         };
     }
@@ -383,7 +344,7 @@ public final class ClaireStory {
         return "Claire's call is on the air; its breach opens a short walk from " + target.getGameProfile().getName() + " in " + CALL_TICKS / 20 + " s.";
     }
 
-    /** The console's Cage Claire: she is in the Wither's cage now, with no call (and no breach of her own). */
+    /** The console's Cage Claire: she is caged now, with no call (and no breach of her own). */
     public static String cageNow(MinecraftServer server) {
         ClaireData data = ClaireData.get(server);
         if (data.caged()) return "She is already caged.";
@@ -391,7 +352,7 @@ public final class ClaireStory {
         data.reset();
         data.schedule(server.overworld().getGameTime(), null, "");
         data.caged(null, null);
-        return "Claire is caged in the Wither's Ossuary: the next fight has her in it.";
+        return "Claire is caged. The fight that freed her went with Volume One, so free her from here.";
     }
 
     /** The console's Free Claire: as if a fight with her in it was won, beside {@code target}. */

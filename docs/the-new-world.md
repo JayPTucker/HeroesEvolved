@@ -1,18 +1,21 @@
 # The new world
 
-Sylar's black hole doesn't end anything: it leads somewhere. Everyone it takes falls out of the sky of a **new world**,
-with their power torn out of them, and pieces of the swallowed End come down after them. This page is what players
-see. What is still planned for it is in [2.0-plan.md](2.0-plan.md) and [todo.md](todo.md).
+**Every new world begins here.** Whoever joins falls out of the sky of the **new world**, with no power, and pieces of a broken
+End come down after them. There is no old world to play first: that was [Volume One](volume-one/README.md), which is written
+down and put away. What players need to know of it, they are told by the people they meet.
 
-## Through the hole
+What happened before you fell: Sylar had taken twenty powers and worn the End's Dragon like a coat. He was beaten, the black hole
+he opened took everyone there, and what he held struck the sun. This page is what players see. What is still planned for it is in [2.0-plan.md](2.0-plan.md) and [todo.md](todo.md).
 
-The black hole takes everyone in the End when Sylar dies ([the-living-seal.md](the-living-seal.md), "His death and the
-black hole"). Once the island is gone too, you are adrift in space, in your own eyes.
+## The fall
+
+Create a world, and its loading screen is the fall itself. You don't see the old world, its spawn or its ground. Joining a server
+for the first time is the same.
 
 | What happens | What you see |
 | --- | --- |
-| **Adrift in space** (11 s) | Black, then stars. You float weightless in your own eyes, your two hands before you, pieces of the End turning round you. You look over toward the sun: square like the game's own (round under a shader pack that draws it round), a small Earth beyond it, square or round as the sun is. The power Sylar held tears past your shoulder in one beam, twenty colours wound together, crosses the dark and **strikes the sun**. It tears a hole in its face: a burning wound ringed in black, bright cracks running out from it, blocks of the sun thrown off, and the first of the solar flare, a wave of light, spreading out on both sides toward Earth |
-| **The rift** | Before you can do anything the dark behind you cracks and breaks open on a blinding light. It drags you in backward, you are swung round to face it, and everything goes white |
+| **Adrift in space** (11 s; only for whoever comes out of the black hole, which nobody does while Volume One is put away) | Black, then stars. You float weightless in your own eyes, your two hands before you, pieces of the End turning round you. You look over toward the sun: square like the game's own (round under a shader pack that draws it round), a small Earth beyond it, square or round as the sun is. The power Sylar held tears past your shoulder in one beam, twenty colours wound together, crosses the dark and **strikes the sun**. It tears a hole in its face: a burning wound ringed in black, bright cracks running out from it, blocks of the sun thrown off, and the first of the solar flare, a wave of light, spreading out on both sides toward Earth |
+| **The rift** (the same) | Before you can do anything the dark behind you cracks and breaks open on a blinding light. It drags you in backward, you are swung round to face it, and everything goes white |
 | **The loading fall** (about 5 s, or as long as it takes) | The white sinks into the dark behind your own shut eyes, and there is wind. You try to open them, lose them again, then they open: you are on your back in the sky, falling, your arms flung up in front of you, torn scraps of cloud going up past you, a bright, ordinary sun, and all of it a blur, too bright and swimming. **LOADING** stands at the bottom right, its O the title screen's eclipse. This is where your game loads the new world, and it lasts exactly as long as that does: on a slow computer your lids grow heavy now and then, a minute at most. (If the server itself is still getting the new world ready, LOADING stands on the dark before it, too) |
 | **Seeing clearly** (5 s) | The land is there: you blink once, and everything is sharp. The same sky, the same arms, and in front of you the sun, **whole**: the hole put you down a little before the light you saw out there gets here. You roll over, your arms out before you, and there is the land, far below. If it was night or raining there, it is the next sunny morning (unless someone else is already awake in the new world: their day is never changed). An Eclipse due that day comes the day after |
 | **The fall** | Then you see yourself from outside, about 220 blocks up, wrapped in violet light like a falling star, with a long tail behind you and shards of End stone burning off it. You tumble head over heels, arms and legs flailing, then settle belly-down and spread wide like a skydiver, the wind shaking your arms and legs, your head up to watch the land; just before the ground you snap upright, feet first, an arm across your face. The camera watches from over your shoulder as the land rushes up, then from the ground as you come in. Anyone near sees your body fall the same way. You can't move while you fall, and nothing can hurt you |
@@ -21,14 +24,14 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **"They're here"** (14 s) | Somewhere else, running feet on iron, before there is anything to see. Then a long hall with End stone growing through its steel, and one of the **Endborn** swinging in round the doorway and running the length of it, past the tall ones standing along the way, to whoever sits at the end: **the First**, a black shape with violet eyes against a disc of pale light. It goes down on one knee, out of breath. *"Sir! They... they've landed. They're here."* The First hears it out. *"Find them. Every single one of them, before they find out what they are."* And black, at once. Hold **Sneak** for a second to skip it: you come round straight away. Everyone sees it after their own fall, so nobody waits for anybody, and whoever falls later sees it then |
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
 | **The sun** | It is an ordinary sun, and nobody has a word to say about it. The black hole took you back in time a little as it let you go, so the light you saw strike it is still on its way. It comes [on Lily's tour](#the-day-the-sun-is-struck) |
-| **The sword in you** | Whoever Hiro's blade burst into in the last cut ([the-living-seal.md](the-living-seal.md)) has its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
+| **The sword in you** | The first of you to join a new world carries what is left of Hiro's sword, its broken hilt in their pack and its blade in them (an admin can [make it somebody else](admin-menu.md#who-gets-which-new-power) until it wakes). They have its pieces standing out of their chest and arm, and the blood, the whole way: on their own hand as they float in space, on their body as they fall and as they lie in the crater under the title. As they get up they pull out what they can reach, and a line in chat says so. The rest stays: **two of their ten hearts are steel for good** ([worldwalking.md](worldwalking.md)) |
 | **Dirt and blood** | From the strike on you are covered in the ground you hit: brown dirt and soot over your hair, shoulders, back and feet, and cuts on your face, arms and legs, one of four sets, so two of you are rarely cut alike. Everyone sees it on you, and you see it on your own hands. It stays for **one Minecraft day** (20 minutes), whatever you do, dying or leaving included; a night slept through counts. The blood dries from red to brown, the dirt thins through the day, and the last of it goes in the day's last minute. Armor covers what is under it |
-| **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again; [a new one](#a-new-power) is coming |
-| **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. **Nothing else you carry burns,** except an old radio, which always turns to Ash, in a bag too. A line in chat tells you what went |
+| **Your power** | You have none yet. [One](#a-new-power) is coming, and none of Volume One's |
+| **What burns** | Nothing, in a new world: a server's starting kit is yours to keep. Whoever brings things through the black hole loses some: falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. **Nothing else you carry burns,** except an old radio, which always turns to Ash, in a bag too. A line in chat tells you what went |
 | **What you kept** | Everything in your pack, your off hand, your baubles and a worn backpack, two worn-out pieces of armor, and your levels of experience. Your ender chest is empty here: what was in it stayed in the old world |
 | **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, never on the town, faster and faster until they hit, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
 
-**Your old build comes too,** if an admin marked it: you see it adrift in space, and a little over a minute after you are
+**Your old build comes too,** if an admin brought it from your old world: a little over a minute after you are
 up it comes over your head and crashes ahead of you, about half of it still standing ([falling-builds.md](falling-builds.md)).
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
@@ -37,7 +40,7 @@ Narration comes in chat, one line at a time. Nobody in this world has heard of S
 bell, a minute's walk, each on a different side of it (a little farther out if there is no room). Always on land, and on open, level ground without snow wherever there
 is some, at least 60 blocks from any of its houses and clear of any relay station or Noonday. A hundred blocks or more lie between you, but you are all sent to the same dome.
 
-**If you leave while held** in the hole, you cross the moment you log back in. If you leave while falling, the fall
+**While the world is still being made** you hang in the sky, and nothing there can hurt you. If you leave while falling, the fall
 picks up where it was.
 
 ## The town with the white dome
@@ -64,14 +67,14 @@ with an observatory that anyone comes to.
 
 ## What to do next
 
-You are never sent back to the old world's story. From the moment you get up, three things tell you where you are up to:
+From the moment you get up, three things tell you where you are up to:
 
-- **The Journal** (**J**). Its first chapter is now **"Reborn"**, "Volume Two, Chapter One". It says one thing: what to do next. Under
+- **The Journal** (**J**). Its first chapter is **"Reborn"**, "Volume Two, Chapter One". It says one thing: what to do next. Under
   that is who fell with you, and who of them isn't in the town yet. If you joined after the others, it
   also says what you missed.
 - **The tracker** at the side of the screen has the same thing in a few words, with the way there and how far.
 - **Objectives.** Volume Two has its own, and each is listed when the story gets near it, so the list never tells you what is
-  coming. What you did in the old world stays done, and anything you can only do there is no longer asked for.
+  coming.
 
 It is **one story for the whole world**, and it moves for everyone who fell together: whoever crossed within two hours of the first
 of you, and whoever helped open the End's portal. Someone who joins later comes along, but nobody waits for them. If one of you
@@ -106,7 +109,7 @@ The way there isn't part of a mission.
 | --- | --- |
 | **Lily** | Guynorman's daughter, nineteen, waits outside the front door of the lab with a notebook. She counted the lights that came down, so she knows how many of you there are, and tells you who isn't here yet |
 | **The kitchen table** | Once everyone who fell is in the town, tell Guynorman **We're all here.** He sees to whoever Hiro's sword broke in, and asks what happened. Whoever is hurt answers for all of you. Until then the pieces of the blade stay in them |
-| **A radio each** | On a channel nobody else uses, 096.30. The ones you carried never come through the fall, not even in a bag. It works like any other radio, and it is how he talks to you from then on |
+| **A radio each** | On a channel nobody else uses, 096.30. It works like any other radio, and it is how he talks to you from then on |
 | **Lily's tour** | Ask her, by day. She walks you to the grocer's, the post office, the town hall and the diner, says what each is for, buys you something to eat, and asks each of you one question, which she remembers. She waits for whoever falls behind. If you leave, or it gets dark, ask her again: she goes on from the same place. **She doesn't start without whoever Redshift sleeps in:** it isn't said to be a power, only that somebody is missing. If they leave on the way, she stops and waits, and goes home if they don't come back ([quests that take a team](#quests-that-take-a-team)) |
 | **Petrelli & Bennet** | The last shop, the one that was shut. In a world whose Peter went into the black hole, it is his |
 
@@ -181,7 +184,7 @@ She is the *Halcyon Drift*, and she is a dungeon of her own ([relics-and-dungeon
   ([the chart room](relics-and-dungeons.md#the-chart-room)). It is worth reading before you go on.
 - **Her last hold is colder than the others.** There are people behind glass there. Wait for each other at its door: what happens inside, you should all see.
 - **The Navigator is afraid of one thing,** and only the two of you can do it. In that hold Aurora and Sunborn can do **True Blue** at any Power Level
-  ([power-combos.md](power-combos.md#true-blue)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
+  ([power-combos.md](power-combos.md)): **C**, and the other presses **C**. It bursts every coil she has and throws her off her feet. It is not what finishes her. If you beat
   her in the story, it is yours from then on.
 - **Then get them out.** Put your hands on the glass (use it with an empty hand) and hold on until it clears. Two of you on one is twice as quick, and any power is
   quicker still. The others are taken one by one while you work. **Three will always be left for you,** so nobody can be too slow.
@@ -288,34 +291,34 @@ Both can be switched off for a world (`/heroesevolved events`, or the console: t
 ## Living there
 
 - **There's no way back.** Nether and End portals here lead to the new world's own Nether and End; nothing leads to the
-  old world, and a line in chat says so if something tries.
+  old Overworld, and a line in chat says so if something tries.
 - **You respawn in the new world:** at your bed or anchor there, or on the ground where you first struck.
 - **Its own Nether and End.** A Nether portal built here leads to the new world's Nether, and back. A stronghold's End
   portal leads to its End, an End like the old one but with **no Dragon yet** (that fight comes in a later update).
   Its way back home appears the first time anyone arrives; it leads to your bed in the new world, or where you struck.
   Aerolite ore is found in its End stone.
-- **The land is new:** the same kinds of land as the old world, laid out differently. **Towns** ([below](#towns)) stand
-  where the old world had villages; there are **no villages** and none of the
-  old world's ruins are here.
-- **Sleeping** moves the day on for everyone, as in the old world.
+- **The land** is the Overworld's own kinds of land. **Towns** ([below](#towns)) stand where a village would be; there are
+  **no villages**.
+- **Sleeping** moves the day on for everyone.
 - **You land with no power,** and [a new one](#a-new-power) wakes in you when you need it.
 
 ## A new power
 
-Everyone lands with no power. What happens next depends on what you had.
+Everyone lands with no power, and everyone is owed one.
 
 | You... | You get |
 | --- | --- |
-| crossed **with a power** | One of the new ones, asleep in you soon after you're on your feet. Nothing tells you which, or that it's there |
-| crossed **with Space-Time** | [Worldwalking](worldwalking.md#how-it-wakes), which wakes its own way |
-| crossed **with none**, or joined for the first time here | Nothing, until this world's sun goes dark. [Its Eclipse](#the-eclipse-here) puts one of the new ones to sleep in you |
+| fell into **a new world** | One of the ten new ones, asleep in you soon after you're on your feet. Nothing tells you which, or that it's there |
+| were **the first to fall** into it, with Hiro's sword broken in you | [Worldwalking](worldwalking.md#how-it-wakes), which wakes its own way |
+| came out of the black hole with no power, in a world older than this | Nothing, until this world's sun goes dark. [Its Eclipse](#the-eclipse-here) puts one of the new ones to sleep in you |
 
-**Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever had
-Space-Time, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
-those three is chance, but they go out in that order: two of you with no Space-Time player get Redshift and Aurora. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
+**Which one.** Four go out before the rest, each to somebody different: [Worldwalking](worldwalking.md) to whoever
+carries the sword's pieces, then [Redshift](redshift.md), then [Aurora](aurora.md) and [Sunborn](sunborn.md). Which of you gets which of
+those three is chance, but they go out in that order. Then it's chance between [Heavyweight](heavyweight.md), [Shade](shade.md),
 [Overgrowth](overgrowth.md), [Entropy](entropy.md), [Duplication](duplication.md) and [Mirage](mirage.md), and nobody gets one somebody else has until all of them are taken.
-Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what. By chance,
-you're never given one too close to what you had:
+Whoever runs the server can also [decide beforehand](admin-menu.md#who-gets-which-new-power) who gets what.
+
+Somebody who comes out of the black hole with one of Volume One's powers is never given one too close to it by chance:
 
 | You had | You never draw |
 | --- | --- |
@@ -341,8 +344,8 @@ you're never given one too close to what you had:
 It's yours for good. Nobody has to have been there at the time: people who crossed before this was built get theirs the next
 time they come in, and leaving, dying or a restart never loses it or changes it.
 
-**The Formula does nothing here.** With no Regeneration there is nobody to draw it from, and a vial that came through the fall
-with you wakes nothing, whatever you have. Use it anyway and you keep the dose, and nobody is sick.
+**The Formula does nothing here.** With no Regeneration there is nobody to draw it from, and an old vial
+wakes nothing, whatever you have. Use it anyway and you keep the dose, and nobody is sick.
 
 **No power yet?** The Journal (**J**) says what you're waiting for, and when the sun next goes dark.
 
@@ -363,18 +366,15 @@ under the picture house then is [the story's](volume-two-chapter-one.md#no-redsh
 ## The Eclipse here
 
 This world's sun goes dark too, on a calendar of its own: first at **noon two days after the first of you lands**,
-then every twenty days (`eclipse.daysApart`). An Eclipse in one world is never seen in the other.
+then every twenty days (`eclipse.daysApart`).
 
-- **The moon crosses the sun** [as it does in the old world](eclipse.md#phases). Once the sun is struck its corona is gold and ember, and the flare's wave stands
+- **The moon crosses the sun** [in six phases](eclipse.md#phases). Once the sun is struck its corona is gold and ember, and the flare's wave stands
   out on both sides of the black moon. The moon hides the wave too, so here its whole outline shows from the first touch, its face as pale as the sky.
 - **Totality gives a new power to everyone here who has none,** without fail. It's asleep, like the others: danger wakes it,
   or the first dawn after a whole night. Come in while the sun is still dark and you get yours too.
 - **Powers go silent** while it's dark, for anyone in the new world itself. Its Nether and End aren't under that sun.
-- **Nothing falls the night before.** No meteor shower, and nobody says the stars are falling: that never happens in this
-  world, even while it does in the old one. A [Fallfinder](new-ores.md) here hears nothing of it.
-- **None of the old world's trouble comes with it:** no bells, nothing out of the ground, no villager melting down, no
-  Company.
-- A Block of Helixite under the open sky turns into **Eclipsed Helixite**, as in the old world ([helixite.md](helixite.md)).
+- **Nothing else comes with it:** no bells, nothing out of the ground, nobody melting down.
+- A Block of Helixite under the open sky turns into **Eclipsed Helixite** ([helixite.md](helixite.md)).
 - **Now and then it is [a ring of fire](eclipse.md#a-ring-of-fire)** here too, on this world's own count (its third, then every fifth): nothing goes silent,
   everyone out under it is stronger, whoever has no power still gets one, and Helixite left out becomes Ringfire Helixite. Round the struck sun the ring burns
   deeper, gold and ember.
@@ -472,32 +472,25 @@ out. Each has a **pistol in a holster on their hip**, and it stays there until i
 
 A town begins with about thirty-five people and is a village in every other way: it grows, holds markets, takes people
 in, chooses a mayor, calls for help on the radio and remembers what you did ([Villages that grow](village-growth.md)).
-Starfall and the Company stay in the old world, so its radio never talks of them
-([below](#what-stays-in-the-old-world)).
 
 `/locate structure heroesevolved:town` finds the nearest. The config file below can leave towns out like any other
 structure (`excludedStructures`: `"heroesevolved:towns"`).
 
-## What stays in the old world
+## What can be switched on
 
-The new world has events of its own, so the old world's never start there by themselves:
+These events are off until an admin switches them on ([The admin console](admin-menu.md#switching-events-on-and-off)):
 
-| Event | In the new world |
+| Event | What it is |
 | --- | --- |
-| The Company (attention, agents, convoys, raids, camps, prisoners) | Never. Nobody there has heard of it. Whoever it was after is lost to it once they cross, and its ring leaves their screen |
-| Starfall and great meteors, Company recovery teams | Never |
-| The Eclipse's blackout and villager meltdowns | Never. The new world has [an Eclipse of its own](#the-eclipse-here), without them; the old world's says nothing to people here and gives them no power |
-| Isaac's paintings, monsters touched by the Wither, Sylar's visits | Never |
-| Villagers born gifted, gifts waking (renegades, guardians, overload storms) | Off; an admin can switch it on |
-| Raiders and pillagers who carry a power | Off; an admin can switch it on |
-| Travellers on the road | Off; an admin can switch it on. Townspeople still walk between towns to live |
+| Awakenings | Villagers born gifted, and gifts waking in a village: [renegades and guardians](gifted-mobs.md) |
+| Gifted raiders | Raiders and pillagers who carry a power |
+| Travellers | [Pedlars, healers, caravans](travellers.md) on the road. Townspeople walk between towns to live whether it is on or not |
 
-The old world keeps all of them for whoever stays there, and an admin can switch each one off
-([The admin console](admin-menu.md#switching-the-old-worlds-events-off)).
+Everything else that came round by itself in Volume One (the Company, Starfall, overload storms, villager meltdowns, the
+Eclipse's blackout, Isaac's paintings, Sylar) is [out of the mod](volume-one/README.md).
 
-**Helixite** is in the ground here as in the old world: deep, from Y -64 to 0, about three ore to a chunk. It takes an
-iron pickaxe or better. With no falling stars there are no meteorites to dig up. **Eclipsed Helixite** (and, now and then,
-Ringfire Helixite) is made under [this world's own Eclipse](#the-eclipse-here).
+**Helixite** is in the ground: deep, from Y -64 to 0, about three ore to a chunk. It takes an iron pickaxe or better.
+**Eclipsed Helixite** (and, now and then, Ringfire Helixite) is made under [this world's own Eclipse](#the-eclipse-here).
 
 ## The Bureau of Meridian Survey
 
@@ -509,11 +502,14 @@ Somebody you may remember keeps the observatory of one town. He is the one to as
 about how the thing the Bureau is hiding can be turned: [the-director.md](the-director.md). That page also says what
 becomes of the towns as it gets close.
 
-## New players
+## New players, and older worlds
 
-Once the old world's End has been won, someone joining the server for the first time **skips the old world**: they
-fall into the new world the same way, with no power and no pieces of the End, and the bunker's awakening never starts
-for them. The fall burns nothing of theirs: a server's starting kit is theirs to keep.
+**Anyone who joins later** falls the same way as the first ones did, near the same town, and is owed a power as they were.
+
+**A world made before this update** keeps going as it was: nobody in it is moved. Its old story no longer goes on by itself. Whoever
+runs it can have everyone in it fall: **It begins with the fall** on the admin menu's World page. Everyone who hasn't crossed falls into the new world then, those online at once: their old power and their ender chest stay behind, and
+what they carry comes with them. To start clean instead, make a new world and
+[bring the builds over](falling-builds.md#for-admins-bringing-builds-from-an-old-world).
 
 ## For server owners: what the fall burns
 
@@ -562,7 +558,7 @@ near yet: chunks already made keep what they have. Natural spawns and loot follo
 
 An id the server doesn't know is ignored, and that level keeps its usual land.
 
-**A terrain mod, and the old world** (`[oldWorld]`):
+**A terrain mod, and a world made before this update** (`[oldWorld]`; a world that begins with the fall doesn't need it):
 
 | Setting | What it does | Usual |
 | --- | --- | --- |
@@ -608,14 +604,15 @@ until her keeper is beaten. All of it is on [relics-and-dungeons.md](relics-and-
 
 ## Admin controls
 
-The console's **New world (2.0)** row and `/heroesevolved newworld` ([admin-menu.md](admin-menu.md)):
+The admin menu and `/heroesevolved newworld` ([admin-menu.md](admin-menu.md)):
 
 | Control | Command | What it does |
 | --- | --- | --- |
 | Cross selected now | `newworld cross [player]` | Sends them across now: power torn out (kept on record), ender chest left behind, the fall. A player held by the hole leaves it this way |
 | Bring End pieces down round selected | `newworld debris [player]` | Three pieces of the End come down 40 to 80 blocks round them, with Aerolite |
 | Visit the new world | `newworld visit [player]` | Puts them in the new world with nothing taken (they haven't crossed) |
-| Allow / Bar old powers | `newworld oldpowers allow\|bar` | Whether those who crossed may be given the old twenty (for testing) |
+| It begins with the fall | | For a world made before this update: everyone who hasn't crossed falls |
+| Allow / Bar old powers | `newworld oldpowers allow\|bar` | Whether anyone may be given one of Volume One's powers (for testing) |
 | Undo selected's crossing | `newworld undo [player]` | Gives back the ender chest, everything the fall burned (its ash goes) and the power they left (if nobody holds it now), and puts them at the old world's spawn |
 | Dirt and blood on selected: on / off | `newworld grime [player]` | Covers them in the fall's dirt and blood as if they had just landed, or takes it off |
 | Cancel | `newworld land` | Every fall still in the sky strikes at once, right below where it is, and they are put there |

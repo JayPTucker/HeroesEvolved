@@ -273,7 +273,7 @@ Found by experimenting, not bought. The journal of skills shows a blank row for 
 
 ## With other powers
 
-Besides its [power combos](#power-combos):
+With a friend:
 
 - **With Cryokinesis: High Dive.** Take hold of one of their blocks of ice, carry it up, and let go. The fall goes into the ice with
   everything else that's in there. It all comes out at the bottom.
@@ -298,12 +298,5 @@ Besides its [power combos](#power-combos):
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Endless Fall** | Vibe | Vibe drops the foe through a floor breach and out of a sky breach again and again; you climb to wait by the sky breach and dive in after it on the last fall, driving it into the ground. |
-| **Earthfall** | Geokinesis | You seize the foe, climb nine blocks and power-dive it into the ground; the geokinetic stamps as it hits and the ground erupts round the crater. |
+Its two-player combos (Endless Fall and Earthfall) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).

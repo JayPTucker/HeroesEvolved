@@ -23,8 +23,8 @@ import java.util.UUID;
 /**
  * What players bring from other mods, and what a boss does back. The user's rule of December 18, 2026: bosses scale
  * with "the amount of hearts they have", with modded swords "so strong that the wither fight is easy", and with "items
- * that negate potion effects such as wither". Every boss (the Wither, the Living Seal, and Sylar in his Collection, the
- * frozen city and the End) asks this one class:
+ * that negate potion effects such as wither". Every boss (the Living Seal, Sylar in the
+ * frozen city and the End, and the new world's own) asks this one class:
  * <ul>
  *     <li>{@link #unstoppable}: only {@code /kill} and the void ({@link #ENDS_BOSSES}) end a boss, a lock target, a story
  *     actor or a fight's knockdown outright. Another mod's damage type tagged {@code bypasses_invulnerability} ("true
@@ -36,7 +36,7 @@ import java.util.UUID;
  *     A weapon from another mod lengthens the fight instead of ending it; powers keep the listed caps.</li>
  *     <li>{@link Read#afflict}: an effect a fighter refuses (an item that blocks it or strips it at once) is answered:
  *     the boss deals its harm another way, and a fighter who refuses {@link #PROOF_REFUSALS} times is effect-proof for
- *     the attempt (the Wither throws them more brood).</li>
+ *     the attempt.</li>
  * </ul>
  */
 public final class BossGear {

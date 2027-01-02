@@ -55,7 +55,7 @@ final class JadeProviders {
                 data.putInt("radius", dampener.radius());
                 data.putBoolean("enabled", dampener.enabled());
                 data.putInt("upgrades", dampener.upgrades());
-                data.putInt("upkeep", dampener.company() ? DampenerGeometry.raidUpkeep(dampener.radius()) : DampenerGeometry.upkeep(dampener.radius()));
+                data.putInt("upkeep", DampenerGeometry.upkeep(dampener.radius()));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener data", t);
             }

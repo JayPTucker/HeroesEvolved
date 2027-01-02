@@ -159,6 +159,20 @@ public final class Bearer {
         return has == null || !hadTime(server, has);
     }
 
+    /**
+     * {@code p} comes into a world that begins with the fall ({@code newworld/Beginning}), where no last cut ever gave the shards to anybody: they
+     * are in whoever comes down first, unless the console has said whose they are, or has set another power for them, or has marked four others
+     * for the main four, of which Worldwalking is one. True if they are {@code p}'s.
+     */
+    public static boolean began(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        SleeperData choices = SleeperData.get(server);
+        if (NewWorldData.get(server).bearer() == null && !WalkerData.get(server).chosen() && choices.choice(POWER) == null && open(choices, p.getUUID())
+                && (choices.marked().size() < SleeperData.MARKS || choices.marked().containsKey(p.getUUID()))) move(server, p.getUUID(), p.getGameProfile().getName());
+        SteelHearts.settle(p);
+        return is(p);
+    }
+
     /** Worldwalking has woken in {@code id} (or was given to them awake by the console): the shards stay where they are. */
     static boolean woke(MinecraftServer server, UUID id) {
         WalkerData.Walker w = WalkerData.get(server).of(id);
@@ -296,7 +310,7 @@ public final class Bearer {
     public static String choose(MinecraftServer server, UUID id, String name) {
         NewWorldData data = NewWorldData.get(server);
         UUID was = data.bearer();
-        if (was == null && !data.any()) return " The blade's shards go into them at the last cut, whoever strikes it.";
+        if (was == null && !data.any()) return data.begins() ? " The blade's shards go into them as they come down." : " The blade's shards go into them at the last cut, whoever strikes it.";
         String from = data.bearerName();
         WalkerData.get(server).chosen(true);
         if (id.equals(was)) return " They carry the blade's shards already.";
@@ -312,7 +326,7 @@ public final class Bearer {
     }
     public static String status(MinecraftServer server) {
         NewWorldData data = NewWorldData.get(server);
-        if (data.bearer() == null) return "nobody carries the blade's shards";
+        if (data.bearer() == null) return "nobody carries the blade's shards" + (data.begins() && !data.any() && !WalkerData.get(server).chosen() && SleeperData.get(server).choice(POWER) == null ? " yet (whoever comes down first does)" : "");
         String who = data.bearerName() + " carries the blade's shards ";
         WalkerData.Walker w = WalkerData.get(server).of(data.bearer());
         if (holdsAwake(server, data.bearer())) return who + "(Worldwalking is awake in them)";

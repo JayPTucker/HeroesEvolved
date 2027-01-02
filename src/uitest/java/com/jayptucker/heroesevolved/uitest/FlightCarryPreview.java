@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
 import com.jayptucker.heroesevolved.render.FlightPoseRenderer;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -106,7 +105,7 @@ public final class FlightCarryPreview {
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
-        if (age == 80) server(p -> { PrologueService.skip(p); CryoChamberService.release(p); });
+        if (age == 80) server(p -> { CryoChamberService.release(p); });
         int scene = (age - 300) / 150, step = (age - 300) % 150;
         if (age >= 300 && scene < 2) {
             String name = scene == 0 ? "villager" : "pig";

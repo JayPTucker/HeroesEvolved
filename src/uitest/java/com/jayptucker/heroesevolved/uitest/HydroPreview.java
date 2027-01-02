@@ -11,8 +11,6 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.electro.ElectroCombat;
 import com.jayptucker.heroesevolved.electro.ElectroMoves;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.hydro.HydroCombat;
-import com.jayptucker.heroesevolved.hydro.HydroGeometry;
 import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
@@ -187,7 +185,6 @@ public final class HydroPreview {
         ++age;
         // A new player is enrolled in the Last Day (another dimension, behind a black hold): end it and wake them in the
         // bunker, then let them out of their pod, before anything is staged.
-        if (age == 104) { server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip); return; }
         if (age == 110) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();

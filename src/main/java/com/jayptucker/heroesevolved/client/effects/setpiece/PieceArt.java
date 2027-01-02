@@ -97,13 +97,6 @@ final class PieceArt {
                     KINETIC_JUGGLE, KINETIC_ROW, KINETIC_SEDAN, KINETIC_HANDS_UP, KINETIC_WEIGHTLESS, KINETIC_CATCH_ME, KINETIC_SNOWBALL,
                     KINETIC_BURST, KINETIC_HAMMER, KINETIC_SHADOWS, KINETIC_SLING, KINETIC_NET, KINETIC_HIGH_FIVE, KINETIC_GOOD_DOG, KINETIC_TUG,
                     KINETIC_FOREHEAD, KINETIC_FEET, KINETIC_SCRUFF, KINETIC_ARMS_LENGTH, KINETIC_EIGHT, KINETIC_LIMP, KINETIC_WAKE -> KineticArt.draw(c, a, t);
-            case WITHER_FORM, WITHER_BREACH, WITHER_AURA, WITHER_WARNING, WITHER_PULSE, WITHER_IMPACT,
-                    WITHER_NOVA, WITHER_BACKFIRE, WITHER_PHASE, WITHER_DEATH, WITHER_CANCEL,
-                    WITHER_FIRE, WITHER_WAKE, WITHER_ARC, WITHER_HEAD_WARN, WITHER_MUZZLE,
-                    WITHER_CRACK, WITHER_SPIRES, WITHER_DETONATE, WITHER_TEAR, WITHER_OPEN, WITHER_SPEW,
-                    WITHER_KEY, WITHER_HEART_BREAK, WITHER_WARD_BREAK, WITHER_WARD_HIT, WITHER_MARK, WITHER_MEND,
-                    WITHER_SPARED, WITHER_STEP, WITHER_CAGE, WITHER_WELL, WITHER_HOLD, WITHER_SCATTER, WITHER_UNDERTOW, WITHER_VAULTFALL,
-                    WITHER_COLLAPSE, WITHER_RIBFALL, WITHER_SHED -> WitherArt.draw(c,a,t);
             case END_PORTAL_DORMANT, END_PORTAL_CHANNEL, END_PORTAL_IMPRINT, END_PORTAL_OPEN, END_PORTAL_CANCEL -> PortalArt.draw(c, a, t);
             case OVEREXERTION -> OverexertionArt.draw(c, a, t);
             case CONJURE_COAT, CONJURE_STRIKE, CONJURE_FORM, CONJURE_BREAK -> ConjureArt.draw(c, a, t);
@@ -171,12 +164,8 @@ final class PieceArt {
             case SPEED_DEFLECT -> SpeedArt.deflect(c, a, t);
             case SPEED_DISINTEGRATE -> SpeedArt.disintegrate(c, a, t);
             case SHIELD_BRACE -> ShieldArt.draw(c, a, t);
-            case VILLAGE_MELTDOWN, VILLAGE_SAFE -> VillageArt.draw(c, a, t);
             case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND, GIFT_MARK, GIFT_MARK_BROKEN, GIFT_RETURN, GIFT_BEHEAD -> GiftArt.draw(c, a, t);
-            case BLACKOUT_RISE, BLACKOUT_SINK, BLACKOUT_SURGE -> BlackoutArt.draw(c, a, t);
-            case OVERLOAD_EMBER, OVERLOAD_FIRESTORM, OVERLOAD_DEEP_FREEZE -> OverloadArt.draw(c, a, t);
             case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT, LANDFALL_IMPACT, END_CHUNK_IMPACT -> MeteorArt.draw(c, a, t);
-            case COMPANY_CAMP_LIGHTS -> CompanyArt.campLights(c, a, t);
             case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);
             case METEOR_STRIKE -> MeteorStrikeArt.draw(c, a, t);
             case CRYO_BLAST, CRYO_QUENCH, CRYO_CAST, CRYO_TERRAIN_FROST -> CryoArt.draw(c, a, t);
@@ -251,12 +240,11 @@ final class PieceArt {
             case MATTER_DISC -> AssemblyActs.disc(c, a, t);
             case MATTER_BRACE -> AssemblyBuilds.brace(c, a, t);
             case STORY_BOLT, STORY_GRIP -> StoryArt.draw(c, a, t);
-            case SYLAR_ROOM, SYLAR_LOCK, SYLAR_HURL_MARK, SYLAR_IMPACT, SYLAR_REEL_MARK, SYLAR_REEL, SYLAR_LATTICE_MARK,
+            case SYLAR_HURL_MARK, SYLAR_IMPACT, SYLAR_REEL_MARK, SYLAR_REEL, SYLAR_LATTICE_MARK,
                     SYLAR_LATTICE, SYLAR_ICE_MARK, SYLAR_ICE, SYLAR_FAULT_MARK, SYLAR_FAULT, SYLAR_RING_MARK, SYLAR_RING,
-                    SYLAR_HAND_MARK, SYLAR_HAND, SYLAR_BLUR_MARK, SYLAR_BLUR, SYLAR_HOURS_MARK, SYLAR_HOURS, SYLAR_LIGHT_MARK,
-                    SYLAR_LIGHT, SYLAR_FIZZLE, SYLAR_APPRAISE_MARK, SYLAR_HOLD, SYLAR_TAKE, SYLAR_RELEASE, SYLAR_YOURS_MARK,
-                    SYLAR_YOURS, SYLAR_BACKFIRE, SYLAR_STAGGER, SYLAR_PHASE, SYLAR_COVER, SYLAR_SHOVE, SYLAR_ARRIVE,
-                    SYLAR_DEATH, SYLAR_DUEL_RING, SYLAR_STUDY, GIFT_LANDING_MARK, GIFT_LANE_MARK, SYLAR_DRAIN, SYLAR_BLADE_MARK, SYLAR_BLADE,
+                    SYLAR_HAND_MARK, SYLAR_HAND, SYLAR_BLUR_MARK, SYLAR_BLUR, SYLAR_LIGHT_MARK,
+                    SYLAR_LIGHT, SYLAR_BACKFIRE, SYLAR_STAGGER, SYLAR_PHASE, SYLAR_SHOVE, SYLAR_ARRIVE,
+                    GIFT_LANDING_MARK, GIFT_LANE_MARK, SYLAR_BLADE_MARK, SYLAR_BLADE,
                     SYLAR_SMOKE, SYLAR_SHELL, SYLAR_REACH_MARK, SYLAR_THROW_MARK, SYLAR_WRECK, SYLAR_LIFT,
                     SYLAR_INSIGHT, SYLAR_THRUST_MARK, SYLAR_THRUST, SYLAR_SLAM_MARK, SYLAR_CLASH, SYLAR_UNBOUND, SYLAR_FLING_MARK -> SylarArt.draw(c, a, t);
             case GUN_HEAT, GUN_FROST, GUN_TASER -> WeaponArt.draw(c, a, t);
@@ -272,7 +260,6 @@ final class PieceArt {
             case RELIC_APART, RELIC_THROUGH, RELIC_NEEDLE, RELIC_LENS, RELIC_LAMP -> RelicArt.draw(c, a, t);
             case FLASK -> FlaskArt.draw(c, a, t);
             case SKY_BUBBLE, SKY_HOLDS, PAD_THROW -> SkyArt.draw(c, a, t);
-            case LAST_LIGHT -> LastLightArt.draw(c, a, t);
             case HYDRO_WHIP, HYDRO_SNARE, HYDRO_WAVE, HYDRO_TENDRIL, HYDRO_BURST, HYDRO_SPLASH, HYDRO_WHIRLPOOL,
                     HYDRO_DELUGE, HYDRO_LASH, HYDRO_DAGGER, HYDRO_WHEEL, HYDRO_FLOW, HYDRO_VAULT, HYDRO_UNDERTOW, HYDRO_LOADED,
                     HYDRO_GEYSER_MARK, HYDRO_GEYSER, HYDRO_JET, HYDRO_WALL, HYDRO_HEAL, HYDRO_RAIN,
@@ -368,56 +355,6 @@ final class PieceArt {
             case CRYO_ULT_ARMOUR -> CryoArt.frostArmour(c, a, t);
             case CRYO_ULT_COCOON -> CryoArt.cocoon(c, a, t);
             // Power combos, each half in its power's own art class; the bodies (copies, the carried foe) in BodyCopies.
-            case COMBO_THUNDER_FOLD -> TimeArt.thunderFold(c, a, t);
-            case COMBO_THUNDER_BOLTS -> ElectroArt.thunderBolts(c, a, t);
-            case COMBO_WATER_SPHERE -> HydroArt.waterSphere(c, a, t);
-            case COMBO_WATER_BOLT -> ElectroArt.waterBolt(c, a, t);
-            case COMBO_WATER_CHAIN -> ElectroArt.waterChain(c, a, t);
-            case COMBO_THERMAL_FROST -> CryoArt.thermalFrost(c, a, t);
-            case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
-            case COMBO_COMET_LIFT -> KineticUltArt.comet(c, a, t);
-            case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
-            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES, COMBO_WHIRL_BODY, COMBO_EARTHFALL_BODY -> { }
-            case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);
-            case COMBO_ICEAGE_GLACIER -> CryoArt.iceAgeGlacier(c, a, t);
-            case COMBO_STORM_HAIL -> CryoArt.stormHail(c, a, t);
-            case COMBO_STORM_BOLTS -> ElectroArt.stormBolts(c, a, t);
-            case COMBO_AVALANCHE_BREACH -> VibeArt.avalancheBreach(c, a, t);
-            case COMBO_AVALANCHE_SNOW -> CryoArt.avalancheSnow(c, a, t);
-            case COMBO_ELSEWHEN_BREACHES -> VibeArt.elsewhenBreaches(c, a, t);
-            case COMBO_ELSEWHEN_CLOCKS -> TimeArt.elsewhenClocks(c, a, t);
-            case COMBO_STORMGATE_BREACH -> VibeArt.stormgateBreach(c, a, t);
-            case COMBO_STORMGATE_BOLTS -> ElectroArt.stormgateBolts(c, a, t);
-            case COMBO_SHATTER_GLAZE -> CryoArt.shatterGlaze(c, a, t);
-            case COMBO_SHATTER_NOTES -> SonicArt.shatterNotes(c, a, t);
-            case COMBO_RAILGUN_RAILS -> AssemblyArt.railgunRails(c, a, t);
-            case COMBO_RAILGUN_CHARGE -> ElectroArt.railgunCharge(c, a, t);
-            case COMBO_SYNAPSE_NERVES -> TelepathyArt.synapseNerves(c, a, t);
-            case COMBO_SYNAPSE_BOLT -> ElectroArt.synapseBolt(c, a, t);
-            case COMBO_FALL_BREACHES -> VibeArt.fallBreaches(c, a, t);
-            case COMBO_FALL_DIVE -> FlightArt.fallDive(c, a, t);
-            case COMBO_DOORS_BREACHES -> VibeArt.doorsBreaches(c, a, t);
-            case COMBO_DOORS_TRAILS -> SpeedArt.doorsTrails(c, a, t);
-            case COMBO_WHIRL_WIND -> SpeedArt.whirlWind(c, a, t);
-            case COMBO_WHIRL_FIRE -> PyroArt.whirlFire(c, a, t);
-            case COMBO_ERUPT_CONE -> EarthArt.eruptCone(c, a, t);
-            case COMBO_ERUPT_FIRE -> PyroArt.eruptFire(c, a, t);
-            case COMBO_JAW_TEETH -> EarthArt.jawTeeth(c, a, t);
-            case COMBO_JAW_SPLIT -> QuakeArt.jawSplit(c, a, t);
-            case COMBO_HAMMER_FRAME -> AssemblyArt.hammerFrame(c, a, t);
-            case COMBO_HAMMER_SHOCK -> QuakeArt.hammerShock(c, a, t);
-            case COMBO_EARTHFALL_DIVE -> FlightArt.earthfallDive(c, a, t);
-            case COMBO_EARTHFALL_RING -> QuakeArt.earthfallRing(c, a, t);
-            case COMBO_ECHO_DOME -> ForceArt.echoDome(c, a, t);
-            case COMBO_ECHO_CRY -> SonicArt.echoCry(c, a, t);
-            case COMBO_CONTAIN_SPHERE -> ForceArt.containSphere(c, a, t);
-            case COMBO_CONTAIN_CORE -> RadiationArt.containCore(c, a, t);
-            case COMBO_ZERO_CORE -> RadiationArt.zeroCore(c, a, t);
-            case COMBO_ZERO_BODY -> RegenArt.zeroBody(c, a, t);
-            case COMBO_SUN_WIND -> SpeedArt.whirlWind(c, a, t);
-            case COMBO_SUN_CORE -> RadiationArt.sunCore(c, a, t);
-            case COMBO_FEAR_MIND -> TelepathyArt.fearMind(c, a, t);
-            case COMBO_FEAR_POUNCE -> ShapeArt.fearPounce(c, a, t);
         }
     }
 }

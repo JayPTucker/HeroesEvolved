@@ -174,7 +174,6 @@ public final class TimeIntroPreview {
         var server = mc.getSingleplayerServer();
         worldTicks++;
         // A new world starts players on the Last Day; this preview is about the vision, so wake straight in the bunker.
-        if (worldTicks == 5) onServer(mc, p -> com.jayptucker.heroesevolved.story.prologue.PrologueService.skip(p));
         var city = server.getLevel(TimeIntroService.DIMENSION);
         // After the stasis awakening has let the player go and the city stands, the power wakes.
         if (!granted && worldTicks > 240 && city != null && FractureCity.get(city).ready()) {

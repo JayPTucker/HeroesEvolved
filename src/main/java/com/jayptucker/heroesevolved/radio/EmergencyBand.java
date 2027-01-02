@@ -54,7 +54,8 @@ public final class EmergencyBand {
     static final int NEAR = 96;
     public static final int SAMPLE_RATE = 48000, SAMPLES_PER_TICK = SAMPLE_RATE / 20;
 
-    /** What kind of trouble: the flare's colour on the client (by ordinal; append new kinds at the end). */
+    /** What kind of trouble: the flare's colour on the client (by ordinal; append new kinds at the end). Meltdowns, the three storms, the Company's and Sylar's were Volume One's: nothing calls
+     *  with them now, and their places are kept. */
     public enum Trouble { OTHER, MELTDOWN, RENEGADE, RAID, WILDFIRE, SUPERCELL, BLIZZARD, METEOR, COMPANY, SYLAR }
 
     /** One call going out. */
@@ -160,8 +161,7 @@ public final class EmergencyBand {
     public static boolean live(Call call) { return CALLS.contains(call); }
 
     /**
-     * Whether the village round {@code at} is calling for help already, for anything (a meltdown, a siege, a raid, an
-     * overload, a meteor, the Company): one trouble at a time in a village. Every world event asks this before it starts.
+     * Whether the village round {@code at} is calling for help already, for anything (a siege, a raid, a meteor): one trouble at a time in a village. Every world event asks this before it starts.
      */
     public static boolean troubled(ServerLevel level, BlockPos at) {
         for (Call c : CALLS) if (c.level == level && com.jayptucker.heroesevolved.village.Villages.within(level, at, c.at)) return true;

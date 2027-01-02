@@ -66,7 +66,6 @@ final class JadeClient {
             registration.hideTarget(ModEntities.HEFT.get());
             registration.hideTarget(ModEntities.TEMPORAL_GHOST_BLOCK.get());
             registration.hideTarget(ModEntities.QUAKE_DEBRIS.get());
-            registration.hideTarget(ModEntities.RIFT_SKULL.get());
             registration.hideTarget(ModEntities.END_BOLT.get());
             registration.hideTarget(ModEntities.RIFT_GLOB.get());
             registration.hideTarget(ModEntities.LATE_LIGHT.get());
@@ -88,9 +87,6 @@ final class JadeClient {
         }));
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));
-        HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
-        HeroesJadePlugin.guard("clockwork", () -> registration.registerEntityComponent(Clockwork.INSTANCE,
-                com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.class));
         HeroesJadePlugin.guard("companion", () -> registration.registerEntityComponent(Companion.INSTANCE,
                 com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
@@ -239,24 +235,6 @@ final class JadeClient {
         @Override public ResourceLocation getUid() { return UID; }
     }
 
-    /** A villager whose power is running away with him: a warning to get clear. */
-    private enum Meltdown implements IEntityComponentProvider {
-        INSTANCE;
-
-        private static final ResourceLocation UID = HeroesJadePlugin.id("meltdown");
-
-        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            try {
-                if (SetPieceClient.boundTo(Piece.VILLAGE_MELTDOWN, accessor.getEntity().getId()) != null)
-                    tooltip.add(Component.translatable("jade.heroesevolved.meltdown").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-            } catch (Throwable t) {
-                HeroesJadePlugin.fail("meltdown tooltip", t);
-            }
-        }
-
-        @Override public ResourceLocation getUid() { return UID; }
-    }
-
     /** Peter or Claire: following someone, waiting where they were told, at home or guarding it, asleep in bed, or down and mending. */
     private enum Companion implements IEntityComponentProvider {
         INSTANCE;
@@ -287,29 +265,6 @@ final class JadeClient {
                 }
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("companion tooltip", t);
-            }
-        }
-
-        @Override public ResourceLocation getUid() { return UID; }
-    }
-
-    /** Sylar's clockwork: the time left on its dial, how far it is undone, or that it has stopped. */
-    private enum Clockwork implements IEntityComponentProvider {
-        INSTANCE;
-
-        private static final ResourceLocation UID = HeroesJadePlugin.id("clockwork");
-
-        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            try {
-                if (!(accessor.getEntity() instanceof com.jayptucker.heroesevolved.story.sylar.ClockworkCharge c)) return;
-                if (c.stopped()) { tooltip.add(Component.translatable("jade.heroesevolved.clockwork.stopped").withStyle(ChatFormatting.GREEN)); return; }
-                int s = (c.fuse() + 19) / 20;
-                tooltip.add(Component.translatable("jade.heroesevolved.clockwork.left", s / 60 + ":" + String.format("%02d", s % 60))
-                        .withStyle(c.fuse() <= com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.LAST ? ChatFormatting.RED : ChatFormatting.GOLD));
-                if (c.undone() > 0) tooltip.add(Component.translatable("jade.heroesevolved.clockwork.undone",
-                        Math.round(100F * c.undone() / com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.UNDO)).withStyle(ChatFormatting.YELLOW));
-            } catch (Throwable t) {
-                HeroesJadePlugin.fail("clockwork tooltip", t);
             }
         }
 

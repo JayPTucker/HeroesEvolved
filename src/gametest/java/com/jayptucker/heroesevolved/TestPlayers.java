@@ -53,4 +53,26 @@ public final class TestPlayers {
         p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3))));
         return p;
     }
+
+    /** A real player (a FakePlayer can't be hurt by everything, and can't die), its packets dropped. */
+    public static ServerPlayer real(GameTestHelper h, net.minecraft.core.BlockPos at, String name) {
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+        };
+        try {
+            var grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            grace.setAccessible(true);
+            grace.setInt(p, 0);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(at)));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+        h.getLevel().addNewPlayer(p);
+        return p;
+    }
 }

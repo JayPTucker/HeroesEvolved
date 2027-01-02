@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.village;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.gifted.Gift;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -199,14 +198,13 @@ public final class Villagers {
 
     /**
      * Must this villager stay the entity they are right now? Scenes and running events hold them by reference, so they
-     * are not replaced mid-way: an actor, anyone carried or riding, anyone with one of our live tags (a traveller, a
-     * prisoner, a courier), and anyone in a meltdown or a storm.
+     * are not replaced mid-way: an actor, anyone carried or riding, anyone with one of our live tags (a traveller,
+     * a courier).
      */
     public static boolean staysAsIs(Villager villager) {
         if (isActor(villager) || villager.isPassenger() || EntityCarryService.isBeingCarried(villager)) return true;
         for (String tag : villager.getTags()) if (tag.startsWith(OUR_TAGS) && !tag.equals(Gift.TAG)) return true;
-        var data = villager.getPersistentData();
-        return data.contains(VillagerMeltdown.TAG) || data.contains(Overloads.TAG);
+        return false;
     }
 
     @SubscribeEvent

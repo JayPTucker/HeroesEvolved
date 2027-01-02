@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
-import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
@@ -55,14 +54,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /**
- * Sylar's second fight, in the frozen city of the way back ({@code docs/time-travel-plan.md}, "The fight as designed for
+ * Sylar's second fight, in the frozen city of the way back ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for
  * step 5"). It begins at the stab, when the film's Sylar hands over to the real one, and runs until everyone goes home.
  * One fight at a time, as there is one trip. The way back's moment ({@code time/wayback/WayBackPast}) begins it, ticks it
  * on the server tick with the travellers as they stand, and ends it.
  * <p>
  * Three places across the city ({@link FrozenCityGeometry#anchor}), locks every power answers through the one table
- * ({@link BossLocks}), the Collection's caps and windows, and his moves ({@link FrozenCityMoves}). A fighter who would die
- * kneels instead (asked through {@code Downed.downed}) until a friend lifts them; a killing blow on the holder loses the
+ * ({@link BossLocks}), his caps and windows ({@code SylarGeometry}), and his moves ({@link FrozenCityMoves}). A fighter who would die
+ * kneels instead (asked through {@code combat/OneKnee}) until a friend lifts them; a killing blow on the holder loses the
  * hold, and with it the fight.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -188,9 +187,8 @@ public final class FrozenCityFight {
         boolean bolt;
         float perchDown;
         final List<Vec3> perches = new ArrayList<>();
-        /** The Light: rising for it; whether it is the fireball's breath instead; falling off a roof (ticks, or -1). */
+        /** The Light: rising for it; falling off a roof (ticks, or -1). */
         double hoverY = Double.NaN;
-        boolean breath;
         int dropping = -1;
         final List<Wreck> wrecks = new ArrayList<>();
         final Map<UUID, Kneel> kneeling = new HashMap<>();
@@ -1003,7 +1001,7 @@ public final class FrozenCityFight {
     // Down on one knee, and lifting a friend
     // ------------------------------------------------------------------
 
-    /** Whether {@code entity} is down on one knee in the fight (the one question, {@code Downed.downed}, asks this). */
+    /** Whether {@code entity} is down on one knee in the fight (the one question, {@code combat/OneKnee}, asks this). */
     public static boolean kneeling(Entity entity) {
         Fight f = fight;
         return f != null && entity instanceof ServerPlayer p && f.kneeling.containsKey(p.getUUID());
@@ -1034,7 +1032,7 @@ public final class FrozenCityFight {
 
     /**
      * A friend holding use on someone kneeling (each repeat of the held key is one call): three seconds of it lifts them.
-     * Called by {@code Downed.help}.
+     * Called by {@code combat/OneKnee}.
      */
     public static void help(ServerPlayer down, ServerPlayer friend) {
         Fight f = fight;

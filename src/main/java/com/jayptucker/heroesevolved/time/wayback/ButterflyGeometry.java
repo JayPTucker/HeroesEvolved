@@ -5,7 +5,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The butterfly effect (the user, December 21, 2026; docs/time-travel-plan.md, "The butterfly effect"): Sylar is on one
+ * The butterfly effect (the user, December 21, 2026; docs/volume-one/way-back-plan.md, "The butterfly effect"): Sylar is on one
  * knee, one blow from dead, and the Space-Time player stands over him with it raised. As it falls, the same player from
  * some later day folds in between the two of them, a hand thrown out at their own younger self, and shouts "NO!" in their
  * face. Before they can say why they fade in and out of reality and are gone: coming here undid the days they came from.

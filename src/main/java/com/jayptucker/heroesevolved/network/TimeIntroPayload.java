@@ -16,34 +16,9 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
     public TimeIntroPayload(int stage) { this(stage, java.util.List.of()); }
 
     public static final int ARRIVAL = 0, DETONATION = 1, RETURN = 2, BLAST_SOUND = 3, CANCEL = 4;
-    // 5 to 9 were the retired avenue at 6:14's, and 13 and 14 Night Three's and the Hourglass Annex's: never reuse them.
+    // 5 to 9, 13 to 48, 57 and 58 were Volume One's (the Last Day, the bunker, what came after): free for anything new.
     /** The vision: Sprague's glow noticed, the sirens, and time stopping a few blocks from the wave. */
     public static final int GLOW = 10, SIREN = 11, FREEZE = 12;
-    /** Waking in the stasis bunker: the pod alarm, from the moment the power comes back until the lid opens. */
-    public static final int BUNKER_ALARM = 15;
-    /** The sleeper stepped out of the pod: the alarm stops, and with POWER the main breaker closes as well. */
-    public static final int BUNKER_POWER = 16, BUNKER_QUIET = 17;
-    /** Someone else is waking: the alarm as heard out in the bunker, until a BUNKER_POWER or BUNKER_QUIET. */
-    public static final int BUNKER_HALL_ALARM = 18;
-    /**
-     * The Last Day (story/prologue): waking in your apartment, the ordinary evening, the light (players: the run's length
-     * in ticks), the sirens, reaching the safe house, sealed in a pod as the city screams, the blast heard through rock,
-     * and the end of it all (on to the bunker, 103 years later).
-     */
-    public static final int PROLOGUE_APARTMENT = 19, PROLOGUE_EVENING = 20, PROLOGUE_LIGHT = 21, PROLOGUE_SIRENS = 22,
-            PROLOGUE_UNDERGROUND = 23, PROLOGUE_POD = 24, PROLOGUE_BLAST = 25, PROLOGUE_END = 26,
-            /** Noah's scene begins: the objective line steps aside for the dialogue. */
-            PROLOGUE_NOAH = 27,
-            /** Sealed in the Helix Ward's private pod instead of the hall (in place of PROLOGUE_POD). */
-            PROLOGUE_WARD = 28,
-            /** "103 years later...": the title over the black. */
-            PROLOGUE_YEARS = 29;
-    /** The waking's music, fading in and looping until the player leaves the bunker, then fading away (client/sound/BunkerMusic). */
-    public static final int BUNKER_MUSIC = 30, BUNKER_EXIT = 31;
-    /** At the head of the bunker's stair: the waking's music fades and the user's "Exit the Bunker" plays, once (BunkerMusic). */
-    public static final int BUNKER_TOP = 57;
-    /** Joining the Last Day: the black card that says to turn the music up, while Odessa loads (client/effects/intro/MusicCard). */
-    public static final int PROLOGUE_MUSIC_CARD = 58;
     /**
      * The way back (time/wayback) and the Vibe owner's vision of it: the Last Day's ending held still at the awakening's
      * frame ({@code players} as VISION_SWORD's), only to watch: no caption, no instructions, no sword to grab.
@@ -87,28 +62,6 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      * Its film starts now (client/effects/intro/WakeFilm), on time/wayback/WakeGeometry.
      */
     public static final int PAST_WAKE = 69;
-    /**
-     * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
-     * get to the stair; and before the doors open, go down to the lobby.
-     */
-    public static final int PROLOGUE_DIG = 32, PROLOGUE_LIFT = 33, PROLOGUE_CARRYING = 34, PROLOGUE_GO = 35, PROLOGUE_LOBBY = 36;
-    /**
-     * Guynorman and Theresa (story/prologue/LastDayFamily): go out and see what that was; get to him under the slab;
-     * find Theresa up the avenue; go back to him; stay with him; lift him once Peter has freed him; carry him through
-     * the breach.
-     */
-    public static final int PROLOGUE_OUTSIDE = 37, PROLOGUE_GUYNORMAN = 38, PROLOGUE_FAMILY = 39, PROLOGUE_BACK = 40,
-            PROLOGUE_STAY = 41;
-    /** Sylar's snatch (story/prologue/LastDaySnatch): its start, who, where they stood and Peter's hit, for the drawing. */
-    public static final int PROLOGUE_SNATCH = 42;
-    /**
-     * The ending (story/prologue/LastDayFinale): lift Guynorman; carry him through the breach; go through it; Peter's rescue
-     * (its timeline, for the drawing); the cinematic (its start and places).
-     */
-    public static final int PROLOGUE_LIFT_GUY = 43, PROLOGUE_BREACH_CARRY = 44, PROLOGUE_BREACH = 45, PROLOGUE_RESCUE = 46,
-            PROLOGUE_FINALE = 47;
-    /** Inside the City Market on the errand: look round for what you came for. */
-    public static final int PROLOGUE_MARKET = 48;
     /**
      * The Space-Time vision (December 2026). VISION_SWORD: the first act, the Last Day's ending held still at the moment
      * Sylar appears ({@code players}: the film's places, {@code Finale.encode}, then the still's film tick in tenths).

@@ -23,10 +23,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
-import com.jayptucker.heroesevolved.story.sylar.CollectionArena;
-import com.jayptucker.heroesevolved.story.sylar.SylarCommands;
-import com.jayptucker.heroesevolved.story.sylar.SylarData;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 
 import java.util.Comparator;
 import java.util.List;
@@ -161,9 +157,8 @@ public final class AdminService {
             AdminActionPayload.Action.RESET_PROGRESS, AdminActionPayload.Action.REFILL_ENERGY,
             AdminActionPayload.Action.TOGGLE_UNLIMITED_ENERGY, AdminActionPayload.Action.RESET_COOLDOWNS,
             AdminActionPayload.Action.FULL_HEAL, AdminActionPayload.Action.TOGGLE_GOD_MODE,
-            AdminActionPayload.Action.SET_ATTENTION, AdminActionPayload.Action.RESET_GUIDANCE,
+            AdminActionPayload.Action.RESET_GUIDANCE,
             AdminActionPayload.Action.GIVE_SURVIVOR_JOURNAL, AdminActionPayload.Action.GIVE_RADIO,
-            AdminActionPayload.Action.SYLAR_TICKET, AdminActionPayload.Action.SYLAR_NEXT,
             AdminActionPayload.Action.SET_CLASS, AdminActionPayload.Action.RESPEC_SKILLS,
             AdminActionPayload.Action.RESET_LOADOUT, AdminActionPayload.Action.ADD_TRAINING,
             AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS,
@@ -218,7 +213,6 @@ public final class AdminService {
                 value = 1;
             }
             case ADD_MASTERY -> value = Math.clamp(value, 1, MAXIMUM_MASTERY_GRANT);
-            case SET_ATTENTION -> value = Math.clamp(value, 0, 100);
             case TAKE_SKILL_POINTS -> {
                 value = Math.clamp(value, -com.jayptucker.heroesevolved.progression.PowerJourney.MAX_TAKEN,
                         com.jayptucker.heroesevolved.progression.PowerJourney.MAX_TAKEN);
@@ -290,12 +284,9 @@ public final class AdminService {
             case TOGGLE_GOD_MODE -> "God mode " + (value == 1 ? "on" : value == 2 ? "off" : "toggle");
             case RESET_COOLDOWNS -> "Reset cooldowns";
             case FULL_HEAL -> "Full heal";
-            case SET_ATTENTION -> "Company attention " + value;
             case RESET_GUIDANCE -> "Replay tips";
             case GIVE_SURVIVOR_JOURNAL -> "Give civilian journal";
             case GIVE_RADIO -> "Give tuned radio";
-            case SYLAR_TICKET -> "Give Repair Ticket";
-            case SYLAR_NEXT -> "Advance Sylar's story";
             case SET_CLASS -> "Class: " + (argument.isEmpty() ? "?" : argument.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + argument.substring(1));
             case RESPEC_SKILLS -> "Respec skills";
             case RESET_SKILL_TREE -> (argument.equals("all") ? "Reset every skill tree"
@@ -327,14 +318,11 @@ public final class AdminService {
 
     private static boolean needsTarget(AdminActionPayload.Action action) {
         return switch (action) {
-            case START_ECLIPSE, STOP_ECLIPSE, ECLIPSE_TOTALITY, SYLAR_DISMISS, MELTDOWN_CANCEL, SKIP_TO_POD,
+            case START_ECLIPSE, STOP_ECLIPSE, ECLIPSE_TOTALITY,
                     EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS, NEW_POWER_CLEAR_ALL, STORY_GO, STORY_WAIT -> false;
             default -> true;
         };
     }
-
-    /** The longest and shortest meltdown the menu starts, in seconds. */
-    private static final int MELTDOWN_MIN = 5, MELTDOWN_MAX = 600;
 
     /** {@code admin} is null when a waiting edit is applied at login or a command runs from the console. */
     private static String perform(
@@ -367,15 +355,10 @@ public final class AdminService {
                 com.jayptucker.heroesevolved.turning.NoonFight.stop();
                 for (var player : List.copyOf(server.getPlayerList().getPlayers())) {
                     com.jayptucker.heroesevolved.intro.PowerIntroService.forget(player);
-                    AdminEvents.cancel(server, player, "prologue");
                 }
                 AdminEvents.cancelAllRaids(server);
                 com.jayptucker.heroesevolved.time.intro.TimeIntroService.shutdown(server);
                 yield "Cancelled world events, queued incidents and active stories. Surviving mobs and existing world damage remain.";
-            }
-            case SET_ATTENTION -> {
-                com.jayptucker.heroesevolved.company.CompanyAttention.set(target, Math.clamp(request.value(), 0, 100));
-                yield "Set " + name + "'s Company attention to " + Math.clamp(request.value(), 0, 100) + ".";
             }
             case CANCEL_INTRO -> {
                 com.jayptucker.heroesevolved.intro.PowerIntroService.forget(target);
@@ -416,7 +399,6 @@ public final class AdminService {
             case INCIDENT_AWAKENING -> AdminEvents.incident(target, com.jayptucker.heroesevolved.village.VillageIncidents.Kind.AWAKENING);
             case INCIDENT_RENEGADE -> AdminEvents.incident(target, com.jayptucker.heroesevolved.village.VillageIncidents.Kind.RENEGADE);
             case INCIDENT_GUARDIAN -> AdminEvents.incident(target, com.jayptucker.heroesevolved.village.VillageIncidents.Kind.GUARDIAN);
-            case INCIDENT_MELTDOWN -> AdminEvents.incident(target, com.jayptucker.heroesevolved.village.VillageIncidents.Kind.MELTDOWN);
             case RAID_STOP -> AdminEvents.cancel(server, target, "raid");
             case REMOVE_POWER -> PlayerAbilityService.removeAssignedAbility(target)
                     ? "Removed " + name + "'s power."
@@ -475,28 +457,6 @@ public final class AdminService {
             case ECLIPSE_TOTALITY -> EclipseService.beginTotality(server)
                     ? "Totality: every power falls silent."
                     : "It is already totality.";
-            case SYLAR_TICKET -> {
-                com.jayptucker.heroesevolved.story.sylar.RepairTicketItem.give(target);
-                yield "A Repair Ticket is in " + name + "'s pocket.";
-            }
-            case SYLAR_NEXT -> com.jayptucker.heroesevolved.story.sylar.SylarStory.next(target);
-            case SYLAR_FIGHT -> {
-                var refused = CollectionArena.operatorRefusal(target);
-                if (refused != null) yield refused.getString();
-                yield CollectionArena.open(target, true) != null ? name + " is in the Collection. Gray & Sons is open." : "The Collection couldn't be opened.";
-            }
-            case SYLAR_DISMISS -> {
-                boolean was = CollectionArena.open();
-                CollectionArena.end(server, CollectionArena.Outcome.ABANDONED);
-                yield was ? "Gray & Sons is closed; everyone is going home." : "No fight is on.";
-            }
-            case MELTDOWN_START -> {
-                int seconds = Math.clamp(request.value(), MELTDOWN_MIN, MELTDOWN_MAX);
-                yield VillagerMeltdown.startNear(target.serverLevel(), target.position(), seconds * 20) != null
-                        ? "A villager near " + name + " has started to glow: " + seconds + " seconds."
-                        : "No grown villager within " + VillagerMeltdown.NEAR + " blocks of " + name + ".";
-            }
-            case MELTDOWN_CANCEL -> AdminEvents.cancel(server, target, "meltdown");
             case RAID_START -> AdminEvents.start(server, target, "raid", 0);
             case GIVE_RADIO -> {
                 var radio = EmergencyBand.radio();
@@ -512,12 +472,6 @@ public final class AdminService {
                 yield "Teleported to " + name + ".";
             }
             case OPEN_INVENTORY -> admin == null ? "That needs an operator in the world." : PlayerItemsMenu.open(admin, target);
-            case SKIP_TO_POD -> switch (com.jayptucker.heroesevolved.story.prologue.PrologueService.toPods(server)) {
-                case JUMPED -> "The Last Day skips ahead: everyone is sealed in their cryopods.";
-                case QUEUED -> "The city is still being built: the Last Day will start at the cryopods.";
-                case ALREADY -> "Everyone is already in their cryopods.";
-                case NONE -> "No Last Day is playing. It starts when a new player joins.";
-            };
             case SET_CLASS -> setClass(target, request.argument());
             // The old Respec button (and its waiting edits) is a reset of the power they hold that keeps the class.
             case RESPEC_SKILLS -> resetTree(target, "", false);
@@ -719,7 +673,10 @@ public final class AdminService {
         MinecraftServer server = admin.getServer();
         ServerPlayer target = selected == null ? null : server.getPlayerList().getPlayer(selected);
         int maximumLevel = target == null ? PowerLevels.maxLevel() : PlayerProgressionService.maxLevel(target);
+        // With Volume One untold its eighteen are on the list only where the console has let old powers be given (New world, Powers).
+        boolean old = com.jayptucker.heroesevolved.story.VolumeOne.told() || com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).oldPowers();
         List<String> powers = AbilityRegistry.ABILITIES.keySet().stream()
+                .filter(power -> old || com.jayptucker.heroesevolved.newpower.NewPowers.is(power))
                 .map(ResourceLocation::toString)
                 .sorted()
                 .toList();
@@ -772,13 +729,7 @@ public final class AdminService {
         int flags = 0;
         if (EclipseService.isActive(server)) flags |= AdminStatePayload.World.ECLIPSE;
         if (EclipseService.isTotality(server)) flags |= AdminStatePayload.World.TOTALITY;
-
-        if (CollectionArena.sylar() != null) flags |= AdminStatePayload.World.SYLAR;
-        String sylar = SylarCommands.status(server);
-
-        if (!VillagerMeltdown.all().isEmpty()) flags |= AdminStatePayload.World.MELTDOWN;
-        if (com.jayptucker.heroesevolved.story.prologue.PrologueService.podsAhead()) flags |= AdminStatePayload.World.LAST_DAY;
-        String village = VillagerMeltdown.describe() + " Queued incidents: " + com.jayptucker.heroesevolved.village.VillageIncidents.pending() + ".";
+        String village = "Queued incidents: " + com.jayptucker.heroesevolved.village.VillageIncidents.pending() + ".";
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             var raid = p.serverLevel().getRaidAt(p.blockPosition());
             if (raid != null && raid.isActive()) {
@@ -795,7 +746,7 @@ public final class AdminService {
             radio = EmergencyBand.FREQUENCY + " FM on air: " + (calls == 0 ? "quiet." : calls + (calls == 1 ? " call." : " calls."));
         } else radio = "Radio mod not answering: calls go out as subtitles only.";
 
-        return new AdminStatePayload.World(EclipseService.describe(server).getString(), sylar, village, radio, flags);
+        return new AdminStatePayload.World(EclipseService.describe(server).getString(), village, radio, flags);
     }
 
     private static AdminStatePayload.PlayerEntry describe(
@@ -905,17 +856,11 @@ public final class AdminService {
         return name + " (" + team.members().size() + (team.friendlyFire() ? ", PvP on" : "") + ")";
     }
 
-    /** Where Sylar's story stands with them. */
+    /** Their Formula and the Shanti strain, where they have had either. */
     private static String story(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
-        if (server == null) return "";
-        SylarData data = SylarData.get(server);
-        int wins = data.wins(player.getUUID());
-        String[] stages = {"asleep", "awake in Level 5", "out of his cell", "beaten"};
-        SylarData.Stalk s = data.stalkOrNull(player.getUUID());
-        return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
-                + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
-                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player);
+        if (player.getServer() == null) return "";
+        String said = formula(player) + shanti(player);
+        return said.startsWith("; ") ? said.substring(2) : said;
     }
 
     /** "; Shanti strain: fever, 2.0 min in (...)", or nothing for a body it has never touched. */

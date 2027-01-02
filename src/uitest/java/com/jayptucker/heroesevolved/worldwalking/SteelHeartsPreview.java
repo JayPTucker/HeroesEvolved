@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.uitest.PreviewQuiet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -81,7 +80,6 @@ public final class SteelHeartsPreview {
         age++;
         if (age % 20 == 0) { ClientScreenTintState.clear(); mc.getToasts().clear(); }
         switch (age) {
-            case 104 -> server(PrologueService::skip);
             case 120 -> server(p -> {
                 CryoChamberService.release(p);
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));

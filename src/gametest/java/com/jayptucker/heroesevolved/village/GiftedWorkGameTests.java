@@ -1,11 +1,9 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Renegades;
-import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +11,6 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -268,24 +265,6 @@ public final class GiftedWorkGameTests {
             h.assertTrue(VillageMemory.of(h.getLevel(), bell).standing(p.getUUID()) == before + 1, "Their village thinks better of them");
             h.succeed();
         } finally { cleanup(h, bell, v, p); }
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 300, batch = "work.suppressed")
-    public static void noWorkNearASuppressor(GameTestHelper h) {
-        BlockPos bell = bell(h), forge = at(h, 2, 2);
-        h.getLevel().setBlockAndUpdate(forge, Blocks.FURNACE.defaultBlockState());
-        Villager v = guardian(h, 9, 9, ModAbilities.PYROKINESIS_ID);
-        CompanyAgentEntity quiet = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.SUPPRESSOR,
-                Vec3.atBottomCenterOf(at(h, 5, 5)), 0, true);
-        quiet.setNoAi(true);   // his field doesn't need his AI; standing still, it covers the forge and the guardian both
-        h.getLevel().addFreshEntity(quiet);
-        GiftedWork.now(v);
-        h.runAfterDelay(240, () -> {
-            try {
-                h.assertTrue(!h.getLevel().getBlockState(forge).getValue(BlockStateProperties.LIT), "Their gift is quiet: no fire");
-                h.succeed();
-            } finally { cleanup(h, bell, v, quiet); }
-        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "work.home")

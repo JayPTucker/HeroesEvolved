@@ -25,8 +25,7 @@ import java.util.Map;
  * No gun gets past his hand (the user, December 23, 2026: "Make sure in all of sylar's fights he can block bullets even
  * nullifier rounds"). In every fight of his a bullet stops in the air in front of him, hangs there a moment, and the same
  * round goes back at whoever fired it: a Nullifier's and a Longshot's too, from any distance, however many come at once
- * (past {@link #MAX_HELD} he knocks them out of the air). A round that reaches him while he reels in his Collection still
- * switches his gifts off, but never this. The End has its own rules for what is shot at him ({@code endgame/InheritanceGifts}).
+ * (past {@link #MAX_HELD} he knocks them out of the air). The End has its own rules for what is shot at him ({@code endgame/InheritanceGifts}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SylarProjectiles {
@@ -37,12 +36,11 @@ public final class SylarProjectiles {
     /** How near his body the path of a round fired from inside his reach must pass, to have been meant for him. */
     private static final double MEANT = .4;
     /**
-     * Whether his hand is up. Reeling, down or dying in his Collection it isn't, nor inside an Ability Dampener's field or
-     * while a power silences him. The duel and the frozen city give him no such moment: there it always is.
+     * Whether his hand is up: always, but inside an Ability Dampener's field or while a power silences him.
      */
     private static boolean ready(SylarEntity boss) {
-        return boss.isAlive() && !boss.isRemoved() && !boss.inheritance() && (boss.fighting() || boss.actor() || boss.dueling())
-                && boss.stagger <= 0 && boss.downed < 0 && boss.dying < 0 && !Dampening.dampenedPastRounds(boss);
+        return boss.isAlive() && !boss.isRemoved() && !boss.inheritance() && (boss.fighting() || boss.actor())
+                && !Dampening.dampenedPastRounds(boss);
     }
     public static boolean intercept(ServerLevel level, Entity entity, Vec3 from, Vec3 to) {
         if (!(entity instanceof Projectile shot) || shot.isRemoved()) return false;

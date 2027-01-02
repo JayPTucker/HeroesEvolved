@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.dialogue.Speech;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
-import com.jayptucker.heroesevolved.story.sylar.SylarStalk;
 import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
@@ -300,7 +299,7 @@ public final class Reveal {
     static void says(SylarEntity him, Collection<ServerPlayer> audience, Collection<ServerPlayer> party, int age) {
         int line = EndGeometry.reveal(age);
         if (line >= 0) say(him, audience, Component.translatable("endgame.heroesevolved.reveal." + line));
-        if (age == EndGeometry.ARRIVAL_AT) for (ServerPlayer p : party) SylarStalk.arrival(p, him);
+        if (age == EndGeometry.ARRIVAL_AT) for (ServerPlayer p : party) SylarVoice.tell(p, him, "endgame.heroesevolved.arrival.new");
     }
     private static void say(@Nullable SylarEntity him, Collection<ServerPlayer> audience, Component line) {
         for (ServerPlayer p : audience) Speech.say(p, him, SylarVoice.NAME, SylarVoice.VOICE, line, false, EndGeometry.ARENA_RADIUS * 2);

@@ -153,21 +153,18 @@ public final class BlackHoleGameTests {
 
     /**
      * Those who opened the End and are online elsewhere as he dies: once it has everyone it drew, they are told, and taken
-     * ten seconds later. In the Asylum nothing is said and nothing takes them until they are home; burned out there, with no
-     * power, they cross all the same.
+     * ten seconds later. Whoever has no power left crosses all the same.
      */
     @GameTest(template = "rewind_empty", batch = "hole_online", timeoutTicks = 900)
-    public static void anOpenerElsewhereIsTakenAfterTheOthersAndNeverOutOfTheAsylum(GameTestHelper h) {
+    public static void anOpenerElsewhereIsTakenAfterTheOthers(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
         HoleData data = HoleData.get(server);
-        ServerLevel asylum = server.getLevel(com.jayptucker.heroesevolved.asylum.Asylum.DIMENSION);
         ServerPlayer there = EndBattleGameTests.player(h, 16), away = EndBattleGameTests.player(h, 16), burnt = EndBattleGameTests.player(h, 16),
-                back = EndBattleGameTests.player(h, 16), other = EndBattleGameTests.player(h, 16);
-        for (ServerPlayer p : List.of(away, other)) p.setServerLevel(server.overworld());
-        // One spent their last life against him; one logged out in there, and is back.
-        for (ServerPlayer p : List.of(burnt, back)) p.setServerLevel(asylum);
-        for (ServerPlayer p : List.of(there, away, burnt, back)) com.jayptucker.heroesevolved.endportal.PortalPactLink.opened(server, p);
+                other = EndBattleGameTests.player(h, 16);
+        for (ServerPlayer p : List.of(away, burnt, other)) p.setServerLevel(server.overworld());
+        for (ServerPlayer p : List.of(there, away, burnt)) com.jayptucker.heroesevolved.endportal.PortalPactLink.opened(server, p);
+        com.jayptucker.heroesevolved.ability.service.PowerWipe.unmake(burnt);
         there.setPos(60, 70, 0);
         boolean[] watching = {true};
         long[] told = {-1};
@@ -180,28 +177,15 @@ public final class BlackHoleGameTests {
             }
         });
         BlackHole.open(end(h), new Vec3(.5, 90, .5), List.of(there));
-        BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(back));
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(away), "The one who was elsewhere is taken after the others"))
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(away) && BlackHole.held(burnt), "Those who were elsewhere are taken after the others"))
                 .thenExecute(() -> {
                     long waited = server.overworld().getGameTime() - told[0];
                     h.assertTrue(told[0] >= 0 && Math.abs(waited - BlackHole.WARNED) <= 2, "About ten seconds after they are told: " + waited);
                     h.assertTrue(data.held(away.getUUID()).how().equals("late") && EndBattleGameTests.heard(away, COMING) == 1, "Told once");
                 })
                 .thenExecuteAfter(BlackHole.WARNED + 40, () -> {
-                    for (ServerPlayer p : List.of(burnt, back))
-                        h.assertTrue(!BlackHole.held(p) && EndBattleGameTests.heard(p, "You gave the ring") == 0, "In the Asylum: not taken, not a word");
                     h.assertTrue(!BlackHole.held(other) && EndBattleGameTests.heard(other, "You gave the ring") == 0, "And nothing for someone who gave no offering");
-                    com.jayptucker.heroesevolved.ability.service.PowerWipe.unmake(burnt);
-                    for (ServerPlayer p : List.of(burnt, back)) p.setServerLevel(server.overworld());
-                })
-                .thenExecuteAfter(20, () -> {
-                    for (ServerPlayer p : List.of(burnt, back))
-                        h.assertTrue(!BlackHole.held(p) && EndBattleGameTests.heard(p, COMING) == 1, "Home: told first");
-                })
-                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(burnt) && BlackHole.held(back), "Then taken"))
-                .thenExecute(() -> {
-                    h.assertTrue(!BlackHole.held(other), "Someone who opened nothing is never taken");
                     data.release(burnt.getUUID());
                     h.assertTrue(com.jayptucker.heroesevolved.newworld.Crossing.cross(burnt, "late", GameType.SURVIVAL, true) && NewWorld.crossed(burnt)
                             && com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(burnt.getUUID()).power() == null, "With no power left to lose, they cross all the same");

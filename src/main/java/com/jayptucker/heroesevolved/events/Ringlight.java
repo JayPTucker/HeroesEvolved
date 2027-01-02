@@ -7,6 +7,9 @@ import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -58,7 +61,22 @@ public final class Ringlight {
     /** Whether {@code player} stands in the light of a ring of fire: out under the sun it is on, with no roof over them. */
     public static boolean under(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && EclipseService.phaseOver(player.serverLevel()) == EclipseTimeline.Phase.RING
-                && !Blackout.roofed(player.level(), BlockPos.containing(player.getEyePosition()));
+                && !roofed(player.level(), BlockPos.containing(player.getEyePosition()));
+    }
+
+    /**
+     * Whether something that shuts out the sky stands over {@code eye}: read from the blocks themselves, not the sky
+     * light (which lags a block placed or broken) or the motion heightmap (which counts glass and barriers as roofs).
+     */
+    public static boolean roofed(Level level, BlockPos eye) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, eye.getX(), eye.getZ());
+        BlockPos.MutableBlockPos at = eye.mutable();
+        for (int y = eye.getY() + 1; y < top; y++) {
+            at.setY(y);
+            BlockState state = level.getBlockState(at);
+            if (!state.isAir() && !state.propagatesSkylightDown(level, at)) return true;
+        }
+        return false;
     }
 
     /** Lights {@code player}, or keeps them lit, for {@code ticks}. Whoever wasn't sees the ring close round them. */

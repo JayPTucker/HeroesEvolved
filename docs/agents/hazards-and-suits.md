@@ -12,12 +12,12 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
 [docs/protective-suits.md](../../docs/protective-suits.md).
 
 - **One field for anything melting down.** `MeltdownField.tick(core, progress, held)` is called every tick by whatever is
-  melting down (RadiationService's detonation loop, `VillagerMeltdown.tick`): shock waves, the lethal near-field and the
+  melting down (RadiationService's detonation loop; Volume One's villagers did too): shock waves, the lethal near-field and the
   decaying ground all scale from `progress`. A core that stops being ticked ends itself after five ticks. A new thing
   that melts down (a boss, a reactor block) is one call, not a copy.
 - **A hazard is nobody's blow.** Meltdown heat and friction are their own damage types (`hazard/HazardDamage`) with no
   attacker when a player is the source, so PvP rules don't stop a co-op meltdown from killing friends (vanilla only
-  gates damage whose causing entity is a player). A villager's meltdown names him, for the death message.
+  gates damage whose causing entity is a player).
 - **Suits are a question, not armor points.** `Suits.radiation(entity)` (a quarter a piece of either suit),
   `sealed`, `friction`, `frictionProof` and `meltdownProof` are the one place that decides protection; the damage code
   multiplies by `1 - shield` and calls `Suits.wear`. Ordinary armor is bypassed by the damage types' tags. A new hazard
@@ -133,12 +133,6 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   jumps over 8 blocks so Blitz and teleports don't count) instead of reading run settings, so Momentum and any future
   speed source count the same. Fire would be smothered by the speedster's own running (`SpeedService.smother`), so
   friction burns with its damage type and particles rather than setting them alight.
-- **Village counts that don't shrink.** A meltdown's village is gathered again every two seconds (near the bell, a
-  home/job/meeting memory near it, or in the blast's reach), never shrinks, is saved with him, and the end count treats
-  an unloaded villager as alive unless the death hook saw them die. Check `brain.hasMemoryValue` before `getMemory`.
-- **A safe point outside a village.** `VillagerMeltdown.safePoint` reads the village's POIs (`PoiTypeTags.VILLAGE`) for
-  its extent, then searches rings outward from just past it for open natural ground clear of every building and of the
-  blast. Use it for any "meet here" marker that must not land on a roof.
 - **The Eclipse armour (Trello #247, December 2026)** is armour above netherite, not a hazard suit, but it is made at the
   Fabricator and built by the armor skill, so it lives here too. Players: [protective-suits.md](../protective-suits.md),
   "The Eclipse armour".

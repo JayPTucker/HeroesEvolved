@@ -113,8 +113,7 @@ public final class TempestCamera {
                 || com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()
                 || com.jayptucker.heroesevolved.client.newworld.LandfallClient.filming()
-                || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
-                || com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
+                || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
     }
 
     /**
@@ -144,15 +143,9 @@ public final class TempestCamera {
         // The way back's films (the butterfly effect, Sylar's theft) play their own shots, over the held film.
         Shot moment = com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.shot(partial);
         if (moment != null) return moment;
-        // The Last Day's ending plays its own shots.
-        Shot film = com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.shot(partial);
-        if (film != null) return film;
         // Looking out of another mind's body: Puppet, or a linked friend's eyes.
         Shot puppet = PuppetCamera.shot(partial);
         if (puppet != null) return puppet;
-        // A combo of your own holds a still side view of the three of you for its length.
-        Shot combo = com.jayptucker.heroesevolved.client.ComboClient.shot();
-        if (combo != null) return combo;
         // An Ultimate of your own flies its own shots.
         Shot ultimate = com.jayptucker.heroesevolved.client.UltimateCamera.shot(partial);
         if (ultimate != null) return ultimate;

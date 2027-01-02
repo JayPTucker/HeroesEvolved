@@ -21,8 +21,6 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING, SEVERED_LIMBS;
     /** Pyrokinesis controls: empty-handed left clicks throw fire, and Movement (Left Alt) with left, right or back dodges. */
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
-    /** Combos: the gold glow on foes you and a partner could combo, and the camera that pulls back to frame the move. */
-    public static final ModConfigSpec.BooleanValue COMBO_GLOW, COMBO_CAMERA;
     /**
      * Vibe's beat: a wider moment to strike (the server allows it), a larger ring, a tick to hear as it lands, and whether a
      * jump on the ring round your own running feet opens a door.
@@ -35,12 +33,6 @@ public final class ClientVisualSettings {
     /** Key clashes: whether pressing one of our keys that another action shares asks what to do, and the clashes kept. */
     public static final ModConfigSpec.BooleanValue KEY_CLASH_PROMPT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> KEPT_KEY_CLASHES;
-    /**
-     * Consent, not comfort: whether Sylar may speak in this player's own voice (Simple Voice Chat) while he wears their
-     * face, on a server that allows it ({@code sylar.voiceMimicry}). Off by default; sent to the server on joining and on
-     * every change ({@code VoiceConsentPayload}).
-     */
-    public static final ModConfigSpec.BooleanValue SYLAR_VOICE;
     /**
      * Where the ability keys and the rings under them start (gui/HudRoom), for a pack where another mod draws in the
      * top-left corner. The stamina bar needs no setting: it takes its row in NeoForge's shared status stack.
@@ -64,12 +56,6 @@ public final class ClientVisualSettings {
         STYLE_DODGES = b.comment("Fighting styles: hold Movement (Left Alt) and press left, right or back to dodge (a jet of flame, a flash of lightning,",
                         "a slide on water).")
                 .define("fightingStyleDodges", true);
-        COMBO_GLOW = b.comment("Combos: a gold outline on foes you and a partner could combo together. Off: only the rising",
-                        "glint and the key prompt under the crosshair show.")
-                .define("comboGlow", true);
-        COMBO_CAMERA = b.comment("Combos: the camera pulls back to a still side view of you, your partner and the foe while",
-                        "your combo plays. Off: the camera stays where it is.")
-                .define("comboCamera", true);
         ULTIMATE_CAMERA = b.comment("Ultimates: the camera flies the shots of your own Ultimate (and of a speedster's awakening),",
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")
@@ -89,10 +75,6 @@ public final class ClientVisualSettings {
                 .define("askAboutKeyClashes", true);
         KEPT_KEY_CLASHES = b.comment("Key clashes you chose to keep, as \"our key|other key|shared key\". Asked again if either moves.")
                 .defineListAllowEmpty("keptKeyClashes", List.of(), () -> "", o -> o instanceof String);
-        SYLAR_VOICE = b.comment("Let Sylar copy my voice: on a server that allows it, while he wears your face he may speak to",
-                        "someone in a few words you really said lately (Simple Voice Chat). Those words are kept in the",
-                        "server's memory only, never saved, and played to that one person. Off: he never uses your voice.")
-                .define("letSylarCopyMyVoice", false);
         HUD_KEYS_X = b.comment("HUD: how far from the left edge of the screen the ability keys and the rings under them start, in",
                         "GUI pixels. Move them if another mod draws in the top-left corner. Simple Voice Chat's group heads",
                         "and FTB Ultimine's panel already move below them by themselves.")

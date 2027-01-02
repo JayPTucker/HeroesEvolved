@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
-import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import net.minecraft.core.BlockPos;

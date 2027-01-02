@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * The hold ({@code docs/time-travel-plan.md}, "The holder"). Peter's hold breaks at the stab, and the Space-Time owner
+ * The hold ({@code docs/volume-one/way-back-plan.md}, "The holder"). Peter's hold breaks at the stab, and the Space-Time owner
  * drops to one knee by the breach and catches it. From then on the moment is theirs to keep still:
  * <ul>
  *   <li><b>The drain.</b> On their feet their stamina drains, a share of their own bar so a full one lasts

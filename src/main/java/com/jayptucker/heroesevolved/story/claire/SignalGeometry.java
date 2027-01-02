@@ -43,8 +43,6 @@ public final class SignalGeometry {
     // ---- Its size ----
     /** Half its width and half its height, and how high its middle hangs over the ground. */
     public static final float W = 1.7F, H = 2.65F, LIFT = 2.8F;
-    /** How close to its plane, and how far from its middle, walking into it counts. */
-    public static final double DEEP = .75, REACH_SIDE = W * .9, REACH_UP = H;
 
     // ---- Shutting ----
     /** The glass flies home, the pane is whole for a moment, and the second ends. */
@@ -81,4 +79,17 @@ public final class SignalGeometry {
 
     private static float min(float a, float b) { return Math.min(a, b); }
     private static float smooth(float a, float b, float x) { float k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
+
+    /** The way something turned {@code yaw} degrees faces, along the ground. */
+    static Vec3 forward(float yaw) {
+        double r = Math.toRadians(yaw);
+        return new Vec3(-Math.sin(r), 0, Math.cos(r));
+    }
+
+    /** Which way {@code to} lies from {@code from}, as a person would say it: "north-east". */
+    static String direction(Vec3 from, Vec3 to) {
+        double a = Math.toDegrees(Math.atan2(to.x - from.x, -(to.z - from.z)));
+        String[] names = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
+        return names[Math.floorMod(Math.round((float) (a / 45)), 8)];
+    }
 }

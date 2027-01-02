@@ -174,10 +174,10 @@ public final class BurntBodies {
         return p.id;
     }
 
-    /** Their skin with the dust and the blood on it that is there while they are whole (render/LastDayGrimeLayer). */
+    /** Their skin with the dust and the blood on it that is there while they are whole (render/GrimeLayer). */
     private static int[] grimed(LivingEntity e, int[] base, int[] size) {
         int[] out = base.clone();
-        for (var mark : com.jayptucker.heroesevolved.render.LastDayGrimeLayer.marks(e)) {
+        for (var mark : com.jayptucker.heroesevolved.render.GrimeLayer.marks(e)) {
             int[] on = AgedSkin.read(mark.texture()), of = AgedSkin.size(mark.texture());
             if (on == null || of == null) continue;
             for (int i = 0; i < out.length; i++) {

@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -75,7 +74,6 @@ public final class NewWorldEclipseGameTests {
             h.assertTrue(EclipseService.silencesPowersIn(fresh) && !EclipseService.silencesPowersIn(old) && !EclipseService.silencesPowersIn(server.getLevel(NewWorld.NETHER))
                     && !EclipseService.silencesPowersIn(server.getLevel(NewWorld.END)), "It silences powers under it, and nowhere else");
             h.assertTrue(EclipseService.phaseOver(fresh) == Phase.TOTALITY && EclipseService.phaseOver(old) == Phase.NONE, "Each level knows its own");
-            h.assertTrue(!WorldEvent.BLACKOUT.on(fresh) && !WorldEvent.MELTDOWN.on(fresh), "Nothing of the old world's blackout comes with it");
             h.assertTrue(AdminEvents.cancel(server, null, WorldEventSettings.NEW_ECLIPSE).contains("Cancelled") && !EclipseService.isActive(server, EclipseSky.NEW), "Stopped");
             EclipseService.beginTotality(server, EclipseSky.OLD);
             h.assertTrue(EclipseService.silencesPowersIn(old) && !EclipseService.silencesPowersIn(fresh), "and the other way about");
@@ -122,7 +120,6 @@ public final class NewWorldEclipseGameTests {
         BlockPos up = new BlockPos(40, 200, 40);
         Watcher here = new Watcher(old, h.absolutePos(new BlockPos(2, 2, 2)), "eve-old"), over = new Watcher(fresh, up, "eve-new");
         Runnable undo = () -> {
-            Starfall.force(server, false);
             Meteors.cancelAll();
             for (Watcher w : List.of(here, over)) w.serverLevel().removePlayerImmediately(w, Entity.RemovalReason.DISCARDED);
             EclipseSavedData.get(server, EclipseSky.NEW).anchor(EclipseCalendar.UNANCHORED);
@@ -134,12 +131,6 @@ public final class NewWorldEclipseGameTests {
             EclipseService.end(server, EclipseSky.OLD);
             EclipseService.end(server, EclipseSky.NEW);
             EclipseService.tomorrow(server, EclipseSky.NEW);
-            // The switch doesn't exist there, so an admin who turns everything on still gets no falling stars.
-            h.assertTrue(WorldEvent.STARFALL.setting(true) == null && !WorldEvent.STARFALL.on(fresh), "Falling stars are never the new world's");
-            Starfall.force(server, false);
-            Starfall.force(server, true);
-            h.assertTrue(here.told("stars are falling"), "The old world is told: " + here.told);
-            h.assertTrue(Starfall.active(old) && !Starfall.active(fresh), "They fall on one world only");
         } catch (RuntimeException | AssertionError failure) { undo.run(); throw failure; }
         h.runAfterDelay(100, () -> {
             try {
@@ -148,7 +139,6 @@ public final class NewWorldEclipseGameTests {
                 for (ServerLevel level : List.of(old, fresh)) {
                     List<String> sky = com.jayptucker.heroesevolved.travel.WandererGameTests.sky(level);
                     h.assertTrue(sky.stream().noneMatch(s -> s.contains("night before")), "Nobody on the road ties the two together any more: " + sky);
-                    h.assertTrue(sky.stream().anyMatch(s -> s.contains("the stars come down")) == (level == old), "and only the old world's talk of falling stars: " + sky);
                 }
             } finally { undo.run(); }
             h.succeed();

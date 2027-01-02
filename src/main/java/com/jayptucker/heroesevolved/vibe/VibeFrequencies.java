@@ -414,7 +414,7 @@ public final class VibeFrequencies {
      */
     static int holdTarget(ServerPlayer player) {
         if (VibeBreaches.marked(player)) return MARKER;
-        // In the Ossuary nothing leads out, so a held key opens where the viber looks, whatever was picked.
+        // Where nothing leads out, a held key opens where the viber looks, whatever was picked.
         if (!VibeBreaches.travelWorld(player.serverLevel())) return -1;
         if (VibeVisions.spot(player) != null) return VISION;
         int last = last(player);

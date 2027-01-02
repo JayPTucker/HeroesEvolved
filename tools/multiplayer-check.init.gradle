@@ -14,7 +14,7 @@
 // the port (25599 by default). -PcheckOnly=breach (given to the server run) skips every power's drill and the meteors
 // and runs only the Vibe breach step, about a minute instead of seven, for work on breaches; -PcheckOnly=dialogue,
 // -PcheckOnly=admin (the admin console with an offline player's waiting edits), -PcheckOnly=charge
-// (Electrokinesis's Charge syncs), -PcheckOnly=drain (Sylar's grip and drain, "too fast") and -PcheckOnly=time (Space-Time's
+// (Electrokinesis's Charge syncs) and -PcheckOnly=time (Space-Time's
 // wheel between speeds and Trade Places' snap, Trello #271; give it to both runs) and -PcheckOnly=mayor (a mayor's sash and a
 // golden statue reaching the client, Trello #269/#273; both runs) and -PcheckOnly=lives (lives in the great fights, a last
 // light into the Asylum and out again, Trello #257; both runs) and -PcheckOnly=impulse (a push that lasts,
@@ -51,6 +51,8 @@ allprojects {
             def port = (findProperty('checkPort') ?: '25599').toString()
             def only = (findProperty('checkOnly') ?: '').toString()
             def onePower = (findProperty('checkPower') ?: '').toString()
+            // (Read here: a task's own block has no findProperty once Gradle keeps its configuration.)
+            def goOnFrom = findProperty('checkFrom')
             def serverDir = project.file('build/multiplayer-check/server')
             // -PcheckName=Name (a client run): one more player, with its own name and game folder, for a server run given
             // -PcheckPlayers=N (the lead plus N-1 of these). Start the lead's client first, then each other a minute apart.
@@ -98,7 +100,7 @@ allprojects {
                 task.doFirst {
                     // A fresh flat world every run, offline so the development client can join, on its own port.
                     // (-PcheckFrom=beat, with chapter: the world the last run left instead, its story put at that beat.)
-                    if (!findProperty('checkFrom')) new File(serverDir, 'world').deleteDir()
+                    if (!goOnFrom) new File(serverDir, 'world').deleteDir()
                     report.delete()
                     meteors.delete()
                     serverDir.mkdirs()

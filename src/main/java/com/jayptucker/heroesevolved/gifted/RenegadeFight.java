@@ -34,7 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * A renegade's fight (a turned villager, or one of the Company's taken assets): the bosses skill's rules on a mob that
+ * A renegade's fight (a turned villager): the bosses skill's rules on a mob that
  * keeps its person inside ({@link Mercy}). Every number is in {@link RenegadeGeometry}.
  * <ul>
  *   <li><b>Phases.</b> I: its ordinary moves, in turn. II (at {@link RenegadeGeometry#PHASE_TWO}): unbound, its signature,
@@ -81,12 +81,9 @@ public final class RenegadeFight implements BossLocks.Lockable {
             mob.setHealth(Math.max(1, share * mob.getMaxHealth()));
         }
         if (phase >= 2) g.unbound = true;
-        // A taken asset is leashed to where the Company set it down, not to the village it was taken from.
-        if (g.gift.origin() == Gift.Origin.ASSET && !mob.getPersistentData().contains(ANCHOR_TAG))
-            mob.getPersistentData().putLong(ANCHOR_TAG, mob.blockPosition().asLong());
     }
 
-    /** Where its leash is tied: its village's bell, or where a taken asset was set down. */
+    /** Where its leash is tied: its village's bell, unless something moved it. */
     BlockPos anchor() {
         var data = g.mob.getPersistentData();
         return data.contains(ANCHOR_TAG) ? BlockPos.of(data.getLong(ANCHOR_TAG)) : g.gift.home();

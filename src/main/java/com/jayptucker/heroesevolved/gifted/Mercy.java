@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.Villages;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -38,14 +37,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Bringing someone back (December 2026). A gift that turned a person (a renegade, {@link Gift.Origin#RENEGADE}, or
- * someone the Company took and made its own, {@link Gift.Origin#ASSET}) still has the person inside. Below
+ * Bringing someone back (December 2026). A gift that turned a person (a renegade, {@link Gift.Origin#RENEGADE}) still has the person inside. Below
  * {@link SiegeGeometry#MERCY_HEALTH} it falters once; while it is open (staggered, spent, switched off, frozen, stopped,
  * shut in a bubble or the ground, carried, or dazed with nobody giving it orders) whoever crouches beside it reaches the
  * person inside, and a telepath does from {@link SiegeGeometry#MIND_REACH} if they can see it. Reached all the way, the
  * crown breaks, gold climbs it ({@code Piece.GIFT_RETURN}), and under the flash it is a villager again: the same person,
  * trade and name, with the gift awake and good, guarding their village. What it was part of ends its own way
- * ({@code Renegades.broughtBack}, {@code company/Taken.broughtBack}).
+ * ({@code Renegades.broughtBack}).
  * <p>
  * Ticked from the server tick, not the mob's own tick, so a renegade held in stopped time can still be reached.
  */
@@ -70,7 +68,7 @@ public final class Mercy {
 
     /** Whether a gift has a person inside who can be reached. */
     public static boolean reachable(Gift gift) {
-        return gift != null && gift.evil() && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET);
+        return gift != null && gift.evil() && gift.origin() == Gift.Origin.RENEGADE;
     }
 
     private static State state(Entity e) {
@@ -91,7 +89,7 @@ public final class Mercy {
     public static boolean dazed(Entity e) { State s = state(e); return s != null && s.dazedUntil > e.level().getGameTime(); }
 
     /**
-     * It stands lost for {@code ticks}, with nobody giving it orders (the Company raid it came with is beaten): it can be
+     * It stands lost for {@code ticks}, with nobody giving it orders: it can be
      * reached whatever its health.
      */
     public static void daze(Mob mob, int ticks) {
@@ -163,9 +161,9 @@ public final class Mercy {
         for (ServerPlayer p : level.players()) {
             if (!p.isAlive() || p.isSpectator() || !p.isCrouching() || p.distanceToSqr(mob) > far * far) continue;
             double d = p.distanceTo(mob);
-            boolean telepath = Overloads.holds(p, ModAbilities.TELEPATHY_ID);
+            boolean telepath = holds(p, ModAbilities.TELEPATHY_ID);
             if (d > SiegeGeometry.MERCY_REACH && !(telepath && d <= SiegeGeometry.MIND_REACH && p.hasLineOfSight(mob))) continue;
-            float rate = telepath || Overloads.holds(p, power) || Overloads.holds(p, ModAbilities.MIMICRY_ID) ? 2 : 1;
+            float rate = telepath || holds(p, power) || holds(p, ModAbilities.MIMICRY_ID) ? 2 : 1;
             rates.add(rate);
             if (rate > firstRate) { firstRate = rate; first = p; }
         }
@@ -232,7 +230,6 @@ public final class Mercy {
             net.minecraft.world.entity.npc.VillagerData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, was).result().ifPresent(v::setVillagerData);
         v.setPersistenceRequired();
         Renegades.broughtBack(mob, s.returner, watching);
-        com.jayptucker.heroesevolved.company.Taken.broughtBack(level, mob, s.returner, watching);
         GiftedMobs.cleanse(mob);
         mob.discard();
         Villager back = com.jayptucker.heroesevolved.village.Villagers.enter(level, v);
@@ -243,12 +240,8 @@ public final class Mercy {
         level.playSound(null, back.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.4F, 1);
         String person = gift.name().split(" ", 2)[0];
         String reached = s.returner != null ? s.returner.getName().getString() + " reached " + person + "." : person + " came back to themselves.";
-        String village = level.hasChunkAt(home) ? com.jayptucker.heroesevolved.village.VillageMemory.name(level, home) : null;
-        String after = gift.origin() == Gift.Origin.ASSET
-                ? " They're going home" + (village != null ? " to " + village : "") + ", and their gift will guard it."
-                : " The siege is over, and their gift will guard the village now.";
         for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, back.position(), Vec3.atCenterOf(home)))
-            p.sendSystemMessage(Component.literal(reached + after).withStyle(ChatFormatting.GREEN));
+            p.sendSystemMessage(Component.literal(reached + " The siege is over, and their gift will guard the village now.").withStyle(ChatFormatting.GREEN));
         return back;
     }
 
@@ -260,4 +253,7 @@ public final class Mercy {
 
     @SubscribeEvent
     public static void stop(ServerStoppingEvent event) { STATES.clear(); }
+
+    /** Whether {@code p} has awakened {@code power} (an Empathic Mimic's copy is not asked for here). */
+    private static boolean holds(ServerPlayer p, ResourceLocation power) { return com.jayptucker.heroesevolved.combat.FightingStyles.hasPower(p, power); }
 }

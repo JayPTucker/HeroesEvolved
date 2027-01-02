@@ -35,6 +35,7 @@ import java.util.List;
 
 import static com.jayptucker.heroesevolved.dungeon.TunnelGeometry.*;
 
+
 /** Hugh and his lamp ({@link RedLamp}): what the story asks of the tunnel, and who has the lamp at the end of it. What is in the tunnel is {@link TunnelGameTests}'s. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)

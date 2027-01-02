@@ -548,18 +548,6 @@ public final class FlightArt {
     }
 
     /**
-     * Flight's own wake on a scripted flyer (a story actor, Peter in the Last Day), as a flying player wears it:
-     * {@code center} is the body's middle and {@code velocity} its travel in blocks a tick. Nothing below a crawl.
-     */
-    public static void scriptedWake(Canvas c, Vec3 center, Vec3 velocity, float time) {
-        if (c.solid() || velocity.lengthSqr() < .0004) return;
-        Vec3 dir = velocity.normalize();
-        float speed = (float) Mth.clamp(velocity.length() / .6, .1, 1);
-        float clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(center));
-        wake(c, center, dir, .77F, time * .16F, 3.9F, 1.4F + 4F * speed, 2.5F, .4F + .45F * speed, clear);
-    }
-
-    /**
      * The reach a Tempest pulls from, drawn on the ground as bands spiralling inward; {@code warning} (1 while it is
      * still forming, fading once it pulls) makes them stronger, so targets see it coming.
      */
@@ -962,104 +950,6 @@ public final class FlightArt {
             arc(c, shoulders.add(right.scale(s * .3)), axis.cross(UP).normalize(), .9F, .22F, phase * .2F + (s > 0 ? 0 : PI), 2.2F, f);
         }
         spiral(c, feet.add(0, -1.2, 0), UP, 1.4F, .3F, .6F, phase * 2, 3, .1F, f * .7F);
-    }
-
-    /**
-     * Endless Fall, the flier's half: a wake on the flier as they rise to wait by the sky breach; a wake on the falling
-     * foe that grows with every faster fall, streaks rushing past it; the vapour cone round the flier as they dive in
-     * after it on the last fall; and the landing: a ring of pressed air flattened on the ground, a flash. Origin the
-     * foe's feet when it began, target the flier's start, scale the foe's height (plus {@code EndlessFall.UNHELD} for a
-     * boss), seed its id; the paths are {@code EndlessFall}'s.
-     */
-    static void fallDive(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD;
-        float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD);
-        int land = com.jayptucker.heroesevolved.combo.EndlessFall.LAND, dive = com.jayptucker.heroesevolved.combo.EndlessFall.DIVE;
-        Vec3 feet = a.origin(), start = a.target();
-        float life = a.piece().ticks, f = fade(t, life, 1, 8), time = c.time();
-        int seed = a.seed() * 13 + 7;
-        if (t < land) {
-            // The flier's own wake along their path, on the body BodyCopies draws there (the server glides them along it).
-            Vec3 now = com.jayptucker.heroesevolved.combo.EndlessFall.flier(feet, start, h, held, t),
-                    next = com.jayptucker.heroesevolved.combo.EndlessFall.flier(feet, start, h, held, t + 1);
-            Vec3 body = now.add(0, .9, 0);
-            Vec3 v = next.subtract(now);
-            if (v.lengthSqr() > .01) scriptedWake(c, body, v, time);
-            if (t >= dive && v.lengthSqr() > .04) {
-                Vec3 dir = v.normalize();
-                vaporCone(c, body.add(dir.scale(.4)), dir, 1.1F, f * smooth(dive, dive + 1.5F, t), time, seed);
-                streaks(c, body, dir, (float) v.length() * 3, .4F, 1.1F, .8F, -2.4F, time, seed + 3, 1, 1.2F);
-            }
-            // The foe's wake as it falls, stronger every time.
-            if (held && t > com.jayptucker.heroesevolved.combo.EndlessFall.FIRST_FALL) {
-                Vec3 at = com.jayptucker.heroesevolved.combo.EndlessFall.at(feet, h, t),
-                        then = com.jayptucker.heroesevolved.combo.EndlessFall.at(feet, h, t + .5F);
-                Vec3 fall = then.subtract(at).scale(2);
-                if (fall.y < -.05 && fall.lengthSqr() < 16 && at.y > feet.y - .2) {
-                    Vec3 mid = at.add(0, h * .5, 0);
-                    scriptedWake(c, mid, fall, time);
-                    streaks(c, mid, fall.normalize(), (float) fall.length() * 2.5F, .35F + h * .2F, .9F + h * .3F, h * .5F, -2.2F,
-                            time, seed + 9, 1, 1);
-                }
-            }
-            return;
-        }
-        // The landing.
-        float age = t - land;
-        impact(c, feet.add(0, .05, 0), UP, 4.6F, age, f, seed);
-        if (c.glow() && age < 4) {
-            float k = age / 4, r = 1.6F * (1 - k) + .3F;
-            c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
-        }
-    }
-
-    /**
-     * Earthfall, the flier's half ({@code combo/Earthfall}): the flier's wake across to the foe and up the climb, on the
-     * body BodyCopies draws on the server's path; a vapor cone and streaks on the dive, the foe's own wake as it is driven
-     * down; the impact on the ground. Origin the foe's feet, target where the flier started, seed the foe's id, scale the
-     * foe's height (plus {@code UNHELD} for a boss).
-     */
-    static void earthfallDive(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.Earthfall.UNHELD;
-        float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.Earthfall.UNHELD);
-        int land = com.jayptucker.heroesevolved.combo.Earthfall.LAND, dive = com.jayptucker.heroesevolved.combo.Earthfall.DIVE,
-                grab = com.jayptucker.heroesevolved.combo.Earthfall.GRAB;
-        Vec3 feet = a.origin(), start = a.target();
-        float life = a.piece().ticks, f = fade(t, life, 1, 8), time = c.time();
-        int seed = a.seed() * 13 + 9;
-        if (t < land) {
-            Vec3 now = com.jayptucker.heroesevolved.combo.Earthfall.flier(feet, start, h, held, t),
-                    next = com.jayptucker.heroesevolved.combo.Earthfall.flier(feet, start, h, held, Math.min(land, t + 1));
-            Vec3 body = now.add(0, .9, 0), v = next.subtract(now);
-            if (v.lengthSqr() > .01) scriptedWake(c, body, v, time);
-            // The grab: a ring where the hands close on it.
-            if (t >= grab && t < grab + 5 && c.glow()) {
-                float k = (t - grab) / 5;
-                Vec3 at = (held ? com.jayptucker.heroesevolved.combo.Earthfall.foe(feet, t) : feet).add(0, h * .55, 0);
-                Vec3 side = com.jayptucker.heroesevolved.combo.Earthfall.side(feet, start);
-                c.ring(at.add(side.scale(.35)), side, .3F + .7F * k, .06F, 0, TWO_PI, CORE, (1 - k) * f);
-            }
-            if (t >= dive && v.lengthSqr() > .04) {
-                Vec3 dir = v.normalize();
-                float on = smooth(dive, dive + 1.5F, t);
-                vaporCone(c, body.add(dir.scale(.5)), dir, 1.3F, f * on, time, seed);
-                streaks(c, body, dir, (float) v.length() * 3, .45F, 1.3F, .9F, -2.6F, time, seed + 3, 1, 1.2F);
-                if (held) {
-                    Vec3 mid = com.jayptucker.heroesevolved.combo.Earthfall.foe(feet, t).add(0, h * .5, 0);
-                    streaks(c, mid, dir, (float) v.length() * 2.5F, .35F + h * .2F, .9F + h * .3F, h * .5F, -2.2F, time, seed + 9, 1, 1);
-                }
-            }
-            return;
-        }
-        // The landing: the flier's impact on the ground, and a flash.
-        float age = t - land;
-        impact(c, feet.add(0, .05, 0), UP, 4.4F, age, f, seed);
-        if (c.glow() && age < 4) {
-            float k = age / 4, r = 1.8F * (1 - k) + .3F;
-            c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
-        }
     }
 
     // ------------------------------------------------------------------

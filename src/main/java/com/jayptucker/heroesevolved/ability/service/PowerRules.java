@@ -41,10 +41,7 @@ public final class PowerRules {
                 && !EclipseService.arePowersSuppressed(player) && !PowerIntroService.isActive(player)
                 && !TimeIntroService.blocksPowers(player)
                 && !com.jayptucker.heroesevolved.endgame.EndBattle.interference(player)
-                && !com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
                 && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(player)
-                && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player)
-                && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(player)
                 && !com.jayptucker.heroesevolved.regeneration.BodyService.isDowned(player)
                 && !com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(player)
                 // Outside time (Stopped Clock) you can't act; its own key lets time catch up (AbilityUseService).

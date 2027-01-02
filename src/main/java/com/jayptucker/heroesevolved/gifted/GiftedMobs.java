@@ -78,7 +78,7 @@ import java.util.UUID;
 public final class GiftedMobs {
     /** Set once a mob has had its roll, gifted or not. */
     public static final String ROLLED = HeroesEvolved.MOD_ID + "_gifted_rolled";
-    /** A monster the Wither's scattered light woke a power in (wither/WitherTouch): it may carry one. */
+    /** A monster fallen light woke a power in (nights/FallenLight): it may carry one, though it isn't a person. */
     public static final String TOUCHED = HeroesEvolved.MOD_ID + "_wither_touched";
     /** A raider summoned to an unbound mob's side: never gifted itself. */
     public static final String FOLLOWER = HeroesEvolved.MOD_ID + "_gifted_follower";
@@ -178,8 +178,7 @@ public final class GiftedMobs {
         mob.setCustomName(Component.literal(gift.name()).withStyle(r.color));
         // Hostile gifts wear their name like Apotheosis's bosses; a guardian's shows when you look at them.
         mob.setCustomNameVisible(gift.evil());
-        // A touched monster despawns like its own kind (persistent mobs leave the mob cap, so they would pile up).
-        if (gift.origin() != Gift.Origin.TOUCHED) mob.setPersistenceRequired();
+        mob.setPersistenceRequired();
         // Its weapon drops on death as the named, enchanted prize (see reward), not as an ordinary drop.
         mob.setDropChance(EquipmentSlot.MAINHAND, 0);
     }
@@ -203,12 +202,10 @@ public final class GiftedMobs {
             // A gift saved on a mob that may no longer carry one (a zombie gifted before the rule): it goes.
             if (!mayCarry(mob)) { cleanse(mob); return; }
             ACTIVE.computeIfAbsent(mob.getUUID(), id -> new GiftedMob(mob, gift));
-            // A renegade or a taken asset fights only with its gift; its goals are rebuilt on every load.
-            if (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET && gift.evil()) Renegades.disarm(mob);
+            // A renegade fights only with its gift; its goals are rebuilt on every load.
+            if (gift.origin() == Gift.Origin.RENEGADE) Renegades.disarm(mob);
             return;
         }
-        // After the Wither's first defeat, a monster spawning in the Overworld may rise with its light in it.
-        if (com.jayptucker.heroesevolved.wither.WitherTouch.roll(mob)) { FRESH.add(mob); return; }
         var data = mob.getPersistentData();
         if (data.getBoolean(ROLLED) || data.getBoolean(FOLLOWER) || !mayCarry(mob)) return;
         data.putBoolean(ROLLED, true);
@@ -237,7 +234,7 @@ public final class GiftedMobs {
     /**
      * Who may carry a power: villagers (wandering traders included) and illagers (pillagers, vindicators, evokers,
      * illusioners). People, in other words. Zombies, skeletons, witches, piglins, ravagers and every other mob may not,
-     * except a monster the Wither's scattered light woke one in ({@link #TOUCHED}, wither/WitherTouch: hard mode).
+     * except a monster of the new world that fallen light woke one in ({@link #TOUCHED}, nights/FallenLight).
      */
     public static boolean mayCarry(Entity entity) {
         // And Sylar, who takes his from other people (story/sylar/SylarDuel bestows them; he never rolls one).
@@ -301,7 +298,7 @@ public final class GiftedMobs {
         SetPiecePayload.send(level, Piece.GIFT_AWAKEN, at, at.add(0, 1, 0), MimicColors.index(gift.power().getPath()) + (gift.evil() ? .75F : .25F), mob);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.2F, .7F);
         if (gift.evil()) mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60, 0, false, false));
-        if (gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED || gift.origin() == Gift.Origin.FALLEN) return;
+        if (gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.FALLEN) return;
         String what = switch (gift.origin()) {
             case PATROL -> " leads a patrol nearby.";
             case RAID -> " leads this wave of the raid!";

@@ -230,8 +230,6 @@ public final class GiftedMob {
         if (grownUntil > 0 && now >= grownUntil) { grownUntil = 0; MobMoves.shrink(mob); }
         passives(now, dampened);
         if (now % 40 == 0) party(now);
-        // A hostile gift on the move leaves a trail players can follow (trace/Traces).
-        if (gift.evil() && now % 100 == 0) com.jayptucker.heroesevolved.trace.Traces.trail(mob, gift);
         // A lookout shouts when monsters come near, fighting or not (village/GiftedWork).
         if (mob instanceof Villager v && !gift.evil() && now % 40 == 0) com.jayptucker.heroesevolved.village.GiftedWork.alarm(v, gift.power(), gift.home());
         if (now % 10 == 0) { tickBar(); sync(); }
@@ -272,7 +270,7 @@ public final class GiftedMob {
         if (now >= readyAt && !com.jayptucker.heroesevolved.aurora.Ribbons.shorted(mob)) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
         if (casting == null && wits != null) { if (fight != null || wits.wants(target)) wits.position(target); }
-        else if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
+        else if (casting == null && gift.origin() == Gift.Origin.RENEGADE) close(target);
     }
 
     private void runLater(int now) {
@@ -700,11 +698,11 @@ public final class GiftedMob {
         sync();
     }
 
-    /** A raider who answers the unbound mob's call, and fights at its side (a touched monster calls its own kind). */
+    /** A raider who answers the unbound mob's call, and fights at its side (a monster with fallen light calls its own kind). */
     @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || gift.origin() == Gift.Origin.FALLEN || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.FALLEN || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
                 : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;

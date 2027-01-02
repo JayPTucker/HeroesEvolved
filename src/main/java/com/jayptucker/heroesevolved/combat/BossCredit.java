@@ -11,10 +11,9 @@ import java.util.List;
 
 /**
  * Our great fights take the place of vanilla's bosses, so their fall must read as the vanilla kill to everything that
- * waits for one: vanilla's own advancements (Monsters Hunted, Free the End), Apotheosis's world tiers (Summit needs the
- * Wither, Pinnacle the Ender Dragon) and any quest that listens to the same {@code player_killed_entity} trigger.
- * Containment Failure's Wither is our own entity type, and the Living Seal's death scene is started by the fight rather
- * than by vanilla's {@code die}, so neither credits anyone on its own. Every fighter is credited, as every fighter takes
+ * waits for one: vanilla's own advancements (Monsters Hunted, Free the End), Apotheosis's world tiers (Pinnacle needs the
+ * Ender Dragon) and any quest that listens to the same {@code player_killed_entity} trigger.
+ * The Living Seal's death scene is started by the fight rather than by vanilla's {@code die}, so it credits nobody on its own. Every fighter is credited, as every fighter takes
  * the boss's prizes home.
  */
 public final class BossCredit {

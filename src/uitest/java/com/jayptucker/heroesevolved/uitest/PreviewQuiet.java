@@ -15,8 +15,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * {@link #report}/{@link #check} lines, any step {@link #guard} caught, and an {@link #audit} of the run itself (no crash
  * report, photographs written, not too many blank, the player never below the world).</p>
  *
- * <p>And it stages every preview's player in the overworld: a new player is never sent into the Last Day's prologue
- * ({@link #joined}), unless the preview is of the Last Day.</p>
+ * <p>And its worlds begin as they did before every world began with the fall ({@link #world}): its player stands in the overworld.</p>
  *
  * <p>Every preview window opens maximized (not fullscreen) and starts with F1 on ({@link #frame}), unless the preview
  * needs its exact size or the HUD.</p>
@@ -47,8 +46,6 @@ public final class PreviewQuiet {
         photographs = true;
         over = false;
     }
-    /** Previews that photograph the Last Day itself, and so keep a new player's prologue. */
-    private static final java.util.Set<String> KEEP_PROLOGUE = java.util.Set.of("heroes.preview.prologue", "heroes.preview.musiccard");
     /** Preview players already reported as fallen below the world (once each). */
     private static final java.util.Set<java.util.UUID> FELL = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Set while the scene being photographed is one that throws them into the void. */
@@ -61,16 +58,14 @@ public final class PreviewQuiet {
     }
 
     /**
-     * A preview's player is never sent into the Last Day (unless the preview is of the Last Day). A new player normally
-     * lives the prologue first, in its own dimension behind a black hold; a driver that then teleports "within the
-     * player's level" put them at y=-60 under the prologue city. Marking them as having slept through it at login, before
-     * the bunker decides (it waits a moment after login), wakes them in the bunker in the overworld instead.
+     * A preview's worlds begin as they did before every world began with the fall, with Volume One's parts where they were: a driver sets its own
+     * stage. Only the one of that beginning has the game do as it does for a player.
      */
-    @SubscribeEvent public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || !previewRun()) return;
-        if (KEEP_PROLOGUE.stream().anyMatch(Boolean::getBoolean)) return;
-        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, com.jayptucker.heroesevolved.story.prologue.PrologueService.SLEPT);
-        System.out.println("PREVIEW_STAGE " + player.getName().getString() + " skips the Last Day: wakes in the bunker, in the overworld");
+    @SubscribeEvent public static void world(net.neoforged.neoforge.event.server.ServerAboutToStartEvent event) {
+        boolean real = Boolean.getBoolean("heroes.preview.beginning");
+        if (!previewRun()) return;
+        com.jayptucker.heroesevolved.newworld.Beginning.byItself(real);
+        com.jayptucker.heroesevolved.story.VolumeOne.tell(!real);
     }
 
     /**

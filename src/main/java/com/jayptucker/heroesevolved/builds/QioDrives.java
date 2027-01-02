@@ -37,6 +37,14 @@ final class QioDrives {
         for (String key : t.getAllKeys()) sweep(t.get(key), comes);
     }
 
+    /** Empties the drives anywhere in {@code in}: only the world they were filled in knows what their numbers mean. */
+    static void empty(Tag in) {
+        if (in instanceof ListTag list) { for (Tag e : list) empty(e); return; }
+        if (!(in instanceof CompoundTag t)) return;
+        if (t.contains(CONTENTS)) { t.remove(CONTENTS); t.remove(TOTALS); }
+        for (String key : t.getAllKeys()) empty(t.get(key));
+    }
+
     private static boolean comes(UUID id, Predicate<ItemStack> comes) {
         if (broken) return false;
         try {

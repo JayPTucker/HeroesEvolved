@@ -27,7 +27,7 @@ public final class NewWorldData extends SavedData {
 
     /**
      * One player who crossed. {@code how}: "sylar" (taken at his death), "walked" (went into the hole later), "newcomer"
-     * (joined after the End was won), "admin". {@code power}: the power the crossing took (null for none), with the
+     * (joined after the End was won), "began" (joined a world that begins with the fall: {@link Beginning}), "admin". {@code power}: the power the crossing took (null for none), with the
      * Mastery they had in it. {@code enderChest}: what their ender chest held, left in the old world. {@code burnt}: what
      * the fall burned (newworld/Burning), for the console's undo. {@code before}: this is not their first fall, so nothing
      * more of theirs burns.
@@ -35,6 +35,12 @@ public final class NewWorldData extends SavedData {
     public record Crossed(String name, long when, long whenMillis, String how, @Nullable ResourceLocation power, long mastery,
                           ListTag enderChest, BlockPos landing, boolean landed, ListTag burnt, boolean before) {
         Crossed landedAt(BlockPos at) { return new Crossed(name, when, whenMillis, how, power, mastery, enderChest, at, true, burnt, before); }
+        /** They never had an old world: they came into this one with nothing of theirs. */
+        public boolean began() { return "began".equals(how); }
+        /** Nothing of theirs burns as they fall: they have only what the server itself gave them. */
+        boolean bare() { return began() || "newcomer".equals(how); }
+        /** Pieces of the End come down after them: everyone the black hole took, and everyone in a world that begins with the fall. */
+        boolean debris() { return began() || "sylar".equals(how) || "walked".equals(how); }
         /** Falling again toward {@code at}: what they first left behind, and what burned, is kept. */
         Crossed again(BlockPos at) { return new Crossed(name, when, whenMillis, how, power, mastery, enderChest, at, false, burnt, true); }
     }
@@ -42,7 +48,7 @@ public final class NewWorldData extends SavedData {
     private final Map<UUID, Crossed> crossed = new LinkedHashMap<>();
     /** Where pieces of the End are still to come down round someone who struck, until each has (they may leave before then). */
     private final Map<UUID, List<BlockPos>> owed = new LinkedHashMap<>();
-    private boolean podium, oldPowers;
+    private boolean podium, oldPowers, begins;
     private long firstLandfall = -1;
     /** Who the blade's shards went into (worldwalking/Bearer), and whether they have heard the beat that isn't theirs. */
     private @Nullable UUID bearer;
@@ -119,6 +125,10 @@ public final class NewWorldData extends SavedData {
     public boolean oldPowers() { return oldPowers; }
     void oldPowers(boolean allowed) { oldPowers = allowed; setDirty(); }
 
+    /** Whether this world begins with the fall ({@link Beginning}). */
+    public boolean begins() { return begins; }
+    void begins(boolean now) { begins = now; setDirty(); }
+
     public @Nullable UUID bearer() { return bearer; }
     public String bearerName() { return bearerName; }
     public void bearer(@Nullable UUID id, String name) { bearer = id; bearerName = name; heard = false; setDirty(); }
@@ -138,6 +148,7 @@ public final class NewWorldData extends SavedData {
         NewWorldData d = new NewWorldData();
         d.podium = t.getBoolean("podium");
         d.oldPowers = t.getBoolean("old_powers");
+        d.begins = t.getBoolean("begins");
         if (t.hasUUID("bearer")) { d.bearer = t.getUUID("bearer"); d.bearerName = t.getString("bearer_name"); d.heard = t.getBoolean("bearer_heard"); }
         if (t.hasUUID("wounded")) { d.wounded = t.getUUID("wounded"); d.woundedAt = t.getLong("wounded_at"); }
         for (Tag raw : t.getList("grimy", Tag.TAG_COMPOUND)) if (raw instanceof CompoundTag g && g.hasUUID("id")) d.grimy.put(g.getUUID("id"), g.getLong("from"));
@@ -158,6 +169,7 @@ public final class NewWorldData extends SavedData {
     @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider access) {
         t.putBoolean("podium", podium);
         t.putBoolean("old_powers", oldPowers);
+        t.putBoolean("begins", begins);
         t.putLong("first_landfall", firstLandfall);
         if (bearer != null) { t.putUUID("bearer", bearer); t.putString("bearer_name", bearerName); t.putBoolean("bearer_heard", heard); }
         if (wounded != null) { t.putUUID("wounded", wounded); t.putLong("wounded_at", woundedAt); }

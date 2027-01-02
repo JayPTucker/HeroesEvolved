@@ -83,7 +83,6 @@ public final class TeamPreview {
                 if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget) widget.setTooltip(null);
         org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 4, 4);
         switch (++worldTicks) {
-            case 130 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 150 -> onServer(mc, p -> {
                 com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
                 var world = p.getServer().overworld();

@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.mimicry;
 
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;

@@ -29,7 +29,6 @@ TITLES = {
     "chapter_one": [("CHAPTER ONE", 224, 250), ("\"Reborn\"", 200, 540)],
     "volume_one": [("VOLUME ONE", 246, 250), ("\"Evolved\"", 200, 540)],
     "chapter_three": [("CHAPTER THREE", 200, 256), ("\"103 Years Ago...\"", 176, 540)],
-    "chapter_four": [("CHAPTER FOUR", 200, 256), ("\"Fight or Flight\"", 176, 540)],
     "chapter_five": [("CHAPTER FIVE", 224, 250), ("\"Unsealed\"", 200, 540)],
     "chapter_two": [("CHAPTER TWO", 224, 250), ("\"Truth and Consequences\"", 120, 540)],
     # Volume Two's third (the first volume's has the plain name).
@@ -39,7 +38,7 @@ SHADOW = (9, 11, 9, 0.8)  # how far right and down, how soft, how dark
 # A wide dark haze behind the letters that hang before the sun or the Dragon, and those that lie on pale end stone: how soft
 # and how dark, gone by the picture's edge.
 HAZE = {"chapter_one": (46, 0.55), "volume_one": (40, 0.5), "chapter_five": (46, 0.55),
-        "chapter_three": (46, 0.6), "chapter_four": (46, 0.55), "chapter_two": (46, 0.6)}
+        "chapter_three": (46, 0.6), "chapter_two": (46, 0.6)}
 MARGIN = 70
 
 

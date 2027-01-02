@@ -24,6 +24,7 @@ import java.util.Set;
 
 import static com.jayptucker.heroesevolved.endgame.InheritanceGeometry.*;
 
+
 /**
  * Sylar's Inheritance, rule by rule (docs/the-living-seal.md, "Inheritance"): what can be read and answered in his blows, his
  * guard and how he takes it back, his hold, the air, the cocoon, the stones, the ribs, All the Endings, his earlier second,

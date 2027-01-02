@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.energy;
 
 import com.mojang.authlib.GameProfile;
-import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;

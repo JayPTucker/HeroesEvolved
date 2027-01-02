@@ -103,7 +103,6 @@ public final class NewEclipsePreview {
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         world++;
-        if (world == 104) server(com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (world == 180) server(p -> {
             com.jayptucker.heroesevolved.story.bunker.CryoChamberService.release(p);
             p.getServer().overworld().setDayTime(3 * EclipseCalendar.TICKS_PER_DAY + 2500);

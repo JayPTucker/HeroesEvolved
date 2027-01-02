@@ -52,11 +52,11 @@ import java.util.List;
  *     (it is already deadly); a tougher creeper takes longer to bring down instead.</li>
  *     <li><b>Which.</b> Hostile mobs ({@link Enemy}) that came naturally, with the land, from a structure, a patrol, a
  *     spawner or trial spawner, as reinforcements or jockeys, or in a raid. Never a boss (the bosses' own party
- *     scaling, {@link BossScaling}), never one of this mod's own creatures (story actors, Company agents, civilians),
+ *     scaling, {@link BossScaling}), never one of this mod's own creatures (story actors, civilians),
  *     never inside this mod's own dimensions (the new world and its Nether and End aside: those are worlds), never anything converted, bred, hatched or commanded, and never a type in
  *     {@code #heroesevolved:no_level_scaling}. A summon takes its summoner's scale ({@link #inherit}: an evoker's vexes,
  *     a gifted mob's followers), and the mod's own open-world fighters are sent through the same rule where they are
- *     made ({@link #keepPace}: the Company's operations, a caravan's ambush).</li>
+ *     made ({@link #keepPace}: a caravan's ambush).</li>
  * </ul>
  * Kill Mastery reads the health a mob had before it was scaled ({@link #unscaledMaxHealth}), so tougher mobs never
  * speed up the slow climb to Level 20.
@@ -164,13 +164,13 @@ public final class MobScaling {
         if (!(mob instanceof Enemy) || com.jayptucker.heroesevolved.expansion.Signatures.boss(mob)) return false;
         if (mob.getType().is(UNSCALED)) return false;
         if (HeroesEvolved.MOD_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace())) return false;
-        // Our own places (the Ossuary, the past) keep their numbers; the new world is a world, and its wild monsters keep up in it.
+        // Our own places (the past, a vision) keep their numbers; the new world is a world, and its wild monsters keep up in it.
         if (HeroesEvolved.MOD_ID.equals(mob.level().dimension().location().getNamespace()) && !NewWorld.is(mob.level())) return false;
         MobSpawnType type = spawnType(mob);
         if (type == null) return false;
         return switch (type) {
             case NATURAL, CHUNK_GENERATION, STRUCTURE, PATROL, SPAWNER, TRIAL_SPAWNER, REINFORCEMENT, JOCKEY -> true;
-            // A raid's raiders; the mod's own events (the blackout's things, the Company's) keep their own numbers.
+            // A raid's raiders; the mod's own events keep their own numbers.
             case EVENT -> mob instanceof Raider raider && raider.getCurrentRaid() != null;
             default -> false;
         };
@@ -220,7 +220,7 @@ public final class MobScaling {
 
     /**
      * Scales a mob our code makes that {@link #eligible} leaves out by its kind or spawn reason, for the players near it
-     * now: the Company's agents, a caravan's ambushers. Call it before the mob joins the world.
+     * now: a caravan's ambushers. Call it before the mob joins the world.
      */
     public static Scale keepPace(Mob mob) {
         return apply(mob, mob.level() instanceof ServerLevel level ? party(level, mob.position()) : List.of());

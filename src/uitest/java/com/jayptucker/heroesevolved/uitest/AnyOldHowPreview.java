@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
@@ -88,7 +87,6 @@ public final class AnyOldHowPreview {
         if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) mc.setScreen(null);
         mc.getToasts().clear();
         worldTicks++;
-        if (worldTicks == 190) onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (worldTicks == 200) onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);
         int at = worldTicks - 210;
         if (at < 0) return;

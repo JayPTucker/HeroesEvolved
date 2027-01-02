@@ -14,7 +14,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -95,9 +94,6 @@ public final class Scars extends SavedData {
             get(level).setDirty();
         }
     }
-
-    /** The track {@code key} is finished: it heals from now. */
-    public static void endTrack(String key) { MAKING.remove(key); }
 
     /** Forgets {@code s} (it heals no further; tests). */
     public static void forget(ServerLevel level, Scar s) {

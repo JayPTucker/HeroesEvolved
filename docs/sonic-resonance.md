@@ -220,14 +220,10 @@ Found by trying things, not bought. Found once, they're yours for good. The Jour
 
 ## With a friend
 
-From Power Level 3 you and a friend whose power fits yours can strike as one ([power-combos.md](power-combos.md)).
+Its two-player combos (Glass Choir and Echo Chamber) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).
 
-| Combo | With | What happens |
-| --- | --- | --- |
-| **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice. You hum four notes that crack the glaze, then cry the high one and it shatters |
-| **Echo Chamber** | Invisibility | The force-field maker raises a dome over the foe with one doorway toward you. You cry into it, the door shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts |
-
-Two more just happen, with no key:
+Two things just happen, with no key:
 
 - **Singing Stones, with Geokinesis.** Sing beside a stone that a friend of yours has stood up, and the stones near it all go on singing it.
 - **Fly-past, with Flight.** A friend who flies through one of your notes carries it off with them. The rings bunch up in front, the faster

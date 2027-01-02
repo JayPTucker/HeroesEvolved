@@ -93,7 +93,7 @@ public final class NewWorld {
 
     /**
      * Whether {@code p} may not be given one of the old powers (asked by {@code PlayerAbilityService} before any power is
-     * claimed): everyone who crossed, until 2.0's new powers wake. The console can lift it for testing.
+     * claimed): everyone who crossed, and, while Volume One isn't told ({@code story/VolumeOne}), everyone. The console can lift it for testing.
      */
     public static boolean barred(ServerPlayer p, net.minecraft.resources.ResourceLocation power) {
         // The new world's own powers are what waits for them there.
@@ -102,7 +102,7 @@ public final class NewWorld {
     public static boolean barred(ServerPlayer p) {
         if (p.getServer() == null) return false;
         NewWorldData data = NewWorldData.get(p.getServer());
-        return data.has(p.getUUID()) && !data.oldPowers();
+        return (data.has(p.getUUID()) || !com.jayptucker.heroesevolved.story.VolumeOne.told()) && !data.oldPowers();
     }
 
     /** Whether someone joining for the first time comes down into the new world instead of starting in the old one. */
@@ -209,7 +209,7 @@ public final class NewWorld {
         ServerLevel overworld = server.overworld();
         if (!overworld.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT)) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers())
-            if (p != comer && !com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) && !Landfall.falling(p)) return;
+            if (p != comer && !Beginning.held(p) && !com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) && !Landfall.falling(p)) return;
         long day = overworld.getDayTime(), then = NewWorldGeometry.sunny(day, overworld.isRaining() || overworld.getLevelData().isRaining());
         if (then != day) overworld.setDayTime(then);
         com.jayptucker.heroesevolved.events.EclipseService.clearSky(server, day);
@@ -288,7 +288,7 @@ public final class NewWorld {
      */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null) return;
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null || Beginning.join(p)) return;
         if (crossed(p) || !fresh(p) || !newcomersFall(p.getServer()) || HoleData.get(p.getServer()).holds(p.getUUID())) return;
         Crossing.newcomer(p);
     }

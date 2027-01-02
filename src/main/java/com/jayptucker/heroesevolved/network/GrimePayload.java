@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Player {@code who} has the fall's dirt and blood on them since game time {@code from} ({@code on}), or is clean again
- * (newworld/Grime; drawn by render/LastDayGrimeLayer). To everyone, whatever world they are in. {@code from} can be before
+ * (newworld/Grime; drawn by render/GrimeLayer). To everyone, whatever world they are in. {@code from} can be before
  * the world began: a night slept through moves it back.
  */
 public record GrimePayload(UUID who, boolean on, long from) implements CustomPacketPayload {

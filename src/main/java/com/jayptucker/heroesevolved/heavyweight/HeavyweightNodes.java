@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.heavyweight;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
@@ -203,7 +203,7 @@ final class HeavyweightNodes {
         LivingEntity best = null; double score = 0;
         for (LivingEntity f : Casts.friends(p, p.position(), HAUL, false)) {
             if (Load.holds(p, f)) continue;
-            boolean down = f instanceof ServerPlayer other && Downed.downed(other);
+            boolean down = f instanceof ServerPlayer other && BodyService.isDowned(other);
             double s = (down ? 10 : 0) + (1 - f.getHealth() / f.getMaxHealth()) * 4 + Casts.centre(f).subtract(p.getEyePosition()).normalize().dot(p.getLookAngle());
             if (best == null || s > score) { best = f; score = s; }
         }
@@ -221,7 +221,7 @@ final class HeavyweightNodes {
             double far = to.length();
             if (f instanceof ServerPlayer other) {
                 StyleMotion.cushion(other, 60);
-                if (Downed.downed(other)) Downed.revive(other, p); else StyleOps.heal(f, 8);
+                if (BodyService.isDowned(other)) BodyService.revive(other); else StyleOps.heal(f, 8);
                 pose(other, ArmPose.HEAVY_RIDE, 12);
             } else StyleOps.heal(f, 8);
             StyleMotion.push(f, to.scale(Math.min(1, .19 + .02 * far)).multiply(1, 0, 1).add(0, .32 + far * .03, 0));

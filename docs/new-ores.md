@@ -58,7 +58,7 @@ It works while the chestplate is charged.
 | --- | --- | --- |
 | **Polarite**, **Dayglass**, **Nightglass**, **Ballast Core** | 4 of the ore's ingots or shards, 4 Helixite Shards, an Overcharged Coil | What that ore's whole set does |
 | **Ringfire Core** | Ringfire Helixite ([a ring of fire](eclipse.md#a-ring-of-fire) leaves it), 3 Helixite Shards, an Overcharged Coil | The whole set's Totality (**U**) becomes a ring of fire: no power goes quiet, and you and every friend within 16 blocks hit 20% harder, run 10% faster and spend a quarter less. It burns a Corona a second ([protective-suits.md](protective-suits.md#totality)) |
-| **Inheritance Core** | Won from Sylar at the End, as before | One killing blow doesn't kill you: it takes all your Corona instead. Then it rests 10 minutes |
+| **Inheritance Core** | Won from Sylar at the End, which is asleep with [Volume One](volume-one/README.md): for now only an admin can give one | One killing blow doesn't kill you: it takes all your Corona instead. Then it rests 10 minutes |
 
 ## The Synthesis Station
 
@@ -98,7 +98,7 @@ Nobody sells Ballast.
 | **Sky Shield** (the Meteor Deflector) | A dome 48 blocks to every side: no lightning strikes under it (each bolt fills its battery), and it keeps the heat off when the sun is too strong. Use it with an empty hand to see the dome. Each Range Upgrade adds 16 blocks, up to 96 |
 | **Range Upgrade** | Fits the Ability Dampener, the Fallfinder and the Sky Shield, three in each |
 | **Centrifuge** | Two ingots from one raw metal, of any mod |
-| **Alarm Beacon** | Watches 48 blocks round it by itself: it turns, sounds and gives a redstone signal when Endborn, monsters with powers, raiders, a boss or Company agents come. Use it to go round its settings |
+| **Alarm Beacon** | Watches 48 blocks round it by itself: it turns, sounds and gives a redstone signal when Endborn, monsters with powers, raiders or a boss come. Use it to go round its settings |
 | **Worldline Sigil** | In the new world, takes you back to where you last died, whichever of its three worlds that was |
 | **Anchor of Return** | Saves you from a fall into the void in either world, not only the old End |
 | **Velocity suit** | Every piece makes anybody 5% faster, power or no power |

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.PlayerFaceRenderer;
 
 /**
  * Lives in a boss fight (Trello #257): the player's own head, once for each of {@link BossLives#MAX} lives, in a row under
- * the ability tiles while they're in the Wither's fight or the End's finale. A life lost is drawn grey with a crack down
+ * the ability tiles while they're in the End's finale. A life lost is drawn grey with a crack down
  * through it.
  */
 public final class BossLivesHud {

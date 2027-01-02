@@ -121,7 +121,6 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.ABILITY_DAMPENER.get(), "ability_dampener");
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
-            info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());
             info(registration, ModItems.HAITIAN_NECKLACE.get(), "haitian_necklace");
             info(registration, ModItems.SHIPS_COMPASS.get(), "ships_compass");
             info(registration, ModItems.LIGHTHOUSE_LENS.get(), "lighthouse_lens");
@@ -134,7 +133,6 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
             info(registration, ModItems.FORMULA_SYRINGE.get(), "formula_syringe");
-            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.TRACE_SCANNER.get(), "trace_scanner");
             info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_RADAR_ITEM.get(), "meteor_radar");
             info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_DEFLECTOR_ITEM.get(), "meteor_deflector");
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GLASSES.get(), "eclipse_glasses");
@@ -142,18 +140,13 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.DAMPENER_RANGE_UPGRADE.get(), "dampener_range_upgrade");
             info(registration, ModItems.FORCE_FIELD_GENERATOR.get(), "force_field_generator");
             info(registration, ModItems.FIELD_COIL.get(), "field_coil");
-            info(registration, com.jayptucker.heroesevolved.capture.CaptureItems.DAMPENER_CUFFS.get(), "dampener_cuffs");
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");
             info(registration, ModItems.SHANTI_CURE.get(), "shanti_cure");
-            info(registration, ModItems.SYLARS_WATCH.get(), "sylars_watch");
             info(registration, ModItems.NOON_GLASS.get(), "noon_glass");
-            info(registration, ModItems.FRACTURED_STAR.get(), "fractured_star");
             info(registration, ModItems.INHERITANCE_CORE.get(), "inheritance_core");
             info(registration, ModItems.ANCHOR_OF_RETURN.get(), "anchor_of_return");
             info(registration, ModItems.WORLDLINE_SIGIL.get(), "worldline_sigil");
             info(registration, ModItems.MUSIC_DISC_INHERITANCE.get(), "inheritance_record");
-            info(registration, ModItems.BREACH_SEED.get(), "breach_seed");
-            info(registration, ModItems.MUSIC_DISC_CONTAINMENT.get(), "containment");
             info(registration, net.minecraft.world.item.Items.ENDER_EYE, "end_portal");
             info(registration, ModItems.EMP_GRENADE.get(), "emp_grenade");
             info(registration, SuitItems.SUIT_FABRICATOR_ITEM.get(), "suit_fabricator");

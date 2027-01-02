@@ -1,10 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
-import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.SonicDazeClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
-import com.jayptucker.heroesevolved.combo.EchoChamber;
-import com.jayptucker.heroesevolved.combo.GlassChoir;
 import com.jayptucker.heroesevolved.sonic.SonicGeometry;
 import com.jayptucker.heroesevolved.sonic.SonicUltimates;
 import com.jayptucker.heroesevolved.sonic.StandingWave;
@@ -449,10 +446,6 @@ final class SonicArt {
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
-    /** A point just inside Echo Chamber's dome at {@code theta} and {@code phi}, where the cry runs round the wall. */
-    private static Vec3 inside(Vec3 ground, float tall, float theta, float phi) {
-        return ground.add(EchoChamber.on(ground, tall, theta, phi).subtract(ground).scale(.93));
-    }
     // ------------------------------------------------------------------ Ringing ears
     static boolean live() { return SonicDazeClient.any(); }
     /** Anyone whose ears are ringing ({@code client/SonicDazeClient}): two hoops round the head that can't agree, wobbling over; and the air shaking off them as each one lands. */
@@ -543,69 +536,4 @@ final class SonicArt {
         if (second % 2 == 0) for (int i = 0; i < 3; i++) { float k = out((t - i * 3) / 17); if (k > 0) hoop(c, feet.add(0, .1 + .55 * i, 0), UP, .5F + a.scale() * k, .13F, i == 1 ? BELL : ROSE, f * (1 - k)); }
     }
 
-    // ------------------------------------------------------------------ With somebody else (combo)
-    /**
-     * Glass Choir, the singer's half: a hum; note after note leaves the mouth for the glazed foe, and each rings the glaze a bit higher up; and
-     * then the Cry, that gets there on the blow. Origin the foe's feet, target the other one's, scale how tall it is, seed its id; the beats are
-     * {@link GlassChoir}'s.
-     */
-    static void shatterNotes(Canvas c, Active a, float t) {
-        Entity singer = a.bound(c), foe = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F, f = fade(t, a.piece().ticks, 1, 8);
-        int cryAt = GlassChoir.CRY, land = GlassChoir.LAND, seed = a.seed() * 29 + 1;
-        Player p = singer instanceof Player pl ? pl : null;
-        Vec3 from = p != null ? mouth(c, p) : a.target().add(0, 1.5, 0), chest = feet.add(0, h * .6, 0), dir = chest.subtract(from);
-        dir = dir.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : dir.normalize();
-        float rx = width * .72F + .2F;
-        if (p != null) humming(c, p, t, f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t)));
-        for (int i = 0; i < GlassChoir.NOTES; i++) {
-            int leave = GlassChoir.noteAt(i), rings = GlassChoir.ringsAt(i);
-            float[] col = tone(1 - i / (float) GlassChoir.NOTES);
-            if (t >= leave && t < rings + 1) {
-                float u = smooth(leave, rings, t), gone = f * (1 - smooth(rings, rings + 1, t));
-                Vec3 head = from.lerp(chest, u).add(0, sin(u * PI) * .35, 0);
-                string(c, head, .5F + .06F * i, .1F, 0, t, col, gone * near(c, head), i);
-                for (int k = 0; k < 3; k++) { Vec3 q = from.lerp(chest, Math.max(0, u - k * .12F)).add(0, sin(Math.max(0, u - k * .12F) * PI) * .35, 0); hoop(c, q, dir, .3F - .06F * k, .06F, col, gone * (1 - .3F * k) * near(c, q)); }
-                mouthful(c, from, dir, t - leave, .5F + .1F * i);
-            }
-            if (t >= rings && t < rings + 10) {
-                float since = t - rings, k = out(since / 9);
-                hoop(c, chest.subtract(dir.scale(rx)), dir, .2F + k * (.8F + .2F * i), .07F, col, (1 - k) * f);
-                hoop(c, feet.add(0, h * (.2F + .18F * i), 0), UP, rx + .1F + k * .6F, .07F, BELL, (1 - k) * f);
-                crack(c, chest.subtract(dir.scale(rx)), dir, .4F + .1F * i, since, 7, 5 + i, seed + i);
-            }
-        }
-        float start = Math.max(cryAt, land - (float) from.distanceTo(chest) / CRY_SPEED);
-        if (t >= start && t < land + 12) cry(c, null, from, chest, t - start, 1.1F, seed, land + 12 - start);
-        burst(c, chest, t - land, 2.6F + width, seed);
-    }
-    /**
-     * Echo Chamber, the singer's half: a hum while the dome goes up; the Cry, in at the door; and then it runs round and round the inside of the
-     * walls, hoop after hoop, one row the first lap and another each lap after, until it all comes out. Origin the ground, target the singer's
-     * own feet, scale the foe's height off the ground, seed its id; the shape and the beats are {@link EchoChamber}'s.
-     */
-    static void echoCry(Canvas c, Active a, float t) {
-        Vec3 ground = a.origin();
-        float tall = Math.max(.6F, a.scale()), r = EchoChamber.across(tall), h = EchoChamber.high(tall), door = EchoChamber.door(ground, a.target()), f = fade(t, a.piece().ticks, 1, 8);
-        int cryAt = EchoChamber.CRY, enter = EchoChamber.ENTER, land = EchoChamber.LAND, seed = a.seed() * 31 + 3;
-        Player p = a.bound(c) instanceof Player pl ? pl : null;
-        Vec3 from = p != null ? mouth(c, p) : a.target().add(0, 1.5, 0), gate = EchoChamber.on(ground, tall, door, HALF_PI * (1 - EchoChamber.DOOR_TOP * .5F));
-        if (p != null) humming(c, p, t, f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t)));
-        if (t >= cryAt && t < enter + 6) cry(c, null, from, gate, t - cryAt, .9F, seed, enter + 6 - cryAt);
-        if (t >= enter && t < land) {
-            float laps = EchoChamber.laps(t);
-            int lap = Math.min(EchoChamber.LAPS - 1, (int) laps), rows = lap + 1;
-            for (int j = 0; j < rows; j++) {
-                float phi = (float) Math.acos(rows == 1 ? .45F : .2F + .55F * j / (rows - 1)), head = door + TWO_PI * laps - j * .5F;
-                for (int i = 0; i < 5; i++) {
-                    Vec3 at = inside(ground, tall, head - i * (.26F + .03F * lap), phi), along = inside(ground, tall, head - i * (.26F + .03F * lap) + .05F, phi).subtract(at);
-                    hoop(c, at, along.lengthSqr() < 1e-8 ? UP : along, (.24F + .1F * lap) * (1 - .1F * i), .06F + .015F * lap, i == 0 ? BELL : tone(.12F * i + .1F * j), f * (1 - .18F * i));
-                }
-            }
-            float k = out((t - EchoChamber.lapAt(lap)) / 7), round = r * sqrt(1 - .45F * .45F) * .96F;
-            hoop(c, ground.add(0, h * .45, 0), UP, round + k * .5F, .1F, lap % 2 == 0 ? ROSE : BELL, (1 - k) * f);
-        }
-        burst(c, ground.add(0, h * .45, 0), t - land, 2.2F + r, seed);
-    }
 }

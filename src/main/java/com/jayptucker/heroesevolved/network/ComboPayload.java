@@ -11,16 +11,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The Combo key, intent only: {@code PRESS} on the foe with this entity id (-1 for none: it can still join a partner's
- * open window), {@code TOGGLE} combos on or off (Shift + the key), or {@code HANDS} with no foe in it: hold out a hand, take
- * the one held out, or let go ({@code combo/TrueBlue}). The server checks everything again.
+ * The Combo key, intent only: {@code HANDS} to hold out a hand, take the one held out, or let go ({@code combo/TrueBlue}), or {@code TOGGLE}
+ * moves for two on or off (Shift + the key). The server checks everything again.
  */
-public record ComboPayload(int kind, int target) implements CustomPacketPayload {
-    public static final int PRESS = 0, TOGGLE = 1, HANDS = 2;
+public record ComboPayload(int kind) implements CustomPacketPayload {
+    public static final int HANDS = 0, TOGGLE = 1;
     public static final Type<ComboPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "combo"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ComboPayload> STREAM_CODEC = StreamCodec.of(
-            (b, p) -> { b.writeVarInt(p.kind); b.writeVarInt(p.target + 1); },
-            b -> new ComboPayload(b.readVarInt(), b.readVarInt() - 1));
+            (b, p) -> b.writeVarInt(p.kind), b -> new ComboPayload(b.readVarInt()));
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
@@ -30,7 +28,6 @@ public record ComboPayload(int kind, int target) implements CustomPacketPayload 
             ServerPlayer actor = PossessionService.actionActor(sender);
             if (actor == null) return;
             if (payload.kind == TOGGLE) PowerCombos.toggle(actor);
-            else if (payload.kind == PRESS) PowerCombos.press(actor, payload.target);
             else if (payload.kind == HANDS) com.jayptucker.heroesevolved.combo.TrueBlue.press(actor);
         });
     }

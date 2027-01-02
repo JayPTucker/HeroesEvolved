@@ -110,7 +110,7 @@ public final class PowerMove {
         if (from.equals(to)) return "Pick somebody else to get it.";
         String whom = name(server, to), what = label(has.power());
         if (PlayerAbilityService.getData(heir).hasAbility(has.power())) return whom + " has " + what + " too. Remove it from " + who + " if only one of them should.";
-        if (NewWorld.barred(heir, has.power())) return whom + " has crossed into the new world, and no old power goes there. (New world, Powers, Old powers can let them have one.)";
+        if (NewWorld.barred(heir, has.power())) return whom + " can't have an old power: they belong to Volume One. (New world, Powers, Old powers can let them have one.)";
         if (NewPowers.is(has.power()) && NewWorldData.get(server).crossed(from) != null && NewWorldData.get(server).crossed(to) == null)
             return whom + " hasn't crossed into the new world, and the crossing takes whatever power they have. Set " + what + " for them instead (New world, Powers, Who gets which).";
         return null;
@@ -158,7 +158,7 @@ public final class PowerMove {
     public static String give(ServerPlayer p, ResourceLocation power, boolean awake, boolean both) {
         MinecraftServer server = p.getServer();
         String name = p.getGameProfile().getName(), what = label(power), state = awake ? "awake" : "dormant";
-        if (NewWorld.barred(p, power)) return name + " has crossed into the new world, and no old power goes there. (New world, Powers, Old powers can let them have one.)";
+        if (NewWorld.barred(p, power)) return name + " can't have an old power: they belong to Volume One. (New world, Powers, Old powers can let them have one.)";
         if (PlayerAbilityService.getData(p).ability(power).filter(a -> a.isUnlocked() == awake).isPresent()) return name + " already has that power " + state + ".";
         List<String> others = names(server, power, p.getUUID());
         if (!both) {

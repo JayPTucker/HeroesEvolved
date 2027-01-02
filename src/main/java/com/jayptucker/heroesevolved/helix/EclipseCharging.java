@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.data.EclipseSky;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.events.EclipseService;
@@ -32,7 +31,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * A Block of Helixite left under the open sky through an Eclipse's totality drinks the corona and becomes Eclipsed
@@ -40,9 +38,7 @@ import java.util.UUID;
  * player in that sun's own world; it takes {@link #SECONDS} seconds of totality, so a whole totality (3½ minutes by default)
  * is plenty, and a block carried indoors half way keeps what it soaked until the light ends.
  *
- * <p>The light shows: a column pours down into every soaking block, seen from far off in the dark. The Company watches
- * the sky at every Eclipse: each block that turns near a player raises their attention by {@link #ATTENTION}, up to
- * {@link #MOST_ATTENTION} an Eclipse, so a field of them is noticed and one or two barely are.
+ * <p>The light shows: a column pours down into every soaking block, seen from far off in the dark.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class EclipseCharging {
@@ -50,11 +46,8 @@ public final class EclipseCharging {
     public static final int RADIUS = 32;
     /** Seconds of totality a block must soak to turn. */
     public static final int SECONDS = 30;
-    /** Attention for each block turned near a player, and the most one Eclipse can add. */
-    public static final float ATTENTION = 1.5F, MOST_ATTENTION = 12;
 
     private static final Map<GlobalPos, Integer> SOAKED = new HashMap<>();
-    private static final Map<UUID, Float> NOTICED = new HashMap<>();
 
     private EclipseCharging() {}
 
@@ -67,7 +60,6 @@ public final class EclipseCharging {
             if (level == null) continue;
             if (!EclipseService.phase(server, sky).middle()) {
                 SOAKED.keySet().removeIf(at -> at.dimension() == sky.dimension);
-                if (sky == EclipseSky.OLD) NOTICED.clear();
                 continue;
             }
             soak(level);
@@ -114,7 +106,6 @@ public final class EclipseCharging {
                 SetPiecePayload.send(level, Piece.HELIX_ECLIPSED, face, face, 1, null);
                 level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.4F, 0.6F);
                 level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8F, 1.5F);
-                notice(level, pos);
                 turned++;
             } else {
                 SetPiecePayload.send(level, Piece.HELIX_CORONA, face, face, seconds / (float) SECONDS, null);
@@ -138,23 +129,6 @@ public final class EclipseCharging {
             if (Math.abs(x - at.getX()) <= RADIUS && Math.abs(z - at.getZ()) <= RADIUS) return true;
         }
         return false;
-    }
-
-    /** The Company saw the light come down: the nearest player within reach takes the attention. */
-    private static void notice(ServerLevel level, BlockPos pos) {
-        if (!CompanyAttention.enabled() || com.jayptucker.heroesevolved.newworld.NewWorld.is(level)) return;
-        ServerPlayer nearest = null;
-        double best = (double) RADIUS * RADIUS * 2;
-        for (ServerPlayer p : level.players()) {
-            double d = p.blockPosition().distSqr(pos);
-            if (!p.isSpectator() && d <= best) { best = d; nearest = p; }
-        }
-        if (nearest == null) return;
-        float so = NOTICED.getOrDefault(nearest.getUUID(), 0F);
-        float by = Math.min(ATTENTION, MOST_ATTENTION - so);
-        if (by <= 0) return;
-        NOTICED.put(nearest.getUUID(), so + by);
-        CompanyAttention.raise(nearest, by, pos, "eclipse_charge");
     }
 
     /** For the admin console and tests: how many blocks are soaking right now. */

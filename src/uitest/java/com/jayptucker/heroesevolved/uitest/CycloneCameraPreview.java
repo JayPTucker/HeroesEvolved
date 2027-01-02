@@ -133,7 +133,6 @@ public final class CycloneCameraPreview {
         if (worldTicks % 40 == 0 && worldTicks > 200) onServer(mc, p -> PlayerEnergyService.restore(p, 999));
         switch (worldTicks) {
             // End the Last Day and let the new player out of their pod before anything is staged.
-            case 170 -> onServer(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
             case 180 -> {
                 com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
                 onServer(mc, com.jayptucker.heroesevolved.story.bunker.CryoChamberService::release);

@@ -18,8 +18,7 @@ wound and charged under an Eclipse, it becomes what every Heroes Evolved machine
 | **Helix Plate** | A Block of Helixite between four lead ingots | The Eclipse armour, laid over netherite at the Suit Fabricator (below) |
 
 Only the **top block of a column** soaks: nothing may sit on it. A column of light pours down into every soaking block,
-and you can see it from far off in the dark. The Company watches the sky at every Eclipse: each block that turns near you
-draws a little of its attention, so a field of them is noticed and one or two barely are. A block you carry indoors half
+and you can see it from far off in the dark. A block you carry indoors half
 way keeps what it soaked until the light ends.
 
 ## Eclipse armour
@@ -50,8 +49,7 @@ Every machine needs **both**:
   exception: most of what the Suit Fabricator makes takes RF alone, so armour doesn't have to wait for an Eclipse.
 
 A machine that can't run says why (no cell, cell empty, no power) on its screen and in Jade. How the screens work:
-[machines.md](machines.md#their-screens). Machines built into the
-world (the bunker's lab) come stocked with a full battery and a full cell.
+[machines.md](machines.md#their-screens).
 
 | Machine | RF | Corona |
 | --- | --- | --- |
@@ -73,10 +71,8 @@ fabricator's press comes down, the dampener's emitter pulses, the Fallfinder's d
 | **Helixite Glass** | 8 glass round a shard (makes 8) | Teal-tinted glass with a little light of its own. Broken, it comes back whole, by hand or with any tool |
 | **Helixite Lamp** | Glowstone with a shard on each side | A caged lamp whose light slowly breathes |
 | **Eclipse Glasses** | Paper, Helixite Glass, paper over two tinted glass | Worn on the head. Staring at the Sun in an Eclipse's partial phases burns a spot in your eyes (blind a few seconds); with the glasses on you can watch the whole thing. Totality itself is safe to look at; [a ring of fire](eclipse.md#a-ring-of-fire) never is |
-| **Trace Scanner** | Amethyst over lead, a Helix Coil and lead, over iron | Use it to hear the nearest power trace within 24 blocks: what kind, how far, which way and roughly how old, never whose. Each sweep burns 1 Corona from a cell you carry. See [power-traces.md](power-traces.md) |
-| **Fallfinder** (was the Meteor Radar) | Lead, a spyglass, lead / coil, a compass, coil / girder, a block of redstone, girder | In the new world it calls out fallen light, buildings on their way down and what already lies there, within 160 blocks; each Range Upgrade doubles that ([new-ores.md](new-ores.md)). In the old one, while stars fall it sweeps 160 blocks round it: it sounds a siren when one sets out, tells everyone within 96 blocks where and when it lands, gives a redstone signal while one is coming, and hears a great meteor a minute before it appears |
-| **Sky Shield** (was the Meteor Deflector) | Helixite Glass, an Overcharged Coil, Helixite Glass / lightning rods round a Block of Helixite / girder, a block of iron, girder | A dome 48 blocks to every side, which it shows when you use it with an empty hand: no lightning strikes under it, and it keeps the heat off when the sun is too strong. Each Range Upgrade adds 16 blocks, up to 96. In the old world it also shoots falling stars that would land within 48 blocks while they are still high enough to burn up (no crater, no meteorite). Fires at a great meteor coming down within 96 blocks every 3 seconds it can pay for: each shot is one capped blow, so it helps a party but never stops a great one alone |
-| **Dampener Cuffs** | Chain, gap, chain / iron, a Helix Coil, iron | Bind a player's hands and switch off their power. See [company-notices.md](company-notices.md), "Captured" |
+| **Fallfinder** (was the Meteor Radar) | Lead, a spyglass, lead / coil, a compass, coil / girder, a block of redstone, girder | In the new world it calls out fallen light, buildings on their way down and what already lies there, within 160 blocks; each Range Upgrade doubles that ([new-ores.md](new-ores.md)). |
+| **Sky Shield** (was the Meteor Deflector) | Helixite Glass, an Overcharged Coil, Helixite Glass / lightning rods round a Block of Helixite / girder, a block of iron, girder | A dome 48 blocks to every side, which it shows when you use it with an empty hand: no lightning strikes under it, and it keeps the heat off when the sun is too strong. Each Range Upgrade adds 16 blocks, up to 96. It shoots down a falling star that would land within 48 blocks while it is still high enough to burn up |
 
 The Formula is drawn into a syringe before it goes in: hold the vial in one hand and an Empty Syringe in the other, and
 use either ([formula.md](formula.md)).

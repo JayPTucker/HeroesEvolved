@@ -20,10 +20,7 @@ public final class GuidanceGameTests {
     @GameTest(template = "rewind_empty", batch = "guidance")
     public static void everyNoteHasItsWordsWhereItIsRead(GameTestHelper h) {
         var words = net.minecraft.locale.Language.getInstance();
-        for (GuidanceData.Hint hint : GuidanceData.Hint.values()) for (boolean newWorld : new boolean[] {false, true})
-            h.assertTrue(words.has(hint.key(newWorld)), "There are words for " + hint.key(newWorld));
-        h.assertTrue(words.getOrDefault(GuidanceData.Hint.WELCOME.key(false)).contains("bunker") && !words.getOrDefault(GuidanceData.Hint.WELCOME.key(true)).contains("bunker"),
-                "Only in the old world is anybody told of the bunker's chest");
+        for (GuidanceData.Hint hint : GuidanceData.Hint.values()) h.assertTrue(words.has(hint.key()), "There are words for " + hint.key());
         h.succeed();
     }
 

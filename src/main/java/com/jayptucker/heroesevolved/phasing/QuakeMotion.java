@@ -6,7 +6,7 @@ import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
 
 /**
- * How a geokinetic's body moves when it is the ground itself they strike (fists into it, a stomp, both palms sweeping it
+ * How a geokinetic's body moves when it is the ground itself they strike (a fist into it, both palms sweeping it
  * up): someone bracing against a force as big as they are. It comes up from the feet and drives through the hips into the
  * hand. Their arms are in {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below.
  *
@@ -18,8 +18,6 @@ public final class QuakeMotion {
     public static final float RAISED = .6F, SLAM = 2;
     /** Both palms swept up from the ground. */
     public static final float SWEPT = 2.2F;
-    /** The stomp: the foot comes up by here, and lands here. */
-    public static final float LIFTED = 1.4F, STOMPED = 3;
 
     private static final Beats PUNCH_DOWN = Beats
             .from(BodyPose.torso(-16, -28, -7).hips(0, -1).stand(1, -4, 1, 2).head(-2, .2).aim(1, 0))
@@ -36,17 +34,6 @@ public final class QuakeMotion {
             .to(6, BodyPose.torso(-9, 8, 0).hips(0, -1.2).stand(2, -6.5, 2, 4).head(-2, .2), Ease.SMOOTH)
             .to(10, BodyPose.torso(-3, 6, 0).hips(0, -.5).stand(2, -6, 2, 4.5).head(0, .15), Ease.SMOOTH);
 
-    private static final Beats BRACE = Beats
-            .from(BodyPose.torso(15, 10, 0).hips(0, -1).stand(2, -6.5, 2, 5).head(10, .2))
-            .to(6, BodyPose.torso(21, 12, 2).hips(0, -.6).stand(2, -7.5, 2, 6.5).head(8, .2), Ease.SMOOTH);
-
-    private static final Beats ROOT = Beats
-            .from(BodyPose.torso(-9, -8, -8).hips(-.8, 0).stand(0, 8, 0, 0).head(2, .2))
-            .to(LIFTED, BodyPose.torso(-12, -10, -9).hips(-1, 0).stand(0, 9.6, 0, 0).head(4, .2), Ease.SNAP)
-            .to(STOMPED, BodyPose.torso(29, 11, 7).hips(.3, .2).stand(6, 4, 6, -4).head(12, .4), Ease.DRIVE)
-            .to(STOMPED + 1, BodyPose.torso(31, 12, 7).hips(.3, .2).stand(6.6, 4, 6.6, -4).head(14, .4), Ease.SNAP)
-            .to(STOMPED + 4, BodyPose.torso(15, 7, 3).stand(6.6, 3.5, 6.6, -3.5).head(0, .15), Ease.SMOOTH);
-
     private QuakeMotion() {}
 
     /** Her body for one of her gestures at an age in ticks. */
@@ -54,9 +41,6 @@ public final class QuakeMotion {
         return switch (pose) {
             case QUAKE_PUNCH_DOWN -> PUNCH_DOWN.at(age).sway(Beats.wave(age - 8, 26, 1) * Beats.settled(age, 8), 0, 0, 0, 0);
             case QUAKE_UPHEAVAL -> UPHEAVAL.at(age);
-            // Her weight rolls from foot to foot with the ground; both feet stay down.
-            case QUAKE_BRACE -> BRACE.at(age).sway(Beats.wave(age, 28, 1.6), 0, 0, 0, 0);
-            case QUAKE_ROOT -> ROOT.at(age).sway(Beats.wave(age - 7, 28, 1.4) * Beats.settled(age, 7), 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }

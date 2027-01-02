@@ -960,10 +960,6 @@ public final class MobMoves {
         if (g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
                 && com.jayptucker.heroesevolved.story.companion.CompanionFight.leaves(t)) return false;
         if (other != null) return other.evil();
-        // A good gift fights the Company's agents hunting it (a fugitive who stood and fought: travel/Fugitive).
-        if (t instanceof com.jayptucker.heroesevolved.company.CompanyAgentEntity a
-                && com.jayptucker.heroesevolved.company.CompanyOps.of(a) instanceof com.jayptucker.heroesevolved.company.Pursuit hunt
-                && hunt.after(g.mob)) return true;
         return t instanceof Enemy;
     }
 

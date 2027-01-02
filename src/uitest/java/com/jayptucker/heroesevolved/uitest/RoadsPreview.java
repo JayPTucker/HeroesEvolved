@@ -4,8 +4,6 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.village.Shouts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -21,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.BellBlock;
@@ -47,22 +44,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 
-import com.jayptucker.heroesevolved.company.Pursuit;
-import com.jayptucker.heroesevolved.gifted.Gift;
-import com.jayptucker.heroesevolved.gifted.GiftedMob;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
-import com.jayptucker.heroesevolved.gifted.Rarity;
-import com.jayptucker.heroesevolved.trace.Traces;
 import com.jayptucker.heroesevolved.travel.Caravan;
 import com.jayptucker.heroesevolved.travel.Party;
 import com.jayptucker.heroesevolved.travel.Refugees;
 import com.jayptucker.heroesevolved.travel.Travellers;
-import com.jayptucker.heroesevolved.village.Days;
 import com.jayptucker.heroesevolved.village.Growth;
 import com.jayptucker.heroesevolved.village.Rebuild;
 import com.jayptucker.heroesevolved.village.VillageMemory;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.monster.Pillager;
 import java.util.UUID;
 
 /**
@@ -74,7 +63,7 @@ import java.util.UUID;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class RoadsPreview {
-    private static final int PHOTOS = 31;
+    private static final int PHOTOS = 28;
     private static boolean started;
     private static int ticks, age, photos;
     private static String pending;
@@ -240,7 +229,6 @@ public final class RoadsPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
                 CryoChamberService.release(p);
@@ -262,51 +250,6 @@ public final class RoadsPreview {
 
     private static void script(Minecraft mc, int t) {
         switch (t) {
-            // ---- Power traces ----
-            case 0 -> server(mc, p -> {
-                mc.options.hideGui = true;
-                ServerLevel level = p.serverLevel();
-                hold(level, 700, 0);
-                UUID wren = UUID.randomUUID();
-                long day = Days.DAY;
-                Traces.leave(level, Traces.Kind.SCORCH, new BlockPos(700, -60, 0), wren, "Wren", true, 1, 3 * day, false);
-                Traces.leave(level, Traces.Kind.FROST, new BlockPos(708, -60, 3), UUID.randomUUID(), "Ash", true, 1, 3 * day, false);
-                Traces.leave(level, Traces.Kind.STATIC, new BlockPos(693, -60, 5), UUID.randomUUID(), "Rue", true, 0.6F, 3 * day, false);
-                Traces.leave(level, Traces.Kind.HUM, new BlockPos(702, -60, 9), UUID.randomUUID(), "Juno", true, 1, 3 * day, false);
-                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
-                        com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(ModAbilities.TELEPATHY_ID).unlock(ModAbilities.TELEPATHY_ID));
-                com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
-                move(p, new Vec3(700.5, -56, -6.5), 0, 30);
-                camera(mc, new Vec3(700.5, -57.0, -7.5), new Vec3(701.5, -60, 3.5));
-            });
-            case 50 -> shot("01-traces");
-            case 52 -> server(mc, p -> {
-                mc.options.hideGui = false;
-                long now = Days.clock(p.serverLevel());
-                for (var tr : Traces.all(p.serverLevel()))
-                    if (tr.name().equals("Wren")) p.sendSystemMessage(Component.literal(Traces.describe(tr, true, now)).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
-                for (var tr : Traces.all(p.serverLevel()))
-                    if (tr.name().equals("Ash")) p.sendSystemMessage(Component.literal(Traces.describe(tr, false, now)).withStyle(net.minecraft.ChatFormatting.GRAY));
-                camera(mc, new Vec3(699.5, -56.5, -4.5), new Vec3(700.5, -60, 0.5));
-            });
-            case 90 -> shot("02-reading");
-            case 92 -> server(mc, p -> {
-                mc.options.hideGui = true;
-                ServerLevel level = p.serverLevel();
-                Pillager mob = EntityType.PILLAGER.create(level);
-                mob.moveTo(720.5, -60, -20.5, 0, 0);
-                mob.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
-                mob.setNoAi(true);
-                level.addFreshEntity(mob);
-                GiftedMob g = GiftedMobs.bestow(mob, ModAbilities.ELECTROKINESIS_ID, Rarity.RARE, true, Gift.Origin.WILD, null, "Vesna Stormcaller");
-                for (int i = 0; i < 7; i++) {
-                    mob.teleportTo(720.5 + i * 7, -60, -20.5 + i * 3);
-                    Traces.trail(mob, g.gift());
-                }
-                move(p, new Vec3(735.5, -55, -28.5), 0, 30);
-                camera(mc, new Vec3(728.5, -55.0, -32.5), new Vec3(745.5, -60, -12.5));
-            });
-            case 140 -> shot("03-trail");
             // ---- Travellers ----
             case 145 -> server(mc, p -> {
                 ServerLevel level = p.serverLevel();
@@ -355,19 +298,15 @@ public final class RoadsPreview {
                 ServerLevel level = p.serverLevel();
                 refugees = (Refugees) Travellers.start(level, Party.Kind.REFUGEES, new Vec3(860.5, -60, -36.5), new BlockPos(900, -59, 0));
                 move(p, new Vec3(868.5, -58, -26.5), 0, 20);
-                Pursuit.start(level, p, refugees.family(), new Vec3(852.5, -60, -44.5));
             });
             case 440 -> server(mc, p -> {
                 var kid = refugees.family().getFirst();
-                var hunt = com.jayptucker.heroesevolved.company.CompanyOps.all().stream().filter(o -> o instanceof Pursuit).findFirst().orElse(null);
-                Vec3 agent = hunt == null || hunt.agents().isEmpty() ? kid.position().add(-8, 0, -8) : hunt.agents().getFirst().position();
-                Vec3 mid = kid.position().add(agent).scale(0.5);
-                Vec3 along = kid.position().subtract(agent).multiply(1, 0, 1).normalize();
+                Vec3 mid = kid.position();
+                Vec3 along = new Vec3(.7, 0, .7);
                 camera(mc, mid.add(-along.z * 9, 3.5, along.x * 9), mid.add(0, 0.9, 0));
             });
             case 446 -> shot("08-refugees");
             case 448 -> server(mc, p -> {
-                com.jayptucker.heroesevolved.company.CompanyOps.callOffAll();
                 refugees.hurry(1000);
                 mc.options.hideGui = false;
                 camera(mc, new Vec3(900.5, -54, -18.5), new Vec3(900.5, -59, 0.5));

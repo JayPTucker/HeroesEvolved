@@ -125,10 +125,6 @@ public final class HelixItems {
     public static final DeferredItem<EclipseGlasses> ECLIPSE_GLASSES = ITEMS.register("eclipse_glasses",
             () -> new EclipseGlasses(new Item.Properties().stacksTo(1)));
 
-    /** Hears the nearest power trace (what, how far, which way, how old; never whose), a Corona a sweep. */
-    public static final DeferredItem<TraceScannerItem> TRACE_SCANNER = ITEMS.register("trace_scanner",
-            () -> new TraceScannerItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
-
     private HelixItems() {}
 
     public static void register(IEventBus modEventBus) {
@@ -150,7 +146,6 @@ public final class HelixItems {
         output.accept(CoronaCellItem.full());
         output.accept(CoronaCellItem.empty());
         output.accept(ECLIPSE_GLASSES.get());
-        output.accept(TRACE_SCANNER.get());
         output.accept(HELIX_PLATE.get());
         for (DeferredItem<EclipseArmourItem> piece : List.of(ECLIPSE_HELM, ECLIPSE_CUIRASS, ECLIPSE_GREAVES, ECLIPSE_SABATONS)) {
             output.accept(piece.get());

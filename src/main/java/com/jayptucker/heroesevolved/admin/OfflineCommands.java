@@ -45,8 +45,7 @@ public final class OfflineCommands {
     /** The menu's player actions by their chat name, and nothing that isn't one. */
     private static final Set<AdminActionPayload.Action> NOT_PLAYER = Set.of(AdminActionPayload.Action.OPEN,
             AdminActionPayload.Action.REFRESH, AdminActionPayload.Action.START_ECLIPSE, AdminActionPayload.Action.STOP_ECLIPSE,
-            AdminActionPayload.Action.ECLIPSE_TOTALITY, AdminActionPayload.Action.SYLAR_DISMISS,
-            AdminActionPayload.Action.MELTDOWN_CANCEL, AdminActionPayload.Action.SKIP_TO_POD,
+            AdminActionPayload.Action.ECLIPSE_TOTALITY,
             AdminActionPayload.Action.EVENT_START, AdminActionPayload.Action.EVENT_CANCEL,
             AdminActionPayload.Action.CANCEL_ALL_EVENTS, AdminActionPayload.Action.RAID_START,
             AdminActionPayload.Action.RAID_STOP, AdminActionPayload.Action.CANCEL_PENDING,
@@ -177,7 +176,7 @@ public final class OfflineCommands {
                 argument = text.contains(":") ? text : HeroesEvolved.MOD_ID + ":" + text;
                 value = 1;
             }
-            case SET_LEVEL, ADD_MASTERY, SET_ATTENTION, MELTDOWN_START, TAKE_SKILL_POINTS -> {
+            case SET_LEVEL, ADD_MASTERY, TAKE_SKILL_POINTS -> {
                 try { value = Integer.parseInt(text); }
                 catch (NumberFormatException e) { source.sendFailure(Component.literal(chatName(action) + " needs a number.")); return 0; }
             }

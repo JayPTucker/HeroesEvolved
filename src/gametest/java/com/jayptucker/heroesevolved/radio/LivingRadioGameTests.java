@@ -2,9 +2,6 @@ package com.jayptucker.heroesevolved.radio;
 
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
-import com.jayptucker.heroesevolved.story.bunker.BunkerData;
-import com.jayptucker.heroesevolved.story.bunker.BunkerRadios;
-import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
@@ -13,17 +10,14 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -81,66 +75,6 @@ public final class LivingRadioGameTests {
 
     private static boolean radio(ItemStack s) {
         return BuiltInRegistries.ITEM.getKey(s.getItem()).toString().equals("simpleradio:walkie_talkie");
-    }
-
-    // ------------------------------------------------------------------
-    // The bunker's radios
-    // ------------------------------------------------------------------
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.owed")
-    public static void theBunkerOwesOneRadioForEveryTwoSleepers(GameTestHelper h) {
-        h.assertTrue(BunkerRadios.owed(0) == 0 && BunkerRadios.owed(1) == 1 && BunkerRadios.owed(2) == 1, "One for the first two (and singleplayer)");
-        h.assertTrue(BunkerRadios.owed(3) == 2 && BunkerRadios.owed(4) == 2 && BunkerRadios.owed(5) == 3, "Another for each two more");
-        ItemStack r = EmergencyBand.radio();
-        h.assertTrue(radio(r), "A walkie-talkie: " + r);
-        h.succeed();
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "radio.bunker")
-    public static void sleepersFindRadiosInTheRecordsChest(GameTestHelper h) {
-        var server = h.getLevel().getServer();
-        BunkerData data = BunkerService.ensureBuilt(server);
-        BlockPos chest = BunkerRadios.chest(data);
-        h.assertTrue(chest != null, "The bunker has a Records supply chest");
-        var level = server.overworld();
-        level.getChunkAt(chest);
-        BunkerRadios.stock(level, data);
-        int before = data.radios, players = BunkerRadios.players(data);
-        h.assertTrue(before == BunkerRadios.owed(players), "Already stocked for everyone so far: " + before + " for " + players);
-        List<UUID> added = new ArrayList<>();
-        try {
-            int inChest = count(level.getBlockEntity(chest));
-            // Two more sleepers: odd count goes up by one radio at the first of an odd number.
-            for (int i = 0; i < 2; i++) {
-                UUID id = UUID.randomUUID();
-                added.add(id);
-                BunkerRadios.joined(level, data, id);
-                h.assertTrue(data.radios == BunkerRadios.owed(BunkerRadios.players(data)),
-                        "One for every two: " + data.radios + " for " + BunkerRadios.players(data));
-            }
-            h.assertTrue(data.radios == before + 1, "Two more sleepers, one more radio: " + before + " -> " + data.radios);
-            h.assertTrue(count(level.getBlockEntity(chest)) == inChest + 1, "It is in the chest");
-            h.succeed();
-        } finally {
-            data.counted.removeAll(added);
-        }
-    }
-
-    private static int count(Object box) {
-        if (!(box instanceof Container c)) return -1;
-        int n = 0;
-        for (int i = 0; i < c.getContainerSize(); i++) if (radio(c.getItem(i))) n += c.getItem(i).getCount();
-        return n;
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.floor")
-    public static void aRadioWithNoChestIsLeftOnTheFloor(GameTestHelper h) {
-        BlockPos spot = at(h, 5, 5);
-        BunkerRadios.put(h.getLevel(), spot, EmergencyBand.radio());
-        var items = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(spot).inflate(1.5), i -> radio(i.getItem()));
-        h.assertTrue(items.size() == 1, "On the floor where the chest stood: " + items.size());
-        items.forEach(Entity::discard);
-        h.succeed();
     }
 
     // ------------------------------------------------------------------

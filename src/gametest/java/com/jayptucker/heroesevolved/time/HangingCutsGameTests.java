@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.time;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.newpower.NewHero;
-import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sword.Katana;
 import net.minecraft.gametest.framework.GameTest;

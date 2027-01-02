@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.overgrowth;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.newpower.Casts;
@@ -157,7 +157,7 @@ public final class OvergrowthUltimates {
             if (age == ORCHARD_UP) for (Given g : orchard) {
                 LivingEntity f = g.to;
                 if (!f.isAlive() || f.level() != level) continue;
-                if (f instanceof ServerPlayer down && Downed.downed(down)) Downed.revive(down, player);
+                if (f instanceof ServerPlayer down && BodyService.isDowned(down)) BodyService.revive(down);
                 StyleOps.heal(f, 10 + tier);
                 StyleOps.cleanse(f);
                 if (f instanceof ServerPlayer friend) { PlayerEnergyService.restore(friend, PlayerEnergyService.getMaximumEnergy(friend)); friend.getFoodData().eat(8, .8F); }

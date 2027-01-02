@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.GrowthModel;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
-import com.jayptucker.heroesevolved.combo.GroundZero;
 import com.jayptucker.heroesevolved.regeneration.Growth;
 import com.jayptucker.heroesevolved.regeneration.RegenGeometry;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -918,48 +917,4 @@ final class RegenArt {
         beat(c, feet.add(0, .07, 0), UP, 1.8F, t - 14, f);
     }
 
-    // ------------------------------------------------------------------
-    // Combos (combat/PowerCombos)
-    // ------------------------------------------------------------------
-
-    private static final float[] SCORCH = rgb(0xFF8A3A);
-
-    /**
-     * Ground Zero, the regenerator's half: their heart as they seize the foe, and a strand of blood from their chest to it
-     * while they hold on. In the blast they burn: cracks of fire all over the body. Then the heart starts again, two beats, and
-     * new skin climbs the body from the feet, closing the cracks behind it. Origin the ground under the foe, target the
-     * regenerator's start, scale the foe's height, seed its id; the beats are GroundZero's.
-     */
-    static void zeroBody(Canvas c, Active a, float t) {
-        Entity body = a.bound(c);
-        if (body == null) return;
-        int grab = GroundZero.GRAB, critical = GroundZero.CRITICAL, land = GroundZero.LAND, beatAt = GroundZero.BEAT,
-                mended = GroundZero.MENDED, seed = a.seed() * 37 + 1;
-        float f = fade(t, a.piece().ticks, 1, 6), tall = Math.max(.6F, a.scale());
-        Vec3 feet = body.getPosition(c.partial), chest = feet.add(0, 1.1, 0), core = GroundZero.core(a.origin(), tall);
-        Vec3 toFoe = core.subtract(chest).multiply(1, 0, 1);
-        toFoe = toFoe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toFoe.normalize();
-        // The grip: a heartbeat toward the foe as they seize it, and a strand of blood holding on.
-        if (t >= grab && t < land) {
-            beat(c, chest, toFoe, .5F, t - grab, f * .8F);
-            strand(c, chest, core, t * .3F, .06F, .55F * f, .1F);
-        }
-        // The burn: cracks of fire over the body, from critical until new skin closes them, from the feet up.
-        if (t >= critical && c.glow()) {
-            float burn = smooth(critical, land, t), band = smooth(beatAt, mended, t) * 2.0F;
-            int n = minimal() ? 8 : 20;
-            for (int i = 0; i < n; i++) {
-                float y = .1F + hash(seed, i) * 1.75F;
-                if (y < band) continue;
-                float ang = hash(seed, i + 40) * TWO_PI, len = .16F + .2F * hash(seed, i + 80), flick = .7F + .3F * sin(t * 1.7F + i);
-                Vec3 p = feet.add(cos(ang) * .3, y, sin(ang) * .3);
-                Vec3 q = p.add(cos(ang + 1.6F) * len * .5, (hash(seed, i + 120) - .5F) * len, sin(ang + 1.6F) * len * .5);
-                c.line(p, q, .05F, SCORCH, flick * burn * f, flick * burn * f * .5F);
-            }
-            if (t >= land && t < land + 6) c.glow(chest, 1.4F, SCORCH, .6F * (1 - (t - land) / 6));
-        }
-        if (t >= beatAt) knit(c, feet, 1, (t - beatAt) * 17F / Math.max(1, mended - beatAt), seed, 1);
-        // The heart starting again: two beats from the chest.
-        if (t >= beatAt) beat(c, chest, UP, .8F, t - beatAt, f);
-    }
 }

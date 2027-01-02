@@ -1,6 +1,0 @@
-{
-  "processors": [
-    {"processor_type": "heroesevolved:ruins_terrain", "value": "#heroesevolved:ruins_preserve_terrain"},
-    {"processor_type": "heroesevolved:ruins_water"}
-  ]
-}

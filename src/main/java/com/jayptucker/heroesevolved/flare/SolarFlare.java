@@ -43,7 +43,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
 
 /**
- * The solar flare, the story's last event so far (docs/time-travel-plan.md, "The eruption and the countdown"). Sylar
+ * The solar flare, the story's last event so far (docs/volume-one/way-back-plan.md, "The eruption and the countdown"). Sylar
  * stored every power he stole and the Eclipse light he fed the Dragon for years; when he dies for good at the end of
  * the Inheritance it all goes out of him at once, crosses space and strikes the sun, and the sun erupts: a film for
  * everyone online ({@link DriftGeometry}, {@link #erupt}). It hits Earth {@code flare.countdownDays} Minecraft days

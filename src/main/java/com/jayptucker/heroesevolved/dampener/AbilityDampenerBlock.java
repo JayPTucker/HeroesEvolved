@@ -66,11 +66,6 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field)) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!level.mayInteract(player, pos)) return InteractionResult.FAIL;
-        // A raid's pylon is broken, not switched off or turned down (docs/company-notices.md).
-        if (field.company()) {
-            refuse(level, pos, player);
-            return InteractionResult.CONSUME;
-        }
         if (player.isShiftKeyDown()) {
             boolean on = field.toggle();
             level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, on ? 0.9F : 0.6F);
@@ -81,16 +76,13 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
 
     /**
      * Used with a Nullifier: tops the gun's battery up from this one. With a Corona Cell: seats it, handing back the one
-     * it held. Anything else falls through to the empty-hand use. A Company raid's pylon takes no cell and no Range
-     * Upgrade and charges no gun: it runs on its own charge, whatever went into it would go with the raid, and only
-     * breaking it stops it.
+     * it held. Anything else falls through to the empty-hand use.
      */
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                         InteractionHand hand, BlockHitResult hit) {
         if (com.jayptucker.heroesevolved.helix.CoronaCellItem.is(stack) && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field) {
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
-            if (field.company()) return refuse(level, pos, player);
             ItemStack old = field.swapCell(stack.copyWithCount(1));
             stack.shrink(1);
             if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
@@ -102,7 +94,6 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
                 && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field) {
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
             if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
-            if (field.company()) return refuse(level, pos, player);
             if (!field.fitUpgrade()) {
                 player.displayClientMessage(Component.translatable("block.heroesevolved.ability_dampener.upgrades_full",
                         DampenerGeometry.MAX_UPGRADES).withStyle(ChatFormatting.GRAY), true);
@@ -118,35 +109,21 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
             return ItemInteractionResult.CONSUME;
         }
         if (!Nullifier.is(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field && field.company())
-            return refuse(level, pos, player);
         if (player instanceof ServerPlayer user && level.mayInteract(user, pos)) Nullifier.charge(user, stack, pos);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    /** The line a raid's pylon answers any use with: a cell, an upgrade, a gun to charge, a hand to switch it. */
-    static final String COMPANY_KEY = "block.heroesevolved.ability_dampener.company";
-
-    /** A Company raid's pylon turns a player away, and says so: only breaking it stops it. */
-    private static ItemInteractionResult refuse(Level level, BlockPos pos, Player player) {
-        level.playSound(null, pos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 0.8F, 0.7F);
-        player.displayClientMessage(Component.translatableWithFallback(COMPANY_KEY,
-                "The Company's pylon answers to nobody else: break it to stop it").withStyle(ChatFormatting.GRAY), true);
-        return ItemInteractionResult.CONSUME;
     }
 
     /** "Ability Dampener: on, 8 blocks · 3,120,000 / 10,000,000 FE (5,000 FE/t) · Corona 80 / 100". */
     static Component status(AbilityDampenerBlockEntity field) {
         NumberFormat n = NumberFormat.getIntegerInstance(Locale.ROOT);
         ItemStack cell = field.cell();
-        // A raid's pylon runs on no cell, so it never asks for one.
-        Component corona = field.company() ? Component.empty() : com.jayptucker.heroesevolved.helix.CoronaCellItem.is(cell)
+        Component corona = com.jayptucker.heroesevolved.helix.CoronaCellItem.is(cell)
                 ? Component.translatable("block.heroesevolved.ability_dampener.cell",
                         com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(cell), com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX)
                 : Component.translatable("block.heroesevolved.ability_dampener.no_cell");
         return Component.translatable(field.enabled() ? "block.heroesevolved.ability_dampener.on" : "block.heroesevolved.ability_dampener.off",
                 field.radius(), n.format(field.stored()), n.format(field.capacity()),
-                n.format(field.company() ? DampenerGeometry.raidUpkeep(field.radius()) : DampenerGeometry.upkeep(field.radius())))
+                n.format(DampenerGeometry.upkeep(field.radius())))
                 .append(corona)
                 .append(DampenerGeometry.corona(field.radius()) > 1
                         ? Component.translatable("block.heroesevolved.ability_dampener.corona_rate", DampenerGeometry.corona(field.radius()))
@@ -155,12 +132,10 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
     }
 
     /**
-     * Its cell drops when it is broken (its RF stays in the item). A raid's pylon gives none: it never takes one, and a
-     * cell saved in one before that rule is the Company's, not a free full cell.
+     * Its cell drops when it is broken (its RF stays in the item).
      */
     @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field && !field.cell().isEmpty()
-                && !field.company())
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field && !field.cell().isEmpty())
             net.minecraft.world.Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, field.swapCell(ItemStack.EMPTY));
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

@@ -1,13 +1,11 @@
 package com.jayptucker.heroesevolved.newpower;
 
 import com.jayptucker.heroesevolved.PowerOwnershipTestSupport;
-import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.admin.OfflineEdits;
 import com.jayptucker.heroesevolved.admin.OfflinePlayers;
 import com.jayptucker.heroesevolved.admin.PowerMove;
-import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.events.PowerOwnershipEvents;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
@@ -175,7 +173,7 @@ public final class MovedGameTests {
         try {
             old.serverLevel().addNewPlayer(old);
             wake(crossed, NewPowers.ENTROPY);
-            h.assertTrue(PowerMove.move(server, old.getUUID(), crossed.getUUID()).contains("no old power goes there"), "No old power into the new world");
+            h.assertTrue(PowerMove.move(server, old.getUUID(), crossed.getUUID()).contains("belong to Volume One"), "No old power into the new world");
             h.assertTrue(PowerMove.move(server, crossed.getUUID(), old.getUUID()).contains("hasn't crossed into the new world"), "and none of the new world's out of it");
             h.assertTrue(FIRE.equals(power(old)) && NewPowers.ENTROPY.equals(power(crossed)), "Both keep theirs");
         } catch (RuntimeException | AssertionError failure) { finish(h, old, crossed); throw failure; }

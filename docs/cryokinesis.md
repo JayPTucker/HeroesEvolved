@@ -288,15 +288,5 @@ a key from Loadout. The details: [conjuring.md](conjuring.md).
 
 ## Power combos
 
-From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
-you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
-costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
-shares are in [power-combos.md](power-combos.md).
-
-| Combo | With | What happens |
-|---|---|---|
-| **Thermal Shock** | Pyrokinesis | Frost climbs the foe and seals it in a prism of ice; the pyrokinetic drives a palm of fire into it and it bursts into shards and steam. |
-| **Ice Age** | Space-Time Manipulation | The time-bender hurries time round the foe through an ice age: layer on layer of your ice grows up round it, then at the snap the ages crush in on it and the glacier bursts. |
-| **Ice Storm** | Electrokinesis | You throw the cold up into a hail cloud over the foe; the electrokinetic lights it from inside and three bolts come out of it into the foe. |
-| **Snowslide** | Vibe | Vibe tears a breach open over the foe onto a far snowfield; you break the snow loose and it pours through, burying the foe. |
-| **Glass Choir** | Sonic Resonance | You glaze the foe in a shell of ice that rings like glass; the sonic's notes crack it, and the high cry shatters it. |
+Its two-player combos (Thermal Shock, Ice Age, Ice Storm, Snowslide and Glass Choir) were taken out with Volume One in January 2027:
+[what they were](volume-one/combos.md).

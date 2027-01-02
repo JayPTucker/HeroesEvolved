@@ -5,8 +5,8 @@ come out, no second one ever will. None can be crafted.
 
 | Relic | Where it comes from |
 | --- | --- |
-| **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a pale pendant on a suede cord.* |
-| **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
+| **The Haitian's necklace** | Nowhere, for now: the man who wore it was [Volume One](volume-one/company-agents.md)'s. An admin can give it. |
+| **Hiro Nakamura's sword** | In a new world it is broken already: the first of you to fall has its hilt, and its blade in them ([worldwalking.md](worldwalking.md)). Whole, it is Volume One's: the prize of [the duel](volume-one/sylar.md#the-duel-on-open-ground). |
 | **The Ship's Compass** (2.0) | The Navigator, in the last hold of the freighter *Halcyon Drift* in the new world, the first time she is beaten ([relics-and-dungeons.md](relics-and-dungeons.md)). |
 | **The Lighthouse Lens** (2.0) | The Keeper, in the lamp room of [the lighthouse with no sea](the-lighthouse.md), the first time he is beaten. |
 | **The Red Signal Lamp** (2.0) | Hugh, one of the nine from the lighthouse, outside [the tunnel the 9:14 never came out of](the-nine-fourteen.md), once everybody is off it. Where there is no story it is left lying on the line. |
@@ -54,17 +54,17 @@ While you wear it:
   keeps your power quiet* (you) or *Someone near you wears the Haitian's necklace* (anyone else in reach). Nothing can
   copy or take a quiet power either (a Mimic).
 - **The keys at the top left grey out** for every player it reaches, as they do for any dampening (a dampener's field
-  or round, a Suppressor, cuffs, the Eclipse).
+  or round, the Eclipse).
 - **No telepath can find your mind.** Mind reading, possession and every other reach into a mind looks past you.
-- **The Company loses track of you.** Your attention doesn't rise and no new operation is sent after you.
-- **Sylar can't find you.** No sighting comes for you while it is on.
 
 Take it off and all of it ends at once.
 
 ## Hiro's sword
 
+**Whole, it is [Volume One](volume-one/README.md)'s.** In a new world there is only its [hilt](worldwalking.md#the-shop-door). This is the sword as it was.
+
 A netherite-strength blade that never breaks. It is the sword Sylar carried on the Last Day
-([the-last-day.md](the-last-day.md)): a katana with a black cross-wrapped grip, a small gold mark on both
+([the-last-day.md](volume-one/the-last-day.md)): a katana with a black cross-wrapped grip, a small gold mark on both
 sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
 temper line wandering along its edge.
 

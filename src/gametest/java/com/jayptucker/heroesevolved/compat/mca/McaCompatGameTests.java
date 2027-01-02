@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.village.GiftedWork;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.village.Settlers;
 import com.jayptucker.heroesevolved.village.VillageMemory;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villagers;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftService;
@@ -265,21 +264,6 @@ public final class McaCompatGameTests {
             h.assertTrue(v.position().distanceTo(Vec3.atBottomCenterOf(to)) < before - 2, "They walk toward where they were sent");
             v.discard();
         });
-    }
-
-    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "mca.meltdown")
-    public static void aMeltdownRunsOnTheirBody(GameTestHelper h) {
-        Villager him = Villagers.enter(h.getLevel(), plain(h, 5, 5));
-        try {
-            h.assertTrue(VillagerMeltdown.start(him, 2000) != null && VillagerMeltdown.critical(him), "They can melt down");
-            float health = him.getHealth();
-            him.hurt(h.getLevel().damageSources().generic(), 3);
-            h.assertTrue(him.getHealth() == health, "A melting villager can't simply be killed");
-        } finally {
-            VillagerMeltdown.cancel(him);
-            him.discard();
-        }
-        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "mca.renegade")

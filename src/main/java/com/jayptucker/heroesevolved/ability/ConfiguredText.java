@@ -130,6 +130,7 @@ public final class ConfiguredText {
         fill("item.heroesevolved.shanti_cure.tooltip", SHANTI_IMMUNITY);
         fill("guide.heroesevolved.growth.9", MOB_HEALTH_10, MOB_DAMAGE_10, MOB_HEALTH_20, MOB_DAMAGE_20);
         fill("guide.heroesevolved.growth.10", STRAIN_WEAKNESS);
+        fill("guide.heroesevolved.growth.10.now", STRAIN_WEAKNESS);
         fill("guide.heroesevolved.growth.11", DAILY_FULL, DAILY_PAST);
     }
 
