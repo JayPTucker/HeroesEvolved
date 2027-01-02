@@ -662,7 +662,7 @@ public final class BreachViewClient {
     private static void farSide(View view, Vec3 camera, float partial) {
         FarSide far = FAR_SIDES.get(view.info.id());
         if (far == null) return;
-        if (farBuffers == null) farBuffers = net.minecraft.client.renderer.MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (farBuffers == null) farBuffers = new OwnBuffers();
         BreachViewPayload info = view.info;
         var rotation = VibeGeometry.rotation(info.farNormal(), info.farYaw(), info.normal(), info.yaw());
         // The camera carried through: far = farCenter + R⁻¹(camera - center).

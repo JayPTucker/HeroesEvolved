@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.entity.client.FacePortrait;
 import com.jayptucker.heroesevolved.network.DialogueGroupPayload;
 import com.jayptucker.heroesevolved.network.DialogueLeadPayload;
@@ -617,8 +618,8 @@ public final class DialogueScreen extends Screen {
             if (renderer instanceof FacePortrait<?> face) face(g, face, living, x, y, partial);
             else if (upright && living.getPose() == net.minecraft.world.entity.Pose.STANDING) {
                 // A bust: framed on the shoulders and head, turned a little toward the box.
-                InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
-                        x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living);
+                Careful.layers(() -> InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
+                        x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living));
             } else head(g, living, x, y, PORTRAIT, partial);
         } else if (speaker == null) voice(g, x, y, partial);
         // The nameplate.

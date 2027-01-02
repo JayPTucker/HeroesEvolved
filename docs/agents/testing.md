@@ -151,7 +151,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Don't start a compile while a run that Gradle started itself is going** (`gradlew runClient`, `runGameTestServer`). It runs from
   `build/classes`: the second build rewrites the classes it is still loading, and it dies halfway with a `NoClassDefFoundError` for a
   class nobody touched (`ConjureRules`, December 22, 2026). `tools/test.py`, `tools/preview.py` and `tools/live.py` run from copies, so
-  beside those it is safe.
+  beside those it is safe. (Not beside a preview `--with mods` or `--with shaders`: Gradle starts that one.)
+- **A test that fails on GitHub every time and never here may be two subscribers in the other order.** Two `@SubscribeEvent` methods for one
+  event at one priority run in the order the disk lists their classes in, which is another on another machine (and in the jar). A new
+  GitHub machine image turned `combat` and `invisibility` round on January 2, 2027: a hidden body halved a blow before the Super's bubble took
+  it, and a pane took the blow a slide had dodged. Where the order matters, one of the two calls the other (`Ultimates.incoming`,
+  `FightingStyles.incoming`) or has another priority.
 - **Days go by while a suite runs,** for a test's tick takes about a millisecond, and tests set the clock on by more. An Eclipse that came at
   its own noon switched every power off for a minute, and six unrelated tests failed with `POWER_SUPPRESSED` or a missing boost.
   `harness/NoStrayEclipse` lets none come by itself. An event that starts by the clock needs the same.
@@ -554,6 +559,8 @@ takes about a minute and a half, and runs in the full suite.
 - **A new dimension must be listed for tests** in `src/gametest/resources/data/minecraft/worldgen/world_preset/flat.json`,
   or `server.getLevel(...)` returns null there.
 <!-- from fixing main's CI, December 2026 -->
+- **Running a failed part again on GitHub** (`rerun-failed-jobs`) leaves both tries' results, `results-6-try-1` and `-try-2`; "Every test" counts
+  each part's last one (`tools/test.py`, `last_tries`). Until January 2, 2027 both had one name, and a part that had passed could still be tallied as failed.
 - **Tests that fail only in CI's big run (no re-run there).** Eight failed on main at once; the causes, to check first:
   - *A key moved and the test still presses the old one,* or a number it hard-codes changed (Freeze went to
     Shift + H; slowed time's rate is `TimeGeometry.interval(0)`, not 7). Read the numbers from the geometry class.

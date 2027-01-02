@@ -495,7 +495,8 @@ public final class InvisibilityService {
         else if (isHidden(event.getEntity())) event.modifyVisibility(.05);
     }
     private static void attack(ServerPlayer p) { gives(p); }
-    @SubscribeEvent(priority = EventPriority.LOW) public static void damage(LivingIncomingDamageEvent event) {
+    /** Called by {@code combat/Ultimates.incoming} (priority LOW), once the Supers have had their say. */
+    public static void damage(LivingIncomingDamageEvent event) {
         if (event.getAmount() <= 0) return;
         var harm = event.getSource();
         if (harm.getEntity() instanceof ServerPlayer attacker && harm.getDirectEntity() == attacker

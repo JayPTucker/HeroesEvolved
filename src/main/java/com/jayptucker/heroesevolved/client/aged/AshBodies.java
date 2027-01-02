@@ -1,5 +1,8 @@
 package com.jayptucker.heroesevolved.client.aged;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -23,17 +26,10 @@ public final class AshBodies {
     record Turn(float ash, float fallen) {}
     private static @Nullable Turn drawing;
 
-    /** Swallows whatever isn't ash. */
-    static final VertexConsumer NONE = new VertexConsumer() {
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-    };
-    private record Only(MultiBufferSource inner) implements MultiBufferSource {
-        @Override public VertexConsumer getBuffer(RenderType type) { return AgedSkin.ours(type) ? inner.getBuffer(type) : NONE; }
+    /** Nothing but ash. */
+    private static final class Only extends Through {
+        Only(MultiBufferSource inner) { super(inner); }
+        @Override public VertexConsumer getBuffer(RenderType type) { return AgedSkin.ours(type) ? inner.getBuffer(type) : new Nowhere(); }
     }
 
     /** Bodies whose own drawing the shape of ash stands in for, and until when. */
@@ -86,7 +82,7 @@ public final class AshBodies {
             pose.translate(at.x - eye.x, at.y - eye.y, at.z - eye.z);
             if (Math.abs(tip) > .001F) { Vector3f axis = new Vector3f((float) way.z, 0, (float) -way.x); if (axis.lengthSquared() > 1e-6F) pose.mulPose(new Quaternionf().rotateAxis(tip, axis.normalize())); }
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(at.x, at.y + was.getBbHeight() * .6, at.z));
-            mc.getEntityRenderDispatcher().getRenderer(was).render(was, yaw, 1, pose, ash < 1 ? buffers : new Only(buffers), light);
+            Careful.draw(was, pose, buffers, to -> mc.getEntityRenderDispatcher().getRenderer(was).render(was, yaw, 1, pose, ash < 1 ? to : new Only(to), light));
         } finally {
             pose.popPose();
             drawing = null;

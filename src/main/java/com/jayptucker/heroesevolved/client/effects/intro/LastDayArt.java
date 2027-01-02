@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.setpiece.Canvas;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.Shades;
@@ -662,8 +663,8 @@ public final class LastDayArt {
     private static void draw(StoryActorEntity a, Vec3 cam, float partial, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
         if (a.position().distanceToSqr(cam) > 240 * 240) return;
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(a.position().add(0, 1, 0)));
-        Minecraft.getInstance().getEntityRenderDispatcher().render(a, a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z, a.getYRot(),
-                partial, pose, buffers, light);
+        Careful.draw(a, pose, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().render(a, a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z, a.getYRot(),
+                partial, pose, to, light));
     }
 
     /** A chunk of facade, a few blocks of it held together, turning as it flies. */

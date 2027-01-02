@@ -2,6 +2,9 @@ package com.jayptucker.heroesevolved.client.aged;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientAged;
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.compat.iris.IrisLink;
 import com.jayptucker.heroesevolved.entropy.Place;
 import com.jayptucker.heroesevolved.entropy.Places;
@@ -62,7 +65,9 @@ public final class AgedItems {
         if (!Minecraft.getInstance().getItemRenderer().getModel(stack, holder.level(), holder, 0).isCustomRenderer()) return buffers;
         long now = holder.level().getGameTime();
         float k = b == null ? 1 : b.done(0, now) * (1 - b.clean(now));
-        return type -> new Browned(buffers.getBuffer(type), Mth.lerp(k, 1, .62F), Mth.lerp(k, 1, .42F), Mth.lerp(k, 1, .30F));
+        return new Through(buffers) {
+            @Override public VertexConsumer getBuffer(RenderType type) { return new Browned(inner.getBuffer(type), Mth.lerp(k, 1, .62F), Mth.lerp(k, 1, .42F), Mth.lerp(k, 1, .30F)); }
+        };
     }
 
     public static void draw(LivingEntity holder, ItemStack stack, ItemDisplayContext context, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -74,11 +79,12 @@ public final class AgedItems {
         double now = holder.level().getGameTime() + (double) mc.getTimer().getGameTimeDeltaPartialTick(false);
         ItemStack plain = stack.copy();
         plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
-        Faces faces = new Faces();
+        Map<TextureAtlasSprite, List<float[]>> faces = new LinkedHashMap<>();
         drawing = true;
-        try { mc.getItemRenderer().renderStatic(holder, plain, context, left, pose, type -> faces, holder.level(), light, OverlayTexture.NO_OVERLAY, holder.getId() + context.ordinal()); }
+        // (For each kind its own: a thing that shines whatever we say is drawn into two at once.)
+        try { Careful.draw("What is held, going old: " + stack, pose, type -> new Faces(faces), to -> mc.getItemRenderer().renderStatic(holder, plain, context, left, pose, to, holder.level(), light, OverlayTexture.NO_OVERLAY, holder.getId() + context.ordinal())); }
         finally { drawing = false; }
-        for (var e : faces.faces.entrySet()) {
+        for (var e : faces.entrySet()) {
             ResourceLocation id = paint(new Key(holder.getId(), left, e.getKey()), b, Stuff.of(stack, Stuff.WOOD), now, ash);
             if (id == null) continue;
             VertexConsumer out = buffers.getBuffer(AgedSkin.over(id));
@@ -120,8 +126,9 @@ public final class AgedItems {
     }
 
     /** Keeps an item's faces by sprite instead of drawing them: x, y, z, u, v (over the sprite) four times, then the normal. */
-    private static final class Faces implements VertexConsumer {
-        final Map<TextureAtlasSprite, List<float[]>> faces = new LinkedHashMap<>();
+    private static final class Faces extends Nowhere {
+        private final Map<TextureAtlasSprite, List<float[]>> faces;
+        Faces(Map<TextureAtlasSprite, List<float[]>> faces) { this.faces = faces; }
         @Override
         public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] bright, float r, float g, float b, float a, int[] lights, int overlay, boolean colours) {
             TextureAtlasSprite s = quad.getSprite();
@@ -140,12 +147,6 @@ public final class AgedItems {
             f[20] = at.x; f[21] = at.y; f[22] = at.z;
             faces.computeIfAbsent(s, k -> new ArrayList<>()).add(f);
         }
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
     }
     private record Browned(VertexConsumer inner, float r, float g, float b) implements VertexConsumer {
         @Override public VertexConsumer addVertex(float x, float y, float z) { inner.addVertex(x, y, z); return this; }

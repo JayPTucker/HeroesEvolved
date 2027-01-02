@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.Canvas;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -102,7 +101,7 @@ public final class ElectricalAfterimages {
         for (var ride : SetPieceClient.running(Piece.ELECTRO_RIDE)) if (ride.entity() >= 0) pieces.add(ride);
         SNAPSHOTS.keySet().retainAll(pieces);
         if (pieces.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(128 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 camera = event.getCamera().getPosition();
         boolean minimal = mc.options.particles().get() == ParticleStatus.MINIMAL;
@@ -150,8 +149,8 @@ public final class ElectricalAfterimages {
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.energySwirl(FIELD, -t * .009F % 1, t * .016F % 1 + .5F)), 0xF000F0,
                         OverlayTexture.NO_OVERLAY, color(alpha * flicker * .28F, 0xEAF5FF));
             }
+            buffers.endBatch();
         }
-        buffers.endBatch();
     }
 
     private static int color(float alpha, int rgb) { return (int) (Mth.clamp(alpha, 0, 1) * 255) << 24 | rgb; }

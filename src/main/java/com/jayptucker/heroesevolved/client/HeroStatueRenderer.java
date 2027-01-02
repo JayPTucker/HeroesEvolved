@@ -2,6 +2,9 @@ package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.effects.Careful;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.village.HeroStatue;
 import com.jayptucker.heroesevolved.village.Statues;
@@ -86,14 +89,12 @@ public final class HeroStatueRenderer extends EntityRenderer<HeroStatue> {
             // The player model draws its skin translucent (PlayerModel's render type); other paths cut it out.
             RenderType translucent = RenderType.entityTranslucent(skin), cutout = RenderType.entityCutoutNoCull(skin),
                     goldType = RenderType.entityCutoutNoCull(gold);
-            MultiBufferSource only = type -> type == translucent || type == cutout ? buffers.getBuffer(goldType) : NOTHING;
             pose.pushPose();
             pose.scale(Statues.SCALE, Statues.SCALE, Statues.SCALE);
-            try {
-                mc.getEntityRenderDispatcher().getRenderer(body).render(body, statue.getYRot(), 0, pose, only, light);
-            } catch (RuntimeException broken) {
-                HeroesEvolved.LOGGER.warn("A statue of {} failed to draw", statue.heroName(), broken);
-            }
+            Body figure = body;
+            Careful.draw("A statue of " + statue.heroName(), pose, buffers, to -> mc.getEntityRenderDispatcher().getRenderer(figure).render(figure, statue.getYRot(), 0, pose, new Through(to) {
+                @Override public VertexConsumer getBuffer(RenderType type) { return type == translucent || type == cutout ? inner.getBuffer(goldType) : new Nowhere(); }
+            }, light));
             pose.popPose();
         }
         if (statue.veil() > 0) cloth(statue, partial, pose, buffers, light);
@@ -219,15 +220,6 @@ public final class HeroStatueRenderer extends EntityRenderer<HeroStatue> {
         return alpha << 24 | bb << 16 | gg << 8 | rr;
     }
 
-    /** Draws nothing: what the player renderer adds besides the skin. */
-    private static final VertexConsumer NOTHING = new VertexConsumer() {
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-    };
 
     // ------------------------------------------------------------------
     // The stand-in

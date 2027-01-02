@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.endgame.EndClientState;
@@ -261,8 +262,8 @@ public final class RevealFilm {
         e.yRotO = e.yBodyRot = e.yBodyRotO = e.yHeadRot = e.yHeadRotO = yaw;
         e.setXRot(0);
         e.xRotO = 0;
-        Minecraft.getInstance().getEntityRenderDispatcher().render(e, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, t - Mth.floor(t), pose, buffers,
-                LevelRenderer.getLightColor(where, BlockPos.containing(at.add(0, 1, 0))));
+        Careful.draw(e, pose, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().render(e, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, t - Mth.floor(t), pose, to,
+                LevelRenderer.getLightColor(where, BlockPos.containing(at.add(0, 1, 0)))));
     }
 
     // ------------------------------------------------------------------ the lens

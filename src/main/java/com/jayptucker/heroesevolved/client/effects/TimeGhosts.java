@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.TimeGhostPayload;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -179,7 +178,7 @@ public final class TimeGhosts {
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || world == null || world != mc.level || GHOSTS.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(256 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         Vec3 camera = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (Ghost g : GHOSTS) {
@@ -216,7 +215,7 @@ public final class TimeGhosts {
             Likeness.draw(m, g.slim, g.gear, pose, buffers, 0xF000F0, Math.clamp(alpha, 0, 1), tint); // gear first: it hides the skin it covers
             m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(g.skin)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                     ((int) (Math.clamp(alpha, 0, 1) * 255) << 24) | tint);
+            buffers.endBatch();
         }
-        buffers.endBatch();
     }
 }

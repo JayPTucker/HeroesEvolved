@@ -1,0 +1,23 @@
+// Every set of armour there is on everyone, in any preview: give it after the preview's own script, and after mods' and before shaders'
+// if those are wanted too:
+//
+//     py -3 tools/preview.py ending-film --with gear -Pat=340,400,460,500
+//     py -3 tools/preview.py cutscene --with mods "-Pmods=C:/path/to/jars" --with gear --with shaders -Pscenes=plunge
+//
+// In each frame everyone this client can see has the next set on, other mods' too, and something enchanted in both hands (uitest/GearTest).
+// Only this client's picture of them changes: nothing on the server does, and no preview's own checks see any of it. A cutscene or an
+// effect that can't draw one of them stops the game here and not in somebody's world, and whatever is only left out of the picture
+// (client/effects/Careful) is named in the report ("GEAR left out").
+//
+//  - -Pwear: what of it: "all" (default), or the beginnings of item ids, "mekanism:mekasuit,cataclysm:".
+//  - -PgearEvery=<ticks> keeps a set on for longer, for photographs of one.
+// Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def run = neoForge.runs.client
+            run.systemProperty('heroes.gear', (findProperty('wear') ?: 'all').toString())
+            run.systemProperty('heroes.gear.every', (findProperty('gearEvery') ?: '0').toString())
+        }
+    }
+}

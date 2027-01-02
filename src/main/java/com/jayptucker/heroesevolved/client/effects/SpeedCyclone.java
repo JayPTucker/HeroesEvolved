@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.SpeedCyclonePayload;
 import com.jayptucker.heroesevolved.speed.CycloneGeometry;
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -341,7 +340,7 @@ public final class SpeedCyclone {
                 pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
                 // A runner who has stopped straightens up and stands.
                 pose.mulPose(lean(angle, v.pace(age), v.turns(age)).slerp(new Quaternionf(), v.stillness(now, partial)));
-                dispatcher.render(puppet, 0, 0, 0, yaw, partial, pose, buffers, dispatcher.getPackedLightCoords(puppet, partial));
+                Careful.draw(puppet, pose, buffers, to -> dispatcher.render(puppet, 0, 0, 0, yaw, partial, pose, to, dispatcher.getPackedLightCoords(puppet, partial)));
                 pose.popPose();
             }
         } finally { drawing = false; }
@@ -365,7 +364,7 @@ public final class SpeedCyclone {
 
     /** Afterimages strung back along the ring, fading, each caught a moment earlier in its stride. */
     private static void ghosts(Minecraft mc, Vec3 camera, float partial, long now) {
-        if (ghostBuffers == null) ghostBuffers = MultiBufferSource.immediate(new ByteBufferBuilder(256 * 1024));
+        if (ghostBuffers == null) ghostBuffers = new OwnBuffers();
         for (View v : VIEWS.values()) {
             if (v.ended() || v.free || v.puppet == null || v.center.distanceToSqr(camera) > 96 * 96) continue;
             // The blur thins out as a beaten runner slows, and goes with their body.
@@ -409,8 +408,8 @@ public final class SpeedCyclone {
                 // drawn before the skin so the gear hides what it covers.
                 Likeness.draw(m, narrow, Likeness.gear(puppet), pose, ghostBuffers, 0xF000F0, alpha, SpeedAfterimages.GOLD);
                 SpeedAfterimages.draw(m, pose, ghostBuffers, puppet.getSkin().texture(), alpha);
+                ghostBuffers.endBatch();
             }
         }
-        ghostBuffers.endBatch();
     }
 }

@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.entity.client;
 import com.jayptucker.heroesevolved.client.ClientTeam;
 import com.jayptucker.heroesevolved.client.DuplicationClient;
 import com.jayptucker.heroesevolved.client.MorphClient;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.duplication.DupGeometry;
 import com.jayptucker.heroesevolved.shapeshift.ShapeDecoy;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
@@ -119,7 +120,7 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
             pose.mulPose(Axis.YP.rotation(-turn));
         }
         drawing = decoy;
-        try { mc.getEntityRenderDispatcher().getRenderer(body).render(body, decoy.getYRot(), partial, pose, buffers, light); } finally { drawing = null; }
+        try { Careful.draw(body, pose, buffers, to -> mc.getEntityRenderDispatcher().getRenderer(body).render(body, decoy.getYRot(), partial, pose, to, light)); } finally { drawing = null; }
         pose.popPose();
         if (mc.player != null && decoy.ownerId() == mc.player.getId() && decoy.form() != null && decoy.form().person() && Minecraft.renderNames() && thin < .5F) {
             pose.pushPose();
@@ -149,7 +150,7 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
         float size = decoy.getScale();
         pose.pushPose();
         if (Math.abs(size - 1) > 1e-3) pose.scale(size, size, size);
-        Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body).render(body, decoy.getYRot(), partial, pose, buffers, light);
+        Careful.draw(body, pose, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body).render(body, decoy.getYRot(), partial, pose, to, light));
         pose.popPose();
     }
 

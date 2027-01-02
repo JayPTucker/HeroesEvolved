@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.screen;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -40,6 +41,6 @@ final class Mannequin extends RemotePlayer {
         setXRot(0);
         xRotO = 0;
         Quaternionf upright = new Quaternionf().rotateZ((float) Math.PI).rotateX((float) Math.toRadians(-8));
-        InventoryScreen.renderEntityInInventory(g, x, foot, scale, new Vector3f(), upright, null, this);
+        Careful.layers(() -> InventoryScreen.renderEntityInInventory(g, x, foot, scale, new Vector3f(), upright, null, this));
     }
 }

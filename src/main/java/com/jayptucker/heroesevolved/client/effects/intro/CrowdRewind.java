@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
@@ -252,7 +253,7 @@ final class CrowdRewind {
                 v.setXRot(p[5]); v.xRotO = p[5];
                 pose.pushPose();
                 pose.translate(dx, dy, dz);
-                dispatcher.render(v, 0, 0, 0, p[3], partial, pose, buffers, dispatcher.getPackedLightCoords(v, partial));
+                Careful.draw(v, pose, buffers, to -> dispatcher.render(v, 0, 0, 0, p[3], partial, pose, to, dispatcher.getPackedLightCoords(v, partial)));
                 pose.popPose();
             }
         } finally { drawing = false; }

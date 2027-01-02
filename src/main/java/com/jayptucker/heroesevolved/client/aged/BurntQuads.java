@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.client.aged;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
+import com.jayptucker.heroesevolved.client.effects.Through;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -35,7 +37,7 @@ import java.util.Map;
  * rest, the face is cut into squares as large as a pixel, and each square is left out or covered as the {@link Burn} says of
  * that spot. It knows nothing of any mod. If anything about a face is odd, that armour is drawn whole.
  */
-public final class BurntQuads implements MultiBufferSource {
+public final class BurntQuads extends Through {
     /** What becomes of a spot on the body. */
     interface Burn {
         void at(Spot spot, Now to);
@@ -70,7 +72,6 @@ public final class BurntQuads implements MultiBufferSource {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static boolean broken;
 
-    private final MultiBufferSource inner;
     private final Burn burn;
     /** Whether what isn't armour at all (sparks, light) goes with it. */
     private final boolean all;
@@ -83,7 +84,8 @@ public final class BurntQuads implements MultiBufferSource {
     private int covers;
 
     private BurntQuads(MultiBufferSource inner, Burn burn, boolean all, PoseStack pose, HumanoidModel<?> body) {
-        this.inner = inner; this.burn = burn; this.all = all;
+        super(inner);
+        this.burn = burn; this.all = all;
         ModelPart[] limbs = {body.head, body.body, body.rightArm, body.leftArm, body.rightLeg, body.leftLeg};
         for (int i = 0; i < limbs.length; i++) {
             PoseStack to = new PoseStack();
@@ -110,7 +112,7 @@ public final class BurntQuads implements MultiBufferSource {
         flush();
         if (AgedSkin.ours(type)) return inner.getBuffer(type);
         boolean glint = type == RenderType.entityGlintDirect();
-        if (!glint && type.format() != DefaultVertexFormat.NEW_ENTITY) return all ? AshBodies.NONE : inner.getBuffer(type);
+        if (!glint && type.format() != DefaultVertexFormat.NEW_ENTITY) return all ? new Nowhere() : inner.getBuffer(type);
         Pen pen = new Pen(inner.getBuffer(type), glint);
         pens.add(pen);
         return pen;
