@@ -17,7 +17,7 @@ import static com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.play;
 import static com.jayptucker.heroesevolved.time.wayback.WakeGeometry.*;
 
 /**
- * Sylar steps into the stopped second, as a film on this client (network/TimeIntroPayload.PAST_WAKE; docs/time-travel-plan.md,
+ * Sylar steps into the stopped second, as a film on this client (network/TimeIntroPayload.PAST_WAKE; docs/volume-one/way-back-plan.md,
  * "Sylar wakes"), played by {@link MomentFilm}: nine shots on {@link WakeGeometry}'s clock and its sounds. He and Peter are
  * the held film's own two, drawn by {@link WakeStage} on the same clock whether or not this screen is watching, so someone
  * who skipped it sees him do it all from where they stand. Skipping is told to the server: once everyone has, he comes.

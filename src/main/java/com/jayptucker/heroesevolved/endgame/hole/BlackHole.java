@@ -332,7 +332,7 @@ public final class BlackHole {
 
     /**
      * Once it has everyone it drew (but those who left while it drew them), it turns to those of {@code online} it is owed:
-     * whoever spent their last life against Sylar is in the Asylum as he dies, and others may simply be elsewhere.
+     * somebody may simply be elsewhere as he dies.
      */
     static void seek(MinecraftServer server, HoleData data, Collection<ServerPlayer> online) {
         if (data.drawnAt() < 0) return;

@@ -26,8 +26,6 @@ public final class GenerateStoryActorTextures {
         write(noah(), "noah_bennet.png");
         write(ted(), "ted_sprague.png");
         write(tedGlow(), "ted_sprague_glow.png");
-        write(dust(VILLAGER_PARTS, 3103), "last_day_dust_villager.png");
-        write(blood(VILLAGER_BLOOD, 3104), "last_day_blood_villager.png");
         write(glassesFrame(), "../item/horn_rimmed_glasses_frame.png");
         write(glassesLens(), "../item/horn_rimmed_glasses_lens.png");
         write(glassesIcon(), "../item/horn_rimmed_glasses.png");
@@ -329,58 +327,6 @@ public final class GenerateStoryActorTextures {
         weave(image, random, 16, 0, 31, 15, 3);
         weave(image, random, 8, 0, 15, 7, 3);
         weave(image, random, 32, 0, 63, 12, 4);
-        return image;
-    }
-
-    // ------------------------------------------------------------------
-    // Dust and blood on a villager the Last Day's wave reaches (render/LastDayGrimeLayer), and the blood on Peter's own
-    // skin after his fight. Everyone on the player's model: tools/generate-grime.py
-    // ------------------------------------------------------------------
-
-    /** The skin regions of a villager, as x0, y0, x1, y1: where dust settles. */
-    private static final int[][] VILLAGER_PARTS = {{0, 0, 31, 17}, {32, 0, 63, 17}, {24, 0, 31, 5}, {16, 20, 43, 37}, {0, 38, 35, 63}, {40, 20, 63, 45}, {0, 20, 15, 37}};
-    /** Where blood lands: a cut on the forehead, a graze on an arm, a smear on the chest (x, y, size). */
-    private static final int[][] PLAYER_BLOOD = {{10, 9, 2}, {13, 8, 1}, {45, 24, 2}, {37, 55, 1}, {23, 23, 2}, {42, 28, 1}};
-    private static final int[][] VILLAGER_BLOOD = {{10, 11, 2}, {13, 10, 1}, {8, 46, 2}, {47, 28, 2}, {12, 52, 1}, {26, 26, 1}};
-
-    /**
-     * Grey-brown dust: fine grit everywhere, thicker in clumps, heaviest on the tops of things (the crown, the shoulders) and
-     * round the feet. See-through where it isn't; the layer is drawn translucent and faded in by how long ago the wave hit.
-     */
-    private static BufferedImage dust(int[][] parts, long seed) {
-        Random random = new Random(seed);
-        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
-        int[] tones = {0x8A8478, 0x9C958A, 0x6E685E, 0xB0A896, 0x7C6E5E};
-        for (int[] r : parts)
-            for (int y = r[1]; y <= r[3]; y++)
-                for (int x = r[0]; x <= r[2]; x++) {
-                    // Heavier near the top of each part's strip (what faces up) and in clumps.
-                    double top = 1 - (y - r[1]) / (double) Math.max(1, r[3] - r[1]);
-                    double clump = Math.sin(x * 1.7 + seed) * Math.cos(y * 1.3 - seed) * 0.5 + 0.5;
-                    double p = 0.28 + 0.3 * top + 0.35 * clump;
-                    if (random.nextDouble() > p) continue;
-                    int tone = tones[random.nextInt(tones.length)];
-                    int alpha = 70 + random.nextInt(110) + (int) (60 * clump);
-                    image.setRGB(x, y, Math.min(255, alpha) << 24 | tone);
-                }
-        return image;
-    }
-
-    /** Blood from cuts the debris made: small dark-red marks with a brighter middle and a run below. */
-    private static BufferedImage blood(int[][] marks, long seed) {
-        Random random = new Random(seed);
-        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
-        for (int[] m : marks) {
-            int x = m[0], y = m[1], size = m[2];
-            for (int dy = -size; dy <= size; dy++)
-                for (int dx = -size; dx <= size; dx++) {
-                    if (dx * dx + dy * dy > size * size + 1 || random.nextInt(5) == 0) continue;
-                    boolean middle = dx == 0 && dy == 0;
-                    image.setRGB(Math.clamp(x + dx, 0, 63), Math.clamp(y + dy, 0, 63), middle ? argb(235, 150, 16, 18) : argb(205, 110, 12, 14));
-                }
-            // A run down from it.
-            for (int k = 1; k <= 1 + random.nextInt(3); k++) image.setRGB(x, Math.min(63, y + size + k), argb(170, 96, 10, 12));
-        }
         return image;
     }
 

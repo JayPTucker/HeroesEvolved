@@ -22,7 +22,7 @@ import static net.minecraft.util.Mth.PI;
 import static net.minecraft.util.Mth.TWO_PI;
 
 /**
- * Sylar in the Collection. One idea: <b>he sees how it works</b>. Every telegraph is a watchmaker's schematic in brass
+ * Sylar in a fight. One idea: <b>he sees how it works</b>. Every telegraph is a watchmaker's schematic in brass
  * whose parts float apart and slide together, seating as the move lands (a ring of eight arcs, a line of segments, a
  * hand, a wedge of the dial); the stolen power's colour fills what has assembled. His own telekinesis is violet. The
  * cases glow with what they hold, and while he draws on one, a thread runs from it to his hand and its glass is

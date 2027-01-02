@@ -33,9 +33,9 @@ import java.util.function.UnaryOperator;
 
 /**
  * The one place that touches TaCZ (Timeless and Classics Zero). The guns themselves are a gun pack in our own data
- * and assets; this only listens for their shots and hits and lets the Company's agents draw and fire. Every call is
+ * and assets; this only listens for their shots and hits. Every call is
  * guarded: if TaCZ changes and something here breaks, it logs once, {@link #available()} turns false, and our guns
- * fire as plain TaCZ guns with no power effects while agents fall back to their old weapons.
+ * fire as plain TaCZ guns with no power effects.
  */
 final class TaczLink {
     private static boolean broken, listening;

@@ -36,13 +36,13 @@ import java.util.UUID;
 
 /**
  * Peter and Claire staying with whoever they follow, through any change of world, and never lost on the way
- * (docs/time-travel-plan.md, "Peter and Claire as companions").
+ * (docs/volume-one/way-back-plan.md, "Peter and Claire as companions").
  * <ul>
  *     <li><b>Follow me is a promise.</b> It holds until someone gives them another order (or Peter is beaten and goes home
  *     to mend). Whatever comes between them and their leader, a follower ends up beside them again: from any distance,
  *     from an unloaded chunk, after a fall into the void, after the leader died, logged out or left a story place.</li>
  *     <li><b>They cross with you.</b> Any change of world (a Nether or End portal, the End's way out after its credits,
- *     the Wither's breach, a command, another mod's world) moves a follower to its leader's side at the end of the same
+ *     a breach, a command, another mod's world) moves a follower to its leader's side at the end of the same
  *     server tick, before its chunk can unload ({@link #crossed}). One that couldn't go then (down, nowhere to stand
  *     beside them) asks again every second ({@link #rejoin}).</li>
  *     <li><b>Where they can't be with you they wait at home</b> ({@link #apart}): while you are offline, dead,

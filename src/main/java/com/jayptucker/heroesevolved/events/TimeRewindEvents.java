@@ -77,7 +77,7 @@ public final class TimeRewindEvents {
 
     /**
      * Last in line, so only a death that really happens is offered a rewind. BossLives counts lives at the same priority,
-     * in either order: a death it will turn into the last light (or that the Asylum holds off) is no death to undo.
+     * in either order: a death it will hold off is no death to undo.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {

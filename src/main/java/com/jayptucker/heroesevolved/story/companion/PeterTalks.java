@@ -14,7 +14,7 @@ import java.util.List;
  * (never chat). Anyone gets a hello. The allies who helped him ({@link CompanionEntity#answers}) get the full talk: how
  * he is, that night, whether he still thinks they shouldn't have brought him, Claire (the drawing: the bone room and
  * the second page), and the orders (<b>Follow me</b>, <b>Wait here</b>, <b>Go home</b>, and <b>This bed is yours</b> with a
- * bed near). The lines are our own (docs/time-travel-plan.md, "Peter's lines").
+ * bed near). The lines are our own (docs/volume-one/way-back-plan.md, "Peter's lines").
  */
 public final class PeterTalks {
     /** Peter's typing blips, as on the street. */

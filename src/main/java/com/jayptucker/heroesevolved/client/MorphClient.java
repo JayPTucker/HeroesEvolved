@@ -126,7 +126,7 @@ public final class MorphClient {
         if (flags == 0) FLAGS.remove(entity); else FLAGS.put(entity, flags);
         if (!(found instanceof Player) && found != null) {
             // A creature wearing a shapeshifter's face (Borrowed Face): drawn as that face, never resized. A change it
-            // makes in sight (Sylar dropping a disguise, story/sylar/SylarDrain) plays the same plates as a player's.
+            // makes in sight plays the same plates as a player's.
             ShapeshiftForm previous = FORMS.get(entity);
             Transition old = TRANSITIONS.remove(entity);
             if (animate && found instanceof LivingEntity living && !same(previous, form) && level != null) {
@@ -399,8 +399,7 @@ public final class MorphClient {
         standIn.yHeadRot = who.yHeadRot; standIn.yHeadRotO = who.yHeadRotO;
         standIn.xOld = who.xOld; standIn.yOld = who.yOld; standIn.zOld = who.zOld;
         standIn.setOnGround(who.onGround());
-        // Sylar in a friend's face wears what they wear (he copies it onto himself; story/sylar/SylarSightings), and as a
-        // Company agent he carries the notebook he holds (SylarDrain).
+        // Sylar in a friend's face wears what they wear (he copies it onto himself).
         if (who instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)
             for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values())
                 if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR) standIn.setItemSlot(slot, who.getItemBySlot(slot));

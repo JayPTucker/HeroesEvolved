@@ -673,7 +673,10 @@ public final class AdminService {
         MinecraftServer server = admin.getServer();
         ServerPlayer target = selected == null ? null : server.getPlayerList().getPlayer(selected);
         int maximumLevel = target == null ? PowerLevels.maxLevel() : PlayerProgressionService.maxLevel(target);
+        // With Volume One untold its eighteen are on the list only where the console has let old powers be given (New world, Powers).
+        boolean old = com.jayptucker.heroesevolved.story.VolumeOne.told() || com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).oldPowers();
         List<String> powers = AbilityRegistry.ABILITIES.keySet().stream()
+                .filter(power -> old || com.jayptucker.heroesevolved.newpower.NewPowers.is(power))
                 .map(ResourceLocation::toString)
                 .sorted()
                 .toList();

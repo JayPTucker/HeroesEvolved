@@ -57,7 +57,7 @@ public final class DampenerGeometry {
     public static final int ROUND_TICKS = 160;
     /** A dampened body's mark is re-sent this often and lasts {@link #MARK_PIECE} ticks. */
     public static final int MARK_RESEND = 10, MARK_PIECE = 12;
-    /** How long the pistol's trace is drawn, and how near a Company agent comes to use it. The round itself flies about 90 blocks (below). */
+    /** How long the pistol's trace is drawn. The round itself flies about 90 blocks (below). */
     public static final double RANGE = 48;
 
     // ------------------------------------------------------------------

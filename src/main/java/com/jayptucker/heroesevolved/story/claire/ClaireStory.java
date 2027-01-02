@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Claire's broken call (docs/time-travel-plan.md, "The story to the flare", beat 5). Sylar learned to
+ * Claire's broken call (docs/volume-one/way-back-plan.md, "The story to the flare", beat 5). Sylar learned to
  * travel in the frozen city (WayBackButterfly) and took her out of the Last Day's hall (WayBackTheft): about a minute after a won trip lands
  * ({@link #CALL_DELAY}), a call breaks in on every radio. Static, cut words, one line per beat in chat (and the static on
  * the frequency of every tuned radio, through {@link RadioVoice}). Sylar cut his way out of that night through a second
@@ -95,7 +95,7 @@ public final class ClaireStory {
     }
 
     /**
-     * Whether Sylar has taken Claire out of the Last Day (December 19, 2026, docs/time-travel-plan.md, "The theft"): the
+     * Whether Sylar has taken Claire out of the Last Day (December 19, 2026, docs/volume-one/way-back-plan.md, "The theft"): the
      * timeline is changed, and the years she lived after that night never happened. Her books fade (ClaireEchoes), the
      * hall holds nobody in Noah's arms, and the Claire who is caged and freed is the sixteen-year-old from the hall. True
      * once the theft was seen ({@link ClaireData#stolenAt}), and in any world whose story got past it some other way (a
@@ -145,6 +145,8 @@ public final class ClaireStory {
 
     static void tick(MinecraftServer server) {
         ClaireData data = ClaireData.get(server);
+        // While Volume One isn't told, no call comes by itself (the console still makes one).
+        if (data.stage() == ClaireData.Stage.NONE && !com.jayptucker.heroesevolved.story.VolumeOne.told()) return;
         long now = server.overworld().getGameTime();
         // A world whose trip was won before this was built: Sylar took her then. Her call is owed, and comes once
         // someone is online. Looked at once, on the world's first tick after the update.

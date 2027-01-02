@@ -270,7 +270,7 @@ public final class GiftedMob {
         if (now >= readyAt && !com.jayptucker.heroesevolved.aurora.Ribbons.shorted(mob)) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
         if (casting == null && wits != null) { if (fight != null || wits.wants(target)) wits.position(target); }
-        else if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
+        else if (casting == null && gift.origin() == Gift.Origin.RENEGADE) close(target);
     }
 
     private void runLater(int now) {
@@ -698,11 +698,11 @@ public final class GiftedMob {
         sync();
     }
 
-    /** A raider who answers the unbound mob's call, and fights at its side (a touched monster calls its own kind). */
+    /** A raider who answers the unbound mob's call, and fights at its side (a monster with fallen light calls its own kind). */
     @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || gift.origin() == Gift.Origin.FALLEN || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.FALLEN || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
                 : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;

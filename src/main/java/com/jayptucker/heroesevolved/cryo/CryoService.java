@@ -242,7 +242,7 @@ public final class CryoService {
 
     /**
      * Locks a creature inside a shell of ice. Bosses only chill: nothing
-     * holds the Wither or the Ender Dragon for long.
+     * holds one for long.
      */
     public static boolean freezeSolid(LivingEntity target, int durationTicks, ServerPlayer caster) {
         if (caster != null && com.jayptucker.heroesevolved.combat.Supercharge.surged(caster)) durationTicks = durationTicks * 3 / 2;

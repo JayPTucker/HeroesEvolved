@@ -16,7 +16,7 @@ import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
 
 /**
  * The butterfly effect as a film on this client (network/TimeIntroPayload.PAST_BUTTERFLY; the plan:
- * docs/time-travel-plan.md, "The butterfly effect"), played by {@link MomentFilm}: seven shots on {@link ButterflyGeometry}'s
+ * docs/volume-one/way-back-plan.md, "The butterfly effect"), played by {@link MomentFilm}: seven shots on {@link ButterflyGeometry}'s
  * clock and its sounds. Sylar, the travellers and the player's later self are all real; how much of that later self is
  * here is read off the same clock ({@link #presence}) by whatever draws them (StoryActorRenderer), so they flicker the
  * same for everyone, and for someone who skipped the film.

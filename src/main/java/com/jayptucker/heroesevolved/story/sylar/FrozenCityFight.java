@@ -54,13 +54,13 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 /**
- * Sylar's second fight, in the frozen city of the way back ({@code docs/time-travel-plan.md}, "The fight as designed for
+ * Sylar's second fight, in the frozen city of the way back ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for
  * step 5"). It begins at the stab, when the film's Sylar hands over to the real one, and runs until everyone goes home.
  * One fight at a time, as there is one trip. The way back's moment ({@code time/wayback/WayBackPast}) begins it, ticks it
  * on the server tick with the travellers as they stand, and ends it.
  * <p>
  * Three places across the city ({@link FrozenCityGeometry#anchor}), locks every power answers through the one table
- * ({@link BossLocks}), the Collection's caps and windows, and his moves ({@link FrozenCityMoves}). A fighter who would die
+ * ({@link BossLocks}), his caps and windows ({@code SylarGeometry}), and his moves ({@link FrozenCityMoves}). A fighter who would die
  * kneels instead (asked through {@code combat/OneKnee}) until a friend lifts them; a killing blow on the holder loses the
  * hold, and with it the fight.
  */

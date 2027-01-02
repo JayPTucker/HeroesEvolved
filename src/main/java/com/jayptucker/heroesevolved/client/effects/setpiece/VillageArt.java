@@ -111,8 +111,8 @@ final class VillageArt {
 
     /**
      * Each kind of trouble's flare (by {@code EmergencyBand.Trouble} ordinal): other, meltdown, renegade, raid, and the
-     * three overloads (wildfire ember orange, supercell slate green, blizzard ice blue), a great meteor (Helixite teal),
-     * the Company (steel), and Sylar's Ultimatum (his brass).
+     * three storms (wildfire ember orange, supercell slate green, blizzard ice blue), a great meteor (Helixite teal),
+     * the Company (steel), and Sylar (his brass).
      */
     private static final float[][] FLARE = {rgb(0xFFB040), rgb(0xFFC650), rgb(0xE0303A), rgb(0xB45AFF),
             rgb(0xFF5A14), rgb(0x7FA58E), rgb(0x9FDCFF), rgb(0x3CE0C8), rgb(0x8EA6C8), rgb(0xC9A24A)};

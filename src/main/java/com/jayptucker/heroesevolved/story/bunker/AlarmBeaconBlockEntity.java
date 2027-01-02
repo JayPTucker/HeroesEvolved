@@ -32,7 +32,7 @@ public class AlarmBeaconBlockEntity extends BlockEntity {
         super(ModBlocks.ALARM_BEACON_ENTITY.get(), pos, state);
     }
 
-    /** Something a zombie in the dark is not: an Endborn, a monster with a power, a raider, a boss, or a Company agent after somebody. */
+    /** Something a zombie in the dark is not: an Endborn, a monster with a power, a raider or a boss. */
     public static boolean danger(LivingEntity body) {
         if (!body.isAlive()) return false;
         if (body instanceof EndbornEntity tall) return !tall.harmless();

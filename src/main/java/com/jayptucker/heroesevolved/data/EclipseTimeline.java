@@ -16,8 +16,7 @@ public record EclipseTimeline(long startGameTime, int approachTicks, int totalit
 
     /**
      * (Kept by number in saved worlds, so a new one goes last.) {@code RING} stands where {@code TOTALITY} would in a ring
-     * Eclipse, and is a phase of its own so that nothing that waits for the dark (silenced powers, the blackout, the Company's
-     * raids) takes it for that; what happens in the middle of either asks {@link #middle}.
+     * Eclipse, and is a phase of its own so that nothing that waits for the dark (silenced powers) takes it for that; what happens in the middle of either asks {@link #middle}.
      */
     public enum Phase {
         NONE, APPROACH, TOTALITY, DEPARTURE, RING;

@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Sylar's second fight, in the frozen city of the way back ({@code docs/time-travel-plan.md}, "The fight as designed for
+ * Sylar's second fight, in the frozen city of the way back ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for
  * step 5"): every place and number the fight ({@link FrozenCityFight}), his moves ({@link FrozenCityMoves}) and the drawing
  * ({@code SylarArt}) share. The city is the Last Day's ({@code time/intro/city}): the avenue runs north and south at x 0 to 7,
  * the City Market stands east of it with Peter's breach in front of it, and Primatech Paper closes it at the south end.

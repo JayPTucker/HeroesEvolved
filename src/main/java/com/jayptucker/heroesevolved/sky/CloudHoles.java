@@ -120,7 +120,7 @@ public final class CloudHoles {
 
     /**
      * A blast of {@code radius} blocks at {@code at} tears the clouds straight above it, wider than the blast itself;
-     * {@code ring} (a nuke, a great meteor, the Wither's star) also shoves the cloud it cleared into a ring round the hole.
+     * {@code ring} (a nuke, a great meteor) also shoves the cloud it cleared into a ring round the hole.
      */
     public static void blast(ServerLevel level, Vec3 at, double radius, boolean ring) {
         float r1 = (float) Mth.clamp(radius * 2.5, 40, 180);

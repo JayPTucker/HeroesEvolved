@@ -25,7 +25,7 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
 
 /**
- * The butterfly effect (the user, December 21, 2026; docs/time-travel-plan.md): Sylar, one hit from dead, is saved by the
+ * The butterfly effect (the user, December 21, 2026; docs/volume-one/way-back-plan.md): Sylar, one hit from dead, is saved by the
  * one person who would come back to stop it. It follows his second fight (story/sylar/FrozenCityFight) and plays on
  * {@link ButterflyGeometry}'s clock and stage as a film (client/effects/intro/ButterflyFilm); his theft of Claire
  * ({@link WayBackTheft}) follows it.

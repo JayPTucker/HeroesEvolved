@@ -42,7 +42,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Peter and Claire as companions (docs/time-travel-plan.md, "Peter and Claire as companions"): a bed of their own taken
+ * Peter and Claire as companions (docs/volume-one/way-back-plan.md, "Peter and Claire as companions"): a bed of their own taken
  * as a villager takes one, kept through a call and a death; asleep at night, awake for a foe within 24 blocks of home;
  * following, they cross worlds with their leader, and never into the story's own places; Follow me is a promise: from any
  * distance, beaten, unloaded, out of the void, after a death, a log-out or a story place, they end up beside their leader
@@ -797,7 +797,7 @@ public final class CompanionGameTests {
 
     /**
      * Peter answers a friend's danger only with a power near him that answers it ({@code Danger.answers}), without a
-     * block; and Peter and Claire weigh a third of a fighter each in a boss's party (docs/time-travel-plan.md, "Peter's
+     * block; and Peter and Claire weigh a third of a fighter each in a boss's party (docs/volume-one/way-back-plan.md, "Peter's
      * pick and the boss scaling").
      */
     @GameTest(template = "rewind_empty", batch = "companion.pick", timeoutTicks = 100)

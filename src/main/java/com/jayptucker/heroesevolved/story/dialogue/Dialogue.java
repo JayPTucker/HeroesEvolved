@@ -485,8 +485,8 @@ public final class Dialogue {
     }
 
     /**
-     * From the next page on, the speaker goes by {@code name} with {@code voice}: a disguise dropped mid-conversation
-     * (Sylar as a Company agent, story/sylar/SylarDrain). The portrait follows the entity, so it shows whatever it looks
+     * From the next page on, the speaker goes by {@code name} with {@code voice}: a disguise dropped mid-conversation.
+     * The portrait follows the entity, so it shows whatever it looks
      * like now.
      */
     public static void rename(Talk talk, Component name, int voice) {

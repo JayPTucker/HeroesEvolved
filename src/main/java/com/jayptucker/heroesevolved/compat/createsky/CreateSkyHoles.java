@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * volume and ray-marches it every frame in {@code cloud_march.glsl} (drawn by its {@code clouds} and {@code clouds_near}
  * programs), block by block. {@code CreateSkyShaderMixin} hands that source to {@link #patch} as it compiles, and our
  * holes go into the march: a block inside a hole is empty air, the blocks round a hole's wall are lit (so a tunnel reads
- * as a bright circle), and a ring hole (a nuke, a great meteor, the Wither's star, a sonic boom inside a cloud) heaps a
+ * as a bright circle), and a ring hole (a nuke, a great meteor, a sonic boom inside a cloud) heaps a
  * torus of cloud round itself, even in clear sky. {@code CreateSkyFrameMixin} calls {@link #frame} once a frame as Create:
  * Sky works out where its clouds are, and {@code CreateSkyShaderMixin} calls {@link #use} whenever a patched program is
  * bound, so the nearest holes go in with the camera that frame uses.

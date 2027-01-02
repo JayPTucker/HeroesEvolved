@@ -58,7 +58,7 @@ PORTAL_TUNING = ROOT / "src/main/resources/data/heroesevolved/end_portal_ritual.
 END_BATTLE_TUNING = ROOT / "src/main/resources/data/heroesevolved/end_battle_ritual.json"
 END_BATTLE = dict(channel_ticks=60, drain_per_second=8)
 WAY_BACK_HOLD_TUNING = ROOT / "src/main/resources/data/heroesevolved/way_back_hold.json"
-# The way back's hold (docs/time-travel-plan.md, "The holder"): a share of the holder's own bar, so a full bar holds the
+# The way back's hold (docs/volume-one/way-back-plan.md, "The holder"): a share of the holder's own bar, so a full bar holds the
 # same time at any Power Level. Recovery stops while time is held. The grip slips each time the bar falls past another
 # share, and on each touch of a past self; each slip brings the frozen blast's dust that many blocks nearer.
 # In Sylar's second fight (step 5): every stagger and crash gives back stagger_refund of the bar; his line landing on

@@ -27,7 +27,7 @@ import java.util.Locale;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
  * Chandra wrote it before the explosion, and his only window on later days is Isaac Mendez's paintings: the End, its
- * dragon, the Wither's cage, the Asylum and the sun are canvases he saw, and no boss's moves, phases or locks are listed
+ * dragon and the sun are canvases he saw, and no boss's moves, phases or locks are listed
  * (the user, December 19, 2026). The fights show those themselves.
  * <p>
  * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:

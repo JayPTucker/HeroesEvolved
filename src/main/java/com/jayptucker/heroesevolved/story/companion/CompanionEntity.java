@@ -52,7 +52,7 @@ import java.util.UUID;
 
 /**
  * Someone the players saved and brought home, living in the present: Peter Petrelli now (taken on the way back,
- * time/wayback/WayBackPeter), Claire later (docs/time-travel-plan.md, "Following: Peter and Claire"). One entity for both,
+ * time/wayback/WayBackPeter), Claire later (docs/volume-one/way-back-plan.md, "Following: Peter and Claire"). One entity for both,
  * with a {@link Role} each: a style, not a second system. Saved, one per role per world ({@link PeterData}), never
  * despawns.
  * <p>
@@ -67,7 +67,7 @@ import java.util.UUID;
  * ({@code gifted/GuardianDown}: he has Claire's ability), and he gets up and goes home; the void sends him home; and if he
  * is somehow killed, he is back at home a few seconds later ({@link PeterHome}).
  * <p>
- * <b>As a companion</b> (docs/time-travel-plan.md, "Peter and Claire as companions"): a bed of their own, taken as a
+ * <b>As a companion</b> (docs/volume-one/way-back-plan.md, "Peter and Claire as companions"): a bed of their own, taken as a
  * villager takes one (its home point); asleep in it from dusk to dawn; guarding {@link #GUARD_HOME} blocks round home;
  * beaten, Peter folds home and mends asleep in his bed, while Claire gets straight back up; following, they cross into
  * other worlds with their leader ({@link CompanionTravel}) and fight story-safe ({@link CompanionFight}).

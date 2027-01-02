@@ -223,7 +223,7 @@ public final class TimeIntroService {
     public static void acquired(ServerPlayer player, ResourceLocation ability) {
         // The Vibe owner's vision of the way back shows whoever owns Space-Time, known from now (time/wayback).
         if (POWER.equals(ability)) com.jayptucker.heroesevolved.time.wayback.WayBack.seen(player);
-        if (!POWER.equals(ability) || player.getData(ModDataAttachments.TIME_INTRO_SEEN)) return;
+        if (!POWER.equals(ability) || player.getData(ModDataAttachments.TIME_INTRO_SEEN) || !com.jayptucker.heroesevolved.story.VolumeOne.told()) return;
         if (scene != null && scene.visitors.contains(player.getUUID())) {
             player.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
             return;

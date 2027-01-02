@@ -1134,15 +1134,14 @@ public final class VibeBreaches {
     }
 
     /**
-     * Whether a breach may open within this world: every travel world, and the Wither's Ossuary, whose fight asks for
-     * breaches (hopping out of the discharge, crossing the floor), though none leads in or out: the return breach is
-     * still the way home. A breach there stays inside it, since its far mouth is found in the viber's own world.
+     * Whether a breach may open within this world: every travel world. (A fight's own world whose floor asks for breaches, as the Wither's
+     * once did, would be let in here: its far mouth is found in the viber's own world, so it would stay inside.)
      */
     public static boolean breachWorld(ServerLevel level) {
         return travelWorld(level);
     }
 
-    /** Why a breach to or from elsewhere is refused here: the Ossuary says breaches stay inside it. */
+    /** Why a breach to or from elsewhere is refused here. */
     static String sealedHere(ServerLevel level) {
         return breachWorld(level) ? "sealed_in" : "restricted";
     }

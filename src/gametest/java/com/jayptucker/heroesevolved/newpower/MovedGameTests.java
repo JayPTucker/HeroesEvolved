@@ -173,7 +173,7 @@ public final class MovedGameTests {
         try {
             old.serverLevel().addNewPlayer(old);
             wake(crossed, NewPowers.ENTROPY);
-            h.assertTrue(PowerMove.move(server, old.getUUID(), crossed.getUUID()).contains("no old power goes there"), "No old power into the new world");
+            h.assertTrue(PowerMove.move(server, old.getUUID(), crossed.getUUID()).contains("belong to Volume One"), "No old power into the new world");
             h.assertTrue(PowerMove.move(server, crossed.getUUID(), old.getUUID()).contains("hasn't crossed into the new world"), "and none of the new world's out of it");
             h.assertTrue(FIRE.equals(power(old)) && NewPowers.ENTROPY.equals(power(crossed)), "Both keep theirs");
         } catch (RuntimeException | AssertionError failure) { finish(h, old, crossed); throw failure; }

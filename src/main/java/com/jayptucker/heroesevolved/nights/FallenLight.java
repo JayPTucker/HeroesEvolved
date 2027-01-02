@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * The light the hole tore out came down in the new world too, and some of it woke in its monsters
  * (docs/volume-two-chapter-one.md, "Creatures carrying old powers"). About once a night, near each group of players, a zombie, a
- * skeleton or a witch (the kinds the Wither's light may wake, {@link WitherTouch#MAY_BE_TOUCHED}) is out there with one of
+ * skeleton or a witch is out there with one of
  * the old powers in it, glowing in that power's colour so it is seen from far off ({@code GiftArt}). The powers this world's
  * own players lost come first. Each has a piece of fallen light on it ({@link FallenLightItem}).
  * <p>

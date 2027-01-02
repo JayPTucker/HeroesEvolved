@@ -9,7 +9,7 @@ import static com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.play;
 import static com.jayptucker.heroesevolved.time.wayback.TheftGeometry.*;
 
 /**
- * Sylar's theft as a film on this client (network/TimeIntroPayload.PAST_THEFT; the plan: docs/time-travel-plan.md, "The
+ * Sylar's theft as a film on this client (network/TimeIntroPayload.PAST_THEFT; the plan: docs/volume-one/way-back-plan.md, "The
  * theft"), played by {@link MomentFilm}: four shots on {@link TheftGeometry}'s clock (the street's mouth as he folds in,
  * the hall as he steps out of it, close on his hand on Claire's shoulder, wide on Noah's empty arms) and its sounds.
  * The players and Sylar are real; the hall's Claire and Noah are the held film's ({@link LastDayCinematic}). Its music is

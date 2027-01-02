@@ -37,14 +37,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Bringing someone back (December 2026). A gift that turned a person (a renegade, {@link Gift.Origin#RENEGADE}, or
- * someone the Company took and made its own, {@link Gift.Origin#ASSET}) still has the person inside. Below
+ * Bringing someone back (December 2026). A gift that turned a person (a renegade, {@link Gift.Origin#RENEGADE}) still has the person inside. Below
  * {@link SiegeGeometry#MERCY_HEALTH} it falters once; while it is open (staggered, spent, switched off, frozen, stopped,
  * shut in a bubble or the ground, carried, or dazed with nobody giving it orders) whoever crouches beside it reaches the
  * person inside, and a telepath does from {@link SiegeGeometry#MIND_REACH} if they can see it. Reached all the way, the
  * crown breaks, gold climbs it ({@code Piece.GIFT_RETURN}), and under the flash it is a villager again: the same person,
  * trade and name, with the gift awake and good, guarding their village. What it was part of ends its own way
- * ({@code Renegades.broughtBack}, {@code company/Taken.broughtBack}).
+ * ({@code Renegades.broughtBack}).
  * <p>
  * Ticked from the server tick, not the mob's own tick, so a renegade held in stopped time can still be reached.
  */
@@ -69,7 +68,7 @@ public final class Mercy {
 
     /** Whether a gift has a person inside who can be reached. */
     public static boolean reachable(Gift gift) {
-        return gift != null && gift.evil() && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET);
+        return gift != null && gift.evil() && gift.origin() == Gift.Origin.RENEGADE;
     }
 
     private static State state(Entity e) {
@@ -90,7 +89,7 @@ public final class Mercy {
     public static boolean dazed(Entity e) { State s = state(e); return s != null && s.dazedUntil > e.level().getGameTime(); }
 
     /**
-     * It stands lost for {@code ticks}, with nobody giving it orders (the Company raid it came with is beaten): it can be
+     * It stands lost for {@code ticks}, with nobody giving it orders: it can be
      * reached whatever its health.
      */
     public static void daze(Mob mob, int ticks) {
@@ -241,12 +240,8 @@ public final class Mercy {
         level.playSound(null, back.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.4F, 1);
         String person = gift.name().split(" ", 2)[0];
         String reached = s.returner != null ? s.returner.getName().getString() + " reached " + person + "." : person + " came back to themselves.";
-        String village = level.hasChunkAt(home) ? com.jayptucker.heroesevolved.village.VillageMemory.name(level, home) : null;
-        String after = gift.origin() == Gift.Origin.ASSET
-                ? " They're going home" + (village != null ? " to " + village : "") + ", and their gift will guard it."
-                : " The siege is over, and their gift will guard the village now.";
         for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, back.position(), Vec3.atCenterOf(home)))
-            p.sendSystemMessage(Component.literal(reached + after).withStyle(ChatFormatting.GREEN));
+            p.sendSystemMessage(Component.literal(reached + " The siege is over, and their gift will guard the village now.").withStyle(ChatFormatting.GREEN));
         return back;
     }
 

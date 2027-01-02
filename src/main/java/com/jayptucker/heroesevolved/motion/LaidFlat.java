@@ -17,8 +17,8 @@ import java.util.UUID;
 /**
  * Bodies held flat on the server, shown flat to everyone watching.
  *
- * <p>Anything that knocks a player down forces {@code Pose.SLEEPING} on the server (the Last Day's wave, the Wither's
- * death blast, Sylar's duel, a Regeneration body, an awakening's recovery). Vanilla never sends a forced pose: every
+ * <p>Anything that knocks a player down forces {@code Pose.SLEEPING} on the server (the Last Day's wave, a
+ * Regeneration body, an awakening's recovery). Vanilla never sends a forced pose: every
  * other client works the pose out again each tick from what it can see, so the body stood back up for everyone but its
  * owner. This watches every player's forced pose and tells those tracking them when it starts and stops
  * ({@code client/LaidFlatClient} forces it there too). Callers keep setting the pose as they always have; nothing

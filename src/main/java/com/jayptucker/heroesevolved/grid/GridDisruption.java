@@ -311,7 +311,7 @@ public final class GridDisruption {
     }
 
     /**
-     * Shuts one machine down for {@code ticks} (Electrokinesis's Kill Switch; the Company's omens with no source).
+     * Shuts one machine down for {@code ticks} (Electrokinesis's Kill Switch).
      * False if it is not a machine.
      */
     public static boolean stall(@Nullable ServerPlayer source, ServerLevel level, BlockPos pos, int ticks) {

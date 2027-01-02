@@ -33,7 +33,7 @@ import java.util.*;
 import static com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.*;
 
 /**
- * Sylar's moves in the frozen city ({@code docs/time-travel-plan.md}, "The fight as designed for step 5"). The idea is the
+ * Sylar's moves in the frozen city ({@code docs/volume-one/way-back-plan.md}, "The fight as designed for step 5"). The idea is the
  * Collection's, <b>he sees how it works</b>: every telegraph is his brass schematic assembling, exactly its windup long, and
  * the move lands as the last part seats. In stopped time he takes the moment itself apart: what hangs still in the air is
  * his to throw. Every spot is fixed when the windup starts, so moving beats it; area moves aim at every fighter.

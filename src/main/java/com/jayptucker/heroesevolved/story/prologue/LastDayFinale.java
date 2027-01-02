@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * The Last Day's ending, as numbers the server and every client share: Peter freeing Guynorman and opening the breach
  * ({@link Rescue}), and the cinematic once the last of them is through it ({@link Finale}). Timed in ticks from each one's
- * start (light ticks, as {@link LastDayFight} is). What the player sees is in {@code docs/the-last-day.md}.
+ * start (light ticks, as {@link LastDayFight} is). What the player sees is in {@code docs/volume-one/the-last-day.md}.
  */
 public final class LastDayFinale {
     /**

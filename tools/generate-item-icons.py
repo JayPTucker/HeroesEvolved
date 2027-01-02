@@ -551,21 +551,6 @@ def suits():
 # ---------------------------------------------------------------- tools
 
 def tools():
-    def ring(cx, cy, x, y):
-        d = math.hypot(x - cx, y - cy)
-        if not 1.9 <= d < 3.75:
-            return None
-        light = -((x - cx) + (y - cy)) / d
-        return STEEL[4] if light > 1.05 else STEEL[3] if light > .2 else STEEL[2] if light > -.8 else STEEL[1]
-
-    locks = {(6, 8): TEAL[4], (6, 9): TEAL[3], (7, 9): TEAL[2], (9, 6): TEAL[3], (9, 7): TEAL[2], (8, 6): TEAL[4]}
-    chain = {(7, 7): STEEL[4], (8, 8): STEEL[2]}
-
-    def cuffs(x, y):
-        return locks.get((x, y)) or chain.get((x, y)) or ring(4.5, 10.5, x, y) or ring(10.5, 4.5, x, y)
-
-    shape("dampener_cuffs", cuffs, (24, 28, 40))
-
     art("dampener_range_upgrade", [
         "................",
         "..oooooooooo....",
@@ -585,24 +570,6 @@ def tools():
         "....oo.oo.oo....",
     ], {"o": SLATE[0], "S": SLATE[4], "s": SLATE[3], "d": SLATE[2], "K": (14, 28, 36), "t": TEAL[2], "T": TEAL[3], "W": (240, 255, 252), "q": TEAL[2],
         "H": COPPER[4], "c": COPPER[3], "C": COPPER[2], "b": COPPER[1]})
-
-    def scanner(x, y):
-        along, across = x - y + 15, x + y - 15
-        if 2 <= along <= 9 and abs(across) <= 1:  # the grip, wrapped
-            return SLATE[(4 if across < 0 else 3 if across == 0 else 2) - (2 if (along // 2) % 2 else 0)]
-        if 10 <= along <= 18 and abs(across) <= 3:  # the body and its readout
-            if 12 <= along <= 16 and abs(across) <= 1:
-                return (255, 246, 214) if (along, across) == (14, 0) else TEAL[4 if across < 0 else 3]
-            return LEAD[4 if across <= -2 else 2 if across >= 2 else 3]
-        if 19 <= along <= 20 and abs(across) <= 4:
-            return TEAL[2]
-        if 21 <= along <= 26 and across in (-4, -3, 3, 4):  # the tuning fork
-            return TEAL[4] if across in (-4, 3) else TEAL[2]
-        if (along, across) in ((24, 0), (25, 1), (25, -1), (26, 0), (25, 0)):
-            return (255, 252, 226) if along == 25 else GOLD[3]
-        return None
-
-    shape("trace_scanner", scanner, (16, 28, 40))
 
     art("emp_grenade", [
         ".....oooo.......",
@@ -628,61 +595,6 @@ def tools():
 # ---------------------------------------------------------------- relics and records
 
 def relics():
-    art("breach_seed", [
-        ".......oo.......",
-        "......oPpo......",
-        ".....oPptpo.....",
-        "....oPppWtdo....",
-        "...oPpptWqddo...",
-        "...oPpqWtddDo...",
-        "..oPpptWqdddDo..",
-        "..oPppqWWtddDo..",
-        "..opppdqtWtdDo..",
-        "..oppdddtWqdDo..",
-        "...opddqWtdDo...",
-        "...opddtWqdDo...",
-        "....odddWtDo....",
-        ".....oodtoo.....",
-        "......oqto......",
-        ".......oo.......",
-    ], {"o": (16, 10, 30), "P": (156, 128, 200), "p": (98, 72, 148), "d": (60, 40, 100), "D": (38, 24, 70), "W": (246, 255, 252), "t": TEAL[3], "q": TEAL[2]})
-    art("anchor_of_return", [
-        "......oooo......",
-        ".....oHGGgo.....",
-        ".....oGoogo.....",
-        ".....oGggbo.....",
-        "......oGgo......",
-        "...ooooGgoooo...",
-        "...oHGGGggggo...",
-        "...ooooGgoooo...",
-        ".oo...oGgo...oo.",
-        "oWTo..oGgo..oTto",
-        "oTtoo.oGgo.ootqo",
-        "oTttoooGgoootqqo",
-        ".oTtttTGgtttqqo.",
-        "..ooTttttqqqoo..",
-        "....oooooooo....",
-        "................",
-    ], {"o": (30, 26, 52), "H": GOLD[4], "G": GOLD[3], "g": GOLD[2], "b": GOLD[1], "W": (244, 255, 255), "T": (176, 238, 255), "t": (112, 200, 240), "q": (70, 138, 206)})
-    art("fractured_star", [
-        ".......oo.......",
-        "......oWWo......",
-        "......oWwo......",
-        ".....oWWwmo.....",
-        ".....oWwkmo.....",
-        "..oooWWktkmooo..",
-        ".oWWWWktTkwwmmo.",
-        "oWWWwwktTTkwmmmo",
-        ".owwwwwkTTtkmmo.",
-        "..ooowkktTkmoo..",
-        ".....owmktko....",
-        ".....owwmko.oo..",
-        "......owmo.owmo.",
-        "......owmo.ommo.",
-        ".......oo...oo..",
-        "................",
-    ], {"o": (30, 44, 62), "W": (255, 255, 255), "w": (206, 240, 236), "m": (138, 190, 200), "k": (26, 34, 52), "t": TEAL[2], "T": (150, 255, 232)})
-
     # A crystal too tall for the gold that holds it.
     art("inheritance_core", [
         ".......oo.......",
@@ -749,8 +661,6 @@ def relics():
         DRAWN[name] = bare(DRAWN[name], lambda x, y: math.hypot(x - 7.5, y - 7.5) <= 7.2)
 
     hole = {(7, 7): (18, 18, 28), (8, 8): (18, 18, 28), (7, 8): (18, 18, 28), (8, 7): (18, 18, 28)}
-    record("music_disc_containment", [(30, 40, 48), (42, 54, 64)], [(70, 92, 102), (108, 138, 146)], [(206, 255, 244), (104, 226, 210), (52, 158, 158)],
-           {**hole, (6, 5): (18, 60, 70), (9, 5): (18, 60, 70), (6, 10): (18, 60, 70), (9, 10): (18, 60, 70)})
     record("music_disc_inheritance", [(40, 30, 62), (54, 42, 80)], [(96, 78, 132), (140, 118, 184)], [(236, 218, 255), (178, 142, 236), (118, 80, 196)],
            {**hole, (5, 9): GOLD[3], (6, 9): GOLD[4], (9, 6): GOLD[3], (10, 6): GOLD[4], (6, 8): GOLD[3], (9, 7): GOLD[3]})
 

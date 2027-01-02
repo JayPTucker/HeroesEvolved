@@ -24,7 +24,7 @@ import java.util.List;
 import static com.jayptucker.heroesevolved.time.wayback.TheftGeometry.*;
 
 /**
- * Sylar takes Claire (the user, December 19, 2026; docs/time-travel-plan.md, "The theft"). Beaten in the frozen city, he
+ * Sylar takes Claire (the user, December 19, 2026; docs/volume-one/way-back-plan.md, "The theft"). Beaten in the frozen city, he
  * was shown how to travel by the one who came back to stop him, and folded away ({@link WayBackButterfly}); now he folds back into
  * the held moment at the street's mouth of the breach, steps through it, comes out of the hall's mouth, lays a hand on
  * Claire's shoulder where Noah holds her, and folds away with her. That changes the timeline: the years she lived after

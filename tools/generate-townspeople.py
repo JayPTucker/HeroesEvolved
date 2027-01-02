@@ -10,7 +10,7 @@ brushes these are: read its notes first).
   officer_0 to 5      a town's police (town/PoliceOfficerEntity)
   meridian_guard_0-3  Noonday's guards (outpost/MeridianGuard)
   director            the Director; his staff and his bar are tools/generate-director.py's
-Looks 48 to 50, the Asylum's people, are tools/GenerateAsylumSkins.java's.
+Looks 48 to 50 were the Asylum's people (Volume One), and are gone.
 
 Someone's look number is saved in worlds and named in scenes, so a number keeps its person: the same clothes, hair and face, however
 they are drawn. All are on the wide-armed layout, women too, because one renderer draws the whole crowd.

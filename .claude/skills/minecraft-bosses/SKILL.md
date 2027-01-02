@@ -25,9 +25,9 @@ Read these too:
 - The building skill ([../minecraft-building/SKILL.md](../minecraft-building/SKILL.md)) before building an arena.
 - [docs/agents/testing.md](../../../docs/agents/testing.md) and [docs/agents/previews.md](../../../docs/agents/previews.md)
   before testing or photographing one.
-- What the player sees of the existing ones: [docs/sylar.md](../../../docs/volume-one/sylar.md),
+- What the player sees of the existing ones: [docs/volume-one/sylar.md](../../../docs/volume-one/sylar.md),
   [docs/gifted-mobs.md](../../../docs/gifted-mobs.md),
-  [docs/company-agents.md](../../../docs/volume-one/company-agents.md).
+  [docs/volume-one/company-agents.md](../../../docs/volume-one/company-agents.md).
 
 ## Decisions the user has made
 

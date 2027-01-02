@@ -4,8 +4,7 @@ A painted bar is two 256 x 48 images: the frame (the boss's own shapes round a c
 colour) and a glow map (white, its alpha the strength) that the game tints with the same colour and draws over the
 frame. Every bar keeps its channel at x 24..232, y 30..36, so the bars stack alike.
 
-Used by tools/generate-seal-assets.py and tools/generate-sylar-bar.py. The Wither's bar predates it
-(tools/generate-wither-assets.py) and follows the same layout.
+Used by tools/generate-seal-assets.py, tools/generate-sylar-bar.py and the new world's bosses' bars.
 """
 import math
 import struct

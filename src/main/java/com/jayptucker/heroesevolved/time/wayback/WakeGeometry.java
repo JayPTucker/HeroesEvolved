@@ -9,7 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Sylar steps into the stopped second (the user, December 21, 2026; docs/time-travel-plan.md, "Sylar wakes"): run through
+ * Sylar steps into the stopped second (the user, December 21, 2026; docs/volume-one/way-back-plan.md, "Sylar wakes"): run through
  * and held, the frame is as still as everything else in it, and then something in it moves. He has had Space-Time for
  * years. A clock face stands up behind him, its hand sticks, sticks, and goes, and the stillness breaks off him like
  * glass. He draws Hiro's sword back out of Peter, flicks the blood off it (the drops stop in the air), and comes round to

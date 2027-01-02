@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Sylar's second fight, in the frozen city after the stab (docs/time-travel-plan.md, step 5): it begins with the hold, his
+ * Sylar's second fight, in the frozen city after the stab (docs/volume-one/way-back-plan.md, step 5): it begins with the hold, his
  * caps hold, the phases move it up the city, a friend who would die kneels and is lifted, every opening refunds the holder,
  * and the locks (the shell, the line, the wreckage) break him.
  */

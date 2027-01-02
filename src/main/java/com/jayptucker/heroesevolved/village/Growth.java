@@ -60,7 +60,7 @@ public final class Growth {
     // How a village is doing
     // ------------------------------------------------------------------
 
-    /** Its score: saved, guarded, helped and peaceful count for it; hit and robbed by the Company, against it. */
+    /** Its score: saved, guarded, helped and peaceful count for it; hit, against it. */
     public static int score(ServerLevel level, VillageMemory.Village v) {
         long day = level.getDayTime() / Days.DAY + 1;
         int score = 0;
@@ -68,10 +68,9 @@ public final class Growth {
         for (VillageMemory.Entry e : v.history) {
             lastTrouble = Math.max(lastTrouble, e.day());
             if (day - e.day() > RECENT_DAYS) continue;
-            boolean company = e.what().equals("the Company");
             switch (e.outcome()) {
                 case SAVED -> score += 3;
-                case HIT -> score -= company ? 3 : 4;
+                case HIT -> score -= 4;
                 case FALLEN -> { }
             }
         }

@@ -15,8 +15,8 @@ import java.util.Map;
 
 /**
  * Taking a player's power away, in one place. {@link #strip} is the Shanti strain's loss (formula/ShantiService): the
- * power, its tree and class, Power Level and Mastery, and what that power learned. {@link #unmake} is a return from the
- * Asylum (Trello #257): all of that, every saved tree, and the whole journey (every rank, story and boss point), so the
+ * power, its tree and class, Power Level and Mastery, and what that power learned. {@link #unmake} goes further (the return
+ * from Volume One's Asylum, Trello #257): all of that, every saved tree, and the whole journey (every rank, story and boss point), so the
  * player stands where they did before their first awakening. Belongings are never touched.
  */
 public final class PowerWipe {

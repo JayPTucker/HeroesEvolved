@@ -191,7 +191,7 @@ public final class BandChatter {
     static List<Option> options(ServerLevel level, List<BlockPos> bells) {
         List<Option> all = new ArrayList<>();
         RandomSource r = level.random;
-        // The falling stars, the Eclipse and the Company are the old world's.
+        // The old world's Eclipse is its own.
         boolean old = level.dimension() == Level.OVERWORLD;
         long day = level.getDayTime() / 24_000 + 1;
         // Only a town with people in it talks (Trello #265): an empty one is quiet, and a neighbour mentions it instead.
@@ -292,15 +292,11 @@ public final class BandChatter {
 
     /** What a village says about something that happened to it. */
     static String memory(RandomSource r, VillageMemory.Village v, VillageMemory.Entry e) {
-        boolean company = e.what().equals("the Company");
         return switch (e.outcome()) {
-            case SAVED -> company ? (e.hero() != null ? e.hero() + " got our neighbour back from the Company. We owe them."
-                    : "Our neighbour's home from the Company. Don't ask how.")
-                    : e.hero() != null ? pick(r, v.name() + " here. Still cleaning up after " + e.what() + ". Thanks again, " + e.hero() + ".",
+            case SAVED -> e.hero() != null ? pick(r, v.name() + " here. Still cleaning up after " + e.what() + ". Thanks again, " + e.hero() + ".",
                     "We'd have lost everything to " + e.what() + " if " + e.hero() + " hadn't come.")
                     : v.name() + " came through " + e.what() + ". All of us.";
-            case HIT -> company ? "They took one of ours. The Company. Nobody's saying where."
-                    : v.name() + " is still counting what " + e.what() + " cost us. " + e.alive() + " of " + e.total() + " of us made it.";
+            case HIT -> v.name() + " is still counting what " + e.what() + " cost us. " + e.alive() + " of " + e.total() + " of us made it.";
             case FALLEN -> null;
         };
     }

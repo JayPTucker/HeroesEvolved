@@ -411,7 +411,7 @@ public final class PowerArmPoses {
         }
 
         switch (pose) {
-            case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL, QUAKE_BRACE, QUAKE_ROOT ->
+            case QUAKE_PUNCH_DOWN, QUAKE_UPHEAVAL ->
                     quake(model, pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
             case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
@@ -748,7 +748,6 @@ public final class PowerArmPoses {
      */
     private static void quake(PlayerModel<?> model, ArmPose pose, ModelPart main, ModelPart off, float inward,
                               float aimX, float aimY, float age, float ageInTicks, boolean rightHanded) {
-        float shake = Mth.sin(ageInTicks * 4.3F) * .018F;
         ModelPart mainLeg = rightHanded ? model.rightLeg : model.leftLeg, offLeg = rightHanded ? model.leftLeg : model.rightLeg;
         switch (pose) {
             case QUAKE_PUNCH_DOWN -> {
@@ -765,18 +764,6 @@ public final class PowerArmPoses {
                 float ease = move(age, 4, 10, Ease.SMOOTH);
                 set(main, Mth.lerp(lift, .1F, -2.65F) + 1.3F * ease, -inward * .65F * ease, inward * Mth.lerp(lift, -.3F, .38F) * (1 - ease));
                 set(off, Mth.lerp(late, .25F, -2.3F) + 1.05F * ease, inward * .75F * ease, -inward * Mth.lerp(late, -.4F, .45F) * (1 - ease));
-            }
-            case QUAKE_BRACE -> {
-                // Forearms crossed up in front of the face, taking the hits.
-                set(main, -1.75F + shake * .6F, inward * .85F, 0);
-                set(off, -1.5F - shake * .6F, -inward * .85F, 0);
-            }
-            case QUAKE_ROOT -> {
-                // The fists rise with the knee and are driven down and out with the stomp.
-                float stomp = move(age, QuakeMotion.LIFTED, QuakeMotion.STOMPED, Ease.DRIVE);
-                float settle = move(age, QuakeMotion.STOMPED + 1, QuakeMotion.STOMPED + 5, Ease.SMOOTH);
-                set(main, Mth.lerp(stomp, -.35F, .2F - .4F * settle), 0, -inward * Mth.lerp(stomp, .25F, .7F - .2F * settle));
-                set(off, Mth.lerp(stomp, -1.2F, .05F - .25F * settle), 0, inward * Mth.lerp(stomp, .5F, .6F - .1F * settle));
             }
             default -> { }
         }

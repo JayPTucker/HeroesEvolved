@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The way back's Peter scene (build step 9, cut down to "Next to build: Peter" in docs/time-travel-plan.md): Sylar is
+ * The way back's Peter scene (build step 9, cut down to "Next to build: Peter" in docs/volume-one/way-back-plan.md): Sylar is
  * beaten and folds away, and Peter is still in the road where he slid off the blade. A thread of light leads everyone
  * to him; the holder (the Space-Time owner, spent and slow now that nothing drains) right-clicks him and the stopped
  * time's touch brings him in. He talks in the dialogue box with the holder leading: who are you, don't save me, and the

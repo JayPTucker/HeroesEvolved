@@ -63,8 +63,7 @@ public final class ChapterFilm {
         @Override public void skipped() { PacketDistributor.sendToServer(FilmSkippedPayload.INSTANCE); }
 
         @Override public void sound(int at) {
-            // (Chapter Three has the user's own track under it, from the moment they land: client/sound/WayBackMusic. Chapter Four's music
-            // is wither/ChapterFourScore, and the Wither's own score waits for that: quiet.)
+            // (Chapter Three has the user's own track under it, from the moment they land: client/sound/WayBackMusic.)
             if (at == move.read()[0] - 14) {
                 MomentFilm.play(SoundEvents.BELL_RESONATE, .55F, .5F);
                 MomentFilm.play(SoundEvents.AMETHYST_BLOCK_RESONATE, .5F, .5F);

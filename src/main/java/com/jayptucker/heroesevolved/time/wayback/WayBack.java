@@ -48,7 +48,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The way back: time travel as a story event ({@code docs/time-travel-plan.md}). The owner of Space-Time, holding Hiro's
+ * The way back: time travel as a story event ({@code docs/volume-one/way-back-plan.md}). The owner of Space-Time, holding Hiro's
  * sword, tries to stop time, and the sword pulls them into the past instead: to the Last Day's ending, the instant
  * before Sylar runs Peter through, held still. They fold to their allies online first (no team: up to two other players
  * at random) and bring them along; each is warned three seconds ahead and may crouch to stay.
@@ -294,7 +294,8 @@ public final class WayBack {
     public static boolean freeze(ServerPlayer player) {
         if (!SpaceTimeService.awakened(player) || !holdsSword(player)) return false;
         MinecraftServer server = player.getServer();
-        if (server == null) return false;
+        // (Volume One isn't told: the sword stops time and nothing more. The console's trips, already under way, are played out.)
+        if (server == null || trip == null && !com.jayptucker.heroesevolved.story.VolumeOne.told()) return false;
         Trip current = trip;
         if (current != null && current.stage == Stage.THERE && current.owner.equals(player.getUUID())) {
             HOLDS.putIfAbsent(player.getUUID(), clock);

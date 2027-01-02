@@ -7,7 +7,7 @@ import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * VOLUME ONE, CHAPTER THREE, "103 Years Ago...", as the party lands in the stopped second (docs/time-travel-plan.md, "The
+ * VOLUME ONE, CHAPTER THREE, "103 Years Ago...", as the party lands in the stopped second (docs/volume-one/way-back-plan.md, "The
  * title"): where its lens goes, and when ({@link TitleMove}).
  *
  * <p>The lettering lies in the crossroads south of where they land ({@link WayBackMoment#LANDING}): the only ground there as

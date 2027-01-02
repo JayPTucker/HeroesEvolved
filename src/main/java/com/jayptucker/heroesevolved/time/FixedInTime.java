@@ -82,8 +82,7 @@ public final class FixedInTime {
 
     /**
      * Is this block a fight's own ground, which a rewind leaves as it is? The End's arena while its finale is on, until
-     * its scenery is put away (the Seal's altars, the refuge, what the Dragon and Sylar tore up). The Ossuary, Sylar's hall and Level Five already
-     * refuse every break, which a rewind's put-back asks too ({@code WorldMutationPolicy.canEdit}).
+     * its scenery is put away (the Seal's altars, the refuge, what the Dragon and Sylar tore up).
      */
     public static boolean ground(ServerLevel level, BlockPos pos) {
         return level.dimension() == Level.END && com.jayptucker.heroesevolved.endgame.EndBattle.current() != null
@@ -115,7 +114,7 @@ public final class FixedInTime {
         SETTLED.add(new Settled(level.dimension(), center, reach, now, what, java.util.Set.copyOf(who)));
     }
 
-    /** For a whole world (the Ossuary, Sylar's hall): its fight ended. */
+    /** For a whole world: its fight ended. */
     public static void settle(ServerLevel level, Component what, java.util.Collection<UUID> who) {
         settle(level, Vec3.ZERO, Double.POSITIVE_INFINITY, what, who);
     }

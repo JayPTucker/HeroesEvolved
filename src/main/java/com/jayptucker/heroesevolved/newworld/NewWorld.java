@@ -93,7 +93,7 @@ public final class NewWorld {
 
     /**
      * Whether {@code p} may not be given one of the old powers (asked by {@code PlayerAbilityService} before any power is
-     * claimed): everyone who crossed, until 2.0's new powers wake. The console can lift it for testing.
+     * claimed): everyone who crossed, and, while Volume One isn't told ({@code story/VolumeOne}), everyone. The console can lift it for testing.
      */
     public static boolean barred(ServerPlayer p, net.minecraft.resources.ResourceLocation power) {
         // The new world's own powers are what waits for them there.
@@ -102,7 +102,7 @@ public final class NewWorld {
     public static boolean barred(ServerPlayer p) {
         if (p.getServer() == null) return false;
         NewWorldData data = NewWorldData.get(p.getServer());
-        return data.has(p.getUUID()) && !data.oldPowers();
+        return (data.has(p.getUUID()) || !com.jayptucker.heroesevolved.story.VolumeOne.told()) && !data.oldPowers();
     }
 
     /** Whether someone joining for the first time comes down into the new world instead of starting in the old one. */

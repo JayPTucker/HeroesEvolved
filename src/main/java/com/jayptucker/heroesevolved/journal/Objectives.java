@@ -35,8 +35,7 @@ import java.util.function.Predicate;
  *     <li><b>One question, one place.</b> Every objective asks a question the game already answers (an advancement, the
  *     Power Level, the chosen class, Super casts, a team); the few with no
  *     such question ({@link #COMBO}, {@link #VILLAGE}) are reported by their own system through {@link #complete}.</li>
- *     <li><b>Done stays done.</b> Completion is kept in {@link Progress} (copied on death and never wiped by the Asylum's
- *     return), so losing a power never takes an objective back.</li>
+ *     <li><b>Done stays done.</b> Completion is kept in {@link Progress} (copied on death), so losing a power never takes an objective back.</li>
  *     <li><b>Rewards are paid once</b>, by {@link #claim}, whether the Journal's button or FTB Quests' command reward
  *     ({@code compat/ftbquests}) asks first. Each completion also grants its criterion of the hidden advancement
  *     {@link #ADVANCEMENT}, which is all the FTB Quests chapter reads.</li>

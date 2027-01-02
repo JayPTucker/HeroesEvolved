@@ -49,13 +49,14 @@ public final class EndBattle {
             &&PlayerAbilityService.getData(p).assignedPower().filter(e->e.getValue().isUnlocked()).isPresent();}
     /**
      * The story comes first: the End stays shut until Claire is freed from the Wither's cage, which waits on the way
-     * back (docs/time-travel-plan.md, "The story to the flare"); a world that already won its End stays open.
+     * back (docs/volume-one/way-back-plan.md, "The story to the flare"); a world that already won its End stays open. While Volume One
+     * isn't told ({@code story/VolumeOne}) no other world's opens at all.
      */
     public static boolean storyReady(MinecraftServer server){
-        return com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).freed()||EndData.get(server).completed;}
-    /** What the End says when it refuses for the story: "story" before the way back is won, "story_claire" after. */
+        return com.jayptucker.heroesevolved.story.VolumeOne.told()&&com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).freed()||EndData.get(server).completed;}
+    /** What the End says when it refuses for the story: "untold" with Volume One switched off, "story" before the way back is won, "story_claire" after. */
     public static String storyKey(MinecraftServer server){
-        return com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).won()?"story_claire":"story";}
+        return !com.jayptucker.heroesevolved.story.VolumeOne.told()?"untold":com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).won()?"story_claire":"story";}
     public static boolean nativeDragon(EnderDragon dragon){
         if(!(dragon.level() instanceof ServerLevel level)||!level.dimension().equals(Level.END)||level.getDragonFight()==null)return false;
         return dragon.getUUID().equals(level.getDragonFight().getDragonUUID());

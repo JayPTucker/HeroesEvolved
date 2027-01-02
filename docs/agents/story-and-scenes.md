@@ -664,7 +664,7 @@ What they do, as settled: [time-travel-plan.md](../volume-one/way-back-plan.md),
   power used longest ago, so friends' powers take turns without flicker. Every bonus that only an aimed key earned (all
   `BRING_DOWN` keys are aimed) does nothing for him: he fights with hits.
 - **He mends with Claire's healing as his own, tuned under the healers.** Regeneration is in `PeterPick.HIS` (the story
-  already said he picked up her ability: docs/time-travel-plan.md, "Why he lives"). `mendee` is a friend under half (him
+  already said he picked up her ability: docs/volume-one/way-back-plan.md, "Why he lives"). `mendee` is a friend under half (him
   under a third), every `MEND_EVERY` (15 s, over Blood Mend's 13), and a friend with Claire or a Regeneration player
   within `TENDED` is left to them above a third. The cast is Blood Mend aimed at the friend: its landing touches only
   `MobMoves.allies`, so it is safe out of a fight, and the hook sits before the gifted tick's no-target `idle`.
