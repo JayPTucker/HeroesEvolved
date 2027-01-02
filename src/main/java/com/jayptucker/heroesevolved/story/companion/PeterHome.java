@@ -78,7 +78,7 @@ public final class PeterHome {
             if (p == null) continue;
             ScreenTintPayload.send(p, 0xC0000000, LANDING_TICKS, ScreenTintPayload.Style.FLASH);
             for (String line : lines) p.sendSystemMessage(Component.translatable(line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
-            // How to talk to him and give him a home: the Guide, written long before, no longer says.
+            // How to talk to him and give him a home: nothing else says.
             p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.talk_hint").withStyle(ChatFormatting.GRAY));
             WayBackPeter.award(List.of(p));
         }

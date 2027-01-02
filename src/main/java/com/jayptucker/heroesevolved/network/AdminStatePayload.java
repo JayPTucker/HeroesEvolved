@@ -163,7 +163,7 @@ public record AdminStatePayload(
             List<Met> met,
             /** Today's everyday Mastery: how much still counts in full ({@code MasteryService.todayStatus}); empty offline. */
             String today,
-            /** The Journal objectives they have done (ids, in the Journal's order), for the console's Complete controls. */
+            /** The objectives they have done (ids, in order), for the console's Complete controls. */
             List<String> objectives,
             /** What an operator decided about their power of the new world, and how it stands (newpower/Choices). */
             NewPower newPower

@@ -1,4 +1,4 @@
-// Real Minecraft rendering of every guide topic and field note at large and small GUI scales.
+// Every tip, the Settings page and the found journals, in the real game; -Plive for the login, the Tips switch and the hero menu before and after a power wakes.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

@@ -5,61 +5,47 @@ Player instructions: [player-guidance.md](../player-guidance.md). Start at [AGEN
 ## Keep every feature discoverable
 
 - **Once-per-player marks use `data/LifelongFlags`, never the top of `getPersistentData()`.** Only its
-  `PlayerPersisted` part survives a death or the End's return (`ServerPlayer.restoreFrom`). The "already handed
-  Activating Evolution" mark lived at the top, so every death meant another copy at the next login (December 2026).
-  `LifelongFlags` still reads the
-  old spot, and `EvolutionBookGameTests.dyingDoesNotHandOutAnotherCopy` checks a death with `restoreFrom`.
+  `PlayerPersisted` part survives a death or the End's return (`ServerPlayer.restoreFrom`). The mark for a book everybody was handed
+  once lived at the top, so every death meant another copy at the next login (December 2026). `LifelongFlags` still reads the
+  old spot, and `GuidanceGameTests.aLifelongMarkOutlivesDeath` checks a death with `restoreFrom`.
   A mark meant to last one life only (a hover, a held song) can stay where it was.
 - **Text never types out a number the server can change** (December 2026, a tester: Between Seconds' card said 128
-  blocks on a server set to 32). A description, Guide entry, tooltip or skill node that names a configured number
+  blocks on a server set to 32). A description, tip, tooltip or skill node that names a configured number
   (`HeroesEvolvedConfig`) or a held power's stamina a second (the balance table times `staminaCostScale`) takes it as a
-  translation argument: `%s`, or `%15$s` onward in a Guide entry (after `GuideScreen.text`'s 14 key names; `%14$s` is the Movement key). The value is
+  translation argument: `%s`, or `%15$s` onward in a tip (after `client/KeyText.text`'s 14 key names; `%14$s` is the Movement key). The value is
   a `value("<config key>", ...)` in `ability/ConfiguredText`, worked out on the server exactly as the game uses it,
   and listed under the text's key in its `fill(...)` lines; the server sends them all (`ConfiguredTextPayload`) at
   login, on a config file reload and when the console's time-field or mob-scaling settings change, because COMMON is
-  not synced. Render the text through `ConfiguredText.translatable(key, leading...)` (cards, `GuideScreen.text`, the
+  not synced. Render the text through `ConfiguredText.translatable(key, leading...)` (cards, `KeyText.text`, the
   Shanti cure's tooltip do); a skill node's `description()` fills itself. JEI builds its info pages once while joining,
-  before the server's numbers arrive, so a JEI page names no configured number (it points to the tooltip or the
-  Guide). `tools/configured-text.py --check` (in `checks.py` and CI) finds such numbers from each option's name and
+  before the server's numbers arrive, so a JEI page names no configured number (it points to the tooltip). `tools/configured-text.py --check` (in `checks.py` and CI) finds such numbers from each option's name and
   default, and checks each filled text's placeholder count; a number that only looks like an option goes in its
   `ALLOWED` with the reason. `ConfiguredTextGameTests` sets the radius to 32 and reads 32. Numbers that are constants
   in code stay typed out; an action's own cost and cooldown belong to the card's header (live from `LoadoutPayload`),
   not its description.
-- Update the relevant `guide.heroesevolved.<topic>.*` text in `en_us.json` when adding or changing player-facing
-  behaviour. The Guide is a book now (see below): `gui/screen/GuideScreen` is *Activating Evolution* open in your
-  hands. Its chapters point toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations.
-  Extend its topic/content list when needed (a new chapter also wants a `.epigraph` line of Chandra's own); do not hide
-  an essential input or prerequisite only in an external Markdown doc. Point players at a chapter as
-  "Activating Evolution → <chapter>", never "Guide →".
-- **The Guide is the book *Activating Evolution* (December 2026, Trello "Mohinder Suresh's Dad's book for the
-  guide").** The user asked for Dr. Chandra Suresh's book to replace the menu's Guide tab, found in the bunker
-  (now handed to everyone), and for the hero menu not to be in the inventory until a gift has woken.
-  - `guidance/EvolutionBookItem` (`activating_evolution`, craftable from a book and an ink sac) opens the screen
-    through `client/EvolutionBookClient.open(boolean)`: a static call with a plain argument, so the common item class
-    never names a client type. Claire's copy is the same item with custom data `claire` (`EvolutionBookItem.claires()`):
-    her inscription draws inside the cover and it never stacks with the others.
-  - `guidance/EvolutionBooks` hands everyone one copy the first time they come into a world (`SETTLED`, a `LifelongFlags` mark); nothing of a pack
-    burns in the fall, so it lands with them. (Volume One had them in the bunker's chests.)
-  - **With Volume One asleep the book is the new world's:** `GuideScreen.TOPICS` leaves out the End's two chapters, `VOLUME_ONES` lists the lines about
-    old powers it skips, a line that only needs other words has them under its own key with `.now` after it, and The Gifts holds the ten new powers.
-    A new line about something only Volume One has goes in `VOLUME_ONES`.
-  - `HeroScreen.awakened()` is the one question for "may the hero menu open": the inventory's eclipse button
-    (`InventorySkillTreeEvents`, hidden and inactive, re-checked every frame) and the Powers key (`ClientKeyEvents`)
-    ask it. `HeroScreen.tabs()` drops Loadout and Build before awakening, so the Journal key's frame shows only Team,
-    Journal and Settings. There is no `Tab.GUIDE`.
-  - The screen: the left page holds the title, a drawn helix, the contents and the Key bindings/Tips buttons; the right
-    page pages the same `lines(...)` the old scrolling page used (first page shorter for the heading and epigraph).
-    A topic's lines are `guide.heroesevolved.<topic>.1` to `.20` (`GuideScreen.MAX_LINES`; it was 12 until `world.13`
-    went unseen): line 1 always, every later one only if the key exists, so a topic may skip any number (it was 1 to 4
-    always until the later world's pages left on December 19, 2026, leaving gaps in start and gear). Give a new subject the next free number rather than taking one another change may use
-    (two sessions both wrote `world.6` in December 2026).
-    Previews click the real Tips button through `GuideScreen.tipsButton()` and read `at()` for the chapter and page.
-    The item icon is drawn by `tools/generate-evolution-book.py`.
-- `GuideScreen.text` resolves current key bindings when drawing. Include an unbound-key explanation when a feature
+- **There is no Journal and no guide book in the new world** (the user, January 1, 2027: *"we will not have the journal. it does not
+  exist in 2.0 world."*; asked which, the J screen or *Activating Evolution*: both). Never add a page of leads, a list of
+  objectives, an encyclopaedia or a book that explains the game, and never point a player at one. What a player has to know is
+  said **where it happens**, in this order of choice:
+  1. the thing itself (a mark on the ground, a ring filling, a prompt on the action bar, a person's line, [Peter's](reborn.md));
+  2. an ability's card or a skill's text, an item's tooltip, a screen's own hover;
+  3. a tip (`GuidanceData.Hint`), once, at the moment it matters;
+  4. JEI's information page for what can't be crafted.
+  **What to do next** is the panel's ([reborn.md](reborn.md), "the tracker"). A switch or a key goes on the Settings page
+  (`EffectsSettingsScreen`), which everybody can open, power or no power. What the book and the Journal said, and the commit that has
+  them: [activating-evolution.md](../volume-one/script/activating-evolution.md).
+- **When a page that explains things goes, ask of each line where a player meets it.** Nearly all of the book was on a card, a chat line or
+  a screen already. What wasn't: carrying people (`Hint.CARRY`), monsters keeping pace (`Hint.PACE`), where Mastery comes from and the Evolved
+  trial's progress (`HeroScreen.renderMasteryHelp`, hovering the Mastery bar), turning tips off and the key bindings (Settings). Tips that
+  ended "see the book" had to say it themselves.
+- `HeroScreen.awakened()` is the one question for "has the gift woken": the inventory's eclipse button
+  (`InventorySkillTreeEvents`, hidden and inactive, re-checked every frame) asks it, and `HeroScreen.tabs()` drops Loadout and Build
+  before it. The Powers key opens `HeroScreen.opened()`: Team and Settings before awakening.
+- `client/KeyText.text` resolves current key bindings when drawing. Include an unbound-key explanation when a feature
   needs one (a tip once read “Hold unbound”). `%2$s` is ability key 1: it was the removed ability wheel's key, and
   the arguments after it keep their numbers.
-  Avoid hard-coded default keys in tips and keep the inventory eclipse button as a way in if Powers is unbound (it
-  shows once the gift has woken; before that the book and the Journal key are the ways in).
+  `%3$s` is the player list's, which opens the panel out. Avoid hard-coded default keys in tips and keep the inventory eclipse
+  button as a way in if Powers is unbound (it shows once the gift has woken).
 - Add timely mechanical advice to `guidance/GuidanceData.Hint` and `PlayerGuidance` using existing synced gameplay
   state. Hint IDs are saved bits: append IDs, never reorder/reuse them. `GuidanceData.next` owns priority and repeat
   suppression; `GuidanceService` persists personal preferences and receipts in a copy-on-death attachment.
@@ -88,61 +74,10 @@ Player instructions: [player-guidance.md](../player-guidance.md). Start at [AGEN
   unbind the others, rebind ours (re-asks if the new key is shared), or keep both. Kept pairs live in the client
   config (`keptKeyClashes`, "ours|other|key", so moving either asks again); Settings has the switch. A new key we
   register must join `ModKeyMappings.all()`. Checked by `tools/keyclash-preview.init.gradle`.
-- **The book is from the past, and its future is Isaac's paintings** (the user, December 19, 2026). Chandra Suresh
-  wrote *Activating Evolution* before the explosion on the Last Day (*"How would he have any logical way to know about
-  any of that? This is someone who wrote the book before the initial explosion"*), and his only window on anything after
-  it is Isaac Mendez's paintings of the future (*"how would the writer from the past know anything about any of this
-  besides from seeing Isaac Mendez's paintings of the future"*). So nothing in the book comes from anyone telling him
-  about later days: no survivors' accounts, no letters, no "the stories say" (both were tried and refused the same day).
-  **The End portal**, **The Hungry Cage**, **Beyond the Eyes** and **The Last Light** are canvases he saw in Isaac's
-  loft, each a painted moment (two people on the ring's edge pouring their gifts in; a crystal in a cradle of bone
-  smashed; a blow landing on marks nobody stands on; three pale faces at every fighter's shoulder), with his own guess
-  at what it means. A painting shows a moment, never a rule, a number or an answer. The sun's page (`world.21`) is his
-  research (the storm of 1859) and two canvases Isaac began beside his black sun, with no cause. Tie a painted page to
-  a painting players can meet where one fits (*The Black Sun* in his studio, the explosion, the sleeper, the foretold
-  canvases in `foretold/`, [isaacs-paintings.md](../volume-one/isaacs-paintings.md)); a canvas that exists only in the book is
-  one he saw in the loft, and the book never promises it can be found. What he knew from his own research before that
-  night (his accounts of gifted people in *The Gifts*) stays as research, and must not hint at what becomes of anyone.
-  The way back, Peter and Claire are not in it at all (a myth of the sword and Peter and Claire as names on his list
-  were tried and taken out). Exact steps go where the game speaks for itself: the portal's own messages
-  (`portal.heroesevolved.*`) and JEI, the fight's marks, glints and chat lines, the sword's tooltip, JEI page and
-  `wayback.heroesevolved.*` lines, the Journal's lead (`StoryLead`), the past fight's `sylar.city.*` warnings (lifting
-  a friend who kneels), `peter_go_self` (touch Peter), `not_without_peter` (the sword, before he is fetched), the fading ink's lines, and a grey
-  `talk_hint` under each companion's landing (`PeterHome.arrive`, `ClaireHome`). The per-power boss lines the book
-  once printed under the Wither and Dragon chapters (`GuideScreen`, from `BossLocks`) were taken out for this. When
-  you add a story how-to, put it there, never in the book; a line in Chandra's own voice must be something he could
-  know before that night or have seen in a painting.
-- **Nothing in the book may make its writer seem to know the world after the explosion** (the user, December 19, 2026:
-  *"If it makes it seem like the current writer knows the future, remove it."*). That took out far more than the story:
-  the bunker (`start.2`), the Eclipse and the Formula as ways to a gift (`start.3`), the named bosses and their rules
-  (`growth.14`, `growth.15`, the lists in `growth.4`, `.9`, `.11`, `combat.3`, `.9`), village meltdowns (`combat.10`),
-  all of Following leads but the Journal, the marks powers leave (`world.2`, once `watched.11`), the sky and the sun,
-  the whole of **Being watched** (gone from `TOPICS`), and Gear's machines, Nullifier, Formula, Shanti strain, necklace,
-  cuffs, Eclipse armour and Helixite (Gear keeps JEI, suits, coats and conjured armour). What stays: the gifts, growth,
-  fighting, teams, controls, the UI and Isaac's canvases. The later world is taught where it happens instead: an
-  audit that day found nearly every input already in chat, HUD, tooltips, JEI and the Journal, and the gaps were
-  filled there (`hint.distress` names the flare's colours and has no chapter, so `Hint.topic` is null and the note's
-  footer is `more_off`; `Mercy`'s falter line names the crimson cut line; `jei.heroesevolved.info.eclipsed_helixite`). Still untaught: a renegade ward's speed against powers,
-  carrying a villager to a town or a wanderer, the mayor's three-day glow, the AFK rule, and bosses' armour-piercing
-  share and blows that grow with your hearts. Their `ConfiguredText` values went with their pages.
+## The Objectives (Trello #295)
 
-## The Gifts and the Objectives (Trello #295)
+Things worth doing, each with a reward, a toast and a line on the panel, mirrored in FTB Quests when that is installed.
 
-The user wanted the book to cover every power "showing the ability set's full potential" in Chandra's voice, as a
-scientist who doesn't know everything, and found players never noticed the Journal, so it gained Objectives with
-rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
-
-- **The book has two parts in one chapter list.** `GuideScreen.chapters()` is the Field Notes' `TOPICS`, then
-  `power:<path>` for every power with a tree, sorted by its shown name; turning, the arrows and `topic(id)` all walk
-  that list, and the contents page's two tabs only choose which part is listed (`part`). A gift's prose is
-  `guide.heroesevolved.power.<path>.epigraph` and `.1` to `.N` (all optional; a power with none says its notes aren't
-  written). Chapter numerals are worked out (`numeral`), never a fixed array: the old 14-entry array was one chapter
-  from running out.
-- **A catalogue from data, prose by hand.** Under the prose, `GuideScreen.catalogue` lists the core actions (with
-  `PowerLevels.levelForTier`), conjured gifts, each branch and the node it ends in, Signatures, the three class
-  Supers and the combos from `PowerCombos.all()`. Never type those lists into the lang file: they go stale with the
-  next rename. The prose (written December 2026 from each power's player doc) names no keys and no numbers at all, so
-  rebinding or a server's config never makes it wrong; keep it that way when you rewrite one.
 - **Objectives ask the game's own questions** (`journal/Objectives`): advancements, `PlayerProgressionService`,
   `SuperMeter.chosen`/`casts`, `HeroTeams.teamOf`, `Reborn`'s deeds, `WayBackData`, `ClaireData`. Volume One's great fights are
   listed only while it is told (`Objectives.listed`).
@@ -151,13 +86,16 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   `VillageThanks.pay`). Ids are kept forever: saves, the hidden advancement's criteria and the FTB chapter use them.
 - **Done is kept apart from the power.** `ModDataAttachments.OBJECTIVES` (copied on death) is not part of
   `PowerWipe`, so losing a power never takes back an objective it earned.
-- **Pay once, from one place.** `Objectives.claim` is the only payer, used by the Journal's button
-  (`ObjectiveActionPayload`), the console and the FTB chapter's command reward
-  (`/heroesevolved objectives claim {p} <id>`). A second claim says so and pays nothing.
+- **Paid at once, once, from one place.** `Objectives.pay(player)` is the only payer (January 2027; until then a reward waited for a
+  **Claim** button in the Journal). It pays all that is done and unpaid: from `mark`, and every 40 ticks for whoever was dead, spectating
+  or watching a scene when they did it. The FTB chapter's quests have no reward of their own, and one written while they had is set aside and
+  written again (`FtbQuestsChapter.outdated`).
 - **Several at once, one toast.** `mark` sends one toast id, or `*N` for several, so a returning player whose old
   progress completes six objectives at login sees one toast, not six.
 - **The tracker stays out of the way:** no screen, no F1/F3, not in a great fight (`ClientBossLives.fighting`).
-  `tracked` is `""` (follow the next open one), `"-"` (hidden) or an id, which falls back to following when done.
+  `tracked` is `""` (follow the next open one) or an id, which falls back to following when done. Hiding it is the client's own setting
+  (`ClientVisualSettings.QUEST_PANEL`). It is shut to a few words, and opens out while the player-list key is held or what to do next has just
+  changed (`RebornClient.fresh`): what has to be read is then drawn whole, and nothing long stands on the screen by itself.
 - **An objective belongs to a world.** `Objectives.listed(player, o)` is the one question for showing, tracking or counting it; Volume
   Two's come from the story's own record ([reborn.md](reborn.md)). The list's length differs from player to player, so never print
   `ALL.size()` to one. It also hides what a player's power can never do (`PowerCombos.any`), and `Objective.hint(power)`
@@ -169,19 +107,17 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   only trigger is `minecraft:impossible` has to be named in some Java that still runs.
 - **A tip for someone without a power** goes in `GuidanceData.Hint.HERE`: every other tip waits for a power, and whoever has just
   crossed has none.
-- **`JournalScreen.openAt` counts from the Objectives**, which became chapter 0; previews that open a chapter by
-  number moved by one.
 
 ## The hero menu's colours
 
 - **Every page of the hero menu draws from `HeroScreen.theme`, a `gui/MenuTheme` (December 2026).** It is made from
   `PowerUiColors.fill(power)`, the stamina bar's colour, for the player's awake power, and
-  `MenuTheme.CLASSIC` (the old gold book) with none or a dormant one: the Journal opens before awakening, and its
+  `MenuTheme.CLASSIC` (the old gold) with none or a dormant one: the frame opens before awakening, and its
   header and colours once named the dormant gift (fixed 2026-12-16), so a dormant power is never shown in the frame. `HeroScreen.render` sets the field once a frame; pages read
   `theme.accent()`, `text()`, `muted()`, `dim()`, `line()`, the button and row fills, `wire()` for lit tree lines.
   `EffectsSettingsScreen` (the Settings tab) calls `HeroScreen.theme()` for its panel. Never write a gold or brown
   literal on a menu page again: add a field to `MenuTheme` (and its `CLASSIC` value) instead. Colours with a meaning
-  of their own stay fixed: role colours (`roleColor`), `RED`/`GREEN`, team colours, the Journal's lead.
+  of their own stay fixed: role colours (`roleColor`), `RED`/`GREEN`, team colours.
 - **Headings are lifted, not raw.** `MenuTheme.readable` lifts the power colour toward white until it reads
   (`READABLE`, 0.62 by eye) on the dark backdrop: a dark red would vanish otherwise.
   `MenuThemeGameTests` (`py -3 tools/test.py gui`) checks every power for this and for text contrast.
@@ -211,14 +147,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   the Class page" link lands there.
 - **Tree badges keep fixed colours.** The capstone ✦ is always gold (top right of the hex) and the signature ★
   violet (top left), never `theme.accent()`: in a blue theme a blue ✦ read as a second kind of star. Hovering a hex
-  (`PowersScreen.badged`) and its card both spell out what each badge means; the Guide's growth page names both.
+  (`PowersScreen.badged`) and its card both spell out what each badge means.
 - **Photographs:** `tools/skill-ui-preview.init.gradle` ends with `theme-<power>-<page>.png` for ten powers and the
   power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Entropy). Pages
   ending in `3` are shot at GUI scale 3, `noclass` before a class is chosen, `full` with a full Super meter.
 - **The Super note** (`Hint.SUPER`, id 10) is the class note: it appears as soon as the loadout is known after
   awakening and comes **before** the skills note in `GuidanceData.next`, because no skill can be learned until a
-  class is chosen (the id stays 10; only the order changed). The Guide's controls page lists the Super key after keys
-  1 to 8 (`super_key`). `GuideScreen.text` passes the Super key as `%13$s`.
+  class is chosen (the id stays 10; only the order changed). `KeyText.text` passes the Super key as `%13$s`.
 - **The Movement note** (`Hint.MOVEMENT`, id 11, December 2026): dodges, Flight's Barrel Roll and its backflip moved
   from triple and double taps to the Movement key (Left Alt, `ModKeyMappings.MOVEMENT`, passed as `%14$s`) held with a
   direction. Its own note (`Context.mover`: a fighting style or Flight) comes after the style note, so it reaches
@@ -356,8 +291,8 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   its clock starts only when every client says its world has loaded (`FilmReadyPayload`; at most ten seconds for a friend);
   `cutscene/TitleMove` is the glide (a way, a tilt, a lens, something to look at on the way, the card), given its places by
   one geometry class beside the scene (`ChapterThreeGeometry`, `ChapterFourGeometry`); `client/effects/ChapterFilm` draws
-  any of them. **A volume's or chapter's name is always in quotation marks** (the user, December 24, 2026): on its card, in the
-  Journal, the tracker and the console. Volume One is "Evolved" (the user, the same night), Volume Two "Powerless". A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
+  any of them. **A volume's or chapter's name is always in quotation marks** (the user, December 24, 2026): on its card, on the
+  tracker and in the console. Volume One is "Evolved" (the user, the same night), Volume Two "Powerless". A new one is a `Chapter`, a geometry class, two pictures from `tools/generate-volume-title.py`, and the first
   four points above (`CutsceneGuard` already asks `ChapterTitles`). Its test walks the whole move: the lens in the open, past people and not through them, bare ground under
   the lettering, no jumps, for every size of party, and how long the words can be read (`TitleReads`). Chapter Five's is
   the exception: it is the first shot of the End's own film (`client/hole/ChapterTitle`), which measures land that is
@@ -490,28 +425,25 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **The new world's own rows** (December 22, 2026): `new_eclipse` and `newpowers`. An action on a player that must name one of
   a list (which power to put to sleep) is a variant past the row's fixed ones (`NEW_POWERS_ACTS` + its place in
   `NewPowers.DRAWN`), so the list grows by itself.
-- **Objectives (December 2026).** The user asked to force-complete quests from the console. The Player page's **Journal** picks one objective and sends `COMPLETE_OBJECTIVE` (argument: its id, or
+- **Objectives (December 2026).** The user asked to force-complete quests from the console. The Player page's **Objectives** picks one and sends `COMPLETE_OBJECTIVE` (argument: its id, or
   "all"), which is `ObjectiveCommands.complete`, so the FTB chapter's advancement task ticks with it and the reward
-  waits to be claimed (never paid here). It is in `AdminService.WAITS`, so it queues for an offline player. Live status
-  is `PlayerEntry.objectives` (the ids done, in the Journal's order; `VersionMismatch.NETWORK` 212). "All" goes through
-  `Objectives.complete(player, ids)`, one mark and one toast, not one per objective. The row's own Complete next and
-  Complete all are therefore not drawn (`AdminLayout.DRAWN`); its rewards, tracker and Forget are further down the page. Test:
+  is paid as if they had done it. It is in `AdminService.WAITS`, so it queues for an offline player. Live status
+  is `PlayerEntry.objectives` (the ids done, in `Objectives.ALL`'s order; `VersionMismatch.NETWORK` 212). "All" goes through
+  `Objectives.complete(player, ids)`, one mark and one toast, not one per objective. The row's own
+  Complete all is therefore not drawn (`AdminLayout.DRAWN`); Complete next and Forget are further down the page. Test:
   `admin/ObjectiveAdminGameTests`.
 
 ## Verification
 
-- `py -3 tools/test.py guidance` checks hints, persistence and actual journal loot.
+- `py -3 tools/test.py guidance` checks hints, persistence, lifelong marks and the civilian journals' loot.
 - `py -3 tools/test.py admin` checks operator protections, the command catalogue and admin actions,
   `SkillResetAdminGameTests` and `OfflineAdminGameTests` (an edit shows up at the join, one races the login, permission refusal, codec and save).
   A test "login" loads the saved file into a FakePlayer, puts it in `PlayerList`'s `players` and `playersByUUID` by
   reflection (the getters are read-only, and a queued command finds its player by name through the list), calls
   `OfflineEdits.login`, and takes it out again in the same tick.
-- `tools/guidance-preview.init.gradle` photographs every chapter of *Activating Evolution*, Claire's copy, a page
-  turn into the next chapter, every note, binding edge case and journal page; `-Plive` checks login sync, rendered
-  receipts and the real Tips button over an integrated server connection, then the copies in the supply chest, using
-  Claire's copy, and the eclipse button and Powers key before and after awakening.
-- `guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
-  note, veterans handed one, the recipe).
+- `tools/guidance-preview.init.gradle` photographs every tip, Settings at two scales, the way to the key bindings, binding edge cases and
+  the civilian journals' pages; `-Plive` checks login sync, rendered receipts and the real Tips switch over an integrated server
+  connection, and the eclipse button and Powers key before and after awakening.
 - **Photographing the admin menu:** `tools/admin-preview.init.gradle` presses the real menu in a world with a first town and three
   crossed players. `-Ponly=` runs parts alone: `pages` (every page and place of both worlds, every line of the story open; fails for a
   name with no room), `compact` (the same pages at GUI scale 3), `story` (Go to here, a showing, who has to be there, the search),

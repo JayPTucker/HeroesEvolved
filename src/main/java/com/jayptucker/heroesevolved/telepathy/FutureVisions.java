@@ -82,17 +82,6 @@ public final class FutureVisions {
     private FutureVisions() {
     }
 
-    /** The memories this player has heard so far, in story order (for the journal). */
-    public static List<String> heard(ServerPlayer player) {
-        int progress = Math.min(FRAGMENTS.size(),
-                player.getData(ModDataAttachments.PLAYER_STORY_PROGRESS.get()));
-        return List.copyOf(FRAGMENTS.subList(0, Math.max(0, progress)));
-    }
-
-    public static int fragmentCount() {
-        return FRAGMENTS.size();
-    }
-
     public static void radiationAwakening(ServerPlayer source) {
         source.sendSystemMessage(Component.literal("The heat that burned Odessa has found a new body. Yours.")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));

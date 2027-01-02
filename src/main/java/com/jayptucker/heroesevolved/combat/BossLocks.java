@@ -27,7 +27,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import java.util.*;
 
 /**
- * What a boss asks of the player, and which powers answer it: the one table every boss, its drawing, the Guide and the
+ * What a boss asks of the player, and which powers answer it: the one table every boss, its drawing and the
  * tests read (the bosses skill's fight-design.md, section 2). A <em>lock</em> is a mechanic a boss puts in front of the
  * player; every power has a <em>key</em> to some of them, and everyone has the slow answer (plain weapons, cover, milk).
  *
@@ -41,7 +41,7 @@ public final class BossLocks {
     public enum Lock { SHIELD, PROJECTILES, BODIES, ROOM_WEAPON, CURSE, UNBLOCKABLE, WEAK_POINT,
         /** It flies, climbs or stands where blows can't follow (the Living Seal in the air). Appended: keep ordinals. */
         OUT_OF_REACH }
-    /** What the power does to the lock. Each has a line in the Guide ({@code lock.heroesevolved.role.*}). */
+    /** What the power does to the lock. Its name is {@code lock.heroesevolved.role.*}. */
     public enum Role { BREAK, SWITCH_OFF, SEVER, SEND_BACK, WALL, CLEAR, HOLD, TURN, CLEANSE, BRACE, DODGE, STOP, OUTLAST, REACH, HIT_THERE, OVERLOAD,
         /** Drag a flier out of the sky (out of reach). Appended: keep ordinals. */
         BRING_DOWN }

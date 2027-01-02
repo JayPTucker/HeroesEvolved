@@ -78,8 +78,6 @@ public final class SkillUiPreview {
     @SubscribeEvent public static void rendered(RenderFrameEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (!shown || !(mc.screen instanceof PowersScreen)
-                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.JournalScreen)
-                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.GuideScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen)) return;
         frames++;
         if (Boolean.getBoolean("heroes.preview.levels")) { levels(mc); return; }
@@ -118,22 +116,6 @@ public final class SkillUiPreview {
         if (frames == 61) capture(mc, "hero-loadout-scale3.png");
         if (frames == 62) abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover", "KEY7", "pyrokinesis_sunfall"), "pyrokinesis_1_1");
         if (frames == 66) capture(mc, "hero-tree-scale3.png");
-        if (frames == 67) {
-            mc.options.guiScale().set(2); mc.resizeDisplay();
-            com.jayptucker.heroesevolved.network.ClientJournalState.update(new com.jayptucker.heroesevolved.network.StoryJournalPayload(
-                    "Find Guynorman. Somebody in the first town knows where he lives.",
-                    java.util.List.of("Stasis Wing: Orientation", "Assay: Helixite"), 9,
-                    java.util.List.of("A man was glowing in the street. Like the sun had come down.", "Everyone ran south."), 5, true, 0b00011, true, "", java.util.List.of()));
-            com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1);
-            com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
-        }
-        if (frames == 71) capture(mc, "journal-story.png");
-        if (frames == 72) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(2); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
-        if (frames == 76) capture(mc, "journal-records.png");
-        if (frames == 77) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(4); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
-        if (frames == 81) capture(mc, "journal-way-back.png");
-        if (frames == 82) { mc.options.guiScale().set(3); mc.resizeDisplay(); com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
-        if (frames == 86) capture(mc, "journal-signal-scale3.png");
         if (frames == 87) {
             // Loadout's keys (no ability wheel): Blue Lance learned onto key 6.
             abilities(mc, chose, Map.of("KEY6", "pyrokinesis_flashover"), "core:PRIMARY");
@@ -239,14 +221,15 @@ public final class SkillUiPreview {
 
     /** {power, page} for the theme shots; an empty power is a player without one. */
     private static final String[][] THEMED = {
+            {"aurora", "mastery"}, {"aurora", "mastery3"},
             {"cryokinesis", "loadout"}, {"cryokinesis", "build"}, {"cryokinesis", "settings"},
             {"time_manipulation", "loadout"}, {"time_manipulation", "class"}, {"time_manipulation", "radius32"},
-            {"electrokinesis", "loadout"}, {"electrokinesis", "signature"}, {"cryokinesis", "capstone"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
+            {"electrokinesis", "loadout"}, {"electrokinesis", "signature"}, {"cryokinesis", "capstone"},
             {"flight", "loadout"}, {"flight", "build"}, {"flight", "build3"},
             {"hydrokinesis", "loadout"}, {"telepathy", "full"}, {"radiation", "build"}, {"regeneration", "noclass"},
             {"vibe", "build"}, {"vibe", "build3"}, {"superspeed", "full3"},
             {"pyrokinesis", "loadout"}, {"pyrokinesis", "build"},
-            {"", "guide"}};
+            {"", "settings"}};
 
     /**
      * A Level 10 holder of {@code power} with the first skill of each branch learned and the Offense class chosen (its
@@ -299,6 +282,8 @@ public final class SkillUiPreview {
             com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(10, 640, 800, false,
                     "Defeat 60 enemies with your power", 0, 60, 2, entries, keys, power, java.util.List.of()));
         }
+        // (The mouse on the Mastery bar along the foot, for what it says; out of the way again for every other page.)
+        point(mc, page.startsWith("mastery") ? 0.3 : 0, page.startsWith("mastery") ? 1 - 10.0 / mc.getWindow().getGuiScaledHeight() : 0);
         switch (page) {
             case "build", "build3", "full", "full3", "noclass" -> {
                 var first = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power).stream().filter(n -> !n.prerequisite().isEmpty()).findFirst();
@@ -319,8 +304,6 @@ public final class SkillUiPreview {
                 var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
                 if (mc.screen instanceof PowersScreen screen && !styles.isEmpty()) screen.select(styles.getLast().id());
             }
-            case "guide" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.GuideScreen(null));
-            case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(4); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
             case "settings" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
             case "radius32" -> {
                 // A server whose time fields reach 32 blocks: its numbers arrive (ConfiguredText), and Between
@@ -335,6 +318,17 @@ public final class SkillUiPreview {
             }
             default -> { mc.setScreen(new PowersScreen()); if (mc.screen instanceof PowersScreen screen) screen.select("core:PRIMARY"); }
         }
+    }
+
+    /** Puts the mouse at these parts of the window, without a mouse. */
+    private static void point(Minecraft mc, double x, double y) {
+        try {
+            for (String axis : new String[] {"xpos", "ypos"}) {
+                var at = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                at.setAccessible(true);
+                at.setDouble(mc.mouseHandler, axis.equals("xpos") ? x * mc.getWindow().getScreenWidth() : y * mc.getWindow().getScreenHeight());
+            }
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     private static void capture(Minecraft mc, String name) {

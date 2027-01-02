@@ -55,7 +55,7 @@ import java.util.function.Function;
  * rooms under it (opened for the photographs, and shut again), the kitchen wall broken and patched, Peter's shop, the
  * barn, and the lamp by night from near and far. {@code -Ponly=fall,town,lab,below,store,barn,night} takes only those, and
  * {@code -Ponly=story} (never by itself) what tells a player where the story is: the tracker in the wild and in the town,
- * the Journal's page of it and its objectives, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
+ * the tracker's panel opened out, and the console's row; {@code -Ponly=people} (never by itself either) Lily at the
  * door, the kitchen table, her tour walked from stop to stop, Peter, his shop and his bench ({@code reborn/RebornStage});
  * {@code -Ponly=asks} Lily asked for her tour without the one it takes, with them, and once it is over;
  * {@code -Ponly=shopdoor} how he and a Worldwalker find out what Hiro's hilt opens, and the door itself: turned, seen through from every side, walked through, by night and in the Nether;
@@ -314,8 +314,7 @@ public final class FirstTownPreview {
             return true;
         });
         SCRIPT.add(new Shot("h-story-1-in-the-wild"));
-        page(0, "h-story-2-objectives");
-        page(1, "h-story-3-reborn");
+        panel("h-story-3-reborn");
         // Into the town by its street, as anybody comes in.
         step(p -> {
             Vec3 at = start(NewWorld.world(p.getServer()));
@@ -325,8 +324,7 @@ public final class FirstTownPreview {
         });
         SCRIPT.add(300);
         SCRIPT.add(new Shot("h-story-4-in-the-town"));
-        page(0, "h-story-5-objectives-in-the-town");
-        page(1, "h-story-6-reborn-in-the-town");
+        panel("h-story-6-reborn-in-the-town");
         step(p -> {
             Minecraft.getInstance().execute(() -> com.jayptucker.heroesevolved.gui.screen.AdminScreen.showLine("town"));
             com.jayptucker.heroesevolved.admin.AdminService.open(p);
@@ -1663,7 +1661,7 @@ public final class FirstTownPreview {
         SCRIPT.add(new Shot("t-glass-14-the-pass"));
         step(p -> { FRIENDS.forEach(q -> q.discard()); FRIENDS.clear(); p.setGameMode(GameType.SPECTATOR); return true; });
         look(false);
-        page(1, "t-glass-15-journal");
+        panel("t-glass-15-what-next");
     }
     private static Function<ServerLevel, Vec3> noon(double x, double y, double z) { return w -> NoonStage.at(w, x, y, z); }
     /** Noonday as the story has it: the keep-out, the locked hall, the run in the dark, the iron door, the title, and the empty dome. */
@@ -1843,7 +1841,7 @@ public final class FirstTownPreview {
         look(true);
         SCRIPT.add(30);
         SCRIPT.add(new Shot("v-yard-03-his-bar"));
-        page(1, "v-yard-04-journal");
+        panel("v-yard-04-what-next");
         look(false);
         see("v-yard-05-lit-by-the-tower", 16, noon(38, 27, -6), noon(17, 24, 24));
         see("v-yard-06-a-mirror", 10, noon(14, 19.4, 3), noon(8, 18.4, 12));
@@ -1972,7 +1970,7 @@ public final class FirstTownPreview {
         SCRIPT.add(new Shot("z-home-03-the-note"));
         SCRIPT.add(40);
         step(p -> { NoonStage.done(p); return true; });
-        page(1, "z-home-04-journal");
+        panel("z-home-04-what-next");
         // Peter waits up.
         step(p -> { Vec3 at = store(p.serverLevel(), 9, 0, -5); p.teleportTo(p.serverLevel(), at.x, at.y, at.z, 0, 0); return true; });
         SCRIPT.add(100);
@@ -2023,18 +2021,21 @@ public final class FirstTownPreview {
     /** A point of the picture house's own drawing ({@code PictureHouse.Spot.at}). */
     private static Vec3 house(ServerLevel w, double x, double y, double z) { return PictureHouse.spot(w).at(x, y, z); }
 
-    /** The Journal, open on {@code chapter}. */
-    private static void page(int chapter, String name) {
+    /** The tracker's panel opened out, as it is while the player list's key is held. */
+    private static void panel(String name) {
+        boolean[] hid = new boolean[1];
         step(p -> {
             Minecraft.getInstance().execute(() -> {
-                com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(chapter);
-                com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
+                var options = Minecraft.getInstance().options;
+                hid[0] = options.hideGui;
+                options.hideGui = false;
+                options.keyPlayerList.setDown(true);
             });
             return true;
         });
         SCRIPT.add(25);
         SCRIPT.add(new Shot(name));
-        step(p -> { Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(null)); return true; });
+        step(p -> { Minecraft.getInstance().execute(() -> { var options = Minecraft.getInstance().options; options.keyPlayerList.setDown(false); options.hideGui = hid[0]; }); return true; });
         SCRIPT.add(5);
     }
 

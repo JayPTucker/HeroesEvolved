@@ -13,9 +13,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.List;
 
 /**
- * A player's Journal Objectives ({@code journal/Objectives}, Trello #295): one state per objective in
- * {@code Objectives.ALL}'s order (0 open, 1 done with its reward waiting, 2 claimed), what the tracker follows, and what
- * was just done for the toast ("" none, an id, or {@code *N} for several at once).
+ * A player's Objectives ({@code journal/Objectives}, Trello #295): one state per objective in
+ * {@code Objectives.ALL}'s order (0 open, 1 done, 2 not theirs), what the tracker follows, and what
+ * was just paid for the toast ("" none, an id, or {@code *N} for several at once).
  */
 public record ObjectivesPayload(List<Integer> states, String tracked, String toast) implements CustomPacketPayload {
     public static final Type<ObjectivesPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "objectives"));

@@ -76,7 +76,7 @@ public final class AdminScreen extends Screen {
     private static UUID resetFor;
     /** Which power the empath's memory controls act on (an index into the server's powers). */
     private static int meetIndex;
-    /** The Journal objective the Objectives controls act on (an index into {@code Objectives.ALL}). */
+    /** The objective the Objectives controls act on (an index into {@code Objectives.ALL}). */
     private static int objectiveIndex;
     /** The player search, sent with every refresh: the server lists offline players matching it. */
     private static String playerFilter = "";
@@ -574,7 +574,7 @@ public final class AdminScreen extends Screen {
         down = skills(p, part(Part.SKILLS, down, "CLASS & SKILLS"));
         down = travel(p, part(Part.TRAVEL, down, "HEALTH, TRAVEL & ITEMS"));
         down = body(p, part(Part.BODY, down, "BODY"));
-        down = journal(p, part(Part.JOURNAL, down, "JOURNAL & TEAM"));
+        down = objectivesAndTeam(p, part(Part.OBJECTIVES, down, "OBJECTIVES & TEAM"));
         anchors.put("part:" + Part.MORE.name(), down);
         for (Group group : AdminLayout.groups(side, Page.PLAYER)) {
             heading(down, group.heading()); down += 16;
@@ -770,15 +770,15 @@ public final class AdminScreen extends Screen {
     }
 
     /**
-     * The Journal's objectives, which the FTB Quests chapter mirrors quest for quest: how many are done, then pick one and
-     * mark it done as if earned (toast, quest and all), or every open one. Rewards wait to be claimed, paid once.
+     * The objectives, which the FTB Quests chapter mirrors quest for quest: how many are done, then pick one and
+     * mark it done as if earned (reward, toast, quest and all), or every open one.
      */
     private int objectives(PlayerEntry p, int at) {
         var all = com.jayptucker.heroesevolved.journal.Objectives.ALL;
         if (all.isEmpty()) return at;
         int done = (int) all.stream().filter(o -> p.objectives().contains(o.id())).count();
         at = wrap(x(), at, w(), done + " done. Completing one ticks its quest in the FTB Quests chapter too;"
-                + " its reward waits in the Journal (or the quest book) and is paid once.", MUTED) + 5;
+                + " its reward is paid at once.", MUTED) + 5;
         objectiveIndex = Math.floorMod(objectiveIndex, all.size());
         var objective = all.get(objectiveIndex);
         boolean finished = p.objectives().contains(objective.id());
@@ -791,7 +791,7 @@ public final class AdminScreen extends Screen {
                 waits(Action.COMPLETE_OBJECTIVE) && !finished, "Mark \"" + objective.title().getString() + "\" done as if earned."
                         + (p.online() ? "" : "\nOffline: waits for their login."));
         body("Complete all", x() + 2 * (each + 4), at, each, () -> { press("Complete all", Action.COMPLETE_OBJECTIVE, "all", 0); },
-                waits(Action.COMPLETE_OBJECTIVE) && done < all.size(), RED, "Mark every open objective done, with one toast."
+                waits(Action.COMPLETE_OBJECTIVE) && done < all.size(), RED, "Mark every open objective done, and pay every reward."
                         + (p.online() ? "" : "\nOffline: waits for their login."));
         return at + 25;
     }
@@ -862,7 +862,7 @@ public final class AdminScreen extends Screen {
                 spec("Cancel awakening", Action.CANCEL_INTRO, true, "Cancel this player's awakening. (A vision of Odessa is cancelled on the Story page.)")) + 7;
     }
 
-    private int journal(PlayerEntry p, int at) {
+    private int objectivesAndTeam(PlayerEntry p, int at) {
         at = objectives(p, at);
         at = row(at, spec("Replay tips", Action.RESET_GUIDANCE, true, "Enable tips and clear this player's saved field-note receipts."),
                 spec("Give civilian journal", Action.GIVE_SURVIVOR_JOURNAL, true, "Give one of the recovered Book and Quills from the live loot table."),

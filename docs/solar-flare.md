@@ -112,7 +112,7 @@ From then on it **holds at its peak**, and the land **gets worse every day for t
   companions are spared, and so is anything flying, swimming, ridden or carrying a rider.
 - The sun is at its largest, the auroras at their brightest, and brownouts and static come as often as they ever do.
 - Chat says it will get worse, that there is no way around it yet, and that the story continues in a later update.
-  The Journal's **The Flare** objective is done for everyone.
+  **The Flare**, an objective, is done for everyone.
 
 The flare's own music has a marked hook in the code; its theme is still to be written.
 
@@ -131,15 +131,14 @@ sky only (never under a roof or a tree), and never in rain:
 Where `mobGriefing` is off, the land is left alone; where `doFireTick` is off, nothing catches fire. Clearing the
 flare does not undo what it did to the land: grass grows back over dirt in time, as it always does.
 
-## Journal and Guide
+## What the story's lead says
 
-| Where | What it says |
+| When | What it says |
 | --- | --- |
-| Journal's next step, during the storm | What started it (the stolen powers and the Eclipse light), what the storm does, that the countdown only counts while someone is on, and to be ready to take cover when it hits |
-| Journal's next step, on its last day | Its heat has reached the ground and is building: where the gauge rises and where it doesn't, grass dying, fires in the open |
-| Journal's next step, in its last hours | Its heat is building fast: anything in the open burns; keep under a roof or in a suit; fire burns hotter |
-| Journal's next step, after it hits | It holds at its peak and the land gets worse each day: parched ground, boiling water (no shelter then), mobs lying down; no way around it yet |
-| Guide, *Following leads* | Chandra, written before the explosion: the storm of 1859, then two canvases Isaac began beside his black sun (a night of lights in the sky and sparking radios; a swollen white sun, brown grass, fires, burning dead, lying cattle, a steaming river, people only under roofs, in shade or waiting for night). Isaac couldn't say when or why |
+| During the storm | What started it (the stolen powers and the Eclipse light), what the storm does, that the countdown only counts while someone is on, and to be ready to take cover when it hits |
+| On its last day | Its heat has reached the ground and is building: where the gauge rises and where it doesn't, grass dying, fires in the open |
+| In its last hours | Its heat is building fast: anything in the open burns; keep under a roof or in a suit; fire burns hotter |
+| After it hits | It holds at its peak and the land gets worse each day: parched ground, boiling water (no shelter then), mobs lying down; no way around it yet |
 
 ## For admins
 

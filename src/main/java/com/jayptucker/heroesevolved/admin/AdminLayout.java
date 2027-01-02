@@ -63,7 +63,7 @@ public final class AdminLayout {
         SKILLS("Skills", "class, skill tree, skill points, training, loadout, ranks, reset tree, mimicry, who they've met, meet somebody, forget"),
         TRAVEL("Health & items", "inventory, open inventory, take items, baubles, curios, armor, heal, refill stamina, god mode, free stamina, cooldowns, teleport, go to player, bring here"),
         BODY("Body", "formula, shanti strain, infect, cure, awakening"),
-        JOURNAL("Journal", "objectives, complete all, quests, tips, civilian journal, radio, team"),
+        OBJECTIVES("Objectives", "rewards, complete all, quests, tips, civilian journal, radio, team"),
         MORE("More", "");
         public final String title, words;
         Part(String title, String words) { this.title = title; this.words = words; }
@@ -301,7 +301,7 @@ public final class AdminLayout {
             new Group("CROSSING", List.of(some("player_crossing", "Crossing, and the sword's shards", "newworld", 0, 5, 6, 7, 8), some("player_hilt", "Hiro's hilt, and the shop's door", "newworld", 9, 10, 11))),
             new Group("ALSO ABOUT THIS PLAYER", player("new_")));
     private static List<Place> player(String before) {
-        return List.of(some(before + "objectives", "Objectives: rewards and the tracker", "objectives", 2, 3, 4), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));
+        return List.of(some(before + "objectives", "Objectives", "objectives", 0), row(before + "lives", "lives"), row(before + "eclipse_armour", "eclipse_armour"));
     }
 
     private static final List<Group> OLD_FIGHTS = List.of(
@@ -368,9 +368,9 @@ public final class AdminLayout {
     public static final Place WHO = some(CAST, "Who has to be there", RebornAdmin.ROW, 5, 16);
     /**
      * Buttons of a row that the screen has its own, better ones for: Chapter One's two about the selected player (each name
-     * on the list has its own), and the objectives' Complete next and Complete all (the Player page's Journal picks which).
+     * on the list has its own), and the objectives' Complete all (beside the one the Player page picks).
      */
-    public static final Map<String, List<Integer>> DRAWN = Map.of(RebornAdmin.ROW, List.of(3, 4), "objectives", List.of(0, 1));
+    public static final Map<String, List<Integer>> DRAWN = Map.of(RebornAdmin.ROW, List.of(3, 4), "objectives", List.of(1));
 
     /** Every place in the menu, with where it is. */
     public static List<Spot> spots() {
@@ -492,7 +492,7 @@ public final class AdminLayout {
             case EVENT_START -> started(argument, value, who);
             case EVENT_CANCEL -> switch (argument) {
                 case "dragon", "dragon_moves", "inheritance" -> "The End's fight stops, and the End starts over: its checkpoint at Sylar and this world's win over him are forgotten. (Cancel all events stops the fight and keeps both.)";
-                case "objectives" -> "Every Journal objective " + who + " has done is forgotten, with its rewards. They can earn them all again.";
+                case "objectives" -> "Every objective " + who + " has done is forgotten, with its rewards. They can earn them all again.";
                 case "rematch" -> "Every win " + who + " has had over a boss is forgotten.";
                 case "turning" -> "The masts, Guynorman's plan and the Director's defeat are forgotten, and whatever is happening at Noonday stops.";
                 case "meridian" -> "The new world's countdown stops, and who has found the readings is forgotten.";
@@ -507,7 +507,7 @@ public final class AdminLayout {
             case RESET_FORMULA -> who + "'s Formula history is wiped: their tolerance, the wait between doses, and their place in the blood order.";
             case SHANTI_WORSEN -> who + "'s strain moves on. After its last stage their power is lost for good, if this server allows it.";
             case RESET_RELICS -> "Hiro's sword, the Haitian's necklace and the Ship's Compass can be found again. If the ones that came out still exist, there will be two.";
-            case COMPLETE_OBJECTIVE -> "all".equals(argument) ? "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them." : null;
+            case COMPLETE_OBJECTIVE -> "all".equals(argument) ? "Every open objective of " + who + "'s is marked done, and every reward lands in their pack or at their feet at once. They can only be opened again by forgetting all of them." : null;
             case NEW_POWER_CLEAR_ALL -> "For every player: no power is set, and nobody is marked. (Powers already asleep or awake in somebody stay.)";
             default -> null;
         };
@@ -534,7 +534,7 @@ public final class AdminLayout {
             case "wayback 2" -> "This world forgets that anyone went back: the trip, and that it was won.";
             case "peter 1" -> "Peter is gone from this world, with his home, as if he had never been brought back.";
             case "claire 4" -> "Claire is gone from this world, as if Sylar had never taken her. A way back already won calls again.";
-            case "objectives 1" -> "Every open objective of " + who + "'s is marked done. They can only be opened again by forgetting all of them.";
+            case "objectives 1" -> "Every open objective of " + who + "'s is marked done, and every reward lands in their pack or at their feet at once. They can only be opened again by forgetting all of them.";
             case "builds 3" -> "A real crater and a real wreck are left near " + who + ".";
             case "newworld 12" -> "Volume One's story is over in this world for good, and everyone online who hasn't crossed falls into the new world at once. Their old power and ender chest stay behind.";
             case "newworld 0" -> who + " crosses for real: their power is taken, and the fall burns half the armor they wear and any radio. Undoing it gives back the power and the ender chest, not what burned.";

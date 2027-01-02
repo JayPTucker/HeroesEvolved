@@ -140,7 +140,7 @@ public final class TurningGameTests {
             h.assertTrue(Masts.sent().size() > first, "More at the half");
             Masts.charge(level, foot, Masts.FULL, List.of(p));
             h.assertTrue(data.masts.equals(List.of(foot)) && data.charge.isEmpty(), "Full, it is turned for good: " + data.masts);
-            h.assertTrue(Turning.lead(server, p).contains("2 more"), "The Journal counts: " + Turning.lead(server, p));
+            h.assertTrue(Turning.lead(server, p).contains("2 more"), "The tracker counts: " + Turning.lead(server, p));
             var saved = TurningData.load(data.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
             h.assertTrue(saved.masts.equals(data.masts) && saved.plan, "and it is remembered");
         });
@@ -427,7 +427,7 @@ public final class TurningGameTests {
                 FlareWatch.found(p);
                 java.util.Set<String> after = everything(p, him);
                 h.assertTrue(data.plan && after.stream().anyMatch(l -> l.contains("flare")), "Shown the readings, he says what it is and has a plan");
-                h.assertTrue(Turning.lead(server, p) != null && !Turning.lead(server, p).contains("ask people"), "and the Journal goes on: " + Turning.lead(server, p));
+                h.assertTrue(Turning.lead(server, p) != null && !Turning.lead(server, p).contains("ask people"), "and the tracker goes on: " + Turning.lead(server, p));
             } finally {
                 com.jayptucker.heroesevolved.story.dialogue.Dialogue.quit(p);
                 him.discard();

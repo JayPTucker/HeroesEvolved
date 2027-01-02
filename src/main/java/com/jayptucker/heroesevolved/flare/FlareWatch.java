@@ -175,7 +175,7 @@ public final class FlareWatch extends SavedData {
         return team != null && team.members().keySet().stream().anyMatch(watch.knows::contains);
     }
 
-    /** The Journal's lead for someone who knows; null for anyone else. */
+    /** What to do next, for someone who knows; null for anyone else. */
     public static @Nullable String lead(ServerPlayer p) {
         MinecraftServer server = p.getServer();
         if (server == null || !knows(server, p.getUUID())) return null;

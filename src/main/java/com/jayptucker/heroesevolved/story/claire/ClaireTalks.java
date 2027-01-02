@@ -15,7 +15,7 @@ import java.util.List;
  * What Claire says at home, in the dialogue box (docs/volume-one/way-back-plan.md, "Claire's lines"). Anyone gets a hello; the
  * players who freed her and their allies get the full talk: how she is, how she ended up in the cage, Peter (once
  * he is home), what Sylar told her (the Dragon he has fed the Eclipse's light, his savings), whether anyone can go back
- * again, how to open the End (the Journal's steps say the same), and the orders. She never types out a number a server
+ * again, how to open the End (the tracker's steps say the same), and the orders. She never types out a number a server
  * can change: the portal wants "strong" gifts, not a level.
  */
 public final class ClaireTalks {
@@ -112,7 +112,7 @@ public final class ClaireTalks {
                 .say("The only way anyone gets that back is the dragon. Kill it, and everything he poured in comes loose.");
     }
 
-    /** How the End opens: the steps the Journal keeps. */
+    /** How the End opens: the steps the tracker keeps. */
     public static Dialogue.Script end(Dialogue.Script t) {
         return t.say("There's an old fortress under the ground. Throw an eye of ender and follow it.")
                 .say("Fill the frame. Twelve eyes. It still won't open: it wants gifts. Four of you, strong ones, one on each side, giving everything.")

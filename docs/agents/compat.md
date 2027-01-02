@@ -145,10 +145,10 @@ handing it out (December 2026). A prop a rework stops using goes in the hidden t
   on `ServerAboutToStartEvent` at `HIGHEST` priority (FTB Quests loads its quests on the same event, through
   Architectury, at normal priority), only when FTB Quests is loaded, the file is missing and `compat.ftbQuestsChapter`
   is on. Nothing imports FTB classes, so an FTB update can't break us; the worst is a chapter it can't read.
-- **Its tasks read our advancement; its rewards run our claim.** Each quest has FTB's `advancement` task on
-  `heroesevolved:objectives` with `criterion: "<objective id>"` (FTB 2101 supports a criterion), and a `command` reward
-  with `elevate_perms: true` running `/heroesevolved objectives claim {p} <id>`, so a reward is paid once whichever
-  book claims it. Each quest has `disable_toast: true`: the Journal's own toast names where the reward waits, and
+- **Its tasks read our advancement, and it pays nothing.** Each quest has FTB's `advancement` task on
+  `heroesevolved:objectives` with `criterion: "<objective id>"` (FTB 2101 supports a criterion). The objective itself pays its reward at once
+  (`Objectives.pay`), so a quest has none; one of our chapters from before January 2027, whose `command` rewards ran a claim that is gone, is moved to
+  `.old` and written again (`outdated`). Each quest has `disable_toast: true`: our own toast says what was paid, and
   FTB's "Quest completed!" was a second toast for the same moment. The hidden advancement (no `display`, so no toast or chat) has one criterion per objective, and
   `ObjectivesGameTests` fails if they drift from `Objectives.ALL`.
 - **FTB's SNBT, written by hand:** tab-indented, one entry per line, no commas; item stacks as

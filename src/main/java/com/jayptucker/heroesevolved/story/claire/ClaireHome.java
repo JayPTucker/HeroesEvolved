@@ -75,7 +75,7 @@ public final class ClaireHome {
         for (ServerPlayer p : by.serverLevel().players())
             if (p.distanceToSqr(by) < 48 * 48) {
                 p.sendSystemMessage(Component.translatable("companion.heroesevolved.claire.landed", by.getDisplayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-                // How to talk to her and give her a home: the Guide, written long before, no longer says.
+                // How to talk to her and give her a home: nothing else says.
                 p.sendSystemMessage(Component.translatable("companion.heroesevolved.claire.talk_hint").withStyle(ChatFormatting.GRAY));
             }
     }

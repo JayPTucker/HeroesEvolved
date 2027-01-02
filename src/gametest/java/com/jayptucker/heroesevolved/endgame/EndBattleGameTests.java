@@ -219,7 +219,7 @@ public final class EndBattleGameTests {
         h.assertTrue(e.stage==EndBattle.SYLAR&&e.sylar.isAlive(),"His reveal ends in the Inheritance");
         h.assertTrue(e.level.getEntitiesOfClass(ExperienceOrb.class,new AABB(-40,30,-40,40,140,40)).isEmpty(),"No early XP escape");
     }finally{clean(h);}h.succeed();}
-    /** No hint before the fall (2.0 part one): the Guide, the item pages and the advancement tree keep the secret. */
+    /** No hint before the fall (2.0 part one): the item pages and the advancement tree keep the secret. */
     @GameTest(template="rewind_empty",batch="endgame_secret",timeoutTicks=100)
     public static void nothingHintsAtSylarBeforeTheFall(GameTestHelper h){
         var lang=net.minecraft.locale.Language.getInstance();
@@ -228,8 +228,6 @@ public final class EndBattleGameTests {
             String text=lang.getOrDefault(key);
             h.assertTrue(!text.equals(key)&&!text.contains("Sylar")&&!text.toLowerCase(java.util.Locale.ROOT).contains("human"),"No hint in "+key+": "+text);
         }
-        for(int i=0;i<40;i++){String key="guide.heroesevolved.dragon."+i;String text=lang.getOrDefault(key);
-            h.assertTrue(text.equals(key)||!text.contains("Sylar")&&!text.toLowerCase(java.util.Locale.ROOT).contains("mask"),"No hint in the Guide's "+key+": "+text);}
         var advancements=h.getLevel().getServer().getAdvancements();
         for(String id:new String[]{"false_victory","inheritance"}){
             var held=advancements.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved",id));

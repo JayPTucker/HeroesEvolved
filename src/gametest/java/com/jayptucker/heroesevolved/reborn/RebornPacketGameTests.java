@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.GirdersPayload;
 import com.jayptucker.heroesevolved.network.NoonLightPayload;
 import com.jayptucker.heroesevolved.network.ShipDarkPayload;
-import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.network.SunStrikePayload;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -52,27 +51,23 @@ public final class RebornPacketGameTests {
         for (int film = com.jayptucker.heroesevolved.network.KitePayload.COMES; film <= com.jayptucker.heroesevolved.network.KitePayload.GOES; film++)
             there(h, com.jayptucker.heroesevolved.network.KitePayload.STREAM_CODEC, new com.jayptucker.heroesevolved.network.KitePayload(film, Long.MAX_VALUE, at, 2, at.south(1_200), two));
         there(h, RebornLeadPayload.STREAM_CODEC, RebornLeadPayload.NOTHING);
-        for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at), beat.chapter()));
-        there(h, StoryJournalPayload.STREAM_CODEC, journal("Go on.", "", List.of("+Mia", "-Tom")));
-        StoryJournalPayload full = there(h, StoryJournalPayload.STREAM_CODEC, journal("é".repeat(900), "—".repeat(3_000), IntStream.range(0, 100).mapToObj(i -> "+Player" + i).toList()));
-        h.assertTrue(full.lead().length() == StoryJournalPayload.LEAD && full.sofar().length() == StoryJournalPayload.SOFAR && full.roll().size() == StoryJournalPayload.ROLL, "Too much is cut, never refused");
+        for (Beat beat : Beat.values()) there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload(beat.track, Optional.of(at), beat.chapter(), beat.lead));
+        RebornLeadPayload full = there(h, RebornLeadPayload.STREAM_CODEC, new RebornLeadPayload("Go on.", Optional.empty(), 2, "é".repeat(900)));
+        h.assertTrue(full.full().length() == RebornLeadPayload.FULL, "Too much is cut, never refused");
         h.succeed();
     }
 
-    /** What to do next, and what holds it up, both fit on the Journal's page at every beat. */
+    /** What to do next, and what holds it up, both fit what the tracker is sent at every beat. */
     @GameTest(template = "rewind_empty", batch = "reborn.packets", timeoutTicks = 40)
     public static void whatComesNextFitsItsPage(GameTestHelper h) {
         for (Beat beat : Beat.values()) {
             int whole = beat.lead.length() + Reborn.HELD_UP.length();
-            h.assertTrue(whole <= StoryJournalPayload.LEAD, beat + "'s lead takes " + whole);
+            h.assertTrue(whole <= RebornLeadPayload.FULL, beat + "'s lead takes " + whole);
             h.assertTrue(beat.track.length() <= 120, beat + "'s tracker line takes " + beat.track.length());
         }
         h.succeed();
     }
 
-    private static StoryJournalPayload journal(String lead, String sofar, List<String> roll) {
-        return new StoryJournalPayload(lead, List.of("one"), 42, List.of(), 16, true, 3, true, sofar, roll);
-    }
     private static <T> T there(GameTestHelper h, StreamCodec<? super RegistryFriendlyByteBuf, T> codec, T packet) {
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         try {

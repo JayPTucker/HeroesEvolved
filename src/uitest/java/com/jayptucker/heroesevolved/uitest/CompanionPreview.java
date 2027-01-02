@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.gifted.GuardianDown;
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.claire.ClaireHome;
 import com.jayptucker.heroesevolved.story.claire.ClaireStory;
@@ -49,7 +48,7 @@ import java.util.function.Consumer;
  * Peter and Claire as companions (story/companion), photographed from the side: both asleep in their own beds at night,
  * awake and fighting a monster near home, crossing into the Nether beside the one they follow, Claire's blood thread
  * mending her friend, her catch of a killing blow, Peter catching a friend's deadly fall (story/companion/PeterPick),
- * Peter mending asleep in his bed after a beating, and the Guide's page.
+ * Peter mending asleep in his bed after a beating.
  * Run with {@code ./gradlew runClient --init-script tools/companion-preview.init.gradle}; shots land in
  * {@code build/companion-preview/screenshots/}.
  */
@@ -232,12 +231,11 @@ public final class CompanionPreview {
                 });
             }
             case 966 -> shot("10-peter-mends-in-his-bed");
-            case 980 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); mc.setScreen(new GuideScreen(null).topic("gear").last()); }
-            case 990 -> shot("11-guide-at-home");
+            case 980 -> { TempestCamera.fix(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); }
             case 1010 -> {
-                boolean pass = slept && guarded && crossed && mended && caught && fallCaught && mending && photos >= 11;
+                boolean pass = slept && guarded && crossed && mended && caught && fallCaught && mending && photos >= 10;
                 if (!mended) PreviewQuiet.report("COMPANION_PREVIEW FAIL Claire never mended her friend");
-                if (photos < 11) PreviewQuiet.report("COMPANION_PREVIEW FAIL only " + photos + " photos");
+                if (photos < 10) PreviewQuiet.report("COMPANION_PREVIEW FAIL only " + photos + " photos");
                 System.out.println("COMPANION_PREVIEW_RESULT " + (pass ? "PASS" : "FAIL") + ": " + photos + " photos");
                 server(mc, p -> { PeterHome.reset(p.getServer()); ClaireStory.reset(p.getServer()); });
                 PreviewQuiet.quit();

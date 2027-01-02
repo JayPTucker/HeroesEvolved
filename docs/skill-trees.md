@@ -63,10 +63,9 @@ and Build):
   and on the HUD's key tiles. Pressing a key that holds one says only the Level it opens at. The
   moment you reach its Level (and, for a skill, have a class) it shows exactly as everything else
   does. A skill you have already learned always shows.
-- **Team**, **Journal** and **Settings** open your team, the story journal and the effects settings.
-  The hero menu (the Powers key or the inventory's eclipse button) opens once your gift has woken;
-  before that the Journal key opens the frame with only Team, Journal and Settings. The Guide is a book now,
-  *Activating Evolution* ([player-guidance.md](player-guidance.md)).
+- **Team** and **Settings** open your team, and the settings (effects, tips, the panel on the right, key bindings).
+  Before your gift has woken the Powers key opens the frame with only those two, and the inventory's eclipse button isn't
+  there. What explains things: [player-guidance.md](player-guidance.md).
 
 Moves grow in strength in a fixed order: **core abilities**, then **skills**, then the power's
 **Signature**, then your class's **Super**. No skill hits as hard as the Signature, and nothing hits
@@ -74,7 +73,7 @@ as hard as the Super.
 
 The whole menu wears your power's colours, the same colour as your stamina bar: a Cryokinetic's
 book is ice blue, a Space-Time Manipulator's violet, a flyer's silver. The
-backdrop, headings, tabs, buttons, learned hexes and the lines between them, the Journal's chapters
+backdrop, headings, tabs, buttons, learned hexes and the lines between them
 and the Settings panel all take it on, dormant or awake. Colours that mean the same thing everywhere
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
 you have a power the menu is the plain gold book.

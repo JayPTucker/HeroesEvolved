@@ -79,7 +79,7 @@ public final class PortalPact extends SavedData {
     /** "four of you", for what the ring says. */
     public Component of() { return Component.translatable("portal.heroesevolved.of." + needed()); }
     static Component count(int n) { return Component.translatable("portal.heroesevolved.count." + Mth.clamp(n, 1, PortalGeometry.SIDES)); }
-    /** What the Journal says to bring (story/StoryLead). */
+    /** What the panel says to bring, opened out (story/StoryLead). */
     public String lead() {
         int n = needed();
         return (n == 1 ? "then one strong gift, given whole from a filled eye"

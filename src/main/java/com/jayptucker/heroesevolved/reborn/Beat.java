@@ -1,11 +1,11 @@
 package com.jayptucker.heroesevolved.reborn;
 
 /**
- * Where Volume Two has got to: Chapter One, "Reborn" (docs/volume-two-chapter-one.md, "What the Journal says"), and from
+ * Where Volume Two has got to: Chapter One, "Reborn" (docs/volume-two-chapter-one.md, "What the tracker says"), and from
  * {@link #SMOKE} Chapter Two, "Truth and Consequences" (docs/volume-two-chapter-two.md): one beat for the whole world, saved in {@link RebornData}, moved on by the scenes and asked for through {@link Reborn} by everything
- * else (the Journal, the tracker, the objectives, the townspeople, the nights, the console).
+ * else (the tracker, the objectives, the townspeople, the nights, the console).
  * <p>
- * {@link #lead} is the Journal's one line on what to do next; {@link #track} the few words of it on screen, with the way to
+ * {@link #lead} is what to do next in full, for when the panel is opened out; {@link #track} the few words of it always on screen, with the way to
  * {@link #to} under them. The first beat's lead depends on who reads it, so {@link Reborn#lead} words that one.
  * Nobody may name what is coming to the sun in any of it: that is found at the end (flare/FlareWatch).
  */

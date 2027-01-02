@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /**
  * The console's Objectives controls ({@code COMPLETE_OBJECTIVE}, December 2026): one chosen objective done as if earned
- * (its FTB quest with it), its reward left waiting, the console's live list showing it; then every open one at once.
+ * (its FTB quest with it), its reward in their pack, the console's live list showing it; then every open one at once.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -31,8 +31,8 @@ public final class ObjectiveAdminGameTests {
             helper.assertTrue(!Objectives.progress(hero).done().contains(id), "Fixture: " + id + " is open");
             AdminService.handle(admin, new AdminActionPayload(Action.COMPLETE_OBJECTIVE, hero.getUUID(), id, 0));
             var progress = Objectives.progress(hero);
-            helper.assertTrue(progress.done().contains(id) && !progress.claimed().contains(id),
-                    "The chosen objective is done and its reward waits: " + progress);
+            helper.assertTrue(progress.done().contains(id) && progress.paid().contains(id) && !hero.getInventory().isEmpty(),
+                    "The chosen objective is done and paid: " + progress);
             var status = OfflineAdminGameTests.entry(admin, hero.getUUID());
             helper.assertTrue(status != null && status.objectives().contains(id), "The console shows it done: " + (status == null ? "-" : status.objectives()));
 

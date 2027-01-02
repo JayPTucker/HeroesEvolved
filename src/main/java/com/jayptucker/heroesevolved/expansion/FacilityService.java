@@ -17,7 +17,7 @@ public final class FacilityService {
         FacilityData d = FacilityData.get(p.getServer());
         if (d.discover(p.getUUID(), id)) {
             if (TRAINING.contains(id)) SkillTreeService.awardTraining(p);
-            p.sendSystemMessage(Component.literal("Discovery: " + id.replace('_', ' ') + ". Your journal remembers."));
+            p.sendSystemMessage(Component.literal("Discovery: " + id.replace('_', ' ') + "."));
         }
     }
 

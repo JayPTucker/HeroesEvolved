@@ -1,5 +1,4 @@
-// The book's Gifts and the Journal's Objectives (Trello #295): two tabs in Activating Evolution, a power's chapter and its
-// catalogue, an objective's toast, the tracker, the Objectives page and its Claim, the admin row, and with
+// The Objectives (Trello #295): one's toast and the reward it paid, the panel shut and opened out, Settings, the admin row, and with
 // -PftbQuests=<mods folder> FTB Quests' book on the chapter compat/ftbquests writes, with uitest/ObjectivesPreview, into
 // build/objectives-preview/screenshots/. Never bundled into the mod JAR.
 allprojects {

@@ -40,7 +40,7 @@ public final class ConfiguredTextGameTests {
         return Component.translatableWithFallback(key, LANG.get(key).getAsString(), ConfiguredText.args(key, leading)).getString();
     }
 
-    private static Object[] guideKeys() {
+    private static Object[] tipKeys() {
         Object[] keys = new Object[14];
         for (int i = 0; i < keys.length; i++) keys[i] = "[key " + (i + 1) + "]";
         return keys;
@@ -59,8 +59,6 @@ public final class ConfiguredTextGameTests {
             h.assertTrue(card.startsWith("Tap: slow time within 32 blocks of the spot where you cast it") && !card.contains("128"),
                     "Between Seconds' card names the server's 32 blocks, not 128: " + card);
             h.assertTrue(read("action.heroesevolved.time_stop.desc").startsWith("Stop time within 32 blocks"), "Freeze's too");
-            h.assertTrue(read("guide.heroesevolved.trouble.5", guideKeys()).contains("32 blocks in every direction"),
-                    "and the Guide's help for someone caught in one");
             h.assertTrue(read("action.heroesevolved.superspeed_perception.desc").contains("within 40 blocks of where you started it")
                     && SkillCatalog.find("superspeed", "superspeed_perception").orElseThrow().description().contains("within 40 blocks"),
                     "Perception's card and its skill node name its own size");
@@ -119,7 +117,7 @@ public final class ConfiguredTextGameTests {
             config.mobLevelScalingStrength.set(0.5D);
             config.staminaCostScale.set(2D);
             h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 45 seconds, or 90 seconds from Level 15"), "The Other You's time, half of it until Level 15");
-            String growth = read("guide.heroesevolved.growth.9", guideKeys());
+            String growth = read("tip.heroesevolved.pace", tipKeys());
             h.assertTrue(growth.contains("at Level 10 it has 25% more health and hits 12.5% harder, at Level 20 50% more health and hits 25% harder"),
                     "Mob scaling at half strength: " + growth);
             h.assertTrue(read("action.heroesevolved.time_slow.desc").contains("for 6, 8 and 10 stamina a second"),
@@ -139,7 +137,7 @@ public final class ConfiguredTextGameTests {
             String key = entry.getKey();
             String text;
             if (LANG.has(key)) {
-                text = read(key, key.startsWith("guide.heroesevolved.") ? guideKeys() : new Object[0]);
+                text = read(key, key.startsWith("tip.heroesevolved.") ? tipKeys() : new Object[0]);
             } else {
                 String power = key.substring(0, key.indexOf('_'));
                 text = SkillCatalog.find(power, key).map(SkillCatalog.Node::description).orElse(null);

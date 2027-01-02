@@ -30,6 +30,8 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue ULTIMATE_CAMERA;
     /** The sky: holes torn in the clouds by flyers, shots at the sky, blasts and storms (client/sky). */
     public static final ModConfigSpec.BooleanValue CLOUD_HOLES;
+    /** The panel on the right of the screen that says what to do next ({@code client/ClientObjectives}). */
+    public static final ModConfigSpec.BooleanValue QUEST_PANEL;
     /** Key clashes: whether pressing one of our keys that another action shares asks what to do, and the clashes kept. */
     public static final ModConfigSpec.BooleanValue KEY_CLASH_PROMPT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> KEPT_KEY_CLASHES;
@@ -70,6 +72,9 @@ public final class ClientVisualSettings {
                         "in the clouds (vanilla's, or Create: Sky's) that widen, drift and fill back in.",
                         "Off: the clouds stay whole.")
                 .define("cloudHoles", true);
+        QUEST_PANEL = b.comment("The panel on the right of the screen that says what to do next, and which way it is.",
+                        "Off: nothing on screen says it.")
+                .define("questPanel", true);
         KEY_CLASH_PROMPT = b.comment("Controls: when a Heroes Evolved key you press is also bound to another action (Minecraft's or",
                         "another mod's), ask whether to free the key, pick a new one, or keep both.")
                 .define("askAboutKeyClashes", true);

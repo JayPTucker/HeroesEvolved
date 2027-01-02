@@ -29,9 +29,9 @@ A new world begins with a fall out of a torn sky, into a world that isn't yours.
 
 ## Playing
 
-- **[Activating Evolution](docs/player-guidance.md)** is the guide, a book in everyone's pack from the start. The Journal (**J**) keeps
-  the story's leads and objectives.
-- **[Power Levels, keys and the ability wheel](docs/progression.md),** [skill trees](docs/skill-trees.md),
+- **[The panel on the right of the screen](docs/player-guidance.md)** always says what to do next, and which way it is. Hold the
+  player-list key (Tab) for all of it. Tips explain a control the first time it matters.
+- **[Power Levels and keys](docs/progression.md),** [skill trees](docs/skill-trees.md),
   [classes and their Supers](docs/classes.md), [fighting styles](docs/fighting-styles.md) and [stamina](docs/stamina-balance.md).
 - **[Teams](docs/teams.md)** and [carrying](docs/carrying.md): sneak and use to pick up anything about your size. People are carried in
   your arms.

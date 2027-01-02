@@ -19,19 +19,46 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 
 import java.util.List;
 
-/** The tracker's panel for Volume Two: what to do next, and how far off and which way it is (reborn/Beat). */
+/** The tracker's panel for Volume Two: what to do next, and how far off and which way it is (reborn/Beat); and the whole of it when that is opened out. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class RebornClient {
     private static final int TEAL = 0xFF7FD8D0;
+    /** How long the panel stays open by itself once what to do next has changed, in milliseconds on screen. */
+    private static final int OPENS = 15_000;
     private static RebornLeadPayload known = RebornLeadPayload.NOTHING;
+    private static long seen, last;
 
     private RebornClient() {}
 
-    public static void heard(RebornLeadPayload payload) { known = payload; }
+    public static void heard(RebornLeadPayload payload) {
+        if (!payload.line().equals(known.line())) seen = 0;
+        known = payload;
+    }
     public static RebornLeadPayload known() { return known; }
 
     /** Whether the panel has something to say. Until they have found the town, the town's own does ({@link FirstTownClient}). */
     public static boolean leading() { return !known.line().isEmpty() && !FirstTownClient.ahead(); }
+
+    /** Whether what to do next is still new: it has been on screen for less than {@link #OPENS} since it changed. (Asked once a frame, by the panel as it is drawn.) */
+    public static boolean fresh() {
+        long now = net.minecraft.Util.getMillis();
+        seen += Math.clamp(now - last, 0, 100);
+        last = now;
+        return !known.line().isEmpty() && seen < OPENS;
+    }
+
+    /** The whole of what to do next, at {@code x, y} and down to {@code foot} at most, under the panel it belongs to ({@code joined}) or by itself. Returns its height. */
+    public static int whole(GuiGraphics g, int x, int y, int w, int foot, boolean joined) {
+        if (known.full().isEmpty()) return 0;
+        Font font = Minecraft.getInstance().font;
+        List<FormattedCharSequence> lines = font.split(Component.literal(known.full()), w - 10);
+        lines = com.jayptucker.heroesevolved.client.ClientObjectives.Tracker.cut(font, lines, Math.max(1, (foot - y - 8) / 9), w - 10);
+        int ty = y + (joined ? 1 : 5), h = ty - y + lines.size() * 9 + 2;
+        g.fill(x, y, x + w, y + h, 0x88000000);
+        g.fill(x, y, x + 2, y + h, TEAL);
+        for (FormattedCharSequence line : lines) { g.drawString(font, line, x + 6, ty, 0xFFC8C8C8, false); ty += 9; }
+        return h;
+    }
 
     /** The panel at {@code x, y}, {@code w} wide. Returns its height. */
     public static int track(GuiGraphics g, int x, int y, int w) {

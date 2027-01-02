@@ -13,11 +13,11 @@ and come down at Noonday. (From the third mast on the ring in Noonday's yard doe
 | --- | --- | --- |
 | 1 | **Find Guynorman**, and show him the readings | Ask anyone in a town, "Who would know about the sky, or about powers?" |
 | 2 | **Turn three relay stations' masts** | Guynorman; he marks the nearest on a map |
-| 3 | **Stand in Noonday's ring** by day, everyone, and crouch | Your Journal, once all three are turned |
+| 3 | **Stand in Noonday's ring** by day, everyone, and crouch | The panel on the right of your screen, once all three are turned |
 | 4 | **Beat the Director,** unless you have already | He comes out to stop you |
 | 5 | **Push**: fill two rings, the field and the light | Guynorman, on the radio |
 
-The Journal's lead always says which step you're on.
+The panel always says which step you're on.
 
 ## Guynorman
 

@@ -69,7 +69,7 @@ are. You can't join a hero team until an operator takes you off it.
 
 ## For operators
 
-- The admin menu's **Player** page shows the selected player's team, with "PvP on" when its Team PvP is on. **Remove from team**, under **Journal**, takes them
+- The admin menu's **Player** page shows the selected player's team, with "PvP on" when its Team PvP is on. **Remove from team**, under **Objectives**, takes them
   off it.
 - `/heroesevolved teams list` lists every team with its id, `teams disband <id>` closes one, and
   `teams kick <player>` removes a player.

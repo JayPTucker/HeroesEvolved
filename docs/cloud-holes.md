@@ -30,7 +30,7 @@ else with a ceiling.
 ## Turning it off
 
 **Settings tab** of the hero menu, **Holes in the clouds: Torn / Off**. Off keeps every cloud whole for you alone;
-other players still see their holes. The Guide (*Activating Evolution*, "Following leads") explains it.
+other players still see their holes.
 
 ## Mods
 

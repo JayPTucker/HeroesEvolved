@@ -282,7 +282,7 @@ public final class SleepersGameTests {
             h.assertTrue(asleep(newcomer) == null && asleep(another) == null && asleep(had) != null, "Those who had nothing are given nothing by crossing");
             h.assertTrue(Sleepers.without(newcomer) && !Sleepers.owed(newcomer) && !Sleepers.without(had), "They are who the Eclipse is for");
             String lead = StoryLead.next(newcomer);
-            h.assertTrue(lead.contains("Eclipse") && lead.length() <= 512 && !StoryLead.next(had).contains("Nothing sleeps in you"), "Their Journal says what to wait for: " + lead);
+            h.assertTrue(lead.contains("Eclipse") && lead.length() <= 512 && !StoryLead.next(had).contains("Nothing sleeps in you"), "Their tracker says what to wait for: " + lead);
             ResourceLocation his = asleep(had);
             List<ServerPlayer> chosen = Sleepers.totality(server, all);
             h.assertTrue(chosen.size() == 2 && !chosen.contains(had), "Under totality, both, and only them");

@@ -16,14 +16,12 @@ import java.util.stream.Stream;
 
 /**
  * The Objectives' admin controls (the Commands tab finds them under {@code /heroesevolved}; the console's events page
- * has a "Journal objectives" row that calls the same methods):
+ * has an "Objectives" row that calls the same methods):
  * <ul>
- *     <li>{@code objectives list [player]}: what each player has done and has waiting.</li>
- *     <li>{@code objectives complete <player> <id|all>}: marks objectives done (with the toast), as if earned.</li>
- *     <li>{@code objectives claim <player> <id>}: pays a done objective's reward once. FTB Quests' command rewards run
- *     this ({@code compat/ftbquests}), so a reward taken there is not paid again in the Journal, nor the other way round.</li>
- *     <li>{@code objectives track <player> <id|auto|hidden>}: what their tracker follows.</li>
- *     <li>{@code objectives reset <player>}: forgets every objective, done and claimed.</li>
+ *     <li>{@code objectives list [player]}: what each player has done.</li>
+ *     <li>{@code objectives complete <player> <id|all>}: marks objectives done as if earned, rewards and all.</li>
+ *     <li>{@code objectives track <player> <id|auto>}: what their tracker follows.</li>
+ *     <li>{@code objectives reset <player>}: forgets every objective, done and paid.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -42,16 +40,9 @@ public final class ObjectiveCommands {
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of("all"), ids()), b))
                                         .executes(c -> reply(c.getSource(), complete(EntityArgument.getPlayer(c, "target"),
                                                 StringArgumentType.getString(c, "objective")))))))
-                        .then(Commands.literal("claim").then(Commands.argument("target", EntityArgument.player())
-                                .then(Commands.argument("objective", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(ids(), b))
-                                        .executes(c -> {
-                                            Objectives.claim(EntityArgument.getPlayer(c, "target"), StringArgumentType.getString(c, "objective"));
-                                            return 1;
-                                        }))))
                         .then(Commands.literal("track").then(Commands.argument("target", EntityArgument.player())
                                 .then(Commands.argument("objective", StringArgumentType.word())
-                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of("auto", "hidden"), ids()), b))
+                                        .suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Stream.of("auto"), ids()), b))
                                         .executes(c -> reply(c.getSource(), track(EntityArgument.getPlayer(c, "target"),
                                                 StringArgumentType.getString(c, "objective")))))))
                         .then(Commands.literal("reset").then(Commands.argument("target", EntityArgument.player())
@@ -77,8 +68,7 @@ public final class ObjectiveCommands {
     }
 
     private static String track(ServerPlayer player, String id) {
-        String value = switch (id) { case "auto" -> Objectives.AUTO; case "hidden" -> Objectives.HIDDEN; default -> id; };
-        return Objectives.track(player, value) ? "Tracker set. " + Objectives.describe(player) : "Can't track " + id + " (unknown or already done).";
+        return Objectives.track(player, id.equals("auto") ? Objectives.AUTO : id) ? "Tracker set. " + Objectives.describe(player) : "Can't track " + id + " (unknown or already done).";
     }
 
     private static int list(CommandSourceStack source, Stream<ServerPlayer> players) {

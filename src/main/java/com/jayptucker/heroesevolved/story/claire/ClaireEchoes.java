@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.story.claire;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.guidance.EvolutionBookItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,8 +31,7 @@ import java.util.List;
  * The butterfly effect on what Claire wrote (the user, December 19, 2026: "the books you hold or find written by her,
  * they will fade away"). Once Sylar has taken her out of the Last Day ({@link ClaireStory#stolen}), the years she lived
  * after it never happened, so nothing she wrote in them can last: any written book of hers (author "Claire") that a player holds, or sees in a chest they open, fades over
- * {@link #FADE} ticks, its words going a few at a time, then crumbles to ash. The lines she wrote inside her copy of
- * Activating Evolution fade from its cover, and the book stays.
+ * {@link #FADE} ticks, its words going a few at a time, then crumbles to ash.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ClaireEchoes {
@@ -64,43 +62,35 @@ public final class ClaireEchoes {
     public static int look(ServerPlayer p, long now) {
         List<String> began = new ArrayList<>();
         int gone = 0;
-        boolean inscription = false;
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            int done = fade(stack, now, began);
-            if (done > 0) { inv.setItem(i, ItemStack.EMPTY); gone++; }
-            else if (done < 0) inscription = true;
+            if (fade(stack, now, began)) { inv.setItem(i, ItemStack.EMPTY); gone++; }
         }
         if (p.containerMenu != p.inventoryMenu && !(p.containerMenu instanceof LecternMenu)) {
             for (Slot slot : p.containerMenu.slots) {
                 Container c = slot.container;
                 if (c == inv) continue;
-                int done = fade(slot.getItem(), now, began);
-                if (done > 0) { slot.set(ItemStack.EMPTY); gone++; }
-                else if (done < 0) inscription = true;
+                if (fade(slot.getItem(), now, began)) { slot.set(ItemStack.EMPTY); gone++; }
             }
         }
-        tell(p, began, gone, inscription);
+        tell(p, began, gone);
         return gone;
     }
 
     /** Whether {@code stack} is something Claire wrote in the years she no longer lived. */
     public static boolean hers(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (stack.is(Items.WRITTEN_BOOK)) {
-            WrittenBookContent book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-            return book != null && AUTHOR.equals(book.author());
-        }
-        return EvolutionBookItem.claires(stack);
+        if (!stack.is(Items.WRITTEN_BOOK)) return false;
+        WrittenBookContent book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        return book != null && AUTHOR.equals(book.author());
     }
 
     /**
-     * One step of {@code stack}'s fading: 1 if it has crumbled (take it away), -1 if her inscription just faded from a
-     * guide (it stays), 0 otherwise. A book seen for the first time has its title added to {@code began}.
+     * One step of {@code stack}'s fading: whether it has crumbled (take it away). A book seen for the first time has its
+     * title added to {@code began}.
      */
-    static int fade(ItemStack stack, long now, List<String> began) {
-        if (!hers(stack)) return 0;
+    static boolean fade(ItemStack stack, long now, List<String> began) {
+        if (!hers(stack)) return false;
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         CompoundTag fading = tag.getCompound(TAG);
         if (!fading.contains("start")) {
@@ -115,15 +105,7 @@ public final class ClaireEchoes {
             }
         }
         long age = now - fading.getLong("start");
-        if (age >= FADE) {
-            if (stack.is(Items.WRITTEN_BOOK)) return 1;
-            // Her copy of the guide: only her lines go.
-            tag.remove(TAG);
-            tag.remove(EvolutionBookItem.CLAIRE);
-            if (tag.isEmpty()) stack.remove(DataComponents.CUSTOM_DATA);
-            else stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-            return -1;
-        }
+        if (age >= FADE) return true;
         int stage = (int) Math.min(STAGES - 1, age * STAGES / FADE);
         if (stage > fading.getInt("stage")) {
             fading.putInt("stage", stage);
@@ -137,7 +119,7 @@ public final class ClaireEchoes {
         }
         tag.put(TAG, fading);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        return 0;
+        return false;
     }
 
     /**
@@ -159,7 +141,7 @@ public final class ClaireEchoes {
     }
 
     /** One line for the books that began to fade, one for the ones that crumbled (with ash and a breath of sound). */
-    private static void tell(ServerPlayer p, List<String> began, int gone, boolean inscription) {
+    private static void tell(ServerPlayer p, List<String> began, int gone) {
         if (began.size() == 1 && !began.getFirst().isEmpty())
             p.sendSystemMessage(Component.translatable("echo.heroesevolved.claire.fading.one", began.getFirst()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         else if (began.stream().anyMatch(s -> !s.isEmpty()))
@@ -173,7 +155,5 @@ public final class ClaireEchoes {
             level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 0.55F);
             level.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.6F, 1.2F);
         }
-        if (inscription)
-            p.sendSystemMessage(Component.translatable("echo.heroesevolved.claire.inscription").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 }

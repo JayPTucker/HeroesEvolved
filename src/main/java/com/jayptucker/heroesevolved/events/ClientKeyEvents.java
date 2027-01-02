@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.TelepathyClient;
 import com.jayptucker.heroesevolved.client.sound.FlightBoostWindSound;
-import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.network.ActionInputPayload;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
@@ -56,16 +55,7 @@ public final class ClientKeyEvents {
         Minecraft minecraft = Minecraft.getInstance();
 
         while (ModKeyMappings.OPEN_POWERS.consumeClick()) {
-            // The hero menu is there once the gift has woken; before that, Activating Evolution is the guide.
-            if (minecraft.player != null && minecraft.screen == null && com.jayptucker.heroesevolved.gui.screen.HeroScreen.awakened()) {
-                minecraft.setScreen(new PowersScreen());
-            }
-        }
-
-        while (ModKeyMappings.OPEN_JOURNAL.consumeClick()) {
-            if (minecraft.player != null && minecraft.screen == null) {
-                com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
-            }
+            if (minecraft.player != null && minecraft.screen == null) minecraft.setScreen(com.jayptucker.heroesevolved.gui.screen.HeroScreen.opened());
         }
 
         while (ModKeyMappings.TOTALITY.consumeClick()) {

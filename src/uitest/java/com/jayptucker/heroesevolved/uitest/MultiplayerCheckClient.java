@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.uitest;
 
-import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
@@ -56,7 +55,7 @@ public final class MultiplayerCheckClient {
     private static boolean wheelSeen;
     /** The mayor step (-PcheckOnly=mayor): the age the sash and the statue were first both seen here. */
     private static int mayorAt = -1;
-    /** The objectives step (-PcheckOnly=objectives): when this client answered the server's objective, and saw its answer kept. */
+    /** The objectives step (-PcheckOnly=objectives): when this client heard an objective was done, and then which one to follow. */
     private static int objectivesAnswered = -1, objectivesAt = -1;
     /** The lives step (-PcheckOnly=lives): the age the heads were first seen here. */
     private static int headsAt = -1;
@@ -159,7 +158,7 @@ public final class MultiplayerCheckClient {
                     String only = System.getProperty("heroes.check.only", "");
                     if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
                     if (!wheelSeen && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK wheel FAIL no Breach wheel reached this client");
-                    if (objectivesAt < 0 && only.equals("objectives")) PreviewQuiet.report("MULTIPLAYER_CHECK objectives FAIL this client never saw its claim kept");
+                    if (objectivesAt < 0 && only.equals("objectives")) PreviewQuiet.report("MULTIPLAYER_CHECK objectives FAIL this client was never told which objective to follow");
                     if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
                     if (headsAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK lives FAIL no lives reached this client");
                     if (only.equals("dragon")) dragonVerdict();
@@ -209,8 +208,8 @@ public final class MultiplayerCheckClient {
             case 100 -> capture = "multiplayer-joined.png";
             case 120 -> mc.setScreen(new PowersScreen());
             case 150 -> capture = "multiplayer-powers-screen.png";
-            case 160 -> mc.setScreen(new GuideScreen(null));
-            case 190 -> capture = "multiplayer-guide-screen.png";
+            case 160 -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
+            case 190 -> capture = "multiplayer-settings-screen.png";
             // The Team page asks the server for its state (TeamActionPayload) and draws the answer (TeamStatePayload).
             case 195 -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.TeamScreen(null));
             case 198 -> capture = "multiplayer-team-screen.png";
@@ -277,7 +276,7 @@ public final class MultiplayerCheckClient {
                 capture = "multiplayer-lives.png";
             }
         }
-        // The Journal's objectives (-PcheckOnly=objectives): one arrives done, this client claims it and tracks another.
+        // The objectives (-PcheckOnly=objectives): one arrives done, and then another to follow.
         if ("objectives".equals(System.getProperty("heroes.check.only", "")) && objectivesAt < 0 && mc.level != null
                 && com.jayptucker.heroesevolved.client.ClientObjectives.known()) {
             var combo = com.jayptucker.heroesevolved.journal.Objectives.find(com.jayptucker.heroesevolved.journal.Objectives.COMBO);
@@ -289,13 +288,9 @@ public final class MultiplayerCheckClient {
             }
             // Once its toast has slid in.
             if (objectivesAnswered >= 0 && age == objectivesAnswered + 15) capture = "multiplayer-objective-toast.png";
-            if (objectivesAnswered >= 0 && age == objectivesAnswered + 40) {
-                com.jayptucker.heroesevolved.network.ObjectiveActionPayload.send(combo.id(), true);
-                com.jayptucker.heroesevolved.network.ObjectiveActionPayload.send("team", false);
-            }
-            if (state == 2 && "team".equals(com.jayptucker.heroesevolved.client.ClientObjectives.tracked())) {
+            if (state == 1 && "team".equals(com.jayptucker.heroesevolved.client.ClientObjectives.tracked())) {
                 objectivesAt = age;
-                PreviewQuiet.report("MULTIPLAYER_CHECK objectives PASS the claim and the new track came back from the server");
+                PreviewQuiet.report("MULTIPLAYER_CHECK objectives PASS the one to follow reached this client");
                 capture = "multiplayer-objective-tracker.png";
             }
         }
@@ -894,7 +889,7 @@ public final class MultiplayerCheckClient {
         titleSeen = Math.max(titleSeen, t);
     }
 
-    /** The reborn step (-PcheckOnly=reborn): the tracker, the Journal and each of Chapter One's films, off a real server. */
+    /** The reborn step (-PcheckOnly=reborn): the tracker and each of Chapter One's films, off a real server. */
     private static void rebornVerdict() {
         String said = com.jayptucker.heroesevolved.reborn.RebornCheck.describe();
         PreviewQuiet.check("MULTIPLAYER_CHECK reborn told", com.jayptucker.heroesevolved.reborn.RebornCheck.told(), "what to do next reached this client at every beat (" + said + ")");

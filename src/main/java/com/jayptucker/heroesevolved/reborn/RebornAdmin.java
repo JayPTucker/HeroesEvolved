@@ -239,7 +239,7 @@ public final class RebornAdmin {
         // The date in Noonday's locked room: the flare's countdown runs from there on, and not before.
         DeepHall.clock(server, List.of());
         com.jayptucker.heroesevolved.flare.FlareWatch.follow(server);
-        return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the Journal goes on without it." : "");
+        return "The story is at \"" + beat.says + "\" (" + beat.id() + ")." + (Beat.BUILT.before(beat) ? " That part isn't built yet, so the tracker goes on without it." : "");
     }
 
     public static String waits(MinecraftServer server, UUID id, String name, boolean again) {

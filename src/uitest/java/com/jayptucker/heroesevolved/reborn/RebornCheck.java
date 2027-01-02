@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.dungeon.DungeonAdmin;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.dungeon.Freighter;
 import com.jayptucker.heroesevolved.endgame.BladeWounds;
-import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.LandFirst;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
@@ -25,7 +24,7 @@ import java.util.function.Consumer;
 
 /**
  * For {@code uitest/MultiplayerCheckServer}'s {@code -PcheckOnly=reborn}: Volume Two, Chapter One's packets to a real client. What the
- * tracker and the Journal say at every beat, the dark across the ship's bow, the light at Noonday, and a showing of each of its films.
+ * tracker says at every beat, short and in full, the dark across the ship's bow, the light at Noonday, and a showing of each of its films.
  */
 public final class RebornCheck {
     private RebornCheck() {}
@@ -67,8 +66,6 @@ public final class RebornCheck {
                 int i = (ticks - 1) / EACH;
                 if (i >= beats.length) { RebornAdmin.to(p.server, Beat.FAR); next(); return false; }
                 if (ticks % EACH == 1) RebornAdmin.to(p.server, beats[i]);
-                // (The tracker is told on its own; the Journal when it is opened.)
-                if (ticks % EACH == EACH - 1) StoryJournalPayload.send(p);
             }
             case 5 -> {
                 String said = Cutscenes.play(p, List.of(FILMS.get(film)));
@@ -117,19 +114,16 @@ public final class RebornCheck {
 
     // ------------------------------------------------------------------ on the client
 
-    private static final List<String> LINES = new ArrayList<>();
+    private static final List<String> LINES = new ArrayList<>(), WHOLE = new ArrayList<>();
     private static final float[] FURTHEST = new float[6];
-    private static int journals;
-    private static StoryJournalPayload journal;
     /** Whether the Director has been seen in the yard, with no dome over him. */
     private static boolean yard;
 
     /** What has reached this client so far; the name for a photograph once in the middle of each film. */
     public static String seen() {
-        String line = com.jayptucker.heroesevolved.client.reborn.RebornClient.known().line();
-        if (!line.isEmpty() && !LINES.contains(line)) LINES.add(line);
-        StoryJournalPayload now = com.jayptucker.heroesevolved.network.ClientJournalState.get();
-        if (now != null && now != journal && now.crossed()) { journal = now; journals++; }
+        var known = com.jayptucker.heroesevolved.client.reborn.RebornClient.known();
+        if (!known.line().isEmpty() && !LINES.contains(known.line())) LINES.add(known.line());
+        if (!known.full().isEmpty() && !WHOLE.contains(known.full())) WHOLE.add(known.full());
         float[] at = {com.jayptucker.heroesevolved.client.reborn.GirdersFilm.t(0), com.jayptucker.heroesevolved.client.reborn.LeavingFilm.t(0), com.jayptucker.heroesevolved.client.reborn.BeamFilm.t(0),
                 com.jayptucker.heroesevolved.client.reborn.ColdFilm.t(0), com.jayptucker.heroesevolved.client.reborn.HallFilm.t(0), com.jayptucker.heroesevolved.client.reborn.DoorFilm.t(0)};
         String photograph = null;
@@ -144,7 +138,7 @@ public final class RebornCheck {
         }
         return photograph;
     }
-    public static boolean told() { return LINES.size() > 8 && journals > 8; }
+    public static boolean told() { return LINES.size() > 8 && WHOLE.size() > 8; }
     public static boolean shown() { if (!yard) return false; for (float f : FURTHEST) if (f < 120) return false; return true; }
-    public static String describe() { return LINES.size() + " lines on the tracker, " + journals + " Journals, films as far as " + java.util.Arrays.toString(FURTHEST) + ", the Director " + (yard ? "met" : "not seen"); }
+    public static String describe() { return LINES.size() + " lines on the tracker, " + WHOLE.size() + " of them in full, films as far as " + java.util.Arrays.toString(FURTHEST) + ", the Director " + (yard ? "met" : "not seen"); }
 }

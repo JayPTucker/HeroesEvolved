@@ -108,15 +108,6 @@ public final class ModKeyMappings {
             ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8
     };
 
-    // J is unbound in vanilla.
-    public static final KeyMapping OPEN_JOURNAL = new KeyMapping(
-            "key.heroesevolved.open_journal",
-            PLAY,
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_J,
-            "key.categories.heroesevolved"
-    );
-
     /** Operators only; the server rejects anyone else's request. */
     public static final KeyMapping OPEN_ADMIN = new KeyMapping(
             "key.heroesevolved.open_admin",
@@ -184,7 +175,7 @@ public final class ModKeyMappings {
 
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
-        return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
+        return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
                 ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT, TOTALITY, RELIC};
     }
 
@@ -200,7 +191,6 @@ public final class ModKeyMappings {
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
         event.register(OPEN_POWERS);
         event.register(OPEN_ADMIN);
-        event.register(OPEN_JOURNAL);
         event.register(ABILITY_1);
         event.register(ABILITY_2);
         event.register(ABILITY_3);

@@ -307,7 +307,7 @@ numbers as constants at the top of its entity class and in its doc.
 - **The first kill drops something unique** in the world, named for the boss: Sylar's Watch (go back five seconds, once a
   life) and Gray's Ledger (his catalogue, written to the story's outcomes). Make the item use the boss's idea.
 - **The first kill also opens the next thing**, the way Cataclysm's boss materials craft the eye that finds the next
-  structure: a Journal lead to the next boss or place, a material the next piece of gear needs, a key. A boss that only
+  structure: a story lead to the next boss or place, a material the next piece of gear needs, a key. A boss that only
   drops loot is a missed beat. Write what it opens in the brief.
 - **Re-fights.** From the drop and other materials, craft an item that opens the boss's arena again (Cataclysm: Burning
   Ashes on the Altar of Fire, the Boss Respawner, a thrown eye). A re-fight runs the same arena, phases and rules, but
@@ -379,12 +379,11 @@ numbers as constants at the top of its entity class and in its doc.
 - [ ] A brief from [references/boss-brief.md](references/boss-brief.md): the idea, the palette, the story's way in.
 - [ ] Locks in every phase, each with at least three power answers in different roles and a slow answer anyone has;
       a power × phase table where every power its players can have has a strong answer in every phase; the answers in
-      `combat/BossLocks`, which the fight, the art and a game test all read (never the Guide: see the next line)
+      `combat/BossLocks`, which the fight, the art and a game test all read (never a tip or a list: see the next line)
       ([fight-design.md](references/fight-design.md), section 2).
-- [ ] The book *Activating Evolution* shows a boss only as Isaac Mendez painted it (Chandra wrote it before the
-      explosion, and his only window on later days is Isaac's paintings): painted moments, no moves, phases, locks
-      or story. The fight teaches itself (marks, glints, chat lines), and story steps go in the Journal
-      ([guidance-and-admin.md](../../../docs/agents/guidance-and-admin.md), "The book is from the past").
+- [ ] Nothing outside the fight gives away its moves, phases, locks or story: no tip, page or tooltip. The fight teaches itself (marks,
+      glints, chat lines), and where to go next is a story lead on the panel
+      ([guidance-and-admin.md](../../../docs/agents/guidance-and-admin.md), "There is no Journal and no guide book").
 - [ ] Every move's opening pose, signal, strike, end pose and window set in ticks (reaction windows 8 ticks or more,
       area marks 12 or more), distinct from every other move by pose and sound, with contact feedback (a held pose on
       heavy hits, camera shake, knockback, debris, layered sound) (section 3).

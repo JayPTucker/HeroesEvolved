@@ -168,21 +168,17 @@ public final class AdminEvents {
                         + " Cancel closes open thanks; statues stay.",
                 com.jayptucker.heroesevolved.village.Mayors.open(server) > 0, here,
                 "Appoint mayor", "Thank as a save", "Thank with a statue", "Raise my statue", "Convert old memorials", "Take down statues"));
-        long waitingAll = server.getPlayerList().getPlayers().stream().mapToLong(p -> {
-            var pr = com.jayptucker.heroesevolved.journal.Objectives.progress(p);
-            return pr.done().stream().filter(id -> !pr.claimed().contains(id)).count();
-        }).sum();
         out.add(entry("lives", "Lives in the End's fight", false, "selected player",
                 (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "")
                         + " Take a life costs one as a death there would; Out of lives puts them down on one knee if they are in the fight;"
                         + " Restore gives every life back.",
                 false, player, "Take a life", "Restore lives", "Out of lives"));
-        out.add(entry("objectives", "Journal objectives", false, "selected player / cancel: forget every objective (done and claimed)",
-                (player ? com.jayptucker.heroesevolved.journal.Objectives.describe(target) + " " : "") + waitingAll + " reward(s) waiting online."
-                        + " Claim waiting pays every reward they have waiting; Hide tracker or Show tracker switches their on-screen tracker."
-                        + " Forgetting them all lets them be earned again. Journal, further up, marks one done.",
-                waitingAll > 0, player,
-                "Complete next", "Complete all", "Claim waiting", "Hide tracker", "Show tracker"));
+        out.add(entry("objectives", "Objectives", false, "selected player / cancel: forget every objective",
+                (player ? com.jayptucker.heroesevolved.journal.Objectives.describe(target) + " " : "")
+                        + "Each pays the moment it is done. Complete next does the one their panel shows; forgetting them all lets them be earned"
+                        + " again, rewards too. Objectives, further up, marks any one of them done.",
+                false, player,
+                "Complete next", "Complete all"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
         out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: this player",
@@ -594,16 +590,7 @@ public final class AdminEvents {
                     yield next == null ? target.getName().getString() + " has done every objective."
                             : com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, next.id());
                 }
-                case 1 -> com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, "all");
-                case 2 -> {
-                    var pr = com.jayptucker.heroesevolved.journal.Objectives.progress(target);
-                    int paid = 0;
-                    for (var o : com.jayptucker.heroesevolved.journal.Objectives.ALL)
-                        if (pr.done().contains(o.id()) && !pr.claimed().contains(o.id())) { com.jayptucker.heroesevolved.journal.Objectives.claim(target, o.id()); paid++; }
-                    yield "Paid " + paid + " reward(s). " + com.jayptucker.heroesevolved.journal.Objectives.describe(target);
-                }
-                case 3 -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN); yield target.getName().getString() + "'s tracker is hidden."; }
-                default -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.AUTO); yield target.getName().getString() + "'s tracker follows the next objective."; }
+                default -> com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, "all");
             };
             case "mayor" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());

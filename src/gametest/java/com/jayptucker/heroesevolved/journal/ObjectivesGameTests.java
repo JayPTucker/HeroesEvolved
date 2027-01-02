@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/** The Journal's Objectives (Trello #295): one question each, a reward paid once, and an FTB Quests chapter that mirrors them. */
+/** The Objectives (Trello #295): one question each, a reward paid once and at once, and an FTB Quests chapter that mirrors them. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ObjectivesGameTests {
@@ -59,21 +59,27 @@ public final class ObjectivesGameTests {
             h.assertTrue(Objectives.check(player).stream().noneMatch(id -> id.equals(Objectives.COMBO) || id.equals(Objectives.VILLAGE)),
                     "Asking the questions never marks a reported objective");
             Objectives.reset(player);
-            Objectives.claim(player, Objectives.COMBO);
-            h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 0, "Nothing is paid before it is done");
-            h.assertTrue(Objectives.complete(player, Objectives.COMBO) && !Objectives.complete(player, Objectives.COMBO), "Done once");
-            h.assertTrue(Objectives.progress(player).done().contains(Objectives.COMBO), "It is kept as done");
+            player.getInventory().clearContent();
             int xp = player.totalExperience;
-            Objectives.claim(player, Objectives.COMBO);
+            h.assertTrue(Objectives.pay(player) == 0 && player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 0, "Nothing is paid before it is done");
+            h.assertTrue(Objectives.complete(player, Objectives.COMBO) && !Objectives.complete(player, Objectives.COMBO), "Done once");
+            h.assertTrue(Objectives.progress(player).done().contains(Objectives.COMBO) && Objectives.progress(player).paid().contains(Objectives.COMBO), "It is kept as done, and as paid");
             h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 16 && player.getInventory().countItem(Items.GOLDEN_APPLE) == 1,
-                    "Claiming pays its items");
+                    "Its items are in their pack at once");
             h.assertTrue(player.totalExperience > xp, "...and its experience");
-            Objectives.claim(player, Objectives.COMBO);
-            h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 16, "A second claim (the Journal's or FTB Quests') pays nothing");
+            h.assertTrue(Objectives.pay(player) == 0 && player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 16, "It is paid once");
+
+            // Somebody who can't take it (dead, looking on, in a film) has it when that is over; and so does a save from when rewards were claimed.
+            player.getInventory().clearContent();
+            player.setHealth(0);
+            Objectives.complete(player, Objectives.VILLAGE);
+            h.assertTrue(Objectives.progress(player).done().contains(Objectives.VILLAGE) && Objectives.pay(player) == 0 && player.getInventory().isEmpty(), "Nobody is paid while they are dead");
+            player.setHealth(player.getMaxHealth());
+            h.assertTrue(Objectives.pay(player) == 1 && !player.getInventory().isEmpty(), "and they have it once they are up");
 
             h.assertTrue(!Objectives.track(player, Objectives.COMBO), "A done objective can't be tracked");
             h.assertTrue(Objectives.track(player, "team") && Objectives.progress(player).tracked().equals("team"), "An open one can");
-            h.assertTrue(Objectives.track(player, Objectives.HIDDEN) && Objectives.track(player, Objectives.AUTO), "The tracker hides and follows the next one");
+            h.assertTrue(Objectives.track(player, Objectives.AUTO), "The tracker follows the next one");
             h.assertTrue(!Objectives.track(player, "no_such_thing"), "An unknown id is refused");
 
             var progress = Objectives.progress(player);
@@ -83,7 +89,7 @@ public final class ObjectivesGameTests {
             h.assertTrue(ObjectiveCommands.complete(player, "all").contains(Objectives.ALL.size() + " of " + Objectives.ALL.size()),
                     "The console can complete every objective: " + Objectives.describe(player));
             Objectives.reset(player);
-            h.assertTrue(Objectives.progress(player).done().isEmpty() && Objectives.progress(player).claimed().isEmpty(), "...and forget them");
+            h.assertTrue(Objectives.progress(player).done().isEmpty() && Objectives.progress(player).paid().isEmpty(), "...and forget them");
         } finally {
             player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.OBJECTIVES, was);
             player.getInventory().clearContent();
@@ -141,10 +147,9 @@ public final class ObjectivesGameTests {
         String text = FtbQuestsChapter.snbt();
         for (var o : Objectives.ALL) {
             h.assertTrue(text.contains("criterion: \"" + o.id() + "\""), o.id() + " is a quest whose task is its criterion");
-            h.assertTrue(text.contains("/heroesevolved objectives claim {p} " + o.id() + "\""), o.id() + "'s reward is the Journal's own claim");
         }
-        h.assertTrue(text.contains("advancement: \"heroesevolved:objectives\"") && text.contains("elevate_perms: true"), "Tasks read our advancement; rewards run as an operator");
-        h.assertTrue(text.split("disable_toast: true", -1).length - 1 == Objectives.ALL.size(), "FTB's own toast is off on every quest (the Journal's says it)");
+        h.assertTrue(text.contains("advancement: \"heroesevolved:objectives\"") && !text.contains("command:"), "Tasks read our advancement; the objective pays, not the quest");
+        h.assertTrue(text.split("disable_toast: true", -1).length - 1 == Objectives.ALL.size(), "FTB's own toast is off on every quest (the objective's says it)");
         long open = text.chars().filter(c -> c == '{').count(), close = text.chars().filter(c -> c == '}').count();
         long openList = text.chars().filter(c -> c == '[').count(), closeList = text.chars().filter(c -> c == ']').count();
         h.assertTrue(open == close && openList == closeList, "Its braces and brackets balance");
@@ -152,7 +157,7 @@ public final class ObjectivesGameTests {
         Set<String> seen = new HashSet<>();
         int count = 0;
         while (matcher.find()) { seen.add(matcher.group(1)); count++; }
-        h.assertTrue(count == 1 + Objectives.ALL.size() * 3 && seen.size() == count, "Every chapter, quest, task and reward has its own 16-digit id: " + count);
+        h.assertTrue(count == 1 + Objectives.ALL.size() * 2 && seen.size() == count, "Every chapter, quest and task has its own 16-digit id: " + count);
         h.assertTrue(text.equals(FtbQuestsChapter.snbt()), "It is the same every time (stable ids)");
 
         Path file = Path.of("build", "objectives-test", "chapters", FtbQuestsChapter.FILE + ".snbt");
@@ -160,7 +165,12 @@ public final class ObjectivesGameTests {
         h.assertTrue(FtbQuestsChapter.write(file) && Files.exists(file), "It is written when missing");
         Files.writeString(file, "edited");
         h.assertTrue(!FtbQuestsChapter.write(file) && Files.readString(file).equals("edited"), "A pack's own copy is never overwritten");
+        String old = "description: [\"Reward: 1 Bread. Claim it here or in your Journal; it is paid once.\"]";
+        Files.writeString(file, old);
+        Path aside = file.resolveSibling(file.getFileName() + ".old");
+        h.assertTrue(FtbQuestsChapter.write(file) && Files.readString(file).equals(text) && Files.readString(aside).equals(old), "One of ours from when rewards were claimed is set aside, and written again");
         Files.deleteIfExists(file);
+        Files.deleteIfExists(aside);
         h.succeed();
     }
 

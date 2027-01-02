@@ -105,7 +105,7 @@ public final class MasteryBalanceGameTests {
             MasteryService.everyday(p, 5000);
             MasteryService.freshDay(p);
             h.assertTrue(MasteryService.fullLeftToday(p) == allowance, "An operator's fresh day gives the whole allowance back");
-            h.assertTrue(MasteryService.pastDaily().equals("half"), "Chat and the Guide say it in words: " + MasteryService.pastDaily());
+            h.assertTrue(MasteryService.pastDaily().equals("half"), "Chat says it in words: " + MasteryService.pastDaily());
             h.succeed();
         } finally {
             MasteryService.today = clock;

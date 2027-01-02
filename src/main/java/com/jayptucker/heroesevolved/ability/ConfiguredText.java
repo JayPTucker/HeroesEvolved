@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  * its own config file; until the server's arrive (and in single player) the local config gives the same answer.</p>
  *
  * <p>{@link #ARGS} says which values each translation key (or skill node, whose text is in {@code skill_trees.json})
- * takes, in order, as {@code %s}. A Guide entry already takes the 14 key names as {@code %1$s..%14$s}, so its
+ * takes, in order, as {@code %s}. A tip ({@code tip.heroesevolved.*}) already takes the 14 key names as {@code %1$s..%14$s} ({@code client/KeyText}), so its
  * configured values start at {@code %15$s}. {@code tools/configured-text.py --check} fails on any text that types out
  * a configured number, and reads the {@code value("config key", ...)} and {@code fill(...)} lines below to know which
  * texts are filled from which option.</p>
@@ -63,17 +63,13 @@ public final class ConfiguredText {
     // Space-Time's fields and a speedster's Perception: how far they reach (time.fieldReach, fieldRadius, perceptionRadius).
     public static final Value FIELD_REACH = value("time.fieldRadius", () -> com.jayptucker.heroesevolved.time.TimeFlow.serverWide()
             ? "across the whole server" : "within " + blocks(com.jayptucker.heroesevolved.time.TimeFlow.radius()) + " of the spot where you cast it");
-    public static final Value FIELD_EXTENT = value("time.fieldRadius.extent", () -> com.jayptucker.heroesevolved.time.TimeFlow.serverWide()
-            ? "on this server it reaches everywhere" : blocks(com.jayptucker.heroesevolved.time.TimeFlow.radius()) + " in every direction, top to bottom");
     public static final Value PERCEPTION_REACH = value("time.perceptionRadius", () -> com.jayptucker.heroesevolved.time.TimeFlow.serverWide()
             ? "across the whole server" : "within " + blocks(com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius()) + " of where you started it");
     public static final Value SECOND_SELF_TIME = value("time.secondSelfSeconds", () -> duration(config().timeSecondSelfSeconds.get()));
     /** What it stays for until Level 15 ({@code time/SecondSelf}). */
     public static final Value SECOND_SELF_HALF = value("time.secondSelfSeconds / 2", () -> duration(config().timeSecondSelfSeconds.get() / 2));
 
-    // The world. (The Guide's pages on Sylar's notice, the Eclipse's interval, the great meteor's time, the Formula's wait
-    // and the away-from-keys rule left the book on December 19, 2026, and their values with them: the book's writer
-    // lived before the explosion.)
+    // The world.
     public static final Value SHANTI_IMMUNITY = value("shanti.immunityDays", () -> days(config().shantiImmunityDays.get()));
 
     // Monsters keeping pace with Power Levels (mobs.levelScaling, levelScalingStrength): what they gain at 10 and 20.
@@ -108,11 +104,6 @@ public final class ConfiguredText {
             com.jayptucker.heroesevolved.speed.SpeedKit.TORNADO_ENERGY)));
     /** The card header's own scale: PowerBalance.describe reads it so a remote client shows the server's drains. */
     public static final Value COST_SCALE = value("energy.staminaCostScale", () -> plain(config().staminaCostScale.get()));
-    public static final Value STRAIN_WEAKNESS = value("overexertion.weaknessIISeconds", () -> duration(config().overexertionWeaknessDurationSeconds.get()));
-    public static final Value DAILY_FULL = value("progression.fullMasteryEachDay",
-            () -> String.format(java.util.Locale.ROOT, "%,d", config().fullMasteryEachDay.get()));
-    public static final Value DAILY_PAST = value("progression.percentPastDailyMastery",
-            com.jayptucker.heroesevolved.progression.MasteryService::pastDaily);
 
     static {
         fill("action.heroesevolved.time_slow.desc", FIELD_REACH, TIME_SLOW_DRAIN, TIME_SLOWER_DRAIN, TIME_SLOWEST_DRAIN,
@@ -125,13 +116,8 @@ public final class ConfiguredText {
         fill("action.heroesevolved.flight_cyclone.desc", TEMPEST_DRAIN);
         fill("action.heroesevolved.hydro_maelstrom.desc", MAELSTROM_DRAIN);
         fill("action.heroesevolved.speed_cyclone.desc", SPEED_CYCLONE_DRAIN);
-        fill("guide.heroesevolved.trouble.5", FIELD_EXTENT);
-        fill("guide.heroesevolved.controls.5", SECOND_SELF_TIME);
         fill("item.heroesevolved.shanti_cure.tooltip", SHANTI_IMMUNITY);
-        fill("guide.heroesevolved.growth.9", MOB_HEALTH_10, MOB_DAMAGE_10, MOB_HEALTH_20, MOB_DAMAGE_20);
-        fill("guide.heroesevolved.growth.10", STRAIN_WEAKNESS);
-        fill("guide.heroesevolved.growth.10.now", STRAIN_WEAKNESS);
-        fill("guide.heroesevolved.growth.11", DAILY_FULL, DAILY_PAST);
+        fill("tip.heroesevolved.pace", MOB_HEALTH_10, MOB_DAMAGE_10, MOB_HEALTH_20, MOB_DAMAGE_20);
     }
 
     private ConfiguredText() {}
@@ -166,7 +152,7 @@ public final class ConfiguredText {
         catch (NumberFormatException unknown) { return fallback; }
     }
 
-    /** The configured values {@code key} takes, after {@code leading} (a Guide entry's key names). */
+    /** The configured values {@code key} takes, after {@code leading} (a tip's key names). */
     public static Object[] args(String key, Object... leading) {
         List<Value> values = ARGS.get(key);
         if (values == null || values.isEmpty()) return leading;

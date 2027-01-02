@@ -47,6 +47,14 @@ structures, music, textures, tests and previews are all there.
 | The eighteen powers | Cryokinesis to Vibe, all made again on Volume Two's kit in December 2026 | [1.0-powers.md](../1.0-powers.md) | Asleep |
 | Peter and Claire at home | Companions who follow, fight and talk | [peter.md](../peter.md), [claire.md](../claire.md) | Asleep. Peter keeps his shop in the new world |
 
+## The Journal and the book
+
+Taken out a day later, because neither belongs to the new world (the user, January 1, 2027: *"we will not have the journal. it does not exist
+in 2.0 world."*). The **Journal** (**J**) was a page of the story's leads and the objectives, with a button to claim each reward. ***Activating
+Evolution*** was Chandra Suresh's book in everyone's pack: every gift, every control, and Isaac's paintings of what was to come. What does their
+work now is in [player-guidance.md](../player-guidance.md). Every word of the book, how both worked, and the commit that has them:
+[activating-evolution.md](script/activating-evolution.md).
+
 ## For admins
 
 What the admin menu had for Volume One, and what is left asleep in it: [its side of the menu](admin-menu.md).

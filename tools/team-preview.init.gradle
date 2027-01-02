@@ -1,4 +1,4 @@
-// The Team page alone and leading a team, the Guide topic, and the admin console's Hero team controls.
+// The Team page alone and leading a team, and the admin console's Hero team controls.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

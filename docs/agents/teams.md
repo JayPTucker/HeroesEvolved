@@ -55,7 +55,7 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
 - **Heals go only to `bonded` targets.** Regeneration's aura once healed every player in range, enemies in PvP
   included; it now heals `entity == player || bonded(player, entity)`.
 - **Hazards are excepted on purpose.** Meltdown fields, nuclear fallout are "nobody's
-  blow" and still hurt allies; the Guide and player doc say so.
+  blow" and still hurt allies; the player doc says so.
 - **Capture a final copy for lambdas** after a team variable is reassigned (`TeamData.Team joined = team`).
 
 ## Checking it

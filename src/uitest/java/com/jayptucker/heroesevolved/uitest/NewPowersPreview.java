@@ -1740,9 +1740,9 @@ public final class NewPowersPreview {
         p.teleportTo(world, anchor.x, anchor.y, anchor.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO); p.removeAllEffects(); p.setHealth(p.getMaxHealth()); p.setSprinting(false);
         // No objective over the photographs, and no word of rewards.
-        for (String id : List.copyOf(com.jayptucker.heroesevolved.journal.Objectives.progress(p).done())) com.jayptucker.heroesevolved.journal.Objectives.claim(p, id);
+        com.jayptucker.heroesevolved.journal.Objectives.pay(p);
         p.getInventory().clearContent();
-        com.jayptucker.heroesevolved.journal.Objectives.track(p, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN);
+        com.jayptucker.heroesevolved.config.ClientVisualSettings.QUEST_PANEL.set(false);
         PlayerEnergyService.restore(p, 9999);
         Lodes.LODES.clear(); Daylight.DAYLIGHT.clear();
         OvergrowthPreviewLink.clear();

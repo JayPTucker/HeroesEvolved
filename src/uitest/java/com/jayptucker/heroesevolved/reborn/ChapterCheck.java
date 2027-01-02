@@ -55,7 +55,7 @@ import java.util.function.Consumer;
 /**
  * For {@code uitest/MultiplayerCheckServer}'s {@code -PcheckOnly=chapter} (four players, every run with {@code -PcheckPlayers=4}):
  * Volume Two, Chapter One, from the fall to the note on the door, as four real games on a real server meet it. The story is never told
- * where to be: this only takes the four of them where the Journal sends them, brings the hour on, and strikes what has to be beaten.
+ * where to be: this only takes the four of them where the tracker sends them, brings the hour on, and strikes what has to be beaten.
  * Every conversation is read, answered and closed by a real client ({@link ChapterCheckClient}), in the box, and at every scene one of
  * them is left somewhere else to be asked to come. A beat that never moves on is a failure, with everything known about it; then the
  * console skips it, so one fault doesn't hide the ones after it.
@@ -572,7 +572,7 @@ public final class ChapterCheck {
         for (ServerPlayer p : all) {
             List<Deed> not = new ArrayList<>();
             for (Deed d : Deed.values()) if (d != Deed.NIGHT && !Reborn.did(p, d)) not.add(d);
-            line.accept(p.getScoreboardName() + " at the end: " + com.jayptucker.heroesevolved.newpower.Sleepers.status(p) + "; not done " + not + "; Journal: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
+            line.accept(p.getScoreboardName() + " at the end: " + com.jayptucker.heroesevolved.newpower.Sleepers.status(p) + "; not done " + not + "; next: " + com.jayptucker.heroesevolved.story.StoryLead.next(p));
         }
         line.accept("Chapter One is over after " + total + " ticks, " + (System.currentTimeMillis() - began) / 1000 + " s");
         return true;

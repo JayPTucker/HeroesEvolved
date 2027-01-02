@@ -171,8 +171,8 @@ The buttons under the player's name jump to each part of the page.
 | **God mode** | Toggles complete protection from damage and death, including the void. Saved through relogs and respawns; gold outline and player-list name while enabled. |
 | **Free stamina, Reset cooldowns** | Unlimited stamina for them, and their ability cooldowns cleared. |
 | **Body** | How the Formula and the strain stand with them. **Reset Formula** clears their body's Formula history: no tolerance, no wait between doses, and their blood order starts again ([The Formula](formula.md)). **Shanti: infect / worsen / cure** gives them the Shanti strain, moves it on a stage (the last stage takes their power if the server allows it), or cures it with the cure's protection. ([The Shanti strain](formula.md#the-shanti-strain)). **Cancel awakening** stops theirs. |
-| **Journal** | How many of the Journal's objectives they have done. The first button picks one (a tick marks those done); **Complete** marks it done as if they had earned it, and **Complete all** does every open one with a single toast. Its quest in the Heroes Evolved FTB Quests chapter ticks with it. The reward is not paid: it waits in their Journal (or the quest book) to be claimed, once. For an offline player it waits for their login. The same as `/heroesevolved objectives complete <player> <id\|all>`. Also **Replay tips**, **Give civilian journal** (a random recovered notebook), **Give tuned radio** (a walkie-talkie on 101.10 FM) and **Remove from team**. |
-| **Objectives: rewards and the tracker** | **Claim waiting** pays every reward they have waiting, and **Hide tracker** and **Show tracker** are for the one on their screen. **Forget every objective** forgets all they have done and claimed, so they can earn it again (it asks first). |
+| **Objectives** | How many objectives they have done. The first button picks one (a tick marks those done); **Complete** marks it done as if they had earned it, and **Complete all** does every open one with a single toast. Each pays its reward at once, into their pack (or at their feet). Its quest in the Heroes Evolved FTB Quests chapter ticks with it. For an offline player it waits for their login. The same as `/heroesevolved objectives complete <player> <id\|all>`. Also **Replay tips**, **Give civilian journal** (a random notebook of the kind found in a town's houses), **Give tuned radio** (a walkie-talkie on 101.10 FM) and **Remove from team**. |
+| **Objectives: rewards** | **Complete next** does the one on their screen. **Forget every objective** forgets all they have done, so they can earn it, and its reward, again (it asks first). |
 | **Eclipse armour** | **Fill** and **Half** set every worn piece's Corona. **Totality on or off** is the wearer's own key. **Drain their armour** empties it. |
 | **Crossing, and the sword's shards** | Cross them now, undo it, choose who carries the shards, and the dirt and blood on them (the **New world** row above). |
 
@@ -249,7 +249,7 @@ After they join, the Player page shows **Applied at their last login** with each
 - Anything that needs them in the world (travel, opening their inventory, incidents near them, raids, and stopping
   something that is only theirs) is greyed out while they are offline. **Remove from team** and [everything about new world powers](#who-gets-which-new-power) act at once.
 - A click that arrives just after they join is applied live, never queued for a login that already happened.
-- God mode, free stamina, cooldowns, attention, tips, journal and radio wait for the login too. God mode and free stamina
+- God mode, free stamina, cooldowns, attention, tips, the civilian journal and radio wait for the login too. God mode and free stamina
   wait as the state the button shows, so two clicks never cancel each other out.
 
 ## Fights

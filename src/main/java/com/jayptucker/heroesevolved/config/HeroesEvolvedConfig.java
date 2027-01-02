@@ -39,7 +39,7 @@ public final class HeroesEvolvedConfig {
     public static final class Common {
         /** The switches of the old world's events (events/WorldEvent), and of the few that could run in the new world. Ask {@code WorldEvent.on}. */
         public final java.util.Map<com.jayptucker.heroesevolved.events.WorldEvent, ModConfigSpec.BooleanValue> oldWorldEvents, newWorldEvents;
-        /** Write the FTB Quests chapter that mirrors the Journal's Objectives, when FTB Quests is installed (compat/ftbquests). */
+        /** Write the FTB Quests chapter that mirrors the Objectives, when FTB Quests is installed (compat/ftbquests). */
         public final ModConfigSpec.BooleanValue ftbQuestsChapter;
         public final ModConfigSpec.IntValue maximumLevel;
         public final ModConfigSpec.LongValue baseMasteryPerLevel;
@@ -279,9 +279,9 @@ public final class HeroesEvolvedConfig {
             builder.pop();
             builder.pop();
             builder.push("compat");
-            ftbQuestsChapter = builder.comment("With FTB Quests installed, write a Heroes Evolved chapter (a quest for each of the Journal's Objectives)",
+            ftbQuestsChapter = builder.comment("With FTB Quests installed, write a Heroes Evolved chapter (a quest for each of the Objectives)",
                             "to config/ftbquests/quests/chapters/heroes_evolved.snbt when the server starts, if that file is missing.",
-                            "Its rewards are the Journal's own, so a reward claimed in one is not paid again in the other.",
+                            "It only follows them: each pays its reward by itself, the moment it is done.",
                             "Delete the file to have it written fresh; turn this off to keep your pack's quests as they are.")
                     .define("ftbQuestsChapter", true);
             builder.pop();

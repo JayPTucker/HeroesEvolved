@@ -168,7 +168,7 @@ public final class AdminPreview {
             String at = size + (side == Side.OLD ? "old-" : "new-");
             open(() -> AdminScreen.show(side, Page.PLAYER));
             photo(at + "1-player");
-            for (Part part : new Part[] {Part.LEVEL, Part.SKILLS, Part.TRAVEL, Part.BODY, Part.JOURNAL, Part.MORE}) { turn(() -> AdminScreen.showPart(side, part)); photo(at + "1-player-" + part.name().toLowerCase(java.util.Locale.ROOT)); }
+            for (Part part : new Part[] {Part.LEVEL, Part.SKILLS, Part.TRAVEL, Part.BODY, Part.OBJECTIVES, Part.MORE}) { turn(() -> AdminScreen.showPart(side, part)); photo(at + "1-player-" + part.name().toLowerCase(java.util.Locale.ROOT)); }
             turn(() -> AdminScreen.show(side, Page.STORY));
             photo(at + "2-story");
             for (int i = 1; i <= 3; i++) { then(() -> { if (MC.screen instanceof AdminScreen s) s.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN, 0, 0); }); photo(at + "2-story-down-" + i); }
@@ -418,7 +418,7 @@ public final class AdminPreview {
     private static void tools() {
         then(() -> act(MC, AdminActionPayload.Action.TOGGLE_GOD_MODE, 1));
         // Tips and a journal, on the Player page.
-        open(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        open(() -> AdminScreen.showPart(Side.OLD, Part.OBJECTIVES));
         press("Replay tips"); press("Give civilian journal"); press("Give tuned radio");
         asks("ADMIN_GUIDANCE", "reset receipts, a real journal and a radio", p -> {
             var data = p.getData(ModDataAttachments.GUIDANCE);
@@ -525,7 +525,7 @@ public final class AdminPreview {
         press("Clear selected's plants"); pause(8);
         asks("ADMIN_GARDEN", "and clears it", p -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants"));
         // An objective, marked done from the Player page.
-        open(() -> AdminScreen.showPart(Side.OLD, Part.JOURNAL));
+        open(() -> AdminScreen.showPart(Side.OLD, Part.OBJECTIVES));
         then(() -> { var me = mine(MC); objectivesBefore = me == null ? -1 : me.objectives().size(); });
         press("Complete"); fresh();
         test("ADMIN_OBJECTIVES", "Complete marks one objective done", () -> mine(MC) != null && mine(MC).objectives().size() == objectivesBefore + 1);

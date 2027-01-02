@@ -1,7 +1,7 @@
 # Power Levels and keys
 
-The Guide, the book *Activating Evolution*, explains controls, skill assignments and progression in game, including
-your current Evolved trial. Optional field notes introduce these rules as you play; see [Player guidance](player-guidance.md).
+Each move's card in Loadout explains it, and tips introduce these rules as you play; see [Player guidance](player-guidance.md).
+Point at the **Mastery bar** along the foot of the hero menu for where Mastery comes from and your current Evolved trial.
 
 ## Power Level 1 to 20
 
@@ -155,8 +155,8 @@ counts alone. Creative and spectating players don't count.
 - **Mob farms.** A farm that drops mobs to one heart before you finish them leaves high-level mobs with more left: lengthen
   the drop, or ask the server to lower the strength.
 
-With Jade, looking at a toughened mob shows **Keeps pace with Level N** and what that gave it. *Activating Evolution* →
-Growing stronger explains it in game.
+With Jade, looking at a toughened mob shows **Keeps pace with Level N** and what that gave it. A tip explains it
+in game, once your power is at Level 3.
 
 **Server settings** (`heroesevolved-common.toml`, section `mobs`): `levelScaling` (true) switches it on or off, and
 `levelScalingStrength` (1.0, from 0 to 2) multiplies the per-level bonus (2: three times the health and twice the damage
@@ -220,7 +220,7 @@ Level 20 needs the Mastery **and** a feat:
 | Cryokinesis, Empathic Mimicry, Flight, Invisibility, Pyrokinesis, Telekinesis, Telepathy | Defeat 60 enemies, each within three seconds of using your power |
 
 Trial progress counts from awakening, in either order: finish the trial early and you Evolve the
-moment you reach the Mastery. Your progress is in *Activating Evolution*, Field Notes, under Growing stronger.
+moment you reach the Mastery. Point at the Mastery bar along the foot of the hero menu to see your feat and how far you have got.
 
 **Defeats** count by the same rules as combat Mastery above: hostile mobs only, none from spawners or spawn eggs, and only
 the first twelve of each mob type in a 256-block region, whether or not you used a power on them. The last blow can be any

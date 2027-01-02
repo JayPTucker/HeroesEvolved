@@ -172,7 +172,7 @@ all in the room with her.
 - **The portal takes four offerings, one on each side of its frame.** One of the four has to be the Space-Time user. Everybody still has to be Power Level 16
   or higher.
 - **It says what is missing.** With fewer than four: *"The eyes want four of you. There are three."* Without them: *"Somebody who can bend time has to stand
-  here."* The Journal says it before you set out, so nobody makes the trip for nothing.
+  here."* The panel on the right of the screen says it before you set out, so nobody makes the trip for nothing.
 - **The last side is kept.** If three have given and none of them has Space-Time, only that player can give the fourth: *"One place is left, and it is kept for
   somebody who can bend time."*
 - **It is only asked at the door.** Once the End is open, people can come and go as they do now, and nobody is thrown out because a friend had to log off.
@@ -194,7 +194,7 @@ Aurora and Sunborn for the other three. Every scene can count on them.
 - The game writes down who crossed together. Those are the ones it waits for.
 - **The story has a reason for it.** Lily counted: *"I saw three. Where's your third?"* Guynorman won't start until you're all in, and
   the town is open to you while you wait. **Peter's shop isn't:** there's a note on the door, *"Gone to look at something. Back soon. P."*
-- The Journal says who is missing.
+- The panel says who is missing.
 - **If you're all online but far apart,** everyone gets one question: *be there?* Yes brings you. After *Not yet* nobody asks you again
   for ten minutes (it was one until December 28, 2026, and Peter never let up; [the setting](the-new-world.md#for-server-owners-how-often-the-story-calls)).
 - **If somebody stops playing,** you take them off that list in the admin menu, and can give their power to someone else (decided). They see
@@ -391,7 +391,7 @@ silver watch, and a canvas shop apron with a pencil in the pocket.
 >
 > **"Is Sylar dead?"** "I never saw him come out. I look at people's hands. He never could leave a watch alone."
 
-- **Once his shop is open again** the Journal sends you to him, and you tell him about the needles ([Tomas](#tomas)). *"They knew your names? ...I've heard about the tall ones for forty years. I never
+- **Once his shop is open again** the panel sends you to him, and you tell him about the needles ([Tomas](#tomas)). *"They knew your names? ...I've heard about the tall ones for forty years. I never
   thought to ask who they used to be."* He's the one who works out where they came from.
 - **He might be wrong about Guynorman,** and he says so. Guynorman does nothing bad in this chapter, and when Lily goes missing he's only a
   father. So you don't know whom to believe, and by Chapter Two Peter was right, partly because of what you all kept from him.
@@ -506,7 +506,7 @@ He goes. After dark he comes back, with a lamp and an armful of blankets:
 - **The last call waits until everyone who crossed is online,** and until the Endborn have been to see you once. So nobody misses either.
 - **When you come out of the ship** he's calling. You tell him they've moved her, to Noonday. *"Noonday? That's the survey people. What would, no.
   No. Just bring her home."*
-- If you've lost yours he has a spare, and the Journal tells you he's calling.
+- If you've lost yours he has a spare, and the panel tells you he's calling.
 - **It goes quiet inside the ship and at Noonday,** so he doesn't know what happened until you tell him.
 
 ### Guynorman in Chapter One
@@ -826,7 +826,7 @@ comes through cracked but standing, and so does the tower, burned black round th
 
 ## First-day directions
 
-**The problem now:** after landing, the Journal can still send you to the old world's stronghold, the objectives are all from
+**The problem now:** after landing, the Journal (the page that kept the story's leads until January 2027) can still send you to the old world's stronghold, the objectives are all from
 the old world, and nothing points to a town.
 
 ### The loading fall
@@ -867,11 +867,11 @@ ears and LOADING at the bottom right, its O the title screen's eclipse.
 
 He wrecks the top half himself, in front of you, at the start of Chapter Two.
 
-### What the Journal says
+### What the tracker says
 
-The lead always says one thing: what to do next.
+The lead always says one thing: what to do next. The panel on the right of the screen has it in a few words, and in full while you hold the player-list key (Tab).
 
-| When | The Journal's lead |
+| When | The lead |
 | --- | --- |
 | Just landed | You're alive, and your power is gone. There was a town, to the *north-east*. The others may have seen it too. |
 | In the town | Somebody lives under the white dome, and you know him. |
@@ -900,7 +900,7 @@ You can walk up to either whenever you like.
 
 ### Objectives: New
 
-A page of its own for Volume Two. The old world's objectives are kept but no longer tracked once you cross, and a brand-new
+Volume Two's own, each paid the moment it is done. The old world's objectives are kept but no longer tracked once you cross, and a brand-new
 player never sees them. The rewards are things you need with empty pockets.
 
 | Objective | Reward |
@@ -925,7 +925,7 @@ player never sees them. The rewards are things you need with empty pockets.
 - The ship's log says one of them "wears Tomas's coat". It becomes *"One wears a baker's coat with a name in the collar"*, so
   the coat is his own.
 - One-time tips: landing, the first town, and that water stops the tall ones from folding.
-- Someone who joins later gets a short catch-up in the Journal and the lead for where the world is now.
+- Someone who joins later gets a short catch-up in chat and the lead for where the world is now.
 
 ### Rumours of the tall ones
 
@@ -1049,7 +1049,7 @@ new. Until then, test worlds are fine.
 | --- | --- |
 | **Fewer than four,** or nobody with Space-Time | The End's portal won't open, so Volume Two can't begin yet ([It takes four](#it-takes-four)) |
 | **Four or more** | The story moves for everyone who crossed, together. People who joined them later come along |
-| **This world never had a Peter** (its End was won before the way back existed, and nobody did it before crossing) | He isn't in the town. Nothing in the story waits for him: the Journal leaves out his steps, Lily sends you to the barn, she bought her compass at the post office, and at the end there's only the note on the door |
+| **This world never had a Peter** (its End was won before the way back existed, and nobody did it before crossing) | He isn't in the town. Nothing in the story waits for him: the lead leaves out his steps, Lily sends you to the barn, she bought her compass at the post office, and at the end there's only the note on the door |
 | **One of the four stops playing** | You take them off the list in the admin menu and give their power to someone else (decided). The story carries on with fewer than four: the rule is only for getting in |
 | **A second team on the same server** | There is one Lily and one Guynorman in a world. A team that comes after it has happened finds the lab wrecked, hears it from the town, and starts with Chapter Two |
 | **Joined later, no power** | Same story. Their power comes from the Eclipse, the first of which is in the first few days. The Endborn leave them alone until then |
@@ -1183,7 +1183,7 @@ It's the same bright blue light every time, and every time it's bigger:
   different ink, from the night you told him about the flare and about Lily, he has added the big mirror over their heads, and *"It would stop it. Not yet.
   Nowhere near. Give them time."* **He had worked out how to save everyone, and he left without telling you.** Peter reads it out.
 - **So he knows which two of you to go for** when you fight him.
-- **The Journal shows both levels** from then on, so everyone knows who to help. The last step doesn't begin until both are ready, so nobody can spend it too early.
+- **The panel shows both levels** from then on, so everyone knows who to help. The last step doesn't begin until both are ready, so nobody can spend it too early.
 - **It fits the time.** Chapter One ends near Level 6. Level 15 is about eight more evenings with the story. The flare leaves you ten, or twelve if you
   slow it as far as it goes ([Pace](#pace)).
 - **If one of the two has stopped playing,** the admin menu gives their power to somebody else. With nobody left to give it to, somebody you bring home from the pods
@@ -1340,7 +1340,7 @@ for the run, and for the door and the title after it.
 - **Everyone in the film** is drawn as themselves (`Likeness`), and nobody is moved without saying yes. The Last Day's ready vote
   is the pattern to copy.
 - `Dungeons.pull` stops dragging compasses once the Ship's Compass is found. A later team needs another way to find the
-  ship: the Journal can give them its bearing.
+  ship: the panel can give them its bearing.
 - `Structure` searches are slow: find the nearest town once per landing and keep the answer, as `Observatory.nearest` does.
 - `EndbornEntity` has no way to live outside a dungeon yet but the admin command. Its folding (`beside`, `stand`) picks a
   spot next to its target whether or not it can see it, which would put it inside a shut house.

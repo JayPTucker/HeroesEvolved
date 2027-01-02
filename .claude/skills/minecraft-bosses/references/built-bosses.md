@@ -316,7 +316,7 @@ The Dragon was Sylar all along: at zero health it falls (`EndBattle.FALL`), laug
 his Inheritance runs as before; his death opens a black hole (`endgame/hole`). Player doc:
 [the-living-seal.md](../../../../docs/the-living-seal.md). What it taught:
 
-- **A twist must leave no trace before it lands.** No Guide line, painting, sound, colour or tell may hint at it, and
+- **A twist must leave no trace before it lands.** No tip, painting, sound, colour or tell may hint at it, and
   text that names the twist has to be hidden too: the `false_victory` and `inheritance` advancements are `hidden`, the
   Inheritance Core's JEI page doesn't name Sylar, the hilt (`hiro_sword_shards`) is out of the creative tab and JEI.
   `EndBattleGameTests.nothingHintsAtSylarBeforeTheFall` checks the keys and the advancements. `tools/generate-end-assets.py`
@@ -455,7 +455,7 @@ body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps
   the camera for an earlier beat must clear it (`fix(null, null)`) before a film it photographs; and a film clock read
   each client tick can skip a value, so a preview acts on every beat between the last one seen and now.
 - **Torn items are gone, and the relics are never torn.** `Inrush.tearable` skips Hiro's sword and hilt, the necklace,
-  the Guide, the Inheritance Core, anchors, discs and the Dragon egg; the art flies the real item (`Canvas.item`) from
+  tips, the Inheritance Core, anchors, discs and the Dragon egg; the art flies the real item (`Canvas.item`) from
   the player's pack into the hole on `HoleGeometry.flying`, so the server's removal and the drawing agree.
 - **A set piece needs both ends, and only the network says so.** `SetPiecePayload` writes `target` unchecked, so a
   piece sent with a null target encodes fine in single player and drops a real client with an `EncoderException` on a

@@ -254,7 +254,6 @@ final class PeterLand {
             new Topic(null, "", ALWAYS, k -> List.of("That's Hugh's lamp. ...It's still lit. You'd think somebody would have had to put some oil in it by now.",
                     "Red means stop. That's all it ever meant. Only that one means it. Give it a rap, and see how fast anybody gets to you.",
                     "If you're the running sort, it holds your place for you. Stop a moment, have a look round, and off you go again as fast as you came. Three seconds. Don't stop for a chat."), held("red_signal_lamp")),
-            new Topic(null, "", ALWAYS, k -> List.of("I read that till the back came off. He'd got more of it right than he ever got to find out. Keep it dry."), held("activating_evolution")),
             new Topic(null, "", ALWAYS, k -> List.of("I know what that is. People got hurt over it, and I knew some of them. It won't do anything here. It was made to wake what we had at home, and there's none of that left to wake. ...Good."), held("formula_vial", "formula_syringe", "regenerative_blood_sample", "isolated_catalyst", "unstable_compound")),
             new Topic(null, "", ALWAYS, k -> List.of("Put that down. Gently. It's a sickness, and it eats our sort's powers till there's nothing left to eat. The cure looks a lot like it. I'd want that one in my other hand before I opened this one."), held("shanti_strain")),
             new Topic(null, "", ALWAYS, k -> List.of("That's the cure. Drink it, or give it to whoever's coughing. Don't wait till they feel better. They won't."), held("shanti_cure")));

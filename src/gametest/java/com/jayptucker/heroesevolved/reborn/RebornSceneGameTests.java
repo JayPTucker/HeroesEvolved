@@ -238,7 +238,7 @@ public final class RebornSceneGameTests {
                     s.right.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
                     h.assertTrue(Tour.waits(s.world, her) instanceof String why && !why.contains("Right") && !why.contains("power"), "Still not, and she can't say who: " + Tour.waits(s.world, her));
                     h.assertTrue(Team.missing(s.server).equals(List.of(NewPowers.REDSHIFT)) && Reborn.lead(s.left).contains("team of Evolved people") && RebornAdmin.status(s.server).contains("HELD UP: nobody here has Redshift"),
-                            "The Journal and the console say so before she has begun: " + RebornAdmin.status(s.server));
+                            "The tracker and the console say so before she has begun: " + RebornAdmin.status(s.server));
                     s.data.flag(Team.ANYONE, true);
                     h.assertTrue(Tour.waits(s.world, her) == null, "Unless an admin lets them past");
                     s.data.flag(Team.ANYONE, false);
@@ -307,7 +307,7 @@ public final class RebornSceneGameTests {
         s.play(h, List.of(
                 () -> { h.assertTrue(!Girders.playing() && Dialogue.of(s.left) == null && Dialogue.of(s.right) == null, "She asks nobody over"); return quiet.getAsBoolean(); },
                 () -> {
-                    h.assertTrue(Reborn.lead(s.left).contains("team of Evolved people"), "The Journal says what it waits for: " + Reborn.lead(s.left));
+                    h.assertTrue(Reborn.lead(s.left).contains("team of Evolved people"), "The tracker says what it waits for: " + Reborn.lead(s.left));
                     Tour.talk(s.left, Lily.actor());
                     Dialogue.Talk talk = Dialogue.of(s.left);
                     h.assertTrue(talk != null && talk.line().contains("There is one more thing"), "It isn't over: " + (talk == null ? null : talk.line()));

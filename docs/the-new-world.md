@@ -50,7 +50,7 @@ is shown the same one, each from where they came down. (With that title switched
 way it is.)
 
 - **The tracker** at the side of the screen says how far it is and which way, until you walk into the town. It goes by
-  itself once you are there. (Hide the tracker in the Journal and this goes with it.)
+  itself once you are there. (Hide the panel in Settings and this goes with it.)
 - **By night the dome's lamp sweeps the sky,** as a lighthouse's does, and it can be seen from more than a kilometre off.
   The street lamps show from far off too, as points of light.
 - **It is a town like the others** ([below](#towns)), with everything one can have: the hall and its green, the
@@ -67,14 +67,15 @@ with an observatory that anyone comes to.
 
 ## What to do next
 
-From the moment you get up, three things tell you where you are up to:
+There is no journal to keep and no book to read here. From the moment you get up, **the panel on the right of your screen**
+says one thing, what to do next, with the way there and how far.
 
-- **The Journal** (**J**). Its first chapter is **"Reborn"**, "Volume Two, Chapter One". It says one thing: what to do next. Under
-  that is who fell with you, and who of them isn't in the town yet. If you joined after the others, it
-  also says what you missed.
-- **The tracker** at the side of the screen has the same thing in a few words, with the way there and how far.
-- **Objectives.** Volume Two has its own, and each is listed when the story gets near it, so the list never tells you what is
-  coming.
+- **Hold the player-list key** (Tab) and it opens out: the whole of what is known, who isn't in the town yet, and the
+  objective you are on. It also opens by itself for a moment when what to do next changes.
+- **Objectives** pay you the moment you have done them. Each comes up when the story gets near it, so nothing tells you
+  what is coming.
+- **Joined after the others?** Chat tells you what you missed, once, as you reach the town.
+- **Settings** in the hero menu (**P**, before your power wakes too) hides the panel.
 
 It is **one story for the whole world**, and it moves for everyone who fell together: whoever crossed within two hours of the first
 of you, and whoever helped open the End's portal. Someone who joins later comes along, but nobody waits for them. If one of you
@@ -101,7 +102,7 @@ never changed: dying anywhere else costs what it always does on your server. Wit
 
 The way there isn't part of a mission.
 
-**This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the Journal tells you what there is to do there.
+**This chapter is being built.** So far it goes as far as the men behind the glass, who know where Lily is: after that the panel tells you what there is to do there.
 
 ### The first day in the town
 
@@ -347,7 +348,7 @@ time they come in, and leaving, dying or a restart never loses it or changes it.
 **The Formula does nothing here.** With no Regeneration there is nobody to draw it from, and an old vial
 wakes nothing, whatever you have. Use it anyway and you keep the dose, and nobody is sick.
 
-**No power yet?** The Journal (**J**) says what you're waiting for, and when the sun next goes dark.
+**No power yet?** The panel on the right of your screen, opened out, says what you're waiting for, and when the sun next goes dark.
 
 ## The day the sun is struck
 
@@ -531,7 +532,7 @@ What burned is kept with the record of their crossing, so **Undo** can give it b
 
 When a scene of the story is waiting and you're somewhere else, you're asked once whether you'll come. Say **Not yet** and
 you're left alone for ten minutes, even if you look in and walk off again. Guynorman's calls for help over his radio keep to the same pace. The
-Journal and the tracker always say where to go. In `config/heroesevolved-common.toml`, under `[newWorld]`:
+panel on the right always says where to go. In `config/heroesevolved-common.toml`, under `[newWorld]`:
 
 | Setting | What it does | Usual |
 | --- | --- | --- |

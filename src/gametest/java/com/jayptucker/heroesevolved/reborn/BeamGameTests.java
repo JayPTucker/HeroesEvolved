@@ -235,7 +235,7 @@ public final class BeamGameTests {
             h.assertTrue(!Team.may(s.server, s.both(), Team.Quest.TABLE), "One of the two isn't enough");
             h.assertTrue(EndBattleGameTests.heard(s.left, "team of Evolved people") > 0 && EndBattleGameTests.heard(s.left, "Sunborn") == 0, "It says why, and names nothing nobody knows of yet");
             h.assertTrue(Team.missing(s.server).equals(List.of(NewPowers.SUNBORN)) && Reborn.lead(s.left).contains("team of Evolved people") && RebornAdmin.status(s.server).contains("HELD UP: nobody here has Sunborn"),
-                    "The Journal and the console say what holds it up: " + RebornAdmin.status(s.server));
+                    "The tracker and the console say what holds it up: " + RebornAdmin.status(s.server));
             // Two of them are enough, whoever else came down with them and isn't on.
             RebornData.get(s.server).cast.put(java.util.UUID.randomUUID(), "Away");
             net.minecraft.server.level.ServerLevel world = NewWorld.world(s.server);
