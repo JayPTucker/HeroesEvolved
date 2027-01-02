@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.effects.FilmBodies;
 import com.jayptucker.heroesevolved.client.effects.intro.MomentFilm;
 import com.jayptucker.heroesevolved.client.effects.setpiece.LastNightArt;
@@ -274,7 +275,7 @@ public final class LastNightFilm {
         a.shownPose = a.previousPose = pose;
         a.poseSince = 0;
         a.tickCount = Math.max(1, Mth.floor(age));
-        Minecraft.getInstance().getEntityRenderDispatcher().render(a, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, age - Mth.floor(age), stack, buffers, LevelRenderer.getLightColor(where, BlockPos.containing(at.add(0, 1.4, 0))));
+        Careful.draw(a, stack, buffers, into -> Minecraft.getInstance().getEntityRenderDispatcher().render(a, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, age - Mth.floor(age), stack, into, LevelRenderer.getLightColor(where, BlockPos.containing(at.add(0, 1.4, 0)))));
     }
 
     // ------------------------------------------------------------------ the sky

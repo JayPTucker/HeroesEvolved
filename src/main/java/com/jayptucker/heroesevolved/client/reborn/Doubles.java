@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.reborn;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
@@ -38,6 +39,6 @@ final class Doubles {
         a.shownPose = a.previousPose = pose;
         a.poseSince = 0;
         a.tickCount = Mth.floor(age);
-        Minecraft.getInstance().getEntityRenderDispatcher().render(a, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, age - Mth.floor(age), stack, buffers, light);
+        Careful.draw(a, stack, buffers, to -> Minecraft.getInstance().getEntityRenderDispatcher().render(a, at.x - cam.x, at.y - cam.y, at.z - cam.z, yaw, age - Mth.floor(age), stack, to, light));
     }
 }

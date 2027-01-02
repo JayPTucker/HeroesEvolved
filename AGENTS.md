@@ -223,6 +223,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   `float` is a `float`, too coarse past 8,388,608: far out (`CompanyDrone.beam` casts to `double`), and for **any clock in a world
   months old** (`getGameTime() + partial` moved films ten times a second; use `FilmClock`, `Canvas.now`, or `% 24000` first:
   `tools/clock-check.py`).
+- **Our films and copies draw a body through `Careful.draw`:** other mods' gear breaks in them (compat.md).
 - **No character speaks in chat:** every line goes to the dialogue box (`story/dialogue/Speech`); only background words
   (mid-fight, a crowd) stay in chat, by `Speech.aside`. Narration goes to chat, one line per beat; no captions.
 - **Original work only.** Characters adapt the Heroes series, but lines, looks, numbers, emblems, music and sound are our

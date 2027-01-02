@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor;
 import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.vibe.VibeGeometry;
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.netty.buffer.Unpooled;
 import net.minecraft.client.Minecraft;
@@ -139,7 +138,7 @@ public final class BreachViewActors {
 
     void draw(Minecraft mc, BreachViewPayload info, Vec3 camera, boolean front, long now, float partial) {
         if (actors.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         float progress = Mth.clamp((now - receivedAt + partial) / BreachActorsPayload.UPDATE_TICKS, 0, 1);
         PoseStack pose = new PoseStack();
         var rotation = VibeGeometry.rotation(info.farNormal(), info.farYaw(), info.normal(), info.yaw());
@@ -162,10 +161,10 @@ public final class BreachViewActors {
                 pose.translate(seen.x, seen.y, seen.z);
                 pose.mulPose(rotation);
                 pose.translate(renderOffset.x, renderOffset.y, renderOffset.z);
-                renderer.render(actor.entity, actor.entity.getYRot(), partial, pose, buffers, LightTexture.pack(light & 15, light >> 4));
+                Careful.draw(actor.entity, pose, buffers, to -> renderer.render(actor.entity, actor.entity.getYRot(), partial, pose, to, LightTexture.pack(light & 15, light >> 4)));
                 pose.popPose();
+                buffers.endBatch();
             }
-            buffers.endBatch();
         } finally {
             drawing = false;
             dispatcher.overrideCameraOrientation(cameraRotation);

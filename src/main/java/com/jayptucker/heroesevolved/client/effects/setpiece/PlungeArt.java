@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.client.hole.PlungeFilm;
 import com.jayptucker.heroesevolved.endportal.PlungeGeometry;
 import com.jayptucker.heroesevolved.endportal.PortalGeometry;
@@ -592,7 +593,7 @@ public final class PlungeArt {
                 pose.translate(at.x, at.y, at.z);
                 pose.mulPose(new Quaternionf().rotationYXZ(t * (.021F + .008F * hash(3901, i)) + i * 2, t * (.034F + .012F * hash(3903, i)) + i, .5F * sin(t * .03F + i)));
                 pose.translate(0, -.9, 0);
-                dispatcher.render(who, 0, 0, 0, 0, partial, pose, buffers, LightTexture.pack(Math.round(lit), Math.round(lit)));
+                Careful.draw(who, pose, buffers, to -> dispatcher.render(who, 0, 0, 0, 0, partial, pose, to, LightTexture.pack(Math.round(lit), Math.round(lit))));
             }
             buffers.endBatch();
         } finally {

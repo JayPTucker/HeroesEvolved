@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.client.effects.Careful;
 import com.jayptucker.heroesevolved.network.FormLibraryPayload;
 import com.jayptucker.heroesevolved.network.MorphChoicePayload;
 import com.jayptucker.heroesevolved.client.MorphClient;
@@ -225,7 +226,7 @@ public final class FormWheelScreen extends Screen {
         model.yHeadRot = model.yHeadRotO = 180 + yaw;
         model.setXRot(0);
         Quaternionf pose = new Quaternionf().rotateZ(Mth.PI).mul(new Quaternionf().rotateX(-12 * Mth.DEG_TO_RAD));
-        InventoryScreen.renderEntityInInventory(graphics, x, y, scale, new Vector3f(0, model.getBbHeight() / 2, 0), pose, null, model);
+        Careful.layers(() -> InventoryScreen.renderEntityInInventory(graphics, x, y, scale, new Vector3f(0, model.getBbHeight() / 2, 0), pose, null, model));
     }
 
     private void centred(GuiGraphics graphics, String text, int x, int y, int color) {

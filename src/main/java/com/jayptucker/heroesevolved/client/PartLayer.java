@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.PartModel.Matter;
+import com.jayptucker.heroesevolved.client.effects.Nowhere;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.shapeshift.PartGeometry;
@@ -125,7 +126,7 @@ public final class PartLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             try {
                 PoseStack pose = event.getPoseStack();
                 // Posed the way vanilla poses it, and drawn into nothing if it isn't there.
-                MultiBufferSource to = hidden ? type -> NOTHING : event.getMultiBufferSource();
+                MultiBufferSource to = hidden ? type -> new Nowhere() : event.getMultiBufferSource();
                 if (right) renderer.renderRightHand(pose, to, event.getPackedLight(), p); else renderer.renderLeftHand(pose, to, event.getPackedLight(), p);
                 ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm, sleeve = right ? renderer.getModel().rightSleeve : renderer.getModel().leftSleeve;
                 if (!hidden) ground(pose, event.getMultiBufferSource(), event.getPackedLight(), p, partial, (out, colour) -> { arm.render(pose, out, event.getPackedLight(), OverlayTexture.NO_OVERLAY, colour); sleeve.render(pose, out, event.getPackedLight(), OverlayTexture.NO_OVERLAY, colour); });
@@ -133,15 +134,6 @@ public final class PartLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             } finally { rendering = false; }
         }
     }
-    /** Where an arm that isn't there is drawn. */
-    private static final VertexConsumer NOTHING = new VertexConsumer() {
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
-    };
     /** An arm a gesture is made with, in first person, already placed. True if theirs isn't to be drawn as well. */
     public static boolean firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm which, ModelPart arm, float partial) {
         if (SeenParts.of(player.getId()) == null) return false;

@@ -170,8 +170,12 @@ public final class Likeness {
      * without its texture, light and normal, and crashed the game at the next flush (December 2026).
      */
     public static MultiBufferSource as(MultiBufferSource buffers, RenderType type, float alpha, int tint) {
-        return asked -> glint(asked) || !redrawable(asked, type) ? Nowhere.INSTANCE
-                : new Fade(buffers.getBuffer(type), alpha, (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F);
+        return new Through(buffers) {
+            @Override public VertexConsumer getBuffer(RenderType asked) {
+                return glint(asked) || !redrawable(asked, type) ? new Nowhere()
+                        : new Fade(inner.getBuffer(type), alpha, (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F);
+            }
+        };
     }
 
     /** {@code buffers} with everything drawn into them see-through at {@code alpha}, coloured {@code tint}: a whole renderer's work, faded. */
@@ -189,7 +193,7 @@ public final class Likeness {
     private static void armor(HumanoidModel<?> body, boolean slim, Gear gear, EquipmentSlot slot, PoseStack pose, MultiBufferSource buffers, int light) {
         ItemStack stack = gear.armor(slot);
         if (!(stack.getItem() instanceof ArmorItem item) || item.getEquipmentSlot() != slot || BROKEN.contains(stack.getItem())) return;
-        try {
+        if (!Careful.draw("On a copy, " + stack.getItem(), pose, buffers, to -> {
             boolean legs = slot == EquipmentSlot.LEGS;
             HumanoidArmorModel<LivingEntity> base = base(slim, legs);
             ((HumanoidModel) body).copyPropertiesTo(base);
@@ -205,19 +209,16 @@ public final class Likeness {
                 int colour = wearer == null ? (layer.dyeable() ? fallback : -1) : extensions.getArmorLayerTintColor(stack, wearer, layer, i, fallback);
                 if (colour == 0) continue;
                 var texture = wearer == null ? layer.texture(legs) : ClientHooks.getArmorTexture(wearer, stack, layer, legs, slot);
-                model.renderToBuffer(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY, colour);
+                model.renderToBuffer(pose, to.getBuffer(RenderType.armorCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY, colour);
             }
             ArmorTrim trim = stack.get(DataComponents.TRIM);
             if (trim != null) {
                 TextureAtlasSprite sprite = Minecraft.getInstance().getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET)
                         .getSprite(legs ? trim.innerTexture(item.getMaterial()) : trim.outerTexture(item.getMaterial()));
-                model.renderToBuffer(pose, sprite.wrap(buffers.getBuffer(Sheets.armorTrimsSheet(trim.pattern().value().decal()))),
+                model.renderToBuffer(pose, sprite.wrap(to.getBuffer(Sheets.armorTrimsSheet(trim.pattern().value().decal()))),
                         light, OverlayTexture.NO_OVERLAY);
             }
-        } catch (RuntimeException broken) {
-            BROKEN.add(stack.getItem());
-            HeroesEvolved.LOGGER.warn("An afterimage could not draw {}; it is left off copies from now on", stack.getItem(), broken);
-        }
+        })) BROKEN.add(stack.getItem());
     }
 
     private static void hand(HumanoidModel<?> body, Gear gear, HumanoidArm arm, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -227,21 +228,17 @@ public final class Likeness {
         boolean left = arm == HumanoidArm.LEFT;
         ItemDisplayContext context = left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         pose.pushPose();
-        try {
+        if (!Careful.draw("On a copy, " + stack.getItem(), pose, buffers, to -> {
             // ItemInHandLayer's own placement.
             body.translateToHand(arm, pose);
             pose.mulPose(Axis.XP.rotationDegrees(-90));
             pose.mulPose(Axis.YP.rotationDegrees(180));
             pose.translate((left ? -1 : 1) / 16F, .125F, -.625F);
             if (gear.wearer() != null)
-                mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(gear.wearer(), stack, context, left, pose, buffers, light);
-            else mc.getItemRenderer().renderStatic(stack, context, light, OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
-        } catch (RuntimeException broken) {
-            BROKEN.add(stack.getItem());
-            HeroesEvolved.LOGGER.warn("An afterimage could not draw {}; it is left off copies from now on", stack.getItem(), broken);
-        } finally {
-            pose.popPose();
-        }
+                mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(gear.wearer(), stack, context, left, pose, to, light);
+            else mc.getItemRenderer().renderStatic(stack, context, light, OverlayTexture.NO_OVERLAY, pose, to, mc.level, 0);
+        })) BROKEN.add(stack.getItem());
+        pose.popPose();
     }
 
     private static HumanoidArmorModel<LivingEntity> base(boolean slim, boolean legs) {
@@ -269,6 +266,7 @@ public final class Likeness {
 
     /** {@code type} with blending on, so a vertex's alpha fades it; every other part of its state is its own. */
     static RenderType faded(RenderType type) {
+        if (FADED.size() > 4000) FADED.clear();
         return FADED.computeIfAbsent(type, t -> new RenderType(HeroesEvolved.MOD_ID + "_faded_" + t, t.format(), t.mode(), t.bufferSize(),
                 t.affectsCrumbling(), t.sortOnUpload(), () -> {
                     t.setupRenderState();
@@ -287,9 +285,14 @@ public final class Likeness {
     }
 
     /** A buffer source whose every buffer is see-through and coloured like the copy. */
-    record Faded(MultiBufferSource inner, float alpha, int tint) implements MultiBufferSource {
+    private static final class Faded extends Through {
+        private final float alpha;
+        private final int tint;
+        Faded(MultiBufferSource inner, float alpha, int tint) { super(inner); this.alpha = alpha; this.tint = tint; }
+        /** (By the name it is drawn under: someone who ends the kind they asked for means this one.) */
+        @Override public void endBatch(RenderType type) { super.endBatch(faded(type)); }
         @Override public VertexConsumer getBuffer(RenderType type) {
-            if (glint(type)) return Nowhere.INSTANCE;
+            if (glint(type)) return new Nowhere();
             return new Fade(inner.getBuffer(faded(type)), alpha, (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F);
         }
     }
@@ -304,15 +307,5 @@ public final class Likeness {
         @Override public VertexConsumer setUv1(int u, int v) { inner.setUv1(u, v); return this; }
         @Override public VertexConsumer setUv2(int u, int v) { inner.setUv2(u, v); return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { inner.setNormal(x, y, z); return this; }
-    }
-
-    private enum Nowhere implements VertexConsumer {
-        INSTANCE;
-        @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
-        @Override public VertexConsumer setColor(int red, int green, int blue, int alpha) { return this; }
-        @Override public VertexConsumer setUv(float u, float v) { return this; }
-        @Override public VertexConsumer setUv1(int u, int v) { return this; }
-        @Override public VertexConsumer setUv2(int u, int v) { return this; }
-        @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
     }
 }

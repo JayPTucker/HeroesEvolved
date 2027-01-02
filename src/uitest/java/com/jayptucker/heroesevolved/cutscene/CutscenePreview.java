@@ -51,7 +51,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class CutscenePreview {
     /** Ticks between photographs of a scene (only from FROM to TO), and how long one may take before it is called stuck. */
-    private static final int EVERY = Integer.getInteger("heroes.preview.every", 60), STUCK = 20 * 200,
+    private static final int EVERY = Integer.getInteger("heroes.preview.every", 60), STUCK = 20 * 360,
             FRAMES = Integer.getInteger("heroes.preview.frames", 0), FROM = Integer.getInteger("heroes.preview.from", 0), TO = Integer.getInteger("heroes.preview.to", 1_000_000);
 
     private static List<Cutscene> scenes;
@@ -61,9 +61,15 @@ public final class CutscenePreview {
     private static int startup, age, at = -1, since, shots, stop;
     /** What the server last said: ticks into the scene, or -1; and whether it is showing one at all. */
     private static volatile int ticks = -1;
-    private static volatile boolean showing, asked;
+    private static volatile boolean showing, asked, awake, taken;
+    /** Ticks until it is asked for again, if its place was still being built. */
+    private static volatile int wait;
+    private static boolean fresh;
+    /** Whether any of them is played in the new world, which is then made first and gone to once. */
+    private static boolean begun, there;
     private static boolean crowded;
     private static Vec3 home;
+    private static net.minecraft.world.level.Level homeLand;
     private static String capture, frame, pack;
     /** Ticks this client really drew the scene's own film: the server playing one that nobody sees is no showing. */
     private static int filmed;
@@ -137,6 +143,7 @@ public final class CutscenePreview {
         if (!started && ++startup >= 35 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
             scenes = chosen();
+            there = scenes.stream().anyMatch(FilmPerf::there);
             stop = Integer.getInteger("heroes.preview.stop", 0);
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(10);
@@ -147,7 +154,8 @@ public final class CutscenePreview {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("Cutscenes-" + System.currentTimeMillis(),
                     new LevelSettings("Cutscene Preview", GameType.SURVIVAL, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
-                    new WorldOptions(73, false, false),
+                    // (Volume Two's own are played in its first town, its dungeons and Noonday, which want a world with buildings in it.)
+                    new WorldOptions(there ? 20261222L : 73, there, false),
                     a -> a.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
@@ -168,10 +176,19 @@ public final class CutscenePreview {
             var things = List.of(Items.DIAMOND_PICKAXE, Items.BREAD, Items.TORCH, Items.OAK_LOG, Items.IRON_INGOT, Items.COOKED_BEEF, Items.ARROW, Items.BOW, Items.COBBLESTONE, Items.WATER_BUCKET);
             for (int i = 0; i < things.size(); i++) p.getInventory().setItem(i, new ItemStack(things.get(i), things.get(i).getDefaultMaxStackSize() > 1 ? 16 : 1));
         });
-        // (They wake in the bunker first: nothing is shown to anyone still in that scene.)
-        if (age == 300) next(mc);
+        // (They wake in the bunker first, which takes a slow computer longer: nothing is shown to anyone still in that scene.)
+        if (age >= 300 && there && !FilmPerf.landed) {
+            if (age % 20 == 0) server(p -> FilmPerf.land(p, scenes));
+            if (age > 12_000) { PreviewQuiet.report("CUTSCENE FAIL the new world was never ready"); PreviewQuiet.quit(); age = -1_000_000; }
+            return;
+        }
+        if (age >= 300 && !begun && age % 10 == 0) server(p -> awake = !com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p));
+        if (awake && !begun) { begun = true; next(mc); }
         if (at < 0) return;
-        if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p); });
+        if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p) || com.jayptucker.heroesevolved.newworld.LandFirst.waiting(p); });
+        // (The server has yet to take it up: it may be making land, or Odessa.)
+        if (!taken) { if (wait > 0 && --wait == 0) play(); if (++since > STUCK) { PreviewQuiet.report("CUTSCENE FAIL the server never took up " + scenes.get(at).id); PreviewQuiet.quit(); } return; }
+        if (since > 0 && fresh) { fresh = false; since = 0; }
         since++;
         Cutscene now = scenes.get(at);
         if (filming(now) && ++filmed > 0 && FRAMES > 0 && filmed % FRAMES == 0) frame = String.format(Locale.ROOT, "frames/%s/%05d.png", now.id, filmed);
@@ -190,12 +207,12 @@ public final class CutscenePreview {
             int film = filmed;
             boolean plays = shots > 0 && film > 40;
             server(p -> {
-                boolean back = home != null && p.level() == p.getServer().overworld() && p.position().distanceTo(home) < 1.5;
+                boolean back = home != null && p.level() == homeLand && p.position().distanceTo(home) < 1.5;
                 PreviewQuiet.check("CUTSCENE_" + now.id.toUpperCase(Locale.ROOT), plays && back && packed(p).equals(pack),
                         "it played (" + shots + " photographs, its film on screen for " + film / 20 + " s, " + done / 20 + " s with the dark), and they are back at " + p.position() + " in "
                                 + p.level().dimension().location() + (packed(p).equals(pack) ? " with everything they had" : " but their pack changed: " + packed(p)));
                 var server = p.getServer();
-                PreviewQuiet.check("CUTSCENE_" + now.id.toUpperCase(Locale.ROOT) + "_NOTHING", !HoleData.get(server).open() && NewWorldData.get(server).crossed(p.getUUID()) == null
+                PreviewQuiet.check("CUTSCENE_" + now.id.toUpperCase(Locale.ROOT) + "_NOTHING", !HoleData.get(server).open() && (there || NewWorldData.get(server).crossed(p.getUUID()) == null)
                                 && !EndData.get(server).completed && !com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).travelled(),
                         "and nothing of it is in the world's saves");
             });
@@ -220,12 +237,21 @@ public final class CutscenePreview {
         ticks = -1;
         showing = asked = crowded = false;
         server(p -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.alone());
+        taken = false;
+        fresh = true;
+        play();
+    }
+
+    private static void play() {
         int button = scenes.get(at).ordinal();
         server(p -> {
             home = p.position();
+            homeLand = p.level();
             pack = packed(p);
-            PreviewQuiet.report("CUTSCENE_PLAY " + AdminEvents.start(p.getServer(), p, AdminEvents.SHOW, button));
-            showing = Cutscenes.showing(p);
+            String said = AdminEvents.start(p.getServer(), p, AdminEvents.SHOW, button);
+            PreviewQuiet.report("CUTSCENE_PLAY " + said);
+            showing = Cutscenes.showing(p) || com.jayptucker.heroesevolved.newworld.LandFirst.waiting(p);
+            if (said.contains("still being built")) wait = 60; else taken = true;
         });
     }
 

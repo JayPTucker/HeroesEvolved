@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -151,7 +150,7 @@ public final class VibeEchoes {
             COPIES.clear();
             return;
         }
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 camera = event.getCamera().getPosition();
         for (var a : echoes) {
@@ -167,8 +166,8 @@ public final class VibeEchoes {
                 BROKEN.add(stand.getType());
                 HeroesEvolved.LOGGER.warn("Could not draw a Vibe echo of {}", stand.getType(), broken);
             }
+            buffers.endBatch();
         }
-        buffers.endBatch();
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

@@ -129,12 +129,30 @@ public final class FilmPerf {
                 a -> a.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
     }
 
-    private static boolean reborn() { return SCENES.stream().anyMatch(RebornCheck.FILMS::contains); }
+    private static boolean reborn() { return SCENES.stream().anyMatch(FilmPerf::there); }
+
+    /** Whether {@code c} is played in a place of the new world: its first town, Noonday, a relay station, or a dungeon. */
+    static boolean there(Cutscene c) {
+        return RebornCheck.FILMS.contains(c) || dungeon(c) != null || switch (c) {
+            case STEEL, REUNION, SUPPER, NIGHT, SIX, COUNTED, KITE, GOES, PULLS, CLIMBS, HOLDS, MENDS -> true;
+            default -> false;
+        };
+    }
+    /** The dungeon {@code c} is played in, or null. */
+    private static String dungeon(Cutscene c) {
+        return switch (c) {
+            case GLASS -> Freighter.NAME;
+            case MORNING -> com.jayptucker.heroesevolved.dungeon.Lighthouse.NAME;
+            case NINE_FIFTEEN -> com.jayptucker.heroesevolved.dungeon.Tunnel.NAME;
+            default -> null;
+        };
+    }
 
     private static int landing;
-    private static volatile boolean landed;
-    /** Across to the new world, down, and past the freighter once, as {@code reborn/RebornCheck} goes: then its scenes have somewhere to play. */
-    private static void land(ServerPlayer p) {
+    private static List<com.jayptucker.heroesevolved.dungeon.Dungeon> visits;
+    static volatile boolean landed;
+    /** Across to the new world, down, and past each dungeon {@code scenes} play in once, as {@code reborn/RebornCheck} goes: then they have somewhere to play. */
+    static void land(ServerPlayer p, List<Cutscene> scenes) {
         var server = p.getServer();
         ServerLevel world = NewWorld.world(server);
         switch (landing) {
@@ -148,10 +166,13 @@ public final class FilmPerf {
             case 2 -> {
                 BladeWounds.over(p);
                 RebornAdmin.to(server, Beat.TRACKER);
-                System.out.println("FILM_PERF_LAND " + DungeonAdmin.goNow(p, Dungeons.ALL.getFirst()));
+                visits = new ArrayList<>(Dungeons.ALL.stream().filter(d -> scenes.stream().anyMatch(c -> d.name().equals(dungeon(c)))).toList());
                 landing++;
             }
-            case 3 -> { if (Dungeons.run(Freighter.NAME) != null) landing++; }
+            case 3 -> {
+                if (visits.isEmpty()) landing++;
+                else System.out.println("FILM_PERF_LAND " + DungeonAdmin.goNow(p, visits.removeFirst()));
+            }
             default -> {
                 if (landing++ < 8) return;
                 RebornAdmin.to(server, Beat.FAR);
@@ -201,7 +222,7 @@ public final class FilmPerf {
         if (age == 160 && !Boolean.getBoolean("heroes.check.nojfr")) try (var first = new jdk.jfr.Recording(jdk.jfr.Configuration.getConfiguration("profile"))) { first.start(); }
         catch (Exception e) { System.out.println("FILM_PERF no recording: " + e); }
         if (reborn() && !landed) {
-            if (age >= 200 && age % 20 == 0) server(FilmPerf::land);
+            if (age >= 200 && age % 20 == 0) server(p -> land(p, SCENES));
             if (age > 6_000) { PreviewQuiet.report("FILM_PERF FAIL the new world was never ready (step " + landing + ")"); PreviewQuiet.quit(); age = -1_000_000; }
             if (at < 0) { waited = age; return; }
         }

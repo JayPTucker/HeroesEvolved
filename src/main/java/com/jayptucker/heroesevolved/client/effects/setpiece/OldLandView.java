@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientSeams;
 import com.jayptucker.heroesevolved.client.effects.EffectShaders;
+import com.jayptucker.heroesevolved.client.effects.OwnBuffers;
 import com.jayptucker.heroesevolved.network.OldLandPayload;
 import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -301,7 +302,7 @@ public final class OldLandView {
     }
     private static final double FURNISHED = 48;
     private static net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers() {
-        if (buffers == null) buffers = net.minecraft.client.renderer.MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        if (buffers == null) buffers = new OwnBuffers();
         return buffers;
     }
 
