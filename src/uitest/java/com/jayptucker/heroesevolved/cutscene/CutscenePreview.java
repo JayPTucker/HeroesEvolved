@@ -155,7 +155,7 @@ public final class CutscenePreview {
             mc.createWorldOpenFlows().createFreshLevel("Cutscenes-" + System.currentTimeMillis(),
                     new LevelSettings("Cutscene Preview", GameType.SURVIVAL, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
                     // (Volume Two's own are played in its first town, its dungeons and Noonday, which want a world with buildings in it.)
-                    new WorldOptions(there ? 20261222L : 73, there, false),
+                    new WorldOptions(Long.getLong("heroes.preview.seed", there ? 20261222L : 73), there, false),
                     a -> a.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
