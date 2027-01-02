@@ -559,6 +559,8 @@ takes about a minute and a half, and runs in the full suite.
 - **A new dimension must be listed for tests** in `src/gametest/resources/data/minecraft/worldgen/world_preset/flat.json`,
   or `server.getLevel(...)` returns null there.
 <!-- from fixing main's CI, December 2026 -->
+- **Running a failed part again on GitHub** (`rerun-failed-jobs`) leaves both tries' results, `results-6-try-1` and `-try-2`; "Every test" counts
+  each part's last one (`tools/test.py`, `last_tries`). Until January 2, 2027 both had one name, and a part that had passed could still be tallied as failed.
 - **Tests that fail only in CI's big run (no re-run there).** Eight failed on main at once; the causes, to check first:
   - *A key moved and the test still presses the old one,* or a number it hard-codes changed (Freeze went to
     Shift + H; slowed time's rate is `TimeGeometry.interval(0)`, not 7). Read the numbers from the geometry class.
