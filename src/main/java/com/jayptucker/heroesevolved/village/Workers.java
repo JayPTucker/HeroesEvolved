@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -106,8 +105,7 @@ public final class Workers {
         List<Villager> out = new ArrayList<>();
         for (Villager x : Villages.members(level, v.bell))
             if (!x.isBaby() && !x.isSleeping() && !x.isTrading() && !GiftedMobs.isGifted(x)
-                    && !x.getTags().contains(com.jayptucker.heroesevolved.travel.Travellers.TAG)
-                    && !x.getTags().contains(CompanyOps.PRISONER_TAG)) out.add(x);
+                    && !x.getTags().contains(com.jayptucker.heroesevolved.travel.Travellers.TAG)) out.add(x);
         return out;
     }
 
@@ -165,7 +163,7 @@ public final class Workers {
             crew.picked = now;
             release(level, crew);
             List<Villager> people = new ArrayList<>(Villages.members(level, s.bell));
-            people.removeIf(x -> x.isBaby() || x.isSleeping() || x.isTrading() || x.getTags().contains(CompanyOps.PRISONER_TAG)
+            people.removeIf(x -> x.isBaby() || x.isSleeping() || x.isTrading()
                     || com.jayptucker.heroesevolved.town.Shops.trade(x) != null);
             people.sort(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(s.center.getX(), s.center.getY(), s.center.getZ())));
             for (int i = 0; i < Math.min(CREW, people.size()); i++) crew.builders.add(people.get(i).getUUID());

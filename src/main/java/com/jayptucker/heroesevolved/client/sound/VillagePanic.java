@@ -35,12 +35,6 @@ public final class VillagePanic {
             double d = at.distanceToSqr(mc.player.position());
             if (d < best) { best = d; nearest = at; }
         }
-        for (var storm : com.jayptucker.heroesevolved.client.ClientOverloads.views()) {
-            if (storm.ended() || storm.dying()) continue;
-            double d = storm.eye.distanceToSqr(mc.player.position());
-            double heard = HEARD + storm.reach();
-            if (d < heard * heard && (nearest == null || d < best)) { best = d; nearest = storm.eye; }
-        }
         for (var flare : com.jayptucker.heroesevolved.client.ClientDistress.all()) {
             if (flare.kind() != com.jayptucker.heroesevolved.radio.EmergencyBand.Trouble.RENEGADE.ordinal()) continue;
             double d = flare.at().distanceToSqr(mc.player.position());

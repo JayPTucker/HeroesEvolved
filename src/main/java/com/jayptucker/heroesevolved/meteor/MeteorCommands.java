@@ -12,7 +12,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /heroesevolved meteor drop|great [village|wild|sea]|break|shower on|off|clear|status}. */
+/** {@code /heroesevolved meteor drop|great [village|wild|sea]|break|clear|status}. */
 public final class MeteorCommands {
     private MeteorCommands() {}
 
@@ -20,20 +20,17 @@ public final class MeteorCommands {
         return Commands.literal("meteor")
                 .then(Commands.literal("drop").executes(MeteorCommands::drop))
                 .then(Commands.literal("great").executes(MeteorCommands::great)
-                        .then(Commands.literal("village").executes(c -> great(c, Starfall.Target.VILLAGE)))
-                        .then(Commands.literal("wild").executes(c -> great(c, Starfall.Target.WILD)))
-                        .then(Commands.literal("sea").executes(c -> great(c, Starfall.Target.SEA))))
+                        .then(Commands.literal("village").executes(c -> great(c, MeteorFalls.Target.VILLAGE)))
+                        .then(Commands.literal("wild").executes(c -> great(c, MeteorFalls.Target.WILD)))
+                        .then(Commands.literal("sea").executes(c -> great(c, MeteorFalls.Target.SEA))))
                 .then(Commands.literal("break").executes(MeteorCommands::breakNearest))
-                .then(Commands.literal("shower")
-                        .then(Commands.literal("on").executes(c -> shower(c, true)))
-                        .then(Commands.literal("off").executes(c -> shower(c, false))))
                 .then(Commands.literal("clear").executes(c -> {
                     int n = Meteors.cancelAll();
                     c.getSource().sendSuccess(() -> Component.literal(n + " meteor(s) burnt up."), true);
                     return n;
                 }))
                 .then(Commands.literal("status").executes(c -> {
-                    c.getSource().sendSuccess(() -> Component.literal(Starfall.describe(c.getSource().getServer())), false);
+                    c.getSource().sendSuccess(() -> Component.literal(Meteors.describe()), false);
                     return 1;
                 }));
     }
@@ -65,9 +62,9 @@ public final class MeteorCommands {
         return 1;
     }
 
-    /** A great meteor as a starfall night sends one, at {@code target} near a random player (falling back to the open). */
-    private static int great(CommandContext<CommandSourceStack> c, Starfall.Target target) {
-        String where = Starfall.great(c.getSource().getServer(), target);
+    /** A great meteor at {@code target} near a random player (falling back to the open). */
+    private static int great(CommandContext<CommandSourceStack> c, MeteorFalls.Target target) {
+        String where = MeteorFalls.great(c.getSource().getServer(), target);
         if (where == null) {
             c.getSource().sendFailure(Component.literal("Nowhere loaded for a great meteor near any player."));
             return 0;
@@ -87,9 +84,4 @@ public final class MeteorCommands {
         return 1;
     }
 
-    private static int shower(CommandContext<CommandSourceStack> c, boolean start) {
-        Starfall.force(c.getSource().getServer(), start);
-        c.getSource().sendSuccess(() -> Component.literal(start ? "Stars are falling." : "The starfall is over."), true);
-        return 1;
-    }
 }

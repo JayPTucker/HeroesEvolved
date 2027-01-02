@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.client.sound.BunkerAlarm;
 import com.jayptucker.heroesevolved.client.sound.CitySiren;
 import com.jayptucker.heroesevolved.client.sound.PanicSounds;
 import com.jayptucker.heroesevolved.client.sound.SynthSound;
@@ -44,7 +43,6 @@ public final class IntroDirector {
     private static Loop held;
     private static Loop blast;
     private static boolean rewindHeard;
-    private static boolean prologueBlastHeard;
 
     private IntroDirector() {}
 
@@ -71,10 +69,6 @@ public final class IntroDirector {
                 TimeIntroCaption.show(stage);
                 instruct("vision_home", 300, JOURNAL);
             }
-            case TimeIntroPayload.BUNKER_ALARM -> BunkerAlarm.play(true);
-            case TimeIntroPayload.BUNKER_HALL_ALARM -> BunkerAlarm.play(false);
-            case TimeIntroPayload.BUNKER_POWER -> BunkerAlarm.stop(true);
-            case TimeIntroPayload.BUNKER_QUIET -> BunkerAlarm.stop(false);
             case TimeIntroPayload.ARRIVAL -> {
                 clear();
                 IntroScene.active = true;
@@ -188,120 +182,6 @@ public final class IntroDirector {
                 }
             }
             case TimeIntroPayload.FREEZE -> freeze(now, players);
-            case TimeIntroPayload.PROLOGUE_APARTMENT -> {
-                clear();
-                TimeIntroCaption.clear();
-                TimeIntroCaption.clearHint();
-                // Waking from the nap: the one line that says where you are and what to do (the thread leads the way).
-                instruct("prologue_wake", -1);
-            }
-            case TimeIntroPayload.PROLOGUE_EVENING -> {
-                clear();
-                IntroScene.active = true;
-                IntroScene.prologue = true;
-                IntroScene.arrival = now;
-                PanicSounds.preload();
-                instruct("prologue_evening", 600);
-                // Everyone said they're ready and the street doors open: the user's track for the evening.
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.start();
-            }
-            case TimeIntroPayload.PROLOGUE_SNATCH -> IntroScene.snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.decode(players, 0);
-            case TimeIntroPayload.PROLOGUE_LIGHT -> {
-                boolean fresh = !IntroScene.prologue || IntroScene.light == IntroScene.DARK;
-                if (!IntroScene.prologue) { clear(); IntroScene.active = IntroScene.prologue = true; IntroScene.arrival = now; }
-                // The run's length, how far into the light we already are (a late cue, a jump), and the fight's facades.
-                if (!players.isEmpty()) IntroScene.run = Math.max(1, players.getFirst());
-                IntroScene.light = now - (players.size() > 1 ? players.get(1) : 0);
-                IntroScene.facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.decode(players, 2);
-                IntroScene.snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.decode(players, 17);
-                IntroScene.rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.decode(players, 26);
-                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decodeTaken(players, 39);
-                if (hum == null) hum = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.1F, 0.6F));
-                // The screams heard while knocked out by the wave come from the panic recordings: read them now.
-                PanicSounds.preload();
-                // First just the light; what to do comes after the wave. Nothing to read: the rumble says it.
-                if (fresh) TimeIntroCaption.clearHint();
-            }
-            case TimeIntroPayload.PROLOGUE_SIRENS -> {
-                if (siren == null) siren = sirens();
-                PanicSounds.panic(now);
-                if (IntroScene.underground) underground();
-            }
-            case TimeIntroPayload.PROLOGUE_UNDERGROUND -> {
-                IntroScene.underground = true;
-                underground();
-                // (Nothing to do for someone only being shown the film.)
-                if (players.isEmpty()) instruct("prologue_hall", -1);
-            }
-            case TimeIntroPayload.PROLOGUE_POD, TimeIntroPayload.PROLOGUE_WARD -> {
-                // Out cold and sealed in: nothing of the city reaches them (no sirens, no screaming), only the music
-                // over the dark until the title.
-                IntroScene.underground = true;
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.exit();
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.exit();
-                GuideArt.reset();
-                if (!IntroScene.prologue) { IntroScene.active = IntroScene.prologue = true; }
-                stop(siren); siren = null;
-                stop(hum); hum = null;
-                PanicSounds.stop();
-                underground();
-                TimeIntroCaption.clearHint();
-                // The film's song carries the dark after the knockout; the sting only plays without it (a late join).
-                if (!com.jayptucker.heroesevolved.client.sound.FinaleMusic.playing())
-                    cue(stage == TimeIntroPayload.PROLOGUE_WARD ? ModSounds.STORY_WARD : ModSounds.STORY_SEALED);
-            }
-            case TimeIntroPayload.PROLOGUE_YEARS -> { com.jayptucker.heroesevolved.client.sound.FinaleMusic.exit(); cue(ModSounds.STORY_YEARS); }
-            // Out of the pod and the alarm over: the waking's music plays until the way out, and fades away there.
-            case TimeIntroPayload.BUNKER_MUSIC -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.start();
-            case TimeIntroPayload.BUNKER_EXIT -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.exit();
-            case TimeIntroPayload.BUNKER_TOP -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.surface();
-            case TimeIntroPayload.PROLOGUE_MUSIC_CARD -> MusicCard.show();
-            case TimeIntroPayload.PROLOGUE_BLAST -> {
-                if (prologueBlastHeard) break;
-                prologueBlastHeard = true;
-                // Through rock and steel: one deep blow, and then the city goes quiet. Its own sound at its own pitch:
-                // the city's blast slowed to 0.62 smeared into mud.
-                stop(blast);
-                blast = play(new Loop(ModSounds.POD_BLAST, SoundSource.AMBIENT, 0.9F, 1).once());
-                stop(siren); siren = null;
-                stop(hum); hum = null;
-                PanicSounds.stop();
-            }
-            case TimeIntroPayload.PROLOGUE_NOAH -> {
-                TimeIntroCaption.clearHint();
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.exit();
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.exit();
-            }
-            // After the wave, what to do as it changes: dig out whoever is trapped, lift them, carry them, get to the stair.
-            case TimeIntroPayload.PROLOGUE_DIG -> instruct("prologue_dig", -1);
-            case TimeIntroPayload.PROLOGUE_LIFT -> instruct("prologue_carry", -1);
-            case TimeIntroPayload.PROLOGUE_CARRYING -> instruct("prologue_carrying", -1);
-            case TimeIntroPayload.PROLOGUE_GO -> { if (!IntroScene.underground) instruct("prologue_run", -1); }
-            // The waking line already says to go: the lobby's own line is the ready button, once there.
-            case TimeIntroPayload.PROLOGUE_LOBBY -> { }
-            case TimeIntroPayload.PROLOGUE_MARKET -> instruct("prologue_market", -1);
-            case TimeIntroPayload.PROLOGUE_OUTSIDE -> instruct("prologue_outside", -1);
-            case TimeIntroPayload.PROLOGUE_GUYNORMAN -> instruct("prologue_guynorman", -1);
-            case TimeIntroPayload.PROLOGUE_FAMILY -> instruct("prologue_family", -1);
-            case TimeIntroPayload.PROLOGUE_BACK -> instruct("prologue_back", -1);
-            case TimeIntroPayload.PROLOGUE_STAY -> instruct("prologue_stay", -1);
-            case TimeIntroPayload.PROLOGUE_LIFT_GUY -> instruct("prologue_lift_guy", -1);
-            case TimeIntroPayload.PROLOGUE_BREACH_CARRY -> instruct("prologue_breach_carry", -1);
-            case TimeIntroPayload.PROLOGUE_BREACH -> instruct("prologue_breach", -1);
-            case TimeIntroPayload.PROLOGUE_RESCUE -> IntroScene.rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.decode(players, 0);
-            case TimeIntroPayload.PROLOGUE_FINALE -> {
-                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decodeTaken(players, 0);
-                LastDayCinematic.silent = true;
-                TimeIntroCaption.clearHint();
-                // Everything else stops, screaming and explosions included, and stays out for the whole film
-                // (LastDayCinematic.hush): just the song, fading in as the music after the wave fades away under it.
-                for (net.minecraft.sounds.SoundSource source : net.minecraft.sounds.SoundSource.values())
-                    if (source != net.minecraft.sounds.SoundSource.MUSIC) Minecraft.getInstance().getSoundManager().stop(null, source);
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.exit();
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.exit();
-                com.jayptucker.heroesevolved.client.sound.FinaleMusic.start();
-            }
-            case TimeIntroPayload.PROLOGUE_END -> { clear(); TimeIntroCaption.clearHint(); }
             default -> { }
         }
     }
@@ -342,29 +222,12 @@ public final class IntroDirector {
         TimeIntroCaption.hint(net.minecraft.network.chat.Component.translatable("hint.heroesevolved." + key, resolved), ticks);
     }
 
-    /** Down in the safe house: the sirens and the crowd far above, the light's hum barely there. */
-    private static void underground() {
-        if (siren != null) siren.set(0.16F, 0.92F);
-        if (hum != null) hum.set(0.03F, 0.5F);
-        PanicSounds.muffle(true);
-        com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.underground();
-        com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.underground();
-    }
-
     private static void clear() {
-        prologueBlastHeard = false;
-        LastDayCinematic.silent = false;
         stop(siren); stop(hum); stop(roar); stop(blast); stop(held);
         siren = null;
         hum = roar = blast = held = null;
         VisionReach.reset();
         PanicSounds.stop();
-        com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.stop();
-        com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.stop();
-        com.jayptucker.heroesevolved.client.sound.FinaleMusic.stop();
-        LastDayCinematic.wake();
-        LastDayArt.reset();
-        WaveApproach.reset();
         GuideArt.reset();
         CityShatter.reset();
         RewindSigil.reset();
@@ -375,7 +238,6 @@ public final class IntroDirector {
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
-        LastDayCinematic.reset();
         TimeIntroCaption.clear();
     }
 
@@ -385,33 +247,12 @@ public final class IntroDirector {
         if (mc.level == null || !TimeIntroService.isCity(mc.level)) { clear(); return; }
         float t = IntroScene.t(0);
         CityShatter.tick(t);
-        if (IntroScene.prologue) {
-            PanicSounds.tick(mc);
-            LastDayArt.tick();
-            // The big wave coming: its rumble, and the head turned to it before it hits.
-            WaveApproach.tick();
-            // The wave hits: the evening's track fades away under it.
-            if (IntroScene.sinceLight(0) >= com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.WAVE)
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.exit();
-            // On your feet after the wave: the user's track comes in (once; not after the film).
-            if (IntroScene.sinceLight(0) >= com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.WAVE
-                    + com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.DAZE
-                    && !com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.begun() && !IntroScene.finale.on()) {
-                com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.start();
-                if (IntroScene.underground) com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.underground();
-            }
-            // The rumble under the market's floor: the city starts to scream, far off, before the sirens.
-            float since = IntroScene.sinceLight(0);
-            if (since >= com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.PULSES[0]
-                    && since < com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.SIRENS && !IntroScene.underground)
-                PanicSounds.distant(mc.level.getGameTime());
-        }
         if (IntroScene.vision) {
             PanicSounds.tick(mc);
             CrowdRewind.record(mc);
             CrowdRewind.tick(mc);
         }
-        if (hum != null && !IntroScene.underground) {
+        if (hum != null) {
             float g = BlastRenderer.glowStrength(t);
             hum.set(0.08F + 0.55F * g, 0.55F + 0.5F * g);
         }
@@ -453,12 +294,6 @@ public final class IntroDirector {
         atmosphere(event);
         event.setFarPlaneDistance(Math.min(BlastRenderer.fogEnd, event.getFarPlaneDistance()));
         event.setNearPlaneDistance(Math.min(BlastRenderer.fogStart, event.getFarPlaneDistance() * 0.55F));
-        // The film's shot from high over the city looks down through hundreds of blocks of air, further than the render
-        // distance the fog normally ends at: its haze is pushed past the ground, or the streets under the blast are lost.
-        if (LastDayCinematic.aerial()) {
-            event.setFarPlaneDistance(BlastRenderer.fogEnd);
-            event.setNearPlaneDistance(BlastRenderer.fogStart);
-        }
         event.setCanceled(true);
     }
 
@@ -472,7 +307,6 @@ public final class IntroDirector {
             BlastRenderer.opaque(camera, t, event.getFrustum());
             CityShatter.render(camera, t, mc.renderBuffers().bufferSource());
             CrowdRewind.render(camera, partial, event.getPoseStack(), mc.renderBuffers().bufferSource());
-            LastDayArt.render(camera, partial, event.getPoseStack(), mc.renderBuffers().bufferSource());
             LastDayCinematic.render(camera, partial, event.getPoseStack(), mc.renderBuffers().bufferSource());
         } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             BlastRenderer.veil(camera, t, event.getCamera().rotation());

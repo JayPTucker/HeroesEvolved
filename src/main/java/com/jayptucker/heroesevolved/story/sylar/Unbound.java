@@ -340,6 +340,12 @@ public final class Unbound {
         return best != null ? best : who != null && ring.fighters().contains(who) ? who : null;
     }
 
+    /** Whether nothing that can't be seen through stands between {@code from} and {@code to}. */
+    private static boolean sees(Entity viewer, Vec3 from, Vec3 to) {
+        var hit = viewer.level().clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, viewer));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().distanceToSqr(to) < 1;
+    }
+
     /** Somewhere clear beside {@code next}, or well away from {@code who} with nobody else to go to: on his ground, and not in another pen. */
     private @Nullable Vec3 spot(ServerLevel level, Ring ring, @Nullable ServerPlayer next, @Nullable ServerPlayer who) {
         boolean alone = next == null || next == who;
@@ -348,7 +354,7 @@ public final class Unbound {
             double angle = s.getRandom().nextDouble() * Math.PI * 2, r = (alone && next != null ? 8 : 3.5) + s.getRandom().nextDouble() * 3;
             Vec3 at = ring.floor(round.add(Math.cos(angle) * r, 0, Math.sin(angle) * r));
             if (at == null || !ring.within(at) || Math.abs(at.y - round.y) > 5 || at.distanceTo(here) < 2.5 || !SpeedService.safe(s, at) || penned(level, at, List.of())) continue;
-            boolean good = (next == null || SylarSightings.sees(s, at.add(0, 1.6, 0), next.getEyePosition())) && (who == null || who == next || at.distanceTo(who.position()) > 6);
+            boolean good = (next == null || sees(s, at.add(0, 1.6, 0), next.getEyePosition())) && (who == null || who == next || at.distanceTo(who.position()) > 6);
             if (good) return at;
             if (fallback == null) fallback = at;
         }

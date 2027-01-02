@@ -300,10 +300,9 @@ public final class PeterPick {
         return out;
     }
 
-    /** Someone whose power he can't read: invisible, hidden in a force field, or in another shape. */
+    /** Someone whose power he can't read: invisible, or in another shape. */
     static boolean unseen(Player p) {
-        return p.isInvisible() || p instanceof ServerPlayer sp && (com.jayptucker.heroesevolved.company.CompanyAttention.hidden(sp)
-                || com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(sp));
+        return p.isInvisible() || p instanceof ServerPlayer sp && com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(sp);
     }
 
     /** The lock open on {@code target}'s body right now, or null. */

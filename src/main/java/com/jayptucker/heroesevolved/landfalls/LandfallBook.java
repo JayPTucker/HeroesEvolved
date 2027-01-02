@@ -4,7 +4,7 @@ import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
 import com.jayptucker.heroesevolved.reborn.Reborn;
-import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
+import com.jayptucker.heroesevolved.story.Books;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -61,7 +61,7 @@ public final class LandfallBook {
         return out;
     }
 
-    public static ItemStack book(MinecraftServer server) { return BunkerLogs.book(TITLE, AUTHOR, pages(server).toArray(String[]::new)); }
+    public static ItemStack book(MinecraftServer server) { return Books.book(TITLE, AUTHOR, pages(server).toArray(String[]::new)); }
 
     static List<String> pages(MinecraftServer server) {
         List<Landfalls.Lander> landed = Landfalls.landed(server);

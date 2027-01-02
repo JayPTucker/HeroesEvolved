@@ -69,25 +69,6 @@ public final class ModEntities {
                             .build(id.toString())
             );
 
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.RiftWitherEntity>> RIFT_WITHER =
-            ENTITY_TYPES.register("rift_wither", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.RiftWitherEntity>of(
-                    com.jayptucker.heroesevolved.wither.RiftWitherEntity::new, MobCategory.MISC)
-                    .sized(4.6F, 5F).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build(id.toString()));
-    /** A Hunger Heart in one of the Ossuary's pylons: the Wither's ward and its feeding anchors. */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.HungerHeart>> HUNGER_HEART =
-            ENTITY_TYPES.register("hunger_heart", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.HungerHeart>of(
-                    com.jayptucker.heroesevolved.wither.HungerHeart::new, MobCategory.MISC)
-                    .sized(1.1F, 1.5F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
-    /** The brass spool Claire's thread runs through in the Ossuary (wither/ClaireSpool): a lock that cuts the drink. */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.ClaireSpool>> CLAIRE_SPOOL =
-            ENTITY_TYPES.register("claire_spool", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.ClaireSpool>of(
-                    com.jayptucker.heroesevolved.wither.ClaireSpool::new, MobCategory.MISC)
-                    .sized(1.1F, 1.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.RiftSkull>> RIFT_SKULL =
-            ENTITY_TYPES.register("rift_skull", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.RiftSkull>of(
-                    com.jayptucker.heroesevolved.wither.RiftSkull::new, MobCategory.MISC)
-                    .sized(.3125F, .3125F).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build(id.toString()));
-
     /**
      * A meteor's body in the sky ({@code meteor/Meteors} places it on its path every tick and keeps its health): what blows
      * strike. Never saved; drawn by the meteor's art. Its size follows the rock that is left.
@@ -156,30 +137,6 @@ public final class ModEntities {
             ENTITY_TYPES.register("sylar", id -> EntityType.Builder.<com.jayptucker.heroesevolved.story.sylar.SylarEntity>of(
                     com.jayptucker.heroesevolved.story.sylar.SylarEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(96).updateInterval(2).build(id.toString()));
-
-    /**
-     * Sylar's clockwork (story/sylar/ClockworkCharge): the Ultimatum's bomb in a village, or the collar on its hostage.
-     * Never saved; drawn by ChargeArt.
-     */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.story.sylar.ClockworkCharge>> CLOCKWORK_CHARGE =
-            ENTITY_TYPES.register("clockwork_charge", id -> EntityType.Builder.<com.jayptucker.heroesevolved.story.sylar.ClockworkCharge>of(
-                    com.jayptucker.heroesevolved.story.sylar.ClockworkCharge::new, MobCategory.MISC)
-                    .sized(.5F, .45F).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build(id.toString()));
-
-    /** Company agents: guards with tranquilizer rifles, and the Suppressor. Summonable for testing and building scenes. */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.company.CompanyAgentEntity>> COMPANY_AGENT =
-            ENTITY_TYPES.register("company_agent", id -> EntityType.Builder.<com.jayptucker.heroesevolved.company.CompanyAgentEntity>of(
-                    com.jayptucker.heroesevolved.company.CompanyAgentEntity::new, MobCategory.MISC)
-                    .sized(.6F, 1.8F).clientTrackingRange(64).updateInterval(2).build(id.toString()));
-
-    /**
-     * The Company's eyes (company/CompanyDrone): a drone an operation flies over a village, a convoy's road or a house it
-     * raids. Never saved; drawn by CompanyArt. Summonable for building scenes (it hovers where it appears).
-     */
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.company.CompanyDrone>> COMPANY_DRONE =
-            ENTITY_TYPES.register("company_drone", id -> EntityType.Builder.<com.jayptucker.heroesevolved.company.CompanyDrone>of(
-                    com.jayptucker.heroesevolved.company.CompanyDrone::new, MobCategory.MISC)
-                    .sized(.9F, .4F).noSave().clientTrackingRange(10).updateInterval(1).build(id.toString()));
 
     /** Noah, Claire, Peter and Ted, as scenes move them (story/actor). Never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.story.actor.StoryActorEntity>> STORY_ACTOR =
@@ -289,9 +246,6 @@ public final class ModEntities {
     }
 
     private static void registerAttributes(EntityAttributeCreationEvent event) {
-        event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
-        event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
-        event.put(CLAIRE_SPOOL.get(), com.jayptucker.heroesevolved.wither.ClaireSpool.createAttributes().build());
         event.put(SEALBOUND.get(), com.jayptucker.heroesevolved.endgame.SealboundEntity.createAttributes().build());
         event.put(ENDBORN.get(), com.jayptucker.heroesevolved.dungeon.EndbornEntity.createAttributes().build());
         event.put(NAVIGATOR.get(), com.jayptucker.heroesevolved.dungeon.NavigatorEntity.createAttributes().build());
@@ -303,9 +257,6 @@ public final class ModEntities {
         event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
-        event.put(CLOCKWORK_CHARGE.get(), com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.createAttributes().build());
-        event.put(COMPANY_AGENT.get(), com.jayptucker.heroesevolved.company.CompanyAgentEntity.createAttributes().build());
-        event.put(COMPANY_DRONE.get(), com.jayptucker.heroesevolved.company.CompanyDrone.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());
         event.put(CIVILIAN.get(), com.jayptucker.heroesevolved.story.actor.CivilianEntity.createAttributes().build());
         event.put(POLICE_OFFICER.get(), com.jayptucker.heroesevolved.town.PoliceOfficerEntity.createAttributes().build());

@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.story.bunker;
 
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.dungeon.EndbornEntity;
 import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
@@ -37,7 +36,6 @@ public class AlarmBeaconBlockEntity extends BlockEntity {
     public static boolean danger(LivingEntity body) {
         if (!body.isAlive()) return false;
         if (body instanceof EndbornEntity tall) return !tall.harmless();
-        if (body instanceof CompanyAgentEntity agent) return agent.getTarget() != null;
         return body instanceof Raider || body instanceof Enemy && Signatures.boss(body) || body instanceof Mob && GiftedMobs.isEvil(body);
     }
 

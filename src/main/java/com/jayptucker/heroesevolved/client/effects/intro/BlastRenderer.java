@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
-import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -80,35 +79,11 @@ final class BlastRenderer {
     /** Works out this frame's fog for a camera {@code distance} from ground zero. */
     static void atmosphere(float t, double distance, float vanillaEnd) {
         fog(t, FOG);
-        if (IntroScene.prologue) {
-            // The north burns white as he brightens, and the haze flares with every surge.
-            float g = glowStrength(t);
-            FOG[0] = Mth.lerp(g * 0.5F, FOG[0], 1.0F);
-            FOG[1] = Mth.lerp(g * 0.5F, FOG[1], 0.86F);
-            FOG[2] = Mth.lerp(g * 0.5F, FOG[2], 0.62F);
-        }
         float end = Math.min(200, vanillaEnd);
         float start = end * 0.55F;
-        if (IntroScene.prologue) {
-            // Once Ted's wave has gone by, the air is full of dust and grit: thick at first, thinning but never clear.
-            float since = IntroScene.sinceLight(0);
-            if (since >= 0) {
-                float passed = since - (com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.WAVE
-                        + com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.arrival(distance));
-                float dust = smooth(-6, 30, passed) * (0.35F + 0.65F * (float) Math.exp(-Math.max(0, passed) / 500));
-                if (dust > 0) {
-                    FOG[0] = Mth.lerp(dust * 0.8F, FOG[0], 0.55F);
-                    FOG[1] = Mth.lerp(dust * 0.8F, FOG[1], 0.49F);
-                    FOG[2] = Mth.lerp(dust * 0.8F, FOG[2], 0.41F);
-                    end = Mth.lerp(dust, end, 52);
-                    start = Mth.lerp(dust, start, 3);
-                }
-            }
-        }
         double gap = gap(t, distance);
-        // The Last Day's film keeps its cameras just ahead of the wall to watch it take people: the dust ahead of it is
-        // thinner there, or the people it's about to take are lost in brown before it reaches them.
-        // The vision's first act holds the film still, and is seen as the film sees it.
+        // The Last Day's ending, held still, is watched from just ahead of the wall: the dust ahead of it is thinner there,
+        // or the people it's about to take are lost in brown before it reaches them.
         boolean film = LastDayCinematic.showing();
         if (gap < 90) {
             // The air ahead of the wall is already full of dust.
@@ -130,13 +105,6 @@ final class BlastRenderer {
             FOG[1] = Mth.lerp(inside, FOG[1], 0.33F);
             FOG[2] = Mth.lerp(inside, FOG[2], 0.26F);
             dusty = Math.max(dusty, inside);
-        }
-        if (film && LastDayCinematic.aerial()) {
-            // The film's shot from high over the city, the ground up to 260 blocks below: the haze only beyond it, so the
-            // streets and the whole spread of the blast show (IntroDirector lets this fog run past the render distance).
-            start = 300;
-            end = 470;
-            dusty = 0;
         }
         fogStart = start;
         fogEnd = Math.max(end, start + 1);
@@ -702,10 +670,6 @@ final class BlastRenderer {
 
     /** How bright Sprague is: nothing much on arrival, unbearable at 6:14, gone a moment after. */
     static float glowStrength(float t) {
-        if (IntroScene.prologue) {
-            float since = IntroScene.sinceLight(0);
-            return since < 0 ? 0 : LastDayCinematic.tedLight(com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.glow(since, IntroScene.run));
-        }
         if (IntroScene.vision) {
             if (IntroScene.beginning) return 0.04F;
             if (t < 0) return Mth.clamp(0.55F + 0.45F * (1 + t / Math.max(1, IntroScene.waveLead)), 0.55F, 1);

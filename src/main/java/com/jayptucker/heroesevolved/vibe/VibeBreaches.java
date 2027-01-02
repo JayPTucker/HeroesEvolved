@@ -1139,7 +1139,7 @@ public final class VibeBreaches {
      * still the way home. A breach there stays inside it, since its far mouth is found in the viber's own world.
      */
     public static boolean breachWorld(ServerLevel level) {
-        return travelWorld(level) || level.dimension().equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION);
+        return travelWorld(level);
     }
 
     /** Why a breach to or from elsewhere is refused here: the Ossuary says breaches stay inside it. */

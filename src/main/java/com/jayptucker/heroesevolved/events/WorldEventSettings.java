@@ -34,13 +34,7 @@ public final class WorldEventSettings {
 
     /** The console's rows for single events, and the switch each one answers to. */
     private static final Map<String, WorldEvent> ROWS = Map.ofEntries(
-            Map.entry("eclipse", WorldEvent.ECLIPSE), Map.entry("blackout", WorldEvent.BLACKOUT),
-            Map.entry("meltdown", WorldEvent.MELTDOWN), Map.entry("gifts", WorldEvent.AWAKENING),
-            Map.entry("overload", WorldEvent.AWAKENING), Map.entry("starfall", WorldEvent.STARFALL),
-            Map.entry("meteors", WorldEvent.STARFALL), Map.entry("company", WorldEvent.COMPANY),
-            Map.entry("capture", WorldEvent.COMPANY), Map.entry("travellers", WorldEvent.TRAVELLERS),
-            Map.entry("foretold", WorldEvent.PAINTINGS), Map.entry("sylarstalk", WorldEvent.SYLAR),
-            Map.entry("sylarultimatum", WorldEvent.SYLAR), Map.entry("sylardrain", WorldEvent.SYLAR));
+            Map.entry("eclipse", WorldEvent.ECLIPSE), Map.entry("gifts", WorldEvent.AWAKENING), Map.entry("travellers", WorldEvent.TRAVELLERS));
 
     /** Rows whose events have a switch but no word in front of their status ({@link #marked}). */
     private static final Map<String, List<WorldEvent>> ALSO = Map.of(

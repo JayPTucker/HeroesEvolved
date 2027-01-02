@@ -173,8 +173,6 @@ public final class AbilityUseService {
                             ? "You're frozen solid and can't move a muscle."
                             : com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(player)
                             ? "Your power is still awakening..."
-                            : com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
-                            ? "Your power won't answer. The man in the gray suit is too close."
                             : com.jayptucker.heroesevolved.formula.ShantiService.silenced(player)
                             ? "The Shanti strain has silenced your power. Only the cure will bring it back."
                             : com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)
@@ -372,11 +370,6 @@ public final class AbilityUseService {
         // The client needs the new cooldown end-time to gray out this slot.
         PlayerPowerSyncService.sync(player);
 
-        com.jayptucker.heroesevolved.expansion.FacilityService.onPowerUse(player, abilityAction.definition().id().getPath());
-        // Big moves people see get talked about, and the Company listens (company/CompanyAttention).
-        com.jayptucker.heroesevolved.company.CompanyAttention.seen(player, abilityAction.definition().id().getPath(), energyCost);
-        // And it leaves a mark where it was used (trace/Traces).
-        com.jayptucker.heroesevolved.trace.Traces.left(player, abilityAction.definition().id().getPath(), energyCost);
         // And a Vibe user reading the scene in the next 25 seconds sees it done (vibe/VibeSight).
         com.jayptucker.heroesevolved.vibe.VibeSight.used(player, powerId, actionName);
         // A boss's lock the power answers by being used (an aimed key, a cleanse, a dodge in the moment): combat/BossLocks.

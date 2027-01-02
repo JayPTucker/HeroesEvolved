@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.entropy;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.newpower.Casts;
@@ -192,7 +192,7 @@ public final class EntropyUltimates {
         }
         private void draws() { for (LivingEntity f : friends) if (f != player && f.isAlive() && f.level() == level) piece(Piece.ENT_DRAW, Casts.centre(f), player.position().add(0, 1.2, 0), Math.max(1.6F, f.getBbHeight()), player, f.getId()); }
         private void mend(LivingEntity f) {
-            if (f instanceof ServerPlayer down && down != player && Downed.downed(down)) { Downed.revive(down, player); taken += 3; }
+            if (f instanceof ServerPlayer down && down != player && BodyService.isDowned(down)) { BodyService.revive(down); taken += 3; }
             StyleOps.cleanse(f);
             f.setTicksFrozen(0);
             float hurt = f.getMaxHealth() - f.getHealth();

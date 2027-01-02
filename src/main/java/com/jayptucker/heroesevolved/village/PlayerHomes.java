@@ -2,9 +2,6 @@ package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.builds.Builds;
-import com.jayptucker.heroesevolved.company.Camp;
-import com.jayptucker.heroesevolved.story.bunker.BunkerData;
-import com.jayptucker.heroesevolved.story.bunker.OdessaRuins;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -241,7 +238,7 @@ public final class PlayerHomes extends SavedData {
             if (level.hasChunkAt(at)) {
                 var b = level.getBlockState(at).getBlock();
                 theirs = (b instanceof BedBlock || b instanceof RespawnAnchorBlock) && (PlayerBuilt.is(level, at) || level.dimension() == Level.OVERWORLD && !ours(level, at));
-            } else theirs = level.dimension() == Level.OVERWORLD && !Villages.hasBell(level, at) && !underSpawn(level, at);
+            } else theirs = level.dimension() == Level.OVERWORLD && !Villages.hasBell(level, at);
             if (theirs) homes.add(new BoundingBox(at).inflatedBy(ROOM));
         }
     }
@@ -273,17 +270,10 @@ public final class PlayerHomes extends SavedData {
 
     /** Whether what stands at {@code at}, in a loaded chunk of the old world, came with the world or was built by this mod. */
     private static boolean ours(ServerLevel level, BlockPos at) {
-        if (underSpawn(level, at) || Camp.at(level, at) != null) return true;
         for (var start : level.structureManager().startsForStructure(new ChunkPos(at), s -> true))
             if (start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().inflatedBy(2).isInside(at))) return true;
         VillageMemory.Village v = VillageMemory.near(level, at);
         return v != null && v.homes.stream().map(h -> box(level, h)).anyMatch(b -> b != null && b.inflatedBy(2).isInside(at));
-    }
-
-    /** Whether {@code at} is in the bunker or among Odessa's ruins over it. */
-    private static boolean underSpawn(ServerLevel level, BlockPos at) {
-        BunkerData bunker = BunkerData.get(level.getServer());
-        return bunker.built && (com.jayptucker.heroesevolved.story.bunker.BunkerBuilder.inside(bunker, at) || OdessaRuins.get(level).covers(at));
     }
 
     // ------------------------------------------------------------------ homes villages have given away

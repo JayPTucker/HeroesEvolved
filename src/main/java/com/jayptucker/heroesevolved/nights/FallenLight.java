@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.reborn.Deed;
 import com.jayptucker.heroesevolved.reborn.Reborn;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.village.Days;
-import com.jayptucker.heroesevolved.wither.WitherTouch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +47,9 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FallenLight {
+    /** The monsters that may carry a power here. A modpack can add its own. */
+    public static final net.minecraft.tags.TagKey<EntityType<?>> MAY_CARRY = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "may_carry_fallen_light"));
     /** How far off one turns up, and how far from everybody it is forgotten. */
     static final double NEAR = 40, FAR = 60, FORGOTTEN = 150;
     /** Ticks after somebody is first out here before one may, at the soonest; and from one to the next. */
@@ -119,14 +121,16 @@ public final class FallenLight {
     }
 
     static Rarity rarity(RandomSource random, float level) {
-        Rarity r = WitherTouch.rarity(random);
+        int roll = random.nextInt(100);
+        // Most are Uncommon, a quarter Rare, one in twenty an Epic mini-boss; never Mythic.
+        Rarity r = roll < 70 ? Rarity.UNCOMMON : roll < 95 ? Rarity.RARE : Rarity.EPIC;
         return r.boss() && level < HARDER ? Rarity.RARE : r;
     }
 
     /** One of the kinds that live here anyway and may carry a power; a zombie if none do. */
     private static EntityType<? extends Mob> kind(ServerLevel world, BlockPos at) {
         List<EntityType<?>> here = new ArrayList<>();
-        for (var s : world.getBiome(at).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap()) if (s.type.is(WitherTouch.MAY_BE_TOUCHED)) here.add(s.type);
+        for (var s : world.getBiome(at).value().getMobSettings().getMobs(MobCategory.MONSTER).unwrap()) if (s.type.is(MAY_CARRY)) here.add(s.type);
         @SuppressWarnings("unchecked") EntityType<? extends Mob> one = here.isEmpty() ? EntityType.ZOMBIE : (EntityType<? extends Mob>) here.get(world.random.nextInt(here.size()));
         return one;
     }

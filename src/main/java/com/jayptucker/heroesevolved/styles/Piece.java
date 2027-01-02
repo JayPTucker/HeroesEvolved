@@ -85,27 +85,16 @@ public enum Piece {
     // bolt (origin the hand, target where it lands, scale its thickness) and a telekinetic grip (origin the held body,
     // target the hand, scale how hard it holds, bound to whoever is held)
     STORY_BOLT(10), STORY_GRIP(12),
-    // Sylar in the Collection (story/sylar), drawn by SylarArt. Every telegraph is a brass schematic that assembles as the
-    // move lands, so each _MARK lasts exactly its move's windup; seeded pieces carry a MimicColors index in their seed.
-    // The room (re-sent every second, bound to him; scale the phase): specimens in their cases, the thread to the case he
-    // draws on, his loupe, the lights and the great movement overhead. A locked case mending itself. Then each move's
-    // telegraph and what it does (see SylarMoves for what origin, target and scale carry), Appraisal's hold (bound to the
-    // held player; scale the progress, seed colour * 100 + how hard they have fought) and the theft into a case, a
-    // stolen power going home, a backfire, his broken concentration, a phase change (scale the new phase), the pillars
-    // rising, the shove, the fold into and out of the hall (bound to each player; scale 1 leaving, 2 arriving, 3 home),
-    // and his death (scale the cases still standing, as a bit mask)
-    SYLAR_ROOM(24), SYLAR_LOCK(16), SYLAR_HURL_MARK(24), SYLAR_IMPACT(26), SYLAR_REEL_MARK(12), SYLAR_REEL(10),
+    // Sylar's moves (story/sylar/FrozenCityMoves), drawn by SylarArt. Every telegraph is a brass schematic that assembles as
+    // the move lands, so each _MARK lasts exactly its move's windup; seeded pieces carry a MimicColors index in their seed.
+    // Then a backfire, his broken concentration, a phase change (scale the new phase), a shove, and him folding away.
+    SYLAR_HURL_MARK(24), SYLAR_IMPACT(26), SYLAR_REEL_MARK(12), SYLAR_REEL(10),
     SYLAR_LATTICE_MARK(24), SYLAR_LATTICE(14), SYLAR_ICE_MARK(28), SYLAR_ICE(34), SYLAR_FAULT_MARK(20), SYLAR_FAULT(24),
     SYLAR_RING_MARK(20), SYLAR_RING(46), SYLAR_HAND_MARK(30), SYLAR_HAND(40), SYLAR_BLUR_MARK(24), SYLAR_BLUR(10),
-    SYLAR_HOURS_MARK(60), SYLAR_HOURS(36), SYLAR_LIGHT_MARK(60), SYLAR_LIGHT(40), SYLAR_FIZZLE(30), SYLAR_APPRAISE_MARK(16),
-    SYLAR_HOLD(12), SYLAR_TAKE(36), SYLAR_RELEASE(30), SYLAR_YOURS_MARK(16), SYLAR_YOURS(12), SYLAR_BACKFIRE(36),
-    SYLAR_STAGGER(30), SYLAR_PHASE(40), SYLAR_COVER(40), SYLAR_SHOVE(10), SYLAR_ARRIVE(30), SYLAR_DEATH(60),
-    // Sylar watching (story/sylar/SylarSightings) and his duel on open ground (SylarDuel). SYLAR_DUEL_RING: the brass
-    // ring he draws round the ground (origin its middle, scale its radius; sent again while it stands). SYLAR_STUDY:
-    // his loupe's look across the distance, a thin line of light from his eye to whoever he studies (origin his eye,
-    // target theirs). GIFT_LANDING_MARK / GIFT_LANE_MARK: a gifted flyer's dive ring and skyburst lane (MobMoves; their
-    // windups are these lifetimes; scale the radius or half width, seed the power's colour).
-    SYLAR_DUEL_RING(40), SYLAR_STUDY(40), GIFT_LANDING_MARK(20), GIFT_LANE_MARK(22),
+    SYLAR_LIGHT_MARK(60), SYLAR_LIGHT(40), SYLAR_BACKFIRE(36), SYLAR_STAGGER(30), SYLAR_PHASE(40), SYLAR_SHOVE(10), SYLAR_ARRIVE(30),
+    // GIFT_LANDING_MARK / GIFT_LANE_MARK: a gifted flyer's dive ring and skyburst lane (MobMoves; their windups are these
+    // lifetimes; scale the radius or half width, seed the power's colour).
+    GIFT_LANDING_MARK(20), GIFT_LANE_MARK(22),
     // The power-themed TaCZ guns: the heat gun's flame, the cold gun's frost streak (scale 0) and burst (scale 1), and a
     // taser's barbs and current (bound to whoever they bit)
     GUN_HEAT(8), GUN_FROST(12), GUN_TASER(16),
@@ -629,11 +618,6 @@ public enum Piece {
     // target whoever saved them; scale the power's colour). GIFT_RETURN: a renegade brought back, the crown shattering,
     // gold climbing it and the flash the body changes under at RETURN_TICKS (origin its feet; scale the power's colour).
     GIFT_MARK(12), GIFT_MARK_BROKEN(18), GIFT_RETURN(44),
-    // The blackout at totality (events/Blackout; BlackoutArt, on BlackoutGeometry's clock). BLACKOUT_RISE: the ground
-    // cracking open for RISE_TICKS before something climbs out, then closing behind it (origin the spot; the seed its
-    // cracks). BLACKOUT_SINK: one of the dark's things sinking back as the light returns (origin its feet; scale its
-    // width). BLACKOUT_SURGE: a power coming back with the sun (bound to the player; origin their feet).
-    BLACKOUT_RISE(52), BLACKOUT_SINK(24), BLACKOUT_SURGE(40),
     // Breaking the sound barrier (flight/SoundBarrier; FlightArt.barrier). Bound to the flyer, whose vapour cone flashes
     // for its first ticks; origin where it broke (the body's middle), target one block along the travel; scale the speed
     // in blocks a tick. The ring opens on the plane across the travel, where it broke.
@@ -643,10 +627,6 @@ public enum Piece {
     // (bound to you; origin your feet, target its feet). TIME_OTHER: the small clock over the other self's head, seen only
     // by you, its gold running out (bound to it; scale the share of its minute left), re-sent every second.
     TIME_SPLIT(30), TIME_OTHER(24),
-    // "Too fast" (story/sylar/SylarDrain): the gear rings round the held player coming apart, tooth by tooth, and flying
-    // to his hand on SylarGrip's schedule (bound to the held player; origin their chest, target his hand; seed the
-    // power's colour). Its life is SylarGrip.DRAIN, so the drop lands as the last tooth seats.
-    SYLAR_DRAIN(com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN),
     // Helixite and the Eclipse (helix/EclipseCharging), drawn by HelixArt. HELIX_CORONA: the corona pouring down a column
     // into a Block of Helixite under the open sky (re-sent each second while it soaks; origin the block's top, scale
     // how far it has soaked, 0 to 1). HELIX_ECLIPSED: the moment it turns, its seams snapping white-gold.
@@ -658,10 +638,6 @@ public enum Piece {
     // fills; scale how full the piece is). ECLIPSE_LIT: the piece's seams catching all at once. ECLIPSE_SOAK: a blow
     // the charge took (origin the chest, target where it came from; scale by how much it took).
     ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14),
-    // The last light (combat/BossLives.lastLight, Trello #257), drawn by LastLightArt: a fighter's power going off in them
-    // on their last life against a boss. Origin their feet, scale the radius; bound to nobody (they are gone into the
-    // Asylum a tick later and the light stays where they stood).
-    LAST_LIGHT(70),
     // Power combos (combat/PowerCombos, one class each in combo/), each half drawn in its own power's art, on the
     // combo class's beats. Origin the foe's feet, scale its height, seed its entity id; a ULT_CUT bound to the same body
     // stops any of them (a combo cut short).

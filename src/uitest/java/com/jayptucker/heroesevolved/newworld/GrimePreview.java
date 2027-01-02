@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * The fall's dirt and blood on players (newworld/Grime, render/LastDayGrimeLayer), standing on a flat world: four of them
+ * The fall's dirt and blood on players (newworld/Grime, render/GrimeLayer), standing on a flat world: four of them
  * just landed, one with each set of cuts, from the front, the back and close up; the same four through their day; in two
  * pieces of armor; and your own hands, idle, in a gesture and on Hiro's sword. {@code ./gradlew runClient --init-script tools/grime-preview.init.gradle};
  * photographs in {@code build/grime-preview/screenshots/}.

@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.reborn;
 
-import com.jayptucker.heroesevolved.story.bunker.BunkerLogs;
+import com.jayptucker.heroesevolved.story.Books;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,7 @@ public final class Notebook {
 
     private Notebook() {}
 
-    public static ItemStack book() { return BunkerLogs.book(TITLE, AUTHOR, PAGES); }
+    public static ItemStack book() { return Books.book(TITLE, AUTHOR, PAGES); }
     static boolean is(ItemStack stack) {
         WrittenBookContent book = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
         return book != null && TITLE.equals(book.title().raw()) && AUTHOR.equals(book.author());

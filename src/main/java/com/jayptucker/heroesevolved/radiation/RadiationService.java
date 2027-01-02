@@ -296,19 +296,19 @@ public final class RadiationService {
     }
 
     /**
-     * Anyone about to blow: a radioactive player's warning or charge, or a villager in meltdown. The one question every
+     * Anyone about to blow: a radioactive player's warning or charge. The one question every
      * containment from outside asks (a speedster's run, a force bubble), with {@link #holdBack} and {@link #defuse(LivingEntity, int, ServerPlayer)}.
      */
     public static boolean aboutToBlow(LivingEntity t) {
-        return t instanceof ServerPlayer p ? critical(p) : com.jayptucker.heroesevolved.village.VillagerMeltdown.critical(t);
+        return t instanceof ServerPlayer p && critical(p);
     }
-    /** One more tick held back, for either kind of reactor. */
+    /** One more tick held back. */
     public static void holdBack(LivingEntity t) {
-        if (t instanceof ServerPlayer p) hold(p); else com.jayptucker.heroesevolved.village.VillagerMeltdown.hold(t);
+        if (t instanceof ServerPlayer p) hold(p);
     }
-    /** Defused from outside, for either kind: a player's Core settles at {@code core}; a villager is only a villager again. */
+    /** Defused from outside: their Core settles at {@code core}. */
     public static void defuse(LivingEntity t, int core, ServerPlayer by) {
-        if (t instanceof ServerPlayer p) defuse(p, core); else com.jayptucker.heroesevolved.village.VillagerMeltdown.defuse(t, by);
+        if (t instanceof ServerPlayer p) defuse(p, core);
     }
 
     /** One more tick held back: neither the warning nor the charge runs down while something outside contains it. */

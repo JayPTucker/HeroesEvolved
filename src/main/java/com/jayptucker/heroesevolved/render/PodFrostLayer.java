@@ -39,7 +39,7 @@ public final class PodFrostLayer {
                                          float swing, float amount, float partial, float age, float yaw, float pitch) {
                 if (!body.isNoAi() || body.isInvisible() || !CryoChamberBlock.frosted(body.level(), body.blockPosition())) return;
                 PlayerModel<CivilianEntity> model = getParentModel();
-                LastDayGrimeLayer.inner(model, () -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)),
+                GrimeLayer.inner(model, () -> model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)),
                         light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF));
             }
         };

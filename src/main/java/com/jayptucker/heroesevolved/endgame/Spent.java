@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.endgame;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.BossLives;
-import com.jayptucker.heroesevolved.combat.BossLives.Fight;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import net.minecraft.network.chat.Component;
@@ -66,7 +65,7 @@ public final class Spent {
     public static boolean down(Entity entity) {
         EndBattle.Encounter e = EndBattle.current();
         return e != null && e.stage >= EndBattle.DRAGON && e.stage <= EndBattle.SYLAR && entity instanceof ServerPlayer p
-                && p.level() == e.level && !p.isSpectator() && e.party.containsKey(p.getUUID()) && BossLives.left(p, Fight.FINALE) <= 0;
+                && p.level() == e.level && !p.isSpectator() && e.party.containsKey(p.getUUID()) && BossLives.left(p) <= 0;
     }
 
     /** Everyone in {@code e} who is down now. */
@@ -89,7 +88,7 @@ public final class Spent {
             UUID id = p.getUUID();
             if (e.owed.contains(id) && !p.hasDisconnected() && p.isAlive() && p.level() == e.level) {
                 e.owed.remove(id);
-                if (BossLives.left(p, Fight.FINALE) <= 0) BossLives.set(p, Fight.FINALE, BossLives.MAX - 1);
+                if (BossLives.left(p) <= 0) BossLives.set(p, BossLives.MAX - 1);
             }
             Knee knee = KNEES.get(id);
             if (p.isAlive() && !p.hasDisconnected() && down(p)) {
@@ -153,7 +152,7 @@ public final class Spent {
         ArmPosePayload.clearIf(p, ArmPose.END_SPENT);
         if (!p.isAlive()) return;
         p.setHealth(p.getMaxHealth());
-        if (EndBattle.active() && BossLives.left(p, Fight.FINALE) > 0) rise(p);
+        if (EndBattle.active() && BossLives.left(p) > 0) rise(p);
     }
 
     /** {@code p} pushes themselves up off their knee. */
@@ -210,7 +209,7 @@ public final class Spent {
     static String operatorOne(ServerPlayer p) {
         String name = p.getName().getString();
         if (down(p)) {
-            BossLives.set(p, Fight.FINALE, 0);
+            BossLives.set(p, 0);
             return name + " has every life back, and gets up.";
         }
         EndBattle.Encounter e = EndBattle.current();
@@ -225,7 +224,7 @@ public final class Spent {
         return count + " player(s) out of lives. " + (e.stage == EndBattle.SYLAR ? "Sylar takes hold of them all in a moment." : "The Dragon throws them all off the End in a moment.");
     }
     private static void empty(ServerPlayer p) {
-        BossLives.set(p, Fight.FINALE, BossLives.MAX);
+        BossLives.set(p, BossLives.MAX);
         fall(p);
     }
 }

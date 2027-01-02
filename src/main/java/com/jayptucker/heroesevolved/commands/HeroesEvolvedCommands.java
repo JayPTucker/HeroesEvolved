@@ -31,47 +31,20 @@ public final class HeroesEvolvedCommands {
         event.getDispatcher().register(
                 Commands.literal(HeroesEvolved.MOD_ID)
                         .requires(source -> source.hasPermission(2))
-                        .then(com.jayptucker.heroesevolved.story.sylar.SylarCommands.branch())
                         .then(com.jayptucker.heroesevolved.structure.BlueprintCommands.branch())
                         .then(com.jayptucker.heroesevolved.gifted.GiftedCommands.gifted())
                         .then(com.jayptucker.heroesevolved.gifted.GiftedCommands.village())
                         .then(com.jayptucker.heroesevolved.meteor.MeteorCommands.meteor())
                         .then(com.jayptucker.heroesevolved.sky.CloudHoleCommands.clouds())
-                        .then(com.jayptucker.heroesevolved.company.CompanyCommands.company())
-                        .then(com.jayptucker.heroesevolved.foretold.ForetoldCommands.foretell())
                         .then(net.minecraft.commands.Commands.literal("travel")
                                 .then(travel("pedlar", com.jayptucker.heroesevolved.travel.Party.Kind.PEDLAR))
                                 .then(travel("healer", com.jayptucker.heroesevolved.travel.Party.Kind.HEALER))
                                 .then(travel("caravan", com.jayptucker.heroesevolved.travel.Party.Kind.CARAVAN))
                                 .then(travel("refugees", com.jayptucker.heroesevolved.travel.Party.Kind.REFUGEES))
-                                .then(travel("fugitive", com.jayptucker.heroesevolved.travel.Party.Kind.FUGITIVE))
                                 .then(travel("wanderer", com.jayptucker.heroesevolved.travel.Party.Kind.WANDERER))
                                 .then(net.minecraft.commands.Commands.literal("clear").executes(c -> {
                                     int n = com.jayptucker.heroesevolved.travel.Travellers.clearAll();
                                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(n + " party(ies) sent on their way."), true);
-                                    return n;
-                                })))
-                        .then(net.minecraft.commands.Commands.literal("trace")
-                                .then(net.minecraft.commands.Commands.literal("list").executes(c -> {
-                                    var level = c.getSource().getLevel();
-                                    var at = net.minecraft.core.BlockPos.containing(c.getSource().getPosition());
-                                    long now = com.jayptucker.heroesevolved.village.Days.clock(level);
-                                    int n = 0;
-                                    for (var t : com.jayptucker.heroesevolved.trace.Traces.all(level)) {
-                                        if (t.at().distSqr(at) > 64 * 64) continue;
-                                        n++;
-                                        String line = t.kind().name().toLowerCase() + " at " + t.at().toShortString() + ", " + t.name()
-                                                + ", " + Math.round(t.strength(now) * 100) + "%" + (t.seen() ? ", seen" : "") + (t.trail() ? ", trail" : "");
-                                        c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
-                                    }
-                                    int found = n;
-                                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(found + " trace(s) within 64 blocks."), false);
-                                    return n;
-                                }))
-                                .then(net.minecraft.commands.Commands.literal("clear").executes(c -> {
-                                    int n = com.jayptucker.heroesevolved.trace.Traces.clear(c.getSource().getLevel(),
-                                            net.minecraft.core.BlockPos.containing(c.getSource().getPosition()), 64);
-                                    c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Cleared " + n + " trace(s)."), true);
                                     return n;
                                 })))
                         .then(com.jayptucker.heroesevolved.admin.OfflineCommands.player())
@@ -280,45 +253,8 @@ public final class HeroesEvolvedCommands {
                                                 context.getSource()
                                         ))
                                 )
-                                .then(Commands.literal("blackout")
-                                        .executes(context -> blackoutWave(context.getSource()))
-                                        .then(Commands.literal("stop")
-                                                .executes(context -> {
-                                                    int n = com.jayptucker.heroesevolved.events.Blackout.callOff(context.getSource().getServer());
-                                                    context.getSource().sendSuccess(() -> Component.literal(
-                                                            "Called off the blackout; " + n + " of the dark's things unmade."), true);
-                                                    return n;
-                                                }))
-                                )
-                                .then(Commands.literal("meltdown")
-                                        .executes(context -> meltdown(context.getSource(),
-                                                com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.villagerMeltdownFuseTicks.get()))
-                                        .then(Commands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(5, 600))
-                                                .executes(context -> meltdown(context.getSource(),
-                                                        20 * com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "seconds"))))
-                                )
                         )
         );
-    }
-
-    /** A blackout wave comes for the player running it now: the ground cracks open near them, totality or not. */
-    private static int blackoutWave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        int n = com.jayptucker.heroesevolved.events.Blackout.send(player.serverLevel(), player,
-                Math.max(2, com.jayptucker.heroesevolved.events.Blackout.perWave(player.serverLevel().getDifficulty(), 0)));
-        source.sendSuccess(() -> Component.literal(n > 0 ? "The ground is cracking open in " + n + " place(s)."
-                : "No open ground 14 to 24 blocks away, or too many of the dark's things near already."), true);
-        return n;
-    }
-
-    /** Wakes the Eclipse's power in the nearest grown villager (within 64 blocks): his village has {@code fuse} ticks. */
-    private static int meltdown(CommandSourceStack source, int fuse) {
-        if (com.jayptucker.heroesevolved.village.VillagerMeltdown.startNear(source.getLevel(), source.getPosition(), fuse) == null) {
-            source.sendFailure(Component.literal("No grown villager within 64 blocks."));
-            return 0;
-        }
-        source.sendSuccess(() -> Component.literal("Meltdown started: " + fuse / 20 + " seconds."), true);
-        return 1;
     }
 
     private static int startEclipse(CommandSourceStack source) {

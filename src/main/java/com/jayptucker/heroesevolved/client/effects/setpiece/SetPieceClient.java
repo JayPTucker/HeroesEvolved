@@ -388,9 +388,9 @@ public final class SetPieceClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !EmberArt.live() && !ShapeArt.live() && !WaterArt.live() && !PitArt.live() && !StillArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
-                && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live() && !ChargeArt.live()
-                && !SlowTimeArt.live() && !SuperchargeArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
+                && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !MeteorArt.live() && !BuildArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !LighthouseArt.live() && !TunnelArt.live() && !SignalmanArt.live() && !KeeperArt.live()
+                && !SlowTimeArt.live() && !SuperchargeArt.live() && !SonicArt.live() && !NoteArt.live() && !TowArt.live() && !ThoughtArt.live() && !TimeArt.guestsLive() && !LastCutArt.live() && !PlungeArt.live()
                 && !LandfallArt.live() && !LampArt.live() && !NoonArt.live() && !KiteArt.live() && !LastNightArt.live() && !GuyArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live() && !PaneArt.live()
                 && !InheritanceArt.live()
@@ -584,12 +584,9 @@ public final class SetPieceClient {
             FarHandsArt.draw(c);
             MimicBody.draw(c);
             ComboArt.drawLive(c);
-            com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);
             GiftArt.drawLive(c);
-            SylarArt.drawLive(c);
             VillageArt.flares(c);
-            OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
             BuildArt.drawLive(c);
             LandfallArt.drawLive(c);
@@ -619,12 +616,10 @@ public final class SetPieceClient {
             TimeWellArt.drawLive(c);
             SecondArt.drawLive(c);
             TrueBlueArt.drawLive(c);
-            CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             FreighterArt.drawLive(c);
             LighthouseArt.drawLive(c);
             KeeperArt.drawLive(c);
-            ChargeArt.drawLive(c);
             CryoConstructArt.draw(c);
             TemporalProjectileArt.draw(c);
             SlowTimeArt.drawLive(c);

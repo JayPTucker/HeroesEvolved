@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.ChapterTitlePayload;
 import com.jayptucker.heroesevolved.time.wayback.ChapterThreeGeometry;
-import com.jayptucker.heroesevolved.wither.ChapterFourGeometry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,9 +47,7 @@ import java.util.function.Consumer;
 public final class ChapterTitles {
     public enum Chapter {
         /** "103 Years Ago...": the party lands in the stopped second. */
-        THREE(Cutscene.CHAPTER_THREE, "chapter_three"),
-        /** "Fight or Flight": the Wither that has Claire. */
-        FOUR(Cutscene.CHAPTER_FOUR, "chapter_four");
+        THREE(Cutscene.CHAPTER_THREE, "chapter_three");
 
         public final Cutscene scene;
         /** The card's picture ({@code tools/generate-volume-title.py}), and its mark in {@code CHAPTERS_SEEN}. */
@@ -65,10 +62,7 @@ public final class ChapterTitles {
 
         /** Its move, past a party of {@code count}. */
         public TitleMove move(int count) {
-            return switch (this) {
-                case THREE -> ChapterThreeGeometry.move(count);
-                case FOUR -> ChapterFourGeometry.move(count);
-            };
+            return ChapterThreeGeometry.move(count);
         }
     }
 

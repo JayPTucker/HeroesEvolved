@@ -282,7 +282,7 @@ public final class ElectroChargeField {
             if (share(player, partial) <= 0 && !SunVeins.shows(player) && !VibeBands.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
                     && !BarkSkin.shows(player) && !StonePlates.shows(player) && !RimeBands.shows(player)
-                    && !com.jayptucker.heroesevolved.render.LastDayGrimeLayer.shows(player)
+                    && !com.jayptucker.heroesevolved.render.GrimeLayer.shows(player)
                     && !com.jayptucker.heroesevolved.client.aged.AgeLayer.shows(player)) return;
             if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
             event.setCanceled(true);
@@ -294,7 +294,7 @@ public final class ElectroChargeField {
                 else renderer.renderLeftHand(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player);
                 ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
                 // The dirt and blood of the fall lie on the skin, under everything a power puts there.
-                com.jayptucker.heroesevolved.render.LastDayGrimeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm,
+                com.jayptucker.heroesevolved.render.GrimeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm,
                         right ? renderer.getModel().rightSleeve : renderer.getModel().leftSleeve, partial);
                 firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 SunVeins.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);

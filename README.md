@@ -49,7 +49,7 @@ plate's a wall. A plate and a spring throw people over a house. Ten machines, a 
 See [the skill guide](docs/skill-trees.md) for the original optional skills,
 point costs, prerequisites and loadout controls.
 
-See [Sylar](docs/sylar.md) for the watchmaker: a prisoner in Level 5 whose watch list loses a name each
+See [Sylar](docs/volume-one/sylar.md) for the watchmaker: a prisoner in Level 5 whose watch list loses a name each
 night, and a boss fight in his Collection where every power he has taken is a real, telegraphed move,
 in three phases.
 
@@ -63,7 +63,7 @@ everyone on it, and, since Quake was folded into it, faults that tear the floor 
 See [Carrying](docs/carrying.md): sneak + use to pick up anything about your size. People are carried
 in your arms, a bridal carry.
 
-See [A Future Unwritten](docs/a-future-unwritten.md) for the expansion that introduced
+See [A Future Unwritten](docs/volume-one/a-future-unwritten.md) for the expansion that introduced
 prophetic paintings and shared reactions between powers.
 
 See [Sonic Resonance](docs/sonic-resonance.md) for the power of Emma Coolidge and Black Canary.
@@ -95,12 +95,12 @@ See [Pyrokinesis and Helixite](docs/pyrokinesis.md) for the fire power, its real
 reactions with Cryokinesis, Flight and Superspeed, and the new Helixite crystal ore. Pyrokinetics also
 [fight with fire](docs/pyrokinesis.md#firebending-fists-feet-and-dodges): empty-handed clicks throw jabs, crosses and
 kicked crescents of flame, and double-tapping a direction dodges on a jet step or a backflip.
-New players begin on [the Last Day](docs/the-last-day.md): they wake in their apartment in Odessa, explore an
+New players begin on [the Last Day](docs/volume-one/the-last-day.md): they wake in their apartment in Odessa, explore an
 ordinary evening, run for the Primatech safe house when the light appears, and are sealed in stasis by Noah Bennet.
 They wake in a Cryochamber in that same bunker beneath world spawn, 103 years after Odessa burned. Search the Overworld for the rare Company relay ruins. The bunker
 receiver can give you coordinates, recorded in the Journal (**J**). Restore life support and escort
 Mara and Ivo out of the annex while Gabriel Gray approaches. The survivors have an account to
-share back at the bunker. See [The Last Signal](docs/the-past.md).
+share back at the bunker. See [The Last Signal](docs/volume-one/the-bunker.md).
 
 Space-Time Manipulation's [first awakening](docs/time-manipulation-intro.md) takes you and nearby
 companions to Odessa at 6:14 to watch Peter Petrelli try to stop Ted Sprague, witness the explosion, watch the city

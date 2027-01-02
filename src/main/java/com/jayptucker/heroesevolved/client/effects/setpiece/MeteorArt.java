@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,7 +27,6 @@ import static net.minecraft.util.Mth.sin;
  * Starfall ({@code meteor/}), in Helixite's colours: teal light with a white-hot core and violet deep in it, over a
  * black fused crust. Drawn live from {@link ClientMeteors}:
  * <ul>
- *   <li>the night's streaks, crossing the sky far off;</li>
  *   <li>each meteor: a burning rock on the shared path ({@link MeteorGeometry#position}), a long tapering trail of light
  *   (and smoke, for a great one), and on the ground its blast's ring, filling exactly as it falls;</li>
  *   <li>as it is struck it cracks, white-hot seams spreading through it, and it shrinks by what has broken off;</li>
@@ -70,46 +68,12 @@ final class MeteorArt {
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
     static void drawLive(Canvas c) {
-        if (ClientMeteors.starfall()) streaks(c);
         for (ClientMeteors.View v : ClientMeteors.views()) meteor(c, v);
     }
 
     // ------------------------------------------------------------------
     // The night sky
     // ------------------------------------------------------------------
-
-    /** Streaks of light crossing the sky far off, a few at a time, each a short-lived tapering line. */
-    private static void streaks(Canvas c) {
-        if (!c.glow()) return;
-        // Only against a dark sky.
-        float night = 1 - smooth(0.25F, 0.6F, c.daylight);
-        if (night <= 0.01F) return;
-        float time = c.time();
-        Vec3 cam = c.camera();
-        // A sky full of them: up to a dozen at once, now and then a bright one.
-        int window = 5, slots = minimal() ? 3 : 8;
-        long now = (long) Math.floor(time / window);
-        for (long w = now - 4; w <= now; w++)
-            for (int s = 0; s < slots; s++) {
-                int seed = (int) (w * 31 + s * 7);
-                if (hash(seed, 1) < 0.3F) continue;
-                float age = time - (w * window + hash(seed, 2) * window), life = 14 + 16 * hash(seed, 3);
-                if (age < 0 || age > life) continue;
-                float az = hash(seed, 4) * TWO_PI, el = 0.3F + 0.85F * hash(seed, 5);
-                float heading = az + (hash(seed, 6) - 0.5F) * 1.4F;
-                Vec3 dir = new Vec3(cos(az) * cos(el), sin(el), sin(az) * cos(el));
-                Vec3 across = new Vec3(cos(heading), -0.45, sin(heading)).normalize();
-                double r = 260;
-                boolean bright = hash(seed, 8) < 0.15F;
-                float k = age / life, span = (40 + 50 * hash(seed, 7)) * (bright ? 1.6F : 1), size = bright ? 1.8F : 1;
-                Vec3 head = cam.add(dir.scale(r)).add(across.scale(span * k));
-                Vec3 tail = head.subtract(across.scale(span * 0.6F));
-                float f = night * sin(k * PI);
-                c.line(tail, head, 0.9F * size, TEAL, 0, f * 0.4F);
-                c.line(tail, head, 0.28F * size, PALE, 0, f * 0.95F);
-                c.glow(head, 2.4F * size, WHITE, f * 0.7F);
-            }
-    }
 
     // ------------------------------------------------------------------
     // A meteor

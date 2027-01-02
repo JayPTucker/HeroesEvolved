@@ -43,8 +43,7 @@ public final class KeptBelongings {
     private static @Nullable String why(ServerPlayer p) {
         String mission = Missions.at(p);
         if (mission != null) return mission;
-        // (A last light isn't a death, but it only stops being one after other mods have heard of it.)
-        return BossLives.fight(p) == BossLives.Fight.FINALE || BossLives.spares(p) ? FINALE : null;
+        return BossLives.fighting(p) ? FINALE : null;
     }
 
     /** {@code p} dies: {@code death} is the game's own working through of it. Judged afresh each time, so a death something undid never covers the next. */

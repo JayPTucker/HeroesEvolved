@@ -163,7 +163,7 @@ public final class GiftedWork {
         if (CallAnswers.answering(v)) return;
         Work w = WORK.computeIfAbsent(v, k -> new Work(job(power)));
         if (w.stage == Stage.FLYING) { fly(level, v, w); return; }
-        if (v.isSleeping() || v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)) { rest(level, w); return; }
+        if (v.isSleeping()) { rest(level, w); return; }
         BlockPos bell = home != null ? home : Villages.bell(level, v.blockPosition());
         long now = level.getGameTime();
         // A long way from home (a freed prisoner, a courier who came down elsewhere): home first, work after.

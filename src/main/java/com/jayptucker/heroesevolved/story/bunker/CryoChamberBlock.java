@@ -54,7 +54,7 @@ import java.util.Optional;
  * A two-block stasis pod: a metal back and base, glass sides, and a glass front that opens.
  * Use an open pod to step in and seal it (it also becomes your respawn point); sneak to step out.
  * With RF and a Corona Cell (use the cell on it) it makes whoever is in it whole in seconds ({@link CryoChamberBlockEntity}).
- * Sneak-use as a Cryokinetic to supercharge it. The bunker's sleepers wake inside these.
+ * Sneak-use as a Cryokinetic to supercharge it.
  */
 public final class CryoChamberBlock extends Block implements EntityBlock {
     public static final MapCodec<CryoChamberBlock> CODEC = simpleCodec(CryoChamberBlock::new);
@@ -62,10 +62,10 @@ public final class CryoChamberBlock extends Block implements EntityBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final BooleanProperty CHARGED = BooleanProperty.create("charged");
-    /** Pod 14 in the present: frost on the glass, clawed through from the inside (BunkerBuilder.releaseClaire). */
+    /** Pod 14 in the present: frost on the glass, clawed through from the inside (Volume One's bunker). */
     public static final BooleanProperty CRACKED = BooleanProperty.create("cracked");
 
-    /** What a hundred and three years did to a pod nobody woke in ({@link PodSleepers#present}). */
+    /** What the years did to a pod nobody woke in. */
     public enum Condition implements net.minecraft.util.StringRepresentable {
         SOUND("sound"),
         /** Still sealed on whoever is in it, the glass furred with frost. */
@@ -180,15 +180,6 @@ public final class CryoChamberBlock extends Block implements EntityBlock {
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof CryoChamberBlock && state.getValue(OPEN) != open)
                 level.setBlock(pos, state.setValue(OPEN, open), Block.UPDATE_ALL);
-        }
-    }
-
-    /** Frosts and claws (or clears) the glass of both halves together. */
-    public static void setCracked(Level level, BlockPos base, boolean cracked) {
-        for (BlockPos pos : new BlockPos[] {base, base.above()}) {
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof CryoChamberBlock && state.getValue(CRACKED) != cracked)
-                level.setBlock(pos, state.setValue(CRACKED, cracked), Block.UPDATE_ALL);
         }
     }
 

@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.heavyweight;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.combat.Ultimates;
@@ -240,7 +240,7 @@ public final class HeavyweightUltimates {
             if (age < HANDS_CLAP) return;
             if (age % 10 == HANDS_CLAP % 10) for (LivingEntity f : friends(HANDS_RADIUS)) {
                 if (!(f instanceof ServerPlayer friend)) { if (age == HANDS_CLAP) StyleOps.heal(f, 6 + tier); continue; }
-                if (friend != player && Downed.downed(friend)) { Downed.revive(friend, player); StyleMotion.push(friend, new Vec3(0, .4, 0)); piece(Piece.HEAVY_LETGO, friend.position(), friend.position().add(facing), 1, friend, 2); }
+                if (friend != player && BodyService.isDowned(friend)) { BodyService.revive(friend); StyleMotion.push(friend, new Vec3(0, .4, 0)); piece(Piece.HEAVY_LETGO, friend.position(), friend.position().add(facing), 1, friend, 2); }
                 if (!hands.add(friend)) continue;
                 StyleOps.heal(friend, 6 + tier);
                 piece(Piece.HEAVY_ULT_HANDS, friend.position(), origin, 1, friend, 1);

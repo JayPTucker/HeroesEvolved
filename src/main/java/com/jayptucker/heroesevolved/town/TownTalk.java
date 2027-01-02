@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.capture.DampenerCuffsItem;
 import com.jayptucker.heroesevolved.data.LifelongFlags;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
@@ -19,7 +18,6 @@ import com.jayptucker.heroesevolved.village.Projects;
 import com.jayptucker.heroesevolved.village.Settlers;
 import com.jayptucker.heroesevolved.village.Shouts;
 import com.jayptucker.heroesevolved.village.VillageMemory;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -127,7 +125,7 @@ public final class TownTalk {
     private static boolean meant(ItemStack held) {
         var item = held.getItem();
         return held.is(Items.NAME_TAG) || held.is(Items.LEAD) || item instanceof SpawnEggItem || item instanceof SyringeItem || item instanceof FormulaSyringeItem
-                || item instanceof ShantiCureItem || item instanceof DampenerCuffsItem || BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("mca");
+                || item instanceof ShantiCureItem || BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("mca");
     }
 
     /** The town of the new world {@code who} is in, or null: an old village's people keep to their trading. */

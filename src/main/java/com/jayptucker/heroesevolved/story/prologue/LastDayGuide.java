@@ -231,8 +231,7 @@ public final class LastDayGuide {
      */
     private static double height(ServerLevel city, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN)) return 0;
-        if (PrologueService.openableByHand(state)) return 0;
-        if (state.getBlock() instanceof FenceGateBlock && state.getValue(FenceGateBlock.OPEN)) return 0;
+        if (state.getBlock() instanceof DoorBlock door && door.type().canOpenByHand() || state.getBlock() instanceof FenceGateBlock) return 0;
         if (state.getBlock() instanceof TrapDoorBlock && state.getValue(TrapDoorBlock.OPEN)) return 0;
         VoxelShape shape = state.getCollisionShape(city, pos);
         return shape.isEmpty() ? 0 : shape.max(net.minecraft.core.Direction.Axis.Y);

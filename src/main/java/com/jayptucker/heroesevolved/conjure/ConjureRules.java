@@ -15,16 +15,14 @@ final class ConjureRules {
     }
 
     /**
-     * Whether the power is still on. Only what switches a power off ends a coat or armour (a dampener, the man in the
-     * gray suit, the eclipse, a power stolen in the Collection, a supercharge's backlash), not a moment frozen or held
+     * Whether the power is still on. Only what switches a power off ends a coat or armour (a dampener,
+     * the eclipse, a supercharge's backlash), not a moment frozen or held
      * in stopped time, which only stops new moves.
      */
     static boolean powerOn(ServerPlayer player) {
         ResourceLocation power = power(player);
         return power != null
                 && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(player)
-                && !com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
-                && !com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(player)
-                && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player);
+                && !com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(player);
     }
 }

@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.PastBunker;
 import com.jayptucker.heroesevolved.story.prologue.LastDayBreach;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
@@ -110,7 +109,7 @@ public final class WayBackPast {
         Moment next = new Moment();
         moment = next;
         clearStale(city);
-        PrologueService.restoreBunker(city);
+        PastBunker.restore(city);
         force(city, next, true);
         Vec3 exit = VisionGeometry.finale().exit(), mouth = WayBackMoment.hallMouth();
         int i = 0;
@@ -204,7 +203,7 @@ public final class WayBackPast {
             current.forced.clear();
             return;
         }
-        BoundingBox box = PastBunker.bounds(PrologueService.bunkerOrigin());
+        BoundingBox box = PastBunker.bounds();
         Vec3 mouth = WayBackMoment.hallMouth();
         int reach = BreachSnapshot.REACH + 2;
         int x0 = Math.min(box.minX(), (int) mouth.x - reach) >> 4, x1 = Math.max(box.maxX(), (int) mouth.x + reach) >> 4;
@@ -519,7 +518,7 @@ public final class WayBackPast {
 
     /** Where the hall is: past selves stand there, and travellers may walk round it. */
     static boolean inHall(Vec3 at) {
-        return PastBunker.bounds(PrologueService.bunkerOrigin()).isInside(BlockPos.containing(at));
+        return PastBunker.bounds().isInside(BlockPos.containing(at));
     }
 
     // ------------------------------------------------------------------

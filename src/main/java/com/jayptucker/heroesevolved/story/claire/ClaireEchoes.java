@@ -31,15 +31,14 @@ import java.util.List;
 /**
  * The butterfly effect on what Claire wrote (the user, December 19, 2026: "the books you hold or find written by her,
  * they will fade away"). Once Sylar has taken her out of the Last Day ({@link ClaireStory#stolen}), the years she lived
- * after it never happened, so nothing she wrote in them can last: any written book of hers (author "Claire": her log's
- * days, her Pod 14 note, her note to her father) that a player holds, or sees in a chest they open, fades over
+ * after it never happened, so nothing she wrote in them can last: any written book of hers (author "Claire") that a player holds, or sees in a chest they open, fades over
  * {@link #FADE} ticks, its words going a few at a time, then crumbles to ash. The lines she wrote inside her copy of
- * Activating Evolution fade from its cover, and the book stays. Her refuge and the ruins stay, as echoes.
+ * Activating Evolution fade from its cover, and the book stays.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ClaireEchoes {
-    /** Her books are signed so (story/bunker/ClaireJournals.AUTHOR, BunkerLogs, the Bennet house's note). */
-    public static final String AUTHOR = com.jayptucker.heroesevolved.story.bunker.ClaireJournals.AUTHOR;
+    /** Her books are signed so. */
+    public static final String AUTHOR = "Claire";
     /** Ticks from the first sight of a book to ash, in {@link #STAGES} steps of words going. */
     public static final int FADE = 200, STAGES = 5;
     /** How often the players are looked over. */

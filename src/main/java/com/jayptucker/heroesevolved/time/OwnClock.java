@@ -170,7 +170,7 @@ public final class OwnClock {
     private static void stepsIn(SylarEntity s, ServerPlayer owner) {
         slips(s);
         MobTimeSync.refresh(s);
-        if (owner == null || !TimeFlow.holds(owner) || s.copy() || s.decoy() || s.again()) return;
+        if (owner == null || !TimeFlow.holds(owner) || s.copy() || s.again()) return;
         long now = now(s);
         s.unbound().after(owner, 100);
         if (Math.abs(now - said) < SAYS_EVERY) return;

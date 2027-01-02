@@ -267,7 +267,7 @@ public final class CastOff {
         ArmPosePayload.clearIf(p, ArmPose.END_SWEPT);
         if (show || p.hasDisconnected() || p.isRemoved()) return;
         hush(p);
-        BossLives.set(p, BossLives.Fight.FINALE, 0);
+        BossLives.set(p, 0);
         p.setHealth(p.getMaxHealth());
         p.clearFire();
         p.fallDistance = 0;

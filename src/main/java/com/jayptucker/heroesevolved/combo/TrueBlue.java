@@ -24,7 +24,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.sky.CloudHoles;
 import com.jayptucker.heroesevolved.sounds.PowerCue;
 import com.jayptucker.heroesevolved.sounds.PowerSounds;
-import com.jayptucker.heroesevolved.story.LastSignalService;
 import com.jayptucker.heroesevolved.time.FixedInTime;
 import com.jayptucker.heroesevolved.time.TimeVeil;
 import net.minecraft.ChatFormatting;
@@ -505,7 +504,7 @@ public final class TrueBlue {
     static boolean may(Run run, BlockPos at, BlockState state) {
         ServerLevel level = run.level;
         return state.getDestroySpeed(level, at) >= 0 && !state.is(BlockTags.WITHER_IMMUNE) && level.getBlockEntity(at) == null
-                && !FixedInTime.ground(level, at) && !LastSignalService.protectedBlock(level, at)
+                && !FixedInTime.ground(level, at)
                 && (Surfaces.theirs(run.aurora, level, at) || Surfaces.theirs(run.sunborn, level, at))
                 && WorldMutationPolicy.canEdit(run.aurora, level, at);
     }

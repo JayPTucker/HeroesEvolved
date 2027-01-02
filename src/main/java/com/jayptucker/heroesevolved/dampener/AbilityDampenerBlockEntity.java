@@ -40,8 +40,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  *
  * <p>Like every machine of ours it also burns a Corona Cell ({@link MachinePower#DAMPENER}): one Corona for each minute
  * the field holds, paid as each minute starts (two to four at a Range Upgrade's radius: {@link DampenerGeometry#corona});
- * with no cell that can pay, the field won't rise. A Company raid's pylon needs none and holds none: it takes no cell or
- * Range Upgrade from a player, and it never gives a cell back (company/RaidPylons drains its charge as it breaks).
+ * with no cell that can pay, the field won't rise.
  *
  * <p>Up to three Range Upgrades (Trello #226) open 24, 32 and 48 blocks and grow the battery. They stay fitted, and go
  * with the projector's item when it is broken, as its charge does.
@@ -57,8 +56,6 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     private int spin;
     /** The game tick it last paid for a full field; the field is live only while this is current. */
     private long paidAt = Long.MIN_VALUE / 2;
-    /** A Company raid's pylon (company/FieldTech): it goes when no live raid owns it. */
-    private boolean company;
     /** The seated Corona Cell, and ticks of field its last Corona still pays for. */
     private ItemStack cell = ItemStack.EMPTY;
     private int coronaLeft;
@@ -110,24 +107,12 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         return live() && point.distanceToSqr(here) <= (double) radius * radius && !Fields.parts(level, here, point);
     }
 
-    /** Set down by a raid's field tech: on, at {@code radius}, holding {@code fe}, and the raid's (it goes when the raid does). */
-    public void deploy(int radius, int fe) {
-        this.radius = DampenerGeometry.valid(radius, upgrades);
-        enabled = true;
-        company = true;
-        fill(fe);
-    }
-
-    /** Whether a Company raid set it down. */
-    public boolean company() { return company; }
-
     /**
-     * Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none. A raid's
-     * pylon gets no cell: it needs none, and one in it would come out of the Company's kit as a free full cell.
+     * Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none.
      */
     public void fill(int fe) {
         energy.set(Math.clamp((long) stored() + fe, 0, capacity()));
-        if (fe > 0 && cell.isEmpty() && !company) cell = CoronaCellItem.full();
+        if (fe > 0 && cell.isEmpty()) cell = CoronaCellItem.full();
         setChanged();
     }
 
@@ -145,12 +130,11 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     }
 
     /**
-     * Whether the cell can keep the field up: a raid's pylon needs none. A minute is paid as it starts, at the radius's
+     * Whether the cell can keep the field up. A minute is paid as it starts, at the radius's
      * rate; stepping up to a dearer radius mid-minute pays a fresh minute at the new rate, so a field can't be paid for
      * small and run big.
      */
     private boolean coronaPaid() {
-        if (company) return true;
         int rate = DampenerGeometry.corona(radius);
         if (coronaLeft > 0 && rate <= coronaRate) return true;
         if (!com.jayptucker.heroesevolved.helix.CoronaCellItem.spend(cell, rate)) return false;
@@ -201,7 +185,6 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     }
 
     @Override public boolean pressed(Player player, int button) {
-        if (company) return false;
         int[] radii = DampenerGeometry.radii(upgrades);
         int at = DampenerGeometry.step(radius);
         switch (button) {
@@ -224,15 +207,10 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AbilityDampenerBlockEntity self) {
         if (!(level instanceof ServerLevel server)) return;
-        // A raid's pylon whose raid is over (or gone with a restart) goes too.
-        if (self.company && !com.jayptucker.heroesevolved.company.RaidPylons.owned(level, pos)) {
-            com.jayptucker.heroesevolved.company.RaidPylons.take(server, pos);
-            return;
-        }
         boolean wanted = self.enabled && !level.hasNeighborSignal(pos);
-        int cost = self.company ? DampenerGeometry.raidUpkeep(self.radius) : DampenerGeometry.upkeep(self.radius);
+        int cost = DampenerGeometry.upkeep(self.radius);
         boolean paid = wanted && self.energy.getEnergyStored() >= cost && self.coronaPaid() && self.energy.burn(cost);
-        if (paid && !self.company) self.coronaLeft--;
+        if (paid) self.coronaLeft--;
         boolean wasLive = self.live();
         if (paid) {
             if (self.spin == 0) server.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 0.6F);
@@ -278,7 +256,6 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         tag.putInt("energy", stored());
         tag.putInt("radius", radius);
         tag.putBoolean("enabled", enabled);
-        if (company) tag.putBoolean("company", true);
         if (!cell.isEmpty()) tag.put("cell", cell.save(registries));
         tag.putInt("corona_left", coronaLeft);
         tag.putInt("corona_rate", coronaRate);
@@ -292,7 +269,6 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         energy.set(Math.clamp(tag.getInt("energy"), 0, capacity()));
         radius = DampenerGeometry.valid(tag.contains("radius") ? tag.getInt("radius") : DampenerGeometry.DEFAULT_RADIUS, upgrades);
         enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
-        company = tag.getBoolean("company");
         cell = tag.contains("cell") ? ItemStack.parseOptional(registries, tag.getCompound("cell")) : ItemStack.EMPTY;
         coronaLeft = tag.getInt("corona_left");
         coronaRate = tag.contains("corona_rate") ? tag.getInt("corona_rate") : 1;

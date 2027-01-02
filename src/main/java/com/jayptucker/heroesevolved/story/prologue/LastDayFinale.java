@@ -1,9 +1,7 @@
 package com.jayptucker.heroesevolved.story.prologue;
 
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
-import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
-import com.jayptucker.heroesevolved.time.intro.SkyFight;
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import com.jayptucker.heroesevolved.vibe.VibeGeometry;
 import net.minecraft.util.Mth;
@@ -64,150 +62,6 @@ public final class LastDayFinale {
     }
 
     // ------------------------------------------------------------------
-    // Peter frees Guynorman and opens the breach
-    // ------------------------------------------------------------------
-
-    /**
-     * Once the fight is over and Theresa has been found, Peter comes down the avenue from Ted, soot-black and bleeding,
-     * takes the stone off Guynorman with his power, lands, and tears a breach open into the stasis hall below Primatech.
-     * It stays open until the last of them is through.
-     *
-     * @param start the light tick it began, or -1
-     * @param from  where Peter was (beside Ted)
-     * @param slab  the middle of the stone on Guynorman
-     * @param entry the street mouth's feet (on the avenue, the slab's side of the road)
-     * @param exit  the hall mouth's feet
-     */
-    public record Rescue(int start, Vec3 from, Vec3 slab, Vec3 entry, Vec3 exit) {
-        /** What he tells them from over the stone, a line at a time in the box. */
-        public static final String[] LINES = {
-                "I'm going to get this debris off him!",
-                "Once I do, jump through the portal I open, and bring him with you, if you want to live!"};
-        /*
-         * One thing at a time, each given its own time. The user (December 2026) found this beat "too fast paced" and
-         * "broken": he crossed 130 blocks from Ted in 2.2 seconds, the box opened before he got there, the second line shut
-         * as its last letter was typed, and the stone came up, he landed and the breach opened all while the box still
-         * held the player's view. Now he comes in over four seconds and settles over the stone; he talks, each line left up
-         * long enough to read once it's typed; he turns to the stone only once the box has shut, grips it, it strains and
-         * comes up slowly; then he throws it, lands and opens the way.
-         */
-        /** He comes down the avenue from Ted and eases to a stop over the stone; a moment later he turns to them and talks. */
-        public static final int FLY = 80, TALK = FLY + 12;
-        /** How long each line stays up: as long as it takes to type, then time to read it (clicking on moves on sooner). */
-        public static final int FIRST = DialogueTiming.ticks(LINES[0]) + 30, SECOND = DialogueTiming.ticks(LINES[1]) + 50;
-        /**
-         * The box shuts by itself. If everyone he spoke to has read on sooner, the server moves the clock on to here
-         * ({@code LastDayBreach.tick}): he's hanging still over the stone, so the jump can't be seen, and nobody waits on
-         * him in silence.
-         */
-        public static final int TALKED = TALK + FIRST + SECOND;
-        /**
-         * He looks down from them to the stone (BEAT) and winds up (WIND); his grip takes it (LIFT, when it leaves the
-         * world and Guynorman is free); it strains in its bed (STRAIN) and comes up slowly (RISEN), hangs a moment, and is
-         * thrown aside (THROW); he glides down to stand guard (LAND).
-         */
-        public static final int BEAT = 8, WIND = 12, LIFT = TALKED + BEAT + WIND, STRAIN = 12, RISEN = LIFT + 36,
-                THROW = RISEN + 8, LAND = THROW + 36;
-        /** A breath on the ground ("Pick him up!"), then the breach tears open from his palm, and is open. */
-        public static final int OPEN_FROM = LAND + 24, OPEN = OPEN_FROM + 36;
-        /** His face in the box: the client's stand-in for the Peter it draws ({@code DialogueScreen.STAND_INS}). */
-        public static final int PORTRAIT = -101;
-        /** Whose eyes he meets while he talks: set by each client to its own camera (null on the server). */
-        public static Vec3 listener;
-        public static final Rescue NONE = new Rescue(-1, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO);
-
-        public boolean on() { return start >= 0; }
-
-        /** The same rescue on a clock that began at {@code start} (moved on when everyone has read on early). */
-        public Rescue startingAt(int start) { return new Rescue(start, from, slab, entry, exit); }
-
-        /** Where he hangs over the stone to lift it: a little out over the road from it. */
-        Vec3 over() { return slab.add(-2.2, 3.6, 0); }
-
-        /** Where he stands guard, just north of the street mouth, facing up the avenue. */
-        public Vec3 guard() { return entry.add(0, 0, -2.2); }
-
-        /** Peter at light tick {@code t}. */
-        public Vec3 peter(float t) {
-            float u = t - start;
-            Vec3 over = over();
-            if (u < FLY) {
-                Vec3 high = new Vec3(4.5, Math.max(from.y, over.y) + 14, (from.z + over.z) / 2);
-                return along(ease(u / FLY), from, from.add(0, 10, 0), high, over.add(0, 4, 0), over);
-            }
-            if (u < THROW + 8) return over.add(0, Math.sin((u - FLY) * 0.2) * 0.1, 0);
-            if (u < LAND) return lerp(over, guard(), ease(span(u, THROW + 8, LAND)));
-            return guard();
-        }
-
-        public Pose peterPose(float t) {
-            float u = t - start;
-            if (u < FLY - 4) return Pose.FLY;
-            if (u < LIFT - WIND) return Pose.HOVER;
-            if (u < LIFT) return Pose.WIND;
-            if (u < THROW) return Pose.GRIP;
-            if (u < THROW + 8) return Pose.THROW;
-            if (u < LAND - 4) return Pose.FLY;
-            if (u < OPEN_FROM) return Pose.IDLE;
-            if (u < OPEN + 6) return Pose.AIM;
-            return Pose.IDLE;
-        }
-
-        /**
-         * What he looks at: down at Guynorman as he arrives, at them while he talks, back down at the stone as the box
-         * shuts, then the breach he opens, then up the avenue at the light.
-         */
-        public Vec3 peterLook(float t) {
-            float u = t - start;
-            if (u >= TALK - 4 && u < TALKED && listener != null) return listener;
-            if (u < THROW + 8) return slab;
-            if (u < OPEN + 10) return mouth(entry);
-            return new Vec3(4.5, CityGrid.STREET_Y + 3, -60);
-        }
-
-        /** How open both mouths are at {@code t}, 0 to 1. */
-        public float open(float t) { return start < 0 ? 0 : ease(span(t - start, OPEN_FROM, OPEN)); }
-
-        /** Whether the breach can be crossed at {@code t}. */
-        public boolean crossable(float t) { return start >= 0 && t - start >= OPEN - 4; }
-
-        /**
-         * Stone {@code i} of the slab at {@code t} (each lifted out of its cell, turning, then flung out over the road and
-         * down), or null while it's still in place or once it's gone. {@code cell} is its block's centre.
-         */
-        public Vec3 stone(float t, Vec3 cell, int i) {
-            float u = t - start;
-            if (u < LIFT || u > THROW + 18) return null;
-            if (u < LIFT + STRAIN) {
-                // Gripped, it strains in its bed before it gives: a shudder that grows.
-                double s = 0.07 * span(u, LIFT, LIFT + STRAIN);
-                return cell.add(Math.sin(u * 2.3 + i * 1.9) * s, Math.abs(Math.sin(u * 1.7 + i)) * s, Math.cos(u * 2.9 + i * 2.6) * s);
-            }
-            Vec3 up = cell.add(0, 2.2 + i * 0.35, 0);
-            // It comes up slowly, and hangs a moment in his grip before he throws it.
-            if (u < THROW) return lerp(cell, up, ease(span(u, LIFT + STRAIN, RISEN))).add(0, Math.sin(span(u, RISEN, THROW) * Math.PI) * 0.06, 0);
-            float k = span(u, THROW, THROW + 18);
-            Vec3 land = cell.add(-6 - i * 1.3, -0.3, (i - 1.5) * 1.6);
-            Vec3 at = lerp(up, land, k);
-            return at.add(0, Math.sin(k * Math.PI) * 2.5, 0);
-        }
-
-        /** How far stone {@code i} has turned at {@code t}, in radians: still while it strains, turning as it rises and flies. */
-        public float stoneTurn(float t, int i) { return Math.max(0, t - start - LIFT - STRAIN) * (0.05F + 0.03F * i); }
-
-        public List<Integer> encode() {
-            List<Integer> out = new ArrayList<>(List.of(start));
-            out.addAll(tenths(from, slab, entry, exit));
-            return out;
-        }
-
-        public static Rescue decode(List<Integer> ints, int at) {
-            if (ints.size() < at + 13 || ints.get(at) < 0) return NONE;
-            return new Rescue(ints.get(at), point(ints, at + 1), point(ints, at + 4), point(ints, at + 7), point(ints, at + 10));
-        }
-    }
-
-    // ------------------------------------------------------------------
     // The cinematic
     // ------------------------------------------------------------------
 
@@ -224,12 +78,8 @@ public final class LastDayFinale {
      * @param start the light tick it began, or -1
      * @param entry the street mouth's feet
      * @param exit  the hall mouth's feet
-     * @param takers who took Peter, in a world where the way back did ({@link #taken})
-     * @param stolen whether Sylar took Claire out of this night, in a world where he did ({@link #claireShown})
      */
-    public record Finale(int start, Vec3 entry, Vec3 exit, List<java.util.UUID> takers, boolean stolen) {
-        public Finale(int start, Vec3 entry, Vec3 exit) { this(start, entry, exit, List.of(), false); }
-        public Finale(int start, Vec3 entry, Vec3 exit, List<java.util.UUID> takers) { this(start, entry, exit, takers, false); }
+    public record Finale(int start, Vec3 entry, Vec3 exit) {
 
         /** The whole of it, about a minute. */
         public static final int LENGTH = 1120;
@@ -277,31 +127,8 @@ public final class LastDayFinale {
         public static final float BURST = 4.5F;
         public static final Finale NONE = new Finale(-1, Vec3.ZERO, Vec3.ZERO);
 
-        /**
-         * A world where the way back took Peter home remembers the Last Day so (the butterfly effect, PeterData.taken), and
-         * its film shows it to anyone who plays it after: at TAKEN, the moment the way back holds
-         * (WayBackMoment.STAB_HELD), Sylar folds away in violet and the ones who took Peter ({@link #takers}, their own
-         * skins) stand round him, hands on him; at GONE they and he are gone in a flash, and the dust finds nobody there.
-         * 1.2 s: at 0.7 s (photographed December 19, 2026) they were gone before a shot could find them. GONE stays inside
-         * the close shot on Peter, which ends at 900.
-         */
-        public static final int TAKEN = 864, GONE = TAKEN + 24;
-        /** At most this many of the ones who took him stand round him. */
-        public static final int TAKERS = 5;
-
-        /** Whether this film is the one where strangers take Peter. */
-        public boolean taken() { return !takers.isEmpty(); }
-
-        /**
-         * Where the {@code i}th of the ones who took him stands at {@link #TAKEN}: round where Sylar ran him through, on the
-         * side away from the close shot's camera (east of him), the first where Sylar stood behind him.
-         */
-        public Vec3 taker(int i) {
-            Vec3 at = peter(TAKEN);
-            double[][] round = {{0, -0.95}, {-0.95, 0}, {-0.72, -0.7}, {-0.7, 0.62}, {0.62, -0.78}};
-            double[] o = round[Math.floorMod(i, round.length)];
-            return at.add(o[0], 0, o[1]);
-        }
+        /** Where the way back holds the film (WayBackMoment.STAB_HELD): the blade just home in him. */
+        public static final int TAKEN = 864;
 
         public boolean on() { return start >= 0; }
 
@@ -428,8 +255,7 @@ public final class LastDayFinale {
             if (c < STAGGER) return k;
             if (c < THRUST) return lerp(k, near, easeOut(span(c, STAGGER, THRUST)) * 0.85F);
             Vec3 stabbed = lerp(k, near, 0.85F);
-            // Taken, nobody lifts him: he stands run through until they take him (GONE).
-            if (c < LIFTS || taken()) return stabbed;
+            if (c < LIFTS) return stabbed;
             // About where the sword holds him up (the client fits him to the blade where Sylar's hand really is).
             Vec3 lifted = sylarAt().add(0, 1.05, 0).add(0, 0, 1.15);
             return lerp(stabbed, lifted, ease(span(c, LIFTS, LIFTS + LIFT_TICKS)));
@@ -440,7 +266,7 @@ public final class LastDayFinale {
             if (c < RISES) return Pose.HOLD_BACK;
             if (c < STAGGER) return Pose.STAND_UP;
             if (c < THRUST) return Pose.STAGGER;
-            if (c < LIFTS || taken()) return Pose.IMPALED;
+            if (c < LIFTS) return Pose.IMPALED;
             return Pose.LIMP;
         }
 
@@ -456,31 +282,14 @@ public final class LastDayFinale {
         /** Sylar, from {@link #APPEARS} until the blast's edge reaches him once time is back (null otherwise). */
         public Vec3 sylar(float c) {
             if (c < APPEARS) return null;
-            // Taken, he has already gone through time: he learned how from the holder's later self (WayBackButterfly).
-            if (taken() && c >= TAKEN) return null;
             if (c >= RESUMES && past(sylarAt(), c) >= 0) return null;
             return sylarAt();
         }
 
         /** Whether Peter is still to be seen: until the blast's edge reaches him once time is back. */
         public boolean peterShown(float c) {
-            if (taken()) return c < GONE;
             return c < RESUMES || past(peter(c), c) < 0;
         }
-
-        /** Whether the ones who took him are to be seen at {@code c}: from {@link #TAKEN} until {@link #GONE}. */
-        public boolean takersShown(float c) { return taken() && c >= TAKEN && c < GONE; }
-
-        /**
-         * A world where Sylar took Claire out of this night (the way back's theft, ClaireStory.stolen) remembers it so,
-         * and its film shows it to anyone who plays it after: at {@link #TAKEN}, the moment the way back holds, he stands
-         * at her shoulder with his hand on it ({@link #thief}); at {@link #GONE} they are both gone in a fold,
-         * and Noah's arms hold nobody.
-         */
-        public boolean claireShown(float c) { return !stolen || c < GONE; }
-
-        /** Whether Sylar is to be seen with his hand on her at {@code c} (a world where he took her). */
-        public boolean thiefShown(float c) { return stolen && c >= TAKEN && c < GONE; }
 
         /** How far to her left Sylar stands, and how far ahead of her: his right palm, held out level, lands on her shoulder. */
         public static final double THIEF_SIDE = 1.15, THIEF_AHEAD = 0.3;
@@ -704,55 +513,7 @@ public final class LastDayFinale {
             return new Finale(ints.get(at), point(ints, at + 1), point(ints, at + 4));
         }
 
-        /**
-         * Who took Peter, after {@link #encode}: a count, then each UUID as four ints. Only the prologue's own cues carry it
-         * (the film's cue, the light's), where the film comes last; the vision's and the way back's never do.
-         */
-        public List<Integer> encodeTakers() {
-            List<Integer> out = new ArrayList<>(List.of(takers.size()));
-            for (java.util.UUID id : takers) {
-                long m = id.getMostSignificantBits(), l = id.getLeastSignificantBits();
-                out.addAll(List.of((int) (m >>> 32), (int) m, (int) (l >>> 32), (int) l));
-            }
-            // Then whether Sylar took Claire (a world where he did).
-            out.add(stolen ? 1 : 0);
-            return out;
-        }
-
-        /** As {@link #decode}, with the takers {@link #encodeTakers} put after it (none if they aren't there). */
-        public static Finale decodeTaken(List<Integer> ints, int at) {
-            Finale f = decode(ints, at);
-            int n = at + 7;
-            if (!f.on() || ints.size() <= n) return f;
-            int count = Math.clamp(ints.get(n), 0, TAKERS);
-            List<java.util.UUID> takers = new ArrayList<>();
-            for (int i = 0; i < count && ints.size() >= n + 5 + i * 4; i++) {
-                int b = n + 1 + i * 4;
-                takers.add(new java.util.UUID((long) ints.get(b) << 32 | ints.get(b + 1) & 0xFFFFFFFFL,
-                        (long) ints.get(b + 2) << 32 | ints.get(b + 3) & 0xFFFFFFFFL));
-            }
-            int flag = n + 1 + takers.size() * 4;
-            return new Finale(f.start, f.entry, f.exit, List.copyOf(takers), ints.size() > flag && ints.get(flag) == 1);
-        }
     }
-
-    /**
-     * Who the film shows taking Peter: in a world where the way back took him home (PeterData.taken), the first
-     * {@link Finale#TAKERS} of the ones who did; otherwise nobody, and the dust takes him.
-     */
-    public static List<java.util.UUID> takers(@org.jetbrains.annotations.Nullable net.minecraft.server.MinecraftServer server) {
-        if (!com.jayptucker.heroesevolved.story.companion.PeterData.taken(server)) return List.of();
-        List<java.util.UUID> all = com.jayptucker.heroesevolved.story.companion.PeterData.get(server).savers();
-        return List.copyOf(all.subList(0, Math.min(all.size(), Finale.TAKERS)));
-    }
-
-    /** Whether the film shows Sylar taking Claire: in a world where the way back's theft happened (ClaireStory.stolen). */
-    public static boolean stolen(@org.jetbrains.annotations.Nullable net.minecraft.server.MinecraftServer server) {
-        return com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server);
-    }
-
-    /** Where Peter stands beside Ted once the fight is over (the rescue starts from here). */
-    public static Vec3 peterAfterFight() { return SkyFight.LANDING; }
 
     /**
      * The Space-Time vision's first act (TimeIntroService): the film's own places as the Last Day would have them,
@@ -761,7 +522,7 @@ public final class LastDayFinale {
      */
     public static Finale visionFinale() {
         Vec3 pinned = new Vec3(9.5, CityGrid.STREET_Y + 1, Math.floor(com.jayptucker.heroesevolved.time.intro.city.Market.front().z) + 2.5);
-        return new Finale(0, LastDayBreach.entry(pinned), LastDayBreach.exit(PrologueService.LastDayData.origin()));
+        return new Finale(0, LastDayBreach.entry(pinned), LastDayBreach.exit(com.jayptucker.heroesevolved.story.bunker.PastBunker.origin()));
     }
 
     /**

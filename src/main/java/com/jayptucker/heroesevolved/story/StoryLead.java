@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.story;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** The Journal's current objective, read from the same server state as the relay controls. */
+/** The Journal's lead: what the story asks for next. */
 public final class StoryLead {
     private StoryLead() {}
 
@@ -13,23 +13,7 @@ public final class StoryLead {
         // (The Journal's page and its packet hold 512 characters: the older story waits if both don't fit.)
         if (powerless != null) return later == null || powerless.length() + later.length() > 500 ? powerless : powerless + "\n\n" + later;
         if (later != null) return later;
-        return switch (LastSignalService.phase(player)) {
-            case UNHEARD -> LastSignalService.hasBunker(player)
-                    ? "Look for a Company relay ruin in the Overworld. The receiver in the bunker's records room can give you a bearing once main power returns."
-                    : "Look for a Company relay ruin in the Overworld. Follow the yellow markings to the relay console.";
-            case RECEIVED -> "Two occupied pods are calling from an old Company site. Find the relay ruins in the Overworld.";
-            case SEARCHING -> "Find the relay console in the ruins. Bring it online to open the way to the stasis annex.";
-            case ISOLATE -> "Use the isolator to cut the failing feed to the stasis relay.";
-            case COOL -> "Use the coolant control to stabilize life support and open the pods.";
-            case RESCUE -> LastSignalService.rescued(player) == 2
-                    ? "Mara and Ivo reached the platform. Use the extraction console to finish the rescue."
-                    : "Talk to Mara and Ivo and lead them to extraction. Watch the service route for Gray.";
-            case COMPLETE -> LastSignalService.atSite(player)
-                    ? "Mara and Ivo are safe. Follow the stairs out of the relay station."
-                    : LastSignalService.hasBunker(player)
-                            ? "Mara and Ivo made it out. Speak to them in the bunker for their account of the rescue."
-                            : "Mara and Ivo made it out. The rescue is complete.";
-        };
+        return "Volume One isn't told in this world any more. The story goes on in the new one: whoever runs this server can have everyone fall into it, on the admin menu's World page.";
     }
 
     /** Someone in the new world with no power, and none on its way: what will give them one, and when. */
@@ -45,7 +29,7 @@ public final class StoryLead {
     }
 
     /**
-     * The story past the Last Signal (docs/time-travel-plan.md, "The story to the flare"), read from the world: the
+     * What Volume One keeps asleep of its story (story/VolumeOne), read from the world: the
      * flare, the End, Claire, the way back, Hiro's sword. Null while none of it has begun for this player. For whoever is
      * still in the old world ({@link #beyond} is for the rest).
      */
@@ -65,24 +49,16 @@ public final class StoryLead {
                 return "Claire told you how the End opens. Find the stronghold (throw an eye of ender and follow it) and fill its frame with twelve eyes; "
                         + com.jayptucker.heroesevolved.endportal.PortalPact.get(server).lead() + ". The Dragon waits, fed on Eclipse light.";
             }
-            case CAGED -> {
-                var at = claire.breach();
-                return at != null
-                        ? "Claire is caged over the Wither's dais, and it drinks her life to heal. Go through the breach her signal tore open at "
-                                + at.getX() + " " + at.getY() + " " + at.getZ() + " and contain it: she can't be freed until it dies. Cut her thread at the brass spool to stop the drinking."
-                        : "Claire is caged over the Wither's dais, and it drinks her life to heal. Build a Wither (three wither skeleton skulls on soul sand) and follow it "
-                                + "through its breach: she can't be freed until it dies. Cut her thread at the brass spool to stop the drinking.";
-            }
             case CALLING -> {
                 return "You're home from the night Peter fell, and Sylar left it on your Space-Time holder's own power. Keep a radio close: something is about to come through.";
             }
-            case NONE -> { }
+            case NONE, CAGED -> { }
         }
         var wayBack = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
         if (wayBack.won()) return null;
         if (wayBack.travelled())
             return "Sylar still stands in the frozen night where Peter fell. Whoever holds Space-Time can hold Hiro's sword and Freeze to go back and finish it.";
-        if (com.jayptucker.heroesevolved.story.sylar.SylarData.get(server).wins(player.getUUID()) > 0)
+        if (com.jayptucker.heroesevolved.story.VolumeOne.told())
             return "Hiro's sword can take whoever holds Space-Time back to the night Peter fell: they hold the sword and Freeze, and anyone near can go with them.";
         return null;
     }

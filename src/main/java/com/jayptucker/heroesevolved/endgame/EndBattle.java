@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.endgame;
 
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.mixin.EndDragonAccess;
 import com.jayptucker.heroesevolved.mixin.EndFightAccess;
 import com.jayptucker.heroesevolved.network.*;
@@ -19,7 +18,6 @@ import net.minecraft.tags.*;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.*;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.*;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -440,8 +438,8 @@ public final class EndBattle {
             var was=party.put(p.getUUID(),p);boolean added=was==null;if(was!=null&&was!=p)bar.removePlayer(was);data.participants.add(p.getUUID());bar.addPlayer(p);
             if(stage==DRAGON&&seal!=null)seal.join(p);
             // Every attempt at the End begins with all three lives (Spent: running out of them is no longer for good).
-            if(added&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE)>0)
-                com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE,0);
+            if(added&&com.jayptucker.heroesevolved.combat.BossLives.lost(p)>0)
+                com.jayptucker.heroesevolved.combat.BossLives.set(p,0);
             if(added){if(boss()!=null&&stage==SYLAR)damage.scaleTo(boss(),sylarHealth());
                 if(stage!=GREETING)SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
         }
@@ -557,7 +555,7 @@ public final class EndBattle {
             if(t==RevealGeometry.LANDS&&stage==FALL&&seal!=null){seal.down();broadcast();}
             scene.tick(t,dragon==null||dragon.isRemoved()?null:dragon,sylar==null||sylar.isRemoved()?null:sylar,Reveal.Plan.of(suits,last));
         }
-        private Reveal.Words lastWords(){return new Reveal.Words(SylarStalk.studiedPage(level.getServer(),fighters()),peterLine(level.getServer()),returning);}
+        private Reveal.Words lastWords(){return new Reveal.Words(null,peterLine(level.getServer()),returning);}
         /** They have all seen enough: he has said it, he has what was in their suits, and he fights. */
         void skipReveal(){
             com.jayptucker.heroesevolved.story.dialogue.Speech.cut(audience());
@@ -643,7 +641,7 @@ public final class EndBattle {
         void changeTick(){
             if(returning){
                 if(sylar==null||sylar.isRemoved())standUp();
-                if(stageAge==EndGeometry.RETURN_LINE)for(ServerPlayer p:party.values())SylarStalk.arrival(p,sylar);
+                if(stageAge==EndGeometry.RETURN_LINE)for(ServerPlayer p:party.values())SylarVoice.tell(p,sylar,"endgame.heroesevolved.arrival.new");
                 if(free==null)face();if(stageAge>=EndGeometry.RETURN_TICKS)lastBeat(stageAge==EndGeometry.RETURN_TICKS);return;
             }
             if(stageAge==EndGeometry.SYLAR_AT){
@@ -734,15 +732,10 @@ public final class EndBattle {
             stage=SYLAR;stageAge=0;phase=1;data.stage=SYLAR;data.checkpoint=SYLAR;data.changed();
             if(sylar==null||sylar.isRemoved()){sylar=ModEntities.SYLAR.get().create(level);sylar.moveTo(EndGeometry.center(data.floor).add(0,2,0));sylar.beginInheritance();level.addFreshEntity(sylar);}
             damage.clear();damage.scaleTo(sylar,sylarHealth());sylar.setHealth(sylar.getMaxHealth());
-            // What the stalking left him: hurt by every time he was caught watching (and by a lost duel), and sure he knows the
-            // power he studied last, which its first blow shows him he doesn't (SylarStalk, "The End remembers").
-            float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
             duel=new Inheritance(this,sylar);
             // What he took out of their suits is in him now (skipped by the console before it burst out of him, it isn't).
             if(free!=null){duel.supercharge(free.worth());free=null;}
             // (He has said so already, and the rest of what he had to say: Reveal.Words.)
-            var page=closing!=null?closing.page:SylarStalk.studiedPage(level.getServer(),fighters());
-            if(page!=null)duel.studied=page;
             closing=null;if(scene!=null){scene.stop();scene=null;}
             updateBar();broadcast();
         }
@@ -764,8 +757,8 @@ public final class EndBattle {
             com.jayptucker.heroesevolved.story.companion.EndArrival.lastMoment(this);
             settle();if(!counted)for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();if(duel!=null){duel.end();duel=null;}stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();
             // Won: nobody is out of anything any more.
-            for(ServerPlayer p:live())if(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE)>0)
-                com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE,0);
+            for(ServerPlayer p:live())if(com.jayptucker.heroesevolved.combat.BossLives.lost(p)>0)
+                com.jayptucker.heroesevolved.combat.BossLives.set(p,0);
             Spent.release();
             sylar.setDeltaMovement(Vec3.ZERO);
             List<ServerPlayer> here=audience();
@@ -955,7 +948,7 @@ public final class EndBattle {
          * The fight is over (won, lost or called off): a rewind can't reach back across it here (time/FixedInTime), so the
          * prizes, the rematch tier, the checkpoint and the scenery put back stay as they are.
          */
-        void settle(){com.jayptucker.heroesevolved.time.FixedInTime.settle(level,EndGeometry.center(data.floor),EndGeometry.ARENA_RADIUS+16,com.jayptucker.heroesevolved.combat.BossLives.Fight.FINALE.title(),party.keySet());}
+        void settle(){com.jayptucker.heroesevolved.time.FixedInTime.settle(level,EndGeometry.center(data.floor),EndGeometry.ARENA_RADIUS+16,com.jayptucker.heroesevolved.combat.BossLives.title(),party.keySet());}
         /** This party member as the player they are now: dying makes a new player object, and one who didn't come back is still held as the old one. */
         ServerPlayer live(UUID id){ServerPlayer now=level.getServer().getPlayerList().getPlayer(id);return now!=null?now:party.get(id);}
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}

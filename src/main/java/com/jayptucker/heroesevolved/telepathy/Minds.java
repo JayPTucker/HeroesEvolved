@@ -144,7 +144,7 @@ public final class Minds {
             if (hour > 5000 && hour < 7000) return new Thought(ThoughtKind.HUNGRY, null);
             return new Thought(v.getBrain().hasMemoryValue(MemoryModuleType.HOME) || !v.getBrain().checkMemory(MemoryModuleType.HOME, MemoryStatus.REGISTERED) ? ThoughtKind.RUN : ThoughtKind.WAIT_FOR_ME, null);
         }
-        if (t instanceof AbstractIllager || t instanceof com.jayptucker.heroesevolved.company.CompanyAgentEntity) return new Thought(ThoughtKind.WAIT_HERE, null);
+        if (t instanceof AbstractIllager) return new Thought(ThoughtKind.WAIT_HERE, null);
         if (t instanceof Sheep || t instanceof Chicken || t instanceof Rabbit || t instanceof Ocelot || t instanceof WaterAnimal) return new Thought(ThoughtKind.RUN, null);
         return new Thought(ThoughtKind.HUNGRY, null);
     }

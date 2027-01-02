@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.travel;
 
-import com.jayptucker.heroesevolved.company.CompanyOps;
+import com.jayptucker.heroesevolved.village.Ground;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -23,13 +23,12 @@ import java.util.UUID;
  * A party on the road: who is in it, where it is going, and how far along. It moves as one point along a straight line
  * from where it set out to its village, at a walking pace, waiting for its leader; each member walks to its place round
  * the point. Arrived, it stays a while, then goes on its way. Nobody near for {@link #UNSEEN} ticks and it is gone (it
- * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees}, {@link Fugitive},
- * {@link Wanderer}) say who it
- * is and what it does. What the player sees: {@code docs/travellers.md}.
+ * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees},
+ * {@link Wanderer}) say who it is and what it does. What the player sees: {@code docs/travellers.md}.
  */
 public abstract class Party {
     /** Appended only: the admin's buttons are these, in order. */
-    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES, FUGITIVE, WANDERER }
+    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES, WANDERER }
     public enum Stage { ROAD, STAYING, LEAVING, OVER }
     /** Its pace (blocks a tick), how near its bell it has arrived, how long it stays, how far it is told of. */
     public static final double PACE = 0.05, ARRIVED = 12, TOLD = 24, SEEN = 160;
@@ -68,7 +67,7 @@ public abstract class Party {
     /** What a player is told the first time they come near. */
     abstract String intro();
 
-    /** Its own business each tick (healing, an ambush, a pursuit). */
+    /** Its own business each tick (healing, an ambush). */
     void business() {}
 
     /** It has reached its village. */
@@ -77,7 +76,7 @@ public abstract class Party {
     /** Everyone that matters is gone before it got there. */
     void fell() {}
 
-    /** Whether everyone that matters is gone (dead or taken), and it is over. */
+    /** Whether everyone that matters is gone (dead), and it is over. */
     boolean lost() {
         for (Mob m : members) if (m.isAlive() && !m.isRemoved()) return false;
         return true;
@@ -94,7 +93,7 @@ public abstract class Party {
         stageAge++;
         // An unloaded member is still alive in its saved chunk. End without a loss or delivery, and let the leftover
         // check turn them away if they load again: continuing would leave the party holding a stale entity reference.
-        if (members.stream().anyMatch(CompanyOps::lost)) { gone(); return; }
+        if (members.stream().anyMatch(Ground::unloaded)) { gone(); return; }
         if (lost()) { fell(); over(); return; }
         tell();
         boolean anyone = false;
@@ -108,7 +107,7 @@ public abstract class Party {
                 Mob lead = lead();
                 if (lead != null && lead.position().distanceToSqr(slot(lead, 0)) <= 16) along = Math.min(length, along + pace());
                 Vec3 flat = start.add(heading.scale(along));
-                if (age % 5 == 0) center = CompanyOps.ground(level, flat.x, flat.z, center.y);
+                if (age % 5 == 0) center = Ground.at(level, flat.x, flat.z, center.y);
                 if (age % 5 == 0) walk();
                 if (along >= length) { stage(Stage.STAYING); arrive(); }
             }
@@ -129,7 +128,7 @@ public abstract class Party {
      */
     boolean led() { return false; }
 
-    /** How far its point moves each tick on the road (a fugitive runs; one stopped to talk or hide doesn't move). */
+    /** How far its point moves each tick on the road (one stopped to talk doesn't move). */
     double pace() { return PACE; }
 
     /** How long it stays at its village. */
@@ -145,7 +144,7 @@ public abstract class Party {
         Vec3 right = new Vec3(-heading.z, 0, heading.x);
         int index = members.indexOf(m);
         Vec3 at = center.subtract(heading.scale(index * 1.6)).add(right.scale(index % 2 == 0 ? 0.6 : -0.6));
-        return CompanyOps.ground(level, at.x, at.z, center.y);
+        return Ground.at(level, at.x, at.z, center.y);
     }
 
     /** Each member to its place. */
@@ -157,7 +156,7 @@ public abstract class Party {
         for (Mob m : members) {
             if (!m.isAlive() || m.isRemoved()) continue;
             Vec3 near = Vec3.atBottomCenterOf(bell).add(level.random.nextInt(17) - 8, 0, level.random.nextInt(17) - 8);
-            goTo(m, CompanyOps.ground(level, near.x, near.z, bell.getY()), 0.45F);
+            goTo(m, Ground.at(level, near.x, near.z, bell.getY()), 0.45F);
         }
     }
 
@@ -171,7 +170,7 @@ public abstract class Party {
     void leave() {
         stage(Stage.LEAVING);
         Vec3 away = Vec3.atBottomCenterOf(bell).add(heading.scale(40));
-        for (Mob m : members) if (m.isAlive() && !m.isRemoved()) goTo(m, CompanyOps.ground(level, away.x, away.z, bell.getY()), 0.6F);
+        for (Mob m : members) if (m.isAlive() && !m.isRemoved()) goTo(m, Ground.at(level, away.x, away.z, bell.getY()), 0.6F);
     }
 
     /** Gone on its way: its people leave the world (they are somewhere else now). */
@@ -209,6 +208,6 @@ public abstract class Party {
     public void hurry(double blocks) {
         along = Math.min(length, along + blocks);
         Vec3 flat = start.add(heading.scale(along));
-        center = CompanyOps.ground(level, flat.x, flat.z, center.y);
+        center = Ground.at(level, flat.x, flat.z, center.y);
     }
 }

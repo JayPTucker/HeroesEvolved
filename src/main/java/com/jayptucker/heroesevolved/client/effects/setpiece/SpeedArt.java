@@ -38,9 +38,7 @@ public final class SpeedArt {
             STORM_LIT = {0.7F, 0.71F, 0.76F}, VIOLET = {0.6F, 0.49F, 1}, DEEP = {0.36F, 0.25F, 0.82F},
             PALE = {0.96F, 0.92F, 1}, CYAN = {0.55F, 0.85F, 1},
             TEMPEST_CLOUD = rgb(0xDBDBD2), TEMPEST_WIND = rgb(0xEEEDE3),
-            SPOUT_WATER = rgb(0x3C9CC4), SPOUT_SPRAY = rgb(0xE4F6FA),
-            // An overload's supercell: a storm's dark, green-grey funnel over a brown dust skirt.
-            SUPERCELL_FUNNEL = rgb(0x5E6A66), SUPERCELL_DUST = rgb(0x7A6A58), SUPERCELL_WIND = rgb(0xC9D3CE);
+            SPOUT_WATER = rgb(0x3C9CC4), SPOUT_SPRAY = rgb(0xE4F6FA);
     private static final float[][] DEBRIS = {{0.42F, 0.3F, 0.2F}, {0.5F, 0.5F, 0.5F}, {0.36F, 0.52F, 0.2F}, {0.55F, 0.4F, 0.25F}, {0.3F, 0.28F, 0.26F}};
 
     private SpeedArt() {}
@@ -333,14 +331,10 @@ public final class SpeedArt {
     private static void tornado(Canvas c, SpeedCyclone.View v, long now) {
         float built = v.built(now, c.partial), gone = v.gone(now, c.partial);
         float collapse = gone < 0 ? 0 : Mth.clamp(gone / SpeedCyclone.TORNADO_FADE, 0, 1);
-        // An overload's supercell is the same funnel drawn bigger: its radius is the ring times its scale.
-        boolean storm = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.STORM;
         // A wingtip vortex is the same funnel drawn small (flight/Tempests), all vapour, with no lid.
         boolean wake = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.WAKE;
-        float s = storm ? Math.max(1, v.radius / com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING)
-                : wake ? v.radius / com.jayptucker.heroesevolved.flight.FlightGeometry.RING : 1;
-        float ring = storm ? com.jayptucker.heroesevolved.village.overload.OverloadGeometry.RING
-                : wake ? com.jayptucker.heroesevolved.flight.FlightGeometry.RING : v.radius;
+        float s = wake ? v.radius / com.jayptucker.heroesevolved.flight.FlightGeometry.RING : 1;
+        float ring = wake ? com.jayptucker.heroesevolved.flight.FlightGeometry.RING : v.radius;
         float height = TornadoShape.height(built) * s, grow = Mth.clamp(built / TornadoShape.GROW, 0, 1);
         float f = Mth.clamp(built / 8, 0, 1) * (1 - collapse * collapse);
         if (f <= 0.003F) return;
@@ -354,8 +348,8 @@ public final class SpeedArt {
         if (wake) FlightArt.vortex(c, o, built, f, v.radius);
         // A hydrokinetic's Maelstrom is a waterspout: a funnel of spinning water and spray over its whirlpool.
         boolean water = v.style == com.jayptucker.heroesevolved.network.SpeedCyclonePayload.HYDRO;
-        float[] strand = sky ? TEMPEST_WIND : water ? SPOUT_SPRAY : storm ? SUPERCELL_WIND : GOLD;
-        float[] skin = sky ? TEMPEST_CLOUD : water ? SPOUT_WATER : storm ? SUPERCELL_FUNNEL : FUNNEL;
+        float[] strand = sky ? TEMPEST_WIND : water ? SPOUT_SPRAY : GOLD;
+        float[] skin = sky ? TEMPEST_CLOUD : water ? SPOUT_WATER : FUNNEL;
         if (tempest) FlightArt.tempest(c, o, built, f, 1 - smooth(0, 8, built));
         if (water) HydroArt.waterspout(c, o, built, f, ring, height, collapse);
         if (c.soft()) {
@@ -363,21 +357,20 @@ public final class SpeedArt {
             final float h0 = height, cut = collapse;
             float twist = built * 0.35F, h1 = built * TURNS + PI / arms(wake), arms = arms(wake);
             c.revolve(o, height, u -> wall(u * h0, h0, ring, s), skin,
-                    (sky ? .38F : water ? .5F : storm ? .7F : .55F) * f,
+                    (sky ? .38F : water ? .5F : .55F) * f,
                     (theta, u) -> smooth(cut * 1.15F - 0.1F, cut * 1.15F + 0.05F, u)
                             * (0.45F + 0.55F * Mth.abs(sin(sky ? (theta + u * WINDS - h1) * arms * .5F : theta * 3 - u * 9 + twist))) * (0.6F + 0.4F * u));
             if (sky) wound(c, o, height, ring, s, built, seed, wake, f, collapse);
-            int layers = sky ? 0 : storm ? 20 : 16;
+            int layers = sky ? 0 : 16;
             for (int i = 0; i < layers; i++) {
                 float u = (i + 0.5F) / layers, h = u * height;
                 float gate = smooth(collapse * 1.15F - 0.1F, collapse * 1.15F + 0.05F, u);
-                float alpha = (storm ? 0.46F : 0.36F) * f * gate;
+                float alpha = 0.36F * f * gate;
                 if (alpha < 0.01F) continue;
                 float wall = wall(h, height, ring, s);
-                int n = 6 + (int) (wall * (storm ? 1.1F : 1.4F));
+                int n = 6 + (int) (wall * 1.4F);
                 float spin = built * (0.5F - 0.32F * u) + i * 0.7F;
                 CloudMesh.Shade shade = Shades.smoke(c, water ? mix(SPOUT_WATER, SPOUT_SPRAY, Mth.clamp(u * 1.6F, 0, 1))
-                        : storm ? mix(SUPERCELL_DUST, SUPERCELL_FUNNEL, Mth.clamp(u * 1.4F, 0, 1))
                         : mix(DUST_DARK, CLOUD, Mth.clamp(u * 1.3F, 0, 1)), 0);
                 for (int j = 0; j < n; j++) {
                     float ang = j * TWO_PI / n + spin + hash(seed + i, j) * 0.5F;
@@ -388,21 +381,21 @@ public final class SpeedArt {
                             water ? alpha * .72F : alpha, shade);
                 }
             }
-            for (int k = 0; k < (storm ? 22 : wake ? 8 : 16); k++)
+            for (int k = 0; k < (wake ? 8 : 16); k++)
                 wallStreak(c, o, height, ring, s, built, seed, k, 0.3F * f, collapse, Math.min(1, s * 1.5F), sky ? -1 : 1);
             if (collapse < 0.5F) {
                 // The dust skirt where it feeds at the ground: a storm's is wide and brown.
-                CloudMesh.Shade dust = Shades.smoke(c, water ? SPOUT_SPRAY : storm ? SUPERCELL_DUST : DUST, 0);
-                int skirt = storm ? 22 : 14;
+                CloudMesh.Shade dust = Shades.smoke(c, water ? SPOUT_SPRAY : DUST, 0);
+                int skirt = 14;
                 for (int j = 0; j < skirt; j++) {
                     float ang = j * TWO_PI / skirt + built * 0.35F + hash(seed, j + 300);
-                    float rr = ring * s * (0.7F + hash(seed, j + 320) * (storm ? 0.9F : 0.5F));
+                    float rr = ring * s * (0.7F + hash(seed, j + 320) * 0.5F);
                     float sz = (0.9F + hash(seed, j + 340) * 0.6F) * (0.5F + 0.5F * grow) * s;
                     c.cloud(o.add(cos(ang) * rr, sz * 0.25, sin(ang) * rr), sz * 1.4F, sz * 0.38F, sz * 1.4F, j + 3, ang,
-                            (storm ? 0.32F : 0.22F) * f * (1 - collapse * 2), dust);
+                            0.22F * f * (1 - collapse * 2), dust);
                 }
             }
-            CloudMesh.Shade lid = Shades.smoke(c, sky ? TEMPEST_CLOUD : water ? SPOUT_SPRAY : storm ? SUPERCELL_FUNNEL : STORM_LIT, 0);
+            CloudMesh.Shade lid = Shades.smoke(c, sky ? TEMPEST_CLOUD : water ? SPOUT_SPRAY : STORM_LIT, 0);
             for (int j = 0; j < (wake ? 0 : 14); j++) {
                 float ang = j * TWO_PI / 14 + built * 0.08F + hash(seed, j + 400);
                 float rr = TornadoShape.TOP * s * (0.5F + hash(seed, j + 420) * 0.55F) * grow, sz = (1.8F + hash(seed, j + 440) * 1.2F) * s;
@@ -411,25 +404,25 @@ public final class SpeedArt {
             }
         }
         if (c.glow()) {
-            for (int k = 0; k < 3; k++) innerHelix(c, o, height, ring, s, built, k, !sky && !water && !storm && k == 0 ? HOT : strand,
-                    (sky ? .22F : water ? .3F : storm ? .16F : .55F) * f, collapse);
+            for (int k = 0; k < 3; k++) innerHelix(c, o, height, ring, s, built, k, !sky && !water && k == 0 ? HOT : strand,
+                    (sky ? .22F : water ? .3F : .55F) * f, collapse);
             int flick = (int) (built / 3);
-            if (!sky && !water && !storm && hash(seed, flick) < 0.45F && collapse < 0.6F) {
+            if (!sky && !water && hash(seed, flick) < 0.45F && collapse < 0.6F) {
                 float h0 = hash(seed, flick + 1) * height * 0.75F, h1 = h0 + 2 + hash(seed, flick + 2) * 5;
                 float a0 = hash(seed, flick + 3) * TWO_PI, a1 = a0 + 0.8F + hash(seed, flick + 4) * 1.5F;
                 float r0 = wall(h0, height, ring, s) * 0.75F, r1 = wall(h1, height, ring, s) * 0.75F;
                 c.bolt(o.add(cos(a0) * r0, h0, sin(a0) * r0), o.add(cos(a1) * r1, h1, sin(a1) * r1), seed + flick, 0.6F, 0.06F, HOT, 0.9F * f);
             }
-            if (!storm && !wake) c.glow(o.add(0, height * 0.5, 0), height * 0.35F, strand, 0.05F * f);
+            if (!wake) c.glow(o.add(0, height * 0.5, 0), height * 0.35F, strand, 0.05F * f);
         }
         if (c.solid() && !water && !sky) {
-            int pieces = storm ? 60 : 34;
+            int pieces = 34;
             for (int d = 0; d < pieces; d++) {
                 float u = (hash(seed, d + 100) + built * 0.004F * (1 + hash(seed, d + 130))) % 1;
                 if (u < collapse) continue;
                 float h = u * height * 0.92F, wall = wall(h, height, ring, s) * (0.85F + hash(seed, d + 160) * 0.25F);
                 float ang = hash(seed, d + 190) * TWO_PI + built * (0.55F - 0.35F * u);
-                float sz = (0.12F + hash(seed, d + 220) * 0.28F) * (storm ? 1.6F : 1);
+                float sz = (0.12F + hash(seed, d + 220) * 0.28F);
                 c.box(o.add(cos(ang) * wall, h, sin(ang) * wall), sz, sz * 0.6F, sz * 0.8F, ang * 1.7F, built * 0.2F + d, d, DEBRIS[d % DEBRIS.length], 1);
             }
         }

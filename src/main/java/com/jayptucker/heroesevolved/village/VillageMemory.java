@@ -13,8 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.npc.Villager;
@@ -25,12 +23,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
-import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
@@ -340,8 +335,6 @@ public final class VillageMemory extends SavedData {
             lost(level, v, what, day);
         }
         data.setDirty();
-        // Ending it in front of everyone gets talked about too (company/CompanyAttention).
-        if (outcome != Outcome.FALLEN) com.jayptucker.heroesevolved.company.CompanyAttention.deed(level, v.bell, hero, present, outcome == Outcome.SAVED);
         HeroesEvolved.LOGGER.info("Village {} remembers {}: {} ({} of {} lived{})", v.name, what, outcome, alive, total,
                 hero == null ? "" : ", ended by " + hero.getName().getString());
         return v;

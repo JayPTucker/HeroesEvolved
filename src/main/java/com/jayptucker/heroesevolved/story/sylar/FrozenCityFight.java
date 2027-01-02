@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
-import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing;
@@ -188,9 +187,8 @@ public final class FrozenCityFight {
         boolean bolt;
         float perchDown;
         final List<Vec3> perches = new ArrayList<>();
-        /** The Light: rising for it; whether it is the fireball's breath instead; falling off a roof (ticks, or -1). */
+        /** The Light: rising for it; falling off a roof (ticks, or -1). */
         double hoverY = Double.NaN;
-        boolean breath;
         int dropping = -1;
         final List<Wreck> wrecks = new ArrayList<>();
         final Map<UUID, Kneel> kneeling = new HashMap<>();

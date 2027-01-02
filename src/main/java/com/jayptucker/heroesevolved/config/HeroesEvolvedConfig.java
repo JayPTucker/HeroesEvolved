@@ -129,10 +129,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue overloadChance;
         public final ModConfigSpec.IntValue overloadTicks;
         public final ModConfigSpec.IntValue afkMinutes;
-        public final ModConfigSpec.BooleanValue meteorShowers;
-        public final ModConfigSpec.IntValue meteorSeconds;
-        public final ModConfigSpec.DoubleValue meteorGreatChance;
-        public final ModConfigSpec.DoubleValue meteorNightChance;
         public final ModConfigSpec.IntValue meteorGreatTicks;
         /** The solar flare's countdown, in Minecraft days (flare/SolarFlare). */
         public final ModConfigSpec.IntValue flareCountdownDays;
@@ -299,18 +295,16 @@ public final class HeroesEvolvedConfig {
             builder.pop();
             builder.push("events");
             afkMinutes = builder.comment("A player who has not moved, looked round, clicked or typed for this many minutes is away from the keys:",
-                            "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
-                            "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
+                            "no story or world event starts for them (village calls, travellers, renegades, visions). Events already under way carry on. 0 turns the check off.")
                     .defineInRange("afkMinutes", 5, 0, 120);
             oldWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
             newWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
-            builder.comment("Which of the old world's events may start by themselves there (the admin console's Events: old world).",
-                    "Three have their switch elsewhere: Starfall (meteors.showers), the Company (company.notices) and Sylar (sylar.enabled).").push("oldWorld");
+            builder.comment("Which of the old world's events may start by themselves there (the admin console's Events: old world).").push("oldWorld");
             for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
                 if (event.needsOldSwitch()) oldWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, true));
             builder.pop();
             builder.comment("The same events in the new world (2.0), where all but its own Eclipse are off, and its own two, which are on",
-                    "(the Endborn's nights and fallen light). Only these could happen there at all. Starfall, the Company, Sylar and the rest never do.").push("newWorld");
+                    "(the Endborn's nights and fallen light). Only these could happen there at all.").push("newWorld");
             for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
                 if (event.reachesNewWorld) newWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, event.onInNewWorld()));
             builder.pop();
@@ -689,24 +683,6 @@ public final class HeroesEvolvedConfig {
                 builder.pop();
 
                 builder.push("meteors");
-
-                meteorShowers = builder
-                        .comment("Starfall: now and then, on a night nobody knows ahead of time, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
-                        .define("showers", true);
-
-                // Doubled from 90 to 180 for Trello #253 (Helixite was too common); the key was renamed with it so
-                // existing configs take the new default.
-                meteorSeconds = builder
-                        .comment("On a starfall night, about how many seconds apart falling stars come down near each player, on average: fewer at dusk and dawn, more around midnight.")
-                        .defineInRange("secondsApart", 180, 10, 3_600);
-
-                meteorNightChance = builder
-                        .comment("Chance that any one night is a starfall night (rolled from the world's seed, so it is the same after a restart). Two starfalls are always more than five nights apart; at 0.07 one comes about every twenty nights.")
-                        .defineInRange("nightChance", 0.07D, 0.0D, 1.0D);
-
-                meteorGreatChance = builder
-                        .comment("Chance, each starfall night, that a great meteor comes down near a player: on a village half the time, in the open three times in ten, into the sea one time in five.")
-                        .defineInRange("greatChance", 0.25D, 0.0D, 1.0D);
 
                 meteorGreatTicks = builder
                         .comment("How long (in ticks) a great meteor takes to fall: the time players have to push it aside, hold it, break it up or clear the area.")

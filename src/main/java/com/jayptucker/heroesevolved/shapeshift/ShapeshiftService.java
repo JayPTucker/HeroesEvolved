@@ -770,9 +770,7 @@ public final class ShapeshiftService {
     /** Anything that switches powers off also drops a worn form. */
     private static boolean blocked(ServerPlayer player) {
         return com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(player)
-                || com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
-                || com.jayptucker.heroesevolved.dampener.Dampening.dampened(player)
-                || com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player);
+                || com.jayptucker.heroesevolved.dampener.Dampening.dampened(player);
     }
 
     // ---- Talking to clients and players ----

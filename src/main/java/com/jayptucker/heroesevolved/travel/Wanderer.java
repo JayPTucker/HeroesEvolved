@@ -293,8 +293,6 @@ public final class Wanderer extends Party {
         if (ring) out.add("But it won't go dark this time, by my count. The moon's too far off to cover it, so the sun burns all the way round it: a ring of fire. Nobody's gift goes quiet under one. The other way about. Stand out in it, and you could wrestle an ox.");
         else out.add("The moon thins to nothing before it happens. Always has. And at the very middle of it, when it's darkest, nobody's gift works. Not yours, not anyone's. Remember that if you've got enemies.");
         out.add((ring ? "And under it" : "And in the dark itself") + ", some folk wake up different. Nobody knows who till it happens.");
-        // The falling stars are the old world's, and have had nothing to do with the Eclipse since December 2026.
-        if (com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level)) out.add("Some nights the stars come down, and nobody can tell you which. Most burn out. The ones that land leave a strange stone in the crater, worth the digging.");
         return out;
     }
 

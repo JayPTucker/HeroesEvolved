@@ -1,24 +1,18 @@
 package com.jayptucker.heroesevolved.item;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.registry.ModItems;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -125,20 +119,6 @@ public final class Relics extends SavedData {
     // ------------------------------------------------------------------
     // Where they are found
     // ------------------------------------------------------------------
-
-    /** The first man in the gray suit killed in the world (not one only knocked down, as in the past) drops the necklace. */
-    @SubscribeEvent public static void drops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof CompanyAgentEntity agent) || agent.role() != CompanyAgentEntity.Role.SUPPRESSOR
-                || agent.nonLethal() || !(agent.level() instanceof ServerLevel level)) return;
-        ItemStack necklace = mint(level.getServer(), Relic.HAITIAN_NECKLACE, "a Suppressor's drop");
-        if (necklace == null) return;
-        ItemEntity dropped = new ItemEntity(level, agent.getX(), agent.getY() + .5, agent.getZ(), necklace);
-        dropped.setDefaultPickUpDelay();
-        event.getDrops().add(dropped);
-        for (ServerPlayer player : level.players())
-            if (player.distanceToSqr(agent) <= 32 * 32)
-                player.sendSystemMessage(Component.translatable("relic.heroesevolved.necklace_dropped").withStyle(ChatFormatting.AQUA));
-    }
 
     // ------------------------------------------------------------------
 

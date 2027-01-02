@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.time.wayback;
 
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.QuietMoment;
-import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
@@ -196,7 +195,7 @@ public final class WayBackVision {
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         if (city != null) {
             clearStale(city);
-            if (!TimeIntroService.sceneRunning() && !PrologueService.running() && !WayBack.usingCity())
+            if (!TimeIntroService.sceneRunning() && !WayBack.usingCity())
                 TimeIntroService.forceCity(city, false);
         }
     }

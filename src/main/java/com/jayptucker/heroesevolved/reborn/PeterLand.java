@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.builds.Builds;
 import com.jayptucker.heroesevolved.dungeon.Dungeons;
 import com.jayptucker.heroesevolved.flare.FlareNews;
 import com.jayptucker.heroesevolved.flare.FlareNews.Stage;
-import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.worldwalking.WalkerData;
@@ -241,7 +240,6 @@ final class PeterLand {
             new Topic(null, "", ALWAYS, k -> List.of("That's Company, that. There's no Company here. It's the best thing about the place.", "Put it away before somebody asks me what it is."), held("stun_gun")),
             new Topic(null, "", ALWAYS, k -> List.of("Cuffs. They shut a power off as well as a pair of hands. I'd sooner you didn't wave them about. If somebody gets a pair on you, keep pulling. They give, in the end. If it's a friend in them, crouch down and undo them with your hands empty."), held("dampener_cuffs")),
             new Topic(null, "", ALWAYS, k -> List.of("Those look like Noah's. ...Go on, put them on. No. Take them off.", "He'd have hated it here. He'd have been running it in a week."), held("horn_rimmed_glasses")),
-            new Topic(null, "", ALWAYS, k -> List.of("Use a power hard, and it leaves something behind. That hears it. What sort, how far off, how long ago. Never whose. It wants a Corona Cell in your pocket."), held("trace_scanner")),
             new Topic(null, "", ALWAYS, k -> List.of("Throw that, and everything with a wire in it goes dead. Theirs and yours. Keep it away from my till."), held("emp_grenade")),
             new Topic(null, "", ALWAYS, k -> List.of("I know whose that was. He could say more with that round his neck than most people can with their mouths open.", "While you've got it on, nobody near you has a power. That's you as well. And nobody can look inside your head."), held("haitian_necklace")),
             new Topic(null, "", ALWAYS, k -> List.of("That's Hiro's. ...He'd tell you it isn't the sword that makes the hero. And then he'd have cried for a week if you'd scratched it."), held("hiro_sword")),

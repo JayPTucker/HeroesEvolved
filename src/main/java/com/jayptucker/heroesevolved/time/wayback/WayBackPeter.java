@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
+import com.jayptucker.heroesevolved.story.prologue.LastDayGuide;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -11,7 +12,6 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.companion.PeterHome;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
-import com.jayptucker.heroesevolved.story.prologue.LastDayGuide;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
 import net.minecraft.ChatFormatting;

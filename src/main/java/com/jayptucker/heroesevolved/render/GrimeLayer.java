@@ -36,53 +36,27 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dust and blood on Odessa's people once the Last Day's wave has gone over them, and dirt and blood on whoever has fallen
- * into the new world, for a day: patches that wrap round the body, thickest on the crown, the shoulders, the back and the
- * feet, in one of two patterns, and one of four sets of cuts, picked from their id.
+ * Dirt and blood on whoever has fallen into the new world, for a day: patches that wrap round the body, thickest on the crown,
+ * the shoulders, the back and the feet, in one of two patterns, and one of four sets of cuts, picked from their id.
  * <ul>
- *     <li>The Last Day: nothing is synced. How much dust is on someone is how long ago the wave reached where they stand
- *     ({@link IntroScene#lastDayDust}), the same sum the server uses to knock them down. About half are cut. Guynorman and
- *     Theresa get it too (Theresa worst of all), and Peter once the fight is over; Noah, Claire and the agents were never
- *     out in it.</li>
  *     <li>The fall: whoever {@code newworld/Grime} says, from the strike on ({@link GrimeClient}), always cut; the dirt
  *     thins and the blood dries brown as the day goes. On their own hands in first person too ({@link #firstPersonArm}).</li>
  *     <li>The ending that is undone: whoever has tried it 2,473 times, and whoever Hiro's sword bursts in the hands of ({@link UndoneFilm#filthy}).</li>
  * </ul>
  * It is laid over the skin just drawn, outer layer and all, and only where that skin has a pixel ({@link Laid}), so a hood
- * or a jacket is dirty and an empty hat layer stays empty. Drawn by {@code tools/generate-grime.py} (a villager's by
- * {@code tools/GenerateStoryActorTextures.java}).
+ * or a jacket is dirty and an empty hat layer stays empty. Drawn by {@code tools/generate-grime.py}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
-public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
+public final class GrimeLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static ResourceLocation texture(String name) {
         return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/entity/" + name + ".png");
     }
 
-    private static final ResourceLocation VILLAGER_DUST = texture("last_day_dust_villager"), VILLAGER_BLOOD = texture("last_day_blood_villager");
-    private static final ResourceLocation[] CONCRETE = {texture("grime_concrete_0"), texture("grime_concrete_1")},
-            EARTH = {texture("grime_earth_0"), texture("grime_earth_1")}, CUTS = {texture("grime_cuts_0"), texture("grime_cuts_1"), texture("grime_cuts_2"), texture("grime_cuts_3")};
+    private static final ResourceLocation[] EARTH = {texture("grime_earth_0"), texture("grime_earth_1")}, CUTS = {texture("grime_cuts_0"), texture("grime_cuts_1"), texture("grime_cuts_2"), texture("grime_cuts_3")};
     /** One more over those, on whoever has been through the end 2,473 times: thick enough to be red still in the light of the fire. */
     private static final ResourceLocation WORN = texture("grime_cuts_worn");
 
-    /** How thick the dust is at its thickest: enough to grey them over, not to bury their clothes. */
-    private static final float DUST = 0.95F, VILLAGER = 0.7F;
-
-    private final boolean villager;
-
-    private LastDayGrimeLayer(RenderLayerParent<T, M> renderer, boolean villager) {
-        super(renderer);
-        this.villager = villager;
-    }
-
-    /** For a story actor's renderer ({@code StoryActorRenderer}). */
-    public static LastDayGrimeLayer<StoryActorEntity, PlayerModel<StoryActorEntity>> actors(RenderLayerParent<StoryActorEntity, PlayerModel<StoryActorEntity>> renderer) {
-        return new LastDayGrimeLayer<>(renderer, false);
-    }
-
-    /** For any renderer on the player model: Odessa's people ({@code CivilianRenderer}). */
-    public static <T extends LivingEntity> LastDayGrimeLayer<T, PlayerModel<T>> players(RenderLayerParent<T, PlayerModel<T>> renderer) {
-        return new LastDayGrimeLayer<>(renderer, false);
-    }
+    private GrimeLayer(RenderLayerParent<T, M> renderer) { super(renderer); }
 
     /**
      * Draws {@code model} with only the body's own parts showing, the outer layer (hat, jacket, sleeves, trouser legs)
@@ -102,10 +76,8 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer<Villager, VillagerModel<Villager>> renderer = event.getRenderer(EntityType.VILLAGER);
-        if (renderer != null) renderer.addLayer(new LastDayGrimeLayer<>(renderer, true));
         for (PlayerSkin.Model skin : event.getSkins())
-            if (event.getSkin(skin) instanceof PlayerRenderer players) players.addLayer(LastDayGrimeLayer.players(players));
+            if (event.getSkin(skin) instanceof PlayerRenderer players) players.addLayer(new GrimeLayer<>(players));
     }
 
     /** What a body carries: how much dirt and blood, from 0 to 1, how dry the blood is, and which dirt and cuts. */
@@ -117,33 +89,16 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
     }
 
     private static @Nullable Grime grime(LivingEntity body, float partial) {
+        if (!(body instanceof Player)) return null;
         // Which of them is on whom: theirs for good.
         var who = body instanceof UndoneFilm.Themself again ? again.whose().getUUID() : body.getUUID();
-        int pick = Math.floorMod(body instanceof StoryActorEntity actor ? actor.role().ordinal() : who.hashCode() >> 7, 2 * CUTS.length);
+        int pick = Math.floorMod(who.hashCode() >> 7, 2 * CUTS.length);
         ResourceLocation cuts = CUTS[pick % CUTS.length];
-        if (body instanceof Player) {
-            // (All of that has been worse for them than one fall: the cuts they will have from it, and far more over them.)
-            if (UndoneFilm.filthy(body)) return new Grime(1, 1, 0, EARTH[pick / CUTS.length], cuts, WORN);
-            float age = GrimeClient.age(body, partial);
-            return age < 0 ? null : new Grime(com.jayptucker.heroesevolved.newworld.Grime.dirt(age), com.jayptucker.heroesevolved.newworld.Grime.blood(age),
-                    com.jayptucker.heroesevolved.newworld.Grime.dry(age), EARTH[pick / CUTS.length], cuts);
-        }
-        float dust = IntroScene.lastDayDust(body, partial);
-        if (dust <= 0) return null;
-        float blood;
-        if (body instanceof StoryActorEntity actor) {
-            blood = switch (actor.role()) {
-                case THERESA -> 1;
-                case GUYNORMAN -> 0.9F;
-                default -> -1;
-            };
-            if (blood < 0) return null;
-        } else {
-            // About half of them were cut by the flying stone; whoever lies on the ground under it always was.
-            boolean cut = Math.floorMod(body.getUUID().hashCode(), 100) < 45 || body.getPose() == net.minecraft.world.entity.Pose.SLEEPING;
-            blood = cut ? 0.85F : 0;
-        }
-        return new Grime((body instanceof Villager ? VILLAGER : DUST) * dust, blood * dust, 0, CONCRETE[pick / CUTS.length], cuts);
+        // (All of that has been worse for them than one fall: the cuts they will have from it, and far more over them.)
+        if (UndoneFilm.filthy(body)) return new Grime(1, 1, 0, EARTH[pick / CUTS.length], cuts, WORN);
+        float age = GrimeClient.age(body, partial);
+        return age < 0 ? null : new Grime(com.jayptucker.heroesevolved.newworld.Grime.dirt(age), com.jayptucker.heroesevolved.newworld.Grime.blood(age),
+                com.jayptucker.heroesevolved.newworld.Grime.dry(age), EARTH[pick / CUTS.length], cuts);
     }
 
     /** One of the pictures laid over a body, and the colour (argb) it is laid in. */
@@ -163,20 +118,10 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
         Grime g = grime(body, partial);
         if (g == null) return;
         M model = getParentModel();
-        if (!villager) {
-            int hurt = LivingEntityRenderer.getOverlayCoords(body, 0);
-            model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.ground)), light, hurt, g.dirtColor());
-            if (g.blood > 0) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.cuts)), light, hurt, g.bloodColor());
-            if (g.more != null) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.more)), light, hurt, g.bloodColor());
-            return;
-        }
-        // A villager's hat and its brim are see-through when it wears none: dust on them would be a plate round the head.
-        ModelPart hat = ((VillagerModel<?>) model).getHead().getChild("hat");
-        boolean shown = hat.visible;
-        hat.visible = false;
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(VILLAGER_DUST)), light, OverlayTexture.NO_OVERLAY, g.dirtColor());
-        if (g.blood > 0) model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(VILLAGER_BLOOD)), light, OverlayTexture.NO_OVERLAY, g.bloodColor());
-        hat.visible = shown;
+        int hurt = LivingEntityRenderer.getOverlayCoords(body, 0);
+        model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.ground)), light, hurt, g.dirtColor());
+        if (g.blood > 0) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.cuts)), light, hurt, g.bloodColor());
+        if (g.more != null) model.renderToBuffer(pose, buffers.getBuffer(Laid.over(g.more)), light, hurt, g.bloodColor());
     }
 
     /** Whether {@code player} has it on them now, so their first-person hands are drawn with it. */

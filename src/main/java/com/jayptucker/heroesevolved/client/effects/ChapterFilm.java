@@ -9,7 +9,6 @@ import com.jayptucker.heroesevolved.network.ChapterTitlePayload;
 import com.jayptucker.heroesevolved.network.FilmReadyPayload;
 import com.jayptucker.heroesevolved.network.FilmSkippedPayload;
 import com.jayptucker.heroesevolved.newworld.VolumeGeometry;
-import com.jayptucker.heroesevolved.wither.ChapterFourScore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -128,12 +127,6 @@ public final class ChapterFilm {
     public static float t(float partial) { return move == null ? -1 : MomentFilm.t(REEL, partial); }
 
     public static boolean playing() { return t(0) >= 0; }
-
-    /** Where Chapter Four's title is for its music, in ticks, or -1: nothing sounds while it stands by for the others to load. */
-    public static double four() { return chapter == Chapter.FOUR && !standing ? t(0) : -1; }
-
-    /** Whether the Wither's score waits: its chapter's title is on, with its own music. */
-    public static boolean quiet() { float t = t(0); return chapter == Chapter.FOUR && t >= 0 && t < ChapterFourScore.ITS_OWN; }
 
     /** The lens it is filmed with, whatever anyone's own field of view. */
     @SubscribeEvent public static void lens(ViewportEvent.ComputeFov event) {

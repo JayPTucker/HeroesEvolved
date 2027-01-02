@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
@@ -15,7 +14,6 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Burning;
 import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.sylar.FrozenCityFight;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import net.minecraft.core.BlockPos;
@@ -128,7 +126,7 @@ public final class ElectroNodes {
     /** Whoever is down, or has a blown fuse, under their hands. */
     private static LivingEntity dead(ServerPlayer p) {
         for (LivingEntity t : Casts.friends(p, p.position(), 4, false)) if (t instanceof ServerPlayer friend && Casts.centre(friend).subtract(p.getEyePosition()).normalize().dot(p.getLookAngle()) > .5
-                && (BodyService.isDowned(friend) || Downed.downed(friend) && !FrozenCityFight.kneeling(friend) || Rungs.RUNGS.spent(friend))) return friend;
+                && (BodyService.isDowned(friend) || Rungs.RUNGS.spent(friend))) return friend;
         return null;
     }
     private static BlockPos machine(ServerPlayer p) {
@@ -138,9 +136,7 @@ public final class ElectroNodes {
 
     /** Gets a friend who is down back on their feet; false when they weren't down. */
     static boolean raise(ServerPlayer p, ServerPlayer other) {
-        boolean up = BodyService.revive(other);
-        if (Downed.downed(other) && !FrozenCityFight.kneeling(other)) { Downed.revive(other, p); up = true; }
-        return up;
+        return BodyService.revive(other);
     }
 
     /** Both hands on them, a breath, and the jolt. */

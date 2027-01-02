@@ -207,8 +207,6 @@ public final class GiftedMobs {
             if (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET && gift.evil()) Renegades.disarm(mob);
             return;
         }
-        // After the Wither's first defeat, a monster spawning in the Overworld may rise with its light in it.
-        if (com.jayptucker.heroesevolved.wither.WitherTouch.roll(mob)) { FRESH.add(mob); return; }
         var data = mob.getPersistentData();
         if (data.getBoolean(ROLLED) || data.getBoolean(FOLLOWER) || !mayCarry(mob)) return;
         data.putBoolean(ROLLED, true);

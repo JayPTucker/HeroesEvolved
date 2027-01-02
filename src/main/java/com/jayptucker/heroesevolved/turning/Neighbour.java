@@ -284,7 +284,7 @@ public final class Neighbour {
         for (ServerPlayer p : players) Speech.aside(p, name, line);
     }
 
-    /** His photograph of the two of them, from the open pod in the old world's bunker ({@code BunkerLogs.guynormanPhoto}), if {@code p} carries it. */
+    /** His photograph of the two of them, from the open pod in the old world's bunker ({@code Books.guynormanPhoto}), if {@code p} carries it. */
     static boolean photograph(ServerPlayer p) {
         for (ItemStack s : p.getInventory().items) if (photo(s)) return true;
         return photo(p.getOffhandItem());

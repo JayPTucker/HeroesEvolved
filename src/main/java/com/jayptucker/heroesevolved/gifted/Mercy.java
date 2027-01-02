@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.Villages;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -163,9 +162,9 @@ public final class Mercy {
         for (ServerPlayer p : level.players()) {
             if (!p.isAlive() || p.isSpectator() || !p.isCrouching() || p.distanceToSqr(mob) > far * far) continue;
             double d = p.distanceTo(mob);
-            boolean telepath = Overloads.holds(p, ModAbilities.TELEPATHY_ID);
+            boolean telepath = holds(p, ModAbilities.TELEPATHY_ID);
             if (d > SiegeGeometry.MERCY_REACH && !(telepath && d <= SiegeGeometry.MIND_REACH && p.hasLineOfSight(mob))) continue;
-            float rate = telepath || Overloads.holds(p, power) || Overloads.holds(p, ModAbilities.MIMICRY_ID) ? 2 : 1;
+            float rate = telepath || holds(p, power) || holds(p, ModAbilities.MIMICRY_ID) ? 2 : 1;
             rates.add(rate);
             if (rate > firstRate) { firstRate = rate; first = p; }
         }
@@ -232,7 +231,6 @@ public final class Mercy {
             net.minecraft.world.entity.npc.VillagerData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, was).result().ifPresent(v::setVillagerData);
         v.setPersistenceRequired();
         Renegades.broughtBack(mob, s.returner, watching);
-        com.jayptucker.heroesevolved.company.Taken.broughtBack(level, mob, s.returner, watching);
         GiftedMobs.cleanse(mob);
         mob.discard();
         Villager back = com.jayptucker.heroesevolved.village.Villagers.enter(level, v);
@@ -260,4 +258,7 @@ public final class Mercy {
 
     @SubscribeEvent
     public static void stop(ServerStoppingEvent event) { STATES.clear(); }
+
+    /** Whether {@code p} has awakened {@code power} (an Empathic Mimic's copy is not asked for here). */
+    private static boolean holds(ServerPlayer p, ResourceLocation power) { return com.jayptucker.heroesevolved.combat.FightingStyles.hasPower(p, power); }
 }

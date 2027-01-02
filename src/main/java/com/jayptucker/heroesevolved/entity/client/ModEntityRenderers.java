@@ -26,12 +26,7 @@ public final class ModEntityRenderers {
         event.registerBlockEntityRenderer(com.jayptucker.heroesevolved.registry.ModBlocks.LANDING_CHART_ENTITY.get(),
                 com.jayptucker.heroesevolved.client.landfalls.ChartRenderer::new);
         event.registerEntityRenderer(ModEntities.END_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
-        event.registerEntityRenderer(ModEntities.RIFT_WITHER.get(), RiftWitherRenderer::new);
         event.registerEntityRenderer(ModEntities.HERO_STATUE.get(), com.jayptucker.heroesevolved.client.HeroStatueRenderer::new);
-        event.registerEntityRenderer(ModEntities.RIFT_SKULL.get(), RiftSkullRenderer::new);
-        // Drawn as set-piece geometry by the Wither's aura (WitherArt), which knows its state.
-        event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.CLAIRE_SPOOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.ENDBORN.get(), EndbornRenderer::new);
         event.registerEntityRenderer(ModEntities.SEALBOUND.get(), EndbornRenderer::new);
         event.registerEntityRenderer(ModEntities.NAVIGATOR.get(), EndbornRenderer::new);
@@ -48,11 +43,6 @@ public final class ModEntityRenderers {
         // A meteor's body: drawn as set-piece geometry by MeteorArt, which knows its path and its cracks.
         event.registerEntityRenderer(ModEntities.METEOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SYLAR.get(), SylarRenderer::new);
-        // Sylar's clockwork: drawn as set-piece geometry by ChargeArt (its drum, its clock face and its last ring).
-        event.registerEntityRenderer(ModEntities.CLOCKWORK_CHARGE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
-        event.registerEntityRenderer(ModEntities.COMPANY_AGENT.get(), CompanyAgentRenderer::new);
-        // A Company drone: drawn as set-piece geometry by CompanyArt (its body, rotors, lamp and searchlight).
-        event.registerEntityRenderer(ModEntities.COMPANY_DRONE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SHAPE_DECOY.get(), ShapeDecoyRenderer::new);
         // Only ever on the server (its road is what is drawn), but a type with no renderer stops the game loading.
         event.registerEntityRenderer(ModEntities.LATE_LIGHT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

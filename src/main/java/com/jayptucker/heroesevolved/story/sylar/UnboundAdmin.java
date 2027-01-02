@@ -23,10 +23,10 @@ public final class UnboundAdmin {
 
     public static String status() {
         List<SylarEntity> all = fighting();
-        if (all.isEmpty()) return "He isn't fighting anyone. Start the duel, the Collection, the way back's second fight or the End first.";
+        if (all.isEmpty()) return "He isn't fighting anyone. Start the way back's second fight or the End first.";
         StringBuilder out = new StringBuilder();
         for (SylarEntity s : all) out.append(out.isEmpty() ? "" : "; ")
-                .append(s.inheritance() ? "The End" : s.frozenCity() ? "Frozen city" : s.dueling() ? "Duel" : "Collection")
+                .append(s.inheritance() ? "The End" : "Frozen city")
                 .append(": ").append(s.unbound().status()).append("; ").append(OwnClock.status(s));
         return out.append(".").toString();
     }

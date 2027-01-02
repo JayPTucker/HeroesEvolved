@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.gifted.GiftedMob;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.Meteors;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.nights.FallenLight;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -59,7 +58,7 @@ import java.util.stream.LongStream;
 public final class MeteorRadar {
     private MeteorRadar() {}
 
-    public static final int RANGE = 160, TELL = 96, EARLY = 1200;
+    public static final int RANGE = 160, TELL = 96;
 
     /** How often it listens in the new world, in ticks. */
     private static final int LISTENS = 100;
@@ -90,7 +89,6 @@ public final class MeteorRadar {
         private final Set<Integer> heard = new HashSet<>();
         private boolean inbound;
         /** When the great meteor it last warned of was due (overworld game time), or -1. */
-        private long warnedFor = -1;
         private int sweptTicks;
         /** In the new world: what it has already called out, and the nearest thing it hears now, with how far off that is. */
         private final Set<UUID> called = new HashSet<>();
@@ -148,11 +146,10 @@ public final class MeteorRadar {
         protected boolean work(ServerLevel level, BlockPos pos) {
             if (NewWorld.is(level)) return listen(level, pos);
             // Its own world's sky only.
-            boolean falling = Starfall.active(level) || Meteors.all().stream().anyMatch(m -> m.level() == level);
+            boolean falling = Meteors.all().stream().anyMatch(m -> m.level() == level);
             if (!falling) {
                 heard.clear();
                 hears = List.of();
-                warnedFor = -1;
                 setInbound(level, pos, false);
                 return false;
             }
@@ -169,16 +166,6 @@ public final class MeteorRadar {
             }
             heard.removeIf(id -> Meteors.get(id) == null);
             hears(level, sky, here);
-            long great = Starfall.active(level) ? Starfall.greatIn(level.getServer()) : -1;
-            // One warning a great meteor: the same one is due at the same time (give or take the Starfall's second), and
-            // the next night's is far later.
-            long due = level.getServer().overworld().getGameTime() + great;
-            if (great >= 0 && great <= EARLY && (warnedFor < 0 || Math.abs(due - warnedFor) > EARLY)) {
-                warnedFor = due;
-                siren(level, pos, 0.5F);
-                tell(level, pos, Component.translatable("block.heroesevolved.meteor_radar.great_soon", Math.max(1, great / 20))
-                        .withStyle(ChatFormatting.GOLD));
-            }
             setInbound(level, pos, any);
             return true;
         }
@@ -251,7 +238,6 @@ public final class MeteorRadar {
         protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.saveAdditional(tag, registries);
             tag.putInt("Swept", sweptTicks);
-            if (warnedFor >= 0) tag.putLong("WarnedFor", warnedFor);
             if (inbound) tag.putBoolean("Inbound", true);
             if (!called.isEmpty()) tag.put("Called", new LongArrayTag(called.stream().flatMapToLong(id -> LongStream.of(id.getMostSignificantBits(), id.getLeastSignificantBits())).toArray()));
             // Each meteor it has called out, with where that one lands: meteors are numbered afresh after a restart.
@@ -273,7 +259,6 @@ public final class MeteorRadar {
         protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
             super.loadAdditional(tag, registries);
             sweptTicks = tag.getInt("Swept");
-            warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;
             inbound = tag.getBoolean("Inbound");
             called.clear();
             long[] ids64 = tag.getLongArray("Called");

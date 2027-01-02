@@ -14,7 +14,6 @@ import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.pyro.PyroService;
 import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -100,10 +99,8 @@ public final class CryoBlastService {
             }
             if (age < 2) continue;
             Contact contact = trace(player, stream.level);
-            // On a wildfire's heart, the cold holds the fire back while it lasts.
-            if (contact.target != null) com.jayptucker.heroesevolved.village.overload.Overloads.cooled(contact.target);
             LivingEntity reactor = reactorAt(contact.target);
-            boolean critical = reactor instanceof ServerPlayer hot ? RadiationService.critical(hot) : reactor != null;
+            boolean critical = reactor instanceof ServerPlayer hot && RadiationService.critical(hot);
             if (age >= MAX_TICKS && (reactor == null || reactor != stream.reactor
                     || !stream.rescued && (!critical || stream.contactTicks == 0))) {
                 stop(player);
@@ -142,7 +139,6 @@ public final class CryoBlastService {
     }
 
     private static LivingEntity reactorAt(LivingEntity contact) {
-        if (contact != null && VillagerMeltdown.critical(contact)) return contact;
         return contact instanceof ServerPlayer player && RadiationEvents.hasAwakenedRadiation(player)
                 && !EclipseService.arePowersSuppressed(player) && PowerIntroService.radiationChargeRemaining(player) == 0
                 ? player : null;
@@ -156,7 +152,7 @@ public final class CryoBlastService {
             stream.rescued = false;
         }
         if (reactor == null) return false;
-        if (!(reactor instanceof ServerPlayer target)) return coolMeltdown(stream, reactor, pulse);
+        if (!(reactor instanceof ServerPlayer target)) return false;
         if (stream.reactor == null && !critical && (RadiationService.mass(target) < RadiationService.HOT
                 || !target.isShiftKeyDown() && !FlightSkillService.isFriend(stream.owner, target)
                         && !FlightSkillService.hostile(stream.owner, target))) return false;
@@ -185,29 +181,6 @@ public final class CryoBlastService {
             stream.owner.displayClientMessage(Component.translatable("cryo.heroesevolved.reactor_cooling",
                     target.getDisplayName(), Math.min(100, stream.contactTicks * 100 / STABILIZE_TICKS),
                     RadiationService.mass(target)), true);
-        }
-        return true;
-    }
-
-    /**
-     * A villager in meltdown has no Core to drain: the stream holds his countdown while it stays on him, and after the
-     * same twelve seconds as a reactor rescue the heat is gone out of him for good. He is never hit.
-     */
-    private static boolean coolMeltdown(Stream stream, LivingEntity villager, boolean pulse) {
-        stream.reactor = villager;
-        if (stream.rescued) return true;
-        VillagerMeltdown.hold(villager);
-        stream.contactTicks++;
-        if (stream.contactTicks >= STABILIZE_TICKS) {
-            stream.rescued = true;
-            VillagerMeltdown.defuse(villager, stream.owner);
-            primeCharge(stream);
-            shatterCue(stream, villager);
-            stream.owner.displayClientMessage(Component.translatable("cryo.heroesevolved.reactor_stable",
-                    villager.getDisplayName()), true);
-        } else if (pulse) {
-            stream.owner.displayClientMessage(Component.translatable("cryo.heroesevolved.meltdown_cooling",
-                    villager.getDisplayName(), Math.min(100, stream.contactTicks * 100 / STABILIZE_TICKS)), true);
         }
         return true;
     }

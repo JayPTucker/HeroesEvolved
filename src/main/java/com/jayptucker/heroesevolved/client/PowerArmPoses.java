@@ -45,8 +45,6 @@ public final class PowerArmPoses {
         CarryAnchorEntity anchor = CarryVisuals.anchor(entity);
         if (anchor != null) return 2 + anchor.hold().ordinal();
         if (!(entity instanceof Player player)) return 0;
-        // Dampener Cuffs: hands behind the back, nothing else (capture/Cuffs).
-        if (CuffsClient.cuffed(id)) return 1 << 16;
         // Falling into the new world (render/FreefallPoseRenderer): the whole body, nothing else.
         if (com.jayptucker.heroesevolved.render.FreefallPoseRenderer.falling(player)) return 1 << 17;
         // Sprawled in their crater under the volume's title.
@@ -98,10 +96,6 @@ public final class PowerArmPoses {
             model.leftPants.copyFrom(model.leftLeg);
         }
         ArmPose pose = ClientArmPoseState.get(entity.getId());
-        if (entity instanceof Player && CuffsClient.cuffed(id) && ageInTicks != 0) {
-            CuffsClient.pose(model, entity, ageInTicks);
-            return;
-        }
         // Falling into the new world: FreefallPoseRenderer turns the whole body; the limbs and head are set here from the
         // same stance. Vanilla's own first-person hand (age 0) is left as it is.
         if (entity instanceof Player faller && ageInTicks != 0) {

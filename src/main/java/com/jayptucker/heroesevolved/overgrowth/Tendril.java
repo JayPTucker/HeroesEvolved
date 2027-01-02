@@ -1,8 +1,8 @@
 package com.jayptucker.heroesevolved.overgrowth;
 
+import com.jayptucker.heroesevolved.regeneration.BodyService;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
-import com.jayptucker.heroesevolved.capture.Downed;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.newpower.Captives;
@@ -133,7 +133,7 @@ public final class Tendril extends Plant {
     private boolean carries() {
         LivingEntity t = on;
         carried++;
-        boolean downed = Downed.downed(t), soft = has(p, "soft_landing") && !downed;
+        boolean downed = t instanceof ServerPlayer friend && BodyService.isDowned(friend), soft = has(p, "soft_landing") && !downed;
         if (t.isShiftKeyDown() && carried > 8) return drop();
         if (soft && carried > 20) root = p.position();
         double d = t.position().distanceTo(root);

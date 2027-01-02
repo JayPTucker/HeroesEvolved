@@ -4,8 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
-import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
-import com.jayptucker.heroesevolved.company.CompanyDrone;
 import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.network.PowerIntroPayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -245,9 +243,9 @@ public final class Waking {
     static void forget(ServerPlayer p) { SCENES.remove(p.getUUID()); }
     static void clear() { SCENES.clear(); }
 
-    /** Whether the splinters are for this one: a monster, one of the Company's, or a beast with its blood up. People, their guards and quiet animals are let be. (The drawing asks it too.) */
+    /** Whether the splinters are for this one: a monster, or a beast with its blood up. People, their guards and quiet animals are let be. (The drawing asks it too.) */
     public static boolean falls(Entity e) {
-        return e instanceof Mob m && (e instanceof Enemy || e instanceof CompanyAgentEntity || e instanceof CompanyDrone || e instanceof NeutralMob && !(e instanceof AbstractGolem) && m.isAggressive());
+        return e instanceof Mob m && (e instanceof Enemy || e instanceof NeutralMob && !(e instanceof AbstractGolem) && m.isAggressive());
     }
     /** One the splinters let be, who was coming for them all the same: the sword's own cut is theirs. */
     private static boolean after(ServerPlayer p, LivingEntity t) { return t instanceof Player || t instanceof Mob m && m.getTarget() == p; }

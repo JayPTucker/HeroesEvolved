@@ -1,15 +1,12 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.company.Camp;
-import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.travel.Travellers;
-import com.jayptucker.heroesevolved.village.overload.Overloads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -193,13 +190,12 @@ public final class Settlers {
     // ------------------------------------------------------------------
 
     /**
-     * Whether {@code x} can be one of a town's people: not passing through (a traveller, a wanderer), not held (the
-     * Company's prisoner), not part of a scene, not asleep in a pod.
+     * Whether {@code x} can be one of a town's people: not passing through (a traveller, a wanderer), not part of a
+     * scene, not asleep in a pod.
      */
     public static boolean counts(Villager x) {
         if (!x.isAlive() || Villagers.inStasis(x) || Villagers.isActor(x)) return false;
-        var tags = x.getTags();
-        return !tags.contains(Travellers.TAG) && !tags.contains(CompanyOps.PRISONER_TAG) && !tags.contains(Camp.PRISONER);
+        return !x.getTags().contains(Travellers.TAG);
     }
 
     /**
@@ -646,7 +642,6 @@ public final class Settlers {
             if (x.isBaby() || GiftedMobs.isGifted(x) || GiftedVillagers.gift(x) != null || x.isPassenger() || x.isVehicle()
                     || EntityCarryService.isBeingCarried(x) || x.isSleeping() || Mayors.isMayor(x)
                     || com.jayptucker.heroesevolved.town.Shops.trade(x) != null) continue;
-            if (x.getPersistentData().contains(VillagerMeltdown.TAG) || x.getPersistentData().contains(Overloads.TAG)) continue;
             if (x.hasCustomName() && x.getClass() == Villager.class) continue;   // someone a player named stays where they are
             boolean seen = false;
             for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(x) <= UNSEEN * UNSEEN) seen = true;
@@ -739,10 +734,10 @@ public final class Settlers {
         if (dir.lengthSqr() < 1) dir = new Vec3(1, 0, 0);
         dir = dir.normalize();
         for (int out = 36; out >= 8; out -= 7) {
-            Vec3 at = CompanyOps.ground(level, bell.x + dir.x * out, bell.z + dir.z * out, bell.y);
+            Vec3 at = Ground.at(level, bell.x + dir.x * out, bell.z + dir.z * out, bell.y);
             if (level.isPositionEntityTicking(BlockPos.containing(at))) return at;
         }
-        return CompanyOps.ground(level, bell.x + 2, bell.z, bell.y);
+        return Ground.at(level, bell.x + 2, bell.z, bell.y);
     }
 
     // ------------------------------------------------------------------

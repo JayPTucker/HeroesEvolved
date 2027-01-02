@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -20,8 +19,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The city is a vision: players cannot die, loot it, or build an escape portal. On the Last Day people may be dug
- * out, lifted and carried; travellers fighting Sylar in the way back ({@code WayBack.fighting}) break, build, use
+ * The city is a vision: players cannot die, loot it, or build an escape portal. Travellers fighting Sylar in the way back ({@code WayBack.fighting}) break, build, use
  * and strike as anywhere, and what they change is put back.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -30,7 +28,6 @@ public final class TimeIntroEvents {
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         TimeIntroService.tick(event.getServer());
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.tick(event.getServer());
         com.jayptucker.heroesevolved.time.wayback.WayBack.tick(event.getServer());
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
@@ -41,7 +38,6 @@ public final class TimeIntroEvents {
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            com.jayptucker.heroesevolved.story.prologue.PrologueService.logout(player);
             TimeIntroService.logout(player);
             com.jayptucker.heroesevolved.time.wayback.WayBack.release(player);
             com.jayptucker.heroesevolved.time.wayback.WayBackVision.logout(player);
@@ -56,7 +52,6 @@ public final class TimeIntroEvents {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void stopping(ServerStoppingEvent event) {
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.shutdown(event.getServer());
         com.jayptucker.heroesevolved.time.wayback.WayBack.shutdown(event.getServer());
         TimeIntroService.shutdown(event.getServer());
     }
@@ -66,13 +61,11 @@ public final class TimeIntroEvents {
         // The vision's one hurt gets through: a hand reached into Ted's heat (never past a few hearts; see TimeIntroService).
         if (event.getEntity() instanceof ServerPlayer player && TimeIntroService.burning(player)
                 && event.getSource().is(com.jayptucker.heroesevolved.hazard.HazardDamage.MELTDOWN)) return;
-        if (event.getEntity() instanceof ServerPlayer player && (TimeIntroService.isVisiting(player)
-                || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player) || com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player))) event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer player && TimeIntroService.isVisiting(player)) event.setCanceled(true);
     }
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void death(LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && (TimeIntroService.isVisiting(player)
-                || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player) || com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player))) {
+        if (event.getEntity() instanceof ServerPlayer player && TimeIntroService.isVisiting(player)) {
             event.setCanceled(true);
             player.setHealth(Math.max(1, player.getHealth()));
         } else if (event.getEntity() instanceof ServerPlayer player
@@ -81,27 +74,7 @@ public final class TimeIntroEvents {
             event.setCanceled(true);
         }
     }
-    /** "ready" typed in chat in the Last Day's lobby says you're ready to go out (the message still goes to chat). */
-    @SubscribeEvent public static void chat(net.neoforged.neoforge.event.ServerChatEvent event) {
-        // Nobody talks over the Last Day's cutscene: what they type goes nowhere.
-        if (com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(event.getPlayer().getUUID())) {
-            event.setCanceled(true);
-            return;
-        }
-        com.jayptucker.heroesevolved.story.prologue.PrologueService.chat(event.getPlayer(), event.getRawText());
-    }
 
-    /** The commands that put a player's words in front of others: blocked with chat itself during the cutscene. */
-    private static final java.util.Set<String> SPEAKING = java.util.Set.of("msg", "tell", "w", "me", "say", "teammsg", "tm");
-
-    /** Whispers, emotes and announcements from someone in the Last Day's cutscene go nowhere either. */
-    @SubscribeEvent public static void speak(net.neoforged.neoforge.event.CommandEvent event) {
-        var parse = event.getParseResults();
-        if (!(parse.getContext().getSource().getEntity() instanceof ServerPlayer player)
-                || !com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(player.getUUID())) return;
-        var nodes = parse.getContext().getNodes();
-        if (!nodes.isEmpty() && SPEAKING.contains(nodes.getFirst().getNode().getName())) event.setCanceled(true);
-    }
     @SubscribeEvent public static void spawn(EntityJoinLevelEvent event) {
         // Gravel that slides and lands on something it can't rest on would drop itself as an item; not in the city.
         if (!event.getLevel().isClientSide() && TimeIntroService.isCity(event.getLevel())
@@ -111,9 +84,9 @@ public final class TimeIntroEvents {
             return;
         }
         // Server only. The event also fires as a client receives each entity, and a client knows neither the
-        // scene tags nor the vision's crowd, so it would turn away everyone in the vision and on the Last Day.
+        // scene tags nor the vision's crowd, so it would turn away everyone in the vision.
         if (!event.getLevel().isClientSide() && TimeIntroService.isCity(event.getLevel()) && event.getEntity() instanceof Mob
-                && !TimeIntroService.isCurrentCrowd(event.getEntity()) && !com.jayptucker.heroesevolved.story.prologue.PrologueService.isScene(event.getEntity())
+                && !TimeIntroService.isCurrentCrowd(event.getEntity())
                 && !com.jayptucker.heroesevolved.time.wayback.WayBackVision.isFigure(event.getEntity())
                 && !com.jayptucker.heroesevolved.time.wayback.WayBackPast.isFigure(event.getEntity())) event.setCanceled(true);
     }
@@ -133,13 +106,9 @@ public final class TimeIntroEvents {
             if (!travellerChanges(event.getPlayer(), event.getPos())) event.setCanceled(true);
             return;
         }
-        // The Last Day's rubble, on someone who needs digging out, is the one thing anyone may break.
-        if (event.getPlayer() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.mayBreak(player, event.getPos())) return;
-        // The stone over Guynorman won't move, and he says so.
-        if (event.getPlayer() instanceof ServerPlayer player) com.jayptucker.heroesevolved.story.prologue.PrologueService.refused(player, event.getPos());
         event.setCanceled(true);
     }
-    /** Nothing broken in the city drops anything (the Last Day's gravel included): it's a memory, not a quarry. */
+    /** Nothing broken in the city drops anything (its gravel included): it's a memory, not a quarry. */
     @SubscribeEvent public static void drops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
         if (TimeIntroService.isCity(event.getLevel())) event.setCanceled(true);
     }
@@ -175,16 +144,6 @@ public final class TimeIntroEvents {
     private static final int ROAD_REST = 100;
     private static final java.util.Map<java.util.UUID, Long> ROAD_TOLD = new java.util.HashMap<>();
     @SubscribeEvent public static void rightBlock(PlayerInteractEvent.RightClickBlock event) {
-        // On the Last Day, sneak and right-click beside someone dug out of the rubble to lift them.
-        if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
-                && com.jayptucker.heroesevolved.story.prologue.PrologueService.lift(player, event.getHitVec().getLocation())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            return;
-        }
-        // On the Last Day a runner may set down someone they are carrying; nobody uses the city's blocks.
-        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player)
-                && EntityCarryService.isCarrying(player)) return;
         // Fighting Sylar in the way back, the city's blocks are used as anywhere (what is built is put back).
         if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity())) return;
         // The rest of the trip a traveller may still build (placing goes through here first), but uses nothing.
@@ -194,16 +153,8 @@ public final class TimeIntroEvents {
             return;
         }
         if (TimeIntroService.isCity(event.getLevel())) {
-            // Trying the Arms' street doors before everyone is ready says who the lobby is waiting for; on the Last Day any
-            // other wooden door or gate opens and shuts by hand (the day logs it and puts it back). Nothing else is used.
-            boolean opened;
-            if (event.getEntity() instanceof ServerPlayer player)
-                opened = !com.jayptucker.heroesevolved.story.prologue.PrologueService.useBlock(player, event.getPos())
-                        && com.jayptucker.heroesevolved.story.prologue.PrologueService.useDoor(player, event.getPos());
-            else opened = event.getLevel().isClientSide()
-                    && com.jayptucker.heroesevolved.story.prologue.PrologueService.openableByHand(event.getLevel().getBlockState(event.getPos()));
             event.setCanceled(true);
-            event.setCancellationResult(opened ? InteractionResult.SUCCESS : InteractionResult.FAIL);
+            event.setCancellationResult(InteractionResult.FAIL);
         }
     }
     @SubscribeEvent public static void rightItem(PlayerInteractEvent.RightClickItem event) {
@@ -216,25 +167,9 @@ public final class TimeIntroEvents {
     /** Before the ordinary carry's own handler, so the city decides what may be lifted (and how) first. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void interact(PlayerInteractEvent.EntityInteract event) {
-        // On the Last Day, someone dug out of the rubble is lifted (sneak and right-click), never traded with.
-        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.isVictim(event.getTarget())) {
-            boolean lifted = event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
-                    && com.jayptucker.heroesevolved.story.prologue.PrologueService.lift(player, event.getTarget().position());
-            event.setCanceled(true);
-            event.setCancellationResult(lifted ? InteractionResult.SUCCESS : InteractionResult.FAIL);
-            return;
-        }
         if (TimeIntroService.isCity(event.getLevel())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
-        }
-    }
-    /** Right-clicking Guynorman on the Last Day: a word face to face. */
-    @SubscribeEvent public static void talk(PlayerInteractEvent.EntityInteract event) {
-        if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
-                && !player.isShiftKeyDown() && com.jayptucker.heroesevolved.story.prologue.PrologueService.talk(player, event.getTarget())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
         }
     }
 

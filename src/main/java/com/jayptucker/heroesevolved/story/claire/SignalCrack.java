@@ -1,10 +1,7 @@
 package com.jayptucker.heroesevolved.story.claire;
 
-import com.jayptucker.heroesevolved.company.Camp;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.wither.WitherArena;
-import com.jayptucker.heroesevolved.wither.WitherGeometry;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -41,7 +38,7 @@ import static com.jayptucker.heroesevolved.story.claire.SignalGeometry.*;
  * The near end of the cut Sylar took Claire through (docs/claire.md, "Her call"; {@link SignalGeometry} for what it is and
  * its numbers). It shows itself during her call as a crack in the air, somewhere a short walk from whoever held the second
  * he cut; cracks a little further with every tick of its clock; and breaks as her radio screams, so that it stands open on
- * the call's last beat, when {@link ClaireStory} makes it the Wither's way in.
+ * the call's last beat. The fight it led to (the Wither's, docs/volume-one/wither.md) is gone until Volume One is remade.
  *
  * <p>Its place is picked by walking: every cell someone could reach on foot from that player is flooded, and one of them is
  * drawn at random ({@link #find}). So it is never behind a wall, over a drop or out at sea when there is land.</p>
@@ -70,16 +67,16 @@ final class SignalCrack {
     // During the call
     // ------------------------------------------------------------------
 
-    /** Every tick of the call, {@code age} ticks in, beside {@code by}. Nothing while a breach already stands open: she is in that fight. */
+    /** Every tick of the call, {@code age} ticks in, beside {@code by}. */
     static void tick(MinecraftServer server, @Nullable ServerPlayer by, long age) {
         if (age < CRACK || age >= ClaireStory.CALL_TICKS) return;
-        if (by == null || WitherArena.busy(server)) { forget(); return; }
+        if (by == null) { forget(); return; }
         if (spot == null || strayed(spot, by)) {
             spot = place(by);
             since = age;
             appear(by);
         }
-        Vec3 middle = middle(spot.ground), front = middle.add(WitherGeometry.forward(spot.facing));
+        Vec3 middle = middle(spot.ground), front = middle.add(forward(spot.facing));
         long shown = age - since;
         if (age < BREAK) {
             // Its age goes with it, so someone who comes near late sees it as cracked as it is.
@@ -117,7 +114,7 @@ final class SignalCrack {
             Vec3 away = p.position().subtract(spot.ground);
             if (p.isSpectator() || away.horizontalDistance() > PUSH || Math.abs(away.y) > PUSH) continue;
             away = away.multiply(1, 0, 1);
-            away = away.lengthSqr() < 1e-3 ? WitherGeometry.forward(spot.facing) : away.normalize();
+            away = away.lengthSqr() < 1e-3 ? forward(spot.facing) : away.normalize();
             p.setDeltaMovement(away.scale(.85).add(0, .25, 0));
             p.hurtMarked = true;
             p.connection.send(new ClientboundSetEntityMotionPacket(p));
@@ -128,7 +125,7 @@ final class SignalCrack {
     private static void appear(ServerPlayer by) {
         for (ServerPlayer p : ClaireStory.listeners(by.getServer())) {
             if (p.level() != spot.level || p.position().distanceToSqr(spot.ground) > 96 * 96) continue;
-            p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.call.crack", Camp.direction(p.position(), spot.ground))
+            p.sendSystemMessage(Component.translatable("story.heroesevolved.claire.call.crack", direction(p.position(), spot.ground))
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
         sound(middle(spot.ground), SoundEvents.GLASS_BREAK, 2F, .6F);

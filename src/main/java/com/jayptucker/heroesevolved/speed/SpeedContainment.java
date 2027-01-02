@@ -26,7 +26,6 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -127,20 +126,18 @@ public final class SpeedContainment {
     public static float healthPerHeat(int tier) { return tier >= 5 ? 0.15F : 0.4F; }
 
     /**
-     * The nearest radioactive player in reach running hot (Core 40+) or about to blow, or a villager in meltdown, if
-     * any.
+     * The nearest radioactive player in reach running hot (Core 40+) or about to blow, if any.
      */
     static LivingEntity hotNeighbour(ServerPlayer runner) {
         return runner.serverLevel().getEntitiesOfClass(LivingEntity.class, runner.getBoundingBox().inflate(REACH),
                         e -> e != runner && e.isAlive() && !e.isSpectator()
-                                && (e instanceof ServerPlayer p ? radioactive(p)
+                                && e instanceof ServerPlayer p && radioactive(p)
                                         && (RadiationService.critical(p) || RadiationService.mass(p) >= RadiationService.HOT)
-                                        : VillagerMeltdown.critical(e))
                                 && Targeting.reachSqr(e, runner) <= REACH * REACH && runner.hasLineOfSight(e))
                 .stream().min(Comparator.comparingDouble(runner::distanceToSqr)).orElse(null);
     }
 
-    // What the run asks of the one it runs round: a player's radiation, or a villager's meltdown.
+    // What the run asks of the one it runs round: a player's radiation.
     private static boolean critical(LivingEntity t) { return RadiationService.aboutToBlow(t); }
     private static void hold(LivingEntity t) { RadiationService.holdBack(t); }
     private static void defuse(LivingEntity t, int core, ServerPlayer runner) { RadiationService.defuse(t, core, runner); }

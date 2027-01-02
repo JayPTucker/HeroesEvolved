@@ -230,8 +230,6 @@ public final class PowerWeapons {
 
     /** A round struck a block or liquid. */
     static void hitBlock(ServerLevel level, BlockHitResult hit, @Nullable Entity owner, ResourceLocation gun) {
-        // A raid's pylon takes a player's rounds.
-        com.jayptucker.heroesevolved.company.RaidPylons.shot(level, hit.getBlockPos(), owner);
         if (!gun.equals(COLD_GUN)) return;
         SetPiecePayload.send(level, Piece.GUN_FROST, hit.getLocation(), hit.getLocation(), 1, null);
         TerrainFrost.freezeGun(level, hit, owner);

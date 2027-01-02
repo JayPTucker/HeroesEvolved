@@ -36,12 +36,6 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue KEY_CLASH_PROMPT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> KEPT_KEY_CLASHES;
     /**
-     * Consent, not comfort: whether Sylar may speak in this player's own voice (Simple Voice Chat) while he wears their
-     * face, on a server that allows it ({@code sylar.voiceMimicry}). Off by default; sent to the server on joining and on
-     * every change ({@code VoiceConsentPayload}).
-     */
-    public static final ModConfigSpec.BooleanValue SYLAR_VOICE;
-    /**
      * Where the ability keys and the rings under them start (gui/HudRoom), for a pack where another mod draws in the
      * top-left corner. The stamina bar needs no setting: it takes its row in NeoForge's shared status stack.
      */
@@ -89,10 +83,6 @@ public final class ClientVisualSettings {
                 .define("askAboutKeyClashes", true);
         KEPT_KEY_CLASHES = b.comment("Key clashes you chose to keep, as \"our key|other key|shared key\". Asked again if either moves.")
                 .defineListAllowEmpty("keptKeyClashes", List.of(), () -> "", o -> o instanceof String);
-        SYLAR_VOICE = b.comment("Let Sylar copy my voice: on a server that allows it, while he wears your face he may speak to",
-                        "someone in a few words you really said lately (Simple Voice Chat). Those words are kept in the",
-                        "server's memory only, never saved, and played to that one person. Off: he never uses your voice.")
-                .define("letSylarCopyMyVoice", false);
         HUD_KEYS_X = b.comment("HUD: how far from the left edge of the screen the ability keys and the rings under them start, in",
                         "GUI pixels. Move them if another mod draws in the top-left corner. Simple Voice Chat's group heads",
                         "and FTB Ultimine's panel already move below them by themselves.")

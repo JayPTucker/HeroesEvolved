@@ -747,8 +747,7 @@ public final class Growth {
         List<Villager> people = Villages.members(level, bell);
         if (people.size() <= FEWEST) return false;
         for (Villager v : people) {
-            if (v.isBaby() || GiftedMobs.isGifted(v) || com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v) != null
-                    || v.getTags().contains(com.jayptucker.heroesevolved.company.CompanyOps.PRISONER_TAG)) continue;
+            if (v.isBaby() || GiftedMobs.isGifted(v) || com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v) != null) continue;
             boolean seen = false;
             for (ServerPlayer p : level.players()) if (p.distanceToSqr(v) <= 32 * 32) seen = true;
             if (seen) continue;

@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.travel;
 
-import com.jayptucker.heroesevolved.company.CompanyOps;
+import com.jayptucker.heroesevolved.village.Ground;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
@@ -64,12 +64,12 @@ public final class Pedlar extends Party {
     @Override void walkNearBell() {
         if (!trader.isAlive()) return;
         Vec3 near = Vec3.atBottomCenterOf(bell).add(level.random.nextInt(17) - 8, 0, level.random.nextInt(17) - 8);
-        trader.setWanderTarget(BlockPos.containing(CompanyOps.ground(level, near.x, near.z, bell.getY())));
+        trader.setWanderTarget(BlockPos.containing(Ground.at(level, near.x, near.z, bell.getY())));
     }
 
     @Override void leave() {
         stage(Stage.LEAVING);
         Vec3 away = Vec3.atBottomCenterOf(bell).add(heading.scale(40));
-        if (trader.isAlive()) trader.setWanderTarget(BlockPos.containing(CompanyOps.ground(level, away.x, away.z, bell.getY())));
+        if (trader.isAlive()) trader.setWanderTarget(BlockPos.containing(Ground.at(level, away.x, away.z, bell.getY())));
     }
 }

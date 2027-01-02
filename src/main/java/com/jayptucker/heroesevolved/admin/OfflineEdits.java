@@ -91,7 +91,7 @@ public final class OfflineEdits extends SavedData {
     public static List<String> applied(UUID player) { return APPLIED.getOrDefault(player, List.of()); }
 
     /** Menu actions that set a value: a newer one replaces an older one still waiting, so the queue reads as the result. */
-    private static final Set<String> SETTERS = Set.of("SET_LEVEL", "SET_ATTENTION", "SET_CLASS", "TOGGLE_GOD_MODE",
+    private static final Set<String> SETTERS = Set.of("SET_LEVEL", "SET_CLASS", "TOGGLE_GOD_MODE",
             "TOGGLE_UNLIMITED_ENERGY", "RESET_PROGRESS");
 
     /** Queues an edit; false if they already have {@link #MAX_PER_PLAYER} waiting. */

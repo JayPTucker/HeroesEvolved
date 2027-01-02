@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.flare.FlareWatch;
-import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.EclipseVisualSyncService;
 import com.jayptucker.heroesevolved.newpower.Sleepers;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
@@ -252,7 +251,7 @@ public final class EclipseService {
 
     /**
      * Anchors {@code data}'s calendar so a whole night comes between {@code dayTime} and the first Eclipse: the next day,
-     * or the day after it when less than a quarter of tonight's starfall is left. Only if no Eclipse has happened and
+     * or the day after it when less than a quarter of tonight is left. Only if no Eclipse has happened and
      * nothing anchored it yet.
      */
     public static boolean anchorAfterStory(EclipseSavedData data, long dayTime) {
@@ -263,7 +262,7 @@ public final class EclipseService {
 
     /** The day of the first Eclipse for a story that ends at {@code dayTime}: after the next night with most of it left. */
     public static long firstEclipseDayAfterStory(long dayTime) {
-        long lateNight = Starfall.DAWN - (Starfall.DAWN - Starfall.DUSK) / 4;
+        long lateNight = 20_500;
         return EclipseCalendar.day(dayTime) + (EclipseCalendar.timeOfDay(dayTime) >= lateNight ? 2 : 1);
     }
 

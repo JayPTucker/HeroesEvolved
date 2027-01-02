@@ -162,7 +162,7 @@ public final class BossLocks {
     }
 
     /** Curses a cleansing key lifts: real effects, so milk and every power that clears effects lift them too. */
-    public static List<Holder<MobEffect>> curses() { return List.of(ModItems.HUNGERING, ModItems.RIFTBRAND); }
+    public static List<Holder<MobEffect>> curses() { return List.of(ModItems.RIFTBRAND); }
 
     private BossLocks() {}
 

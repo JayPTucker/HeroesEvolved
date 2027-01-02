@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Activ
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarGeometry;
-import com.jayptucker.heroesevolved.story.sylar.SylarGrip;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -50,13 +49,11 @@ final class SylarArt {
 
     static void draw(Canvas c, Active a, float t) {
         switch (a.piece()) {
-            case SYLAR_ROOM -> room(c, a, t);
-            case SYLAR_LOCK -> lock(c, a, t);
-            case SYLAR_HURL_MARK, SYLAR_ICE_MARK, SYLAR_APPRAISE_MARK -> ringMark(c, a, t);
+            case SYLAR_HURL_MARK, SYLAR_ICE_MARK -> ringMark(c, a, t);
             case SYLAR_IMPACT -> impact(c, a, t);
             case SYLAR_REEL_MARK -> reelMark(c, a, t);
             case SYLAR_REEL, SYLAR_SHOVE -> tkLine(c, a, t);
-            case SYLAR_LATTICE_MARK, SYLAR_YOURS_MARK -> lineMark(c, a, t, a.piece() == Piece.SYLAR_LATTICE_MARK ? SylarGeometry.LATTICE_REACH : 1.2);
+            case SYLAR_LATTICE_MARK -> lineMark(c, a, t, SylarGeometry.LATTICE_REACH);
             case SYLAR_LATTICE -> lattice(c, a, t);
             case SYLAR_ICE -> ice(c, a, t);
             case SYLAR_FAULT_MARK -> faultMark(c, a, t);
@@ -67,23 +64,12 @@ final class SylarArt {
             case SYLAR_HAND -> hand(c, a, t);
             case SYLAR_BLUR_MARK -> blurMark(c, a, t);
             case SYLAR_BLUR -> blur(c, a, t);
-            case SYLAR_HOURS_MARK -> hours(c, a, t, false);
-            case SYLAR_HOURS -> hours(c, a, t, true);
             case SYLAR_LIGHT_MARK -> lightMark(c, a, t);
             case SYLAR_LIGHT -> light(c, a, t);
-            case SYLAR_FIZZLE -> fizzle(c, a, t);
-            case SYLAR_HOLD -> hold(c, a, t);
-            case SYLAR_DRAIN -> drain(c, a, t);
-            case SYLAR_TAKE, SYLAR_RELEASE -> stream(c, a, t);
-            case SYLAR_YOURS -> yours(c, a, t);
             case SYLAR_BACKFIRE -> backfire(c, a, t);
             case SYLAR_STAGGER -> stagger(c, a, t);
             case SYLAR_PHASE -> phase(c, a, t);
-            case SYLAR_COVER -> cover(c, a, t);
             case SYLAR_ARRIVE -> arrive(c, a, t);
-            case SYLAR_DEATH -> death(c, a, t);
-            case SYLAR_DUEL_RING -> duelRing(c, a, t);
-            case SYLAR_STUDY -> study(c, a, t);
             case SYLAR_BLADE_MARK -> bladeMark(c, a, t);
             case SYLAR_BLADE -> blade(c, a, t);
             case SYLAR_SMOKE -> smoke(c, a, t);
@@ -103,98 +89,6 @@ final class SylarArt {
             case GIFT_LANE_MARK -> lineMark(c, a, t, a.scale());
             default -> {}
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Watching, and the ground he draws a ring round
-    // ------------------------------------------------------------------
-
-    /** Whether any Sylar near enough to matter is watching someone (his loupe's glint to draw). */
-    static boolean live() {
-        var camera = Minecraft.getInstance().getCameraEntity();
-        if (camera == null) return false;
-        for (SylarEntity s : sylars())
-            if (s.stalking() && s.distanceToSqr(camera) < GLINT_RANGE * GLINT_RANGE) return true;
-        return false;
-    }
-
-    private static net.minecraft.client.multiplayer.ClientLevel foundIn;
-    private static long foundAt = Long.MIN_VALUE;
-    private static java.util.List<SylarEntity> found = java.util.List.of();
-
-    /**
-     * Every Sylar the client holds, found once a tick: live() and drawLive() each walked every entity in every frame
-     * (twice more while idle, once per stage) to find him (December 2026 performance audit).
-     */
-    private static java.util.List<SylarEntity> sylars() {
-        var level = Minecraft.getInstance().level;
-        if (level == null) { found = java.util.List.of(); foundIn = null; return found; }
-        long tick = level.getGameTime();
-        if (foundIn != level || foundAt != tick) {
-            foundIn = level;
-            foundAt = tick;
-            java.util.List<SylarEntity> list = null;
-            for (Entity e : level.entitiesForRendering())
-                if (e instanceof SylarEntity s) { if (list == null) list = new java.util.ArrayList<>(2); list.add(s); }
-            found = list == null ? java.util.List.of() : list;
-        }
-        return found;
-    }
-
-    static final double GLINT_RANGE = 96;
-
-    /**
-     * The tell: the brass of his loupe catching the light, at his right eye, whatever face he wears (an animal's eye, a
-     * friend's). A slow wink every couple of seconds, brighter when the sun or the moon is behind you. Never on a decoy.
-     */
-    static void drawLive(Canvas c) {
-        if (c.level == null || !c.glow()) return;
-        for (SylarEntity s : sylars()) {
-            if (s.isRemoved() || !s.stalking() || s.decoy() || s.isInvisible()) continue;
-            Vec3 feet = s.getPosition(c.partial);
-            if (feet.distanceToSqr(c.cx, c.cy, c.cz) > GLINT_RANGE * GLINT_RANGE) continue;
-            var form = com.jayptucker.heroesevolved.client.MorphClient.form(s.getId());
-            double eye = form == null || form.person() ? s.getEyeHeight() : form.type().getDimensions().eyeHeight();
-            float yaw = Mth.lerp(c.partial, s.yHeadRotO, s.yHeadRot) * Mth.DEG_TO_RAD;
-            Vec3 face = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), right = new Vec3(-face.z, 0, face.x);
-            double size = form == null || form.person() ? 1 : Math.max(.4, form.type().getDimensions().height() / 1.8);
-            Vec3 lens = feet.add(0, eye + .02, 0).add(face.scale(.27 * size)).add(right.scale(-.1 * size));
-            float time = (s.tickCount + c.partial) * 0.11F + s.getId();
-            float wink = Mth.clamp(Mth.sin(time) * 3 - 2, 0, 1);
-            float a = 0.35F + 0.65F * wink;
-            c.glow(lens, (float) (0.09 * size) * (1 + wink), GILT, a);
-            if (wink > 0.2F) {
-                Vec3 up = new Vec3(0, 1, 0);
-                c.line(lens.add(right.scale(-.22 * wink * size)), lens.add(right.scale(.22 * wink * size)), .012F, GILT, a, a);
-                c.line(lens.add(up.scale(-.16 * wink * size)), lens.add(up.scale(.16 * wink * size)), .012F, GILT, a, a);
-            }
-        }
-    }
-
-    /** The brass ring round the duel's ground, with its twelve hours, standing while the duel does. */
-    private static void duelRing(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float life = a.piece().ticks, r = a.scale();
-        float alpha = Mth.clamp(t / 4, 0, 1) * Mth.clamp((life - t) / 4, 0, 1);
-        Vec3 p = a.origin().add(0, 0.08, 0);
-        float w = Math.max(0.08F, r * 0.006F);
-        c.ring(p, UP, r, w, 0, TWO_PI, BRASS, alpha * 0.8F);
-        c.ring(p, UP, r, w * 4, 0, TWO_PI, DEEP, alpha * 0.25F);
-        for (int h = 0; h < 12; h++) {
-            double g = h * PI / 6;
-            c.line(at(p, g, r - (h % 3 == 0 ? 1.4F : 0.8F)), at(p, g, r), w * (h % 3 == 0 ? 2 : 1.2F), GILT, alpha * 0.7F, alpha * 0.7F);
-        }
-    }
-
-    /** He studies you across the distance: a hair-thin line of brass light from his eye to yours, and his lens. */
-    private static void study(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float life = a.piece().ticks, f = fade(t, life, 6, 10);
-        Vec3 from = a.origin(), to = a.target();
-        beam(c, from, to, 0.008F, DEEP, BRASS, GILT, f * 0.45F);
-        Vec3 dir = to.subtract(from).normalize();
-        c.ring(from.add(dir.scale(0.3)), dir, 0.16F, 0.025F, 0, TWO_PI, BRASS, f);
-        c.glow(from.add(dir.scale(0.3)), 0.18F, GILT, f * 0.5F);
     }
 
     // ------------------------------------------------------------------
@@ -318,131 +212,6 @@ final class SylarArt {
     }
 
     // ------------------------------------------------------------------
-    // The room
-    // ------------------------------------------------------------------
-
-    /** The cases' specimens, the thread to the one he draws on, his loupe, the lights by phase, the great movement. */
-    private static void room(Canvas c, Active a, float t) {
-        if (!(a.bound(c) instanceof SylarEntity s) || !s.fighting()) return;
-        float now = clock(c, t);
-        int phase = s.phase(), drawing = s.drawing();
-        Vec3 centre = SylarGeometry.center();
-        for (int h = 0; h < 12; h++) {
-            if (!s.caseWhole(h)) continue;
-            int k = indexOf(SylarGeometry.EMPTY_CASES, h);
-            int index = k >= 0 ? s.stolenColour(k) : MimicColors.index(SylarGeometry.CASES.get(h).getPath());
-            if (index < 0) continue;
-            specimen(c, SylarGeometry.specimen(h), colour(index), now + h * 11, h == drawing || k >= 0);
-        }
-        // Every case that can be broken now is edged in gilt (the one he draws on brightest, below).
-        int open = s.openCases();
-        if (c.glow()) for (int h = 0; h < 12; h++) if ((open >> h & 1) != 0 && h != drawing) caseOutline(c, h, 0.45F + 0.2F * Mth.sin(now * 0.3F + h));
-        if (drawing >= 0 && c.glow()) {
-            Vec3 from = SylarGeometry.specimen(drawing), to = handOf(s, c.partial);
-            int k = indexOf(SylarGeometry.EMPTY_CASES, drawing);
-            int index = k >= 0 ? s.stolenColour(k) : SylarGeometry.CASES.get(drawing) == null ? -1 : MimicColors.index(SylarGeometry.CASES.get(drawing).getPath());
-            float[] col = index < 0 ? TK : colour(index);
-            thread(c, from, to, col, now);
-            caseOutline(c, drawing, 0.6F + 0.4F * Mth.sin(now * 0.5F));
-        }
-        // His loupe, at his right eye, glints while he winds a move up.
-        if (s.is(SylarEntity.CASTING) && c.glow()) {
-            Vec3 eye = s.getEyePosition(c.partial);
-            float yaw = s.getYHeadRot() * Mth.DEG_TO_RAD;
-            Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), right = new Vec3(-fwd.z, 0, fwd.x);
-            Vec3 lens = eye.add(fwd.scale(0.28)).add(right.scale(-0.1)).add(0, 0.02, 0);
-            c.ring(lens, fwd, 0.09F, 0.03F, 0, TWO_PI, BRASS, 0.9F);
-            c.glow(lens, 0.22F + 0.06F * Mth.sin(now), GILT, 0.7F);
-        }
-        if (s.is(SylarEntity.HOVERING) && c.glow()) {
-            Vec3 feet = s.getPosition(c.partial);
-            for (int i = 0; i < 3; i++) c.ring(feet.add(0, 0.1 + i * 0.25, 0), UP, 0.6F + i * 0.25F, 0.05F, 0, TWO_PI, TK, 0.5F);
-        }
-        // The hour marks on the floor glow with the phase: deep red once the cases are unlocked, gilt for the masterwork.
-        if (phase >= 2 && c.glow()) {
-            float[] col = phase == 2 ? RED : GILT;
-            float pulse = 0.45F + 0.25F * Mth.sin(now * 0.12F);
-            for (int h = 0; h < 12; h++) {
-                double g = h * PI / 6;
-                c.line(at(centre, g, 11).add(0, 0.04, 0), at(centre, g, 14.5).add(0, 0.04, 0), 0.5F, col, 0, pulse * 0.6F);
-            }
-            c.ring(centre.add(0, 0.04, 0), UP, 14.1F, 0.18F, 0, TWO_PI, col, pulse * 0.35F);
-        }
-        // The masterwork: the great movement turns overhead.
-        if (phase >= 3 && c.glow()) {
-            Vec3 high = centre.add(0, 16.5, 0);
-            float spin = now * 0.02F;
-            gear(c, high, UP, 6.5F, 24, spin, 0.55F);
-            gear(c, high.add(9.5, -1.2, 2), UP, 3.2F, 12, -spin * 2.05F, 0.5F);
-            gear(c, high.add(-7, -0.6, -7.5), UP, 4.1F, 16, -spin * 1.6F, 0.5F);
-            float swing = Mth.sin(now * 0.08F) * 1.1F;
-            Vec3 wheel = high.add(0, -3, 0);
-            c.ring(wheel, UP, 3.0F, 0.12F, swing, swing + TWO_PI, GILT, 0.55F);
-            for (int i = 0; i < 4; i++) c.spoke(wheel, UP, swing + i * PI / 2, 0.3F, 3.0F, 0.07F, BRASS, 0.5F);
-        }
-    }
-
-    private static int indexOf(int[] values, int v) {
-        for (int i = 0; i < values.length; i++) if (values[i] == v) return i;
-        return -1;
-    }
-
-    /** A power under glass: a slow-turning core of its colour, a brass gear round it, brighter when the case is open. */
-    private static void specimen(Canvas c, Vec3 at, float[] col, float now, boolean open) {
-        float bob = Mth.sin(now * 0.07F) * 0.06F;
-        Vec3 p = at.add(0, bob, 0);
-        if (c.soft()) c.shard(p.add(0, -0.34, 0), p.add(0, 0.36, 0), 0.16F, 5, now * 0.05F, col, 0.85F);
-        if (!c.glow()) return;
-        c.glow(p, open ? 1.3F : 0.95F, col, open ? 1.0F : 0.8F);
-        c.glow(p, 0.32F, WHITE, 0.75F);
-        Vec3 base = at.add(0, -0.95, 0);
-        c.line(base, base.add(0, 1.9, 0), 0.5F, col, 0.35F, 0.05F);
-        c.ring(base.add(0, 0.02, 0), UP, 0.42F, 0.08F, 0, TWO_PI, col, 0.7F);
-        gear(c, p, new Vec3(Mth.sin(now * 0.01F), 1, Mth.cos(now * 0.01F)).normalize(), 0.36F, 8, now * 0.04F, 0.6F);
-    }
-
-    /** The thread from an open case to his hand: the power's colour, with brass beads running along it toward him. */
-    private static void thread(Canvas c, Vec3 from, Vec3 to, float[] col, float now) {
-        Vec3 d = to.subtract(from);
-        int n = 16;
-        Vec3[] pts = new Vec3[n + 1];
-        for (int i = 0; i <= n; i++) {
-            float u = i / (float) n;
-            pts[i] = from.add(d.scale(u)).add(0, Mth.sin(u * PI) * 0.8, 0).add(0, Mth.sin(now * 0.3F + u * 9) * 0.05, 0);
-        }
-        c.ribbon(pts, 0.22F, col, 0.25F, 0.25F);
-        c.ribbon(pts, 0.07F, col, 0.85F, 0.85F);
-        c.ribbon(pts, 0.025F, WHITE, 0.9F, 0.9F);
-        for (int b = 0; b < 4; b++) {
-            float u = ((now * 0.06F) + b / 4F) % 1;
-            int i = Math.min(n, (int) (u * n));
-            c.glow(pts[i], 0.16F, GILT, 0.8F);
-        }
-    }
-
-    /** The open case's glass, edged in gilt: the one to break. */
-    private static void caseOutline(Canvas c, int hour, float alpha) {
-        Vec3 lo = Vec3.atLowerCornerOf(SylarGeometry.caseGlass(hour));
-        double[] xs = {lo.x - 0.02, lo.x + 1.02}, zs = {lo.z - 0.02, lo.z + 1.02};
-        double y0 = lo.y - 0.02, y1 = lo.y + 2.02;
-        for (double x : xs) for (double z : zs) beam(c, new Vec3(x, y0, z), new Vec3(x, y1, z), 0.05F, DEEP, BRASS, GILT, alpha);
-        for (double y : new double[] {y0, y1}) {
-            beam(c, new Vec3(xs[0], y, zs[0]), new Vec3(xs[1], y, zs[0]), 0.05F, DEEP, BRASS, GILT, alpha);
-            beam(c, new Vec3(xs[0], y, zs[1]), new Vec3(xs[1], y, zs[1]), 0.05F, DEEP, BRASS, GILT, alpha);
-            beam(c, new Vec3(xs[0], y, zs[0]), new Vec3(xs[0], y, zs[1]), 0.05F, DEEP, BRASS, GILT, alpha);
-            beam(c, new Vec3(xs[1], y, zs[0]), new Vec3(xs[1], y, zs[1]), 0.05F, DEEP, BRASS, GILT, alpha);
-        }
-    }
-
-    /** A locked case mends: a brass band tightens round the glass and it is whole again. */
-    private static void lock(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float k = t / a.piece().ticks, f = fade(t, a.piece().ticks, 1, 6);
-        for (int i = 0; i < 3; i++) c.ring(a.origin().add(0, (i - 1) * 0.6, 0), UP, 1.4F - 0.7F * k, 0.06F, 0, TWO_PI, BRASS, f * 0.8F);
-        c.glow(a.origin(), 1.0F, GILT, f * 0.4F);
-    }
-
-    // ------------------------------------------------------------------
     // Telegraphs and what they do
     // ------------------------------------------------------------------
 
@@ -451,12 +220,6 @@ final class SylarArt {
         float life = a.piece().ticks, k = Mth.clamp(t / life, 0, 1);
         float r = a.piece() == Piece.SYLAR_RING_MARK ? (float) SylarGeometry.RING_START : a.scale();
         assembleRing(c, a.origin(), r, k, colour(a.seed()), fade(t, life, 1, 2));
-        if (a.piece() == Piece.SYLAR_APPRAISE_MARK && c.glow()) {
-            // A lens over the ring: he is looking at how you work.
-            Vec3 lens = a.origin().add(0, 2.6, 0);
-            c.ring(lens, UP, 0.9F * (1.6F - 0.6F * k), 0.07F, 0, TWO_PI, BRASS, k);
-            c.glow(lens, 0.6F, GILT, 0.4F * k);
-        }
     }
 
     /** The slab lands: a ring of dust thrown out, chips of stone, a flash. */
@@ -513,13 +276,6 @@ final class SylarArt {
     private static void lineMark(Canvas c, Active a, float t, double reach) {
         float life = a.piece().ticks, k = Mth.clamp(t / life, 0, 1);
         Vec3 from = a.origin(), to = a.target();
-        if (a.piece() == Piece.SYLAR_YOURS_MARK) {
-            // Your own power's line, from his hand toward you and on past you.
-            Vec3 dir = to.subtract(from).normalize();
-            to = from.add(dir.scale(Math.max(8, from.distanceTo(to) + 4)));
-            from = new Vec3(from.x, SylarGeometry.floorY(), from.z);
-            to = new Vec3(to.x, SylarGeometry.floorY(), to.z);
-        }
         assembleLine(c, from, to, reach, k, colour(a.seed()), fade(t, life, 1, 1));
         // The line itself, strung and waiting where it will strike (Electrokinesis's: an open circuit).
         if (a.piece() == Piece.SYLAR_LATTICE_MARK) CircuitArt.strung(c, from, to, Mth.floor(from.x * 31 + to.z * 17), t, life);
@@ -621,7 +377,7 @@ final class SylarArt {
         double sweep = a.scale(), mid = (SylarGeometry.HAND_INNER + handOuter(a)) / 2;
         // The street's half turn (the frozen city) is read on asphalt and in brown dust, where the hall's thin dashes
         // vanish: there the dashes are wider and the lane's inner and outer edges are drawn too.
-        boolean street = sweep > SylarGeometry.HAND_SWEEP + 0.1;
+        boolean street = true;
         int dashes = 12;
         for (int i = 0; i < dashes; i++) {
             if (i * 1F / dashes > k) break;
@@ -698,52 +454,6 @@ final class SylarArt {
     }
 
     /**
-     * Every Hour: the whole dial plate. Ten of the twelve hours assemble in violet; the two spared (one, and the one
-     * opposite) blaze gilt from the start, so there is time to reach them. When it lands, stopped time washes the ten.
-     */
-    private static void hours(Canvas c, Active a, float t, boolean landed) {
-        if (!c.glow()) return;
-        float life = a.piece().ticks, k = landed ? 1 : Mth.clamp(t / life, 0, 1), f = fade(t, life, 1, landed ? 18 : 1);
-        int safe = Math.round(a.scale()) - 1;
-        Vec3 centre = SylarGeometry.center().add(0, 0.05, 0);
-        double r0 = 2, r1 = SylarGeometry.FLOOR_R;
-        for (int h = 0; h < 12; h++) {
-            double g0 = h * PI / 6 - PI / 12, g1 = g0 + PI / 6;
-            boolean spared = SylarGeometry.spared(h, safe);
-            if (spared) {
-                float pulse = 0.7F + 0.3F * Mth.sin(t * 0.6F);
-                arc3(c, centre, r1 - 0.3, g0 + 0.02, g1 - 0.02, 0.14F, f * pulse);
-                arc3(c, centre, r0 + 0.3, g0 + 0.02, g1 - 0.02, 0.1F, f * pulse);
-                beam(c, at(centre, g0 + 0.02, r0), at(centre, g0 + 0.02, r1), 0.1F, DEEP, BRASS, GILT, f * pulse);
-                beam(c, at(centre, g1 - 0.02, r0), at(centre, g1 - 0.02, r1), 0.1F, DEEP, BRASS, GILT, f * pulse);
-                c.glow(at(centre, h * PI / 6, 12).add(0, 0.5, 0), 2.4F, GILT, f * 0.6F * pulse);
-                for (double r = r0; r < r1; r += 2.5) {
-                    Vec3 p0 = at(centre, g0, r), p1 = at(centre, g1, r), p2 = at(centre, g1, Math.min(r1, r + 2.5)), p3 = at(centre, g0, Math.min(r1, r + 2.5));
-                    float gold = f * 0.30F * pulse;
-                    c.tri(p0, p1, p2, FIRE_GOLD, gold, gold, gold);
-                    c.tri(p0, p2, p3, FIRE_GOLD, gold, gold, gold);
-                }
-                continue;
-            }
-            float s = landed ? 1 : seat(k, (h * 5) % 12, 12), off = 1 - s;
-            Vec3 lifted = centre.add(0, off * 2.5, 0);
-            Vec3[] outer = arc(lifted, r1 * (1 + off * 0.2), g0 + 0.04, g1 - 0.04);
-            float al = f * (0.25F + 0.75F * s);
-            c.ribbon(outer, 0.4F, STOP_DEEP, al * 0.4F, al * 0.4F);
-            c.ribbon(outer, 0.12F, STOP, al, al);
-            c.line(at(lifted, g0 + 0.04, r0), at(lifted, g0 + 0.04, r1), 0.08F, STOP_PALE, al * 0.7F, al * 0.7F);
-            if (s > 0.6F || landed) {
-                float fill = landed ? f * 0.45F : al * 0.12F * s * s;
-                for (double r = r0; r < r1; r += 2.5) {
-                    Vec3 p0 = at(centre, g0, r), p1 = at(centre, g1, r), p2 = at(centre, g1, Math.min(r1, r + 2.5)), p3 = at(centre, g0, Math.min(r1, r + 2.5));
-                    c.tri(p0, p1, p2, landed ? STOP_PALE : STOP, fill, fill, fill);
-                    c.tri(p0, p2, p3, landed ? STOP_PALE : STOP, fill, fill, fill);
-                }
-            }
-        }
-    }
-
-    /**
      * The Light at 6:14: rays assemble outward from him to the walls, each stopping at the first block in its way, so the
      * shadows behind the pillars show where to stand. A light that will fail (scale 2) shakes apart at seven tenths.
      */
@@ -803,163 +513,6 @@ final class SylarArt {
         c.ring(centre.add(0, 0.05, 0), UP, (float) SylarGeometry.FLOOR_R * grow, 0.6F, 0, TWO_PI, LIGHT, f * 0.6F);
     }
 
-    /** He reaches for the light and it comes apart: brass parts falling out of the air, a breath of grey. */
-    private static void fizzle(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 0.5F, 12);
-        Vec3 at = a.origin();
-        for (int i = 0; i < (minimal() ? 8 : 18); i++) {
-            float ang = TWO_PI * hash(a.seed(), i), sp = 0.05F + 0.12F * hash(a.seed(), 40 + i);
-            Vec3 p = at.add(Mth.cos(ang) * sp * t, -0.015 * t * t + 0.1 * t, Mth.sin(ang) * sp * t);
-            if (c.glow()) c.line(p, p.add(Mth.cos(ang + t * 0.3F) * 0.4, 0.1, Mth.sin(ang + t * 0.3F) * 0.4), 0.05F, BRASS, f, f);
-        }
-        if (c.soft()) c.sphere(at.add(0, 0.02 * t, 0), 0.6F + 0.05F * t, rgb(0x8A8A90), f * 0.25F);
-    }
-
-    /**
-     * Held by Appraisal: three gear rings of brass turn round the body at chest, waist and knees, filling with the power's
-     * colour as he learns it; violet bands run back to his hand, and a gilt arc at the chest fills as they fight.
-     */
-    private static void hold(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        Entity e = a.bound(c);
-        float f = fade(t, a.piece().ticks, 2, 2), now = clock(c, t);
-        Vec3 body = e != null ? e.getPosition(c.partial) : a.origin();
-        float progress = Mth.clamp(a.scale(), 0, 1), fought = (a.seed() % 100) / 99F;
-        float[] col = colour(a.seed() / 100);
-        for (int i = 0; i < 3; i++) {
-            Vec3 at = body.add(0, 0.4 + i * 0.6, 0);
-            float r = 0.8F + 0.15F * i;
-            gear(c, at, UP, r, 12, now * (i % 2 == 0 ? 0.08F : -0.08F), f * 0.8F);
-            c.ring(at, UP, r * 0.7F, r * 0.5F, PI, PI - progress * TWO_PI, col, f * 0.35F);
-        }
-        beam(c, a.target(), body.add(0, 1, 0), 0.06F, TK_DEEP, TK, TK_CORE, f * 0.8F);
-        if (fought > 0) c.ring(body.add(0, 1.2, 0), UP, 1.15F, 0.08F, PI, PI - fought * TWO_PI, GILT, f);
-        c.glow(body.add(0, 1, 0), 1.0F, col, f * 0.3F * progress);
-    }
-
-    /**
-     * "Too fast" ({@code story/sylar/SylarDrain}): the three gear rings round the held body (the same rings as
-     * {@link #hold}, which stops as this starts) come apart from the feet up, a tooth at a time on {@link SylarGrip}'s
-     * schedule. A tooth about to go shivers and heats to the power's colour; then it flies an arc to his hand with a
-     * tail of that colour, and a brass watch face assembles at his palm, a tick lit for every three teeth home, its dial
-     * filling. Each ring's colour drains as it empties. One gilt flash as the last tooth seats (the Level drops then).
-     */
-    private static void drain(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 1, 3), now = clock(c, t);
-        Entity e = a.bound(c);
-        Vec3 body = e != null ? e.getPosition(c.partial) : a.origin().subtract(0, 0.9, 0), hand = a.target();
-        float[] col = colour(a.seed());
-        int teeth = SylarGrip.TEETH, total = SylarGrip.RINGS * teeth, home = SylarGrip.arrived(t);
-        float last = SylarGrip.leaves(SylarGrip.RINGS - 1, teeth - 1) + SylarGrip.FLIGHT;
-        Vec3 eye = c.camera();
-        for (int r = 0; r < SylarGrip.RINGS; r++) {
-            Vec3 at = body.add(0, 0.4 + r * 0.6, 0);
-            float rad = 0.8F + 0.15F * r, spin = now * (r % 2 == 0 ? 0.08F : -0.08F);
-            // Seen from inside (the held player in first person), a ring at eye height is a flat line across the view:
-            // rings fade as the eye nears their middle, and so do teeth near the eye.
-            float g = f * near(eye, at, 0.7F, 1.5F);
-            int left = 0;
-            for (int i = 0; i < teeth; i++) if (t < SylarGrip.leaves(r, i)) left++;
-            float full = left / (float) teeth;
-            if (c.glow()) {
-                c.ring(at, UP, rad, rad * 0.1F, 0, TWO_PI, BRASS, g * (0.3F + 0.55F * full));
-                c.ring(at, UP, rad * 0.3F, rad * 0.06F, 0, TWO_PI, GILT, g * 0.6F * full);
-                if (full > 0) c.ring(at, UP, rad * 0.7F, rad * 0.5F, PI, PI - full * TWO_PI, col, g * 0.35F);
-            }
-            for (int i = 0; i < teeth; i++) {
-                float leave = SylarGrip.leaves(r, i), ang = spin + i * TWO_PI / teeth;
-                if (t < leave) {
-                    if (!c.glow()) continue;
-                    float heat = smooth(leave - 8, leave, t), shiver = heat * 0.06F * Mth.sin(t * 2.7F + i * 1.3F);
-                    c.spoke(at, UP, ang + shiver, rad, rad * 1.14F, rad * 0.09F, Canvas.mix(BRASS, col, heat), g);
-                    if (heat > 0.5F) c.spoke(at, UP, ang + shiver, rad * 1.02F, rad * 1.12F, rad * 0.04F, WHITE, g * (heat - 0.5F) * 2);
-                    continue;
-                }
-                float k = (t - leave) / SylarGrip.FLIGHT;
-                if (k >= 1) continue;
-                Vec3 seat = at.add(Mth.sin(ang) * rad * 1.07, 0, Mth.cos(ang) * rad * 1.07);
-                Vec3 p = toothPath(seat, hand, r * teeth + i, k);
-                float seen = f * near(eye, p, 0.9F, 2.2F);
-                if (seen < 0.02F) continue;
-                if (c.soft()) c.box(p, 0.07F, 0.05F, 0.12F, ang * Mth.RAD_TO_DEG + t * 40, t * 25, 0, BRASS, seen * 0.95F);
-                if (c.glow()) {
-                    int n = minimal() ? 4 : 8;
-                    Vec3[] tail = new Vec3[n + 1];
-                    for (int s = 0; s <= n; s++) tail[s] = toothPath(seat, hand, r * teeth + i, Math.max(0, k - 0.4F * (n - s) / n));
-                    c.ribbon(tail, 0.07F, col, 0, seen * 0.9F);
-                    c.glow(p, 0.22F, col, seen * 0.6F);
-                }
-            }
-        }
-        if (!c.glow()) return;
-        Vec3 axis = body.add(0, 1, 0).subtract(hand);
-        if (axis.lengthSqr() < 1e-6) axis = UP;
-        float filled = home / (float) total, seat = smooth(0, 10, t);
-        beam(c, hand, body.add(0, 1, 0), 0.05F, TK_DEEP, TK, TK_CORE, f * 0.7F * (1 - smooth(last, life, t)));
-        c.ring(hand, axis, 0.34F * seat, 0.035F, 0, TWO_PI, BRASS, f);
-        c.ring(hand, axis, 0.28F * seat, 0.02F, 0, TWO_PI, DEEP, f * 0.8F);
-        if (filled > 0) c.ring(hand, axis, 0.16F, 0.12F, PI, PI - filled * TWO_PI, col, f * 0.55F);
-        for (int h = 0; h < 12; h++) {
-            boolean lit = home >= (h + 1) * total / 12;
-            c.spoke(hand, axis, h * TWO_PI / 12, 0.27F * seat, 0.34F * seat, 0.025F, lit ? GILT : DEEP, f * (lit ? 1 : 0.5F));
-        }
-        c.spoke(hand, axis, filled * TWO_PI, 0, 0.26F * seat, 0.03F, GILT, f);
-        c.glow(hand, 0.3F + 0.25F * filled, col, f * (0.25F + 0.35F * filled));
-        if (t >= last) {
-            float flash = 1 - smooth(last, last + 7, t);
-            c.glow(hand, 1.6F, GILT, flash * 0.9F);
-            c.ring(hand, axis, 0.4F + 1.2F * (1 - flash), 0.06F, 0, TWO_PI, GILT, flash);
-        }
-    }
-
-    /** 0 within {@code from} blocks of the eye, 1 beyond {@code to}: what is drawn round the viewer's own body fades. */
-    private static float near(Vec3 eye, Vec3 at, float from, float to) { return smooth(from, to, (float) eye.distanceTo(at)); }
-
-    /** A drained tooth's way from its seat on the ring to his hand: rising on a side-swung arc, quickening as it goes. */
-    private static Vec3 toothPath(Vec3 seat, Vec3 hand, int seed, float k) {
-        float u = k * k * (3 - 2 * k);
-        Vec3 d = hand.subtract(seat), side = d.cross(UP);
-        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
-        double swing = (hash(seed, 7) - 0.5) * 1.6, lift = 0.6 + hash(seed, 11) * 0.8;
-        Vec3 bend = side.scale(swing).add(0, lift, 0).scale(4 * u * (1 - u));
-        return seat.add(d.scale(u)).add(bend);
-    }
-
-    /** A power travelling: out of you into a case (taken), or out of a broken case back into you (released). */
-    private static void stream(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float life = a.piece().ticks, f = fade(t, life, 2, 12), k = smooth(0, 20, t);
-        boolean release = a.piece() == Piece.SYLAR_RELEASE;
-        Entity e = a.bound(c);
-        Vec3 from = a.origin(), to = release && e != null ? e.getPosition(c.partial).add(0, 1, 0) : a.target();
-        float[] col = colour(a.seed());
-        Vec3 d = to.subtract(from), side = d.cross(UP);
-        if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
-        side = side.normalize();
-        Vec3 up = side.cross(d).normalize();
-        int strands = minimal() ? 2 : 4;
-        for (int s = 0; s < strands; s++) {
-            int n = 18;
-            Vec3[] pts = new Vec3[n + 1];
-            for (int i = 0; i <= n; i++) {
-                float u = Math.min(i / (float) n, k), ang = u * 9 + s * TWO_PI / strands - t * 0.4F, r = 0.35F * Mth.sin(u * PI);
-                pts[i] = from.add(d.scale(u)).add(side.scale(Mth.cos(ang) * r)).add(up.scale(Mth.sin(ang) * r));
-            }
-            c.ribbon(pts, 0.08F, col, f * 0.8F, f * 0.8F);
-        }
-        c.glow(to, 0.9F, release ? GILT : col, f * 0.6F * k);
-    }
-
-    /** Your own power, turned on you: a bolt of its colour down the line. */
-    private static void yours(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float f = fade(t, a.piece().ticks, 0.5F, 8);
-        float[] col = colour(a.seed());
-        beam(c, a.origin(), a.target(), 0.22F, col, col, WHITE, f);
-        c.glow(a.target(), 1.0F, col, f * 0.7F);
-        c.glow(a.origin(), 0.6F, WHITE, f * 0.6F);
-    }
-
     /** A backfire: the case bursts, glass flies, and the power lashes into his chest. */
     private static void backfire(Canvas c, Active a, float t) {
         float life = a.piece().ticks, f = fade(t, life, 0.5F, 14);
@@ -1003,7 +556,7 @@ final class SylarArt {
         }
         float[] col = a.scale() >= 3 ? GILT : RED;
         Entity e = a.bound(c);
-        Vec3 ground = e instanceof SylarEntity s && s.frozenCity() ? a.target() : SylarGeometry.center();
+        Vec3 ground = a.target();
         c.ring(ground.add(0, 0.05, 0), UP, (float) SylarGeometry.FLOOR_R * k, 0.4F, 0, TWO_PI, col, f * 0.5F);
     }
 
@@ -1081,23 +634,6 @@ final class SylarArt {
         }
     }
 
-    /** The pillars rise: a brass outline on the floor first, then a frame climbing with the stone. */
-    private static void cover(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
-        float life = a.piece().ticks, f = fade(t, life, 1, 6);
-        Vec3 base = a.origin().add(0, 0.05, 0);
-        float warn = Mth.clamp(t / com.jayptucker.heroesevolved.story.sylar.CollectionArena.COVER_WARN, 0, 1);
-        double h = Math.max(0, (t - com.jayptucker.heroesevolved.story.sylar.CollectionArena.COVER_WARN)
-                / com.jayptucker.heroesevolved.story.sylar.CollectionArena.COVER_STEP);
-        double half = 1.55;
-        Vec3[] corners = {base.add(-half, 0, -half), base.add(half, 0, -half), base.add(half, 0, half), base.add(-half, 0, half)};
-        for (int i = 0; i < 4; i++) {
-            Vec3 p0 = corners[i], p1 = corners[(i + 1) % 4];
-            beam(c, p0, p0.lerp(p1, warn), 0.08F, DEEP, BRASS, GILT, f);
-            if (h > 0) beam(c, p0, p0.add(0, Math.min(a.scale(), h), 0), 0.06F, DEEP, BRASS, GILT, f * 0.7F);
-        }
-    }
-
     /** Folded into or out of the hall: a clock face opens round them (arriving) or closes on them (leaving, home). */
     private static void arrive(Canvas c, Active a, float t) {
         if (!c.glow()) return;
@@ -1113,36 +649,6 @@ final class SylarArt {
         float hand = t * 0.5F * (leaving ? -1 : 1);
         c.spoke(at, UP, hand, 0, r * 0.8F, 0.06F, GILT, f);
         c.glow(at, r, GILT, f * 0.25F);
-    }
-
-    /**
-     * His death: everything he held leaves him (a stream of each standing case's colour climbing out of him into the
-     * dark), the schematic that was always round him comes undone and falls, and it ends in one gilt flash.
-     */
-    private static void death(Canvas c, Active a, float t) {
-        float life = a.piece().ticks, f = fade(t, life, 1, 6);
-        Entity e = a.bound(c);
-        Vec3 body = e != null ? e.getPosition(c.partial).add(0, 1, 0) : a.target();
-        int mask = a.seed();
-        if (c.glow()) {
-            int n = 0;
-            for (int h = 0; h < 12; h++) {
-                if ((mask >> h & 1) == 0) continue;
-                var power = SylarGeometry.CASES.get(h);
-                float[] col = power == null ? TK : colour(MimicColors.index(power.getPath()));
-                float ang = h * TWO_PI / 12, rise = smooth(5 + n * 2, 40, t);
-                Vec3 top = body.add(Mth.sin(ang) * 3 * rise, 8 * rise, -Mth.cos(ang) * 3 * rise);
-                c.line(body, top, 0.12F, col, f * 0.7F, 0);
-                c.glow(top, 0.5F, col, f * (1 - rise));
-                n++;
-            }
-            for (int i = 0; i < 10; i++) {
-                float ang = i * TWO_PI / 10, fall = Math.max(0, t - 20) * 0.04F;
-                Vec3 p = body.add(Mth.cos(ang) * 1.1, 0.4 - fall * fall * 6, Mth.sin(ang) * 1.1);
-                if (p.y > body.y - 1.1) c.line(p, p.add(Mth.cos(ang + 1) * 0.5, 0.1, Mth.sin(ang + 1) * 0.5), 0.06F, BRASS, f, f);
-            }
-            if (t > life - 10) c.glow(body, 4 * smooth(life - 10, life - 4, t), GILT, (1 - smooth(life - 4, life, t)) * 0.8F);
-        }
     }
 
     // ------------------------------------------------------------------
