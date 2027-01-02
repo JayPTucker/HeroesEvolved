@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL14C;
 import org.lwjgl.opengl.GL30C;
@@ -90,10 +91,14 @@ public final class EffectShaders {
      * all through the End's fights: rock, plates and shells could be seen through, and the user's pack is this one. Its program for a
      * creature's glowing eyes draws a colour whole, full bright, into the picture alone, so there ours goes through that one. (Iris has
      * that one always add to what is behind it: {@link #mixes}.)
+     *
+     * <p>"Here" is wherever Iris gives the pack's End: the End itself, and any place with the End's sky, which the new world's End and the
+     * Asylum have.
      */
     public static boolean holed() {
         var level = Minecraft.getInstance().level;
-        return level != null && level.dimension() == Level.END && pack() && IrisLink.complementary();
+        return level != null && (level.dimension() == Level.END || BuiltinDimensionTypes.END_EFFECTS.equals(level.dimensionType().effectsLocation()))
+                && pack() && IrisLink.complementary();
     }
 
     /**
