@@ -1,6 +1,6 @@
 # The Last Day's way down: a switchback from Primatech's lobby to the safe house's vault door.
-# Placed by PrologueService.LastDayData at the bunker's origin (its north door) in time_fracture.
-# The city draws y 63 up (Landmarks.safeHouse); the vault's panel is placed by code (PrologueService.vault).
+# Placed by story/bunker/PastBunker at the bunker's origin (its north door) in time_fracture.
+# The city draws y 63 up (Landmarks.safeHouse); the vault's panel is placed by code (PastBunker).
 name: lastday_stairwell
 anchor: 4 1 8
 palette:

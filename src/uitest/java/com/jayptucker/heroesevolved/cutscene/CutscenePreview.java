@@ -60,7 +60,7 @@ public final class CutscenePreview {
     private static int startup, age, at = -1, since, shots, stop;
     /** What the server last said: ticks into the scene, or -1; and whether it is showing one at all. */
     private static volatile int ticks = -1;
-    private static volatile boolean showing, asked, awake, taken;
+    private static volatile boolean showing, asked, taken;
     /** Ticks until it is asked for again, if its place was still being built. */
     private static volatile int wait;
     private static boolean fresh;
@@ -173,14 +173,12 @@ public final class CutscenePreview {
             var things = List.of(Items.DIAMOND_PICKAXE, Items.BREAD, Items.TORCH, Items.OAK_LOG, Items.IRON_INGOT, Items.COOKED_BEEF, Items.ARROW, Items.BOW, Items.COBBLESTONE, Items.WATER_BUCKET);
             for (int i = 0; i < things.size(); i++) p.getInventory().setItem(i, new ItemStack(things.get(i), things.get(i).getDefaultMaxStackSize() > 1 ? 16 : 1));
         });
-        // (They wake in the bunker first, which takes a slow computer longer: nothing is shown to anyone still in that scene.)
         if (age >= 300 && there && !FilmPerf.landed) {
             if (age % 20 == 0) server(p -> FilmPerf.land(p, scenes));
             if (age > 12_000) { PreviewQuiet.report("CUTSCENE FAIL the new world was never ready"); PreviewQuiet.quit(); age = -1_000_000; }
             return;
         }
-        if (age >= 300 && !begun && age % 10 == 0) server(p -> awake = !com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(p));
-        if (awake && !begun) { begun = true; next(mc); }
+        if (age >= 300 && !begun) { begun = true; next(mc); }
         if (at < 0) return;
         if (age % 2 == 0) server(p -> { ticks = Cutscenes.ticks(p); showing = Cutscenes.showing(p) || com.jayptucker.heroesevolved.newworld.LandFirst.waiting(p); });
         // (The server has yet to take it up: it may be making land, or Odessa.)
