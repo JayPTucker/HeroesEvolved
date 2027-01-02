@@ -745,3 +745,59 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   synthesized, each until the user gives a cue: the chord as the Dragon falls (`end_false_victory`) and the record. `MUSIC HOOK` in
   the code marks where a cue is wanted; the reveal has none. From Sylar's last hit to the crater it is ours ("The whole ending" above);
   `end_last_light` only plays when his death has no film.
+
+## From previews.md (taken out of the live notes, January 2027)
+
+- **A step due before its neighbour's shot frames that shot.** `ProloguePreview` shoots three ticks after a step, and
+  any step due sooner runs first, so the shot shows what that step set up. The Last Day's "thread behind" shot showed a
+  guard's holster this way (the next camera moved two ticks on). Don't cure it by holding every step until its shot is
+  taken: a dozen of that preview's shots are framed by the step after them (`8jj-into-the-hall` is taken once the next
+  step has carried the player through the breach), and a global hold re-framed them all. Hold only the shot that needs it
+  (thread shots do), and take a waiting shot at once if the day's phase moves on, since its phase age starts again.
+
+## From story-and-scenes.md (taken out of the live notes, January 2027)
+
+### What the world remembers of the way back (December 19, 2026)
+
+The trip's outcomes ([peter.md](../../peter.md), "What the world remembers"; the plan's old step 12). One question answers
+them all: `PeterData.taken(server)` (the fate and savers `PeterHome.arrive` already kept), never a second flag. Since
+December 23, 2026 he is always taken: "not taken" only means the way back hasn't been won yet.
+
+| Piece | Classes |
+| --- | --- |
+| Its advancement | `advancement/time/peter_taken.json` (hidden), given to each of his savers as he lands (`WayBackPeter.award` from `PeterHome.down`) |
+| The Last Day's film, taken | `LastDayFinale.Finale` (`takers`, `TAKEN` = `WayBackMoment.STAB_HELD`, `GONE`, `taker(i)`, `takersShown`; `sylar`, `peter`, `peterPose` and `peterShown` follow `taken()`), `LastDayFinale.takers(server)` read in `LastDayBreach.finale`; drawn by `LastDayCinematic.takers` (TRAVELER doubles, `StoryActorEntity.unnamed`) and `taken` (the trip's own `TIME_SNAP` fold and `TIME_RELEASE`, played on the client) |
+| Claire's books | `BunkerLogs.claireNote(taken)` (from `BunkerBuilder.releaseClaire`), `ClaireJournals.TAKEN` and `pages(day, taken)` (from `ClaireLoot`) |
+| Sylar at the End | `EndBattle.Encounter.peterLine`, after the Inheritance's first line; the Level 5 line moved here (his cell is open before any trip) |
+| Console | the "peter" row's Remember taken (`PeterHome.remember`), `/heroesevolved peter remember taken` |
+| Tests, photographs | `time/wayback/WayBackOutcomeGameTests`; `./gradlew runClient --init-script tools/prologue-preview.init.gradle -Ptaken` (shots `9xf2`, `9xf3`) |
+
+- **A film's variant moves no beat; it changes who is in it.** The song sits on the film's beats from `RISES` on, so
+  the taken film keeps every shot and tick: the strangers stand in only during the close shot that already frames
+  Peter (`APPEARS` to 900), on the side away from its camera, for 1.2 s (at 0.7 s a shot taken in the middle of it had
+  already missed them), and the later shots simply find the street empty. Its
+  moment is the way back's own held frame (`Finale.TAKEN` is the number `WayBackMoment.STAB_HELD` reads), so the two
+  stories meet at one tick.
+- **Data that rides after an encoded record goes only where that record comes last.** `Finale.encode` is read at fixed
+  offsets with more numbers after it (the vision's cue reads its still at index 7, the way back's its moment at 8), so
+  the takers are not part of it: `encodeTakers` is appended only to the prologue's film cue (alone) and the light's
+  (the finale last), and read back with `decodeTaken`. Adding them to `encode` would have shifted every later number.
+- **Books written when found carry the world's memory for free.** Claire's days are made as a chest is opened
+  (`ClaireLoot`) and her note when the bunker refills it, so a variant only needs the world's answer at that moment;
+  copies already found stay as they were, which is what the plan asked for.
+- **A story choice's advancement stays out of chat** (`"announce_to_chat": false`, like every other on the time tab).
+  Hidden only hides it from its earner's screen; announced, it told the whole server which way the trip went before
+  the others had made it.
+- **A NeoForge `FakePlayer` earns no advancements** (`FakePlayerAdvancements.award` returns false). Test an award with
+  a real `ServerPlayer` (`WayBackOutcomeGameTests.real`), as `EndBattleGameTests.player(h, n, true)` does for riding.
+
+## From audio.md (taken out of the live notes, January 2027)
+
+The Last Day's pods and the bunker's waking have four short music cues (`tools/generate-story-cues.py`, `ModSounds.STORY_*`,
+played once by `IntroDirector.cue` on the music channel when a `TimeIntroPayload` stage arrives): `story_sealed`
+(PROLOGUE_POD), `story_years` (PROLOGUE_YEARS, with the *103 years later* title), `story_ward` (PROLOGUE_WARD, sealed in the Helix Ward), and the waking's `story_wake_music`, a seamless 128-beat loop that `client/sound/BunkerMusic` fades in once the
+player is out of the pod and the alarm is over (BUNKER_MUSIC) and fades away when `BunkerService.music` sees them leave
+the bunker (BUNKER_EXIT, with the *What happened...?* advancement). The wake music is designed to the shape of the reference track the user picked (`Individual Layers and Alternate Encodings`,
+Music_03: D minor, about 92 bpm, roots D-F-D-C, a hush at 35 to 55 s and its peak near 60 s) with our own chords and motif, and two swells inside it follow the user's Score 01 stingers: a rise to the peak at 1.5 to 2.5 s,
+sung by a synthesized choir (`sung`: additive voices shaped by vowel formants, ~5.5 Hz vibrato) round C5 to E5, where
+the references' voices sit (round vowels, most energy near 300 Hz).

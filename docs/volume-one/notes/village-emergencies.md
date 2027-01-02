@@ -399,3 +399,19 @@ What the player sees: [gifted-mobs.md](../../gifted-mobs.md) (the Mark, bringing
 - **Countdown UI.** A `ServerBossEvent` shown to players near the event is the countdown (`Meltdown 0:42  Safe 3/9`);
   the radio carries the words. A world marker that must be found from afar (the safe point) is a re-sent set
   piece: a tall column of light plus a ground ring.
+
+## From hazards-and-suits.md (taken out of the live notes, January 2027)
+
+- **Village counts that don't shrink.** A meltdown's village is gathered again every two seconds (near the bell, a
+  home/job/meeting memory near it, or in the blast's reach), never shrinks, is saved with him, and the end count treats
+  an unloaded villager as alive unless the death hook saw them die. Check `brain.hasMemoryValue` before `getMemory`.
+- **A safe point outside a village.** `VillagerMeltdown.safePoint` reads the village's POIs (`PoiTypeTags.VILLAGE`) for
+  its extent, then searches rings outward from just past it for open natural ground clear of every building and of the
+  blast. Use it for any "meet here" marker that must not land on a roof.
+
+## From skills (taken out of the live notes, January 2027)
+
+- **A gift that wakes too strong is a world event, not a mob.** A storm's gift (Pyrokinesis, Flight, Cryokinesis) waking
+  good may overload instead of guarding (`Renegades.awaken` asks `Overloads.wake`; calmed, it ends in
+  `Renegades.guard`): a wildfire, a supercell or a blizzard round the villager, answered by reaching them. Its patterns
+  are in [village-events.md](../../agents/village-events.md) ("overloads").

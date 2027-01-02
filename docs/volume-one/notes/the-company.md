@@ -331,3 +331,9 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
 - **Anyone caught goes to a cell (#275).** `Pursuit.take` holds every villager it catches: with a gift through
   `Taken.add` (kept, to come back as an asset), without one through `Taken.held` (a `Person` with a null power, never
   stored, so it never takes an asset's place). `Camp.freedPlain` frees them without a gift or a guard post.
+
+## From skills (taken out of the live notes, January 2027)
+
+- **A Suppressor silences gifted mobs.** `Dampening.dampened` asks `SuppressorField`, so a gifted mob within 9 blocks of
+  an awake Suppressor has only its hands, the way a convoy keeps its prisoner quiet
+  ([company-notices.md](../company-notices.md)).

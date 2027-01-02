@@ -82,8 +82,7 @@ section before changing the camera, the recorder or the runner.
 
 A story shot (a `StoryShots.Place`, or any `Shot` overriding these) goes somewhere other than the hilltop:
 
-1. `stage(p)` goes there and starts what builds or opens it (`BunkerService.ensureBuilt`, `OdessaRuins.get`,
-   `LevelFive.descend`, `CollectionArena.open`, `PrologueService.join`, `TrailerEnd.stage`, `Village.go`). It runs at
+1. `stage(p)` goes there and starts what builds or opens it (`TrailerEnd.stage`, `Village.go`). It runs at
    20 ticks a second.
 2. `ready(p)` says when it is there: a dimension reached, a city `complete()`, an arena open, a story phase's `age()`
    reached. Work out camera spots here or in `cast` into the place's `a`, `b`, `c`, `d`, which the client reads at the

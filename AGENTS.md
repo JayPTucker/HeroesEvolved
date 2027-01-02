@@ -1,9 +1,20 @@
 # Notes for coding agents
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
-`com.jayptucker.heroesevolved`): player powers with skill trees, classes, fighting styles and combos (2.0's ten for the new
-world and the old world's eighteen), story bosses, gifted mobs, village emergencies and two playable
-stories. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig) on both sides.
+`com.jayptucker.heroesevolved`): player powers with skill trees, classes and fighting styles, story bosses, gifted mobs, living towns, and the story
+of **Volume Two**, which every new world begins with: everyone falls out of the sky. It needs TaCZ, Simple Voice Chat and Simple Radio (with Lexiconfig)
+on both sides.
+
+## Volume One is gone, or asleep
+
+The user, January 1, 2027: 1.0 is Volume One, 2.0 is Volume Two; keep everything made for 2.0, write down what 1.0 had, take it out, remake it some day.
+
+- **Out of the code:** the Last Day and the bunker, the Company, the Wither, Sylar before the End, village emergencies, two-power combos but True Blue, Starfall, Isaac's paintings,
+  power traces, the Asylum, the ruins. What each was: [docs/volume-one](docs/volume-one/README.md). **A class named in these notes that isn't in the code
+  went with it: `git show 73bb94f4:<path>`.** The lesson beside it still holds.
+- **Asleep in the code:** the End, the old eighteen powers, the way back to Odessa, Claire's call, Peter and Claire as companions. Only what *begins* one
+  asks `story/VolumeOne.told()`; tests and previews still run them. Keep them compiling; don't extend them or show them to players.
+- Nothing new may need, name or point to either.
 
 ## How these notes are organised (read this first)
 
@@ -31,32 +42,31 @@ so nothing is duplicated or lost, and keep the index complete.
 | Designing, adding or reworking a power, a skill tree or a class | [new-powers.md](docs/agents/new-powers.md) (2.0's shared kit), [tools/effect-sketches/README.md](tools/effect-sketches/README.md) (how a set is designed: sketches the user reviews before any Java), [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes |
 | One power | its row in "Powers" below: its agent notes and its player doc |
 | A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md) |
-| Power combos (two players) | [power-combos.md](docs/agents/power-combos.md) |
+| True Blue (Aurora and Sunborn), the one power combo left | [power-combos.md](docs/agents/power-combos.md) |
 | Classes and their Ultimates | [ultimates.md](docs/agents/ultimates.md) |
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
 | Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md); the player's page is [docs/teams.md](docs/teams.md) |
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
 | Opening the End portal (four players, one with Space-Time), who it takes | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
-| The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
+| The new world (where a world begins, landfall, old builds brought in and falling, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Volume Two's story (both chapters): beats, leads, objectives, scenes | [reborn.md](docs/agents/reborn.md), then the plan it names |
 | A new quest or story mission in the new world, and what whoever dies in one keeps (**each needs a line in `Missions.ALL`**) | [missions.md](docs/agents/missions.md) |
 | Relics, sealed dungeons (freighter, lighthouse, the 9:14's tunnel), the Endborn, unbreakable ground | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
-| Scattered Overworld ruins and their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins": edit the generators it names, never their output |
 | Anything worn (armor, suits, helmets, costumes) | **the armor skill**: [.claude/skills/minecraft-armor/SKILL.md](.claude/skills/minecraft-armor/SKILL.md) |
 | An item's icon, a machine's model or textures | [item-art.md](docs/agents/item-art.md): edit its generator, never the picture |
 | Create schematics (`.nbt`) that players print: machines, houses, airships, planes, cars, trains | [create-schematics.md](docs/agents/create-schematics.md), [create-vehicles.md](docs/agents/create-vehicles.md) |
-| The Last Day, Odessa, the bunker, story actors, scripted scenes; Claire's call and the solar flare; Peter and Claire as companions | [story-and-scenes.md](docs/agents/story-and-scenes.md) |
-| Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids, camps, salvage, door knocks, downed and captured players, cuffs), Isaac's paintings, the living radio, gifted villagers' work and favours, power traces, travellers on the road (wanderers too), villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone), what is a village (`Villages`), who lives in a town (moving in, towns coming back, people walking between towns) | [village-events.md](docs/agents/village-events.md) |
+| Story actors, the dialogue box, scripted scenes, the solar flare; asleep: Odessa, Claire's call, Peter and Claire as companions | [story-and-scenes.md](docs/agents/story-and-scenes.md) |
+| Village distress calls, the radio, meteors, what villages remember, rebuilding, the living radio, gifted villagers' work and favours, travellers on the road, villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone), what is a village (`Villages`), who lives in a town | [village-events.md](docs/agents/village-events.md) |
 | Holes in the clouds (flyers, shots, blasts, storms, booms), Create: Sky | [sky.md](docs/agents/sky.md) |
 | The new world's ores (Polarite, Dayglass, Nightglass, Ballast) and what they make; Synthesis Station brews, Fallfinder, Sky Shield, ore prices | [ores.md](docs/agents/ores.md); players: [new-ores.md](docs/new-ores.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
 | TaCZ guns, machines and their screens (RF, Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
 | Force fields: a player's generator, the walls round the ship and Noonday that only True Blue tears, sealing a quest until its people are there | [force-field.md](docs/agents/force-field.md); players: [force-field.md](docs/force-field.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
-| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own tracks score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
+| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
 | The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
@@ -87,32 +97,23 @@ so nothing is duplicated or lost, and keep the index complete.
 | Duplication | [powers/duplication.md](docs/agents/powers/duplication.md) (one health, many bodies; crowds that aren't entities) | [duplication.md](docs/duplication.md) |
 | Mirage | [powers/mirage.md](docs/agents/powers/mirage.md) (lies: no entity, no block) | [mirage.md](docs/mirage.md) |
 
-**The old world's eighteen (1.0)** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
+**Volume One's eighteen, asleep,** have a page of their own, **[1.0-powers.md](docs/agents/1.0-powers.md)**, with a row for
 each: Cryokinesis, Geokinesis (id `phasing`), Electrokinesis, Empathic Mimicry, Flight, Hydrokinesis, Induced Radioactivity,
 Invisibility, Pyrokinesis, Regeneration, Shapeshifting, Sonic Resonance, Space-Time (slowed time,
 time travel: [powers/time.md](docs/agents/powers/time.md)), Superspeed, Telepathy, Vibe, Matter Assembly and Telekinesis.
 All of them were made again on 2.0's kit in December 2026. Read it before touching one; never bring back what they looked like before.
 
-Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/volume-one/combos.md),
+Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
-[power-intros.md](docs/power-intros.md), [power-sounds.md](docs/power-sounds.md), [gifted-mobs.md](docs/gifted-mobs.md),
-[sylar.md](docs/volume-one/sylar.md), [company-agents.md](docs/volume-one/company-agents.md),
-[wither.md](docs/volume-one/wither.md) (Containment Failure: the breach it is dragged through, the Ossuary, its death blast and exit),
-[the-living-seal.md](docs/the-living-seal.md) (the End Dragon, Sylar's finale),
-[the-asylum.md](docs/volume-one/the-asylum.md) (three lives per great fight, the last light, the Asylum's trials),
-[eclipse.md](docs/eclipse.md) (the rare ring of fire, its blackout and villager meltdowns),
-[emergency-band.md](docs/emergency-band.md), [overloads.md](docs/volume-one/overloads.md), [meteor-shower.md](docs/volume-one/starfall.md),
-[lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/volume-one/company-notices.md),
-[living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/volume-one/power-traces.md),
-[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/volume-one/isaacs-paintings.md),
-[the-last-day.md](docs/volume-one/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
-[the-past.md](docs/volume-one/the-bunker.md), [peter.md](docs/peter.md) (Peter on the way back, always saved, and Peter at home),
-[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md), [the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
-[minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
-[formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
-[a-future-unwritten.md](docs/volume-one/a-future-unwritten.md) (what is left of an older expansion). Decided but not
-built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned for 2.0:
-[2.0-plan.md](docs/2.0-plan.md), [new-power-reactions.md](docs/new-power-reactions.md) (built).
+[power-intros.md](docs/power-intros.md), [power-sounds.md](docs/power-sounds.md), [projectile-ranges.md](docs/projectile-ranges.md), [conjuring.md](docs/conjuring.md), [relics.md](docs/relics.md),
+[gifted-mobs.md](docs/gifted-mobs.md), [gifted-villagers.md](docs/gifted-villagers.md), [eclipse.md](docs/eclipse.md), [cloud-holes.md](docs/cloud-holes.md),
+[emergency-band.md](docs/emergency-band.md), [living-radio.md](docs/living-radio.md), [lasting-consequences.md](docs/lasting-consequences.md),
+[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [falling-builds.md](docs/falling-builds.md),
+[solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [guynorman.md](docs/guynorman.md),
+[the-lighthouse.md](docs/the-lighthouse.md), [the-nine-fourteen.md](docs/the-nine-fourteen.md), [jei-and-jade.md](docs/jei-and-jade.md),
+[minecraft-comes-alive.md](docs/minecraft-comes-alive.md). Asleep: [the-living-seal.md](docs/the-living-seal.md), [end-portal.md](docs/end-portal.md),
+[peter.md](docs/peter.md), [claire.md](docs/claire.md).
+Not built yet: [todo.md](docs/todo.md) (take a line off when you build it), [2.0-plan.md](docs/2.0-plan.md).
 
 ## 2.0 is the bar
 
@@ -135,14 +136,13 @@ The new powers are the model ([animation-guide.md](docs/animation-guide.md), the
   `flight`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth` (on `newpower`),
   `entropy`, `duplication`, `mirage`) and shared ones:
-  `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
+  `ability` (actions, use, balance), `combat` (fighting styles), `combo` (True Blue), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
-  is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
-  `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `forcefield`, `hazard`, `structure` (blueprints),
-  `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
-  `gui`, `team`, `conjure`, `dungeon`, `relic`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
-  power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
-  (keys), `data` (saved data, the Eclipse's calendar).
+  is `client/effects/setpiece/<Power>Art`), `network`, `newworld` (where a world begins, the fall), `builds` (old builds, brought in and falling), `reborn` (Volume Two's story), `town`, `turning`, `flare`, `outpost`, `nights`, `keeper`,
+  `story` (`VolumeOne`, Sylar, actors, dialogue, companions), `gifted`, `village`, `meteor`, `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `forcefield`, `hazard`, `structure` (blueprints),
+  `mixin`, `compat` (the optional JEI and Jade plugins), `admin` (the console), `guidance` (the Guide, tips), `journal`,
+  `gui`, `team`, `conjure`, `dungeon`, `relic`, `mission`, `landfalls` (the Navigator's map), `sky` (cloud holes), `endgame` and `endportal` (the End), `expansion` (Signatures,
+  power reactions), `formula`, `grid`, `events` (awakenings), `input` (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.
 - `src/gametest/` (game tests) and `src/uitest/` (preview drivers) load only through init scripts in `tools/`, so they
   never ship in the jar.
@@ -174,11 +174,11 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
-  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), does a wall of force stand between (`Fields.parts`), may an old event start here (`WorldEvent.on`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
+  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), does a wall of force stand between (`Fields.parts`), may an old event start here (`WorldEvent.on`), does Volume One begin anything (`VolumeOne.told`), is somebody down on one knee (`OneKnee.down`), is this player watching a scene (`CutsceneGuard.watching`: no mob may touch them), what can a power answer (`Danger.answers`), what a power does to a boss's lock
   (`BossLocks.key`), may this hold Sylar (`OwnClock`, `Unbound`), is a player's home near (`PlayerHomes`: ask before building), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one
-  class on `FightingStyles`; a combo is one object on `PowerCombos`; a gifted mob uses `GiftedMobs.bestow`.
+  class on `FightingStyles`; a gifted mob uses `GiftedMobs.bestow`.
 - **The server and the drawing share their numbers.** Positions, reaches and telegraph timings live in one geometry
   class per power (`PyroGeometry`, `ElectroGeometry`, `SylarGeometry`) that both the server and the art read, so a
   warning ring fills exactly as the hit lands and fire leaves the hand the player sees.
@@ -220,7 +220,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 - **Small Java traps that bit:** start "last time" fields at `-1000`, not `Long.MIN_VALUE` (the subtraction overflows);
   never change a set while walking it (walk `List.copyOf`); check `brain.hasMemoryValue` before `getMemory`; a helper
   named like a base-class method can silently call the base one (`pay` in `ComboStyle`); an `int` or a `long` plus a
-  `float` is a `float`, too coarse past 8,388,608: far out (`CompanyDrone.beam` casts to `double`), and for **any clock in a world
+  `float` is a `float`, too coarse past 8,388,608: far out (cast to `double`), and for **any clock in a world
   months old** (`getGameTime() + partial` moved films ten times a second; use `FilmClock`, `Canvas.now`, or `% 24000` first:
   `tools/clock-check.py`).
 - **No character speaks in chat:** every line goes to the dialogue box (`story/dialogue/Speech`); only background words
@@ -253,7 +253,7 @@ how it is built", before touching a cost.
 
 - **Keep player guidance current in the same change.** Every new or changed player-facing feature needs an entry or
   updated explanation in game: an ability card, item help, a tip or a line where it happens. The Guide's writer
-  lived before the explosion: it holds only gifts, controls and Isaac's paintings, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
+  lived before the explosion: it holds only gifts and controls, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
 - **Tell Peter in the same change.** Whatever is new in the 2.0 world that he would know about gets a line in `reborn/PeterLand`

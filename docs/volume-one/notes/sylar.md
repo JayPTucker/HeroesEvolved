@@ -296,3 +296,10 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 - **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.
+
+## From audio.md (taken out of the live notes, January 2027)
+
+Sylar's boss theme (`tools/generate-sylar-music.py`: three phase loops, a stinger, a last chord and the record in
+`sounds/music/sylar_*.ogg`, played by `client/sound/SylarMusic` and, for the record, a jukebox) is modelled on the
+library's gameplay score states (Score 04's Exploration, Combat and Stealth, and the Combat states of Scores 06
+and 08). What the player hears is in [sylar.md](../sylar.md#music).

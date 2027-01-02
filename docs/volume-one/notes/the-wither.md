@@ -384,3 +384,57 @@ bass and a rising sub. What the player hears is in [wither.md](../wither.md#musi
 - **Slow low chords read as percussion and onsets** to the median-filter split and the flux counter: equal-tempered
   thirds and fifths beat a few times a second in the low band. The aftermath measures 22% percussion against the
   reference's 11% though it has no drums to speak of; judge it by the spectrogram's blocks, not that number.
+
+## From previews.md (taken out of the live notes, January 2027)
+
+- **Wither:** `tools/wither-preview.init.gradle` photographs the story: the native construction knitting together, the
+  seam splitting behind it and tearing open, the Wither dragged backwards through, the standing breach, the arrival out
+  of a tear over the Ossuary's dais (first person), the Ossuary from above, the entrance and the wall, the death scene,
+  the detonation (the camera's player holds a shield power so the blast can be seen, then is knocked flat by
+  `WitherArena.blast`), blackout, blinking awake under the vault, the exit where it died, and the home breach slamming
+  shut. Driver: `uitest/WitherPreview`; photos: `build/wither-preview/screenshots/`. It runs `CityAudit` over the cage
+  (its dark-floor count is wall tops and the foundation rim: the cage's void biome spawns nothing).
+  `tools/wither-rework-preview.init.gradle` photographs every move's warning and landing (a charge staged into a
+  pillar), all three phases, 37 seconds of unpaused pursuit with real movement input, the Wither Guide and clicks on
+  the actual admin start/entry/phase/cancel controls. Driver: `wither/WitherReworkPreview`; photos:
+  `build/wither-rework-preview/screenshots/`. `tools/wither-locks-preview.init.gradle` photographs its locks as a
+  empath and then a pyrokinetic sees them: the ward and its hearts with the glint, an aimed sever, a heart
+  shattering and re-forming, the ward breaking, a feeding heart, the brood carrying bone back, the Hunger Mark, the
+  open star, the discharge's last moment and a dodge out of it, the Guide's Wither chapter (Isaac's paintings only since December 19, 2026; the shot is still named `18-guide-your-power`) and the admin status. It
+  reports PASS or FAIL for the override, the ward, the mending and the dodge. Driver: `wither/WitherLocksPreview`;
+  photos: `build/wither-locks-preview/screenshots/`. `tools/wither-moves-preview.init.gradle` photographs its four
+  newer moves warned, struck and ended (Breach Step, Tail Reap, the Bone Cage broken by a power, a Starving Well
+  drifting and collapsing) and reports PASS or FAIL for each. Driver: `wither/WitherMovesPreview`; photos:
+  `build/wither-moves-preview/screenshots/`. `tools/wither-touch-preview.init.gradle` photographs it speaking behind its wall
+  before the fight (chat shown), the wall coming down, and hard mode: its light falling over the Overworld at night and a
+  zombie that rose with a power, with the admin status. Driver: `wither/WitherTouchPreview`; photos:
+  `build/wither-touch-preview/screenshots/`. `tools/wither-room-preview.init.gradle` photographs the room itself: whole
+  (the closed vault, the hide's tears and the breach sky through them, the floor's relief), the vessel breaking a frame
+  at a time (the wall's arcs falling, the middle rib coming down), Critical Mass (the hide shed, the floor's cracks),
+  and the scars a slam, a crashed charge and a beam leave. It reports PASS or FAIL for the room having broken. Driver:
+  `wither/WitherRoomPreview`; photos: `build/wither-room-preview/screenshots/`.
+  `tools/wither-ruin-preview.init.gradle` photographs the two moves that use the broken room: Undertow from above and
+  at eye height (the gap lighting, the tide, the pockets of still air outlined behind stone) and Vaultfall twice, from
+  above and from the floor, a frame for each stage of the fall, then the scar and the stumps. It reports PASS or FAIL
+  for the gap and the rib it picked, for a fighter with no keys held being dragged 5 to 14 blocks, for the hide being
+  shed, and for the ribs and stumps in the admin status. Driver: `wither/WitherRuinPreview`; photos:
+  `build/wither-ruin-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
+  `uitest/AsylumPreview`, 29 photos: the heads under the ability tiles, a last light among Husks, every trial with its
+  answer, Hiro's greeting and farewell, home); photos: `build/asylum-preview/screenshots/`.
+
+## From story-and-scenes.md (taken out of the live notes, January 2027)
+
+- **Land a freed captive where the room's own pieces can't hide them.** The Wither's exit opens where it died
+  (usually the dais) and faces the way in, so Claire, landing just south of the dais, stood behind it from every
+  approach. `WitherGeometry.claireLanding` puts her three blocks in front of the exit wherever it opens, kept on the
+  floor, and the gathered half ring stands north of her: the way out frames her instead of hiding her.
+- **A cage hung overhead is seen from below.** Its floor is an open grate (`ClaireCage.build`): a solid plate hid all of
+  Claire but the top of her head from everyone on the ground.
+
+## From skills (taken out of the live notes, January 2027)
+
+- **An exception to "powers belong to people" is a mark on the mob, not a wider type check** (Trello #257, hard mode).
+  `WitherTouch.roll` runs first in `GiftedMobs.join` (natural Overworld spawns of the `wither_touchable` tag, once the
+  world's `WitherData.scattered`), sets `GiftedMobs.TOUCHED` and then `bestow`s with origin `TOUCHED`; `mayCarry` accepts
+  a mob with that mark, so the gift survives every reload while a gift on any unmarked zombie is still taken away. An
+  Epic touched monster calls its own kind (`GiftedMob.follower`), not raiders. Test: `WitherTouchGameTests`.

@@ -155,3 +155,13 @@ structure, and the way out became the Last Day's own vault and stair, a hundred 
   its weighted distance map penalizes doors and stores legal parent steps rather than guessing a downhill neighbour.
   `GuideRouteGameTests` checks street preference without losing necessary doors. `IntroDirector` guards the final
   blast cue once per prologue; `LastDayWave` and `LastDayCrumble` must not add shelter or masonry explosion booms.
+
+## From weapons-and-dampener.md (taken out of the live notes, January 2027)
+
+- **A gun placed in a structure that may already exist.** Noah's Nullifier (`story/bunker/BunkerNullifier`) is put
+  down by the bunker's 20-tick upkeep, once per bunker (`BunkerData.nullifier`), into the first container among its
+  markers (`gun:nullifier`, the floor safe drawn by `tools/generate-bunker.py`; then `log:bennet4r`; then
+  `loot:security`), so bunkers built before the safe get it too. `Nullifier.charged(rounds)` makes a gun with part of a
+  battery. It waits while a marker's chunk is unloaded, but **skip cells outside the build height first**: a deep room
+  left out of a shallow world has its markers below the floor, where `isLoaded` is always false, and the first version
+  waited forever. `RuinStoryGameTests.noahsNullifierWaitsInTheBunkerOnce` checks it.

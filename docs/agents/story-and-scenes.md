@@ -1,6 +1,8 @@
-# Story scenes, Odessa and the bunker: notes for agents
+# Story scenes, actors and the dialogue box: notes for agents
 
-The Last Day prologue, story actors, the Odessa city build and the bunker rework. Read the building skill ([SKILL.md](../../.claude/skills/minecraft-building/SKILL.md)) before changing any scenery. What the player sees: [the-last-day.md](../volume-one/the-last-day.md), [the-past.md](../volume-one/the-bunker.md).
+The dialogue box, who speaks where, story actors, and what is kept asleep of Volume One: the Space-Time vision in Odessa, the way back, Claire's
+call, the two companions. **The Last Day, the bunker, Level 5 and the Wither's cage are gone** (January 2027): their notes are in
+[docs/volume-one/notes](../volume-one/notes), their code in commit `73bb94f4`, and a class named here that isn't in the code is one of theirs. Read the building skill ([SKILL.md](../../.claude/skills/minecraft-building/SKILL.md)) before changing any scenery. What the player sees: [the-last-day.md](../volume-one/the-last-day.md), [the-past.md](../volume-one/the-bunker.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
@@ -155,8 +157,7 @@ through `story/dialogue/Speech`:
 | `Speech.voice(listener, name, voice, line, shout)` | the same box with an empty frame (`Speech.NO_FACE`) | a voice with no body to show: a radio call, a whisper from someone unseen |
 | `Speech.aside(name, line, listeners)`, `StoryActorEntity.aside` | chat, as `<Name> line` | background: a taunt or a cry mid-fight, a team's calls to each other, a crowd, words on the run |
 
-Wrappers that pick for you: `SylarVoice.tell` (box) against `SylarVoice.say`/`sayNow` (his fight voice, chat, paced);
-`CompanyOps.Op.speak` (bubble and box) against `Op.call` (bubble and chat); `Asylum.hint`, `LastSignalService.say`.
+Wrappers that pick for you: `SylarVoice.tell` (box) against `SylarVoice.say`/`sayNow` (his fight voice, chat, paced).
 
 - **A line said in passing doesn't stop the player.** A conversation's box is a screen and holds them still; a passing
   page that opens a box of its own is drawn over the HUD instead (`DialogueScreen.passing`, drawn on
@@ -173,12 +174,11 @@ Wrappers that pick for you: `SylarVoice.tell` (box) against `SylarVoice.say`/`sa
   lines joining it. A line that waits longer than `Speech.STALE`, one said to a player in a face-to-face conversation
   (`Dialogue.start` would end it), and one to a listener out of earshot (`Speech.EARSHOT`) go to chat, as overheard.
 - **`Dialogue.of(p) != null` is now true for a few seconds after any NPC line.** Code that waits for a free player
-  (Canvass's knock, Mayors, Asylum, the Last Day) just starts a little later; code that must not wait can check
+  (Mayors, a scene about to begin) just starts a little later; code that must not wait can check
   `Dialogue.Talk.passing()`.
-- **Kept in chat on purpose:** Sylar wearing a friend's face (`SylarSightings.speakAs`, `SylarFriend`, its radio line)
-  chats as that friend in chat, because the trick is that it reads as a real player's line (the user, December 19,
-  2026: "if it was moved to a box it would give it away... since a player can't do that"); the band's small talk
-  (`BandChatter`) is background radio. Narration quoting someone (the raid's radio, the salvage team) stays narration.
+- **Kept in chat on purpose:** anyone who passes for a player (the user, December 19, 2026, of Sylar in a friend's face: "if it was
+  moved to a box it would give it away... since a player can't do that"); the band's small talk (`BandChatter`), which is
+  background radio. Narration quoting someone stays narration.
 - **Speech bubbles are not chat** (`village/Shouts`, `time/intro/VisionCrowd`): words called out over a head stay bubbles.
   Narration (what the player notices, what happened) is not speech and stays in chat, one line per beat.
 - **Pick `aside` on purpose at the call**, with the reason in a comment: a fight's lines (`SylarVoice` in a fight, a
@@ -215,8 +215,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 | --- | --- |
 | Sylar's escape: the butterfly effect | `time/wayback/WayBackButterfly`, `ButterflyGeometry`, `client/effects/intro/ButterflyFilm` ("The butterfly effect" below) |
 | Her call, one minute after a won trip | `story/claire/ClaireStory` (beats, static, the breach), `ClaireData` (her stage, saved) |
-| The breach her radio breaks open | `story/claire/SignalCrack` (where, the crack during the call, the break), `SignalGeometry` (its timing and sizes, for server and drawing), `client/effects/setpiece/SignalArt`; `WitherData.signal` tells it from a built Wither's |
-| Her cage and the drink | `wither/ClaireCage` (cage, actor, bar, drink, freed scene), `wither/ClaireSpool` (the SHIELD lock), `RiftWitherEntity.CLAIRE` (synced bits) |
+| The breach her radio breaks open | `story/claire/SignalCrack` (where, the crack during the call, the break), `SignalGeometry` (its timing and sizes, for server and drawing), `client/effects/setpiece/SignalArt`. It opens on nothing: what was behind it went with the Wither, so the call waits to be given a new fight |
 | Her home | `story/claire/ClaireHome`, `ClaireTalks`, `CompanionEntity.Role.CLAIRE` |
 | The flare | `flare/SolarFlare`, `FlareData`, `FlareGeometry`; `client/FlareClient`, `render/FlareSkyRenderer`, `gui/FlareHudOverlay`, `network/FlarePayload` |
 | Its heat on the land and the living (December 19, 2026) | `flare/FlareLand` (grass, snow, parching, fires), `flare/HeatFatigue` (mobs lying down), `SolarFlare.around`/`world`/`spares`/`fire`; `client/FlareBoiling` (open water boiling); `village/Shouts.shelter` |
@@ -241,10 +240,10 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   fill at .35 to .65, lighter as the piece turns to the light, a thin edge, and one band of light that slides with the viewer's
   angle. Low `cloud` billows meant as hanging dust looked like glass domes on the grass, and were dropped.
 - **A step's own start must clear itself in tests that cause it.** A won trip in `FrozenCityGameTests` or
-  `WayBackGameTests` schedules a real call: their clean-ups call `ClaireStory.reset`, `WitherGameTests.clean` does too,
+  `WayBackGameTests` schedules a real call: their clean-ups call `ClaireStory.reset`,
   and `EndBattleGameTests.clean` clears the flare. A call whose trip is undone (`WayBackData.won` false and not forced
   by the console) resets itself.
-- **Wait for someone as a player, not a UUID.** Claire lands beside her leader once they are out of the Ossuary.
+- **Wait for someone as a player, not a UUID.** Claire lands beside her leader once they are out of the place she was freed in.
   Looking them up in the player list missed every game-test player (`ClaireHome.WAITING` keeps the `ServerPlayer`, the
   rule in AGENTS.md); `ClaireStory.PARTY` and `anchorNow` keep the call's listeners the same way.
 - **A countdown in days runs on the world's day time, forward only, and only while someone is on.**
@@ -350,10 +349,8 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 - **Hooks where music belongs.** The flare's announcement, Claire's freeing, his last words
   (`EndBattle.startVictory`) and the drift in space (`DriftFilm`) carry a `MUSIC HOOK` comment where the user's
   own cue goes; nothing is synthesized.
-- **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats, crack and breach, where the breach may open, an open
-  Wither fight taking her in instead, the receiver's recording, the Journal's leads, freeing and home, the console row,
-  saved data and the old-world rule), `wither/WitherGameTests` (`claire...`: the cage, the drink and its share, the spool
-  lock and cut, death freeing her and her landing), `flare/SolarFlareGameTests` (once a world, the day clock, counting only while
+- **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats, crack and breach, where the breach may open,
+  the Journal's leads, freeing and home, the console row, saved data and the old-world rule), `flare/SolarFlareGameTests` (once a world, the day clock, counting only while
   someone is on, four days by default, no heat before its last day, then building, heat in the open and shade and a
   suit, catching fire past the gauge, undead, the days after the hit and the console's marks for them, the land column
   by column (grass, snow, parching, boiling, fires, a roof, mobGriefing off), fire twice as hot, boiling water scalding
@@ -386,46 +383,6 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 - **A borrowed arrival must match its line.** Claire reused Peter's landing (`CompanionEntity.land`), which lays him flat
   after the time jump, under a chat line that says she *steps out of the dark, shading her eyes*. `land(ticks, false)`
   holds a companion still on their feet; check the photograph against the text.
-- **Land a freed captive where the room's own pieces can't hide them.** The Wither's exit opens where it died
-  (usually the dais) and faces the way in, so Claire, landing just south of the dais, stood behind it from every
-  approach. `WitherGeometry.claireLanding` puts her three blocks in front of the exit wherever it opens, kept on the
-  floor, and the gathered half ring stands north of her: the way out frames her instead of hiding her.
-- **A cage hung overhead is seen from below.** Its floor is an open grate (`ClaireCage.build`): a solid plate hid all of
-  Claire but the top of her head from everyone on the ground.
-
-## What the world remembers of the way back (December 19, 2026)
-
-The trip's outcomes ([peter.md](../peter.md), "What the world remembers"; the plan's old step 12). One question answers
-them all: `PeterData.taken(server)` (the fate and savers `PeterHome.arrive` already kept), never a second flag. Since
-December 23, 2026 he is always taken: "not taken" only means the way back hasn't been won yet.
-
-| Piece | Classes |
-| --- | --- |
-| Its advancement | `advancement/time/peter_taken.json` (hidden), given to each of his savers as he lands (`WayBackPeter.award` from `PeterHome.down`) |
-| The Last Day's film, taken | `LastDayFinale.Finale` (`takers`, `TAKEN` = `WayBackMoment.STAB_HELD`, `GONE`, `taker(i)`, `takersShown`; `sylar`, `peter`, `peterPose` and `peterShown` follow `taken()`), `LastDayFinale.takers(server)` read in `LastDayBreach.finale`; drawn by `LastDayCinematic.takers` (TRAVELER doubles, `StoryActorEntity.unnamed`) and `taken` (the trip's own `TIME_SNAP` fold and `TIME_RELEASE`, played on the client) |
-| Claire's books | `BunkerLogs.claireNote(taken)` (from `BunkerBuilder.releaseClaire`), `ClaireJournals.TAKEN` and `pages(day, taken)` (from `ClaireLoot`) |
-| Sylar at the End | `EndBattle.Encounter.peterLine`, after the Inheritance's first line; the Level 5 line moved here (his cell is open before any trip) |
-| Console | the "peter" row's Remember taken (`PeterHome.remember`), `/heroesevolved peter remember taken` |
-| Tests, photographs | `time/wayback/WayBackOutcomeGameTests`; `./gradlew runClient --init-script tools/prologue-preview.init.gradle -Ptaken` (shots `9xf2`, `9xf3`) |
-
-- **A film's variant moves no beat; it changes who is in it.** The song sits on the film's beats from `RISES` on, so
-  the taken film keeps every shot and tick: the strangers stand in only during the close shot that already frames
-  Peter (`APPEARS` to 900), on the side away from its camera, for 1.2 s (at 0.7 s a shot taken in the middle of it had
-  already missed them), and the later shots simply find the street empty. Its
-  moment is the way back's own held frame (`Finale.TAKEN` is the number `WayBackMoment.STAB_HELD` reads), so the two
-  stories meet at one tick.
-- **Data that rides after an encoded record goes only where that record comes last.** `Finale.encode` is read at fixed
-  offsets with more numbers after it (the vision's cue reads its still at index 7, the way back's its moment at 8), so
-  the takers are not part of it: `encodeTakers` is appended only to the prologue's film cue (alone) and the light's
-  (the finale last), and read back with `decodeTaken`. Adding them to `encode` would have shifted every later number.
-- **Books written when found carry the world's memory for free.** Claire's days are made as a chest is opened
-  (`ClaireLoot`) and her note when the bunker refills it, so a variant only needs the world's answer at that moment;
-  copies already found stay as they were, which is what the plan asked for.
-- **A story choice's advancement stays out of chat** (`"announce_to_chat": false`, like every other on the time tab).
-  Hidden only hides it from its earner's screen; announced, it told the whole server which way the trip went before
-  the others had made it.
-- **A NeoForge `FakePlayer` earns no advancements** (`FakePlayerAdvancements.award` returns false). Test an award with
-  a real `ServerPlayer` (`WayBackOutcomeGameTests.real`), as `EndBattleGameTests.player(h, n, true)` does for riding.
 
 ## The second fight: Sylar with a sword (December 21, 2026)
 

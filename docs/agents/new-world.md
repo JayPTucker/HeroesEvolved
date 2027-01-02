@@ -13,6 +13,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing: close round the first town (`round`), or in a world without one 1 to 2 km from the others (`pick`) | `newworld/LandingSpots` |
+| **Where a world begins** (since January 2027 every new one starts here): marked as it is made, Volume One over in it unseen, everyone who joins falls | `newworld/Beginning` ([below](#where-a-world-begins)), the empty sky `dimension/sky.json` |
 | The loading fall: on their back in the sky, seeing nothing clearly, while their game loads the land | `newworld/LoadingGeometry` (its clock, and when it may end), `client/newworld/LoadingFall`, `client/newworld/LoadingWord` (its picture `tools/generate-loading-word.py`), `LandBehindMixin` ([below](#the-loading-fall)) |
 | The first town, its lab and the rooms under it, Peter's shop and barn, the way there | `town/FirstTown` and the classes in [its own section](#the-first-town) |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
@@ -30,17 +31,37 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`, which falls straight and only speeds up: `MeteorGeometry.position`'s `end`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
 | The pieces of Hiro's blade in its bearer | `endgame/BladeWounds` (standing out of them, until they are up), `worldwalking/SteelHearts` (two hearts, for good), `client/hole/WoundLayer`, `client/SteelHeartsHud`, `tools/generate-steel-hearts.py` |
-| The dirt and blood of the fall, for a day | `newworld/Grime` (who, since when, and how much is left), `network/GrimePayload`, `client/newworld/GrimeClient`, drawn by the Last Day's `render/LastDayGrimeLayer`, pictures `tools/generate-grime.py`; `grime-preview.init.gradle` |
+| The dirt and blood of the fall, for a day | `newworld/Grime` (who, since when, and how much is left), `network/GrimePayload`, `client/newworld/GrimeClient`, drawn by `render/GrimeLayer`, pictures `tools/generate-grime.py`; `grime-preview.init.gradle` |
 | Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall), `LandBehindMixin` (client: and built while they look up at the sky) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` and `tools/generate-more-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
 | Volume Two's story: how far it is, who it waits for, what each player does next | `reborn/Reborn` ([reborn.md](reborn.md)) |
 | Builds from the old world, of any size ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy, its blocks in `Cells`), `BuildReader` with `HeldChunks` (reads one a little each tick), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (its stages, the strike), `BuildGround` (where, the claim on it, its shape), `SetDown` (the blocks, a little each tick), `BuildGeometry` (its way down, shared with the art), `BuildLook` (what is seen of it, at a grain), `BuildSpread` (where each hangs in space), `BuildSky` (sends them); client `client/effects/setpiece/BuildArt` and `BuildModel`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `LandingGroundGameTests` (cliffs, level ground, the town), `GreatBuildGameTests` (`-Dheroesevolved.build=512x200` in `_JAVA_OPTIONS` for another size), `builds/BuildsPreview` (`-Pland=cliff` for what holds one up on an edge), `-PcheckOnly=builds` |
+| Bringing builds from another world's folder (the admin menu's Import old builds) | `builds/BuildImport` (the looking, the list, bringing), `builds/OldWorld` (reads a folder, never writes it), `builds/OldHomes` (homes nobody marked, from the beds) |
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py`, their guards' skins `generate-townspeople.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
 | Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone) or `throne` (the scene after it); the dedicated server's `-PcheckOnly=hole` |
+
+## Where a world begins
+
+The user, January 1, 2027: "for where players start, they technically will start from 2.0, falling out of the sky with the loading screen when they
+start a new world, and everything happens from there". `newworld/Beginning` marks a world as it is made (`LevelEvent.CreateSpawnPosition`) and
+never again, so a world from before stays as it was until an admin asks (`begin`, the menu's "It begins with the fall").
+
+- **Skipping a story means settling its data, not hiding it.** Volume Two's story reads what Volume One left behind (Peter home, Claire freed, the
+  hole, time cracked), so `over` writes the end state once, offstage and unpaid. A new thing in Volume Two that reads an old record needs a
+  line there.
+- **The first minute has nowhere to fall to.** Choosing the first town takes up to 90 s and each landing's ground has to be made. Whoever joins
+  hangs in an empty dimension (`SKY`) whose look is the new world's, and `LoadingFall` goes on through the change of world. Nobody hangs longer
+  than `LONGEST`.
+- **Nothing of the old world is made for nobody:** no spawn chunks, no search for a spawn. Code that runs in the Overworld must not assume
+  somebody will ever stand there.
+- **Tests and previews switch it off** (`Beginning.byItself(false)`): they set their own stage. To see the real thing, the `beginning` preview.
+- **Who carries Hiro's broken sword** in a world nobody had Space-Time in: whoever joins first; the admin menu moves it until it wakes.
+- **Volume One's sleeping parts ask `story/VolumeOne.told()` before they begin by themselves,** and nowhere else, so a test or a console button
+  still runs them. `-Dheroesevolved.volumeone=true` has a game of yours tell it again.
 
 ## Adrift in space
 
@@ -616,7 +637,7 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
   its age into what is drawn, on the client, so a day of fading costs one packet. Game time doesn't jump when a night is
   slept through (only the clock does), so `slept` moves every start back by the skipped part; that can be before zero, so
   the payload says on or off in a field of its own, never by a negative time. A console showing keeps its own unsaved map.
-- **Lay a mark over a skin at equal depth** (`LastDayGrimeLayer.Laid`): draw the same model again, all of it, with
+- **Lay a mark over a skin at equal depth** (`GrimeLayer.Laid`): draw the same model again, all of it, with
   `EQUAL_DEPTH_TEST` and colour only. It lands on whatever pixel the skin itself showed, so hair, hoods and jackets are
   marked and an empty hat layer isn't a plate. It needs the very same pose and model as the skin (a layer, or right after
   the arm in first person). In first person three places draw an arm: `ElectroChargeField.Hands` (vanilla's idle arm),
@@ -780,6 +801,11 @@ street in front of it `plan.stage`, the last lamp and the way it leads out `plan
 
 ## Builds from the old world: what was learned
 
+- **Another world is read as files, never opened as a level.** `OldWorld` reads the region files itself, off the server's thread, and only reads:
+  the game's own reader tidies what it opens (a sector count, a lock), and that would be writing in somebody's old world. What it finds becomes
+  an ordinary marked build (`Builds`), so everything after that is the one road every build takes (`BuildFalls`).
+- **A house nobody marked is found from its bed** (`OldHomes`): `PlayerBuilt`'s record first, then anything that isn't land, plant or tree, for
+  a house can be older than that record.
 - **Whole blocks, drawn as the game draws a chunk:** `BuildModel` bakes any number of blocks into the chunk layers off-thread
   and draws them anywhere at any angle. That changes the shader, blending, culling and depth writes, so inside a set piece's
   pass put them back (`BuildArt.adrift`). Block entities (beds, chests, signs) aren't in those layers. For one small box, `OldLandView.model`

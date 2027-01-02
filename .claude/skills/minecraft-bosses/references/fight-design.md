@@ -149,7 +149,7 @@ answers, in the one table described below, and add them to the power's agent not
 ### How to build it here
 
 A hierarchical model whose bones end at the boss's geometry anchors, posed by keyframe curves (`k(t, ...)`) on synced
-action, age and windup, with emissive layers that change by phase (`entity/client/RiftWitherModel`,
+action, age and windup, with emissive layers that change by phase (the Wither's, out of the code: `git show 73bb94f4:`, `entity/client/RiftWitherModel`,
 `RiftWitherRenderer`); set pieces drawn as geometry, never particle clouds
 ([docs/animation-guide.md](../../../../docs/animation-guide.md)); real floor blocks for shocks (`WitherFloorWave`); and a
 preview that photographs every move's tell, strike and window, plus a frame sequence of one move.

@@ -92,7 +92,7 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   take turns, and off and on again doesn't start afresh). In the End's last fight his copies are all him (`EndBattle.himself`).
 - **Every system that runs a power must ask it, and stop all of it.** A villager's meltdown never asked, so a Nullifier
   round did nothing to him, and a gifted mob only stopped its next cast while its holds, flurries, a move's later steps
-  and Regeneration's healing went on (Trello, December 2026). `VillagerMeltdown.tick` now defuses on `dampened`
+  and Regeneration's healing went on (Trello, December 2026). Now whatever melts down asks `dampened`
   (credit from `Dampening.struckBy`, the round's shooter), and `GiftedMob.quiet` drops everything its power was doing.
   TaCZ posts `EntityHurtByGunEvent.Post` even when the hurt was cancelled, so a round still lands on a body whose
   damage is refused; a body that answers blows (the meltdown's countdown) checks `PowerWeapons.isDampenerRound` on the
@@ -111,13 +111,6 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   gun's custom data, read through `TaczLink.reserve`) replaces inventory ammo for reloads, and the HUD counts it. The
   Nullifier's battery *is* this reserve, with part-made rounds kept beside it. A gun from the gun smith table has no
   reserve yet, so `Nullifier.carried` gives it one on the next player tick.
-- **A gun placed in a structure that may already exist.** Noah's Nullifier (`story/bunker/BunkerNullifier`) is put
-  down by the bunker's 20-tick upkeep, once per bunker (`BunkerData.nullifier`), into the first container among its
-  markers (`gun:nullifier`, the floor safe drawn by `tools/generate-bunker.py`; then `log:bennet4r`; then
-  `loot:security`), so bunkers built before the safe get it too. `Nullifier.charged(rounds)` makes a gun with part of a
-  battery. It waits while a marker's chunk is unloaded, but **skip cells outside the build height first**: a deep room
-  left out of a shallow world has its markers below the floor, where `isLoaded` is always false, and the first version
-  waited forever. `RuinStoryGameTests.noahsNullifierWaitsInTheBunkerOnce` checks it.
 - **Using a block with a gun in hand.** TaCZ takes right-click for aiming; its *Interact With Gun* key (O) calls the normal
   use, so `Block.useItemOn` and `PlayerInteractEvent.RightClickBlock` still see it. Say so in the docs.
 - **Keep a block's charge when it is broken.** `collectImplicitComponents` / `applyImplicitComponents` with a data

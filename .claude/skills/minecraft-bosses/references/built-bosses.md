@@ -1,8 +1,10 @@
 # Built bosses: what they taught
 
-Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither), the
-Director at Noonday (`turning/`, the new world's last fight) and
-**Sylar's Collection** (`story/sylar/`), the fullest example to copy. Two older fights (the Watchmaker and a
+Lessons from the bosses this mod has built: the Living Seal (the End Dragon) and Sylar's last fight (`endgame/`, asleep until Volume One is
+remade), the Director at Noonday and Guynorman (`turning/`), the keepers of the sealed dungeons, and two that left the code in January 2027 with the
+rest of Volume One: Containment Failure (the Wither) and Sylar's Collection (commit `73bb94f4`; a class named here that isn't in the code is
+theirs, and their own notes are [the-wither.md](../../../../docs/volume-one/notes/the-wither.md) and
+[sylar.md](../../../../docs/volume-one/notes/sylar.md)). Two older fights (the Watchmaker and a
 lightning duel) were retired when the Collection replaced them; their code is in git history, and what they taught that
 still holds is in the skill's rules or under "From the retired fights". What the player sees: [sylar.md](../../../../docs/volume-one/sylar.md),
 [wither.md](../../../../docs/volume-one/wither.md), [the-living-seal.md](../../../../docs/the-living-seal.md).
@@ -15,7 +17,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../../AGENTS.md)
   Dragon's death scene itself (an admin finish or a blow that is nobody's never reaches vanilla's `die`, which credits
   only the last blow anyway), so players were stuck on the tier. `combat/BossCredit.slain` fires the trigger for every
   fighter: with the real Dragon in `Encounter.dragonDown`, with an unspawned stand-in (`BossCredit.standIn`, which
-  also counts the kill statistic) in `WitherArena.victory`. A boss that stands in for another mod's boss does the same.
+  also counts the kill statistic) when our Wither fell. A boss that stands in for another mod's boss does the same.
 
 ## The Living Seal: reusable patterns
 
@@ -551,7 +553,7 @@ and place), `Undone` (the server), `UndoneMotion` (their bodies), `client/hole/U
     small part of the picture and never flashes. Sounds the same: higher and softer, and only every other one.
   - **Say the number, then show it.** `TIMELINES` is in the line and in the ground, and a test reads both.
   - Blood and dust (the user: "like how we will have after the fall into the 2.0 world"; "when he gets done going through all the possible timelines"): `UndoneFilm.filthy`,
-    asked by `LastDayGrimeLayer` (skin) and `SearedArmor` (what they wear, which the fall's own layer leaves clean). On the last of them and on who they come back as;
+    asked by `GrimeLayer` (skin) and `SearedArmor` (what they wear, which the fall's own layer leaves clean). On the last of them and on who they come back as;
     not on the one that was said to, until the blade bursts and they come down in the dust, and then to the end.
     The fall's small cuts went brown and were lost in the light of the fire: wounds seen in gold light need whole runs of nearly opaque deep red, two pixels wide at
     their widest (`grime_cuts_worn`, in `tools/generate-grime.py`), and one of them down the middle of the face, where the camera looks.

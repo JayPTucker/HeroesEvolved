@@ -24,8 +24,7 @@ the burnt-skin repaint and what each round of the suits' photographs taught are 
 ## Is it armor at all?
 
 - **Armor** is an item in an armor slot that anyone (a player, an armor stand, a mob) can wear and take off. This skill.
-- **A character's look** (Sylar, the Company's agents, story actors) is a skin drawn by a generator:
-  `tools/GenerateCompanyTextures.java`,
+- **A character's look** (Sylar, story actors, townspeople) is a skin drawn by a generator:
   `tools/generate-companion-skins.py` (Claire, Peter, Lily, Theresa, Guynorman, and Sylar for both the story and the boss: **the one to copy**, six tones to a colour, folds, and hair and
   collars that stand off the body), `tools/generate-townspeople.py` (the crowd's forty-eight, the police, Noonday's guards and survey men, the
   Director: the same brushes put together as garments, so a new passer-by or uniform is a line of its table, or a function of `sweater`,

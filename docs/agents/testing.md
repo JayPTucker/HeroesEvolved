@@ -83,23 +83,23 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Area | `py -3 tools/test.py ...` |
 | --- | --- |
 | Admin protection, permissions, dormant assignments, offline edits | `admin` |
-| Skill trees, classes, balance, combos | `skills PowerComboGameTests` |
+| Skill trees, classes, balance | `skills` |
+| True Blue | `combo` |
 | The Super meter, Ultimates | `SuperMeterGameTests UltimateGameTests` |
 | Who powers may target | `CombatTargetGameTests` |
 | Fighting styles | `FightingStylesGameTests` |
 | Hydrokinesis in the Nether, Pyrokinesis in the rain | `ElementsGameTests` |
-| The Last Day: the whole day with three players (Guynorman's conversations in the dialogue box, clicked through with `Dialogue.advance`/`choose`/`finish`; the wave on stepping out, the rubble, the darted straggler, the pods), the fight's paths in open air, the cryopod jump | `story/prologue` |
 | The dialogue box | `story/dialogue` |
-| Sylar: his Collection, Level 5, the list, the stalker's sightings and the duel | `story/sylar` |
 | The living radio and gifted villagers at work | `LivingRadioGameTests GiftedWorkGameTests` |
-| Power traces, travellers, growing villages, projects, tiers, homes, markets, building crews | `trace travel VillageGrowthGameTests VillageProjectGameTests VillageUpgradeGameTests VillageLifeGameTests VillageWorkGameTests` |
+| Travellers, growing villages, projects, tiers, homes, markets, building crews | `travel VillageGrowthGameTests VillageProjectGameTests VillageUpgradeGameTests VillageLifeGameTests VillageWorkGameTests` |
 | World events in multiplayer and singleplayer | `WorldEventBalanceGameTests` |
 | Villagers with the real Minecraft Comes Alive ([mca.md](mca.md)); without `-Pmca`, the same tests on vanilla spawning | `compat TravellerBodiesGameTests -- -Pmca` |
 | Four players against the Dragon and Sylar: everyone gone after, his copies, powered armor drained, the charge he takes at the reveal. One of them tries every piece of real powered armor whose mod is loaded (Mekanism, AdvancedAE, Iron Jetpacks): put their jars and the libraries they need in one folder; without them it logs what it didn't test | `EndPartyGameTests -- -Pterralith=<folder of jars>` |
-| The Company: agents, attention, investigators, convoys, raids, drones | `company` |
 | What villages remember, scars, rebuilding | `ConsequenceGameTests` |
-| Overloads (the storms) | `village/overload` |
-| Starfall's meteors | `meteor` |
+| Meteors | `meteor` |
+| What a new world begins with, old builds brought over | `newworld builds` |
+| The parts of Volume One kept asleep: the End, the way back, Claire, the two companions | `endgame endportal time/wayback story/claire story/companion` |
+| That nothing of Volume One begins by itself | `VolumeOneGameTests` |
 | Holes in the clouds | `sky` |
 | Gifted mobs, village events, nuclear blasts, Empathic Mimicry | `gifted village radiation mimicry` |
 | Perception and projectiles, with real TaCZ entity ticks | `PerceptionProjectileGameTests` |
@@ -144,6 +144,19 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     `-Encoding utf8NoBOM` (and its `utf8` writes a BOM, which java reads as part of the first argument): write files
     with `[IO.File]::WriteAllText` and `UTF8Encoding($false)`. When output is redirected, 5.1 turns a native tool's
     stderr (javac's warnings) into errors, so run tools through `Invoke-EffectTool` and judge them by exit code.
+
+## Volume One in tests
+
+Volume One is asleep in the game (`story/VolumeOne`) and awake in the test server: `harness/TestWorlds` sets `VolumeOne.tell(true)` and
+`Beginning.byItself(false)` as it starts, so the tests of what is kept (the End, the way back, the old powers) still stage it, and the
+test world doesn't begin with the fall. So:
+
+- **A test of what a player meets now says `VolumeOne.tell(false)` itself** and puts back what it returned, in a `finally`, in one tick
+  (`VolumeOneGameTests`, `ProgressionReworkGameTests`). It is one static for the whole server: never leave it changed across ticks.
+- **Something new that begins by itself is asked there.** `VolumeOneGameTests` goes through every `WorldEvent`, the End's story, the way back
+  and the admin menu's side with Volume One asleep.
+- Classes named in these notes that aren't in the code (`VillagerMeltdownGameTests`, `SylarCollectionGameTests`, `CompanyNoticeGameTests`,
+  `WitherGameTests`, `PrologueGameTests`) went with Volume One in January 2027. The lesson stands; the class is in commit `73bb94f4`.
 
 ## Before you blame your change
 
@@ -645,7 +658,9 @@ takes about a minute and a half, and runs in the full suite.
     the order their files are listed, which differs between Linux and Windows, and so between a jar and a dev run. On
     GitHub `Mercy` ticks before `GiftedMobs`, here after, so `nullifiedItFightsWithASwordOrRuns` failed every build there
     and never here. If the order matters, make the code right for both, and have the test call the other listener itself
-    (`Mercy.tick(g)`) so it is staged on every machine. The order is in `debug.log`
+    (`Mercy.tick(g)`) so it is staged on every machine. Taking classes out moves the order of those left, so it bites after a big
+    removal too: a dodge and a pane of force both listened to a blow at HIGH, and a Super's bubble and what hides somebody both at LOW
+    (January 2027; green here every time, red there every time). One of the two now asks the other, or listens later. The order is in `debug.log`
     ("Subscribing @EventBusSubscriber class"). It can differ between two GitHub runs too: a listener that calls the event
     off hides it from the ones after, so a check that something drops nothing asks `isCanceled()` as well as for an empty
     list (`CampGameTests`: a camp's blocks are borrowed ones, and `CryoEvents.drops` calls those off).
@@ -688,12 +703,9 @@ takes about a minute and a half, and runs in the full suite.
 | Two players and a carry | `RescueGameTests.carriable` |
 | A hurtable test player | `SpaceTimeSkillsGameTests`, `QuakeReworkGameTests` |
 | Voice-chat routes without audio | `TelepathyReworkGameTests` (`nearVoices` shrinks the range to five blocks) |
-| A boss arena in a pocket dimension | `SylarCollectionGameTests` (`ready`, `open`, `guard`) |
-| Every scripted actor standing on a floor | `PrologueGameTests.standing`, `PrologueGameTests.walkable` |
-| Every blueprint placing cleanly | `BlueprintPlacementGameTests`, `BunkerAndPowersGameTests.blueprintsLoadWithTheirMarkers` |
+| Every blueprint placing cleanly | `BlueprintPlacementGameTests` |
 | Every balance entry being a real action | `PowerBalanceGameTests`, `BalanceDumpGameTests` |
 | Gifted mobs, raids and moves | `GiftedMobGameTests` (`GiftedMob.land`, `Renegades.hurry`) |
-| Power combos | `PowerComboGameTests` |
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
 | A real player that area searches can find | `new NewHero(h, power, level, true)` (`addNewPlayer`, then `removePlayerImmediately`) |
 | A scene of the new world's story, start to end | `ShipGameTests.Aboard`, `NoonGameTests.Story`: a list of steps, each tried every tick until it says yes, and one `close` that puts the world back |

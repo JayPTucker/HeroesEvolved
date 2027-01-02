@@ -13,9 +13,15 @@ boss bar built from each boss's own shapes, and [Apotheosis](references/boss-mod
 turn up anywhere. **Read [references/fight-design.md](references/fight-design.md) first**: the design method
 distilled from those and five more boss mods (Bosses of Mass Destruction, Wither Reincarnated, Beyond Bosses 2, Epic
 Fight: Bosses of Miracle, Souls-like Bosses) and from action games: locks that every power can open, the five phases
-of an attack, Souls-like numbers. Our own Sylar (his Collection) is the worked example: read
+of an attack, Souls-like numbers. Read
 [references/built-bosses.md](references/built-bosses.md) before writing any boss, and
 [references/gifted-mobs.md](references/gifted-mobs.md) before any powered mob.
+
+**Two worked examples these files name are out of the code since January 2027,** with the rest of Volume One: Sylar's Collection
+(`CollectionArena`, `SylarData`, `SylarMusic`, `tools/sylar-preview`) and the Wither's Containment Failure (the `wither` package, `WitherMoves`,
+`RiftWitherEntity` and its model, the Ossuary). What they taught holds. Read their code with `git show 73bb94f4:<path>`, what players saw in
+[docs/volume-one](../../../docs/volume-one/README.md). Whole fights to copy from in the code: the Living Seal and the Inheritance (`endgame/`),
+Sylar in the frozen city (`story/sylar/FrozenCity*`), the Director and Guynorman (`turning/`), the Signalman and the lighthouse's keeper (`dungeon/`).
 
 Read these too:
 
@@ -25,9 +31,9 @@ Read these too:
 - The building skill ([../minecraft-building/SKILL.md](../minecraft-building/SKILL.md)) before building an arena.
 - [docs/agents/testing.md](../../../docs/agents/testing.md) and [docs/agents/previews.md](../../../docs/agents/previews.md)
   before testing or photographing one.
-- What the player sees of the existing ones: [docs/volume-one/sylar.md](../../../docs/volume-one/sylar.md),
-  [docs/gifted-mobs.md](../../../docs/gifted-mobs.md),
-  [docs/volume-one/company-agents.md](../../../docs/volume-one/company-agents.md).
+- What the player sees of the existing ones: [docs/the-living-seal.md](../../../docs/the-living-seal.md),
+  [docs/the-director.md](../../../docs/the-director.md), [docs/guynorman.md](../../../docs/guynorman.md),
+  [docs/the-nine-fourteen.md](../../../docs/the-nine-fourteen.md), [docs/gifted-mobs.md](../../../docs/gifted-mobs.md).
 
 ## Decisions the user has made
 
@@ -397,9 +403,9 @@ numbers as constants at the top of its entity class and in its doc.
 - [ ] A boss bar, a paced voice, lines for every power and phase.
 - [ ] Saved state that survives an unloaded chunk and a restart.
 - [ ] Can't be cheesed by the obvious trap (lava, a pillar, a golem farm, a doorway it can't fit through).
-- [ ] Game tests for every rule (`SylarCollectionGameTests`, `GiftedMobGameTests` show how), run in their own
+- [ ] Game tests for every rule (`EndBattleGameTests`, `GiftedMobGameTests` show how), run in their own
       batch, cleaning up their players on failure ([testing.md](../../../docs/agents/testing.md)).
-- [ ] A preview that photographs every telegraph and every phase (`tools/sylar-preview.init.gradle`), and the shots
+- [ ] A preview that photographs every telegraph and every phase (`tools/inheritance-preview.init.gradle`), and the shots
       shown to the user.
 - [ ] Right in JEI and Jade ([compat.md](../../../docs/agents/compat.md)'s checklist): a real name, its drops with info
       pages, effect entities hidden from Jade, and any disguise or vanishing answered by the questions Jade asks.

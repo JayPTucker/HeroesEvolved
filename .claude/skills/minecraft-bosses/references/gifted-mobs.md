@@ -6,15 +6,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../../AGENTS.md)
 
 ## Reusable patterns from gifted mobs and village incidents
 
-- **An exception to "powers belong to people" is a mark on the mob, not a wider type check** (Trello #257, hard mode).
-  `WitherTouch.roll` runs first in `GiftedMobs.join` (natural Overworld spawns of the `wither_touchable` tag, once the
-  world's `WitherData.scattered`), sets `GiftedMobs.TOUCHED` and then `bestow`s with origin `TOUCHED`; `mayCarry` accepts
-  a mob with that mark, so the gift survives every reload while a gift on any unmarked zombie is still taken away. An
-  Epic touched monster calls its own kind (`GiftedMob.follower`), not raiders. Test: `WitherTouchGameTests`.
 
 Only villagers and illagers can carry a power (`GiftedMobs.mayCarry`; `bestow` refuses anything else and a gift saved on
-any other mob is taken away when it loads), with one exception: after the Wither's first defeat (hard mode,
-`wither/WitherTouch`) an Overworld monster marked `GiftedMobs.TOUCHED` may; they use it (`gifted/`), a quarter of villagers whose gift wakes (`giftedEvilChance`, half until Trello #293)
+any other mob is taken away when it loads), with one exception: a monster of the new world's night marked
+`GiftedMobs.TOUCHED` (the mark is on the mob, never a wider type check); they use it (`gifted/`), a quarter of villagers whose gift wakes (`giftedEvilChance`, half until Trello #293)
 turn evil and besiege their village (`Renegades`), raids get champions (`GiftedRaids`), and village events can happen
 hundreds of blocks from a player (`village/VillageIncidents`). Built in November 2026. What the player sees is in
 [docs/gifted-mobs.md](../../../../docs/gifted-mobs.md) and [docs/emergency-band.md](../../../../docs/emergency-band.md).
@@ -22,7 +17,7 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
 - **State on the entity, a runtime object while loaded.** `Gift` (power, rarity, side, name, origin, home) is saved in
   the mob's persistent data; `GiftedMobs` keeps a `GiftedMob` for every loaded one (made in `EntityJoinLevelEvent`,
   dropped in `EntityLeaveLevelEvent`) and ticks it from the server tick, only where `isPositionEntityTicking`. A renegade's
-  siege (`Renegades.Terror`) is saved beside it and resumed on the next tick after it loads, as the meltdown is.
+  siege (`Renegades.Terror`) is saved beside it and resumed on the next tick after it loads.
 - **Roll once per mob, by context.** `GiftedMobs.join` marks every mob `ROLLED` and decides by what it is: a raider with
   a current raid (its wave leader, `Raid.joinRaid` sets the raid before the entity is added), a `PatrollingMonster` leader
   with spawn type `PATROL`, an illager with spawn type `NATURAL` (NeoForge's `Mob.getSpawnType()`). Villagers roll a
@@ -76,18 +71,11 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
   move from telegraph to landing at once; `Renegades.hurry` brings a renegade's next turn forward. A raid can be built in
   a test (`new Raid(id, level, center)`, `setLeader`, `joinRaid`). Mark test mobs `ROLLED` and give test villagers a null
   gift, or the rolls make the test random. Kill a mini-boss in a test with a player's blow: anything else is capped.
-- **A gift that wakes too strong is a world event, not a mob.** A storm's gift (Pyrokinesis, Flight, Cryokinesis) waking
-  good may overload instead of guarding (`Renegades.awaken` asks `Overloads.wake`; calmed, it ends in
-  `Renegades.guard`): a wildfire, a supercell or a blizzard round the villager, answered by reaching them. Its patterns
-  are in [village-events.md](../../../../docs/agents/village-events.md) ("overloads").
 - **Hostile gifts scale with the party.** `GiftedMob.party` adds half their health per extra player fighting within 32
   blocks (up to three times), transient, keeping the health share, rising only mid-fight; guardians don't scale.
 - **Guardians work between fights.** `GiftedMob.idle` hands a good gifted villager to `village/GiftedWork` (each
   power's village job) and `village/Favours`; patterns in [village-events.md](../../../../docs/agents/village-events.md)
   ("gifted villagers at work").
-- **A Suppressor silences gifted mobs.** `Dampening.dampened` asks `SuppressorField`, so a gifted mob within 9 blocks of
-  an awake Suppressor has only its hands, the way a convoy keeps its prisoner quiet
-  ([company-notices.md](../../../../docs/volume-one/company-notices.md)).
 - **A siege is a Mark, and a renegade can be reached (December 2026).** Its blow on its own village lands only once its
   Mark has closed on the one it chose (`Renegades.tickMark`, `SiegeGeometry`, `GiftArt.mark`), and players answer
   the Mark in several ways (stand with them, lead them off, carry, shelter, hold the renegade). At 30% health it falters

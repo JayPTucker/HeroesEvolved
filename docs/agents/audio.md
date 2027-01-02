@@ -517,20 +517,12 @@ recorded instruments we may ship; see above).
 
 ## Reusable patterns from the story cues
 
-(The Last Day's own music is in the next section.)
+(From four short cues the Last Day and the bunker had, `tools/generate-story-cues.py`; what they were is in [its notes](../volume-one/notes/the-last-day.md).)
 
-The Last Day's pods and the bunker's waking have four short music cues (`tools/generate-story-cues.py`, `ModSounds.STORY_*`,
-played once by `IntroDirector.cue` on the music channel when a `TimeIntroPayload` stage arrives): `story_sealed`
-(PROLOGUE_POD), `story_years` (PROLOGUE_YEARS, with the *103 years later* title), `story_ward` (PROLOGUE_WARD, sealed in the Helix Ward), and the waking's `story_wake_music`, a seamless 128-beat loop that `client/sound/BunkerMusic` fades in once the
-player is out of the pod and the alarm is over (BUNKER_MUSIC) and fades away when `BunkerService.music` sees them leave
-the bunker (BUNKER_EXIT, with the *What happened...?* advancement). The wake music is designed to the shape of the reference track the user picked (`Individual Layers and Alternate Encodings`,
-Music_03: D minor, about 92 bpm, roots D-F-D-C, a hush at 35 to 55 s and its peak near 60 s) with our own chords and motif, and two swells inside it follow the user's Score 01 stingers: a rise to the peak at 1.5 to 2.5 s,
-sung by a synthesized choir (`sung`: additive voices shaped by vowel formants, ~5.5 Hz vibrato) round C5 to E5, where
-the references' voices sit (round vowels, most energy near 300 Hz).
 - **A loop has no seam when its tail wraps round.** Render one loop plus a tail, add the tail onto the head (the last
   chord, the pulse and the reverb ring on into the start), make the loudness arc end where it begins, and skip the end
   fade (`finish(..., loop=True)`). Its length is a whole number of chords and beats (16 chords, 128 beats).
-- **Music never starts under an alarm.** It waits for the alarm to end and fades in (`BunkerMusic`, 4 s), and fades out
+- **Music never starts under an alarm.** It waits for the alarm to end and fades in (4 s), and fades out
   (5 s) rather than cutting.
 
 - **Design to the library's numbers.** The library's stingers and short cues measure 3 to 10 seconds, -18 to -23 dBFS RMS,
@@ -546,10 +538,8 @@ the references' voices sit (round vowels, most energy near 300 Hz).
 
 ## Reusable patterns from Sylar's theme
 
-Sylar's boss theme (`tools/generate-sylar-music.py`: three phase loops, a stinger, a last chord and the record in
-`sounds/music/sylar_*.ogg`, played by `client/sound/SylarMusic` and, for the record, a jukebox) is modelled on the
-library's gameplay score states (Score 04's Exploration, Combat and Stealth, and the Combat states of Scores 06
-and 08). What the player hears is in [sylar.md](../volume-one/sylar.md#music).
+(The music of his Collection went with Volume One; its generator, `tools/generate-sylar-music.py`, is in commit `73bb94f4`.)
+
 
 - **Import the synthesis, don't copy it.** The generator loads `generate-story-cues.py` and `generate-lastday-music.py` as
   modules (both guard their `__main__`) for their voices, choir, drums, ostinato, brass, reverb and `finish`, and points
@@ -587,7 +577,7 @@ and 08). What the player hears is in [sylar.md](../volume-one/sylar.md#music).
   `AbstractTickableSoundInstance` made looping and cleared afterwards keeps looping. The prologue's pods played the
   city's blast three times this way (December 2026). `IntroDirector.Loop.once()` now returns the sound and is called
   before `play`.
-- **Don't pitch a one-shot down to make it far away.** The pods played the city's blast at pitch 0.62, which smeared
+- **Don't pitch a one-shot down to make it far away.** The Last Day's pods played the city's blast at pitch 0.62, which smeared
   the synthesized noise into mud. A distant version gets its own file at pitch 1 (`intro/pod_blast`, from real
   gran cassa and timpani in `tools/generate-pod-blast.py`, encoded by ffmpeg when soundfile is missing).
 - **A sound heard far off, late and from its side** (the meteors' booms, December 2026, `client/MeteorBooms`): send the
